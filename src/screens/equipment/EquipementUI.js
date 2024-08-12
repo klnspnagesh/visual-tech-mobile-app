@@ -8,7 +8,7 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
@@ -41,6 +41,8 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from './components/EquipDropDownAPI';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import {Uuid} from '../../services/Uuid';
 
 const EquipementUI = ({
   data,
@@ -50,6 +52,7 @@ const EquipementUI = ({
   setHighlightedFields,
   emptyRequiredFields,
   setEmptyRequiredFields,
+  clientId,
   editable,
 }) => {
   const {fontSize, iconSize} = useFontSize();
@@ -84,12 +87,70 @@ const EquipementUI = ({
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [inputHeight, setInputHeight] = useState(36); // initial height
+  const IsConnected = useIsConnected();
+  const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
+
+  // useEffect(()=>{
+  //   if (IsConnected === true && params.type === 'Add') {
+  //     setEquipID(0);
+  //   } else if (IsConnected === false && params.type === 'Add') {
+  //     setEquipID(uuid);
+  //   } else {
+  //     setEquipID(params.equipment_id);
+  //   }
+  // },[IsConnected, equipID, params, uuid]);
+
+  console.log(
+    data,
+    params,
+    'iiii999t',
+    IsConnected,
+    params?.type,
+    equipID,
+    uuid,
+  );
+
+  useEffect(() => {
+    if (IsConnected === true && params?.type === 'Add') {
+      setEquipID(0);
+    } else if (
+      IsConnected === false &&
+      params?.type === 'Add' &&
+      params?.equipObj?.equipment_id === undefined
+    ) {
+      setEquipID(uuid);
+    } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
+      setEquipID(params?.equipObj?.equipment_id);
+    } else if (
+      IsConnected === false &&
+      clientId !== '' &&
+      params?.type === 'Edit'
+    ) {
+      setEquipID(clientId);
+    } else if (
+      IsConnected === true &&
+      data?.equipObj?.equipment_id !== '' &&
+      params?.type === 'Edit'
+    ) {
+      setEquipID(data?.equipObj?.equipment_id);
+    } else {
+      setEquipID(params?.equipment_id);
+    }
+  }, [
+    IsConnected,
+    clientId,
+    data?.equipObj?.equipment_id,
+    equipID,
+    params,
+    uuid,
+  ]);
+
   const handleDropdownChange = value => {
-    const higlitField = highlightedFields.filter(it => it !== equipment_code);
-    setHighlightedFields(higlitField);
+    // const higlitField = highlightedFields.filter(it => it !== equipment_code);
+    // setHighlightedFields(higlitField);
     setEquipType(value);
   };
 
@@ -117,12 +178,16 @@ const EquipementUI = ({
     }
   };
   const setInputObject = React.useCallback(() => {
+    {
+      console.log(equipType, 'linesmdfkj');
+    }
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipObject?.equipment_id || 0,
+        equipment_id: equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.equipment_code || 0,
+        equipment_type: equipType?.equipment_type_name || 0,
+        // equipment_type_name: equipType?.equipment_type_name || 0,
         location: equipLoc,
         manufacturer_code: manufactureID?.manufacturer_code || 0,
         model_number: equipModel,
@@ -134,20 +199,22 @@ const EquipementUI = ({
         active: 1,
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
+        IsConnected: IsConnected,
       };
 
       parametersFun(inpObj);
     }
   }, [
     EWDate,
+    IsConnected,
     addtionalFields,
+    equipID,
     equipLoc,
     equipModel,
     equipNote,
     equipObject?.customer_id,
-    equipObject?.equipment_id,
     equipSeqNo,
-    equipType?.equipment_type_id,
+    equipType?.equipment_code,
     manufactureID?.manufacturer_code,
     parametersFun,
     paramsObj,
@@ -535,7 +602,7 @@ const EquipementUI = ({
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[
-                          EquipmentUiStyles.eqptIdnoteView(fontSize),
+                          EquipmentUiStyles.eqptIdView(fontSize),
                           {height: inputHeight},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -649,7 +716,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '64%',
+    width: '60%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,

@@ -30,9 +30,8 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPIN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
-import {HandleModeChange} from '../../utils/OrientationChange';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -81,8 +80,6 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     }
   };
 
-  let orientation = HandleModeChange();
-
   return (
     <View>
       <Modal
@@ -95,15 +92,15 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView(orientation)}>
-                <View style={{flex: 0.8}}>
+              <View style={styles.pswdmodalView}>
+                <View>
                   <CustomText
                     txtStyle={styles.headertextLogout(fontSize)}
                     text={Strings.LOGOUT}
                   />
                 </View>
 
-                <View style={styles.logoutView(orientation)}>
+                <View style={styles.logoutView}>
                   <CustomText
                     txtStyle={styles.SubtitleLogout(fontSize)}
                     text={Strings.SUBTITLELOGOUT}
@@ -147,11 +144,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 export default LogoutModal;
 
 const styles = StyleSheet.create({
-  logoutView: orientation => ({
-    flex: 1.5,
-    // marginTop: orientation === Varaitions.LANDSCAPE ? 0 : 10,
-    alignItems: alignProps.ITEMSCENTER,
-  }),
+  logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -176,13 +169,12 @@ const styles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   }),
 
-  pswdmodalView: orientation => ({
+  pswdmodalView: {
     backgroundColor: Colors.white,
-    height: orientation === Varaitions.LANDSCAPE ? '30%' : '17%',
-    width: (WINDOWWIDTH * 84) / 100,
+    height: '17%',
+    width: ChangePswdModal.WIDTH,
     borderRadius: 15,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  }),
+  },
   viewTxt: {
     padding: paddingValues.PADDING_10,
   },
@@ -210,7 +202,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     width: '100%',
     bottom: 3,
-    flex: 1,
   },
 
   CancelView: {

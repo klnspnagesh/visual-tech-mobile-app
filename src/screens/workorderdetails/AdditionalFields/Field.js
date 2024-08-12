@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
-    paddingHorizontal: 5,
   }),
 });
 

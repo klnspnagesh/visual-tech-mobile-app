@@ -42,7 +42,7 @@ const AdditionalFields = ({
                   flexDirection: FlexProps.DIRECTIONROW,
                 }}>
                 <Image
-                  source={require('../../../assets/Images/Addfields.png')}
+                  source={require('../../../assets/Images/Left_Icon.png')}
                   style={WoDetailsStyles.newVectorIcon(iconSize)}
                 />
                 <View style={styles.addFieldsView}>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 7,
-    // marginTop: 2,
+    marginTop: 2,
   }),
   addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},

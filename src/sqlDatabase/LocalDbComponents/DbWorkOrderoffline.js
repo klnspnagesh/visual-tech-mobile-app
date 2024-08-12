@@ -167,7 +167,7 @@ export function fetchEquipmentDetails(workorderId) {
             for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
-
+            console.log(equipments, 'linelkdb');
             resolve(equipments);
           },
           (_, error) => {
@@ -744,7 +744,6 @@ export async function fetchDetails(techcode, workorder, customer) {
       //   value: it.value,
       // })),
     }));
-
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

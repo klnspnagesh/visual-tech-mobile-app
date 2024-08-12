@@ -231,6 +231,7 @@ const Library = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
+        console.log(inpObj, 'line454');
         !inpObj?.file_type?.includes('application')
           ? setGalleryAttachments(prevState => [...prevState, inpObj])
           : setDocAttachments(prevState => [...prevState, inpObj]);
@@ -243,6 +244,7 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
+      {console.log(galleryAttachments, 'galleryAttachments')}
       <View style={LibraryStyles.subView} />
       {!loading ? (
         <ScrollView>
@@ -316,7 +318,6 @@ const Library = ({route, navigation}) => {
                     )} */}
                   </View>
                 )}
-
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
@@ -349,11 +350,6 @@ const Library = ({route, navigation}) => {
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
                                       )}
-                                    />
-                                  ) : it?.file_type?.startsWith('audio/') ? (
-                                    <Image
-                                      source={require('../../assets/Images/audio.png')}
-                                      style={styles.audioImg(iconSize)}
                                     />
                                   ) : (
                                     <Image
@@ -501,8 +497,4 @@ export default Library;
 
 const styles = StyleSheet.create({
   funLnline: {flexDirection: FlexProps.DIRECTIONROW},
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
-  }),
 });

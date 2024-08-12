@@ -1,5 +1,5 @@
-import {View, TouchableOpacity, Image} from 'react-native';
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {View, TouchableOpacity} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   TwilioVideoLocalView,
   TwilioVideoParticipantView,
@@ -29,28 +29,6 @@ const Videoroom = ({route, navigation}) => {
   const twilioVideo = useRef(null);
   const [showBtn, setShowBtn] = useState(false);
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerTitle: roomName,
-      headerLeft: () => (
-        <TouchableOpacity
-          onPress={() => {
-            _onEndButtonPress();
-            navigation.goBack();
-          }}>
-          <Image
-            source={require('../../../assets/Images/Backimg.png')}
-            style={{
-              marginTop: 5,
-              width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-              height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-            }}
-          />
-        </TouchableOpacity>
-      ),
-    });
-  }, [_onEndButtonPress, iconSize, navigation, roomName]);
-
   useEffect(() => {
     twilioVideo.current.connect({
       roomName: roomName,
@@ -71,10 +49,10 @@ const Videoroom = ({route, navigation}) => {
     _onRoomDidFailToConnect();
   }, [token, roomName]);
 
-  const _onEndButtonPress = React.useCallback(() => {
+  const _onEndButtonPress = () => {
     twilioVideo.current.disconnect();
     navigation.goBack();
-  }, [navigation]);
+  };
 
   const _onMuteButtonPress = () => {
     twilioVideo.current

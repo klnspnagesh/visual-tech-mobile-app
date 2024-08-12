@@ -25,7 +25,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkOrderTables = ({context}) => {
   const {fontSize, iconSize} = useFontSize();
-
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
@@ -50,7 +49,7 @@ const WorkOrderTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.work_order_id}
+                      {item.name}
                     </Text>
                     <Icon
                       name={
@@ -73,16 +72,14 @@ const WorkOrderTables = ({context}) => {
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.work_order_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Date}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {moment(item.work_order_date).format(
-                    YEARMONTHDATE.DisplayDate,
-                  )}
+                  {item.work_order_date}
                 </Text>
               </View>
               <View style={styles.decBody}>
@@ -102,7 +99,7 @@ const WorkOrderTables = ({context}) => {
                   {TransactionTable_Values.Description}
                 </Text>
                 <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.note}
+                  {item.description}
                 </Text>
               </View>
 

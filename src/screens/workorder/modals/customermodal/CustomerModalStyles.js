@@ -34,12 +34,10 @@ export const CustomerModalStyles = StyleSheet.create({
   },
 
   viewAlign3: {
-    // display: 'flex',
+    display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    width: '100%',
-    // alignSelf: 'center',
-
+    width: '90%',
     // padding: 6,
   },
 
@@ -84,16 +82,15 @@ export const CustomerModalStyles = StyleSheet.create({
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-
-    // position: 'absolute',
-    // right: -35,
-    // justifyContent: 'flex-end',
+    position: 'absolute',
+    right: -35,
   }),
   closestepsIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     // marginTop: 8,
-    // position: 'absolute',
+    position: 'absolute',
+    right: -40,
   }),
   locationIcon: {
     height: 15,

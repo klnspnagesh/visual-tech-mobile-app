@@ -27,6 +27,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   console.log(route, 'line24555');
+
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -198,13 +199,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              pageName: route?.params?.pageName,
-              interfacenumber: route?.params?.interfacenumber,
-              customerDesc: route?.params?.customerDesc,
-              // mBoardProps,
-              jobStatus: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
             },
           });
         }}>
@@ -216,7 +210,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <Text
                   numberofLines={1}
                   style={EquipmentStyles.EqHeaderText(fontSize)}>
-                  {eqItem?.equipment_type}
+                  {eqItem?.name?.equipment_type_name}
                   {/* {eqItem?.equipment_type} */}
                 </Text>
               </View>
@@ -266,11 +260,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :

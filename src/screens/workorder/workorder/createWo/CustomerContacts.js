@@ -147,8 +147,8 @@ const CustomerContacts = ({route, navigation}) => {
           borderWidth: 1,
           borderColor: 'black',
           borderRadius: 4,
-          marginTop: 7,
-          marginBottom: 2,
+          marginTop: 9,
+          // marginBottom: 2,
           width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
@@ -225,7 +225,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <View style={styles.blueLine} />
-      <View style={WoDetailsStyles.searchTop}>
+      <View>
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
@@ -242,6 +242,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <FlatList
+        style={{marginTop: 15}}
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
@@ -258,6 +259,7 @@ const CustomerContacts = ({route, navigation}) => {
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
       />
+      <View style={{marginTop: 10}}></View>
     </SafeAreaView>
   );
 };

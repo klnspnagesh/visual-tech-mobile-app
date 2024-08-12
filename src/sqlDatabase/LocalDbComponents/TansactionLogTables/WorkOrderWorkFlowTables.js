@@ -44,7 +44,7 @@ const WorkOrderWorkFlowTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.work_order_workflow_id}
+                      WorkOrder workflow Name
                     </Text>
                     <Icon
                       name={
@@ -66,9 +66,9 @@ const WorkOrderWorkFlowTables = ({context}) => {
               <View>
                 <View style={styles.decBody}>
                   <Text style={styles.subHeddingText(fontSize)}>
-                    {TransactionTable_Values.Id}
+                  Workflow Id
                   </Text>
-                  <Text style={styles.decText(fontSize)}>{item.id}</Text>
+                      <Text style={styles.decText(fontSize)}> {item.work_order_workflow_id}</Text>
                 </View>
                 <View style={styles.decBody}>
                   <Text style={styles.subHeddingText(fontSize)}>
@@ -98,13 +98,17 @@ const WorkOrderWorkFlowTables = ({context}) => {
                     {item.sponsor_id}
                   </Text>
                 </View>
+
+                <View style={styles.decBody}>
+                  <Text style={styles.subHeddingText(fontSize)}>
+                    Equipment Id :
+                  </Text>
+                  <Text style={styles.decText(fontSize)}>
+                    {item?.equipment_id}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.decBody}>
-                <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Name}
-                </Text>
-                <Text style={styles.decText(fontSize)}>{item.label}</Text>
-              </View>
+         
             </View>
           </CollapseBody>
         </Collapse>

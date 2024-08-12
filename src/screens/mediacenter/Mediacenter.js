@@ -223,7 +223,7 @@ const Mediacenter = ({route, navigation}) => {
                     style={MediacenterStyles.forwardIcon(iconSize)}
                   />
                   <Text style={MediacenterStyles.typeText(fontSize)}>
-                    Memory Board ({memoryBoardNote?.length})
+                    Memory Board
                   </Text>
                 </View>
               </View>

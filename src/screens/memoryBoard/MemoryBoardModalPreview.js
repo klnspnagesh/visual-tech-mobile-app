@@ -39,10 +39,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {
-  addMemoryBoardNoteAsync,
-  deleteMemoryBoardNoteAsync,
-} from '../../services/MemoryBoardNoteService';
+import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -51,7 +48,6 @@ import {
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import db from '../../sqlDatabase/SqliteMainDb';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -1264,6 +1260,18 @@ const MemoryBoardModalPreview = ({
                   ]}> */}
 
                 {/* <View style={styles.btnsView}>
+                <View style={styles.memorycontainer}>
+                  <View>
+                    <TextInput
+                      multiline={true}
+                      placeholder="Please enter description."
+                      value={preview?.note}
+                      editable={false}
+                      style={{marginTop: -10}}
+                    />
+                  </View>
+                </View>
+                <View style={styles.btnsView}>
                   <TouchableOpacity
                     onPress={() =>
                       handlePress(
@@ -1455,13 +1463,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     maxWidth: 250,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  }),
-  headertextid: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    paddingHorizontal: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {

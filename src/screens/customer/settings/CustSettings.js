@@ -1,3 +1,4 @@
+//customer workorders
 import React, {useState} from 'react';
 import {
   View,
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
 
   bordertextView: {
     height: 'auto',
-    width: '96%',
+    width: (WINDOWWIDTH * 96) / 100,
     borderWidth: 0.5,
     borderColor: 'gray',
     marginTop: 10,

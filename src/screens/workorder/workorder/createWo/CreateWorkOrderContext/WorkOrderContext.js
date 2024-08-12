@@ -1,7 +1,6 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
-import { WORKFLOW } from '../../../../../utils/constants';
 
 const WorkOrderContext = createContext();
 
@@ -15,6 +14,7 @@ const initialState = {
   workFlowModal:false,
   workFlowStatus:false,
   WfConformClick:false,
+  transactionProcess:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -98,6 +98,17 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+  const handleSyncInProgress = () => {
+    dispatch({
+      type: 'TRANSACTION_STATUS_INPROGRESSION',
+    });
+  };
+
+  const handleSyncComplete = () => {
+    dispatch({
+      type: 'TRANSACTION_STATUS_COMPLETE',
+    });
+  };
 
 
   return (
@@ -111,6 +122,8 @@ const WorkOrderProvider = ({children}) => {
         handleDuplicateModal,
         handleWorkFlowModalOpen,
         handleWorkFlowModalClose,
+        handleSyncInProgress,
+        handleSyncComplete,
         dispatch,
       }}>
       {children}

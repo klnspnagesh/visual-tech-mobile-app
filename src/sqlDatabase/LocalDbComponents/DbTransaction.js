@@ -218,7 +218,36 @@ const DbTransaction = ({navigation}) => {
           }));
         },
       );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_order_equipment,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{Work_order_equipment: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_UUID,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{UUID: temp},
+          }));
+        },
+      );
     });
+    
   }, [SetTransactionData]);
 
   const handleDropdownChange = async value => {

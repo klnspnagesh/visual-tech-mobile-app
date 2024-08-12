@@ -37,6 +37,7 @@ import {
   Status,
   EMPTY,
   ADDEQUIPMENT,
+  BottomTabValues,
 } from '../../utils/constants';
 // import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
@@ -69,8 +70,9 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
+import {Uuid} from '../../services/Uuid';
 
-const CONTACT_USER = require('../../assets/Images/UserCircle.png');
+const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
 const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
 const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');
@@ -84,6 +86,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
+  console.log(route, 'route999t');
 
   const {fontSize, iconSize} = useFontSize();
 
@@ -145,7 +148,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
-
+  const [editContactModal, setEditContactModal] = React.useState(false);
+  const [customerAllContactsList, setcustomerAllContactsList] =
+    React.useState('');
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
@@ -209,7 +214,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         let sqlQuery =
-          'SELECT COUNT(*) AS count FROM work_order_workflow_step WHERE work_order_id = ?';
+          'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
         let params = [workOrderId];
 
         // If stepComplete is true, add the condition to count only completed steps
@@ -265,45 +270,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
   // };
 
-  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
-    if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.id);
-
-      const updatedNoteList = serviceOrderNotes.map(note => {
-        if (note.note_id === instantnote?.data?.id) {
-          return null; // Replace the old note with the edited instantNote
-        } else {
-          return note; // Keep the note unchanged
-        }
-      });
-      setServiceOrderNotes(updatedNoteList);
-    } else {
-      setServiceOrderNotes(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-    }
-  };
-
-  function mapSourceToTarget(sourceObj) {
-    const targetObj = {
-      work_order_id: sourceObj.data.work_order_id,
-      reference_id: sourceObj.data.reference_id,
-      reference_type: sourceObj.data.reference_type,
-      uuid_id: sourceObj.data.uuid_id,
-      created_date: sourceObj.data.created_date,
-      title: sourceObj.data.title,
-      modified_date: sourceObj.data.modified_date,
-      modified_by: sourceObj.data.modified_by,
-      transaction_id: sourceObj.data.transaction_id,
-      created_by: sourceObj.data.created_by,
-      notes: sourceObj.data.notes,
-      type: sourceObj.data.type,
-      note_id: sourceObj.data.note_id,
-    };
-    return targetObj;
-  }
-
   const handleNewTagPush = tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
@@ -326,14 +292,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(updateTagArr);
   };
 
-  // const networkConnection = async () => {
-  //   const network = await InternetConnectionCheck();
-  //   setinternetconnection(network);
-  // };
-  // React.useEffect(() => {
-  //   networkConnection();
-  // }, []);
-
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -348,13 +306,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
-    const data = res?.WorkOrderDetails?.equipments;
-    const sortedWList = [...data].sort(function (a, b) {
-      const dateA = new Date(a.created_date);
-      const dateB = new Date(b.created_date);
-      return dateB - dateA;
-    });
-    setWorkOrderList(sortedWList);
+    setWorkOrderList(res?.WorkOrderDetails?.equipments);
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
@@ -374,6 +326,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setIsInMemoryBoard(flag);
     setLoading(false);
   }, [custNo, sono]);
+
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -411,14 +364,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono]);
 
-  React.useEffect(() => {
-    (async () => {
-      try {
-        let getSelected = await getUserFromStorageAsync('SelectedNoteId');
-        setSelectedNoteId2(getSelected);
-      } catch (error) {}
-    })();
-  }, [setSelectedNoteId2]);
+  // React.useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       let getSelected = await getUserFromStorageAsync('SelectedNoteId');
+  //       setSelectedNoteId2(getSelected);
+  //     } catch (error) {}
+  //   })();
+  // }, [setSelectedNoteId2]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -523,6 +476,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId]),
   );
 
+  useEffect(() => {
+    getWorkOrdersDetails();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerAllContactsList]);
+
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -552,7 +510,11 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const contactModalOpen = async item => {
     setContactObj(item);
-    setCreateContactModal(true);
+    setCreateContactModal(false);
+  };
+
+  const setNewContact = item => {
+    setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
   const getContactFromStorage = item => {
@@ -1012,7 +974,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {Object?.keys(contactDisplayObj)?.length === 0 && (
                     <TouchableOpacity
                       onPress={() => {
-                        // setCreateContactModal(!createContactModal);
+                        setCreateContactModal(!createContactModal);
                         SubNavigation({
                           to: 'CustomerContacts',
                           navigation: navigation,
@@ -1043,7 +1005,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.iconTxtView}>
                       <View style={WoDetailsStyles.iconTxtView}>
                         <TouchableOpacity
-                          onPress={() => contactModalOpen(contactDisplayObj)}>
+                          onPress={() => {
+                            contactModalOpen(contactDisplayObj);
+                            setNewContact(contactDisplayObj);
+                            setEditContactModal(!editContactModal);
+                          }}>
                           <View>
                             <Image
                               source={CONTACT_USER}
@@ -1106,6 +1072,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             funExpand={funExpand}
             additionalFieldsRes={additionalFieldsRes}
           />
+
           <Collapse
             isExpanded={!EquipmentsExpanded}
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
@@ -1299,7 +1266,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   isdetailsDel: true,
                                   handleDetailsSelectedNoteId:
                                     handleDetailsSelectedNoteId,
-                                  handleinstantNotePush: handleinstantNotePush,
                                 },
                                 navigation: navigation,
                               });
@@ -1321,10 +1287,10 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <FlatList
                 data={serviceOrderNotes
-                  ?.sort((a, b) => b.note_id - a.note_id)
+                  ?.sort((a, b) => b.id - a.id)
                   .slice(0, 3)}
                 extraData={serviceOrderNotes}
-                keyExtractor={item => item.note_id}
+                keyExtractor={item => item.id}
                 initialNumToRender={serviceOrderNotes?.length}
                 renderItem={({item}) => (
                   <NotesItem
@@ -1338,7 +1304,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     isDetailsNotes={true}
                     handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                     numberOfLinesTwo={true}
-                    handleinstantNotePush={handleinstantNotePush}
                   />
                 )}
               />
@@ -1444,11 +1409,16 @@ const WorkOrderDetails = ({route, navigation}) => {
           <View style={WoDetailsStyles.spacingView} />
 
           <CreateContactModal
-            handleModalContact={() => setCreateContactModal(false)}
-            handleModal={createContactModal}
+            handleModalContact={() => {
+              setCreateContactModal(false);
+              setEditContactModal(false);
+            }}
+            handleModal={createContactModal || editContactModal}
             cidNo={route?.params?.custNo}
             contactObj={contactObj}
-            setNewContact={temporaryContactPush}
+            editData={contactObj}
+            setNewContact={setNewContact}
+            editContactModal={editContactModal}
           />
 
           {/* <TagModal
