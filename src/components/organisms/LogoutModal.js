@@ -62,11 +62,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-if(Platform.OS === 'ios')
-{
-  handleClearPassword();
-  clearAsyncStorage();
-}
+
     if (hasPin && usePasswordLogin) {
       SubNavigation({
         to: ENTERPIN,

@@ -107,7 +107,7 @@ const EnterPin = ({navigation, route}) => {
         }
         else {
           console.log(user,'elseelse')
-          await deleteUserPinCode();
+          handleClearPassword();
           navigation.navigate(LOGIN);
          }
     };
