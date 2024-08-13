@@ -111,7 +111,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: 'CreateWorkOrderUi',
-            params: {type:'Add'},
+            params: {type: 'Add'},
             navigation: navigation,
           });
         }}>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginLeft: 10,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '25%' : '50%',
+    width: orientation === Varaitions.LANDSCAPE ? '35%' : '56%',
     borderWidth: 1,
     borderColor: Colors.black,
     borderRadius: 10,

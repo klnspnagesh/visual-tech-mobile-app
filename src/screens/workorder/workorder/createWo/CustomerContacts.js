@@ -141,13 +141,13 @@ const CustomerContacts = ({route, navigation}) => {
       <View
         style={{
           flex: 1,
-          padding: 5,
+          padding: 3,
 
           // padding: 5,
           borderWidth: 1,
           borderColor: 'black',
           borderRadius: 4,
-          marginTop: 9,
+          marginTop: 7,
           // marginBottom: 2,
           width: (WINDOWWIDTH * 96) / 100,
         }}>

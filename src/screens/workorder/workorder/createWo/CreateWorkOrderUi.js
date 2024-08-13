@@ -1339,6 +1339,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                             {customerContact?.telephone}
                                           </Text>
                                           <Text
+                                            numberOfLines={1}
                                             style={CreateWoUiStyles.headingEmailText(
                                               fontSize,
                                             )}>

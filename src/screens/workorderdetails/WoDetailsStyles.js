@@ -206,7 +206,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.details,
-    width: 90,
+    // padding: 10,
+    // width: 90,
   }),
   DetailsRighttagView: {
     height: 20,
@@ -805,7 +806,7 @@ export const WoDetailsStyles = StyleSheet.create({
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 42,
-    width: 140,
+    width: 150,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     alignItems: alignProps.ITEMSCENTER,

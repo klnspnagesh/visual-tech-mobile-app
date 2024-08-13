@@ -193,7 +193,7 @@ const Header = ({
     return (
       <View style={styles.mainView}>
         {transData.length > 0 && (
-          <View style={{marginTop: 2, marginRight: 2}}>
+          <View style={{marginTop: 1, marginRight: 2}}>
             <ActivityIndicator size="small" />
           </View>
         )}

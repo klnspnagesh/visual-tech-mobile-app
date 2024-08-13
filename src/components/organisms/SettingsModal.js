@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 10,
-    height: 40,
+    height: 39,
     width: '100%',
     borderRadius: 5,
     borderWidth: 1,

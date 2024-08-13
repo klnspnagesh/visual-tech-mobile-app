@@ -66,7 +66,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
   React.useEffect(() => {
     custData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 4,
+    marginTop: 5,
     marginLeft: 3,
   }),
   title1: fontSize => ({

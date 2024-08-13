@@ -221,7 +221,7 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            width: 120,
+                            width: 134,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',

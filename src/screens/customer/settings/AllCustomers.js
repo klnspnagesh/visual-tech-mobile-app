@@ -212,6 +212,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
+    width: (WINDOWWIDTH * 85) / 100,
   }),
   imageline: iconSize => ({
     width: increaseIconSize(40, iconSize),

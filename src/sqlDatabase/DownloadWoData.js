@@ -27,10 +27,10 @@ const insertOrReplaceBulkObjects = async tableData => {
 
             // Prepare the INSERT OR REPLACE statement
             const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-            // console.log(
-            //   insertOrReplaceQuery,
-            //   'insertOrReplaceQueryinsertOrReplaceQuery',
-            // );
+            console.log(
+              insertOrReplaceQuery,
+              'insertOrReplaceQueryinsertOrReplaceQuery',
+            );
             // Execute the INSERT OR REPLACE statement with the object values
             try {
               if (tableName !== 'attachment') {

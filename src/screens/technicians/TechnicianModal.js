@@ -170,7 +170,7 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 155,
+                            width: 160,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',

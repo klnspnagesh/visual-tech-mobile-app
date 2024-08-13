@@ -378,6 +378,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'gray',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    width: (WINDOWWIDTH * 60) / 100,
   }),
 
   headingTextCc: fontSize => ({
@@ -1289,7 +1290,7 @@ const CreateWoUiStyles = StyleSheet.create({
   marginView: {marginTop: 4},
   custContactBorderView: {
     paddingHorizontal: 5,
-    height: 70,
+    height: 80,
     width: (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
@@ -1422,13 +1423,13 @@ const CreateWoUiStyles = StyleSheet.create({
   contactMainText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    lineHeight: 16,
+    // lineHeight: 16,
   }),
 
   contactSubText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    lineHeight: 11,
+    // lineHeight: 11,
   }),
 });
 export default CreateWoUiStyles;

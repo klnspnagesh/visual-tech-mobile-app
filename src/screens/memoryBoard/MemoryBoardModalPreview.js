@@ -39,7 +39,10 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
+import {
+  addMemoryBoardNoteAsync,
+  deleteMemoryBoardNoteAsync,
+} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -48,6 +51,7 @@ import {
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import db from '../../sqlDatabase/SqliteMainDb';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -304,7 +308,8 @@ const MemoryBoardModalPreview = ({
                               ),
                               letterSpacing: LettersSpacing.NORMAL,
                               color: Colors.Icon_black,
-                            }}>
+                            }}
+                            numberOfLines={2}>
                             Description :{' '}
                             {preview?.desc
                               ? preview?.desc
@@ -328,7 +333,7 @@ const MemoryBoardModalPreview = ({
                                 //   : memoryBoardNote?.note
                               }
                               onChangeText={handleChange}
-                              editable={true}
+                              editable={false}
                               style={{
                                 marginTop: -10,
                                 padding: 10,
@@ -488,11 +493,14 @@ const MemoryBoardModalPreview = ({
                             )}
                             {/* )} */}
 
-                            <TouchableOpacity style={styles.firstBtn}>
+                            <TouchableOpacity
+                              style={styles.firstBtn}
+                              onPress={ModalVisible}>
                               {/* onPress={editmbnote(memoryBoardNote)}> */}
+
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
-                                  name={'cancel'}
+                                  name={'close'}
                                   color={Colors.INBLACK}
                                   size={increaseIconSize(
                                     IconSizes.VERYSMALL,
@@ -1260,18 +1268,6 @@ const MemoryBoardModalPreview = ({
                   ]}> */}
 
                 {/* <View style={styles.btnsView}>
-                <View style={styles.memorycontainer}>
-                  <View>
-                    <TextInput
-                      multiline={true}
-                      placeholder="Please enter description."
-                      value={preview?.note}
-                      editable={false}
-                      style={{marginTop: -10}}
-                    />
-                  </View>
-                </View>
-                <View style={styles.btnsView}>
                   <TouchableOpacity
                     onPress={() =>
                       handlePress(
@@ -1465,6 +1461,13 @@ const styles = StyleSheet.create({
     maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
+  headertextid: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+    paddingHorizontal: 3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -1472,7 +1475,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '50%' : '45%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,

@@ -55,10 +55,10 @@ import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
- 
+
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
- 
+
 export const WoListImageModal = ({
   ImageModal,
   handleImage,
@@ -92,10 +92,10 @@ export const WoListImageModal = ({
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
   let orientation = HandleModeChange();
- 
+
   // const getWoAttachments = React.useCallback(async () => {
   //   setLoading(true);
- 
+
   //   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   //   let res = [];
   //   if (!isConnected) {
@@ -121,7 +121,7 @@ export const WoListImageModal = ({
   //     );
   //   }
   //   setWorkOrderAttachImage(res.data);
- 
+
   //   setLoading(false);
   // }, [
   //   activeObject?.Original,
@@ -136,18 +136,18 @@ export const WoListImageModal = ({
   //   eqptId,
   //   user,
   // ]);
- 
+
   React.useEffect(() => {
     if (handleImage) {
       setAttachmentsLoaded(false);
       setLoading(false);
     }
   }, [handleImage]);
- 
+
   // React.useEffect(() => {
- 
+
   // }, [handleImage]);
- 
+
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
@@ -155,19 +155,19 @@ export const WoListImageModal = ({
     }
     return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
- 
+
   const handleNext = () => {
     if (Index < lastIndex) {
       handleImageIndex(Index + 1);
     }
   };
- 
+
   const handlePrevious = () => {
     if (Index > 0) {
       handleImageIndex(Index - 1);
     }
   };
- 
+
   // const openLibraryScreen = React.useCallback(async () => {
   //   await SubNavigation({
   //     to: TOP_TABS_NAVIGATION,
@@ -176,12 +176,12 @@ export const WoListImageModal = ({
   //     navigation: navigation,
   //   });
   // }, [libProps, navigation]);
- 
+
   // const onPressOpenLibrary = React.useMemo(
   //   () => openLibraryScreen,
   //   [openLibraryScreen],
   // );
- 
+
   //   const htmlContent = `
   //   <html lang="en">
   //   <head>
@@ -192,12 +192,12 @@ export const WoListImageModal = ({
   //           margin: 0;
   //           padding: 0;
   //         }
- 
+
   //         video {
   //           width: 100%;
   //           height: 100%;
   //         }
- 
+
   //         /* Style the play button */
   //         video::-webkit-media-controls-play-button {
   //           background-color: #yourBackgroundColor; /* Set your desired background color */
@@ -206,7 +206,7 @@ export const WoListImageModal = ({
   //           width: 30px; /* Set your desired width */
   //           height: 30px; /* Set your desired height */
   //         }
- 
+
   //         /* Additional styles for better visibility */
   //         video::-webkit-media-controls {
   //           background-color: transparent; /* Set background color for the control bar */
@@ -223,7 +223,7 @@ export const WoListImageModal = ({
   //   }" type="video/mp4">
   //         Your browser does not support the video tag.
   //   </video>
- 
+
   //       <script>
   //         document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
   //           document.getElementById('myVideo').addEventListener('click', function() {
@@ -242,7 +242,7 @@ export const WoListImageModal = ({
   //   </body>
   //   </html>
   // `;
- 
+
   const videoPlayFun = () => {
     setIsVideoPlay(!isVideoPlay);
     setShowControls(true);
@@ -262,7 +262,7 @@ export const WoListImageModal = ({
       setShowControls(false);
     }, 5000);
   };
- 
+
   const playSound = async () => {
     try {
       if (activeObject?.original_file_path) {
@@ -272,7 +272,7 @@ export const WoListImageModal = ({
       console.error('Error playing sound:', error);
     }
   };
- 
+
   React.useEffect(() => {
     const onFinishedPlayingSubscription = SoundPlayer.addEventListener(
       'FinishedPlaying',
@@ -280,12 +280,12 @@ export const WoListImageModal = ({
         setIsPlaying(false);
       },
     );
- 
+
     return () => {
       onFinishedPlayingSubscription.remove();
     };
   }, []);
- 
+
   React.useEffect(() => {
     let interval;
     if (isPlaying) {
@@ -300,10 +300,10 @@ export const WoListImageModal = ({
     } else {
       clearInterval(interval);
     }
- 
+
     return () => clearInterval(interval);
   }, [isPlaying]);
- 
+
   const playPauseToggle = () => {
     if (isPlaying) {
       SoundPlayer.pause();
@@ -312,9 +312,9 @@ export const WoListImageModal = ({
     }
     setIsPlaying(!isPlaying);
   };
- 
+
   const progress = duration > 0 ? currentPosition / duration : 0;
- 
+
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -330,7 +330,7 @@ export const WoListImageModal = ({
                   {Strings.IMAGEGALLERY}
                 </Text>
               </View>
- 
+
               <TouchableOpacity onPress={ImageModal}>
                 <Image
                   source={require(closeImg)}
@@ -359,7 +359,7 @@ export const WoListImageModal = ({
                           paused={isVideoPlay}
                           onTouchStart={onVideoTouch}
                         />
- 
+
                         {showControls && (
                           <View style={styles.controlsContainer}>
                             {/* Your custom video controls */}
@@ -457,7 +457,7 @@ export const WoListImageModal = ({
                               )
                                 ? `file://${activeObject?.original_file_path}`
                                 : activeObject?.original_file_path,
- 
+
                               //   activeObject?.thumbnail?.includes(
                               //     Strings.BASE64,
                               //   )
@@ -473,7 +473,7 @@ export const WoListImageModal = ({
                                   ? '100%'
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
- 
+
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}
@@ -649,7 +649,7 @@ export const WoListImageModal = ({
                 ''
               )}
             </View>
- 
+
             {/* <View style={WoListImgModalStyles.bottomView}>
               {!loading && Index > 0 && attachmentsLoaded && (
                 <View>
@@ -714,7 +714,7 @@ export const WoListImageModal = ({
     </Modal>
   );
 };
- 
+
 const styles = StyleSheet.create({
   audiocontainer: orientation => ({
     width: '100%',
