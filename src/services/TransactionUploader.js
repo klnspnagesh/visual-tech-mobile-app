@@ -21,8 +21,6 @@
 //     const transactions = await getTransactions();
 //     console.log(transactions,'imp999t');
 
-
-
 //     // Filter out transactions that have already been processed
 //     const newTransactions = transactions?.filter(
 //       (data) => !processedTransactionIds.has(data?.transaction_id)
@@ -103,7 +101,6 @@
 //         const result = await response.json();
 //         GconsoleLog('Transaction uploaded successfully:',result);
 
-
 //       // Mark transaction as processed
 //       processedTransactionIds.add(transaction?.transaction_id);
 //       updateMobileClientOnSuccessfulServerRequest(
@@ -127,46 +124,52 @@
 //   }
 // };
 
-
-
-
-import { GconsoleLog } from '../Helpers/Helpers';
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN, transactionType } from '../utils/constants';
-import { EditTransactionFun, getTransactions, UpdateDependentTransactionFun, updateMobileClientOnSuccessfulServerRequest } from './DbInteractor';
-import { getUserFromStorageAsync } from './LocalStorage';
+import {GconsoleLog} from '../Helpers/Helpers';
+import {
+  ACCEPT,
+  APIMETHODS,
+  BEARER_VALUE,
+  CONTENT_TYPE,
+  TOKEN,
+  transactionType,
+} from '../utils/constants';
+import {
+  EditTransactionFun,
+  getTransactions,
+  UpdateDependentTransactionFun,
+  updateMobileClientOnSuccessfulServerRequest,
+} from './DbInteractor';
+import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
 
-export const uploadTransactions = async (transactionProcessFunctionComplete) => {
+export const uploadTransactions = async transactionProcessFunctionComplete => {
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    if (!isConnected){
-      GconsoleLog('No Internet Connection',isConnected);
+    if (!isConnected) {
+      GconsoleLog('No Internet Connection', isConnected);
       return;
     }
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
 
-
-
-
     // Filter out transactions that have already been processed
     const newTransactions = transactions?.filter(
-      (data) => !processedTransactionIds.has(data?.transaction_id)
+      data => !processedTransactionIds.has(data?.transaction_id),
     );
 
-    if (newTransactions === null){
+    if (newTransactions === null) {
       GconsoleLog('There are repeated transaction IDs.');
       return;
     }
 
     if (newTransactions.length === 0) {
-      GconsoleLog('No new transactions to upload.',new Date());
+      GconsoleLog('No new transactions to upload.', new Date());
       return;
     }
 
@@ -180,93 +183,105 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
 
     // await EditTransactionFun(client_id,table_name);
 
-      console.log(transactions[0].request_uri,"k99999")
-      console.log(transactions[0].table_name,"k99999")
-      console.log(transactions[0].client_id,"k99999")
-      console.log(transactions[0].transaction_type,"k99999")
-      console.log(transactions[0].exchangeId,"k99999")
+    console.log(transactions[0].request_uri, 'k99999');
+    console.log(transactions[0].table_name, 'k99999');
+    console.log(transactions[0].client_id, 'k99999');
+    console.log(transactions[0].transaction_type, 'k99999');
+    console.log(transactions[0].exchangeId, 'k99999');
+    console.log(transactions[0].transaction_data, 'k99999');
 
-        let bodyData;
-        let transType;
-        if (transactions[0].table_name === 'Notes') {
-          const jsonData = JSON.parse(transactions[0].transaction_data);
-            bodyData  = {
-            device_local_db_id: 2, //client side transaction id
-            device_id: 12,
-            action: 'post',
-            uuid: transactions[0].client_id,
-            reference_type:0,
-            data:jsonData,
-          };
-          transType = transactionType.TYPE_ADD_NOTES;
-        } else if (transactions[0].table_name === 'work_order') {
-          const jsonData = JSON.parse(transactions[0].transaction_data);
-            bodyData  = {
-            device_local_db_id: 2, //client side transaction id
-            device_id: 12,
-            action: 'post',
-            uuid: transactions[0].client_id,
-            reference_type:100,
-            data:jsonData,
-          };
-          transType = transactions[0].transaction_type === 'Add' ? 'Add WORK ORDER' : 'Edit WORK ORDER';
-        } else if (transactions[0].table_name === 'equipment') {
-          const jsonData = JSON.parse(transactions[0].transaction_data);
-            bodyData = {
-            device_local_db_id: 2, // client side transaction id
-            device_id: 12,
-            action: 'post',
-            uuid: transactions[0].client_id,
-            reference_type:100,
-            data: jsonData.data,
-          };
-          transType = transactions[0].transaction_type === 'Add' ? 'Add Equipment' : 'Edit Equipment';
-        } else {
-          console.log('No table_name');
-        }
+    let bodyData;
+    let transType;
+    if (transactions[0].table_name === 'Notes') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = {
+        device_local_db_id: 2, //client side transaction id
+        device_id: 12,
+        action: 'post',
+        uuid: transactions[0].client_id,
+        reference_type: 0,
+        data: jsonData,
+      };
+      transType = transactionType.TYPE_ADD_NOTES;
+    } else if (transactions[0].table_name === 'work_order') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = {
+        device_local_db_id: 2, //client side transaction id
+        device_id: 12,
+        action: 'post',
+        uuid: transactions[0].client_id,
+        reference_type: 100,
+        data: jsonData,
+      };
+      transType =
+        transactions[0].transaction_type === 'Add'
+          ? 'Add WORK ORDER'
+          : 'Edit WORK ORDER';
+    } else if (transactions[0].table_name === 'equipment') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = {
+        device_local_db_id: 2, // client side transaction id
+        device_id: 12,
+        action: 'post',
+        uuid: transactions[0].client_id,
+        reference_type: 100,
+        data: jsonData.data,
+      };
+      transType =
+        transactions[0].transaction_type === 'Add'
+          ? 'Add Equipment'
+          : 'Edit Equipment';
+    } else if (transactions[0].table_name === 'tags') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = {
+        device_local_db_id: 1,
+        device_id: 1,
+        action: 'post',
+        uuid: transactions[0].client_id,
+        reference_type: 100,
+        data: jsonData,
+      };
+      transType =
+        transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
+    } else {
+      console.log('No table_name');
+    }
+    const response = await fetch(transactions[0].request_uri, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`,
+      },
+      body: JSON.stringify(bodyData),
+    });
 
-        const response = await fetch(
-          transactions[0].request_uri,
-          {
-            method: APIMETHODS.POST,
-            headers: {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
-            },
-            body: JSON.stringify(bodyData),
-          }
-        );
+    if (!response.ok) {
+      throw new Error(
+        `Failed to upload transaction with ID: ${transactions[0].transaction_id}`,
+      );
+    }
 
-        if (!response.ok) {
-          throw new Error(`Failed to upload transaction with ID: ${transactions[0].transaction_id}`);
-        }
+    const result = await response.json();
+    GconsoleLog('Transaction uploaded successfully:', result);
 
-        const result = await response.json();
-        GconsoleLog('Transaction uploaded successfully:',result);
-
-
-      // Mark transaction as processed
-      processedTransactionIds.add(transactions[0].transaction_id);
-      updateMobileClientOnSuccessfulServerRequest(
-        transactions[0].transaction_id,
-        transactions[0].client_id,
-        result?.data,
-        transactions[0].client_id,
-        transType,
-        transactions[0].table_name,);
+    // Mark transaction as processed
+    processedTransactionIds.add(transactions[0].transaction_id);
+    updateMobileClientOnSuccessfulServerRequest(
+      transactions[0].transaction_id,
+      transactions[0].client_id,
+      result?.data,
+      transactions[0].client_id,
+      transType,
+      transactions[0].table_name,
+    );
   } catch (error) {
-    GconsoleLog('Error uploading transactions:',error);
-
+    GconsoleLog('Error uploading transactions:', error);
   } finally {
-    if (transactionProcessFunctionComplete !== undefined){
+    if (transactionProcessFunctionComplete !== undefined) {
       transactionProcessFunctionComplete();
     } else {
       GconsoleLog('finished transaction upload');
     }
   }
 };
-
-
-
-

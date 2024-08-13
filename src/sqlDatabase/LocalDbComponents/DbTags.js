@@ -48,6 +48,7 @@ export const inserttaglistFn = async item => {
 
   return tagArray;
 };
+
 export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -111,3 +112,148 @@ export const getCusttagDetails = async customer_id => {
   });
 };
 export default inserttaglistFn;
+
+export const createandUpdateTagFn = async (tagItem, uuid) => {
+  return new Promise((resolve, reject) => {
+    try {
+      // Begin a transaction
+      db.transaction(async tx => {
+        // First, check if the tag already exists
+        tx.executeSql(
+          'SELECT * FROM tag WHERE tag_id = ?',
+          [tagItem?.tag_id ? tagItem?.tag_id : uuid],
+          async (tx, results) => {
+            if (results.rows.length > 0) {
+              // Update the existing tag
+              tx.executeSql(
+                'UPDATE tag SET sponsor_id = ?, work_order_id = ?, tag_data = ?, created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, color = ?, reference_type = ?, reference_id = ?, edit_allowed = ?, uuid_id = ? WHERE tag_id = ?',
+                [
+                  tagItem.sponsor_id || 0,
+                  tagItem.work_order_id || 0,
+                  tagItem.tag_data ? tagItem.tag_data : tagItem.name,
+                  tagItem.created_by || '',
+                  tagItem.modified_by || '',
+                  tagItem.created_date || '',
+                  tagItem.modified_date || '',
+                  tagItem.color || '',
+                  tagItem.reference_type
+                    ? tagItem.reference_type
+                    : tagItem.referenceType || 0,
+                  tagItem.reference_id
+                    ? tagItem.reference_id
+                    : tagItem.referenceId,
+                  tagItem.edit_allowed || '',
+                  tagItem.uuid_id ? tagItem.uuid_id : uuid,
+                  tagItem.tag_id ? tagItem.tag_id : uuid,
+                ],
+                async (innertx, results) => {
+                  if (results.rowsAffected > 0) {
+                    console.log(results, 'update createandUpdateTagFn');
+                    // Resolve with the updated tag details
+                    resolve(tagItem);
+                  } else {
+                    reject(new Error('Failed to update the tag'));
+                  }
+                },
+                error => {
+                  console.error('Error updating tag:', error);
+                  reject(error);
+                },
+              );
+            } else {
+              // Insert a new tag if it doesn't exist
+              tx.executeSql(
+                'INSERT INTO tag (tag_id, sponsor_id, work_order_id, tag_data, created_by, modified_by, created_date, modified_date, color, reference_type, reference_id, edit_allowed, uuid_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                  tagItem.tag_id ? tagItem.tag_id : uuid,
+                  tagItem.sponsor_id || 0,
+                  tagItem.work_order_id || 0,
+                  tagItem.tag_data ? tagItem.tag_data : tagItem.name,
+                  tagItem.created_by || '',
+                  tagItem.modified_by || '',
+                  tagItem.created_date || '',
+                  tagItem.modified_date || '',
+                  tagItem.color || '',
+                  tagItem.reference_type || 0,
+                  tagItem.reference_id || 0,
+                  tagItem.edit_allowed || '',
+                  tagItem.uuid_id ? tagItem.uuid_id : uuid,
+                ],
+                async (innertx, results) => {
+                  if (results.rowsAffected > 0) {
+                    console.log(results, 'INSERT createandUpdateTagFn');
+                    // Resolve with the inserted tag details
+                    resolve(tagItem);
+                  } else {
+                    reject(new Error('Failed to insert the tag'));
+                  }
+                },
+                error => {
+                  console.error('Error inserting tag:', error);
+                  reject(error);
+                },
+              );
+            }
+          },
+          error => {
+            console.error('Error checking tag existence:', error);
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction error:', error);
+      reject(error); // Rethrow the error to be caught by the caller
+    }
+  });
+};
+
+export const updateTagFnWithUUID = async (tagItem, uuid) => {
+  return new Promise((resolve, reject) => {
+    try {
+      // Begin a transaction
+      db.transaction(async tx => {
+        // Update the existing tag
+        tx.executeSql(
+          'UPDATE tag SET tag_id = ? , sponsor_id = ?, work_order_id = ?, tag_data = ?, created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, color = ?, reference_type = ?, reference_id = ?, edit_allowed = ?, uuid_id = ? WHERE tag_id = ?',
+          [
+            tagItem.tag_id,
+            tagItem.sponsor_id || 0,
+            tagItem.work_order_id || 0,
+            tagItem.tag_data || '',
+            tagItem.created_by || '',
+            tagItem.modified_by || '',
+            tagItem.created_date || '',
+            tagItem.modified_date || '',
+            tagItem.color || '',
+            tagItem.reference_type || 0,
+            tagItem.reference_id || 0,
+            tagItem.edit_allowed || '',
+            tagItem.uuid_id,
+            uuid,
+          ],
+          async (innertx, results) => {
+            if (results.rowsAffected > 0) {
+              console.log(results, 'update updateTagFn');
+              // Resolve with the updated tag details
+              resolve(tagItem);
+            } else {
+              reject(
+                new Error(
+                  'Failed to update the tag: No tag found with the provided ID',
+                ),
+              );
+            }
+          },
+          error => {
+            console.error('Error updating tag:', error);
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction error:', error);
+      reject(error); // Rethrow the error to be caught by the caller
+    }
+  });
+};

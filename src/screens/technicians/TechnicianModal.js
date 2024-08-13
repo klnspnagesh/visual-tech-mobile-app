@@ -153,7 +153,7 @@ const TechnicianModal = ({...props}) => {
                           </Text>
                           <Image
                             source={require(ChatImg)}
-                            style={{marginLeft: 8}}
+                            style={{marginLeft: 4, resizeMode: 'contain'}}
                           />
                         </View>
                       </TouchableOpacity>

@@ -64,7 +64,6 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  console.log(route, 'routeroute');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -187,15 +186,6 @@ const DetailHeaderModal = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(
-      img,
-      // item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-      'sudheer',
-    );
-
     // const res = await getWorkOrderAttachments(route.sono);
     // console.log(res, 'line18787');
     // // item?.attachment_list?.push(img);

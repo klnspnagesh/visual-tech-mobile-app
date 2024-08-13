@@ -274,7 +274,6 @@ const WorkFlow = ({
   }, []);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE928dfdfd9');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
@@ -346,7 +345,6 @@ const WorkFlow = ({
     if (ifExist > 0) {
       await woresponse(sono)
         .then(woresult => {
-          console.log(woresult[0], 'line326656');
           setworkflows(woresult[0]);
           setWWflowsMain(woresult[0]);
           setLoading(false);
@@ -420,7 +418,7 @@ const WorkFlow = ({
                 );
 
                 let res = await fetchSingeResultSet(filteredData);
-                console.log(res, 'line405555');
+
                 // setSingeEntity(res);
                 setmemoryBoardNote(res);
               } else {

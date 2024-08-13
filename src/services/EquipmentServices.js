@@ -35,7 +35,6 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log(inpObj, 'eqptonb');
   try {
     addTransactionInUUID(inpObj, inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -99,7 +98,6 @@ export const addEquipmentFun = async (
         .then(async resJson => {
           const isSuccess = resJson != null && resJson?.success;
           if (isSuccess) {
-            console.log(resJson, 'linekdgfkjshgd');
             // Update Transaction if Success
             await UpdateTransactionFun(
               resJson.data != null ? true : false,
@@ -160,7 +158,6 @@ export const addEquipmentFun = async (
       equipment_id,
     } = inpObj || {};
 
-    console.log(equipmentResponse, 'lkinelkdb');
     const offlineinpObj = {
       equipment_id: equipmentResponse?.equipment_id
         ? equipmentResponse?.equipment_id

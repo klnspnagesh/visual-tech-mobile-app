@@ -49,7 +49,6 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  console.log(mBoardProps, 'line522');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -84,7 +83,6 @@ const AddMemoryBoardNote = ({
   };
 
   const saveMemoryBoardNote = async () => {
-    console.log(EQUIPMENTID, 'line78878');
     try {
       if (description.trim() !== '') {
         let InpObj = {};
@@ -135,10 +133,8 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          console.log(InpObj, 'line1444');
           const result = await addMemoryBoardNoteAsync(InpObj);
 
-          console.log(result, 'line13666');
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);

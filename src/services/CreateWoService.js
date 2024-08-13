@@ -33,7 +33,6 @@ export const createWorkOrderasync = async (
   uuid,
   route,
 ) => {
-  console.log(createWorkOrderData, 'line213343');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -110,19 +109,16 @@ export const createWorkOrderasync = async (
           route.params.uuid_id ? route.params.uuid_id : uuid,
         );
       } else {
-        console.log('Error in responseData Create Work Order');
       }
       return responseData;
     }
   } catch (error) {
-    console.log(error, 'Work order Error');
     throw error;
   }
 };
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'woDetailswoDetails');
 
   try {
     return new Promise((resolve, reject) => {
@@ -156,7 +152,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-            console.log(workordersAdditionalField, 'woDetailswoDetailsresult');
+
             resolve(workordersAdditionalField);
           },
           error => {
@@ -390,7 +386,7 @@ export const getContactList = async cusID => {
 
 export const getWODuplicateList = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'sponsor_id');
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -33,7 +33,6 @@ export const countByServiceOrderId = async id => {
 };
 
 export const getContentNoteBasedOnWOrderWorkflowId = async id => {
-  console.log(id, 'concontentNoteRes');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -47,7 +46,7 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
                 contentNoteRes = true;
               }
             }
-            console.log(contentNoteRes, 'concontentNoteRes');
+
             resolve(contentNoteRes);
           },
           error => {
@@ -60,7 +59,6 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
 };
 
 export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
-  console.log(id, 'concontentNoteRes');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -74,7 +72,7 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
                 choiceResult = true;
               }
             }
-            console.log(choiceResult, 'concontentNoteRes');
+
             resolve(choiceResult);
           },
           error => {

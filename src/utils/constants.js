@@ -261,8 +261,8 @@ export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 3;
-export const FONTDECREASERANGE = -3;
+export const FONTINCREASERANGE = 2.5;
+export const FONTDECREASERANGE = -2.5;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
@@ -483,7 +483,7 @@ export const TransactionTable_Values = {
   Id: 'Id : ',
   Date: 'Date : ',
   Title: 'Title : ',
-  uuid:'uuid :',
+  uuid: 'uuid :',
   Content: 'Content : ',
   Work_Order_Id: 'Work Order Id : ',
   Created_By: 'Created By : ',
@@ -513,9 +513,8 @@ export const TransactionTable_Values = {
   SELECT_Sponsor: 'SELECT * from sponsor',
   SELECT_Workflow_step: 'SELECT * from workflow_step',
   SELECT_Contact: 'SELECT * from Contact',
-  SELECT_Work_order_equipment : 'SELECT * from work_order_equipment ',
+  SELECT_Work_order_equipment: 'SELECT * from work_order_equipment ',
   SELECT_UUID: 'SELECT * from uuid',
-
 };
 
 export const dropdownOptions = [
@@ -689,18 +688,26 @@ export const mappingsMeasurement = {
   },
 };
 
+// export const transactionType = {
+//   TYPE_ADD_EQUIPMENT: 'Add Equipment',
+//   TYPE_ADD_NOTES: 'Add Notes',
+//   TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
+//   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
+//   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+// };
 
 export const transactionType = {
-  TYPE_ADD_EQUIPMENT:'Add Equipment',
-  TYPE_ADD_NOTES:'Add Notes',
-  TYPE_ADD_WORK_ORDER:'Add WORK ORDER',
-  TYPE_EDIT_WORK_ORDER:'Edit WORK ORDER',
-  TYPE_EDIT_EQUIPMENT:'Edit Equipment',
+  TYPE_ADD_EQUIPMENT: 'Add Equipment',
+  TYPE_ADD_NOTES: 'Add Notes',
+  TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
+  TYPE_ADD_TAGS: 'Add Tags',
+  TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
+  TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+  TYPE_EDIT_TAGS: 'Edit Tags',
 };
 
 export const transactionTypePriority = {
-  Add:1,
-  Edit:2,
-  Delete:3,
+  Add: 1,
+  Edit: 2,
+  Delete: 3,
 };
-

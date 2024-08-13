@@ -37,7 +37,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [cusNo, setCusNo] = useState(null);
   const [interFaceNo, setInterFaceNo] = useState(null);
-  const [clientID, setClientID] = useState('ani');
+  const [clientID, setClientID] = useState('');
   const uuid = Uuid();
   const isConnected = useIsConnected();
 

@@ -345,7 +345,7 @@ const MemoryBoardModalPreview = ({
                           {/* </ScrollView> */}
                         </View>
 
-                        <View style={styles.btnsView}>
+                        <View style={styles.removebtnView}>
                           <TouchableOpacity
                             onPress={() =>
                               handlePress(
@@ -604,7 +604,7 @@ const MemoryBoardModalPreview = ({
                           </View>
                         </View>
 
-                        <View style={styles.btnsView}>
+                        <View style={styles.removebtnView}>
                           <TouchableOpacity
                             onPress={() =>
                               handlePress(
@@ -618,7 +618,10 @@ const MemoryBoardModalPreview = ({
                               )
                             }
                             style={styles.secondbtn3}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                              }}>
                               <Image
                                 style={{
                                   height: increaseIconSize(16, iconSize),
@@ -906,7 +909,7 @@ const MemoryBoardModalPreview = ({
                             />
                           </View>
 
-                          <View style={styles.btnsView}>
+                          <View style={styles.removebtnView}>
                             <TouchableOpacity
                               onPress={() =>
                                 handlePress(
@@ -1106,7 +1109,7 @@ const MemoryBoardModalPreview = ({
                             />
                           </View>
 
-                          <View style={styles.btnsView}>
+                          <View style={styles.removebtnView}>
                             <TouchableOpacity
                               onPress={() =>
                                 handlePress(
@@ -1475,7 +1478,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '45%',
+    height: orientation === Varaitions.LANDSCAPE ? '50%' : '47%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -1521,6 +1524,12 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 6,
   },
+  removebtnView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 6,
+    // width: WINDOWWIDTH,
+  },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
@@ -1546,7 +1555,7 @@ const styles = StyleSheet.create({
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
-    width: '57%',
+    width: '70%',
     borderColor: Colors.black,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

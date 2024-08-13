@@ -101,6 +101,7 @@ const CustomerModal = ({
                       style={{
                         flexDirection: 'row',
                         justifyContent: 'center',
+                        marginTop: 4,
                       }}>
                       <TouchableOpacity
                         onPress={() => {

@@ -60,7 +60,6 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(route, 'line99999');
   const sono = route?.params?.custItem;
 
   // const custItem = route?.params.custNumber
@@ -143,9 +142,9 @@ const CustInfo = ({route, navigation, data}) => {
               customerData.push(results.rows.item(i));
             }
             await getMemoryInfo(customerData);
-            // console.log(getMemoryfun, 'infooooo');
+
             setLoading(false);
-            console.log(customerData, 'line245555');
+
             // setCustomerData(customerData);
 
             let customerNotesRes = await findByCustomerId(
@@ -220,7 +219,6 @@ const CustInfo = ({route, navigation, data}) => {
     setLoading(false);
   }, [route?.params?.custItem]);
   const getMemoryInfo = async customerData => {
-    console.log(customerData, 'line257787');
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where reference_type=? and work_order_id=?',
@@ -231,7 +229,7 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-            console.log(memoryNoteData, 'line179999');
+
             // Filter memoryNoteData to remove items with reference_type equal to 100
             // const filteredData = memoryNoteData.filter(
             //   item => item.reference_type !== 100,
@@ -244,17 +242,13 @@ const CustInfo = ({route, navigation, data}) => {
             // const combinedData = [...memoryNoteData, ...customerData];
 
             const combinedData = memoryNoteData.map(item => {
-              console.log(customerData, 'line28999');
               return {...item, ...(customerData[0] || {})};
             });
-            console.log(combinedData[0], 'CombinedData');
+
             let addedData = {...combinedData[0], type: 'CUSTOMER'};
-            console.log(addedData, 'addedData');
 
             setmemoryBoardNote(addedData);
             // setCustomerData({...combinedData[0], type: 'CUSTOMER'});
-
-            console.log(memoryBoardNote, 'line2878');
           } else {
             // Handle case when there are no results
           }
@@ -271,9 +265,7 @@ const CustInfo = ({route, navigation, data}) => {
   // }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
-      console.log(prevNotes, 'line8927');
       return prevNotes;
     });
     setIsInMemoryBoard(false);

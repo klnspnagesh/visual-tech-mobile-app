@@ -56,7 +56,6 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
-  console.log(route,'nane999t')
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
@@ -74,13 +73,11 @@ const DynamicHeader = ({
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
-  const [sono,setSono] = useState();
+  const [sono, setSono] = useState();
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
   let orientation;
-
-
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -185,7 +182,7 @@ const DynamicHeader = ({
                     nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
                   ]}>
                   {Strings.WORKORDER3}
-                  {route?.interfacenumber ? route?.interfacenumber : route.sono }
+                  {route?.interfacenumber ? route?.interfacenumber : route.sono}
                 </Text>
               </TouchableOpacity>
             )}
@@ -225,7 +222,7 @@ const DynamicHeader = ({
                     onPress={() => {
                       SubNavigation({
                         to: 'CreateWorkOrderUi',
-                        params: {...route, type:'Edit',uuid_id:sono},
+                        params: {...route, type: 'Edit', uuid_id: sono},
                         navigation: navigation,
                       });
                     }}>

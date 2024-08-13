@@ -60,11 +60,11 @@ const AddTechnician = ({navigation, route}) => {
     setLoading(true);
     try {
       const res = await getContactsAsync();
-      console.log(res, 'line74');
+
       const user = await getUserFromStorageAsync(EMP_NAME);
-      console.log(user, 'liner');
+
       const deviceDetailsList = await getDeviceDetailsList();
-      console.log(deviceDetailsList, 'line65');
+
       const technicianList = res.filter(
         item =>
           item.name !== user &&
@@ -72,14 +72,13 @@ const AddTechnician = ({navigation, route}) => {
       );
 
       const lastDeviceDetailsByTechnician = {};
-      console.log(technicianList, 'line77');
-      console.log(deviceDetailsList, 'device');
+
       deviceDetailsList.forEach(device => {
         const matchingTechnician = technicianList.find(
           // tech => JSON.parse(tech.id) === device.technician_id,
           tech => tech.id === device.technician_code,
         );
-        console.log(matchingTechnician, 'linematchingTechnician');
+
         if (matchingTechnician) {
           const deviceWithTechnician = {
             ...device,
@@ -95,13 +94,11 @@ const AddTechnician = ({navigation, route}) => {
       const lastDeviceDetailsList = Object.values(
         lastDeviceDetailsByTechnician,
       );
-      console.log(lastDeviceDetailsList, 'line838');
+
       setTechList(lastDeviceDetailsList);
       setTempTechList(lastDeviceDetailsList);
       setLoading(false);
-    } catch (err) {
-      console.log(err, 'line100');
-    }
+    } catch (err) {}
   }, []);
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);

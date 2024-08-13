@@ -113,6 +113,41 @@ const EquipementUI = ({
     uuid,
   );
 
+  // useEffect(() => {
+  //   if (IsConnected === true && params?.type === 'Add') {
+  //     setEquipID(0);
+  //   } else if (
+  //     IsConnected === false &&
+  //     params?.type === 'Add' &&
+  //     params?.equipObj?.equipment_id === undefined
+  //   ) {
+  //     setEquipID(uuid);
+  //   } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
+  //     setEquipID(params?.equipObj?.equipment_id);
+  //   } else if (
+  //     IsConnected === false &&
+  //     clientId !== '' &&
+  //     params?.type === 'Edit'
+  //   ) {
+  //     setEquipID(clientId);
+  //   } else if (
+  //     IsConnected === true &&
+  //     data?.equipObj?.equipment_id !== '' &&
+  //     params?.type === 'Edit'
+  //   ) {
+  //     setEquipID(data?.equipObj?.equipment_id);
+  //   } else {
+  //     setEquipID(params?.equipment_id);
+  //   }
+  // }, [
+  //   IsConnected,
+  //   clientId,
+  //   data?.equipObj?.equipment_id,
+  //   equipID,
+  //   params,
+  //   uuid,
+  // ]);
+
   useEffect(() => {
     if (IsConnected === true && params?.type === 'Add') {
       setEquipID(0);

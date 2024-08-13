@@ -1,7 +1,6 @@
 import db from '../SqliteMainDb';
 
 export const createandUpdateWoFn = async woitem => {
-  console.log(woitem, 'CREATEWO999T');
   try {
     db.transaction(async tx => {
       tx.executeSql(

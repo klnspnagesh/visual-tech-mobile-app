@@ -58,7 +58,6 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
-  console.log(route, 'line29797');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -89,7 +88,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
-  console.log(workOrderData?.description, 'line76567');
+
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description !== undefined
       ? workOrderData?.description?.length
@@ -1075,10 +1074,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     }));
                                   }}
                                   onContentSizeChange={e => {
-                                    console.log(
-                                      e.nativeEvent.contentSize.height,
-                                      'lineheight',
-                                    );
                                     if (workOrderData.description?.length > 0) {
                                       setInputHeights(
                                         17 + e.nativeEvent.contentSize.height,

@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.3,
+    // letterSpacing: 0.2,
     color: focused ? Colors.black : Colors.grey35,
   }),
 });

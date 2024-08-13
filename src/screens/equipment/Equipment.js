@@ -238,7 +238,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView>
+                  <ScrollView style={{marginTop: 5}}>
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

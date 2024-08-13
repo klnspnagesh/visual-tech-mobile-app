@@ -256,7 +256,7 @@ export const CustModal = {
   CALLCHATLOCWIDTH: '33.33%',
 };
 export const HeaderValues = {
-  HEIGHT: 50,
+  HEIGHT: 45,
   WIDTH: WINDOWWIDTH,
 };
 

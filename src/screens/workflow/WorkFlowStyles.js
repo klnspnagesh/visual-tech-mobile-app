@@ -165,6 +165,12 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 2,
     marginTop: 6,
   }),
+  titleAttachImgYESView: iconSize => ({
+    height: increaseIconSize(36, iconSize),
+    width: increaseIconSize(36, iconSize),
+    borderRadius: 2,
+    marginTop: 6,
+  }),
   titleAttachEqptView: iconSize => ({
     height: increaseIconSize(25, iconSize),
     width: increaseIconSize(25, iconSize),
@@ -209,7 +215,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   cmpltBtnSubView: {
     height: 35,
-    width: (WINDOWWIDTH * 50) / 100,
+    width: (WINDOWWIDTH * 55) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 6,
     borderWidth: 1,
@@ -391,6 +397,8 @@ export const WorkFlowStyles = StyleSheet.create({
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // backgroundColor: 'red',
+    // paddingRight: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -612,7 +620,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(24, iconSize),
     marginTop: 4,
   }),
-  userIconView: {marginRight: 6, marginTop: 4},
+  userIconView: {marginTop: 4},
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),
@@ -629,7 +637,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 1}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({
@@ -637,12 +645,10 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
-    marginLeft: 5,
+    // marginLeft: 5,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 70) / 100
-        : SearchDimensions.WIDTHAUTO,
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 70) / 100 : '98%',
   }),
 });

@@ -475,7 +475,7 @@ const Workorderstyles = StyleSheet.create({
     // marginBottom: 10,
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop:'2%',
+    // marginTop: '2%',
   },
   eqptIconStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),

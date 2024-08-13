@@ -69,8 +69,10 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
+
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import {Uuid} from '../../services/Uuid';
+import {postTagsAsync} from '../../services/TagService';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -86,7 +88,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
-  console.log(route, 'route999t');
+
+  const uuid = Uuid();
 
   const {fontSize, iconSize} = useFontSize();
 
@@ -270,8 +273,21 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
   // };
 
-  const handleNewTagPush = tag => {
-    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+  // const handleNewTagPush = tag => {
+  //   setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+  //   setServiceId('');
+  // };
+
+  const handleNewTagPush = async tag => {
+    const inpObj = {
+      work_order_id: sono,
+      referenceType: tag?.referenceType,
+      referenceId: tag?.referenceId,
+      name: tag?.name,
+      color: tag?.color,
+    };
+    const res = await postTagsAsync(inpObj, uuid);
+    setworkodrDetailsTags(prevTags => [...prevTags]);
     setServiceId('');
   };
 
@@ -315,7 +331,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
-    console.log(res?.WorkOrderDetails?.equipments, 'lineeqpts');
+
     setcontactDisplayObj(
       res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
     );
@@ -418,7 +434,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
@@ -1004,19 +1019,19 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={WoDetailsStyles.contactsSubView}>
                     <View style={WoDetailsStyles.iconTxtView}>
                       <View style={WoDetailsStyles.iconTxtView}>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                           onPress={() => {
                             contactModalOpen(contactDisplayObj);
                             setNewContact(contactDisplayObj);
                             setEditContactModal(!editContactModal);
-                          }}>
-                          <View>
-                            <Image
-                              source={CONTACT_USER}
-                              style={WoDetailsStyles.contactUserImg(iconSize)}
-                            />
-                          </View>
-                        </TouchableOpacity>
+                          }}> */}
+                        <View>
+                          <Image
+                            source={CONTACT_USER}
+                            style={WoDetailsStyles.contactUserImg(iconSize)}
+                          />
+                        </View>
+                        {/* </TouchableOpacity> */}
                         <View style={WoDetailsStyles.custText}>
                           <Text style={CreateWoUiStyles.ContactText(fontSize)}>
                             {' '}

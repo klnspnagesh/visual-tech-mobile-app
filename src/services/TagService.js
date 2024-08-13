@@ -7,6 +7,18 @@ import {
   DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
+import {
+  addTransactionInUUID,
+  UpdateTransactionIdInUUID,
+  UpdateTransactionInUUID,
+} from './uuidOperations';
+import NetInfo from '@react-native-community/netinfo';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+  UpdateTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 
 // export const postTagsAsync = async InpObj => {
 
@@ -35,35 +47,91 @@ import {
 //     return res;
 //   } catch (error) {}
 // };
-export const postTagsAsync = async InpObj => {
-  try {
-    // Get user token from storage
-    const token = await getUserFromStorageAsync(TOKEN);
 
-    // Fetch data from API
-    const response = await RNFetchBlob.config({
-      trusty: true,
-    }).fetch(
-      APIMETHODS.GET,
-      `https://dev-api.9packsoftware.com/tag/name/${InpObj}`, // Using template literals for URL
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+export const postTagsAsync = async (inputObj, uuid) => {
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    addTransactionInUUID(inputObj, uuid);
+
+    const requestUrl = DEV_NINEPACK_URL + '/tag/addTagUuid';
+    const obj = {
+      device_local_db_id: 1,
+      device_id: 1,
+      action: 'post',
+      uuid: uuid,
+      reference_type: 100,
+      data: {
+        work_order_id: inputObj?.work_order_id,
+        referenceType: inputObj?.referenceType,
+        referenceId: inputObj?.referenceId,
+        name: inputObj?.name,
+        color: inputObj?.color,
       },
+    };
+
+    await insertTransactionFun(
+      'tags',
+      'Add',
+      0, // Zero
+      isConnected,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(inputObj),
+      isConnected,
     );
 
-    // Check if response status is OK
-    if (response.info().status === 200) {
-      // Parse response JSON
-      const responseData = await response.json();
+    const transId = await getTransactionIdFun(uuid);
 
-      return responseData; // Return response data
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuid,
+    );
+
+    if (!isConnected) {
+      const res = await createandUpdateTagFn(inputObj, uuid);
+      return res;
     } else {
-      // Handle other HTTP status codes if needed
-      return null; // Return null or throw an error
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
+      const response = await fetch(requestUrl, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(obj),
+      });
+
+      const responseData = await response.json();
+      if (responseData?.success === true) {
+        const res = await createandUpdateTagFn(
+          responseData?.data?.tag?.tagsResponse,
+          uuid,
+        );
+        await UpdateTransactionFun(
+          isConnected ? true : false,
+          responseData?.data?.tag?.tagsResponse != null &&
+            responseData?.data?.tag?.tagsResponse?.tag_id != null
+            ? Number(responseData?.data?.tag?.tagsResponse?.tag_id)
+            : 0, // zero
+          uuid, // Client-TransactionId
+          responseData?.data ? JSON.stringify(responseData?.data) : null,
+        );
+
+        await UpdateTransactionInUUID(
+          responseData?.data?.tag,
+          transId[0].transaction_id, // Client-TransactionId
+          uuid,
+        );
+        return res;
+      } else {
+        console.log('Error in responseData Create Work Order');
+      }
     }
   } catch (error) {
-    return null; // Return null or throw an error
+    console.log(error, 'Work order Error');
+    throw error;
   }
 };

@@ -124,7 +124,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
-      console.log(prev, 'prevprev');
+
       setPreviousSelecetedWorkflows(prev);
       setPreviousSelecetedWorkflows2(prev);
     };
@@ -993,7 +993,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 20}}>
+              <View style={{width: 24}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}

@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
 
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '80%',
+    width: '77%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,

@@ -16,7 +16,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
-  console.log(item, 'line1999');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -101,7 +100,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
               <Text
                 style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
@@ -118,7 +117,16 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   }}>
                   Customer Name :
                 </Text>
-                <Text numberOfLines={1} style={{marginLeft: 5, width: '60%'}}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    marginLeft: 5,
+                    width: '60%',
+                    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                    fontFamily: FontsFamily.SOFIAPRO,
+                    color: 'black',
+                    paddingHorizontal: 5,
+                  }}>
                   {item.customer_name}
                 </Text>
               </View>
@@ -143,7 +151,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-            console.log(item, 'eqpttt');
+
             // setworkflowflag(true);
             // seteqptflag(true);
             setSelectedItem(item);
@@ -263,7 +271,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
-            console.log(item, 'workflow25444');
+
             setSelectedItem(item);
           }}>
           <View>

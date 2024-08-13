@@ -700,7 +700,6 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(inputitem, 'line725');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1090,7 +1089,6 @@ const WorkFlowSteps = ({
       </View>
     );
   };
-  console.log('newLoggerrrr55555state state', selectedDay);
 
   return (
     <View
@@ -3445,7 +3443,7 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/statusList.png')}
+                    source={require('../../assets/Images/statusimg.png')}
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
@@ -3792,7 +3790,7 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/No_Step.png')}
+                    source={require('../../assets/Images/yesnoimg.png')}
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>

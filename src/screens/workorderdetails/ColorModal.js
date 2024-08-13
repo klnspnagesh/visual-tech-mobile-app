@@ -113,7 +113,7 @@ const ColorModal = ({
         });
         item.sort((a, b) => b.tag_id - a.tag_id);
 
-        await inserttaglistFn(item, serviceId);
+        // await inserttaglistFn(item, serviceId);
 
         handleClearAction();
       };

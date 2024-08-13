@@ -45,25 +45,25 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
   const handleIncreaseFont = () => {
     if (fontSize < FONTINCREASERANGE) {
-      updateFontSize(fontSize + 1);
+      updateFontSize(fontSize + 0.5);
     }
   };
 
   const handleIncreaseIcon = () => {
     if (iconSize < FONTINCREASERANGE) {
-      updateIconSize(iconSize + 1);
+      updateIconSize(iconSize + 0.5);
     }
   };
 
   const handleDecreaseFont = () => {
     if (fontSize > FONTDECREASERANGE) {
-      updateFontSize(fontSize - 1);
+      updateFontSize(fontSize - 0.5);
     }
   };
 
   const handleDecreaseIcon = () => {
     if (iconSize > FONTDECREASERANGE) {
-      updateIconSize(iconSize - 1);
+      updateIconSize(iconSize - 0.5);
     }
   };
 
