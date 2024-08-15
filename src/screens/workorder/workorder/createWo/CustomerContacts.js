@@ -28,7 +28,12 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
-import {WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -47,6 +52,8 @@ const CustomerContacts = ({route, navigation}) => {
   // const [conData, setConData] = useState([]);
   // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+
+  let orientation = HandleModeChange();
 
   // useEffect(() => {
   //   setData(contextData?.data);
@@ -149,7 +156,11 @@ const CustomerContacts = ({route, navigation}) => {
           borderRadius: 4,
           marginTop: 7,
           // marginBottom: 2,
-          width: (WINDOWWIDTH * 96) / 100,
+          width:
+            orientation === Varaitions.LANDSCAPE
+              ? (WINDOWHEIGHT * 90) / 100
+              : (WINDOWWIDTH * 96) / 100,
+          // width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
           <View

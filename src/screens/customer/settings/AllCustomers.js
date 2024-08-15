@@ -28,7 +28,7 @@ import Colors from '../../../utils/Colors';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -116,7 +116,11 @@ const AllCustomers = ({route, navigation}) => {
         </View>
         {/* Separator */}
         <View
-          style={{width: WINDOWWIDTH, height: 2, backgroundColor: Colors.blue7}}
+          style={{
+            width: WINDOWHEIGHT,
+            height: 2,
+            backgroundColor: Colors.blue7,
+          }}
         />
         {/* Search input */}
         <View style={WoDetailsStyles.searchTop}>
@@ -135,7 +139,7 @@ const AllCustomers = ({route, navigation}) => {
           />
         </View>
         {/* Customer list */}
-        <ScrollView>
+        <ScrollView style={{marginTop: 10}}>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>

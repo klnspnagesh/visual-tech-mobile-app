@@ -993,7 +993,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 24}}>
+              <View style={{width: 25}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
@@ -1261,9 +1261,11 @@ const styles = StyleSheet.create({
   }),
   addworkflowView: {
     marginTop: 1,
-    width: (WINDOWWIDTH * 50) / 100,
+    // width: (WINDOWWIDTH * 50) / 100,
+
     justifyContent: 'center',
     alignItems: 'center',
+    // backgroundColor: 'red',
   },
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},

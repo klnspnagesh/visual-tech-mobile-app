@@ -558,12 +558,13 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.wrenchIconstyle(iconSize)}
                       />
                       <CustomText
+                        // numberOfLines={2}
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
                             : ''
-                        } (${item?.workflow_count})`}
+                        } (1000)`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -601,7 +602,7 @@ const WoList = ({item, params, navigation}) => {
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                          text={`Equipment (${item?.equipment_count})`}
+                          text={`Equipment (1000)`}
                         />
                       </View>
                     </View>
@@ -638,7 +639,7 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${item.library_count})`}
+                        text={`${Strings.MEDIA} (1000)`}
                       />
                     </View>
                   </TouchableOpacity>

@@ -35,6 +35,7 @@ import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import Loader from '../../../utils/Loader';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -42,6 +43,7 @@ const CustSettings = ({route, navigation, data}) => {
   const [loading, setLoading] = React.useState(false);
   const [search, setSearch] = useState('');
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
+  let orientation = HandleModeChange();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -103,7 +105,7 @@ const CustSettings = ({route, navigation, data}) => {
         isIconVisible={true}
       />
       <ScrollView style={{height: '86%'}}>
-        <View>
+        <View style={{marginTop: 10}}>
           <View>
             {/* <Text>testing</Text> */}
             {customerWorkOrders?.map((item, index) => (
@@ -150,7 +152,7 @@ const CustSettings = ({route, navigation, data}) => {
                 //   });
                 // }}
               >
-                <View style={styles.bordertextView}>
+                <View style={styles.bordertextView(orientation)}>
                   <View style={styles.nameanddate}>
                     <View>
                       <CustomText
@@ -230,15 +232,20 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
 
-  bordertextView: {
+  bordertextView: orientation => ({
     height: 'auto',
-    width: (WINDOWWIDTH * 96) / 100,
+    // width: (WINDOWWIDTH * 96) / 100,
+
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : (WINDOWWIDTH * 96) / 100,
     borderWidth: 0.5,
     borderColor: 'gray',
     marginTop: 10,
     borderRadius: 2,
     padding: 8,
-  },
+  }),
   nameanddate: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

@@ -20,6 +20,8 @@ import {
   BOTTOM_TAB_NAVIGATION,
   NOTES,
   STATIC_EMIAL,
+  Varaitions,
+  WINDOWHEIGHT,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {
@@ -58,6 +60,7 @@ import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem;
@@ -98,6 +101,8 @@ const CustInfo = ({route, navigation, data}) => {
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
+
+  let orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
@@ -141,11 +146,12 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
+            console.log(customerData, 'linecustomerData');
             await getMemoryInfo(customerData);
 
             setLoading(false);
 
-            // setCustomerData(customerData);
+            setCustomerData(customerData);
 
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem,
@@ -482,6 +488,9 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   <View style={WoDetailsStyles.flexAdd}>
                     <View>
+                      {/* <View>
+                        <Text>hi</Text>
+                      </View> */}
                       {customerData?.map((item, index) => (
                         <View>
                           <View>
@@ -662,7 +671,11 @@ const CustInfo = ({route, navigation, data}) => {
                                       flex: 1,
                                       padding: 2,
                                       height: 'auto',
-                                      width: (WINDOWWIDTH * 95) / 100,
+                                      // width: (WINDOWWIDTH * 95) / 100,
+                                      width:
+                                        orientation === Varaitions.LANDSCAPE
+                                          ? (WINDOWHEIGHT * 95) / 100
+                                          : (WINDOWWIDTH * 95) / 100,
                                       borderWidth: 1,
                                       borderColor: Colors.TXTINPT,
                                       borderRadius: 8,
@@ -970,6 +983,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     marginRight: 9,
+    marginTop: 3,
   }),
   chatUserImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE30, iconSize),

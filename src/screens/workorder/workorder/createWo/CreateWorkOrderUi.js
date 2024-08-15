@@ -50,6 +50,7 @@ import Colors from '../../../../utils/Colors';
 import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import {Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -88,6 +89,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
+
+  let orientation = HandleModeChange();
 
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description !== undefined
@@ -956,7 +959,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                           {/* type view */}
 
-                          <View style={CreateWoUiStyles.custDropdown}>
+                          <View
+                            style={CreateWoUiStyles.custDropdown(orientation)}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
@@ -972,6 +976,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             <Dropdown
                               style={EquipmentInfoStyles.dropdown(
                                 validationErrors.type_Err,
+                                orientation,
                               )}
                               placeholderStyle={CreateWoUiStyles.placeholderStyle(
                                 fontSize,

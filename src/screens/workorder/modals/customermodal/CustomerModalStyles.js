@@ -12,6 +12,11 @@ import {
   increaseIconSize,
   increaseFontSize,
 } from '../../../../utils/Values';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
@@ -21,11 +26,16 @@ export const CustomerModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
 
-  viewAlign1: {
+  viewAlign1: orientation => ({
     display: 'flex',
     justifyContent: 'center',
-    maxWidth: '95%',
-  },
+    // maxWidth: '95%',
+    // width: (WINDOWWIDTH * 95) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+  }),
 
   viewAlign2: {
     backgroundColor: '#fff',
@@ -33,13 +43,25 @@ export const CustomerModalStyles = StyleSheet.create({
     padding: 5,
   },
 
-  viewAlign3: {
+  viewAlign3: orientation => ({
     display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    width: '90%',
+    // width: '90%',
+    width: orientation === Varaitions.LANDSCAPE ? '94%' : '90%',
+    // backgroundColor: 'red',
     // padding: 6,
-  },
+  }),
+
+  viewAlign33: orientation => ({
+    // display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    // width: '90%',
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
+    // backgroundColor: 'red',
+    // padding: 6,
+  }),
 
   fisrtView: {flexDirection: 'row'},
   modalView: {
@@ -76,7 +98,7 @@ export const CustomerModalStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    marginLeft: 5,
+    // marginLeft: 5,
     marginTop: 5,
   }),
   closeIcon: iconSize => ({
@@ -84,6 +106,8 @@ export const CustomerModalStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     position: 'absolute',
     right: -35,
+
+    // justifyContent: 'flex-end',
   }),
   closestepsIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),

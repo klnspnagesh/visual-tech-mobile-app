@@ -14,7 +14,12 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -504,12 +509,13 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEquipNbrView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
 
-  custDropdown: {
+  custDropdown: orientation => ({
     marginTop: 10,
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
-    width: '92%',
-  },
+    // width: '92%',
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 10,
+  }),
   InfoView: {
     flexDirection: 'row',
     marginTop: 4,
@@ -619,6 +625,10 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 50) / 100
+    //     : (WINDOWWIDTH * 90) / 100,
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,

@@ -134,6 +134,7 @@ export const EquipmentStyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginTop: 10,
   }),
   eqptMainView: {
     marginTop: 5,

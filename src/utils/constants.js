@@ -261,8 +261,8 @@ export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 2.5;
-export const FONTDECREASERANGE = -2.5;
+export const FONTINCREASERANGE = 2;
+export const FONTDECREASERANGE = -2;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',

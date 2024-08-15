@@ -309,7 +309,7 @@ const MemoryBoardModalPreview = ({
                               letterSpacing: LettersSpacing.NORMAL,
                               color: Colors.Icon_black,
                             }}
-                            numberOfLines={2}>
+                            numberOfLines={1}>
                             Description :{' '}
                             {preview?.desc
                               ? preview?.desc
@@ -580,7 +580,8 @@ const MemoryBoardModalPreview = ({
                               ),
                               letterSpacing: LettersSpacing.NORMAL,
                               color: Colors.Icon_black,
-                            }}>
+                            }}
+                            numberOfLines={1}>
                             Description :{' '}
                             {preview?.desc
                               ? preview?.desc
@@ -1478,7 +1479,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '47%',
+    height: orientation === Varaitions.LANDSCAPE ? '50%' : '42%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,

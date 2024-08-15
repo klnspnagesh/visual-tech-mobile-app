@@ -47,6 +47,9 @@ import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/Co
 import {insertAndStepForWorkflow} from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -82,6 +85,8 @@ const DuplicateWoCreationModal = ({
   const [eqData, setEqData] = useState([]);
   const [selectedEquip, setSelectedEquip] = useState([]);
   const [eqId, setEqId] = useState([]);
+
+  let orientation = HandleModeChange();
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
@@ -445,9 +450,9 @@ const DuplicateWoCreationModal = ({
           }}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
+              <View style={CustomerModalStyles.viewAlign1(orientation)}>
                 <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
+                  <View style={CustomerModalStyles.viewAlign33(orientation)}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <CustomText
                         txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
@@ -455,16 +460,28 @@ const DuplicateWoCreationModal = ({
                       />
                     </View>
 
-                    <View>
+                    <View style={{}}>
                       <TouchableOpacity
                         onPress={() => {
                           handleDuplicateModal();
+                        }}
+                        style={{
+                          // backgroundColor: 'orange',
+                          height: 40,
+                          width: 40,
+                          justifyContent: 'center',
+                          alignItems: 'center',
                         }}>
-                        <Image
+                        <Icon
+                          name={'close'}
+                          size={20}
+                          style={{height: 20, width: 20, marginBottom: 10}}
+                        />
+                        {/* <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={CustomerModalStyles.closeIcon(iconSize)}
-                        />
+                        /> */}
                       </TouchableOpacity>
                     </View>
                   </View>

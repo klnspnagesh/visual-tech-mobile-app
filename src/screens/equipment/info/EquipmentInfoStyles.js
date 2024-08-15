@@ -12,7 +12,12 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -27,13 +32,23 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginVertical: 10,
     color: Colors.black,
   },
-  dropdown: dropdownError => ({
+  dropdown: (dropdownError, orientation) => ({
     height: 36,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    flex: 1,
+    justifyContent: 'center',
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
+    // backgroundColor: 'red',
+    alignSelf: alignProps.SELFCENTER,
+    // width: '100%',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 43) / 100
+        : (WINDOWWIDTH * 93) / 100,
+    marginLeft:
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 12) / 100 : 0,
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   textItem: {

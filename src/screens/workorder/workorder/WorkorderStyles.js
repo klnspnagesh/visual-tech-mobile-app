@@ -294,6 +294,7 @@ const Workorderstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.LibText,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // width: 210,
   }),
   imgLstIcon: {marginTop: 28, marginLeft: 5},
   iconStyle: {marginRight: 2},

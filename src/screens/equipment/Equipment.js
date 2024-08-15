@@ -186,7 +186,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         handleStatusFilter={handleEqTypeFilter}
       />
       <View style={EquipmentStyles.mainView}>
-        <View style={NotesStyles.searchTop}>
+        <View>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}

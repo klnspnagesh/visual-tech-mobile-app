@@ -24,7 +24,7 @@ export const EquipmentFilterStyles = StyleSheet.create({
   },
   txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 3,
 
     fontFamily: FontsFamily.SOFIAPROBOLD,

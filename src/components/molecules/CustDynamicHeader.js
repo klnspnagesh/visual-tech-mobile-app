@@ -18,6 +18,7 @@ import {
   BOTTOM_TAB_NAVIGATION,
   Status,
   Varaitions,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -98,7 +99,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   flexDirection: FlexProps.DIRECTIONROW,
                   justifyContent: 'space-between',
                 }}>
-                <View style={styles.custTitleView}>
+                <View style={styles.custTitleView(orientation)}>
                   <TouchableOpacity>
                     <View style={{flexDirection: 'row'}}>
                       <Text numberOfLines={1} style={styles.title1(fontSize)}>
@@ -157,11 +158,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
-  custTitleView: {
-    width: (WINDOWWIDTH * 85) / 100,
+  custTitleView: orientation => ({
+    // width: (WINDOWWIDTH * 85) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 90) / 100 : '70%',
     justifyContent: 'center',
     alignItems: 'center',
-  },
+    // backgroundColor: 'red',
+  }),
   line: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
@@ -196,7 +200,7 @@ const styles = StyleSheet.create({
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: paddingValues.PADDING_10,
+    // paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
     width: WINDOWWIDTH,
     height: 30,
@@ -221,15 +225,27 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
-    width: (WINDOWWIDTH * 95) / 100,
+    // width: WINDOWWIDTH,
     justifyContent: 'space-between',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: (WINDOWWIDTH * 8) / 100,
+    height: 30,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    // backgroundColor: 'green',
   },
   rightSideView: {
-    width: (WINDOWWIDTH * 10) / 100,
+    // width: (WINDOWWIDTH * 10) / 100,
+    width: (WINDOWWIDTH * 8) / 100,
+    height: 30,
+    alignSelf: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
+    // backgroundColor: 'violet',
   },
+  pencilIcon: orientation => ({
+    height: 40,
+    width: 40,
+    backgroundColor: 'red',
+  }),
 });
