@@ -1011,6 +1011,60 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             />
                           </View>
 
+                          {/* {status} */}
+                          {/* 
+                          <View
+                            style={CreateWoUiStyles.custDropdown(orientation)}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Text
+                                style={CreateWoUiStyles.headingText(fontSize)}>
+                                {createworkorderUI_keys.WorkOrder_Status}
+                              </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
+                            </View>
+
+                            <Dropdown
+                              style={EquipmentInfoStyles.dropdown(
+                                validationErrors.type_Err,
+                                orientation,
+                              )}
+                              placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                                fontSize,
+                              )}
+                              // selectedTextStyle={{color: 'red'}}
+                              selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                                fontSize,
+                              )}
+                              labelField={'field_setup'}
+                              valueField={'field_setup'}
+                              iconStyle={CreateWoUiStyles.iconStyle}
+                              data={getWoType}
+                              maxHeight={180}
+                              placeholder={
+                                WorkOrderTypeObj?.field_setup ||
+                                createworkorderUI_keys.Select_WoStatus
+                              }
+                              onChange={item => {
+                                setWorkOrderTypeObj(item);
+                                setWorkOrderData({
+                                  ...workOrderData,
+                                  call_type_code: item.field_setup,
+                                });
+                                setvalidationErrors({
+                                  ...validationErrors,
+                                  type_Err: false,
+                                });
+
+                                setdropDownError(false);
+                              }}
+                              renderItem={renderItemPartNum}
+                            />
+                          </View> */}
+
                           {/* {Description view} */}
 
                           {/* <View style={EquipmentUiStyles.textinputIcon}>

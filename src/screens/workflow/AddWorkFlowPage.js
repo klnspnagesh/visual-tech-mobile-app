@@ -993,7 +993,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 25}}>
+              <View style={{width: 20}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
@@ -1038,12 +1038,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             <ScrollView
               ref={scrollViewRef}
               nestedScrollEnabled={true}
-              style={{flex: 1}}
+              style={{flex: 1, backgroundColor: 'orange'}}
               scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
             >
               <View
                 style={{
-                  height: (WINDOWHEIGHT * 38) / 100,
+                  height:
+                    selectedWorkflows.length > 0
+                      ? (WINDOWHEIGHT * 38) / 100
+                      : WINDOWHEIGHT,
                   position: 'relative',
                 }}>
                 <FlatList
@@ -1080,6 +1083,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )}
 
             {/* Display added workflows */}
+            {/* {selectedWorkflows.length > 0 ? ( */}
             <View
               style={[
                 styles.displyAddedWf,
@@ -1120,6 +1124,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </View>
             </View>
+            {/* ) : (
+              ''
+            )} */}
           </ScrollView>
         </View>
       ) : (
@@ -1233,6 +1240,7 @@ const styles = StyleSheet.create({
   displyAddedWf: {
     paddingHorizontal: 10,
     height: '45%',
+    backgroundColor: 'red',
   },
   optionworkflowName: fontSize => ({
     width: (WINDOWHEIGHT * 41.5) / 100,

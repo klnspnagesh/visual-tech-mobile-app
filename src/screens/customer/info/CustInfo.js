@@ -923,6 +923,7 @@ const CustInfo = ({route, navigation, data}) => {
               workflowId={0}
               onNewTagPush={handleNewTagPush}
               handleClearAction={handleClearAction}
+              customertag={true}
             />
 
             <AddMemoryBoardNote

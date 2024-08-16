@@ -45,6 +45,7 @@ const ColorModal = ({
   handleClearAction,
   workorderworkflowId,
   onNewTagPushWorkFlow,
+  customertag,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
@@ -185,7 +186,11 @@ const ColorModal = ({
                   }}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={Strings.TEXTTAG}
+                    text={
+                      customertag === true
+                        ? Strings.TEXTCUSTTAG
+                        : Strings.TEXTTAG
+                    }
                   />
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}

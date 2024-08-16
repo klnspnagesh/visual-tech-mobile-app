@@ -43,6 +43,7 @@ import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
 const ChatScreen = ({route, navigation}) => {
+  console.log(route, 'line38463');
   const FlatListRef = useRef(null);
   const [messagesArr, setMessagesArr] = useState([]);
   const [dupMsgArr, setDupMsgArr] = useState([]);
@@ -275,6 +276,7 @@ const ChatScreen = ({route, navigation}) => {
         navigation={navigation}
         wono={route?.params?.wono}
       />
+      <View style={ChatScreenStyle.BorderLine} />
       <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.NAME}
@@ -286,7 +288,7 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
       />
-      <View style={ChatScreenStyle.BorderLine} />
+
       {!loading ? (
         <View style={ChatScreenStyle.flatListView}>
           <FlatList

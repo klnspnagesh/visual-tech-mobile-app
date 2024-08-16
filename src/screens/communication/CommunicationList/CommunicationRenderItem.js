@@ -24,6 +24,7 @@ const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
 const CommunicationRenderItem = ({navigation, item, page}) => {
+  console.log(item, 'linejhkjhdjbf');
   const {fontSize, iconSize} = useFontSize();
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
@@ -81,6 +82,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
   }, [getCovMessages]);
 
   const navigateToChatScreen = async sid => {
+    console.log(sid, 'lineddd');
     SubNavigation({
       to: CHATSCREEN,
       params: {

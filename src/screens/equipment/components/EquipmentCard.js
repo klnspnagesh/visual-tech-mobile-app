@@ -210,8 +210,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <Text
                   numberofLines={1}
                   style={EquipmentStyles.EqHeaderText(fontSize)}>
-                  {eqItem?.name?.equipment_type_name}
-                  {/* {eqItem?.equipment_type} */}
+                  {/* {eqItem?.name?.equipment_type_name} */}
+                  {eqItem?.equipment_type}
                 </Text>
               </View>
             </TouchableOpacity>

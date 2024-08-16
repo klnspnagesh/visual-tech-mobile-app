@@ -418,6 +418,7 @@ export default {
   SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
   TEXTTAG: 'Tag Creation - WorkOrder',
+  TEXTCUSTTAG: 'Tag Creation - Customer',
   CREATEMODIFYDATE: '29-12-2023',
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
