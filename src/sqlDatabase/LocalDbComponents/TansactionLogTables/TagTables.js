@@ -44,7 +44,7 @@ const TagTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item?.tag_id}
+                      {item?.tag_data}
                     </Text>
                     <Icon
                       name={
@@ -67,7 +67,7 @@ const TagTables = ({context}) => {
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item?.tag_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>

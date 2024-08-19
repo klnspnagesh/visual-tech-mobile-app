@@ -280,15 +280,16 @@ const WorkOrderDetails = ({route, navigation}) => {
   // };
 
   const handleNewTagPush = async tag => {
-    const inpObj = {
-      work_order_id: sono,
-      referenceType: tag?.referenceType,
-      referenceId: tag?.referenceId,
-      name: tag?.name,
-      color: tag?.color,
-    };
-    const res = await postTagsAsync(inpObj, uuid);
-    setworkodrDetailsTags(prevTags => [...prevTags]);
+    console.log(tag, 'lineasdasdasded');
+    // const inpObj = {
+    //   work_order_id: sono,
+    //   referenceType: tag?.referenceType,
+    //   referenceId: tag?.referenceId,
+    //   name: tag?.name,
+    //   color: tag?.color,
+    // };
+    // const res = await postTagsAsync(inpObj, uuid);
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
 
@@ -1472,6 +1473,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
+            uuid={uuid}
           />
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}

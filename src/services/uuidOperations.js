@@ -14,16 +14,15 @@ export const generateUUID = async () => {
   return `${deviceId}${day}${month}${year}${hours}${minutes}${seconds}`;
 };
 
-export const addTransactionInUUID = (items,uuid) => {
+export const addTransactionInUUID = (items, uuid) => {
   const item = {
     ...items,
-    created_date:new Date().toISOString(),
+    created_date: new Date().toISOString(),
   };
-
 
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           `INSERT INTO uuid (
             sponsor_id ,
@@ -48,24 +47,25 @@ export const addTransactionInUUID = (items,uuid) => {
             item?.modified_by || '',
             item?.reference_id || 0,
             item?.reference_type || 0,
-            item?.interface_number || 0 ,
+            item?.interface_number || 0,
             item?.interface_sub_number || 0,
             item?.transaction_id || 0,
             '0',
           ],
           (_, results) => {
+            console.log(results, 'linededed');
             resolve(results);
           },
           (_, error) => {
             console.error('Insert error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         console.error('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };
@@ -75,7 +75,7 @@ export const addTransactionInUUID = (items,uuid) => {
 export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           'UPDATE uuid SET transaction_id = ? WHERE uuid_id = ?',
           [
@@ -89,33 +89,32 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
           (_, error) => {
             console.error('UUID Update error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         console.error('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };
-
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           'UPDATE uuid SET uuid_uuid = ? ,sponsor_id = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
           [
-            item?.uuidResponse?.uuid_id ,  // updated server side uuid
-            item?.uuidResponse?.sponsor_id ,
+            item?.uuidResponse?.uuid_id, // updated server side uuid
+            item?.uuidResponse?.sponsor_id,
             item?.uuidResponse?.modified_date,
             item?.uuidResponse?.modified_by,
             item?.uuidResponse?.reference_id,
-            item?.uuidResponse?.reference_type ,
+            item?.uuidResponse?.reference_type,
             item?.uuidResponse?.interface_number,
             item?.uuidResponse?.interface_sub_number,
             transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
@@ -128,14 +127,13 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
           (_, error) => {
             console.error('UUID Update error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         console.error('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };
-

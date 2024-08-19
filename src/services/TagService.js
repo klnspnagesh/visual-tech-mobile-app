@@ -49,10 +49,11 @@ import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 // };
 
 export const postTagsAsync = async (inputObj, uuid) => {
+  console.log(inputObj, uuid, 'lineaddedubsjdhk');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    addTransactionInUUID(inputObj, uuid);
+    await addTransactionInUUID(inputObj, uuid);
 
     const requestUrl = DEV_NINEPACK_URL + '/tag/addTagUuid';
     const obj = {
@@ -110,6 +111,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
           responseData?.data?.tag?.tagsResponse,
           uuid,
         );
+
         await UpdateTransactionFun(
           isConnected ? true : false,
           responseData?.data?.tag?.tagsResponse != null &&
@@ -125,6 +127,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
           transId[0].transaction_id, // Client-TransactionId
           uuid,
         );
+
         return res;
       } else {
         console.log('Error in responseData Create Work Order');

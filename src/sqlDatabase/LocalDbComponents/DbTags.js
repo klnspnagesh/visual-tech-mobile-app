@@ -180,10 +180,20 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                   tagItem.uuid_id ? tagItem.uuid_id : uuid,
                 ],
                 async (innertx, results) => {
-                  if (results.rowsAffected > 0) {
-                    console.log(results, 'INSERT createandUpdateTagFn');
-                    // Resolve with the inserted tag details
-                    resolve(tagItem);
+                  if (results && results.insertId) {
+                    innertx.executeSql(
+                      'select * from tag',
+                      [],
+                      async (_tx, tes) => {
+                        const dataObj = {
+                          data: tes.rows.item(tes.rows.length - 1),
+                          success: true,
+                        };
+                        console.log(dataObj, 'rainnnnnnnnnn9999');
+                        resolve(dataObj);
+                      },
+                    );
+                    // Resolve with the inserted item
                   } else {
                     reject(new Error('Failed to insert the tag'));
                   }

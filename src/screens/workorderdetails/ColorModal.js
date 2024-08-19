@@ -31,6 +31,7 @@ import ColorPickerModal from './ColorPickerModal';
 import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
+import {postTagsAsync} from '../../services/TagService';
 
 const ColorModal = ({
   handlecolorModal,
@@ -44,6 +45,7 @@ const ColorModal = ({
   workorderworkflowId,
   onNewTagPushWorkFlow,
   customertag,
+  uuid,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
@@ -65,9 +67,11 @@ const ColorModal = ({
 
     if (!error) {
       const handleSuccessCase = async resp => {
+        console.log(resp, 'pie999t');
         handlecolorModal();
+
         setTitle('');
-        setErrTxt('');
+        seterrTxt('');
 
         const fakeRes = {
           referenceType: 100,
@@ -76,6 +80,15 @@ const ColorModal = ({
           color: oldColor,
           uuid: 'string',
           work_order_id: serviceId,
+          id: resp?.tag_id,
+
+          // color: oldColor,
+          // id: resp?.data?.tag?.tag_id,
+          // name: title,
+          // workorder_workflow: workorderworkflowId,
+          // workflow_id: resp?.data?.tag?.workflow_id,
+          // work_order_id: serviceId,
+          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -85,55 +98,77 @@ const ColorModal = ({
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
+        // let item = [];
 
-        let item = [
-          {
-            work_order_id: Number(serviceId),
-            workflow_id: res?.data?.tag?.workflow_id,
-            tag_data: title,
-            color: oldColor,
-            equipment_id: resp?.data?.tag?.equipment_id,
-            tag_id: resp?.data?.tag?.tag_id,
-            workorder_workflow_id: workorderworkflowId,
-            workorder_step_id: 0,
-            created_by: 124,
-            modified_by: 124,
-            created_date: Strings.CREATEMODIFYDATE,
-            modified_date: Strings.CREATEMODIFYDATE,
-            sponsor_id: 1,
-          },
-        ];
+        // item.unshift({
+        //   work_order_id: Number(serviceId),
+        //   workflow_id: resp?.workflow_id || 0,
+        //   tag_data: title,
+        //   color: oldColor,
+        //   equipment_id: resp?.equipment_id || undefined,
+        //   tag_id: resp?.tag_id,
+        //   workorder_workflow_id: workorderworkflowId,
+        //   workorder_step_id: 0,
+        //   created_by: resp?.created_by,
+        //   modified_by: resp?.modified_by,
+        //   created_date: resp?.created_date,
+        //   modified_date: resp?.modified_date,
+        //   sponsor_id: resp?.sponsor_id,
+        // });
+        // item.sort((a, b) => b.tag_id - a.tag_id);
 
-        item.sort((a, b) => b.tag_id - a.tag_id);
+        // await inserttaglistFn(item, serviceId);
 
         handleClearAction();
       };
 
       try {
-        const Input = {
+        // const inpObj = {
+        //   referenceType: workorderworkflowId ? 50 : 100,
+        //   referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
+        //   name: title,
+        //   color: oldColor,
+        //   uuid: 'string',
+        //   work_order_id: serviceId || 0,
+
+        // workflow: workflowId || 0,
+        // workorder: serviceId || 0,
+        // equipment: equipmentId || 0,
+        // workorder_workflow: workorderworkflowId || 0,
+        // sponsor: 0,
+        // technician: user,
+        // name: title,
+        // color: oldColor,
+        // };
+
+        const inpObj = {
+          work_order_id: serviceId || 0,
           referenceType: workorderworkflowId ? 50 : 100,
-          referenceId: workorderworkflowId || serviceId,
+          referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
           name: title,
           color: oldColor,
-          uuid: 'string',
-          work_order_id: serviceId || 0,
         };
 
-        if (internetConnection) {
-          res = await addNewTag(Input);
-          if (res?.success) {
-            await handleSuccessCase(res);
-          } else {
-            // await handleSuccessCase(Input);
-          }
-        } else {
-          await handleSuccessCase(Input);
+        res = await postTagsAsync(inpObj, uuid);
+        if (
+          res?.tag_data !== '' &&
+          res?.tag_data !== undefined &&
+          res?.tag_data !== null
+        ) {
+          await handleSuccessCase(res);
+        } else if (
+          res?.data?.tag_data !== '' &&
+          res?.data?.tag_data !== undefined &&
+          res?.data?.tag_data !== null
+        ) {
+          await handleSuccessCase(res?.data);
         }
       } catch (err) {}
     } else {
-      setIsValid(true);
-      setErrTxt(error);
+      setisvalid(true);
+      seterrTxt(error);
     }
+    title && setOldColor(Colors.gray_7);
   };
 
   const handleCancelColor = () => {
