@@ -576,7 +576,7 @@ const CustInfo = ({route, navigation, data}) => {
                   <View
                     style={{alignItems: 'flex-end', paddingRight: 8}}></View>
                   <View style={Workorderstyles.tagView}>
-                    {equipTags?.slice(0, 4).map((it, index2) => (
+                    {/* {equipTags?.slice(0, 4).map((it, index2) => (
                       <TagItems
                         key={it.id}
                         it={it}
@@ -585,7 +585,30 @@ const CustInfo = ({route, navigation, data}) => {
                         handlerLongClick={handlerLongClick}
                         isEquipmentTag={true}
                       />
-                    ))}
+                    ))} */}
+                    <ScrollView
+                      contentContainerStyle={{flexGrow: 1}}
+                      horizontal={false} // Allows vertical scrolling
+                      showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                    >
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          flexWrap: 'wrap',
+                          padding: 3,
+                        }}>
+                        {equipTags.map(it => (
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            item={data}
+                            handlerClick={handlerClick}
+                            handlerLongClick={handlerLongClick}
+                            isEquipmentTag={true}
+                          />
+                        ))}
+                      </View>
+                    </ScrollView>
                   </View>
                 </View>
               )}

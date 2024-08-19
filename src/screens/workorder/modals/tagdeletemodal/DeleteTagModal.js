@@ -12,7 +12,7 @@ import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModa
 import {deleteTagAsync} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
-import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+// import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../../../components/FontSizeContext';
 
 const DeleteTagModal = ({
@@ -23,11 +23,31 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
+  const deleteTagByIdLocal = tagId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM tag WHERE id = ?',
+          [tagId],
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Tag not found'});
+            }
+          },
+          (tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
   const {fontSize, iconSize} = useFontSize();
   const DeleteTag = async () => {
     const tagId = tagname?.id;
     const res = await deleteTagAsync(tagId);
-
+    console.log(res, 'line8yudyfuy');
     if (res.success && action === 'workflow') {
       handleDeleteTagModal();
       onHandleTagDeletePush(tagId);

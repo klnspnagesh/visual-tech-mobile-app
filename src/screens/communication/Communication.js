@@ -58,6 +58,7 @@ const CALL_ICON = require('../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
+  console.log(route, 'linelh');
   const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');

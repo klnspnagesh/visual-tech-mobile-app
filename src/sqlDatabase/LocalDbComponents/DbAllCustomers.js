@@ -7,6 +7,7 @@ export const localdbAllCustomers = async () => {
   try {
     const allCustomers = await getCustomersOnlineAsync();
     const totalCustomers = allCustomers?.data[0].objects;
+    console.log(totalCustomers, 'line10909');
     totalCustomers?.forEach(item => {
       db.transaction(tx => {
         tx.executeSql(

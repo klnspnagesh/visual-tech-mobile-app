@@ -30,8 +30,6 @@ import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import ColorPickerModal from './ColorPickerModal';
 import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import LoginStyles from '../../screens/login/LoginStyles';
-import inserttaglistFn from '../../sqlDatabase/LocalDbComponents/DbTags';
 import {useFontSize} from '../../components/FontSizeContext';
 
 const ColorModal = ({
@@ -52,9 +50,10 @@ const ColorModal = ({
     React.useState(false);
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
-  const [isvalid, setisvalid] = React.useState(false);
-  const [errTxt, seterrTxt] = React.useState('');
-  let internetConnection = true;
+  const [isValid, setIsValid] = React.useState(false);
+  const [errTxt, setErrTxt] = React.useState('');
+  const [internetConnection, setInternetConnection] = React.useState(true);
+
   const handleColorChange = color => {
     setOldColor(color);
   };
@@ -67,9 +66,8 @@ const ColorModal = ({
     if (!error) {
       const handleSuccessCase = async resp => {
         handlecolorModal();
-
         setTitle('');
-        seterrTxt('');
+        setErrTxt('');
 
         const fakeRes = {
           referenceType: 100,
@@ -78,14 +76,6 @@ const ColorModal = ({
           color: oldColor,
           uuid: 'string',
           work_order_id: serviceId,
-
-          // color: oldColor,
-          // id: resp?.data?.tag?.tag_id,
-          // name: title,
-          // workorder_workflow: workorderworkflowId,
-          // workflow_id: resp?.data?.tag?.workflow_id,
-          // work_order_id: serviceId,
-          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -95,26 +85,26 @@ const ColorModal = ({
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
-        let item = [];
 
-        item.unshift({
-          work_order_id: Number(serviceId),
-          workflow_id: res?.data?.tag?.workflow_id,
-          tag_data: title,
-          color: oldColor,
-          equipment_id: resp?.data?.tag?.equipment_id,
-          tag_id: resp?.data?.tag?.tag_id,
-          workorder_workflow_id: workorderworkflowId,
-          workorder_step_id: 0,
-          created_by: 124,
-          modified_by: 124,
-          created_date: Strings.CREATEMODIFYDATE,
-          modified_date: Strings.CREATEMODIFYDATE,
-          sponsor_id: 1,
-        });
+        let item = [
+          {
+            work_order_id: Number(serviceId),
+            workflow_id: res?.data?.tag?.workflow_id,
+            tag_data: title,
+            color: oldColor,
+            equipment_id: resp?.data?.tag?.equipment_id,
+            tag_id: resp?.data?.tag?.tag_id,
+            workorder_workflow_id: workorderworkflowId,
+            workorder_step_id: 0,
+            created_by: 124,
+            modified_by: 124,
+            created_date: Strings.CREATEMODIFYDATE,
+            modified_date: Strings.CREATEMODIFYDATE,
+            sponsor_id: 1,
+          },
+        ];
+
         item.sort((a, b) => b.tag_id - a.tag_id);
-
-        // await inserttaglistFn(item, serviceId);
 
         handleClearAction();
       };
@@ -122,20 +112,11 @@ const ColorModal = ({
       try {
         const Input = {
           referenceType: workorderworkflowId ? 50 : 100,
-          referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
+          referenceId: workorderworkflowId || serviceId,
           name: title,
           color: oldColor,
           uuid: 'string',
           work_order_id: serviceId || 0,
-
-          // workflow: workflowId || 0,
-          // workorder: serviceId || 0,
-          // equipment: equipmentId || 0,
-          // workorder_workflow: workorderworkflowId || 0,
-          // sponsor: 0,
-          // technician: user,
-          // name: title,
-          // color: oldColor,
         };
 
         if (internetConnection) {
@@ -143,200 +124,189 @@ const ColorModal = ({
           if (res?.success) {
             await handleSuccessCase(res);
           } else {
-            await handleSuccessCase(Input);
+            // await handleSuccessCase(Input);
           }
+        } else {
+          await handleSuccessCase(Input);
         }
       } catch (err) {}
     } else {
-      setisvalid(true);
-      seterrTxt(error);
+      setIsValid(true);
+      setErrTxt(error);
     }
-    title && setOldColor(Colors.gray_7);
   };
+
   const handleCancelColor = () => {
     handlecolorModal();
     setTitle('');
-    setisvalid(false);
+    setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
   };
 
   return (
-    <View>
-      <Modal
-        useNativeDriver={true}
-        animationInTiming={250}
-        animationOutTiming={250}
-        backdropTransitionOutTiming={0}
-        hideModalContentWhileAnimating={true}
-        animationIn={ModalPositions.SLIDEINRIGHT}
-        animationOut={ModalPositions.SLIDEOUTRIGHT}
-        backdropOpacity={0.3}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleCloseModal}>
-        <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
-                <View
-                  style={{
-                    flexDirection: FlexProps.DIRECTIONROW,
-                    justifyContent: JustifyContentProps.SPACEBETWEEN,
-                  }}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={
-                      customertag === true
-                        ? Strings.TEXTCUSTTAG
-                        : Strings.TEXTTAG
-                    }
-                  />
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={`#${serviceId}`}
+    <Modal
+      useNativeDriver={true}
+      animationInTiming={250}
+      animationOutTiming={250}
+      backdropTransitionOutTiming={0}
+      hideModalContentWhileAnimating={true}
+      animationIn={ModalPositions.SLIDEINRIGHT}
+      animationOut={ModalPositions.SLIDEOUTRIGHT}
+      backdropOpacity={0.3}
+      transparent={true}
+      propagateSwipe={true}
+      visible={handleCloseModal}>
+      <TouchableOpacity
+        onPress={handlecolorModal}
+        style={styles.modalBackground}>
+        <View style={styles.centeredView}>
+          <TouchableWithoutFeedback>
+            <View style={styles.modalContent}>
+              <View style={styles.headerContainer}>
+                <CustomText
+                  txtStyle={styles.headerText(fontSize)}
+                  text={customertag ? Strings.TEXTCUSTTAG : Strings.TEXTTAG}
+                />
+                <CustomText
+                  txtStyle={styles.headerText(fontSize)}
+                  text={`#${serviceId}`}
+                />
+              </View>
+              {/* <View>
+                <Text>ho</Text>
+              </View> */}
+              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.labelText(fontSize)}>
+                    {Strings.TAGNAME}
+                  </Text>
+                  {isValid && !title && (
+                    <CustomText
+                      txtStyle={styles.errorText(fontSize)}
+                      text={errTxt}
+                    />
+                  )}
+                  <CustomTextInput
+                    style={styles.textInput(fontSize)}
+                    placeholder={Strings.TAGNAMEPLACEHOLDER}
+                    inputStyle={styles.inputStyle(fontSize)}
+                    value={title}
+                    multiline={true}
+                    onChangeText={text => {
+                      setTitle(text);
+                      setIsValid(false);
+                    }}
                   />
                 </View>
-                <View style={styles.viewTxt}>
-                  <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt(fontSize)}>
-                      {Strings.TAGNAME}
-                    </Text>
-                  </View>
-                  {isvalid &&
-                    (title.length > 0 ? (
-                      ''
-                    ) : (
-                      <View style={styles.inputViewStyle}>
-                        <CustomText
-                          txtStyle={styles.errorText(fontSize)}
-                          text={errTxt}
-                        />
-                      </View>
-                    ))}
-                  <View style={styles.loginInputBox}>
-                    <CustomTextInput
-                      style={styles.customTIPswdstyle(fontSize)}
-                      placeholder={Strings.TAGNAMEPLACEHOLDER}
-                      inputStyle={styles.inputStyle(fontSize)}
-                      value={title}
-                      onChangeText={text => {
-                        setTitle(text);
-                        setisvalid(false);
-                      }}
-                    />
-                  </View>
-                  {/* <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt(fontSize)}>{Strings.TAGCOLOR}</Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => setColorPickerModalVisible(true)}>
-                    <View style={styles.imageWheelView}>
-                      <TextInput
-                        style={[styles.viewImg, {backgroundColor: oldColor}]}
-                        editable={false}
-                        placeholder={`${oldColor}`}
-                        onChangeText={() => {}}>
-                        <Image
-                          source={require('../../assets/Images/Wheel.png')}
-                          style={{}}
-                        />
-                        <Text>{` ${oldColor}`}</Text>
-                      </TextInput>
-                    </View>
-                  </TouchableOpacity> */}
-                  <View style={styles.buttons}>
-                    <CustomButton
-                      btnStyle={styles.customButton}
-                      text={Strings.SAVE}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={handleSaveColor}
-                    />
-                    <CustomButton
-                      btnStyle={styles.customButton2}
-                      text={Strings.CANCEL}
-                      textStyle={styles.buttonText2(fontSize)}
-                      onClick={handleCancelColor}
-                    />
-                  </View>
+                <View style={styles.buttons}>
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.SAVE}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={handleSaveColor}
+                  />
+                  <CustomButton
+                    btnStyle={styles.cancelButton}
+                    text={Strings.CANCEL}
+                    textStyle={styles.buttonText2(fontSize)}
+                    onClick={handleCancelColor}
+                  />
                 </View>
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableOpacity>
       <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}
         navigation={navigation}
         onColorChange={handleColorChange}
       />
-    </View>
+    </Modal>
   );
 };
 
 export default ColorModal;
 
 const styles = StyleSheet.create({
-  modalfirst: {
+  modalBackground: {
     flex: 1,
     backgroundColor: Colors.modalbgColor,
   },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'orange',
+  },
+  modalContent: {
+    backgroundColor: Colors.white,
+    width: (WINDOWWIDTH * 90) / 100,
+    borderRadius: 10,
+    padding: 20,
+  },
+  headerContainer: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginBottom: 10,
+  },
+  headerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  }),
+  bodyContainer: {
+    flex: 1,
+  },
+  inputContainer: {
+    marginBottom: 20,
+  },
+  labelText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    marginBottom: 5,
+  }),
+  textInput: fontSize => ({
+    height: 'auto', // Allows height to adjust based on content
+    backgroundColor: Colors.gray4,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    // paddingHorizontal: 10,
+    borderBottomColor: Colors.inptContainerColor,
+    borderRadius: 4,
+  }),
+  inputStyle: fontSize => ({
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    color: Colors.gray_7,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginBottom: 5,
+  }),
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.red2,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   }),
-  headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    paddingTop: 10,
-    paddingHorizontal: 10,
-    textAlign: alignProps.ITEMSCENTER,
-  }),
-  pswdmodalView: {
-    // flex: 2,
-    // marginTop: (WINDOWHEIGHT * 10.3) / 100,
-    height: 'auto',
-    // margin: 20,
-    backgroundColor: Colors.white,
-    // height: 275,
-    width: (WINDOWWIDTH * 90) / 100,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    borderRadius: 10,
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
   },
-  textdesc: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-  },
-  viewTxt: {
-    padding: paddingValues.PADDING_10,
-  },
-  centeredView: {
-    flex: 1,
-    alignSelf: alignProps.ITEMSCENTER,
-    justifyContent: 'center',
-  },
-  customButton: {
-    marginTop: 10,
+  saveButton: {
     width: SearchDimensions.WIDTH40,
-    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.black3,
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  customButton2: {
-    marginTop: 10,
+  cancelButton: {
     width: SearchDimensions.WIDTH40,
-    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -359,63 +329,4 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
   }),
-  tagNameView: {paddingHorizontal: 8},
-  tagNameTxt: fontSize => ({fontFamily: FontsFamily.SOFIAPROMEDIUM}),
-  txtinpt: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  inptstyle: {
-    marginTop: 4,
-    height: 30,
-    width: SearchDimensions.WIDTH95,
-    borderColor: Colors.shadow,
-    borderWidth: 1,
-    borderRadius: 5,
-  },
-  buttons: {
-    // marginTop: 15,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
-  },
-  loginInputBox: {
-    marginTop: 8,
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.searchbgColor,
-    borderRadius: 8,
-    marginBottom: 5,
-  },
-  customTIPswdstyle: fontSize => ({
-    height: 35,
-    backgroundColor: Colors.customTxInpt,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    paddingHorizontal: 10,
-    marginTop: 5,
-    borderBottomColor: Colors.inptContainerColor,
-  }),
-  inputStyle: fontSize => ({
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-    color: Colors.gray_7,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginBottom: 5,
-  }),
-  imageWheelView: {
-    marginTop: 8,
-    height: 40,
-    width: (WINDOWWIDTH * 84) / 100,
-    backgroundColor: Colors.bgColor,
-    borderRadius: 8,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-  },
-  inputViewStyle: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  imageWheelView2: {height: 20, width: 20, marginLeft: 20},
-  viewImg: {borderRadius: 8, color: Colors.INWHITE, paddingLeft: 8},
 });

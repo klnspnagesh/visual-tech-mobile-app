@@ -37,7 +37,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           <TouchableWithoutFeedback>
             <View style={styles.mainView}>
               <View style={styles.modalView}>
-                <TextInput style={styles.SharelinkTextinput}>{url}</TextInput>
+                <TextInput editable={false} style={styles.SharelinkTextinput}>
+                  {url}
+                </TextInput>
                 <View style={styles.buttonsView}>
                   <TouchableOpacity
                     style={styles.btnView}

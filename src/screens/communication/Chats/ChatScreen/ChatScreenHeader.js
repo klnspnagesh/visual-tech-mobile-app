@@ -7,7 +7,7 @@ import {getContactsAsync} from '../../../../services/AuthService';
 import {Telephone_Link, WO} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 
-const BACK_ARROW = require('../../../../assets/Images/ChatBackIcon.png');
+const BACK_ARROW = require('../../../../assets/Images/Backimg.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
 const VIDEO_CAM = require('../../../../assets/Images/videocam.png');
 const ELLIPSE = require('../../../../assets/Images/Ellipse.png');
@@ -37,29 +37,31 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
 
   return (
     <View style={ChatScreenHeaderStyle.mainRow}>
-      <TouchableOpacity
-        onPress={() => {
-          navigation.goBack();
-        }}
-        style={ChatScreenHeaderStyle.backImg}>
-        <Image
-          source={BACK_ARROW}
-          style={ChatScreenHeaderStyle.backImageStyle(iconSize)}
-        />
-      </TouchableOpacity>
-      <View style={ChatScreenHeaderStyle.middleView}>
-        <Text style={ChatScreenHeaderStyle.headerTxt(fontSize)}>
-          {Strings.SUPPORT_CHAT}
-        </Text>
-        <Text style={ChatScreenHeaderStyle.secondaryTxt(fontSize)}>
-          {WO}
-          {wono} • {userId}
-        </Text>
-      </View>
-      <View style={ChatScreenHeaderStyle.rightView}>
-        <TouchableOpacity>
-          <AvatarOverlay avatars={participantList} />
+      <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+        <TouchableOpacity
+          onPress={() => {
+            navigation.goBack();
+          }}
+          style={ChatScreenHeaderStyle.backImg}>
+          <Image
+            source={BACK_ARROW}
+            style={ChatScreenHeaderStyle.backImageStyle(iconSize)}
+          />
         </TouchableOpacity>
+        <View style={ChatScreenHeaderStyle.middleView}>
+          <Text style={ChatScreenHeaderStyle.headerTxt(fontSize)}>
+            {Strings.SUPPORT_CHAT}
+          </Text>
+          <Text style={ChatScreenHeaderStyle.secondaryTxt(fontSize)}>
+            {WO}
+            {wono} • {userId}
+          </Text>
+        </View>
+      </View>
+      <View style={{flexDirection: 'row'}}>
+        {/* <TouchableOpacity>
+          <AvatarOverlay avatars={participantList} />
+        </TouchableOpacity> */}
         <TouchableOpacity
           onPress={() => {
             Linking.openURL(Telephone_Link);
@@ -71,14 +73,14 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
             />
           </View>
         </TouchableOpacity>
-        <TouchableOpacity>
+        {/* <TouchableOpacity>
           <View style={ChatScreenHeaderStyle.videocamView}>
             <Image
               source={VIDEO_CAM}
               style={ChatScreenHeaderStyle.videocamImageStyle(iconSize)}
             />
           </View>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <TouchableOpacity style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}

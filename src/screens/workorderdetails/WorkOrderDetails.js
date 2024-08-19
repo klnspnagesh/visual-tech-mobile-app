@@ -73,6 +73,7 @@ import {useIsFocused} from '@react-navigation/native';
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import {Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
+import TagItems from '../workorder/workorder/tags/TagItems';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -316,7 +317,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-
+    console.log(res, 'ksjdgnf');
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -842,8 +843,29 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                 )}
               </View> */}
-
-              <View style={WoDetailsStyles.DetailsTagsView}>
+              <ScrollView
+                contentContainerStyle={{flexGrow: 1}}
+                horizontal={false} // Allows vertical scrolling
+                showsVerticalScrollIndicator={false} // Hide the scroll indicator
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    padding: 3,
+                  }}>
+                  {workodrDetailsTags.map(it => (
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={it}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+              {/* <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags?.slice(0, 4).map(it => (
                   <TouchableOpacity
                     onLongPress={() => handlerLongClick(it)}
@@ -914,7 +936,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ),
                   )}
                 </View>
-              )}
+              )} */}
 
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descView(fontSize)}>

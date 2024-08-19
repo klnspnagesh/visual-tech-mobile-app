@@ -423,17 +423,24 @@ export const getWorkOrderWorkFlow = sono => {
   });
 };
 
+// "CREATE TABLE IF NOT EXISTS work_order(work_order_id VARCHAR (200) PRIMARY KEY, sponsor_id INT, name VARCHAR(500), status VARCHAR(50),description VARCHAR(2000), technician_code  VARCHAR(20), call_type_code  VARCHAR(20), customer_id INT, work_order_date TEXT, telephone VARCHAR(20), interface_number VARCHAR(50), contact_id INT, created_date TEXT, modified_date TEXT, created_by INT, modified_by INT, reason VARCHAR(500),transaction_id INT);",
+
+// "CREATE TABLE IF NOT EXISTS user(user_id INTEGER PRIMARY KEY, first_name TEXT,last_name TEXT,email_id TEXT, created_date DATETIME DEFAULT CURRENT_TIMESTAMP,modified_date DATETIME,active TEXT,telephone TEXT,time_zone TEXT,created_by INTEGER,modified_by INTEGER,password TEXT,sponsor_id INTEGER NOT NULL, user_name TEXT,role TEXT,create_work_order bit null)",
+
 export const getWorkOrderTech = sono => {
+  console.log('Searching for work order with ID:', sono);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT us.first_name,us.user_id,us.last_name FROM work_order wo inner join users us on wo.technician_id=us.user_id where wo.work_order_id=? ',
+        'SELECT us.first_name, us.user_id, us.last_name FROM work_order wo INNER JOIN user us ON wo.technician_code = us.technician_code WHERE wo.work_order_id = ?',
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
+          console.log('Query Results:', data);
           resolve(data);
         },
         (_, error) => {
+          console.error('SQL Error:', error.message || error);
           reject(error);
         },
       );

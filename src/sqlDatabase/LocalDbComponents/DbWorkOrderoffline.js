@@ -49,7 +49,7 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-
+            console.log(customers[0], 'line393');
             resolve(customers[0]);
           },
           (_, error) => {

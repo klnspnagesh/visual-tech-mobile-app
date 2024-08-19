@@ -81,6 +81,7 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
+import TagItems from '../workorder/workorder/tags/TagItems';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -1064,7 +1065,7 @@ const WorkFlow = ({
                       jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                     }>
                     <View style={WorkFlowStyles.tagsView}>
-                      {it?.tags?.slice(0, 4).map(tagnames => (
+                      {/* {it?.tags?.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
                           onLongPress={() => {
                             handlerLongClick(tagnames);
@@ -1085,8 +1086,8 @@ const WorkFlow = ({
                             </Text>
                           </View>
                         </TouchableOpacity>
-                      ))}
-                      {it?.tags?.length > 4 &&
+                      ))} */}
+                      {/* {it?.tags?.length > 4 &&
                         !tagViewExpanded[it?.workflow_id] && (
                           <TouchableOpacity onPress={() => toggleExpands(it)}>
                             <Image
@@ -1094,10 +1095,34 @@ const WorkFlow = ({
                               style={WoDetailsStyles.threedots(iconSize)}
                             />
                           </TouchableOpacity>
-                        )}
+                        )} */}
+
+                      <ScrollView
+                        contentContainerStyle={{flexGrow: 1}}
+                        horizontal={false} // Allows vertical scrolling
+                        showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                      >
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            padding: 3,
+                          }}>
+                          {it?.tags?.map(it => (
+                            <TagItems
+                              key={it.id}
+                              it={it}
+                              item={it}
+                              handlerClick={handlerClick}
+                              handlerLongClick={handlerLongClick}
+                              isEquipmentTag={true}
+                            />
+                          ))}
+                        </View>
+                      </ScrollView>
                     </View>
 
-                    {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
+                    {/* {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
                       <View style={WorkFlowStyles.tagsexpand}>
                         {chunkArray(it.tags.slice(4), 4).map(
                           (chunk, rowIndex) => (
@@ -1149,7 +1174,7 @@ const WorkFlow = ({
                           ),
                         )}
                       </View>
-                    )}
+                    )} */}
                   </View>
 
                   {expandedLabel.includes(it?.work_order_workflow_id) && (

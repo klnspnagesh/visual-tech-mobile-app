@@ -6,6 +6,8 @@ import {
   TouchableHighlight,
   Text,
   Alert,
+  FlatList,
+  ScrollView,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -475,7 +477,29 @@ const WoList = ({item, params, navigation}) => {
 
             {woViewExpanded === true && (
               <View>
-                <View style={Workorderstyles.tagView}>
+                <ScrollView
+                  contentContainerStyle={{flexGrow: 1}}
+                  horizontal={false} // Allows vertical scrolling
+                  showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      padding: 3,
+                    }}>
+                    {tagsArr.map(it => (
+                      <TagItems
+                        key={it.id}
+                        it={it}
+                        item={item}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                      />
+                    ))}
+                  </View>
+                </ScrollView>
+                {/* <View style={Workorderstyles.tagView}>
                   {tagsArr?.slice(0, 5).map((it, index) => (
                     <TagItems
                       key={it.id}
@@ -528,7 +552,7 @@ const WoList = ({item, params, navigation}) => {
                       </View>
                     ))}
                   </View>
-                )}
+                )} */}
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity

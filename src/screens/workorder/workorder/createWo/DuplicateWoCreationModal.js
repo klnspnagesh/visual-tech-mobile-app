@@ -50,6 +50,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 import Icon from 'react-native-vector-icons/Ionicons';
+import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -94,7 +95,9 @@ const DuplicateWoCreationModal = ({
     setWoWf(stringArray);
 
     const techIDs = selectedTech.map(item => item.user_id);
+    console.log(techIDs, 'jhgsdjasgjsg');
     const tech = techIDs.map(number => Number(number));
+    console.log(tech, 'lineskdjsk');
     setTectUserId(tech);
 
     const SelectedEqKey = selectedEquip.map((item, index) => {
@@ -112,6 +115,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
+        console.log(res, 'tehclkjh');
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
         if (res || res1 || res2) {
@@ -138,24 +142,26 @@ const DuplicateWoCreationModal = ({
     const data = {
       workorder_id: `${cID}`,
       workorders_workflow: woWf,
-      technician_id: techUserId[0],
+      technician_code: techUserId[0],
       equipments: eqId,
     };
-
+    console.log(data, 'line14444');
     const network = await InternetConnectionCheck();
     if (network) {
       const responseData = await CreateDuplicateAsyn(data);
 
       if (responseData.success === true) {
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse);
-        // setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
-        await insertData(
+        setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
+        let newdata = await insertData(
           selectedWork,
           responseData?.data?.workorderResponse?.work_order_id,
           user,
           Today,
         );
+        console.log(newdata, 'mewsa');
         handleDuplicateModal();
+
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -165,11 +171,29 @@ const DuplicateWoCreationModal = ({
               responseData?.data?.workorderResponse?.interface_number,
             custNo: responseData?.data?.workorderResponse?.customer_id,
             customerName: responseData?.data?.workorderResponse?.name,
-            customerDesc: responseData?.data?.workorderResponse?.note,
+            customerDesc: '',
             jobStatus: responseData?.data?.workorderResponse?.status,
+            // cookies: params?.cookies,
+            // attachment: item?.attachments,
+            woObject: responseData?.data?.workorderResponse,
           },
           navigation: navigation,
         });
+        // SubNavigation({
+        //   to: TOP_TABS_NAVIGATION,
+        //   screen: Strings.DETAILS,
+        //   params: {
+        //     sono: responseData?.data?.workorderResponse?.work_order_id,
+        //     interfacenumber:
+        //       responseData?.data?.workorderResponse?.interface_number,
+        //     custNo: responseData?.data?.workorderResponse?.customer_id,
+        //     customerName: responseData?.data?.workorderResponse?.name,
+        //     customerDesc: responseData?.data?.workorderResponse?.status,
+        //     jobStatus: responseData?.data?.workorderResponse?.status,
+        //     woObject: responseData?.data?.workorderResponse,
+        //   },
+        //   navigation: navigation,
+        // });
       }
     }
   };
@@ -290,6 +314,7 @@ const DuplicateWoCreationModal = ({
   };
 
   function insertData(selOptions, wono, user, Today) {
+    console.log(selOptions, wono, user, Today, 'lineduplicate');
     return new Promise(async (resolve, reject) => {
       try {
         const promises = [];
