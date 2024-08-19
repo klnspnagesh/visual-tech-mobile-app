@@ -53,7 +53,9 @@ const ColorModal = ({
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
-  const [errTxt, setErrTxt] = React.useState('');
+  // const [errTxt, setErrTxt] = React.useState('');
+  const [isvalid, setisvalid] = React.useState(false);
+  const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setInternetConnection] = React.useState(true);
 
   const handleColorChange = color => {
