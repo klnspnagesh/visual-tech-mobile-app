@@ -285,7 +285,7 @@ export const workorderListAsync = async () => {
     // const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetCommonData', // Replace with your API endpoint
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -303,7 +303,7 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
-
+    console.log(responseData, 'line3066666');
     return responseData; // Return parsed data
   } catch (error) {
     console.error('Error fetching work orders:', error);

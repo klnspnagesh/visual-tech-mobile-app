@@ -95,13 +95,14 @@ export const getCusttagDetails = async customer_id => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT tag.* FROM tag INNER JOIN work_order ON tag.work_order_id = work_order.work_order_id WHERE work_order.customer_id = ?',
-        [customer_id],
+        // 'SELECT tag.* FROM tag INNER JOIN work_order ON tag.work_order_id = work_order.work_order_id WHERE work_order.customer_id = ?',
+        'SELECT * FROM tag  WHERE reference_id = ?'[customer_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
+          console.log(tagsArray, 'linekhasjkadggkjg');
           resolve(tagsArray);
         },
         (_, error) => {

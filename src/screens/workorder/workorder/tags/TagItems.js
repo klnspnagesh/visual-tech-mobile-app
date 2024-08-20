@@ -25,7 +25,7 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
 
   return (
     <TouchableOpacity
-      onPress={() => handlerClick(it, item.id)}
+      // onPress={() => handlerClick(it, item.id)}
       style={styles.touchableOpacity}
       key={it.id}>
       <View style={[styles.itemView, {backgroundColor: it.color}]}>
