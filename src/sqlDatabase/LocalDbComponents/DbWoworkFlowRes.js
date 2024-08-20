@@ -377,7 +377,6 @@ const woresponse = async sono => {
 
         const workflowtagdetails = await gettagDetails(
           parseInt(sono),
-          woworkflowitem.work_order_workflow_id,
         );
 
         const flag = await findByRecordeRcentViewExists(

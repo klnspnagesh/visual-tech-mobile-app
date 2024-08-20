@@ -181,6 +181,8 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
+
+
   EsLintIssues && rerender;
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -1065,6 +1067,7 @@ const WorkFlow = ({
                     pointerEvents={
                       jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                     }>
+                    
                     <View style={WorkFlowStyles.tagsView}>
                       {/* {it?.tags?.slice(0, 4).map(tagnames => (
                         <TouchableOpacity

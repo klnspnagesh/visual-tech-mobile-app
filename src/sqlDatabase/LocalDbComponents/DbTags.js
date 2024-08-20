@@ -49,12 +49,12 @@ export const inserttaglistFn = async item => {
   return tagArray;
 };
 
-export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
+export const gettagDetails = async (work_order_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND reference_type=? AND reference_id=?',
-        [work_order_id, 50, work_order_workflow_id],
+        'SELECT * FROM tag WHERE work_order_id = ? AND reference_type=40',
+        [work_order_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {

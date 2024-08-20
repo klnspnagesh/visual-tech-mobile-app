@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Alert,
   FlatList,
@@ -80,7 +80,6 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-  console.log(equiObject, 'line838');
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -94,8 +93,34 @@ const EquipmentInfo = ({route, navigation}) => {
         break;
     }
   };
-  const [equipTags, setEquipTags] = React.useState(data?.tags || []);
+  const [equipTags, setEquipTags] = React.useState();
   const {fontSize, iconSize} = useFontSize();
+  console.log(equiObject, 'line838',navigation);
+
+  useEffect(()=>{
+    const gettagDetails = async () => {
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM tag WHERE work_order_id = ? AND reference_type=30',
+            [sono],
+            (_, results) => {
+              let tagsArray = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                tagsArray.push(results.rows.item(i));
+              }
+              setEquipTags(tagsArray);
+              resolve(tagsArray);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        });
+      });
+    };
+    gettagDetails();
+  },[sono]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -568,6 +593,7 @@ const EquipmentInfo = ({route, navigation}) => {
         tagname={DeleteTag}
         tagupdate={value => tagUpdated(value)}
       />
+
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
