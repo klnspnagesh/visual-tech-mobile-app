@@ -61,6 +61,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import { Uuid } from '../../../services/Uuid';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem;
@@ -101,6 +102,7 @@ const CustInfo = ({route, navigation, data}) => {
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
+  const uuid = Uuid();
 
   let orientation = HandleModeChange();
 
@@ -179,6 +181,7 @@ const CustInfo = ({route, navigation, data}) => {
     } catch (error) {}
 
     const TagsList = await getCusttagDetails(route?.params?.custItem);
+    console.log(TagsList,"heymamama")
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -223,6 +226,7 @@ const CustInfo = ({route, navigation, data}) => {
     setcustomerAdditionalFields(res);
 
     setLoading(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
   const getMemoryInfo = async customerData => {
     db.transaction(tx => {
@@ -947,6 +951,8 @@ const CustInfo = ({route, navigation, data}) => {
               onNewTagPush={handleNewTagPush}
               handleClearAction={handleClearAction}
               customertag={true}
+              uuid={uuid}
+              referenceType={10}
             />
 
             <AddMemoryBoardNote

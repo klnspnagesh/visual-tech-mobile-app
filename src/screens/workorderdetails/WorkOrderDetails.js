@@ -279,6 +279,35 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   setServiceId('');
   // };
 
+  useEffect(()=>{
+    selectUUID();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[route]);
+  
+  
+  
+  const selectUUID = () => {
+   return new Promise((resolve, reject) => {
+     db.transaction(tx => {
+       tx.executeSql(
+         'SELECT * FROM tag'
+         ,
+         [],
+         (_, { rows }) => {
+           const data = rows.raw();
+           console.log(data,"wed99t");
+           resolve(data);
+         },
+         (_, error) => {
+           reject(error);
+            console.log('error in all activity');
+         }
+       );
+     });
+   });
+  };
+  
+
   const handleNewTagPush = async tag => {
     console.log(tag, 'lineasdasdasded');
     // const inpObj = {
@@ -1474,6 +1503,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
             uuid={uuid}
+            referenceType={20}
           />
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
