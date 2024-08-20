@@ -24,11 +24,12 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
+
   const deleteTagByIdLocal = tagId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM tag WHERE id = ?',
+          'DELETE FROM tag WHERE tag_id = ?',
           [tagId],
           (tx, results) => {
             if (results.rowsAffected > 0) {

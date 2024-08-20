@@ -181,7 +181,6 @@ const CustInfo = ({route, navigation, data}) => {
     } catch (error) {}
 
     const TagsList = await getCusttagDetails(route?.params?.custItem);
-    console.log(TagsList,"heymamama")
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
