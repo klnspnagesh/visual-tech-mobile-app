@@ -14,6 +14,7 @@ import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
 // import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import db from '../../../../sqlDatabase/SqliteMainDb';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -49,10 +50,10 @@ const DeleteTagModal = ({
     const res = await deleteTagAsync(tagId);
     console.log(res, 'line8yudyfuy');
     if (res.success && action === 'workflow') {
-      handleDeleteTagModal();
-      onHandleTagDeletePush(tagId);
-      tagupdate(tagname);
-      deleteTagByIdLocal(tagname?.id);
+      await handleDeleteTagModal();
+      await onHandleTagDeletePush(tagId);
+      await tagupdate(tagname);
+      await deleteTagByIdLocal(tagname?.id);
     } else {
       handleDeleteTagModal();
       tagupdate(tagname);

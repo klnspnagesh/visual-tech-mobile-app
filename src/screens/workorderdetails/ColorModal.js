@@ -46,6 +46,7 @@ const ColorModal = ({
   onNewTagPushWorkFlow,
   customertag,
   uuid,
+  referenceType,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
@@ -62,9 +63,11 @@ const ColorModal = ({
     setOldColor(color);
   };
 
+  console.log(title,"99999999tttt")
+
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    let res = '';
+    let res;
     const error = !title ? Strings.TAGERROR : '';
 
     if (!error) {
@@ -76,11 +79,11 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          referenceType: 100,
+          referenceType: referenceType ? referenceType :100,
           referenceId: serviceId,
           name: title,
           color: oldColor,
-          uuid: 'string',
+          uuid: uuid,
           work_order_id: serviceId,
           id: resp?.tag_id,
 
@@ -145,7 +148,7 @@ const ColorModal = ({
 
         const inpObj = {
           work_order_id: serviceId || 0,
-          referenceType: workorderworkflowId ? 50 : 100,
+          referenceType: referenceType ? referenceType : 100,
           referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
           name: title,
           color: oldColor,

@@ -82,6 +82,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
+import { Uuid } from '../../services/Uuid';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -168,6 +169,7 @@ const WorkFlow = ({
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const uuid = Uuid();
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -226,6 +228,7 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
+    console.log(tag,"jjjjjj999t")
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
@@ -385,7 +388,8 @@ const WorkFlow = ({
       // getWorkFlows();
 
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-    }, [getWoResponse, softRefersh, checkMemoryBoard]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [getWoResponse, softRefersh]),
   );
 
   const checkMemoryBoard = async () => {
@@ -459,11 +463,8 @@ const WorkFlow = ({
 
   const handleTagDeletePush = tagId => {
     const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
         return {...workflow, tags: updatedTags};
-      }
-      return workflow;
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
@@ -1313,6 +1314,8 @@ const WorkFlow = ({
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
+            uuid={uuid}
+            referenceType={40}
           />
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
