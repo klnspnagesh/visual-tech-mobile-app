@@ -46,12 +46,10 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { uploadTransactions } from '../../services/TransactionUploader';
-import { configureBackgroundFetch } from '../../services/BackGroundService';
+import {uploadTransactions} from '../../services/TransactionUploader';
+import {configureBackgroundFetch} from '../../services/BackGroundService';
 import BackgroundFetch from 'react-native-background-fetch';
-import { WorkOrderUseContext } from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-
-
+import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -69,7 +67,7 @@ const Workorder = ({navigation, route}) => {
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
-  const {handleSyncComplete,handleSyncInProgress} = workOrderState;
+  const {handleSyncComplete, handleSyncInProgress} = workOrderState;
   const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
@@ -82,26 +80,23 @@ const Workorder = ({navigation, route}) => {
   };
 
   // Register the headless task
-const backgroundFetchHeadlessTask = async (event) => {
-  console.log('[BackgroundFetch HeadlessTask] event:', event);
-  if (event.taskId) {
-    await uploadTransactions();
-    BackgroundFetch.finish(event.taskId); // Finish the background task
-  }
-};
+  const backgroundFetchHeadlessTask = async event => {
+    console.log('[BackgroundFetch HeadlessTask] event:', event);
+    if (event.taskId) {
+      await uploadTransactions();
+      BackgroundFetch.finish(event.taskId); // Finish the background task
+    }
+  };
 
-BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
+  // Configure and start background fetch on app startup
+  configureBackgroundFetch();
 
-// Configure and start background fetch on app startup
-configureBackgroundFetch();
-
-useEffect(()=>{
-  selectUUID();
-// eslint-disable-next-line react-hooks/exhaustive-deps
-},[route]);
-
-
+  useEffect(() => {
+    selectUUID();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
 
 const selectUUID = () => {
  return new Promise((resolve, reject) => {
@@ -180,6 +175,7 @@ const selectUUID = () => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+      console.log(user, 'linejasgdjhasg');
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
@@ -319,7 +315,7 @@ const selectUUID = () => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      { !loading  ? (
+      {!loading ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

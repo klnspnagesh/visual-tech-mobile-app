@@ -1049,7 +1049,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   ? (WINDOWHEIGHT * 37) / 100
                   : WINDOWHEIGHT,
               position: 'relative',
-              backgroundColor: 'orange',
+              // backgroundColor: 'orange',
             }}>
             <FlatList
               ref={scrollViewRef}
@@ -1110,7 +1110,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
-                  backgroundColor: 'red',
+                  // backgroundColor: 'red',
                 }}>
                 <ScrollView nestedScrollEnabled={true}>
                   <FlatList

@@ -123,6 +123,7 @@ export const getCusttagDetails = async customer_id => {
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
+          console.log(tagsArray, 'linekhasjkadggkjg');
           resolve(tagsArray);
         },
         (_, error) => {
