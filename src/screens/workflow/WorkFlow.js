@@ -181,7 +181,15 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
-
+  const tagUpdated = value => {
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updatedWorkflows = workflows.map(workflow => {
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
+  });
+  setworkflows(updatedWorkflows);
+  setWorkorderworkflowId('');
+  };
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
@@ -790,6 +798,8 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  console.log(workflows,"999tt")
+
   const removeInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workflowIdToUpdate) {
@@ -1359,6 +1369,7 @@ const WorkFlow = ({
             tagname={DeleteTag}
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
+            tagupdate={value => tagUpdated(value)}
           />
 
           {MemoryBoardPreview && (

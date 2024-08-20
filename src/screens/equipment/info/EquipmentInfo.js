@@ -373,9 +373,13 @@ const EquipmentInfo = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const updateTagArr = equipTags?.filter(it => it.id !== value.id);
+    const tagId = value?.id ? value?.id : value?.tag_id;
+    const updateTagArr = equipTags?.filter(it => it.id !== tagId);
+  console.log(updateTagArr,"kkkkkk9999")
     setEquipTags(updateTagArr);
   };
+
+  console.log(equipTags,"kkkkkk9999")
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -500,7 +504,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.slice(0, 4).map((it, index2) => (
                     <TagItems
-                      key={it.id}
+                      key={it?.id || it?.tag_id}
                       it={it}
                       item={data}
                       handlerClick={handlerClick}

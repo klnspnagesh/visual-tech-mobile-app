@@ -25,7 +25,26 @@ const DeleteTagModal = ({
   action,
 }) => {
 
+  const {fontSize, iconSize} = useFontSize();
+  const DeleteTag = async () => {
+    const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
+    const res = await deleteTagAsync(tagId);
+    console.log(res, 'line8yudyfuy',tagId);
+    if (res.success === true) {
+      console.log('called',"drfghj")
+      await handleDeleteTagModal();
+      await onHandleTagDeletePush(tagId);
+      // await tagupdate(tagname);
+      await deleteTagByIdLocal(tagId);
+    } else {
+      handleDeleteTagModal();
+      tagupdate(tagname);
+      deleteTagByIdLocal(tagId);
+    }
+  };
+
   const deleteTagByIdLocal = tagId => {
+    console.log(tagId,"yyyyyyyy999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -44,22 +63,6 @@ const DeleteTagModal = ({
         );
       });
     });
-  };
-  const {fontSize, iconSize} = useFontSize();
-  const DeleteTag = async () => {
-    const tagId = tagname?.id;
-    const res = await deleteTagAsync(tagId);
-    console.log(res, 'line8yudyfuy');
-    if (res.success && action === 'workflow') {
-      await handleDeleteTagModal();
-      await onHandleTagDeletePush(tagId);
-      await tagupdate(tagname);
-      await deleteTagByIdLocal(tagname?.id);
-    } else {
-      handleDeleteTagModal();
-      tagupdate(tagname);
-      deleteTagByIdLocal(tagname?.id);
-    }
   };
 
   return (
