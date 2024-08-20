@@ -24,6 +24,8 @@ import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { Uuid } from '../../../services/Uuid';
+
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   console.log(route, 'line24555');
@@ -61,6 +63,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
+  const uuid = Uuid();
 
   const getEquipmentTags = React.useCallback(async () => {
     const TagsList = await getEquiptagDetails(
@@ -404,10 +407,10 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
           <View style={EquipmentStyles.tagsBottomMargin} />
 
-          <TagModal
+          {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
             ColorModalVisible={ColorModalVisible}
-          />
+          /> */}
 
           {/* <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
@@ -418,6 +421,20 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
           /> */}
+
+         <ColorModal
+          handlecolorModal={() => setColorModalVisible(false)}
+          handleCloseModal={ColorModalVisible}
+          navigation={navigation}
+          serviceId={serviceId}
+          equipmentId={equipmentId}
+          workflowId={0}
+          onNewTagPush={handleNewTagPush}
+          handleClearAction={handleClearAction}
+          uuid={uuid}
+          referenceType={40}
+          />
+
 
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview

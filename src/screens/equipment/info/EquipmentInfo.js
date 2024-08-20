@@ -48,6 +48,8 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { Uuid } from '../../../services/Uuid';
+
 
 const EquipmentInfo = ({route, navigation}) => {
   console.log(route, 'line8989898');
@@ -70,6 +72,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const uuid = Uuid();
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
@@ -229,6 +232,7 @@ const EquipmentInfo = ({route, navigation}) => {
         (_, error) => {},
       );
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   // const pushToEquiObject = () => {
@@ -543,6 +547,8 @@ const EquipmentInfo = ({route, navigation}) => {
         workflowId={0}
         onNewTagPush={handleNewTagPush}
         handleClearAction={handleClearAction}
+        uuid={uuid}
+        referenceType={30}
       />
 
       <AddMemoryBoardNote
