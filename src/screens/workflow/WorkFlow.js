@@ -798,7 +798,7 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
-  console.log(workflows,"999tt")
+
 
   const removeInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {

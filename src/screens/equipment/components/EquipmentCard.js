@@ -28,14 +28,13 @@ import { Uuid } from '../../../services/Uuid';
 
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(route, 'line24555');
 
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-  console.log(eqItem, 'line7676');
+
 
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -68,7 +67,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const getEquipmentTags = React.useCallback(async () => {
     const TagsList = await getEquiptagDetails(
       item?.work_order_id,
-      item?.equipment_id,
     );
 
     const renameTagArr = TagsList?.map(item => ({
@@ -155,7 +153,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>

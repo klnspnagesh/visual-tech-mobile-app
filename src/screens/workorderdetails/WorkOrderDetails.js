@@ -348,7 +348,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-    console.log(res, 'ksjdgnf');
+
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 

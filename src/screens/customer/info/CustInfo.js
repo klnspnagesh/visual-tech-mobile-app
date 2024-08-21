@@ -291,6 +291,7 @@ const CustInfo = ({route, navigation, data}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useFocusEffect(

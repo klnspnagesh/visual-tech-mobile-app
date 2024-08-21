@@ -70,7 +70,7 @@ export const gettagDetails = async (work_order_id) => {
   });
 };
 
-export const getEquiptagDetails = async (work_order_id, equipment_id) => {
+export const getEquiptagDetails = async (work_order_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
