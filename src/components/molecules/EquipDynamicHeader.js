@@ -270,6 +270,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
+    // width: (WINDOWWIDTH * 60) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,

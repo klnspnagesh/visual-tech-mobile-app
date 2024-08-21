@@ -60,6 +60,7 @@ export const getCustomersOnlineAsync = async () => {
 };
 
 export const CustomerContactAsyn = async data => {
+  console.log(data, 'line63333');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -78,7 +79,7 @@ export const CustomerContactAsyn = async data => {
       throw new Error('error create contact');
     }
     const responseData = await response.json();
-
+    console.log(responseData, 'datacustline63333');
     return responseData;
   } catch (error) {
     throw error;

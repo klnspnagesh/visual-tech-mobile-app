@@ -858,10 +858,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               marginRight: 10,
               borderRadius: 7,
               borderWidth: 0.5,
-
+              // height:
+              //   40 + Math.round(inputHeights[selectedOption.workflow_id2]),
               height: Math.max(
                 40,
-                inputHeights[selectedOption.workflow_id2] || 40,
+                5 + inputHeights[selectedOption.workflow_id2] || 40,
               ),
               // Adjust height based on content
               marginBottom: 5,
@@ -912,15 +913,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           </Text>
         </View>
         <View style={styles.previousSelecetedInputBlur}>
+          {console.log(inputHeights, 'ajsdlkfjslkdjf')}
           <TextInput
             style={{
               marginLeft: 16,
               marginRight: 10,
               borderRadius: 7,
               borderWidth: 0.5,
+              // height:
+              //   40 + Math.round(inputHeights[item.work_order_workflow_id]),
               height: Math.max(
                 40,
-                inputHeights[item.work_order_workflow_id] || 40,
+                5 + inputHeights[item.work_order_workflow_id] || 40,
               ),
               // Adjust height based on content
               marginBottom: 5,
@@ -1060,33 +1064,42 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
               onScroll={handleScroll}
             />
+            <View style={{marginBottom: 20}} />
+            {selectedWorkflows.length > 0 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: '115%',
+                  right: 0,
+                  backgroundColor: 'red',
+                }}>
+                {!isArrowDown && (
+                  <ActionButton
+                    buttonColor="white"
+                    offsetY={(WINDOWHEIGHT * 39) / 100}
+                    onPress={() => {
+                      // Handle Action Button press
+                      scrollViewRef.current.scrollToEnd({animated: true});
+                    }}
+                    icon={
+                      <Image
+                        source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                        style={{
+                          transform: [{rotate: '-90deg'}],
+                          marginBottom: 20,
+                          height: 25,
+                          width: 25,
+                          marginRight: 15,
+                        }}
+                      />
+                    }
+                  />
+                )}
+              </View>
+            )}
           </View>
           {/* </ScrollView> */}
-          {selectedWorkflows.length > 0 && (
-            <View style={{position: 'absolute', bottom: 0, right: 0}}>
-              {!isArrowDown && (
-                <ActionButton
-                  buttonColor="white"
-                  offsetY={(WINDOWHEIGHT * 39) / 100}
-                  onPress={() => {
-                    // Handle Action Button press
-                  }}
-                  icon={
-                    <Image
-                      source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                      style={{
-                        transform: [{rotate: '-90deg'}],
-                        marginBottom: 20,
-                        height: 25,
-                        width: 25,
-                        marginRight: 15,
-                      }}
-                    />
-                  }
-                />
-              )}
-            </View>
-          )}
+
           {/* Display added workflows */}
           {/* {selectedWorkflows.length > 0 ? ( */}
           <View

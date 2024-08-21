@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -234,7 +235,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+            console.log(detailnotes, 'kneaokdaskjn');
             setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);
@@ -273,10 +274,24 @@ const Notes = ({route, navigation}) => {
     });
   }, [custNo]);
 
-  React.useEffect(() => {
-    custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
-    // getdetailspageNotes();
-  }, [custnotes, getcustomerpageNotes, getdetailspageNotes]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (custnotes === true) {
+        getcustomerpageNotes();
+      } else {
+        getdetailspageNotes();
+      }
+      // Optional cleanup if needed
+      return () => {
+        // Cleanup code if necessary
+      };
+    }, [custnotes, getcustomerpageNotes, getdetailspageNotes]),
+  );
+
+  // React.useEffect(() => {
+  //   custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
+  //   // getdetailspageNotes();
+  // }, [custnotes, getcustomerpageNotes, getdetailspageNotes]);
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>

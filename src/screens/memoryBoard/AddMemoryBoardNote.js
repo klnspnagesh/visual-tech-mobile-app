@@ -210,11 +210,11 @@ const AddMemoryBoardNote = ({
                       value={description}
                       onChangeText={handleChange}
                     />
-                    {descriptionError && (
+                    {/* {descriptionError && (
                       <Text style={{color: 'red'}}>
                         Description exceeds 200 characters.
                       </Text>
-                    )}
+                    )} */}
                   </View>
                 </View>
 

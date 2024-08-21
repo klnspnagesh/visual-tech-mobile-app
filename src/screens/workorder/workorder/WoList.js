@@ -341,7 +341,9 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameText2(fontSize)}>
                   {item?.name}
                 </Text>
-                <Text style={Workorderstyles.woNameTextname(fontSize)}>
+                <Text
+                  style={Workorderstyles.woNameTextname(fontSize)}
+                  numberOfLines={1}>
                   #{item?.interfacenumber}
                 </Text>
               </View>
@@ -804,6 +806,7 @@ const WoList = ({item, params, navigation}) => {
         latitude={latitude}
         longitude={longitude}
       /> */}
+      {console.log(CustomerModalVisible, 'custmodal')}
       <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
