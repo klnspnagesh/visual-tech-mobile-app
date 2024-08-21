@@ -25,6 +25,8 @@ const DeleteTagModal = ({
   action,
 }) => {
 
+  console.log(tagname,"nam999t",tagupdate)
+
   const {fontSize, iconSize} = useFontSize();
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
@@ -32,10 +34,10 @@ const DeleteTagModal = ({
     console.log(res, 'line8yudyfuy',tagId);
     if (res.success === true) {
       console.log('called',"drfghj")
-      await handleDeleteTagModal();
-      await onHandleTagDeletePush(tagId);
-      // await tagupdate(tagname);
+      // await onHandleTagDeletePush(tagId);
+      await tagupdate(tagname);
       await deleteTagByIdLocal(tagId);
+      await handleDeleteTagModal();
     } else {
       handleDeleteTagModal();
       tagupdate(tagname);

@@ -448,7 +448,7 @@ const WorkFlow = ({
       });
     };
     getMemoryBoardworkflowInfo();
-  }, []); // Add dependencies to ensure effect runs when these change
+  }, [workflows]); // Add dependencies to ensure effect runs when these change
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
