@@ -14,6 +14,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
@@ -157,6 +158,7 @@ export const EquipmentStyles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: 170,
   }),
   eqCardRowView: {
     flexDirection: 'row',

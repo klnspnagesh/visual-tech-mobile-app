@@ -47,6 +47,7 @@ const CustomerModal = ({
   // params,
   customerItem,
 }) => {
+  console.log(custModalVisible, 'linhyrhy');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;
@@ -220,11 +221,11 @@ const CustomerModal = ({
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => {
-                          closeCustomerModal;
+                          closeCustomerModal();
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
-                            closeCustomerModal,
-                            custModalVisible,
+                            // closeCustomerModal,
+                            // custModalVisible,
                             custItem,
                             wonum,
                             status,

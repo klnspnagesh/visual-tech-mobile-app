@@ -13,7 +13,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {equipement_type} from '../../../utils/constants';
+import {equipement_type, WINDOWWIDTH} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -24,8 +24,7 @@ import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import { Uuid } from '../../../services/Uuid';
-
+import {Uuid} from '../../../services/Uuid';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
@@ -206,10 +205,13 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
           <View style={EquipmentStyles.eqptMainView}>
             <TouchableOpacity
               onPress={() => setcardViewExpanded(!cardViewExpanded)}>
-              <View>
+              <View
+                style={{
+                  width: (WINDOWWIDTH * 60) / 100,
+                }}>
                 <Text
-                  numberofLines={1}
-                  style={EquipmentStyles.EqHeaderText(fontSize)}>
+                  style={EquipmentStyles.EqHeaderText(fontSize)}
+                  numberOfLines={1}>
                   {/* {eqItem?.name?.equipment_type_name} */}
                   {eqItem?.equipment_type}
                 </Text>
@@ -419,19 +421,18 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleClearAction={handleClearAction}
           /> */}
 
-         <ColorModal
-          handlecolorModal={() => setColorModalVisible(false)}
-          handleCloseModal={ColorModalVisible}
-          navigation={navigation}
-          serviceId={serviceId}
-          equipmentId={equipmentId}
-          workflowId={0}
-          onNewTagPush={handleNewTagPush}
-          handleClearAction={handleClearAction}
-          uuid={uuid}
-          referenceType={30}
+          <ColorModal
+            handlecolorModal={() => setColorModalVisible(false)}
+            handleCloseModal={ColorModalVisible}
+            navigation={navigation}
+            serviceId={serviceId}
+            equipmentId={equipmentId}
+            workflowId={0}
+            onNewTagPush={handleNewTagPush}
+            handleClearAction={handleClearAction}
+            uuid={uuid}
+            referenceType={30}
           />
-
 
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview

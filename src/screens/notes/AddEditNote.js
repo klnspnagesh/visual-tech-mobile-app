@@ -56,7 +56,7 @@ import {
   editWorkflowStepNoteByIdsInLocal,
   findLocalMaxNoteIdPlusOne,
 } from '../../sqlDatabase/LocalDbComponents/NotesRepository';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -104,9 +104,6 @@ const AddEditNote = ({navigation, route}) => {
 
   const [internetConnection, setinternetConnection] = React.useState(true);
   const uuid = Uuid();
-
-
-
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -317,6 +314,7 @@ const AddEditNote = ({navigation, route}) => {
                     workorder_step_id: workorder_step_id,
                     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
                     navigateTwoStop: navigateTwoStop,
+                    custnotes: false,
                     // action: action,
                   },
 

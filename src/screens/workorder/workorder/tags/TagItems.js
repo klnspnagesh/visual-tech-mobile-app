@@ -25,17 +25,21 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
 
   return (
     <TouchableOpacity
+      onPress={handleTextClick}
+      onLongPress={() => handlerLongClick(it)}
       // onPress={() => handlerClick(it, item.id)}
       style={styles.touchableOpacity}
       key={it.tag_id || it.id}>
       <View style={[styles.itemView, {backgroundColor: it.color}]}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={handleTextClick}
-          onLongPress={() => handlerLongClick(it)}>
-          <Text style={styles.itemText(fontSize)}>{it.name || it.tag_data || EMPTY}</Text>
-        </TouchableOpacity>
+          onLongPress={() => handlerLongClick(it)}> */}
+        <Text style={styles.itemText(fontSize)}>
+          {it.name || it.tag_data || EMPTY}
+        </Text>
+        {/* </TouchableOpacity> */}
 
-        {isClicked && (
+        {/* {isClicked && (
           <TouchableOpacity onPress={() => handlerLongClick(it)}>
             <View style={styles.iconView}>
               <Icon
@@ -45,7 +49,7 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
               />
             </View>
           </TouchableOpacity>
-        )}
+        )} */}
       </View>
     </TouchableOpacity>
   );

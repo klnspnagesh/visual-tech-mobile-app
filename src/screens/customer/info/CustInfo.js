@@ -61,9 +61,10 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import { Uuid } from '../../../services/Uuid';
+import {Uuid} from '../../../services/Uuid';
 
 const CustInfo = ({route, navigation, data}) => {
+  console.log(route, 'linecustaesdf');
   const sono = route?.params?.custItem;
 
   // const custItem = route?.params.custNumber
@@ -225,7 +226,7 @@ const CustInfo = ({route, navigation, data}) => {
     setcustomerAdditionalFields(res);
 
     setLoading(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
   const getMemoryInfo = async customerData => {
     db.transaction(tx => {
@@ -328,7 +329,7 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const tagUpdated = value => {
-    console.log(value,"val999t")
+    console.log(value, 'val999t');
     let tagId = value?.id ? value?.id : value?.tag_id;
     const updateTagArr = equipTags.filter(it => it.id !== tagId);
     setEquipTags(updateTagArr);

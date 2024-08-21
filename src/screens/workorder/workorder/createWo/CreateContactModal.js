@@ -67,7 +67,6 @@ const CreateContactModal = ({
     EmailErr: false,
   });
 
-
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
@@ -296,9 +295,7 @@ const CreateContactModal = ({
     if (validate) {
       const custdata = {
         // customer_id: `${cidNo}`,
-        customer_id: editData?.customer_id
-          ? editData?.customer_id
-          : `${cidNo}`,
+        customer_id: editData?.customer_id ? editData?.customer_id : `${cidNo}`,
         contact_id: editData?.contact_id ? editData?.contact_id : 0,
         name: `${firstName}`,
         address: '',
@@ -313,8 +310,6 @@ const CreateContactModal = ({
         country: '',
         contacts_additional_fields: {},
       };
-
-
 
       const network = await InternetConnectionCheck();
       let responseData = {};
@@ -386,23 +381,27 @@ const CreateContactModal = ({
       .catch(error => {});
   };
 
-
-  useEffect(()=>{
-    if (editContactModal === true){
+  useEffect(() => {
+    if (editContactModal === true) {
       setFirstName(editData.name);
       setLastName('LastName');
       setPhNum(editData.telephone);
       setEmail(editData.email);
     }
-  },[editContactModal, editData, editData?.email, editData?.name, editData?.telephone]);
+  }, [
+    editContactModal,
+    editData,
+    editData?.email,
+    editData?.name,
+    editData?.telephone,
+  ]);
 
-
-const resetFields = () =>{
-  setFirstName('');
-  setLastName('');
-  setPhNum('');
-  setEmail('');
-};
+  const resetFields = () => {
+    setFirstName('');
+    setLastName('');
+    setPhNum('');
+    setEmail('');
+  };
 
   // const handleDocument = async () =>{
   //   try {
@@ -427,9 +426,9 @@ const resetFields = () =>{
         propagateSwipe={true}
         visible={handleModal}>
         <TouchableOpacity
-          onPress={()=>{
+          onPress={() => {
             closeModalAndNavigateBack();
-              resetFields();
+            resetFields();
           }}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -437,15 +436,16 @@ const resetFields = () =>{
               <View style={styles.pswdmodalView}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText}>{editContactModal ? 'Edit Contact' : 'Create Contact'}</Text>
+                    <Text style={styles.headerText}>
+                      {editContactModal ? 'Edit Contact' : 'Create Contact'}
+                    </Text>
                   </View>
 
                   <TouchableOpacity
-                    onPress={()=>{
+                    onPress={() => {
                       closeModalAndNavigateBack();
-                        resetFields();
-                    }}
-                  >
+                      resetFields();
+                    }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
@@ -590,9 +590,9 @@ const resetFields = () =>{
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
                       textStyle={styles.buttonText}
-                      onClick={()=>{
+                      onClick={() => {
                         closeModalAndNavigateBack();
-                          resetFields();
+                        resetFields();
                       }}
                     />
                   </View>
