@@ -432,7 +432,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
           onNewTagPush={handleNewTagPush}
           handleClearAction={handleClearAction}
           uuid={uuid}
-          referenceType={40}
+          referenceType={30}
           />
 
 

@@ -335,7 +335,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== value.id);
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
     setworkodrDetailsTags(updateTagArr);
   };
 
@@ -1505,6 +1506,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             uuid={uuid}
             referenceType={20}
           />
+
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}

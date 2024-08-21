@@ -61,7 +61,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
       device_id: 1,
       action: 'post',
       uuid: uuid,
-      reference_type: 100,
+      reference_type: inputObj?.referenceType,
       data: {
         work_order_id: inputObj?.work_order_id,
         referenceType: inputObj?.referenceType,

@@ -101,8 +101,8 @@ function fetchTagDetails(workorderId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM tag WHERE reference_type=? and reference_id=?',
-          [100, workorderId],
+          'SELECT * FROM tag WHERE reference_type = 20 and reference_id=?',
+          [workorderId],
           async (_, res) => {
             const tags = [];
             for (let i = 0; i < res.rows.length; i++) {

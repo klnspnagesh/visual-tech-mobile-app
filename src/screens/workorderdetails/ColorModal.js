@@ -79,7 +79,7 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          referenceType: referenceType ? referenceType :100,
+          referenceType: referenceType ? referenceType : 100,
           referenceId: serviceId,
           name: title,
           color: oldColor,

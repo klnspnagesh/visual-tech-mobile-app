@@ -74,8 +74,8 @@ export const getEquiptagDetails = async (work_order_id, equipment_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND equipment_id = ?',
-        [work_order_id, equipment_id],
+        'SELECT * FROM tag WHERE reference_type=30 AND work_order_id = ? ',
+        [work_order_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -196,8 +196,8 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                   tagItem.created_date || '',
                   tagItem.modified_date || '',
                   tagItem.color || '',
-                  tagItem.reference_type || 0,
-                  tagItem.reference_id || 0,
+                  tagItem.reference_type ?   tagItem.reference_type :   tagItem.referenceType,
+                  tagItem.reference_id ? tagItem.reference_id : tagItem?.referenceId ,
                   tagItem.edit_allowed || '',
                   tagItem.uuid_id ? tagItem.uuid_id : uuid,
                 ],

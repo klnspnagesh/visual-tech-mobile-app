@@ -1330,6 +1330,18 @@ const WorkFlow = ({
             uuid={uuid}
             referenceType={40}
           />
+
+          <DeleteTagModal
+            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+            handleDeleteTagCloseModal={DeleteTagModalVisible}
+            navigation={navigation}
+            tagname={DeleteTag}
+            onHandleTagDeletePush={handleTagDeletePush}
+            action={'workflow'}
+            tagupdate={value => tagUpdated(value)}
+          />
+
+
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
@@ -1362,15 +1374,8 @@ const WorkFlow = ({
               requiredCountWorkflow={requiredCountWorkflow}
             />
           )}
-          <DeleteTagModal
-            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-            handleDeleteTagCloseModal={DeleteTagModalVisible}
-            navigation={navigation}
-            tagname={DeleteTag}
-            onHandleTagDeletePush={handleTagDeletePush}
-            action={'workflow'}
-            tagupdate={value => tagUpdated(value)}
-          />
+
+
 
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview
