@@ -5,6 +5,9 @@ import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
+  console.log(dataObj,"work_order_equipment")
+  console.log(workorder,"work_order_equipment")
+  console.log(transID,"work_order_equipment")
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -14,7 +17,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
         [
           dataObj?.equipment_id,
-          Number(workorder),
+          workorder,
           sponcer_id,
           dataObj?.created_date || 'not available',
           '',
@@ -244,7 +247,7 @@ export const insertEquipment = async (
 
                   // TO DO: Update UUID Table with server UUID info, based on Client-UUID
 
-                  UpdateTransactionInUUID(JSON.stringify(item));
+                  // UpdateTransactionInUUID(JSON.stringify(item));
                   resolve(dataObj);
                 },
               );

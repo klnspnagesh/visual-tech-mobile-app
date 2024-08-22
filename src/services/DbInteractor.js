@@ -43,11 +43,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateWorkOrderDb(data?.workOrderResponse?.data, clientId);
-      await EditTransactionFun(
-        clientId,
-        tableName,
-        data?.workOrderResponse?.data?.work_order_id,
-      );
+      await EditTransactionFun(clientId,tableName,data?.workOrderResponse?.data?.work_order_id);
+      await updateDependcyEndPoints(clientId,data?.workOrderResponse?.data?.work_order_id);
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -268,6 +265,65 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
     });
   });
 };
+
+
+export const updateDependcyEndPoints = async(clientUuid,serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM Transactions'
+        ,
+        [],
+        async (_, { rows }) => {
+          const data =  await rows.raw();
+          let requestUrl;
+          let clientId;
+          console.log(data);
+          for (let transData of data){
+            if (transData?.table_name === 'equipment'){
+              let UpdateUrl = transData?.request_uri;
+              clientId = transData?.client_id;
+              requestUrl = await UpdateUrl.replace(clientUuid,serverId);
+            }
+          }
+          console.log(requestUrl ,"ani999t")
+          await updatedTransactionListForDependentEndPoint(requestUrl,clientId);
+          resolve(data);
+        },
+        (_, error) => {
+          reject(error);
+           console.log('error in all activity');
+        }
+      );
+    });
+  });
+ };
+
+export const updatedTransactionListForDependentEndPoint = (requestUrl,clientId) =>{
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE Transactions SET  request_uri = ?  WHERE client_id = ?`,
+          [requestUrl, clientId],
+          (_, results) => {
+            console.log('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        console.error('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+ };
+
 
 // const idForExchange = async(clientId) =>{
 //   return  new Promise((resolve, reject) => {
