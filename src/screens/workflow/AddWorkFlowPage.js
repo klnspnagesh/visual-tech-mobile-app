@@ -1065,38 +1065,38 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onScroll={handleScroll}
             />
             <View style={{marginBottom: 20}} />
-            {selectedWorkflows.length > 0 && (
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: '115%',
-                  right: 0,
-                  backgroundColor: 'red',
-                }}>
-                {!isArrowDown && (
-                  <ActionButton
-                    buttonColor="white"
-                    offsetY={(WINDOWHEIGHT * 39) / 100}
-                    onPress={() => {
-                      // Handle Action Button press
-                      scrollViewRef.current.scrollToEnd({animated: true});
-                    }}
-                    icon={
-                      <Image
-                        source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                        style={{
-                          transform: [{rotate: '-90deg'}],
-                          marginBottom: 20,
-                          height: 25,
-                          width: 25,
-                          marginRight: 15,
-                        }}
-                      />
-                    }
-                  />
-                )}
-              </View>
-            )}
+            {/* {selectedWorkflows.length > 0 && ( */}
+            <View
+              style={{
+                position: 'absolute',
+                backgroundColor: 'red',
+                bottom: selectedWorkflows.length > 0 ? '115%' : '65%',
+                right: 0,
+              }}>
+              {!isArrowDown && (
+                <ActionButton
+                  buttonColor="white"
+                  offsetY={(WINDOWHEIGHT * 39) / 100}
+                  onPress={() => {
+                    // Handle Action Button press
+                    scrollViewRef.current.scrollToEnd({animated: true});
+                  }}
+                  icon={
+                    <Image
+                      source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                      style={{
+                        transform: [{rotate: '-90deg'}],
+                        marginBottom: 20,
+                        height: 25,
+                        width: 25,
+                        marginRight: 15,
+                      }}
+                    />
+                  }
+                />
+              )}
+            </View>
+            {/* )} */}
           </View>
           {/* </ScrollView> */}
 
