@@ -329,7 +329,6 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const tagUpdated = value => {
-    console.log(value, 'val999t');
     let tagId = value?.id ? value?.id : value?.tag_id;
     const updateTagArr = equipTags.filter(it => it.id !== tagId);
     setEquipTags(updateTagArr);

@@ -50,8 +50,6 @@ export const inserttaglistFn = async item => {
 };
 
 export const gettagDetails = async (work_order_id,WoWfId) => {
-  console.log(work_order_id,"llll99999t")
-  console.log(WoWfId,"llll99999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

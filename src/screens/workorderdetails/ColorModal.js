@@ -155,8 +155,6 @@ const ColorModal = ({
           color: oldColor,
         };
 
-        console.log(inpObj,"objyyy999t")
-
         res = await postTagsAsync(inpObj, uuid);
         if (
           res?.tag_data !== '' &&

@@ -79,7 +79,6 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
-  console.log(data?.equipment_id,"nane999t")
   const equiObject = CommonEquipObj(data);
   const funExpand = item => {
     switch (item) {
@@ -376,11 +375,8 @@ const EquipmentInfo = ({route, navigation}) => {
   const tagUpdated = value => {
     const tagId = value?.id ? value?.id : value?.tag_id;
     const updateTagArr = equipTags?.filter(it => it.id !== tagId);
-  console.log(updateTagArr,"kkkkkk9999")
     setEquipTags(updateTagArr);
   };
-
-  console.log(equipTags,"kkkkkk9999")
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>

@@ -71,7 +71,6 @@ const CreateEquipment = ({route, navigation}) => {
   };
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-    console.log(obj, requiredFields, 'kkkkkkk');
 
     const missingFields = requiredFields.filter(field => !obj[field]);
     const emptyFields = obj?.equipmentAdditionalField?.filter(
@@ -90,7 +89,6 @@ const CreateEquipment = ({route, navigation}) => {
   }, []);
 
   useEffect(() => {
-    console.log('called 999t');
     const getId = async () => {
       try {
         const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
@@ -106,7 +104,6 @@ const CreateEquipment = ({route, navigation}) => {
   }, [route]);
 
   const getClientID = async equipmentData => {
-    console.log(equipmentData, 'data999t');
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -115,7 +112,6 @@ const CreateEquipment = ({route, navigation}) => {
           async (_, {rows}) => {
             try {
               const transactionClientId = await rows.item(0);
-              console.log(transactionClientId, 'idddddddd');
               resolve(transactionClientId?.client_id);
             } catch (err) {
               reject(err);
@@ -130,7 +126,7 @@ const CreateEquipment = ({route, navigation}) => {
     });
   };
 
-  console.log(clientID, 'idd999');
+
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
@@ -167,17 +163,12 @@ const CreateEquipment = ({route, navigation}) => {
         setSpinnerSave(false);
         return;
       }
-     console.log(inpObj,"obj9999t")
       const resOfAddEquip = await addEquipmentFun(
         user,
         sono,
         work_order_workflow_id,
         inpObj,
       );
-
-     console.log(resOfAddEquip,"obj9999t")
-
-
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 

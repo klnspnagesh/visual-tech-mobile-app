@@ -170,7 +170,6 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const uuid = Uuid();
-  console.log(workflows,"flows999t")
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -239,7 +238,6 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
-    console.log(tag,"jjjjjj999t")
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
