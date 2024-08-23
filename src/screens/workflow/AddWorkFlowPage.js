@@ -1070,13 +1070,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               style={{
                 position: 'absolute',
                 backgroundColor: 'red',
-                bottom: selectedWorkflows.length > 0 ? '115%' : '65%',
+                bottom:
+                  selectedWorkflows.length > 0
+                    ? (WINDOWHEIGHT * 45) / 100
+                    : WINDOWHEIGHT,
                 right: 0,
               }}>
               {!isArrowDown && (
                 <ActionButton
                   buttonColor="white"
-                  offsetY={(WINDOWHEIGHT * 39) / 100}
+                  offsetY={
+                    selectedWorkflows.length > 0
+                      ? (WINDOWHEIGHT * 38) / 100
+                      : (WINDOWHEIGHT * 75) / 100
+                  }
                   onPress={() => {
                     // Handle Action Button press
                     scrollViewRef.current.scrollToEnd({animated: true});
