@@ -71,7 +71,6 @@ const CreateEquipment = ({route, navigation}) => {
   };
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-
     const missingFields = requiredFields.filter(field => !obj[field]);
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field => field.required && !field.value,
@@ -158,7 +157,8 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      console.log(isValidationPassed);
+      console.log(inpObj,"llllll999t")
+      console.log(isValidationPassed,"llllll999t")
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
