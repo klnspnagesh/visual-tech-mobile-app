@@ -65,7 +65,7 @@ import {Uuid} from '../../../services/Uuid';
 
 const CustInfo = ({route, navigation, data}) => {
   console.log(route, 'linecustaesdf');
-  const sono = route?.params?.custItem;
+  const sono = route?.params?.wonum;
 
   // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
@@ -181,7 +181,7 @@ const CustInfo = ({route, navigation, data}) => {
       setcustomerAllContactsList(res);
     } catch (error) {}
 
-    const TagsList = await getCusttagDetails(route?.params?.custItem);
+    const TagsList = await getCusttagDetails(sono,route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -556,7 +556,7 @@ const CustInfo = ({route, navigation, data}) => {
                               <TouchableOpacity
                                 onPress={() => {
                                   setColorModalVisible(true);
-                                  setServiceId(sono);
+                                  setServiceId(route?.params?.wonum);
                                 }}>
                                 <View
                                   style={WoDetailsStyles.DetailsRighttagView}>
@@ -951,6 +951,7 @@ const CustInfo = ({route, navigation, data}) => {
               serviceId={serviceId}
               equipmentId={route?.params?.equipmentId}
               workflowId={0}
+              custNo={route?.params?.custItem}
               onNewTagPush={handleNewTagPush}
               handleClearAction={handleClearAction}
               customertag={true}

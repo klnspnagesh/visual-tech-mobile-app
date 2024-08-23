@@ -170,6 +170,7 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const uuid = Uuid();
+  console.log(workflows,"flows999t")
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });

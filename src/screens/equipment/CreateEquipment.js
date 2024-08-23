@@ -167,13 +167,16 @@ const CreateEquipment = ({route, navigation}) => {
         setSpinnerSave(false);
         return;
       }
-
+     console.log(inpObj,"obj9999t")
       const resOfAddEquip = await addEquipmentFun(
         user,
         sono,
         work_order_workflow_id,
         inpObj,
       );
+
+     console.log(resOfAddEquip,"obj9999t")
+
 
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;

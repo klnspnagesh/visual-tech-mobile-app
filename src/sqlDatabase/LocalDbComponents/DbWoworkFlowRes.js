@@ -377,6 +377,7 @@ const woresponse = async sono => {
 
         const workflowtagdetails = await gettagDetails(
           parseInt(sono),
+          woworkflowitem.workflow_id
         );
 
         const flag = await findByRecordeRcentViewExists(
@@ -399,7 +400,7 @@ const woresponse = async sono => {
           workflow_note: woworkflowitem.notes,
           isInMemoryBoard: flag,
           // eslint-disable-next-line no-undef
-          tags: workflowtagdetails.map(tagdetail => ({
+            tags: workflowtagdetails.map(tagdetail => ({
             id: tagdetail.tag_id || '',
             workorder_id: sono || '',
             workflow_id: workflows.workflow_id || '',
@@ -583,7 +584,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
 
           const workflowtagdetails = await gettagDetails(
             parseInt(sono),
-            woworkflowitem.work_order_workflow_id,
+            woworkflowitem.workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
             10,
@@ -794,7 +795,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
 
           const workflowtagdetails = await gettagDetails(
             parseInt(workOrderID, 10),
-            woworkflowitem.work_order_workflow_id,
+            woworkflowitem.workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
             10,

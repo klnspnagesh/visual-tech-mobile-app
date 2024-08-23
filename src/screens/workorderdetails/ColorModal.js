@@ -40,6 +40,7 @@ const ColorModal = ({
   serviceId,
   equipmentId,
   workflowId,
+  custNo,
   onNewTagPush,
   handleClearAction,
   workorderworkflowId,
@@ -63,7 +64,7 @@ const ColorModal = ({
     setOldColor(color);
   };
 
-  console.log(title,"99999999tttt")
+  console.log(title,"99999999tttt",custNo)
 
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -80,7 +81,7 @@ const ColorModal = ({
 
         const fakeRes = {
           referenceType: referenceType ? referenceType : 100,
-          referenceId: serviceId,
+          referenceId: equipmentId ? equipmentId : serviceId,
           name: title,
           color: oldColor,
           uuid: uuid,
@@ -149,10 +150,12 @@ const ColorModal = ({
         const inpObj = {
           work_order_id: serviceId || 0,
           referenceType: referenceType ? referenceType : 100,
-          referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
+          referenceId: equipmentId ? equipmentId : workflowId ? workflowId : custNo ? custNo : serviceId,
           name: title,
           color: oldColor,
         };
+
+        console.log(inpObj,"objyyy999t")
 
         res = await postTagsAsync(inpObj, uuid);
         if (

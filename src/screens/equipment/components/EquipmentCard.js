@@ -66,6 +66,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const getEquipmentTags = React.useCallback(async () => {
     const TagsList = await getEquiptagDetails(
       item?.work_order_id,
+      item?.equipment_id,
     );
 
     const renameTagArr = TagsList?.map(item => ({

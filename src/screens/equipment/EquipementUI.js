@@ -103,15 +103,7 @@ const EquipementUI = ({
   //   }
   // },[IsConnected, equipID, params, uuid]);
 
-  console.log(
-    data,
-    params,
-    'iiii999t',
-    IsConnected,
-    params?.type,
-    equipID,
-    uuid,
-  );
+
 
   // useEffect(() => {
   //   if (IsConnected === true && params?.type === 'Add') {
@@ -183,11 +175,20 @@ const EquipementUI = ({
     uuid,
   ]);
 
+  // const handleDropdownChange = value => {
+  //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
+  //   // setHighlightedFields(higlitField);
+  //   setEquipType(value);
+  // };
+
   const handleDropdownChange = value => {
-    // const higlitField = highlightedFields.filter(it => it !== equipment_code);
-    // setHighlightedFields(higlitField);
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Equipment_Type,
+    );
+    setHighlightedFields(higlitField);
     setEquipType(value);
   };
+  
 
   const handleConfirmEndofWarnty = date => {
     let FDate = moment(date).format(FilterDate);
@@ -213,18 +214,15 @@ const EquipementUI = ({
     }
   };
   const setInputObject = React.useCallback(() => {
-    {
-      console.log(equipType, 'linesmdfkj');
-    }
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
         equipment_id: equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.equipment_type_name || 0,
+        equipment_type: equipType?.equipment_code || 0,
         // equipment_type_name: equipType?.equipment_type_name || 0,
         location: equipLoc,
-        manufacturer_code: manufactureID?.manufacturer_code || 0,
+        manufacturer_code: manufactureID?.manufacturer_code ? manufactureID?.manufacturer_code : 0 ,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -269,19 +267,10 @@ const EquipementUI = ({
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
-      setManfactureID(equipObject?.manufacturer);
+      setManfactureID(equipObject?.manufacturer_code);
       setEquipType(equipObject?.name);
     }
-  }, [
-    data?.equipObj,
-    equipObject?.equipment_id,
-    equipObject?.location,
-    equipObject?.manufacturer,
-    equipObject?.model_number,
-    equipObject?.name,
-    equipObject?.note,
-    equipObject?.serial_number,
-  ]);
+  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.location, equipObject?.manufacturer_code, equipObject?.model_number, equipObject?.name, equipObject?.note, equipObject?.serial_number]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();

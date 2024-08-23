@@ -79,6 +79,7 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
+  console.log(data?.equipment_id,"nane999t")
   const equiObject = CommonEquipObj(data);
   const funExpand = item => {
     switch (item) {
@@ -102,8 +103,8 @@ const EquipmentInfo = ({route, navigation}) => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE work_order_id = ? AND reference_type=30',
-            [sono],
+            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=30',
+            [sono,data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -120,7 +121,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  },[sono]);
+  },[data?.equipment_id, sono]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
