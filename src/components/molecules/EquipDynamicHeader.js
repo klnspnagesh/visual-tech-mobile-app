@@ -89,7 +89,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       navigation: navigation,
       params: {
         sono: params?.sono,
-        jobStatus: params?.jobStatus,
+        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status ,
         custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName

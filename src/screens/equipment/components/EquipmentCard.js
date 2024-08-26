@@ -27,7 +27,6 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -199,6 +198,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
+              custNo: route?.params?.custNo ? route?.params?.custNo : null,
+              interfacenumber: route?.params?.interfacenumber ? route?.params?.interfacenumber : null
             },
           });
         }}>
