@@ -186,7 +186,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName ||
               route?.params?.route?.customerName ||
-              route?.custName}
+              route?.custName || route?.params?.custName}
             {/* {route?.customerName ||
               route?.params?.route?.customerName ||
               route?.params?.custName} */}

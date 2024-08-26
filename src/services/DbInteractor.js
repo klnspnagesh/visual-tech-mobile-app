@@ -120,7 +120,15 @@ export const getTransactions = () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM transactions WHERE server_sync=0 ORDER BY priority ASC LIMIT 1',
+        `SELECT * FROM transactions WHERE server_sync = 0 ORDER BY 
+          CASE 
+            WHEN table_name = 'work_order' THEN 1 
+            WHEN table_name = 'equipment' THEN 2 
+            WHEN table_name = 'Notes' THEN 3
+            ELSE 4 
+          END, 
+          priority ASC 
+        LIMIT 1;`,
         [],
         (_tx, results) => {
           const transactions = [];
@@ -284,9 +292,13 @@ export const updateDependcyEndPoints = async(clientUuid,serverId) => {
               let UpdateUrl = transData?.request_uri;
               clientId = transData?.client_id;
               requestUrl = await UpdateUrl.replace(clientUuid,serverId);
+            } if (transData?.table_name === 'Notes'){
+              let UpdateUrl = transData?.request_uri;
+              clientId = transData?.client_id;
+              requestUrl = await UpdateUrl.replace(`woId=${clientUuid}`,`woId=${serverId}`).replace(`referenceId=${clientUuid}`,`referenceId=${serverId}`);
             }
           }
-          console.log(requestUrl ,"ani999t")
+          console.log(requestUrl ,"requestUrl999t")
           await updatedTransactionListForDependentEndPoint(requestUrl,clientId);
           resolve(data);
         },

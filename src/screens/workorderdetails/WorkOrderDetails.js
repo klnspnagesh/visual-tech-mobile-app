@@ -290,7 +290,7 @@ const WorkOrderDetails = ({route, navigation}) => {
    return new Promise((resolve, reject) => {
      db.transaction(tx => {
        tx.executeSql(
-         'SELECT * FROM tag'
+         'SELECT * FROM Transactions'
          ,
          [],
          (_, { rows }) => {

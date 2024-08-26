@@ -24,8 +24,6 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
-  console.log(tagname, 'nam999t', tagupdate);
-
   const {fontSize, iconSize} = useFontSize();
   // const DeleteTag = async () => {
   //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;

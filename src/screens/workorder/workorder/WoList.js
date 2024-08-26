@@ -60,7 +60,6 @@ import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'linejhgsadhg');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);

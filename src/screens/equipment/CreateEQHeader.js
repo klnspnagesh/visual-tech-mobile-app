@@ -46,7 +46,6 @@ const CreateEQHeader = ({
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
 
-
   return (
     <SafeAreaView>
       <View style={styles.headerDetails(orientation)}>
@@ -60,7 +59,7 @@ const CreateEQHeader = ({
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>{title}</Text>
+            <Text style={styles.titleColor(fontSize)}>{title ? title : route?.equipObj?.equipment_type}</Text>
           </View>
           <View style={styles.rightSideView}>
             <View style={styles.rightSideButton}>
