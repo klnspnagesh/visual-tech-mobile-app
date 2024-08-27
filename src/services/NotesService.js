@@ -53,11 +53,14 @@ export const addWorkFlowNotesAsync = async (
   customerId,
   identifier,
   uuid,
-  isConnected
+  isConnected,
+  flag,
+  item,
+  noteId_url
 ) => {
   try {
     addTransactionInUUID(inpObj,uuid);
-    const requestUrl = DEV_NINEPACK_URL + `/notes/addNoteswithuuid?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
+    const requestUrl = DEV_NINEPACK_URL + `/notes/addNoteswithuuid?woId=${sono}&id=${noteId_url}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
     const obj  = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
@@ -68,8 +71,8 @@ export const addWorkFlowNotesAsync = async (
     };
     await insertTransactionFun(
       'Notes',
-      'add',
-      0, // Zero
+      flag ? 'Add' : 'Edit',
+      id, // Zero
       false,
       uuid, // Client-UUID
       requestUrl,
@@ -79,7 +82,6 @@ export const addWorkFlowNotesAsync = async (
     // Check internet connection
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuid);
-
     if (network) {
       // Online mode
       const token = await getUserFromStorageAsync(TOKEN);
@@ -113,6 +115,7 @@ export const addWorkFlowNotesAsync = async (
             modified_by: resJson?.data?.notesResponse?.modified_by,
             modified_date: resJson?.data?.notesResponse?.modified_date,
             transId:transId[0]?.transaction_id,
+            note_id: resJson?.data?.notesResponse?.note_id,
 
             // technician_id: user,
             // notes: inpObj.content,
@@ -122,7 +125,7 @@ export const addWorkFlowNotesAsync = async (
             // customer_id: custNo,
           },
         ];
-        await insertnotestoDb(InputNoteitem, identifier, customerId);
+        await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
         await UpdateTransactionFun(
           resJson.data !== null ? true : false,
           (resJson.data !== null && resJson.data?.notesResponse?.note_id !== null) ? Number(resJson.data?.notesResponse?.note_id) : null, // zero
@@ -147,6 +150,7 @@ export const addWorkFlowNotesAsync = async (
         identifier,
         customerId,
         uuid,
+        id,
       );
       return res;
     }
@@ -162,7 +166,8 @@ export const offlinenote = async (
   transId,
   identifier,
   customer_id,
-  uuid
+  uuid,
+  id,
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -178,31 +183,33 @@ export const offlinenote = async (
           reference_id:sono,
           reference_type:0,
           transaction_id:transId,
+          note_id:id,
         },
       ];
-      const res = await insertnotestoDb(InputNoteitem,identifier,customer_id);
+      const res = await insertOrUpdateNotesToDb(InputNoteitem,identifier,customer_id);
       const response = {
         data: {
           notes: res[0]?.notes,
-          note_id: res[0]?.id,
+          note_id: res[0]?.note_id,
           created_date: res[0]?.created_date,
           title: res[0]?.title,
           uuid_id:res[0]?.uuid_id,
           workorder_id: res[0]?.workorder_id,
           reference_type:res[0]?.reference_type,
           reference_id:res[0]?.reference_id,
-          transaction_id:res[0]?.reference_id,
+          transaction_id:res[0]?.transaction_id,
           id:res[0]?.id,
         },
       };
       // You may implement local storage or other offline handling logic here
       resolve(response);
+      return response;
     } catch (error) {
+      console.log(error,"error offline update")
       reject(error);
     }
   });
 };
-
 
 export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
   try {

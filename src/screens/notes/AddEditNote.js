@@ -94,6 +94,8 @@ const AddEditNote = ({navigation, route}) => {
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
+  const [noteId,setNoteId] = useState(0);
+  const [noteIdForUrl,setNoteIdForUrl] = useState(0);
   const panelRef = useRef(null);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
@@ -134,6 +136,24 @@ const AddEditNote = ({navigation, route}) => {
     route.params?.item,
   ]);
 
+  useEffect(()=>{
+    if (!isConnected){
+      setDiscription(
+        flag ? false : route.params?.item?.content || route.params?.item?.notes,
+      );
+      setTitle(route.params?.item?.title);
+    if  (isConnected === false && route.params?.item  !== undefined && flag === false){
+        setNoteId(route.params?.item?.note_id);
+        setNoteIdForUrl(route.params?.item?.note_id);
+      } else if (isConnected === false && route.params?.item  === undefined && flag === true) {
+        setNoteId(uuid);
+        setNoteIdForUrl(0);
+      } else {
+        console.log('Setting issue in note_id AddEditNotes');
+      }
+    }
+    },[flag, isConnected, route, uuid]);
+
   const addEditNoteFun = async () => {
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -162,9 +182,9 @@ const AddEditNote = ({navigation, route}) => {
             // technician: user,
           };
           const response = await addWorkFlowNotesAsync(
-            0,
+            noteId,
             isCustomerNotes === true ? custNo : sono,
-            // isCustomerNotes === true ? sono : sono,
+
             sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
@@ -176,6 +196,9 @@ const AddEditNote = ({navigation, route}) => {
             identifier,
             uuid,
             isConnected,
+            flag,
+            item,
+            noteIdForUrl,
           );
 
           const {data} = response;
@@ -217,12 +240,11 @@ const AddEditNote = ({navigation, route}) => {
               technician: user,
             };
 
-            // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
-            res = await editWONotesAsync(
-              item.note_id,
+            const  offlineData = await addWorkFlowNotesAsync(
+              noteId,
               isCustomerNotes === true ? custNo : sono,
-              isCustomerNotes === true ? 0 : sono,
-              // sono ? sono : 0,
+              // isCustomerNotes === true ? sono : sono,
+              sono ? sono : 0,
               isCustomerNotes === true
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
@@ -230,7 +252,32 @@ const AddEditNote = ({navigation, route}) => {
               requestBody,
               isCustomerNotes,
               custNo,
+              identifier,
+              uuid,
+              isConnected,
+              flag,
+              item,
+              noteIdForUrl,
             );
+
+            res = {
+              data: {
+                note: {
+                  id: offlineData?.data?.note_id,
+                  type: '',
+                  notes: offlineData?.data?.notes,
+                  title: offlineData?.data?.title,
+                  reference_type: offlineData?.data?.reference_type,
+                  reference_id: offlineData?.data?.reference_id,
+                  transaction_id: offlineData?.data?.transaction_id,
+                  uuid_id: offlineData?.data?.uuid_id,
+                  workorder_id: offlineData?.data?.work_order_id,
+                },
+              },
+              reason: Mediacenter_values.Req_success,
+              success: true,
+            };
+
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }
