@@ -47,7 +47,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateDependcyEndPoints(clientId,data?.workOrderResponse?.data?.work_order_id);
       break;
 
-    case transactionType.TYPE_EDIT_WORK_ORDER:
+      case transactionType.TYPE_EDIT_WORK_ORDER:
       await UpdateTransactionFun(
         transID,
         data?.workOrderResponse?.data?.work_order_id,
@@ -58,7 +58,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await createandUpdateWoFn(data?.workOrderResponse?.data);
       break;
 
-    case transactionType.TYPE_ADD_EQUIPMENT:
+      case transactionType.TYPE_ADD_EQUIPMENT:
       await UpdateTransactionFun(
         transID,
         data?.equipmentResponse?.equipment_id,
@@ -99,13 +99,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
       case transactionType.TYPE_EDIT_NOTES:
-        await UpdateTransactionFun(transID,data?.notesResponse?.note_id,JSON.stringify(data));
-        await UpdateTransactionInUUID(data,transID,clientId);
-        // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
-        await  insertOrUpdateNotesToDbTransactionUploader(data?.notesResponse);
-        break;
+      await UpdateTransactionFun(transID,data?.notesResponse?.note_id,JSON.stringify(data));
+      await UpdateTransactionInUUID(data,transID,clientId);
+      // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
+      await  insertOrUpdateNotesToDbTransactionUploader(data?.notesResponse);
+      break;
 
-    case transactionType.TYPE_ADD_TAGS:
+      case transactionType.TYPE_ADD_TAGS:
       await UpdateTransactionFun(
         transID,
         data?.tag?.tagsResponse?.tag_id,
