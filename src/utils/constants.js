@@ -698,14 +698,16 @@ export const mappingsMeasurement = {
 //   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
 // };
 
+
 export const transactionType = {
-  TYPE_ADD_EQUIPMENT: 'Add Equipment',
-  TYPE_ADD_NOTES: 'Add Notes',
-  TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
-  TYPE_ADD_TAGS: 'Add Tags',
-  TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
-  TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
-  TYPE_EDIT_TAGS: 'Edit Tags',
+  TYPE_ADD_EQUIPMENT:'Add Equipment',
+  TYPE_ADD_NOTES:'Add Notes',
+  TYPE_EDIT_NOTES:'Edit Notes',
+  TYPE_ADD_WORK_ORDER:'Add WORK ORDER',
+  TYPE_ADD_TAGS:'Add Tags',
+  TYPE_EDIT_WORK_ORDER:'Edit WORK ORDER',
+  TYPE_EDIT_EQUIPMENT:'Edit Equipment',
+  TYPE_EDIT_TAGS:'Edit Tags',
 };
 
 export const transactionTypePriority = {
