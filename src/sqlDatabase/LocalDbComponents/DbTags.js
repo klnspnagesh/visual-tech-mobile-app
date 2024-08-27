@@ -49,12 +49,12 @@ export const inserttaglistFn = async item => {
   return tagArray;
 };
 
-export const gettagDetails = async (work_order_id,WoWfId) => {
+export const gettagDetails = async (work_order_id, WoWfId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=40',
-        [work_order_id,WoWfId],
+        [work_order_id, WoWfId],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -70,12 +70,12 @@ export const gettagDetails = async (work_order_id,WoWfId) => {
   });
 };
 
-export const getEquiptagDetails = async (work_order_id,eqpId) => {
+export const getEquiptagDetails = async (work_order_id, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM tag WHERE reference_type=30 AND work_order_id = ? AND reference_id = ? ',
-        [work_order_id,eqpId],
+        [work_order_id, eqpId],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -112,18 +112,18 @@ export const getEquiptagDetails = async (work_order_id,eqpId) => {
 //   });
 // };
 
-export const getCusttagDetails = async (sono,customer_id) => {
+export const getCusttagDetails = async (sono, customer_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * from tag WHERE reference_type = 10  AND work_order_id = ? AND reference_id = ? ',
-        [sono,customer_id],
+        [sono, customer_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
-          console.log(tagsArray, 'linekhasjkadggkjg');
+
           resolve(tagsArray);
         },
         (_, error) => {
@@ -170,7 +170,6 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                 ],
                 async (innertx, results) => {
                   if (results.rowsAffected > 0) {
-                    console.log(results, 'update createandUpdateTagFn');
                     // Resolve with the updated tag details
                     resolve(tagItem);
                   } else {
@@ -196,8 +195,12 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                   tagItem.created_date || '',
                   tagItem.modified_date || '',
                   tagItem.color || '',
-                  tagItem.reference_type ?   tagItem.reference_type :   tagItem.referenceType,
-                  tagItem.reference_id ? tagItem.reference_id : tagItem?.referenceId ,
+                  tagItem.reference_type
+                    ? tagItem.reference_type
+                    : tagItem.referenceType,
+                  tagItem.reference_id
+                    ? tagItem.reference_id
+                    : tagItem?.referenceId,
                   tagItem.edit_allowed || '',
                   tagItem.uuid_id ? tagItem.uuid_id : uuid,
                 ],
@@ -211,7 +214,7 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                           data: tes.rows.item(tes.rows.length - 1),
                           success: true,
                         };
-                        console.log(dataObj, 'rainnnnnnnnnn9999');
+
                         resolve(dataObj);
                       },
                     );
@@ -266,7 +269,6 @@ export const updateTagFnWithUUID = async (tagItem, uuid) => {
           ],
           async (innertx, results) => {
             if (results.rowsAffected > 0) {
-              console.log(results, 'update updateTagFn');
               // Resolve with the updated tag details
               resolve(tagItem);
             } else {

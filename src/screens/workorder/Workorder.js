@@ -81,7 +81,6 @@ const Workorder = ({navigation, route}) => {
 
   // Register the headless task
   const backgroundFetchHeadlessTask = async event => {
-    console.log('[BackgroundFetch HeadlessTask] event:', event);
     if (event.taskId) {
       await uploadTransactions();
       BackgroundFetch.finish(event.taskId); // Finish the background task
@@ -98,28 +97,23 @@ const Workorder = ({navigation, route}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
-const selectUUID = () => {
- return new Promise((resolve, reject) => {
-   db.transaction(tx => {
-     tx.executeSql(
-       'SELECT * FROM Transactions'
-       ,
-       [],
-       (_, { rows }) => {
-         const data = rows.raw();
-         console.log(data,"wed99t");
-         resolve(data);
-       },
-       (_, error) => {
-         reject(error);
-          console.log('error in all activity');
-       }
-     );
-   });
- });
-};
-
-
+  const selectUUID = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM Transactions',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -175,7 +169,7 @@ const selectUUID = () => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      console.log(user, 'linejasgdjhasg');
+
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
@@ -208,11 +202,7 @@ const selectUUID = () => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-      console.log(
-        equipement_type,
-        manufacture_type,
-        'equipement_typemanufacture_type',
-      );
+
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');

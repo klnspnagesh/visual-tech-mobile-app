@@ -9,6 +9,7 @@ import {
   StyleSheet,
   ScrollView,
   FlatList,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -136,7 +137,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
-        console.log(item, 'notesdsd');
         const {label, work_order_workflow_id, notes, workflow_id} = item;
         const [
           notesCount,
@@ -150,7 +150,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
         ]);
 
-        console.log(choiceResultValue, 'contentNoteValuecontentNoteValue');
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
@@ -722,7 +721,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // };
   const addNoteToWorkflow2 = (workflowId, note, flag) => {
     // Alert.alert(workflowId, note, flag);
-    console.log(note, 'line72333');
+
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
@@ -750,7 +749,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }
 
   function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
-    console.log(workOrderWorkflowId, newNotes, 'line7878787');
     updateNotes(workOrderWorkflowId, newNotes);
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
@@ -913,7 +911,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           </Text>
         </View>
         <View style={styles.previousSelecetedInputBlur}>
-          {console.log(inputHeights, 'ajsdlkfjslkdjf')}
           <TextInput
             style={{
               marginLeft: 16,

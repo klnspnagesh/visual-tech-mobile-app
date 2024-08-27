@@ -64,8 +64,6 @@ const ColorModal = ({
     setOldColor(color);
   };
 
-  console.log(title,"99999999tttt",custNo)
-
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let res;
@@ -73,7 +71,6 @@ const ColorModal = ({
 
     if (!error) {
       const handleSuccessCase = async resp => {
-        console.log(resp, 'pie999t');
         handlecolorModal();
 
         setTitle('');
@@ -150,7 +147,13 @@ const ColorModal = ({
         const inpObj = {
           work_order_id: serviceId || 0,
           referenceType: referenceType ? referenceType : 100,
-          referenceId: equipmentId ? equipmentId : workflowId ? workflowId : custNo ? custNo : serviceId,
+          referenceId: equipmentId
+            ? equipmentId
+            : workflowId
+            ? workflowId
+            : custNo
+            ? custNo
+            : serviceId,
           name: title,
           color: oldColor,
         };

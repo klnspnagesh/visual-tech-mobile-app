@@ -279,37 +279,31 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   setServiceId('');
   // };
 
-  useEffect(()=>{
+  useEffect(() => {
     selectUUID();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[route]);
-  
-  
-  
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
   const selectUUID = () => {
-   return new Promise((resolve, reject) => {
-     db.transaction(tx => {
-       tx.executeSql(
-         'SELECT * FROM Transactions'
-         ,
-         [],
-         (_, { rows }) => {
-           const data = rows.raw();
-           console.log(data,"wed99t");
-           resolve(data);
-         },
-         (_, error) => {
-           reject(error);
-            console.log('error in all activity');
-         }
-       );
-     });
-   });
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM Transactions',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
   };
-  
 
   const handleNewTagPush = async tag => {
-    console.log(tag, 'lineasdasdasded');
     // const inpObj = {
     //   work_order_id: sono,
     //   referenceType: tag?.referenceType,
@@ -1120,7 +1114,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                           />
                         </TouchableOpacity>
 
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                              screen: Strings.COMMUNICATION,
+                              params: {
+                                ConArr: dataArr,
+                                sono: sono,
+                              },
+                            })
+                          }>
                           <Image
                             source={CHAT_DETAILS}
                             style={styles.chatDetails(iconSize)}

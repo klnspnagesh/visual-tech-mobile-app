@@ -231,7 +231,6 @@ const Library = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
-        console.log(inpObj, 'line454');
         !inpObj?.file_type?.includes('application')
           ? setGalleryAttachments(prevState => [...prevState, inpObj])
           : setDocAttachments(prevState => [...prevState, inpObj]);
@@ -244,7 +243,6 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
-      {console.log(galleryAttachments, 'galleryAttachments')}
       <View style={LibraryStyles.subView} />
       {!loading ? (
         <ScrollView>

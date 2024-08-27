@@ -5,9 +5,6 @@ import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
-  console.log(dataObj,"work_order_equipment")
-  console.log(workorder,"work_order_equipment")
-  console.log(transID,"work_order_equipment")
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -51,7 +48,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-    console.log('Error in work_order_equipment table insert', error);
+
     throw error; // Rethrow the error to propagate it upwards
   }
 };
@@ -64,7 +61,6 @@ export const updateWorkorderEquipment = async (item, transID) => {
         [item?.equipment_id, transID],
         async (_tx, results) => {
           if (results.rowsAffected > 0) {
-            console.log(results, 'updateWorkorderEquipment');
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),
@@ -112,7 +108,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log(item, 'linekhfjyf');
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {

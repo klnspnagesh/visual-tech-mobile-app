@@ -22,7 +22,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     // if (!isConnected) {
     const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
-    console.log(res, 'linedskhsd');
+
     return res;
   } catch (error) {
     // else {
@@ -106,7 +106,6 @@ export const shareFun = async item => {
 };
 
 export const addNewTag = async inpObj => {
-  console.log(inpObj, 'inputfortag');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -125,11 +124,10 @@ export const addNewTag = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'addedtag');
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'firsttag');
+
     return res;
   } catch (error) {}
 };
@@ -157,7 +155,6 @@ export const wostatusasync = async (sono, status) => {
 };
 
 export const deleteTagAsync = async tagId => {
-  console.log(tagId, 'linedshaljsdh');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -172,11 +169,10 @@ export const deleteTagAsync = async tagId => {
       .fetch(APIMETHODS.DELETE, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson);
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'linejkdsgfh');
+
     return res;
   } catch (error) {}
 };

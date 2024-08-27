@@ -49,7 +49,6 @@ import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 // };
 
 export const postTagsAsync = async (inputObj, uuid) => {
-  console.log(inputObj, uuid, 'lineaddedubsjdhk');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -130,11 +129,9 @@ export const postTagsAsync = async (inputObj, uuid) => {
 
         return res;
       } else {
-        console.log('Error in responseData Create Work Order');
       }
     }
   } catch (error) {
-    console.log(error, 'Work order Error');
     throw error;
   }
 };

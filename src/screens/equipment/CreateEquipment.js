@@ -29,7 +29,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
 const CreateEquipment = ({route, navigation}) => {
-  console.log(route, 'rou999t');
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -125,8 +124,6 @@ const CreateEquipment = ({route, navigation}) => {
     });
   };
 
-
-
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -148,7 +145,6 @@ const CreateEquipment = ({route, navigation}) => {
       route?.params?.type !== 'Add' &&
       (equipObj?.equipment_id === null || equipObj?.equipment_id === '')
     ) {
-      console.log('Cannot edit Equipment with invalid Id');
       return;
     }
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
@@ -157,8 +153,7 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      console.log(inpObj,"llllll999t")
-      console.log(isValidationPassed,"llllll999t")
+
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;

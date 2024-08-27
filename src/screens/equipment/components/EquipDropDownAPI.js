@@ -33,12 +33,9 @@ export const localEquipAndManufactureTypes = async () => {
         })
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'resJsonresJson');
           return resJson;
         })
-        .catch(_err => {
-          console.log(_err, 'resJson_err');
-        });
+        .catch(_err => {});
       await insertOrReplaceBulkObjects(res.data);
     }
   } catch (error) {

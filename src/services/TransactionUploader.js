@@ -19,7 +19,6 @@
 
 //     // Fetch transactions to be uploaded from your local storage or state
 //     const transactions = await getTransactions();
-//     console.log(transactions,'imp999t');
 
 //     // Filter out transactions that have already been processed
 //     const newTransactions = transactions?.filter(
@@ -46,11 +45,7 @@
 
 //     for (let transaction of transactions) {
 //       const { request_uri, transaction_data , table_name, client_id ,transaction_type , exchangeId} = transaction;
-//       console.log(request_uri,"k99999")
-//       console.log(table_name,"k99999")
-//       console.log(client_id,"k99999")
-//       console.log(transaction_type,"k99999")
-//       console.log(exchangeId,"k99999")
+
 //       if (transaction_type === 'Edit' && exchangeId === 0){
 //         await EditTransactionFun(client_id,table_name);
 //       } else {
@@ -183,13 +178,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     // await EditTransactionFun(client_id,table_name);
 
-    console.log(transactions[0].request_uri, 'k99999');
-    console.log(transactions[0].table_name, 'k99999');
-    console.log(transactions[0].client_id, 'k99999');
-    console.log(transactions[0].transaction_type, 'k99999');
-    console.log(transactions[0].exchangeId, 'k99999');
-    console.log(transactions[0].transaction_data, 'k99999');
-
     let bodyData;
     let transType;
     if (transactions[0].table_name === 'Notes') {
@@ -244,7 +232,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType =
         transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
     } else {
-      console.log('No table_name');
     }
     const response = await fetch(transactions[0].request_uri, {
       method: APIMETHODS.POST,

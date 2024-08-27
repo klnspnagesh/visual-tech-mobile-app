@@ -15,7 +15,6 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 
 export const addMemoryBoardNoteAsync = async InpObj => {
   const network = await InternetConnectionCheck();
-  console.log(InpObj, 'line187');
 
   try {
     let response = {};
@@ -37,7 +36,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
         )
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'linee78987087');
           return resJson;
         })
         .catch(_err => {
@@ -49,7 +47,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
 
     // Handle offline scenario
     return new Promise((resolve, reject) => {
-      console.log(response, 'line52222');
       let maxRecentViewId = response?.data?.message?.recent_view_id
         ? response?.data?.message?.recent_view_id
         : 0;
@@ -65,17 +62,17 @@ export const addMemoryBoardNoteAsync = async InpObj => {
               : result?.rows?.item(0)?.maxRecentViewId
               ? result?.rows?.item(0)?.maxRecentViewId
               : 0; // Handle case where no rows are found
-            console.log(maxRecentViewId, 'newmaxid');
+
             let newRecentViewId = 0;
             if (network) {
               newRecentViewId = maxRecentViewId;
             } else {
               newRecentViewId = maxRecentViewId + 1;
             }
-            console.log(newRecentViewId, 'linenewid');
+
             // Update InpObj with the new ID
             const offlineData = {...InpObj, recent_view_id: newRecentViewId};
-            console.log(offlineData, 'line87876');
+
             // Insert data into local database
             db.transaction(txInsert => {
               txInsert.executeSql(
@@ -90,7 +87,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
                   offlineData.work_order_id,
                 ],
                 () => {
-                  console.log(offlineData, 'cjhih');
                   resolve({
                     success: true,
                     data: {...offlineData, success: true},
@@ -116,7 +112,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
 };
 
 export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
-  console.log(woId, recViewId, 'line1111');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -137,7 +132,7 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(response, 'line132');
+
     return response;
   } catch (error) {
     throw error;

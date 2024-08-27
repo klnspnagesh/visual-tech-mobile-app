@@ -74,9 +74,6 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
 }) => {
-  console.log(workflowpreview, 'mBoardPropsmBoardProps');
-  console.log('linepreview', preview);
-  console.log('line7676', mBoardProps);
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -113,13 +110,12 @@ const MemoryBoardModalPreview = ({
 
               // Handle the data according to your needs
               let mNote = memoryNoteDataPreview[0];
-              console.log(mNote, 'line87');
+
               const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
-              console.log(descText, 'line109');
+
               setmemoryBoardNote(mNote);
             } else {
-              console.log('No results found');
               // Handle case when there are no results
             }
           },
@@ -178,18 +174,14 @@ const MemoryBoardModalPreview = ({
   // );
 
   const handlePress = React.useCallback(async (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'lien');
     try {
       // Call the database function to find and remove if exists
       let res = await findAndRemoveIfExists(woId, recentViewId);
-      console.log(res, 'line38998');
+
       // If record was deleted locally, call the API
       if (res) {
-        // Call your API here
-        console.log(woId, recentViewId, 'line200001');
         let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId);
-        console.log(apiRes, 'lie196');
-        console.log(setIsInMemoryBoardState, 'line189898');
+
         setIsInMemoryBoardState;
 
         if (preview?.work_order_workflow_id) {
@@ -198,11 +190,6 @@ const MemoryBoardModalPreview = ({
           removeItem(woId, recentViewId);
         }
         ModalVisible();
-        // console.log(ItemRemoved, 'line8878');
-
-        // console.log(woId, recentViewId, 'line199');
-        // const ItemRemoved = removeItem(woId, recentViewId);
-        // console.log(ItemRemoved, 'line8878');
       } else {
         Alert.alert('Record not exist');
       }
@@ -212,23 +199,15 @@ const MemoryBoardModalPreview = ({
     }
   }, []);
 
-  // const editmbnote = memoryBoardNote => {
-  //   console.log(memoryBoardNote, 'line215');
-  //   // Alert.alert('clicked');
-  // };
-
   const editmbnote = async memoryBoardNote => {
     // try {
     // Log the note data for debugging
-    console.log(memoryBoardNote, 'line215');
-
     //   const apiEndpoint = 'https://your-api-url.com/notes';
     //   const noteId = memoryBoardNote.id;
     //   const updatedNoteData = {
     //     title: memoryBoardNote.title,
     //     content: memoryBoardNote.content,
     //   };
-
     //   // Send the PUT request to update the note
     //   const response = await fetch(`${apiEndpoint}/${noteId}`, {
     //     method: 'PUT',
@@ -238,14 +217,11 @@ const MemoryBoardModalPreview = ({
     //     },
     //     body: JSON.stringify(updatedNoteData),
     //   });
-
     //   if (!response.ok) {
     //     throw new Error(`Error: ${response.statusText}`);
     //   }
-
     //   // Optionally, handle the response data
     //   const responseData = await response.json();
-    //   console.log('Note updated successfully:', responseData);
     // } catch (error) {
     //   console.error('Failed to update the note:', error);
     // }
@@ -322,7 +298,6 @@ const MemoryBoardModalPreview = ({
                             style={{flex: 1}}
                             contentContainerStyle={{flexGrow: 1}}> */}
                           <View style={{flex: 1}}>
-                            {console.log(description, 'line28787')}
                             <TextInput
                               multiline={true}
                               placeholder="Please enter description."
@@ -1032,7 +1007,6 @@ const MemoryBoardModalPreview = ({
                 {/* //customer// */}
 
                 <View style={styles.settingstxtView}>
-                  {console.log(preview, 'line87676')}
                   {preview?.type === 'CUSTOMER' ? (
                     <View style={{flex: 1}}>
                       <View>

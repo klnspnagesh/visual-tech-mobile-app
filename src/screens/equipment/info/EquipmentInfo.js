@@ -48,11 +48,9 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import { Uuid } from '../../../services/Uuid';
-
+import {Uuid} from '../../../services/Uuid';
 
 const EquipmentInfo = ({route, navigation}) => {
-  console.log(route, 'line8989898');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -95,15 +93,14 @@ const EquipmentInfo = ({route, navigation}) => {
   };
   const [equipTags, setEquipTags] = React.useState();
   const {fontSize, iconSize} = useFontSize();
-  console.log(equiObject, 'line838',navigation);
 
-  useEffect(()=>{
+  useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=30',
-            [sono,data?.equipment_id],
+            [sono, data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -120,7 +117,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  },[data?.equipment_id, sono]);
+  }, [data?.equipment_id, sono]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -149,7 +146,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
-    console.log(equipement_type, 'beforeforEach', manufacture_type);
+
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -158,7 +155,7 @@ const EquipmentInfo = ({route, navigation}) => {
           field.value = data[key];
         }
       });
-      console.log(res, 'afterforEach');
+
       const filteredRes = res.filter(item => item.name.length > 0);
       setAdditionalFields(filteredRes);
     } else {
@@ -219,7 +216,6 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
@@ -243,7 +239,7 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteEqipmentData.push(results.rows.item(i));
             }
-            console.log(memoryNoteEqipmentData, 'line17665');
+
             // Update equiObject state with memoryNoteEquipmentData
             setEquipmentObject(prevState => [
               ...prevState,
@@ -257,7 +253,7 @@ const EquipmentInfo = ({route, navigation}) => {
         (_, error) => {},
       );
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   // const pushToEquiObject = () => {
@@ -355,7 +351,7 @@ const EquipmentInfo = ({route, navigation}) => {
         30,
         sono,
       );
-      console.log(flag, 'equipinfo');
+
       setIsInMemoryBoard(flag);
     };
 
@@ -544,7 +540,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-            {console.log(additionalFields, 'adsfasdfsd')}
+
             <FlatList
               data={additionalFields}
               initialNumToRender={additionalFields.length}

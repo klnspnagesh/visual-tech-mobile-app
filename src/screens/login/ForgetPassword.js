@@ -48,7 +48,7 @@ const ForgetPassword = ({navigation}) => {
           <View>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
-                style={LoginStyles.customTIstyle(fontSize)}
+                style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
                 inputStyle={LoginStyles.inputStyle(fontSize)}

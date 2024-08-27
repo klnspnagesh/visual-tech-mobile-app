@@ -36,7 +36,6 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
                 //   it.note_id,
                 //   JSON.stringify(it),
                 // );
-                console.log('note added in db notes successfully');
               }
 
               resolve(it);
@@ -99,8 +98,7 @@ export const upDateNotes = async item => {
   });
 };
 
-
-export const upDateNotesAfterAsyn = async (transID,data,serverID,type) => {
+export const upDateNotesAfterAsyn = async (transID, data, serverID, type) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -121,7 +119,7 @@ export const upDateNotesAfterAsyn = async (transID,data,serverID,type) => {
           ],
           async (_, results) => {
             if (results.rowsAffected > 0) {
-              console.warn(results)
+              console.warn(results);
               resolve(data);
             } else {
               // No rows were updated

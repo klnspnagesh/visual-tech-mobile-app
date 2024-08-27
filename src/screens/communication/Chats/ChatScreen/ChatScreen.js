@@ -43,7 +43,6 @@ import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
 const ChatScreen = ({route, navigation}) => {
-  console.log(route, 'line38463');
   const FlatListRef = useRef(null);
   const [messagesArr, setMessagesArr] = useState([]);
   const [dupMsgArr, setDupMsgArr] = useState([]);

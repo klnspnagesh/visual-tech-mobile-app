@@ -122,9 +122,7 @@ export const addEquipmentFun = async (
           }
           return resJson;
         })
-        .catch(_err => {
-          console.log(_err, 'resJson_err');
-        });
+        .catch(_err => {});
     } else {
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
@@ -167,7 +165,8 @@ export const addEquipmentFun = async (
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,
       manufacturer_id: equipmentResponse?.manufacturer_id || manufacturer_id,
-      manufacturer_code: equipmentResponse?.manufacturer_code || manufacturer_code,
+      manufacturer_code:
+        equipmentResponse?.manufacturer_code || manufacturer_code,
       model_number: equipmentResponse?.model_number || model_number,
       note,
       sequence_id: equipmentResponse?.sequence_id || sequence_id,

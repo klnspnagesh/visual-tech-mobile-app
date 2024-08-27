@@ -50,6 +50,17 @@ const Loginstyles = StyleSheet.create({
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
   }),
+  customTIResetstyle: fontSize => ({
+    height: 40,
+    backgroundColor: Colors.customTxInpt,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    // borderBottomWidth: 1,
+    paddingHorizontal: 5,
+    marginTop: 5,
+    borderBottomColor: Colors.shadowColor,
+  }),
 
   customTInputstyle: fontSize => ({
     height: 40,

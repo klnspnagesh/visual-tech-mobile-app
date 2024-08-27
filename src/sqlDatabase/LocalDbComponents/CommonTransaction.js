@@ -1,24 +1,20 @@
-import { transactionTypePriority } from '../../utils/constants';
+import {transactionTypePriority} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
-
-export const getTransactionIdFun = (
-  clientId
-) => {
+export const getTransactionIdFun = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT transaction_id FROM Transactions WHERE client_id = ?'
-         ,
+        'SELECT transaction_id FROM Transactions WHERE client_id = ?',
         [clientId],
-        (_, { rows }) => {
+        (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
         },
         (_, error) => {
           reject(error);
           return true;
-        }
+        },
       );
     });
   });
@@ -31,19 +27,19 @@ export const insertTransactionFun = (
   serversync,
   clientId,
   requestUri,
- transaction_data,
- exchangeId
+  transaction_data,
+  exchangeId,
 ) => {
-  const priorityValc = (typeData) =>{
-    switch (typeData){
+  const priorityValc = typeData => {
+    switch (typeData) {
       case 'Add':
-      return transactionTypePriority.Add;
+        return transactionTypePriority.Add;
 
       case 'Edit':
-      return transactionTypePriority.Edit;
+        return transactionTypePriority.Edit;
 
       case 'Delete':
-      return transactionTypePriority.Delete;
+        return transactionTypePriority.Delete;
 
       default:
         return null;
@@ -54,22 +50,28 @@ export const insertTransactionFun = (
     db.transaction(tx => {
       tx.executeSql(
         'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data , priority , exchangeId) VALUES (?, ?, ?, ?, ?, ?, ? , ? , ?)',
-        [tablename, type, indexId, serversync, clientId, requestUri, transaction_data, priorityValc(type) ,exchangeId],
+        [
+          tablename,
+          type,
+          indexId,
+          serversync,
+          clientId,
+          requestUri,
+          transaction_data,
+          priorityValc(type),
+          exchangeId,
+        ],
         (tx, results) => {
-          console.log('#AddEquipmentCheckPoint', '#Transactions', results);
           resolve(results); // Resolve the promise with the results
         },
         error => {
           console.error('Error inserting transaction:', error);
           reject(error); // Reject the promise with the error
-        }
+        },
       );
     });
   });
 };
-
-
-
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
@@ -77,14 +79,14 @@ export const UpdateTransactionFun = (
   serversync,
   severId,
   clientId,
-  transData
+  transData,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           'UPDATE Transactions SET index_id=?, server_sync=?, server_id=? , transaction_data = ? WHERE client_id = ?',
-          [severId, serversync, severId, transData ,clientId],
+          [severId, serversync, severId, transData, clientId],
           (_, results) => {
             console.error('Transactions Update Successfull:', results);
             resolve(results);
@@ -92,13 +94,13 @@ export const UpdateTransactionFun = (
           (_, error) => {
             console.error('Transactions Update error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         console.error('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };

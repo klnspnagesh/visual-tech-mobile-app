@@ -82,7 +82,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -186,9 +186,9 @@ const WorkFlow = ({
     const updatedWorkflows = workflows.map(workflow => {
       const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
       return {...workflow, tags: updatedTags};
-  });
-  setworkflows(updatedWorkflows);
-  setWorkorderworkflowId('');
+    });
+    setworkflows(updatedWorkflows);
+    setWorkorderworkflowId('');
   };
 
   EsLintIssues && rerender;
@@ -397,7 +397,7 @@ const WorkFlow = ({
       // getWorkFlows();
 
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getWoResponse, softRefersh]),
   );
 
@@ -472,8 +472,8 @@ const WorkFlow = ({
 
   const handleTagDeletePush = tagId => {
     const updatedWorkflows = workflows.map(workflow => {
-        const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-        return {...workflow, tags: updatedTags};
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
@@ -797,8 +797,6 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
-
-
   const removeInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workflowIdToUpdate) {
@@ -988,7 +986,7 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-                        {console.log(it, 'line904444')}
+
                         {it.isInMemoryBoard ? (
                           <TouchableOpacity
                             onPress={() => {
@@ -1076,7 +1074,6 @@ const WorkFlow = ({
                     pointerEvents={
                       jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                     }>
-                    
                     <View style={WorkFlowStyles.tagsView}>
                       {/* {it?.tags?.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
@@ -1340,7 +1337,6 @@ const WorkFlow = ({
             tagupdate={value => tagUpdated(value)}
           />
 
-
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
@@ -1373,8 +1369,6 @@ const WorkFlow = ({
               requiredCountWorkflow={requiredCountWorkflow}
             />
           )}
-
-
 
           {MemoryBoardPreview && (
             <MemoryBoardModalPreview

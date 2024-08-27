@@ -26,11 +26,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
 ) => {
-  console.log(transID, 'chkkkkkkkk');
-  console.log(clientId, 'chkkkkkkkk');
-  console.log(data, 'chkkkkkkkk');
-  console.log(serverID, 'chkkkkkkkk');
-  console.log(type, 'chkkkkkkkk');
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
   switch (type) {
@@ -43,8 +38,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateWorkOrderDb(data?.workOrderResponse?.data, clientId);
-      await EditTransactionFun(clientId,tableName,data?.workOrderResponse?.data?.work_order_id);
-      await updateDependcyEndPoints(clientId,data?.workOrderResponse?.data?.work_order_id);
+      await EditTransactionFun(
+        clientId,
+        tableName,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+      await updateDependcyEndPoints(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -185,18 +187,10 @@ export const UpdateDependentTransactionFun = (woID, clientId) => {
             transactionData.work_order_id = woID;
             data.transaction_data = JSON.stringify(transactionData);
           });
-          console.log(data, 'ggg999');
-          console.log(woID, 'ggg999');
-          console.log(clientId, 'ggg999');
+
           for (let transData of data) {
             let {transaction_id, transaction_data} = transData;
-            console.log(
-              transaction_id,
-              woID,
-              transaction_data,
-              woID,
-              'llllllllllll',
-            );
+
             UpdateTransactionFun(transaction_id, woID, transaction_data, woID);
           }
           resolve(data);
@@ -208,8 +202,6 @@ export const UpdateDependentTransactionFun = (woID, clientId) => {
       );
     });
   });
-
-  console.log(res, 'res for tue');
 
   // TODO : parse transactionData column into modal object and update equp id to handle edit api call further
   return new Promise((resolve, reject) => {
@@ -255,7 +247,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData = await JSON.parse(dataItem.transaction_data);
               transactionData.data.equipment_id = responseID;
             } else {
-              console.log('no tableName');
             }
             dataItem.transaction_data = JSON.stringify(transactionData);
             await UpdateTransactionDataFun(
@@ -274,44 +265,51 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   });
 };
 
-
-export const updateDependcyEndPoints = async(clientUuid,serverId) => {
+export const updateDependcyEndPoints = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM Transactions'
-        ,
+        'SELECT * FROM Transactions',
         [],
-        async (_, { rows }) => {
-          const data =  await rows.raw();
+        async (_, {rows}) => {
+          const data = await rows.raw();
           let requestUrl;
           let clientId;
-          console.log(data);
-          for (let transData of data){
-            if (transData?.table_name === 'equipment'){
+
+          for (let transData of data) {
+            if (transData?.table_name === 'equipment') {
               let UpdateUrl = transData?.request_uri;
               clientId = transData?.client_id;
-              requestUrl = await UpdateUrl.replace(clientUuid,serverId);
-            } if (transData?.table_name === 'Notes'){
+              requestUrl = await UpdateUrl.replace(clientUuid, serverId);
+            }
+            if (transData?.table_name === 'Notes') {
               let UpdateUrl = transData?.request_uri;
               clientId = transData?.client_id;
-              requestUrl = await UpdateUrl.replace(`woId=${clientUuid}`,`woId=${serverId}`).replace(`referenceId=${clientUuid}`,`referenceId=${serverId}`);
+              requestUrl = await UpdateUrl.replace(
+                `woId=${clientUuid}`,
+                `woId=${serverId}`,
+              ).replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
             }
           }
-          console.log(requestUrl ,"requestUrl999t")
-          await updatedTransactionListForDependentEndPoint(requestUrl,clientId);
+
+          await updatedTransactionListForDependentEndPoint(
+            requestUrl,
+            clientId,
+          );
           resolve(data);
         },
         (_, error) => {
           reject(error);
-           console.log('error in all activity');
-        }
+        },
       );
     });
   });
- };
+};
 
-export const updatedTransactionListForDependentEndPoint = (requestUrl,clientId) =>{
+export const updatedTransactionListForDependentEndPoint = (
+  requestUrl,
+  clientId,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -319,11 +317,9 @@ export const updatedTransactionListForDependentEndPoint = (requestUrl,clientId) 
           `UPDATE Transactions SET  request_uri = ?  WHERE client_id = ?`,
           [requestUrl, clientId],
           (_, results) => {
-            console.log('Transactions Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('Transactions Update error:', error);
             reject(error);
           },
         );
@@ -334,8 +330,7 @@ export const updatedTransactionListForDependentEndPoint = (requestUrl,clientId) 
       },
     );
   });
- };
-
+};
 
 // const idForExchange = async(clientId) =>{
 //   return  new Promise((resolve, reject) => {

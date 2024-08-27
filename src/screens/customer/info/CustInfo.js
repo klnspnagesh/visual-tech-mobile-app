@@ -64,7 +64,6 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Uuid} from '../../../services/Uuid';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(route, 'linecustaesdf');
   const sono = route?.params?.wonum;
 
   // const custItem = route?.params.custNumber
@@ -149,7 +148,7 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-            console.log(customerData, 'linecustomerData');
+
             await getMemoryInfo(customerData);
 
             setLoading(false);
@@ -181,7 +180,7 @@ const CustInfo = ({route, navigation, data}) => {
       setcustomerAllContactsList(res);
     } catch (error) {}
 
-    const TagsList = await getCusttagDetails(sono,route?.params?.custItem);
+    const TagsList = await getCusttagDetails(sono, route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -248,7 +247,7 @@ const CustInfo = ({route, navigation, data}) => {
             // let res = await fetchSingeResultSet(filteredData);
 
             // setSingeEntity(res);
-            // console.log(res, 'line34ggg');
+
             // const combinedData = [...memoryNoteData, ...customerData];
 
             const combinedData = memoryNoteData.map(item => {
@@ -292,7 +291,7 @@ const CustInfo = ({route, navigation, data}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useFocusEffect(
@@ -433,13 +432,12 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <TouchableOpacity
                               onPress={() => {
-                                // console.log(customerData, 'LINE478676');
                                 // // setSelectedItem(customerData);
                                 // const combinedData = {
                                 //   ...item,
                                 //   ...customerData[0],
                                 // };
-                                // console.log(combinedData, 'line345');
+
                                 // setmemoryBoardNote({
                                 //   ...combinedData[0],
                                 //   type: 'CUSTOMER',
@@ -969,7 +967,7 @@ const CustInfo = ({route, navigation, data}) => {
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
-            {console.log(memoryBoardNote, 'sjdfljsdlkfj')}
+
             {MemoryBoardPreview && (
               <MemoryBoardModalPreview
                 ModalVisible={() => setMemoryBoardPreview(false)}

@@ -13,7 +13,6 @@ const VIDEO_CAM = require('../../../../assets/Images/videocam.png');
 const ELLIPSE = require('../../../../assets/Images/Ellipse.png');
 
 const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
-  console.log(wono, 'linejgdhg');
   const {fontSize, iconSize} = useFontSize();
   const [participantList, setParticipantList] = useState([]);
   const getMembersList = useCallback(async () => {

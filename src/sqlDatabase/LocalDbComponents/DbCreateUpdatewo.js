@@ -59,7 +59,6 @@ export const createandUpdateWoFn = async woitem => {
               ],
               async (innertx, results) => {
                 if (results.rowsAffected > 0) {
-                  console.log(results, 'update createandUpdateWoFn');
                 }
               },
               error => {},
@@ -127,7 +126,6 @@ export const createandUpdateWoFn = async woitem => {
                   //   'https://dev-api.9packsoftware.com/workorder/add/workorder',
                   //   JSON.stringify(woitem),
                   // );
-                  console.log(results, 'INSERT createandUpdateWoFn');
                 }
               },
               error => {},
@@ -143,7 +141,6 @@ export const createandUpdateWoFn = async woitem => {
 };
 
 export const updateWorkOrderDb = (woitem, clientId) => {
-  console.log(woitem, clientId, 'addddddddddd');
   try {
     return new Promise((resolve, reject) => {
       db.transaction(async tx => {
@@ -213,18 +210,14 @@ export const updateWorkOrderDb = (woitem, clientId) => {
           },
           error => {
             reject(error);
-            console.log(error, 'Error in insert offline create work order');
           },
         );
       });
     });
-  } catch (error) {
-    console.log('Error in insertWorkOrderOfflineDb function', error);
-  }
+  } catch (error) {}
 };
 
 export const insertWorkOrderOfflineDb = (woitem, transID) => {
-  console.log(woitem, 'line230000');
   try {
     return new Promise((resolve, reject) => {
       db.transaction(async tx => {
@@ -310,7 +303,6 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
                 },
                 error => {
                   reject(error);
-                  console.log('Error in updating offline work order', error);
                 },
               );
             } else {
@@ -388,21 +380,17 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
                 },
                 error => {
                   reject(error);
-                  console.log('Error in inserting offline work order', error);
                 },
               );
             }
           },
           error => {
             reject(error);
-            console.log('Error in checking work order existence', error);
           },
         );
       });
     });
-  } catch (error) {
-    console.log('Error in insertOrUpdateWorkOrderOfflineDb function', error);
-  }
+  } catch (error) {}
 };
 
 // export const insertWorkOrderOfflineDb = (woitem,transID) =>{
@@ -482,12 +470,12 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
 //         },
 //         (error) => {
 //           reject(error);
-//          console.log(error,'Error in insert offline create work order');
+//
 //         },
 //       );
 //     });
 //     });
 //   } catch (error){
-//    console.log('Error in insertWorkOrderOfflineDb function',error);
+//
 //   }
 // };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,7 @@ import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
 import {getcustomerWoAdditionalFieldsAync} from '../../../services/CreateWoService';
-import { getContactList } from '../../../services/CreateWoService';
+import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 
 const CustomerEditScreen = ({route, navigation}) => {
@@ -53,7 +53,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   });
   const [custAdditionalFields, setcustAdditionalFields] = React.useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
-  const [editData,setEditData] = useState();
+  const [editData, setEditData] = useState();
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
 
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
@@ -211,26 +211,23 @@ const CustomerEditScreen = ({route, navigation}) => {
     getCustomerDetailsById();
   }, [getCustomerDetailsById]);
 
-  useEffect(()=>{
-const getContactData = async() =>{
-  try {
-    const res = await getContactList(custNo);
-    setcustomerAllContactsList(res);
-  } catch (error){
-   console.log(error,'contact details fetch error customerEdit Screen');
-  }
-};
-getContactData();
-  },[custNo]);
+  useEffect(() => {
+    const getContactData = async () => {
+      try {
+        const res = await getContactList(custNo);
+        setcustomerAllContactsList(res);
+      } catch (error) {}
+    };
+    getContactData();
+  }, [custNo]);
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
-  const handleEditDetails = (data) =>{
+  const handleEditDetails = data => {
     setEditData(data);
   };
-
 
   return (
     <SafeAreaView>
@@ -415,10 +412,10 @@ getContactData();
             </TouchableOpacity>
           </View>
 
-          {ContactsViewExpanded === true && (
-               customerAllContactsList.slice(0, 1).map((data,index)=>{
-                 return (
-                  <View>
+          {ContactsViewExpanded === true &&
+            customerAllContactsList.slice(0, 1).map((data, index) => {
+              return (
+                <View>
                   <View style={styles.contactsView}>
                     <View style={styles.contactsCard}>
                       <View>
@@ -432,25 +429,30 @@ getContactData();
                             </View>
                             <View style={styles.textsView}>
                               <Text
-                                style={CreateWoUiStyles.headingTextNAME(fontSize)}>
+                                style={CreateWoUiStyles.headingTextNAME(
+                                  fontSize,
+                                )}>
                                 {data?.name}
                               </Text>
                               <Text
-                                style={CreateWoUiStyles.headingPhoneText(fontSize)}>
+                                style={CreateWoUiStyles.headingPhoneText(
+                                  fontSize,
+                                )}>
                                 {data?.telephone}
                               </Text>
                               <Text
-                                style={CreateWoUiStyles.headingEmailText(fontSize)}>
-                               {data?.email}
+                                style={CreateWoUiStyles.headingEmailText(
+                                  fontSize,
+                                )}>
+                                {data?.email}
                               </Text>
                             </View>
                           </View>
                           <TouchableOpacity
-                          onPress={()=>{
-                            setEditContactModal(!editContactModal);
+                            onPress={() => {
+                              setEditContactModal(!editContactModal);
                               handleEditDetails(data);
-                          }}
-                          >
+                            }}>
                             <Icon
                               name={'pencil'}
                               size={IconSizes.SMALL}
@@ -463,10 +465,8 @@ getContactData();
                     </View>
                   </View>
                 </View>
-                 );
-            })
-          )}
-
+              );
+            })}
 
           <TouchableOpacity>
             <View style={styles.addViewStyle}>
@@ -497,15 +497,15 @@ getContactData();
       </ScrollView>
 
       <CreateContactModal
-              handleModalContact={() => {
-                setEditContactModal(false);
-              }}
-              handleModal={ editContactModal}
-              cidNo={custNo}
-              setNewContact={setNewContact}
-              editContactModal={editContactModal}
-              editData={editData}
-            />
+        handleModalContact={() => {
+          setEditContactModal(false);
+        }}
+        handleModal={editContactModal}
+        cidNo={custNo}
+        setNewContact={setNewContact}
+        editContactModal={editContactModal}
+        editData={editData}
+      />
     </SafeAreaView>
   );
 };

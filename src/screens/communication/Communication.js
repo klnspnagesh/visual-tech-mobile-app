@@ -58,7 +58,6 @@ const CALL_ICON = require('../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
-  console.log(route, 'linelh');
   const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
@@ -321,10 +320,11 @@ const Communication = ({route, navigation}) => {
               token={token}
             />
           ) : (
-            <CustomText
-              txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
-              text={NO_CONVERSATIONS}
-            />
+            // <CustomText
+            //   txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
+            //   text={NO_CONVERSATIONS}
+            // />
+            <Text>No conversations</Text>
           )}
         </View>
       ) : (

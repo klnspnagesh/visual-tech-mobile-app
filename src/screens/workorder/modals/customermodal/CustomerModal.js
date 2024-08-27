@@ -47,7 +47,6 @@ const CustomerModal = ({
   // params,
   customerItem,
 }) => {
-  console.log(custModalVisible, 'linhyrhy');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;

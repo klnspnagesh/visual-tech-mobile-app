@@ -151,9 +151,7 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-        // console.log(data, 'line15454');
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // console.log(res, 'line1567');
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -187,7 +185,6 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     // const res = await getWorkOrderAttachments(route.sono);
-    // console.log(res, 'line18787');
     // // item?.attachment_list?.push(img);
     // setWorkOrderAttachments(item?.attachment_list);
     // item.resallowAttachment = true;
@@ -320,7 +317,6 @@ const DetailHeaderModal = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-    console.log(res, 'line3064');
     setcameraModalVisible(false);
   };
 

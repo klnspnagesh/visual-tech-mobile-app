@@ -47,7 +47,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
-    route?.jobStatus ? route?.jobStatus : route.params.status,
+    route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =

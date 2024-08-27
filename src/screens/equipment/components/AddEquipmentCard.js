@@ -14,7 +14,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 const AddEquipmentCard = ({item, handleEqipCard}) => {
-  console.log(item, 'AddEquipmentCard');
   const eqItem = CommonEquipObj(item);
   const {fontSize, iconSize} = useFontSize();
   return (

@@ -95,9 +95,7 @@ const DuplicateWoCreationModal = ({
     setWoWf(stringArray);
 
     const techIDs = selectedTech.map(item => item.user_id);
-    console.log(techIDs, 'jhgsdjasgjsg');
     const tech = techIDs.map(number => Number(number));
-    console.log(tech, 'lineskdjsk');
     setTectUserId(tech);
 
     const SelectedEqKey = selectedEquip.map((item, index) => {
@@ -115,7 +113,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-        console.log(res, 'tehclkjh');
+
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
         if (res || res1 || res2) {
@@ -145,7 +143,7 @@ const DuplicateWoCreationModal = ({
       technician_code: techUserId[0],
       equipments: eqId,
     };
-    console.log(data, 'line14444');
+
     const network = await InternetConnectionCheck();
     if (network) {
       const responseData = await CreateDuplicateAsyn(data);
@@ -159,7 +157,7 @@ const DuplicateWoCreationModal = ({
           user,
           Today,
         );
-        console.log(newdata, 'mewsa');
+
         handleDuplicateModal();
 
         SubNavigation({
@@ -314,7 +312,6 @@ const DuplicateWoCreationModal = ({
   };
 
   function insertData(selOptions, wono, user, Today) {
-    console.log(selOptions, wono, user, Today, 'lineduplicate');
     return new Promise(async (resolve, reject) => {
       try {
         const promises = [];

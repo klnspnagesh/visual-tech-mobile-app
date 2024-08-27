@@ -60,6 +60,7 @@ import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'linekjghgjhg');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -196,7 +197,6 @@ const WoList = ({item, params, navigation}) => {
   }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
@@ -226,7 +226,7 @@ const WoList = ({item, params, navigation}) => {
       showPdfFun(workOrderAttachments[activeIndex]);
     } else {
       setImageindex(activeIndex);
-      console.log(workOrderAttachments[activeIndex], 'india');
+
       SetWoImage(workOrderAttachments[activeIndex]);
       setWorkOrderAttachments(item?.attachments);
     }
@@ -805,7 +805,6 @@ const WoList = ({item, params, navigation}) => {
         latitude={latitude}
         longitude={longitude}
       /> */}
-      {console.log(CustomerModalVisible, 'custmodal')}
       <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}

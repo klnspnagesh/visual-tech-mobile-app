@@ -53,7 +53,6 @@ export const addTransactionInUUID = (items, uuid) => {
             '0',
           ],
           (_, results) => {
-            console.log(results, 'linededed');
             resolve(results);
           },
           (_, error) => {

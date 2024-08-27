@@ -54,7 +54,7 @@ const AddMemoryBoardNote = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
 
   // const handleChange = text => {
-  //   console.log;
+
   //   if (text.length > 200) {
   //     Alert.alert(
   //       'Character Limit Exceeded',

@@ -149,10 +149,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // React.useEffect(() => {
   //   if (inputRef.current) {
   //     if (inputRef.current.scrollHeight !== undefined) {
-  //       console.log(inputRef.current.scrollHeight, 'line987868');
+
   //       setInputHeights(inputRef.current.scrollHeight);
   //     } else {
-  //       console.log(inputRef.current.scrollHeight, 'lineundefined');
+
   //       setInputHeights(36);
   //     }
   //   }
@@ -257,7 +257,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const maxDate = today;
 
   const getTypeName = (field_setup, resType) => {
-    // console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', field_setup);
     const typeObj = JSON.parse(resType[0]?.browse_data).find(
       item => item?.field_setup === field_setup,
     );
@@ -1108,7 +1107,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 inputHeights,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
-                                {console.log(inputHeights, 'lineinputheights')}
                                 <TextInput
                                   // ref={inputRef}
                                   style={[
