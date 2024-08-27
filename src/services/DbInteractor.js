@@ -8,7 +8,7 @@ import {
   updateEquipmentAfterSyncEdit,
   updateWorkorderEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import {upDateNotesAfterAsyn} from '../sqlDatabase/LocalDbComponents/DbNotes';
+import {insertOrUpdateNotesToDbTransactionUploader, upDateNotesAfterAsyn} from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {
   createandUpdateTagFn,
   updateTagFnWithUUID,
@@ -95,7 +95,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await upDateNotesAfterAsyn(transID, data?.notesResponse, clientId, type);
+      await EditTransactionFun(clientId,tableName,data?.notesResponse?.note_id);
       break;
+
+      case transactionType.TYPE_EDIT_NOTES:
+        await UpdateTransactionFun(transID,data?.notesResponse?.note_id,JSON.stringify(data));
+        await UpdateTransactionInUUID(data,transID,clientId);
+        // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
+        await  insertOrUpdateNotesToDbTransactionUploader(data?.notesResponse);
+        break;
 
     case transactionType.TYPE_ADD_TAGS:
       await UpdateTransactionFun(
@@ -237,42 +245,50 @@ export const UpdateDependentTransactionFun = (woID, clientId) => {
 };
 
 export const EditTransactionFun = async (clientId, tableName, responseID) => {
-  // const res = await idForExchange(clientId);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
-        [clientId],
-        async (_, {rows}) => {
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND transaction_type = 'Edit' AND (client_id = ? OR index_id = ?)`,
+        [clientId, clientId],
+        async (_, { rows }) => {
           let data = rows.raw();
+          const promises = data.map(async dataItem => {
+            let url;
+            let transactionData = JSON.parse(dataItem.transaction_data); // No need for await
 
-          for (let dataItem of data) {
-            let transactionData;
             if (tableName === 'work_order') {
-              transactionData = await JSON.parse(dataItem.transaction_data);
               transactionData.work_order_id = responseID;
+              url = dataItem?.request_uri;
             } else if (tableName === 'equipment') {
-              transactionData = await JSON.parse(dataItem.transaction_data);
               transactionData.data.equipment_id = responseID;
+              url = dataItem?.request_uri;
+            } else if (tableName === 'Notes') {
+              url = dataItem?.request_uri.replace(`id=${clientId}`, `id=${responseID}`);
             } else {
               console.log('no tableName');
+              return null; // Skip this item
             }
+
             dataItem.transaction_data = JSON.stringify(transactionData);
-            await UpdateTransactionDataFun(
-              dataItem.client_id,
-              dataItem.transaction_data,
-            );
+            return await UpdateTransactionDataFun(dataItem.client_id, dataItem.transaction_data, url);
+          });
+
+          try {
+            await Promise.all(promises); // Wait for all updates to complete
+            resolve(data); // Resolve promise after all operations are complete
+          } catch (error) {
+            reject(error); // Reject promise on error
           }
-          resolve(data); // Resolve promise after all operations are complete
         },
         (_, error) => {
           reject(error); // Reject promise on error
           return true;
-        },
+        }
       );
     });
   });
 };
+
 
 
 export const updateDependcyEndPoints = async(clientUuid,serverId) => {

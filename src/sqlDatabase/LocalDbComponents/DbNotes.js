@@ -60,6 +60,179 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
   }
 };
 
+
+export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
+  const insertionOrUpdatePromises = item.map(it => {
+    return new Promise((resolve, reject) => {
+      try {
+        db.transaction(tx => {
+          // First, check if the note_id exists
+          tx.executeSql(
+            'SELECT note_id FROM note WHERE note_id = ?',
+            [it.note_id],
+            (txselect, selectResults) => {
+              if (selectResults.rows.length > 0) {
+                // note_id exists, perform an update
+                tx.executeSql(
+                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
+                  [
+                    it.note_id,
+                    it.workorder_id,
+                    it.type,
+                    it.notes,
+                    it.title,
+                    identifier ? 10 : it.reference_type,
+                    identifier ? customerId : it.reference_id,
+                    it.created_by || '',
+                    it.created_date || '',
+                    it.modified_by || '',
+                    it.modified_date || '',
+                    it.uuid_id,
+                    it.transaction_id,
+                    it.note_id,
+                  ],
+                  (txupdate, updateResults) => {
+                    if (updateResults.rowsAffected > 0) {
+                      console.log('note updated in db notes successfully');
+                    }
+                    resolve(it);
+                  },
+                  error => {
+                    reject(error);
+                  },
+                );
+              } else {
+                // note_id does not exist, perform an insert
+                tx.executeSql(
+                  'INSERT INTO note (note_id, work_order_id, type, notes, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                  [
+                    it.note_id,
+                    it.workorder_id,
+                    it.type,
+                    it.notes,
+                    it.title,
+                    identifier ? 10 : it.reference_type,
+                    identifier ? customerId : it.reference_id,
+                    it.created_by || '',
+                    it.created_date || '',
+                    it.modified_by || '',
+                    it.modified_date || '',
+                    it.uuid_id,
+                    it.transaction_id,
+                  ],
+                  (txinsert, insertResults) => {
+                    if (insertResults.rowsAffected > 0) {
+                      console.log('note added in db notes successfully');
+                    }
+                    resolve(it);
+                  },
+                  error => {
+                    reject(error);
+                  },
+                );
+              }
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+
+  try {
+    const allNotesData = await Promise.all(insertionOrUpdatePromises);
+    return allNotesData;
+  } catch (error) {
+    return Promise.reject(error);
+  }
+};
+
+
+export const insertOrUpdateNotesToDbTransactionUploader = async (item, identifier, customerId) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        // First, check if the note_id exists
+        tx.executeSql(
+          'SELECT note_id FROM note WHERE note_id = ?',
+          [item.note_id],
+          (txselect, selectResults) => {
+            if (selectResults.rows.length > 0) {
+              // note_id exists, perform an update
+              tx.executeSql(
+                'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
+                [
+                  item.note_id,
+                  item.workorder_id,
+                  item.type,
+                  item.notes,
+                  item.title,
+                  identifier ? 10 : item.reference_type,
+                  identifier ? customerId : item.reference_id,
+                  item.created_by || '',
+                  item.created_date || '',
+                  item.modified_by || '',
+                  item.modified_date || '',
+                  item.uuid_id,
+                  item.transaction_id,
+                  item.note_id,
+                ],
+                (txupdate, updateResults) => {
+                  if (updateResults.rowsAffected > 0) {
+                    console.log('Note updated in db notes successfully');
+                  }
+                  resolve(item);
+                },
+                error => {
+                  reject(error);
+                }
+              );
+            } else {
+              // note_id does not exist, perform an insert
+              tx.executeSql(
+                'INSERT INTO note (note_id, work_order_id, type, notes, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                  item.note_id,
+                  item.workorder_id,
+                  item.type,
+                  item.notes,
+                  item.title,
+                  identifier ? 10 : item.reference_type,
+                  identifier ? customerId : item.reference_id,
+                  item.created_by || '',
+                  item.created_date || '',
+                  item.modified_by || '',
+                  item.modified_date || '',
+                  item.uuid_id,
+                  item.transaction_id,
+                ],
+                (txinsert, insertResults) => {
+                  if (insertResults.rowsAffected > 0) {
+                    console.log('Note added in db notes successfully');
+                  }
+                  resolve(item);
+                },
+                error => {
+                  reject(error);
+                }
+              );
+            }
+          },
+          error => {
+            reject(error);
+          }
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export const upDateNotes = async item => {
   const network = await InternetConnectionCheck();
 

@@ -11,6 +11,7 @@ import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
 import {
   insertnotestoDb,
+  insertOrUpdateNotesToDb,
   upDateNotes,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
