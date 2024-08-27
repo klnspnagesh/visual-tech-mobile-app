@@ -48,6 +48,8 @@ const ColorModal = ({
   customertag,
   uuid,
   referenceType,
+  equipmentTag,
+  workflowTag,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
@@ -208,9 +210,21 @@ const ColorModal = ({
           <TouchableWithoutFeedback>
             <View style={styles.modalContent}>
               <View style={styles.headerContainer}>
-                <CustomText
+                {/* <CustomText
                   txtStyle={styles.headerText(fontSize)}
                   text={customertag ? Strings.TEXTCUSTTAG : Strings.TEXTTAG}
+                /> */}
+                <CustomText
+                  txtStyle={styles.headerText(fontSize)}
+                  text={
+                    customertag
+                      ? Strings.TEXTCUSTTAG
+                      : equipmentTag
+                      ? Strings.TEXTEQUIPTAG
+                      : workflowTag
+                      ? Strings.TEXTWORKFLOWTAG
+                      : Strings.TEXTTAG
+                  }
                 />
                 <CustomText
                   txtStyle={styles.headerText(fontSize)}

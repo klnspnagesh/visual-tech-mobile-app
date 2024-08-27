@@ -1325,6 +1325,7 @@ const WorkFlow = ({
             handleClearAction={handleClearAction}
             uuid={uuid}
             referenceType={40}
+            workflowTag={true}
           />
 
           <DeleteTagModal

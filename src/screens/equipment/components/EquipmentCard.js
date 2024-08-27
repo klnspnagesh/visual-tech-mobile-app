@@ -33,7 +33,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     : route?.params;
   const eqItem = CommonEquipObj(item);
 
-
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -53,6 +52,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
+  const [eqptTagView, seteqptTagView] = React.useState(false);
   const [eqID, setEqID] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -199,7 +199,9 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 ? route?.params?.custName
                 : route.params.customerName,
               custNo: route?.params?.custNo ? route?.params?.custNo : null,
-              interfacenumber: route?.params?.interfacenumber ? route?.params?.interfacenumber : null
+              interfacenumber: route?.params?.interfacenumber
+                ? route?.params?.interfacenumber
+                : null,
             },
           });
         }}>
@@ -433,6 +435,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
             uuid={uuid}
+            equipmentTag={true}
             referenceType={30}
           />
 

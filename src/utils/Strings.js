@@ -419,6 +419,8 @@ export default {
   DATEE: 'date',
   TEXTTAG: 'Tag Creation - WorkOrder',
   TEXTCUSTTAG: 'Tag Creation - Customer',
+  TEXTEQUIPTAG: 'Tag Creation - Equipment',
+  TEXTWORKFLOWTAG: 'Tag Creation - Workflow',
   CREATEMODIFYDATE: '29-12-2023',
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',

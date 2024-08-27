@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Image, SafeAreaView, View} from 'react-native';
+import {Image, SafeAreaView, Text, View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {
   FontsFamily,
@@ -324,7 +324,10 @@ const Communication = ({route, navigation}) => {
             //   txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
             //   text={NO_CONVERSATIONS}
             // />
-            <Text>No conversations</Text>
+            <View
+              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+              <Text>No Conversations</Text>
+            </View>
           )}
         </View>
       ) : (
