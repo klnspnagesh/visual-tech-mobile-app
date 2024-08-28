@@ -167,6 +167,7 @@ const AllCustomers = ({route, navigation}) => {
                 </TouchableOpacity>
               </View>
             ))}
+          <View style={{marginBottom: 100}}></View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -199,6 +200,8 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   main: {
+    flex: 1,
+
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,

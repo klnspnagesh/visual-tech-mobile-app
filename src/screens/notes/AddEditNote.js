@@ -94,8 +94,8 @@ const AddEditNote = ({navigation, route}) => {
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
-  const [noteId,setNoteId] = useState(0);
-  const [noteIdForUrl,setNoteIdForUrl] = useState(0);
+  const [noteId, setNoteId] = useState(0);
+  const [noteIdForUrl, setNoteIdForUrl] = useState(0);
   const panelRef = useRef(null);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
@@ -136,23 +136,30 @@ const AddEditNote = ({navigation, route}) => {
     route.params?.item,
   ]);
 
-  useEffect(()=>{
-    if (!isConnected){
+  useEffect(() => {
+    if (!isConnected) {
       setDiscription(
         flag ? false : route.params?.item?.content || route.params?.item?.notes,
       );
       setTitle(route.params?.item?.title);
-    if  (isConnected === false && route.params?.item  !== undefined && flag === false){
+      if (
+        isConnected === false &&
+        route.params?.item !== undefined &&
+        flag === false
+      ) {
         setNoteId(route.params?.item?.note_id);
         setNoteIdForUrl(route.params?.item?.note_id);
-      } else if (isConnected === false && route.params?.item  === undefined && flag === true) {
+      } else if (
+        isConnected === false &&
+        route.params?.item === undefined &&
+        flag === true
+      ) {
         setNoteId(uuid);
         setNoteIdForUrl(0);
       } else {
-        console.log('Setting issue in note_id AddEditNotes');
       }
     }
-    },[flag, isConnected, route, uuid]);
+  }, [flag, isConnected, route, uuid]);
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -240,7 +247,7 @@ const AddEditNote = ({navigation, route}) => {
               technician: user,
             };
 
-            const  offlineData = await addWorkFlowNotesAsync(
+            const offlineData = await addWorkFlowNotesAsync(
               noteId,
               isCustomerNotes === true ? custNo : sono,
               // isCustomerNotes === true ? sono : sono,

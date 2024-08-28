@@ -149,7 +149,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
       requestPermissions: true,
     });
 
-
     firebase.messaging().onMessage(async message => {
       PushNotification.localNotification({
         channelId: CHANNEL_ID,

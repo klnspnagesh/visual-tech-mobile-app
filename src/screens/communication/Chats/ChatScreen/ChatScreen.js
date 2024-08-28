@@ -157,12 +157,13 @@ const ChatScreen = ({route, navigation}) => {
       };
       try {
         const res = await pushnotifcationasync(body);
+
         if (res.success >= 0) {
           conversationId.sendMessage(message);
           setMessage('');
           setMsgLoading(false);
         }
-      } catch (err) {
+      } catch (e) {
         conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);
