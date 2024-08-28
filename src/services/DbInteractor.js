@@ -257,7 +257,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
           let data = rows.raw();
           const promises = data.map(async dataItem => {
             let url;
-            let transactionData = JSON.parse(dataItem.transaction_data); // No need for await
+            let transactionData = JSON.parse(dataItem.transaction_data);
 
             if (tableName === 'work_order') {
               transactionData.work_order_id = responseID;
@@ -266,6 +266,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData.data.equipment_id = responseID;
               url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
+              transactionData = JSON.parse(dataItem.transaction_data);
               url = dataItem?.request_uri.replace(
                 `id=${clientId}`,
                 `id=${responseID}`,
@@ -393,6 +394,7 @@ export const updatedTransactionListForDependentEndPoint = (
 // };
 
 const UpdateTransactionDataFun = (clientId, transactionData) => {
+  console.log(clientId,transactionData,"fffffffff999t")
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

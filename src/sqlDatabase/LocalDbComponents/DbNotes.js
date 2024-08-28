@@ -271,12 +271,13 @@ export const upDateNotes = async item => {
   });
 };
 
-export const upDateNotesAfterAsyn = async (transID, data, serverID, type) => {
+export const upDateNotesAfterAsyn = async (transID,data,clientId,type) => {
+
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=?',
+          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ?',
           [
             data?.note_id,
             data?.work_order_id,
@@ -289,6 +290,7 @@ export const upDateNotesAfterAsyn = async (transID, data, serverID, type) => {
             data?.transaction_id,
             data?.uuid_id,
             transID,
+            clientId,
           ],
           async (_, results) => {
             if (results.rowsAffected > 0) {
