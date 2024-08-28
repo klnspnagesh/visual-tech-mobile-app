@@ -271,7 +271,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
                 `id=${responseID}`,
               );
             } else {
-              console.log('no tableName');
               return null; // Skip this item
             }
 

@@ -219,7 +219,6 @@ export const offlinenote = async (
       resolve(response);
       return response;
     } catch (error) {
-      console.log(error, 'error offline update');
       reject(error);
     }
   });

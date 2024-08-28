@@ -4,7 +4,6 @@ import {getSponsorAync} from '../../services/SponsorService';
 export const localdbSponsor = async () => {
   const allSponsors = await getSponsorAync();
   const sponsorData = allSponsors?.data;
-  console.log(sponsorData, 'linesponsep');
 
   try {
     db.transaction(tx => {

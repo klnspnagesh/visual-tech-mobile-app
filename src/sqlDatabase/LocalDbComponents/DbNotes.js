@@ -59,7 +59,6 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
   }
 };
 
-
 export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
   const insertionOrUpdatePromises = item.map(it => {
     return new Promise((resolve, reject) => {
@@ -92,7 +91,6 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                   ],
                   (txupdate, updateResults) => {
                     if (updateResults.rowsAffected > 0) {
-                      console.log('note updated in db notes successfully');
                     }
                     resolve(it);
                   },
@@ -121,7 +119,6 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                   ],
                   (txinsert, insertResults) => {
                     if (insertResults.rowsAffected > 0) {
-                      console.log('note added in db notes successfully');
                     }
                     resolve(it);
                   },
@@ -150,8 +147,11 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
   }
 };
 
-
-export const insertOrUpdateNotesToDbTransactionUploader = async (item, identifier, customerId) => {
+export const insertOrUpdateNotesToDbTransactionUploader = async (
+  item,
+  identifier,
+  customerId,
+) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -182,13 +182,12 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (item, identifie
                 ],
                 (txupdate, updateResults) => {
                   if (updateResults.rowsAffected > 0) {
-                    console.log('Note updated in db notes successfully');
                   }
                   resolve(item);
                 },
                 error => {
                   reject(error);
-                }
+                },
               );
             } else {
               // note_id does not exist, perform an insert
@@ -211,19 +210,18 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (item, identifie
                 ],
                 (txinsert, insertResults) => {
                   if (insertResults.rowsAffected > 0) {
-                    console.log('Note added in db notes successfully');
                   }
                   resolve(item);
                 },
                 error => {
                   reject(error);
-                }
+                },
               );
             }
           },
           error => {
             reject(error);
-          }
+          },
         );
       });
     } catch (error) {

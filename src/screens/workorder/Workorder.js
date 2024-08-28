@@ -177,7 +177,8 @@ const Workorder = ({navigation, route}) => {
         const res = await workorderListAsync();
 
         const item = JSON.parse(res);
-        await insertOrReplaceBulkObjects(item.data);
+        const respr = await insertOrReplaceBulkObjects(item.data);
+
         // res.forEach(async item => {
         //   await insertOrReplaceBulkObjects(item.data);
         // });
