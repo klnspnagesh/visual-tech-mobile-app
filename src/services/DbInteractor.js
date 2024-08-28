@@ -266,7 +266,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData.data.equipment_id = responseID;
               url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
-              transactionData = JSON.parse(dataItem.transaction_data);
               url = dataItem?.request_uri.replace(
                 `id=${clientId}`,
                 `id=${responseID}`,
@@ -392,14 +391,13 @@ export const updatedTransactionListForDependentEndPoint = (
 
 // };
 
-const UpdateTransactionDataFun = (clientId, transactionData) => {
-  console.log(clientId,transactionData,"fffffffff999t")
+const  UpdateTransactionDataFun = (clientId,transactionData,url) =>{
   return new Promise((resolve, reject) => {
     db.transaction(
-      tx => {
+      (tx) => {
         tx.executeSql(
-          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
-          [transactionData, true, clientId],
+          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
+          [transactionData,true,url,clientId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -407,13 +405,14 @@ const UpdateTransactionDataFun = (clientId, transactionData) => {
           (_, error) => {
             GconsoleError('Transactions Update error:', error);
             reject(error);
-          },
+          }
         );
       },
-      error => {
+      (error) => {
         GconsoleError('Transaction error:', error);
         reject(error);
-      },
+      }
     );
   });
 };
+
