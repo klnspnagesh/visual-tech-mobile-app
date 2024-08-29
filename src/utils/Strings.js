@@ -306,6 +306,7 @@ export default {
   AUDIOTITLE: 'Permission to use audio recording',
   AUDIODESC: 'We need your permission to use your audio',
   CAPTURE: 'Capture',
+  SCANDATA: 'Scan data',
   READY: 'READY',
 
   //error messages

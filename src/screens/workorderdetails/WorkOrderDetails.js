@@ -38,6 +38,7 @@ import {
   EMPTY,
   ADDEQUIPMENT,
   BottomTabValues,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 // import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
@@ -678,11 +679,19 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 {WoData?.WorkOrderDetails?.Customer?.name && (
                   <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData && WoData.WorkOrderDetails
-                        ? WoData?.WorkOrderDetails?.Customer?.name
-                        : ''}
-                    </Text>
+                    <View
+                      style={{
+                        // backgroundColor: 'red',
+                        width: (WINDOWWIDTH * 70) / 100,
+                      }}>
+                      <Text
+                        numberOfLines={1}
+                        style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {WoData && WoData.WorkOrderDetails
+                          ? WoData?.WorkOrderDetails?.Customer?.name
+                          : ''}
+                      </Text>
+                    </View>
                   </View>
                 )}
                 <View style={WoDetailsStyles.servicedateView}>
