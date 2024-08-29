@@ -187,7 +187,6 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                 },
                 error => {
                   reject(error);
-                  console.log(error,"insertOrUpdateNotesToDbTransactionUploader")
                 },
               );
             } else {
@@ -216,7 +215,6 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                 },
                 error => {
                   reject(error);
-                  console.log(error,"insertOrUpdateNotesToDbTransactionUploader")
                 },
               );
             }
@@ -271,8 +269,7 @@ export const upDateNotes = async item => {
   });
 };
 
-export const upDateNotesAfterAsyn = async (transID,data,clientId,type) => {
-
+export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {

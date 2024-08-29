@@ -64,7 +64,6 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
-  console.log(openCamera, 'loimeajhdkg');
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -419,27 +418,24 @@ const EquipementUI = ({
     try {
       const options = {quality: 0.5, base64: true};
       const dataI = await camera.takePictureAsync(options);
-      // console.log(data)
-      console.log('Picture taken:', dataI.uri);
+
       setImage(true);
       setscanData(dataI.uri);
       await recognizeText(dataI.uri);
       handleclose();
-      ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
+      // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
           <Image source={{uri: data.uri}} />
         </View>
       );
-    } catch (error) {
-      console.log('Error:', error);
-    }
+    } catch (error) {}
   };
 
   const recognizeText = async imageUri => {
     try {
       const result = await TextRecognition.recognize(imageUri);
-      console.log(result);
+
       const recognizedText = result.blocks.map(block => block.text).join('\n');
       setText(recognizedText);
       const modelMatch = result.text.match(
@@ -447,26 +443,23 @@ const EquipementUI = ({
       );
       if (modelMatch && modelMatch[1]) {
         const modelValue = modelMatch[1].trim();
-        console.log(`The model is: ${modelValue}`);
+
         setModel(modelValue);
       } else {
-        console.log('Model Not Found');
       }
       const serialMatch = result.text.match(
         /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
       );
       if (serialMatch && serialMatch[1]) {
         const serialValue = serialMatch[1].trim();
-        console.log(`The serial is: ${serialValue}`);
+
         setSerial(serialValue);
       } else {
-        console.log('Serial Not Found');
       }
-      ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
-      ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
+      // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
+      // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
     } catch (error) {
-      console.log('error: ' + error);
-      ToastAndroid.show('text...', ToastAndroid.SHORT);
+      // ToastAndroid.show('text...', ToastAndroid.SHORT);
     }
   };
 
