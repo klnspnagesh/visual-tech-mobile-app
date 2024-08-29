@@ -187,6 +187,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                 },
                 error => {
                   reject(error);
+                  console.log(error,"insertOrUpdateNotesToDbTransactionUploader")
                 },
               );
             } else {
@@ -215,6 +216,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                 },
                 error => {
                   reject(error);
+                  console.log(error,"insertOrUpdateNotesToDbTransactionUploader")
                 },
               );
             }

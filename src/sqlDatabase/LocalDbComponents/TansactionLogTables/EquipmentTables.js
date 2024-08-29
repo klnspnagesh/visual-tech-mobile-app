@@ -44,7 +44,7 @@ const EquipmentTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                     Equipment Name
+                     {item?.manufacturer_code}
                     </Text>
                     <Icon
                       name={
@@ -94,7 +94,7 @@ const EquipmentTables = ({context}) => {
                   {TransactionTable_Values.manufacturer}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {item?.manufacturer_id}
+                  {item?.equipment_type}
                 </Text>
               </View>
               <View style={styles.decBody}>

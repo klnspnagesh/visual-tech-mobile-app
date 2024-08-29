@@ -279,6 +279,7 @@ export const getwoWorkflowStepSummary = async () => {
   } catch (error) {}
 };
 export const InsertWorkorderWorkFlow = async inpObj => {
+  console.log(inpObj,"AddWoWorkflow9999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -296,6 +297,8 @@ export const InsertWorkorderWorkFlow = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+  console.log(resJson,"AddWoWorkflow9999t")
+
         return resJson;
       });
     return res;

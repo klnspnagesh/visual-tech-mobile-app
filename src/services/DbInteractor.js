@@ -64,12 +64,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_EQUIPMENT:
-      await UpdateTransactionFun(
-        transID,
-        data?.equipmentResponse?.equipment_id,
-        JSON.stringify(data),
-        data?.server_id,
-      );
+      await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.equipmentResponse, clientId);
       await updateWorkorderEquipment(data?.equipmentResponse, transID);
@@ -83,12 +78,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 
     case transactionType.TYPE_EDIT_EQUIPMENT:
       await updateEquipmentAfterSyncEdit(data?.equipmentResponse);
-      await UpdateTransactionFun(
-        transID,
-        data?.equipmentResponse?.equipment_id,
-        JSON.stringify(data),
-        data?.server_id,
-      );
+      await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+      await updateWorkorderEquipment(data?.equipmentResponse, transID);
       await UpdateTransactionInUUID(data, transID, clientId);
       break;
 
