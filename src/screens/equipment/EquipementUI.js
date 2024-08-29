@@ -7,12 +7,14 @@ import {
   Image,
   StyleSheet,
   FlatList,
+  ToastAndroid,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
   FilterDate,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
   equipRequiredFields,
   equipementUI_keys,
@@ -35,6 +37,7 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 import {
@@ -43,6 +46,9 @@ import {
 } from './components/EquipDropDownAPI';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
+import {RNCamera} from 'react-native-camera';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+import CameraModal from '../workflow/CameraModal';
 
 const EquipementUI = ({
   data,
@@ -54,7 +60,11 @@ const EquipementUI = ({
   setEmptyRequiredFields,
   clientId,
   editable,
+  handleScanDataFun,
+  openCamera,
+  handleclose,
 }) => {
+  console.log(openCamera, 'loimeajhdkg');
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -88,6 +98,12 @@ const EquipementUI = ({
   const [manufactureID, setManfactureID] = useState({});
   const [inputHeight, setInputHeight] = useState(36); // initial height
   const IsConnected = useIsConnected();
+  const [cameraVisible, setCameraVisible] = React.useState(false);
+  const [image, setImage] = React.useState(false);
+  const [text, setText] = React.useState('');
+  const [scandata, setscanData] = React.useState('');
+  const [model, setModel] = React.useState('');
+  const [serial, setSerial] = React.useState('');
   const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
@@ -102,8 +118,6 @@ const EquipementUI = ({
   //     setEquipID(params.equipment_id);
   //   }
   // },[IsConnected, equipID, params, uuid]);
-
-
 
   // useEffect(() => {
   //   if (IsConnected === true && params?.type === 'Add') {
@@ -188,7 +202,6 @@ const EquipementUI = ({
     setHighlightedFields(higlitField);
     setEquipType(value);
   };
-  
 
   const handleConfirmEndofWarnty = date => {
     let FDate = moment(date).format(FilterDate);
@@ -222,7 +235,11 @@ const EquipementUI = ({
         equipment_type: equipType?.equipment_code || 0,
         // equipment_type_name: equipType?.equipment_type_name || 0,
         location: equipLoc,
-        manufacturer_code: manufactureID?.manufacturer_code ? manufactureID?.manufacturer_code : equipObject?.manufacturer_code ? equipObject?.manufacturer_code : null ,
+        manufacturer_code: manufactureID?.manufacturer_code
+          ? manufactureID?.manufacturer_code
+          : equipObject?.manufacturer_code
+          ? equipObject?.manufacturer_code
+          : null,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -237,7 +254,22 @@ const EquipementUI = ({
 
       parametersFun(inpObj);
     }
-  }, [EWDate, IsConnected, addtionalFields, equipID, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipObject?.manufacturer_code, equipSeqNo, equipType?.equipment_code, manufactureID?.manufacturer_code, parametersFun, paramsObj]);
+  }, [
+    EWDate,
+    IsConnected,
+    addtionalFields,
+    equipID,
+    equipLoc,
+    equipModel,
+    equipNote,
+    equipObject?.customer_id,
+    equipObject?.manufacturer_code,
+    equipSeqNo,
+    equipType?.equipment_code,
+    manufactureID?.manufacturer_code,
+    parametersFun,
+    paramsObj,
+  ]);
 
   React.useEffect(() => {
     setInputObject();
@@ -256,7 +288,16 @@ const EquipementUI = ({
       setManfactureID(equipObject?.manufacturer_code);
       setEquipType(equipObject?.name);
     }
-  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.location, equipObject?.manufacturer_code, equipObject?.model_number, equipObject?.name, equipObject?.note, equipObject?.serial_number]);
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.location,
+    equipObject?.manufacturer_code,
+    equipObject?.model_number,
+    equipObject?.name,
+    equipObject?.note,
+    equipObject?.serial_number,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -372,6 +413,61 @@ const EquipementUI = ({
         </Text>
       </View>
     );
+  };
+
+  const takePicture = async camera => {
+    try {
+      const options = {quality: 0.5, base64: true};
+      const dataI = await camera.takePictureAsync(options);
+      // console.log(data)
+      console.log('Picture taken:', dataI.uri);
+      setImage(true);
+      setscanData(dataI.uri);
+      await recognizeText(dataI.uri);
+      handleclose();
+      ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
+      return (
+        <View>
+          <Image source={{uri: data.uri}} />
+        </View>
+      );
+    } catch (error) {
+      console.log('Error:', error);
+    }
+  };
+
+  const recognizeText = async imageUri => {
+    try {
+      const result = await TextRecognition.recognize(imageUri);
+      console.log(result);
+      const recognizedText = result.blocks.map(block => block.text).join('\n');
+      setText(recognizedText);
+      const modelMatch = result.text.match(
+        /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
+      );
+      if (modelMatch && modelMatch[1]) {
+        const modelValue = modelMatch[1].trim();
+        console.log(`The model is: ${modelValue}`);
+        setModel(modelValue);
+      } else {
+        console.log('Model Not Found');
+      }
+      const serialMatch = result.text.match(
+        /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
+      );
+      if (serialMatch && serialMatch[1]) {
+        const serialValue = serialMatch[1].trim();
+        console.log(`The serial is: ${serialValue}`);
+        setSerial(serialValue);
+      } else {
+        console.log('Serial Not Found');
+      }
+      ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
+      ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
+    } catch (error) {
+      console.log('error: ' + error);
+      ToastAndroid.show('text...', ToastAndroid.SHORT);
+    }
   };
 
   return (
@@ -526,6 +622,58 @@ const EquipementUI = ({
                 </View>
               </View>
 
+              {openCamera && (
+                // <CameraModal
+                //   handleCameraModal={() => openCamera}
+                //   handleCameraCloseModal={openCamera}
+                //   // navigation={navigation}
+                //   // route={route}
+                //   scandata={true}
+                //   takePicture={takePicture}
+                //   // switchCameraFun={switchCameraFun}
+                //   // cameraFlip={cameraSwitch}
+                // />
+                <RNCamera
+                  style={styles.fullScreenCamera}
+                  type={RNCamera.Constants.Type.back}
+                  captureAudio={false}>
+                  {({camera, status}) => {
+                    if (status !== 'READY') return <View />;
+                    return (
+                      <View style={styles.cameraButtonContainer}>
+                        <TouchableOpacity
+                          onPress={() => takePicture(camera)}
+                          style={styles.cameraButton}>
+                          <Text>Scan</Text>
+                        </TouchableOpacity>
+
+                        {/* <TouchableOpacity
+                          onPress={handleclose}
+                          // onPress={() => takePicture(camera)}
+                          style={styles.cameraButton}>
+                          <Text>close</Text>
+                        </TouchableOpacity> */}
+                      </View>
+                    );
+                  }}
+                </RNCamera>
+              )}
+              {/* <TouchableOpacity onPress={() => setCameraVisible(true)}>
+                <View
+                  style={{
+                    height: 30,
+                    width: (WINDOWWIDTH * 90) / 100,
+                    borderWidth: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginLeft: 20,
+                    marginTop: 20,
+                    // paddingHorizontal: 20,
+                  }}>
+                  <Text>Camera</Text>
+                </View>
+              </TouchableOpacity> */}
+
               <View>
                 <View style={EquipmentUiStyles.EquipView}>
                   <View>
@@ -538,21 +686,23 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <View
-                    style={EquipmentUiStyles.custnameInputView(
+                    style={EquipmentUiStyles.custnamescanInputView(
                       highlightedFields,
                       equipementUI_keys.Model_Number,
+                      model,
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
-                        value={String(equipModel)}
+                        value={model ? model : String(equipModel)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Model_Number,
                           );
                           setHighlightedFields(higlitField);
                           setEquipModel(text);
+                          setModel(text);
                         }}
                       />
                     </View>
@@ -572,21 +722,23 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <View
-                    style={EquipmentUiStyles.custnameInputView(
+                    style={EquipmentUiStyles.custserialnameInputView(
                       highlightedFields,
                       equipementUI_keys.Serial_Number,
+                      serial,
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                        value={String(equipSeqNo)}
+                        value={serial ? serial : String(equipSeqNo)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Serial_Number,
                           );
                           setHighlightedFields(higlitField);
                           setEquipSeqNo(text);
+                          setSerial(text);
                         }}
                       />
                     </View>
@@ -749,4 +901,40 @@ const styles = StyleSheet.create({
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
+
+  fullScreenCamera: {
+    // width: WINDOWWIDTH,
+    // height: WINDOWHEIGHT,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1,
+  },
+  openCameraButton: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    zIndex: 2,
+  },
+  cameraIcon: {
+    width: 50,
+    height: 50,
+  },
+  cameraButtonContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    marginBottom: 20,
+  },
+  cameraButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });

@@ -29,7 +29,7 @@ const AddEquipHeader = ({uiBackHandler, route}) => {
         </View>
       </View>
       <View style={styles.subTitleView}>
-        <Text style={styles.subtitleColor(fontSize)}>
+        <Text numberOfLines={1} style={styles.subtitleColor(fontSize)}>
           {route?.params?.customerName}
         </Text>
       </View>

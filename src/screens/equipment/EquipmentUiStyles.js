@@ -309,7 +309,7 @@ const EquipmentUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custnameInputView: (highlightedFields, field) => ({
+  custnameInputView: (highlightedFields, field, model) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     // paddingVertical: 10,
@@ -323,6 +323,40 @@ const EquipmentUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
+
+  custnamescanInputView: (highlightedFields = [], fieldKey, model) => {
+    const isHighlighted = highlightedFields.includes(fieldKey) && !model;
+    return {
+      // backgroundColor: isHighlighted ? 'lightpink' : 'white',
+      borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
+      borderWidth: 1,
+      paddingLeft: 5,
+      height: 'auto',
+      width: (windowWidth * 93) / 100,
+      borderRadius: 7,
+      // padding: 10,
+      // margin: 5,
+
+      // Other style properties
+    };
+  },
+
+  custserialnameInputView: (highlightedFields = [], fieldKey, serial) => {
+    const isHighlighted = highlightedFields.includes(fieldKey) && !serial;
+    return {
+      // backgroundColor: isHighlighted ? 'lightpink' : 'white',
+      borderColor: isHighlighted ? Colors.requiredRed : Colors.TXTINPT,
+      borderWidth: 1,
+      paddingLeft: 5,
+      height: 'auto',
+      width: (windowWidth * 93) / 100,
+      borderRadius: 7,
+      // padding: 10,
+      // margin: 5,
+
+      // Other style properties
+    };
+  },
   wonameInputView: woNameErr => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,

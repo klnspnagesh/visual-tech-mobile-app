@@ -37,6 +37,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [cusNo, setCusNo] = useState(null);
   const [interFaceNo, setInterFaceNo] = useState(null);
   const [clientID, setClientID] = useState('');
+  const [cameraVisible, setCameraVisible] = React.useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
 
@@ -216,6 +217,23 @@ const CreateEquipment = ({route, navigation}) => {
     return true;
   }, []);
 
+  // const handleScanDataFun = () => {
+  //   Alert.alert('clikde');
+  //   // setScanDataCameraModal(true);
+  // };
+
+  const handleScanDataFun = React.useCallback(() => {
+    // setScanDataCameraModal(true);
+    // Alert.alert('clicked');
+    setCameraVisible(!cameraVisible);
+    // Alert.alert('clicked');
+    // return true;
+  }, []);
+
+  const handleclose = () => {
+    setCameraVisible(!cameraVisible);
+  };
+
   React.useEffect(() => {
     equipmentTypeFun();
     getManufacturDataFun();
@@ -242,6 +260,7 @@ const CreateEquipment = ({route, navigation}) => {
         handleBackFun={hardwareBackPressHandler}
         handleSaveFun={handleSaveFun}
         type={route?.params?.type}
+        handleScanDataFun={handleScanDataFun}
         spinnerSave={spinnerSave}
       />
       <EquipementUI
@@ -256,6 +275,10 @@ const CreateEquipment = ({route, navigation}) => {
         setEmptyRequiredFields={setEmptyRequiredFields}
         clientID={clientID}
         navigation={navigation}
+        handleScanDataFun={handleScanDataFun}
+        openCamera={cameraVisible}
+        handleclose={handleclose}
+        // closeCamera={setCameraVisible(!cameraVisible)}
         createEquipFun={createEquipFun}
       />
       <EquipmentCannotBeSavedModal

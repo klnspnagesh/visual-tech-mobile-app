@@ -21,7 +21,11 @@ const Workorderstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  addressView: {marginLeft: 8},
+  addressView: {
+    marginLeft: 8,
+    // backgroundColor: 'red',
+    width: (WINDOWWIDTH * 70) / 100,
+  },
   custView: {width: 105},
   subView: {flex: 1},
   header3Views: {
@@ -528,7 +532,11 @@ const Workorderstyles = StyleSheet.create({
     textTransform: 'capitalize',
     textAlign: alignProps.ITEMSCENTER,
   },
-  custNameView: {marginLeft: 3},
+  custNameView: {
+    marginLeft: 3,
+    // backgroundColor: 'red',
+    width: (WINDOWWIDTH * 70) / 100,
+  },
   wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
   upIcon: {marginLeft: 5, marginTop: 8},
