@@ -346,6 +346,7 @@ export const equipementUI_keys = {
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
+  Equipment_Manufacturer_Code: 'manufacturer_code',
   Manufacturer_Placeholder: 'Please enter Manufacturer.',
   Model_Number: 'Model Number',
   ModelNumber_Placeholder: 'Please enter Model number.',

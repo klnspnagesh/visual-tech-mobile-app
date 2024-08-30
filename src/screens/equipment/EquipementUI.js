@@ -64,7 +64,7 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
-  console.log(openCamera, 'loimeajhdkg');
+  console.log(openCamera, 'loimeajhdkg',highlightedFields);
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -598,7 +598,7 @@ const EquipementUI = ({
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
-                        equipementUI_keys.Equipment_Manufacturer,
+                        equipementUI_keys.Equipment_Manufacturer_Code,
                       )}
                       placeholderStyle={styles.placeholderStyle(fontSize)}
                       selectedTextStyle={styles.selectedTextStyle(fontSize)}
@@ -611,7 +611,7 @@ const EquipementUI = ({
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
-                          it => it !== equipementUI_keys.Equipment_Manufacturer,
+                          it => it !== equipementUI_keys.Equipment_Manufacturer_Code,
                         );
                         setHighlightedFields(higlitField);
                         setManfactureID(item);
