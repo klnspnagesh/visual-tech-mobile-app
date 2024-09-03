@@ -1365,28 +1365,37 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
             </CollapseHeader>
             <CollapseBody>
-              <FlatList
-                data={serviceOrderNotes
-                  ?.sort((a, b) => b.id - a.id)
-                  .slice(0, 3)}
-                extraData={serviceOrderNotes}
-                keyExtractor={item => item.id}
-                initialNumToRender={serviceOrderNotes?.length}
-                renderItem={({item}) => (
-                  <NotesItem
-                    item={item}
-                    params={route.params}
-                    action={false}
-                    // refresh={isFocused}
-                    selectedNoteId={selectedNoteId2}
-                    id={id}
-                    when={handleDeletedNotePush}
-                    isDetailsNotes={true}
-                    handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-                    numberOfLinesTwo={true}
-                  />
-                )}
-              />
+              {/* {WoData &&
+              WoData?.WorkOrderDetails &&
+              serviceOrderNotes?.length > 0 ? ( */}
+              {serviceOrderNotes?.length > 0 ? (
+                <FlatList
+                  data={serviceOrderNotes
+                    ?.sort((a, b) => b.id - a.id)
+                    .slice(0, 3)}
+                  extraData={serviceOrderNotes}
+                  keyExtractor={item => item.id}
+                  initialNumToRender={serviceOrderNotes?.length}
+                  renderItem={({item}) => (
+                    <NotesItem
+                      item={item}
+                      params={route.params}
+                      action={false}
+                      // refresh={isFocused}
+                      selectedNoteId={selectedNoteId2}
+                      id={id}
+                      when={handleDeletedNotePush}
+                      isDetailsNotes={true}
+                      handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                      numberOfLinesTwo={true}
+                    />
+                  )}
+                />
+              ) : (
+                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                  {Strings.NONOTES}
+                </Text>
+              )}
             </CollapseBody>
           </Collapse>
 
@@ -1480,10 +1489,16 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <WOCommunicationList
-                navigation={navigation}
-                dataArr={dataArr.slice(0, 3)}
-              />
+              {dataArr?.length > 0 ? (
+                <WOCommunicationList
+                  navigation={navigation}
+                  dataArr={dataArr.slice(0, 3)}
+                />
+              ) : (
+                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                  {Strings.NOCOMMUNICATION}
+                </Text>
+              )}
             </CollapseBody>
           </Collapse>
           <View style={WoDetailsStyles.spacingView} />

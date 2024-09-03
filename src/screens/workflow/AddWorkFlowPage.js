@@ -68,7 +68,7 @@ import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderMo
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();

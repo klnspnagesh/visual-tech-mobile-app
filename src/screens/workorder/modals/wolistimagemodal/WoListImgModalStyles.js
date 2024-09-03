@@ -23,10 +23,11 @@ import {
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.modalbgColor,
-    height: SearchDimensions.WIDTH100,
+    // backgroundColor: Colors.red,
+    // height: SearchDimensions.WIDTH100,
   },
   compressedImageView: (orientation, iconSize) => ({
     height:
@@ -36,20 +37,21 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: AttachmentDimensions.WIDTH,
   }),
   modalView: orientation => ({
+    backgroundColor: 'green',
     // margin: 20,
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    flex: 1,
+    // backgroundColor: Colors.white,
+    // shadowColor: Colors.shadow,
+    // flex: 1,
     // height:
     //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
     // width: (WINDOWWIDTH * 90) / 100,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 2,
+    // },
+    // shadowOpacity: 0.25,
+    // shadowRadius: 4,
+    // elevation: 5,
     // borderRadius: 16,
   }),
   CompressedmodalView: orientation => ({
@@ -84,7 +86,7 @@ export const WoListImgModalStyles = StyleSheet.create({
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
-    marginTop: 7,
+    // marginTop: 7,
   }),
   closeIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),

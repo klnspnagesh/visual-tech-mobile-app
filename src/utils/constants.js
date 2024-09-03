@@ -12,7 +12,9 @@ export const DEV_AZUREMIDDLEWARENINEPACK_URL =
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
 export const AZURE_SHAREURL =
   'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
-export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+// export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+export const FIREBASE_PUSH_NOTIFICATION =
+  'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
@@ -245,7 +247,9 @@ export const DELETE_CONVERSATION = '/communication/delete';
 export const INPUT_EMPTY = 'Input should not be empty';
 export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
 export const FIREBASE_SERVER_KEY =
-  'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
+  'Bearer ya29.a0AcM612xGVs_Jrjl03ENbgktmNJLEXw1S33IZFJh0CVaha0HcPb4lpGDtbDn_NBwITL9d4fdo6pnLwpRNw3EnLZe11ezIaw6xVQdOK5RorH1tMjsfB9Uu26I_rGKLBo0Grz1bk98fvvEJFkyFcS_RiQs1uIddilbjWEWwCgw1aCgYKAZsSARISFQHGX2MiLO9Un5riLT1-kWw0gDmmfg0175';
+// export const FIREBASE_SERVER_KEY =
+//   'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
@@ -375,7 +379,7 @@ export const createworkorderUI_keys = {
   Date: 'Date:',
   Time: 'Time:',
   WorkOrder_Type: 'Work Order Type:',
-  WorkOrder_Status: 'Work Order Status:',
+  WorkOrder_Status: 'Status:',
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description:',
   Name: 'Work Order Name:',
@@ -699,16 +703,15 @@ export const mappingsMeasurement = {
 //   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
 // };
 
-
 export const transactionType = {
-  TYPE_ADD_EQUIPMENT:'Add Equipment',
-  TYPE_EDIT_EQUIPMENT:'Edit Equipment',
-  TYPE_ADD_NOTES:'Add Notes',
-  TYPE_EDIT_NOTES:'Edit Notes',
-  TYPE_ADD_WORK_ORDER:'Add WORK ORDER',
-  TYPE_EDIT_WORK_ORDER:'Edit WORK ORDER',
-  TYPE_ADD_TAGS:'Add Tags',
-  TYPE_EDIT_TAGS:'Edit Tags',
+  TYPE_ADD_EQUIPMENT: 'Add Equipment',
+  TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+  TYPE_ADD_NOTES: 'Add Notes',
+  TYPE_EDIT_NOTES: 'Edit Notes',
+  TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
+  TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
+  TYPE_ADD_TAGS: 'Add Tags',
+  TYPE_EDIT_TAGS: 'Edit Tags',
 };
 
 export const transactionTypePriority = {

@@ -64,7 +64,6 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
-  console.log(openCamera, 'loimeajhdkg',highlightedFields);
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -605,7 +604,9 @@ const EquipementUI = ({
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
-                          it => it !== equipementUI_keys.Equipment_Manufacturer_Code,
+                          it =>
+                            it !==
+                            equipementUI_keys.Equipment_Manufacturer_Code,
                         );
                         setHighlightedFields(higlitField);
                         setManfactureID(item);

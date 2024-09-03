@@ -426,7 +426,7 @@ const Notes = ({route, navigation}) => {
               handleinstantNotePush={handleinstantNotePush}
               // isDetailsNotes={true}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
             />
           )}
         />
