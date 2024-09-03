@@ -31,6 +31,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
+  console.log(transID,"chkkkkkkkk")
+  console.log(clientId,"chkkkkkkkk")
+  console.log(data,"chkkkkkkkk")
+  console.log(serverID,"chkkkkkkkk")
+  console.log(type,"chkkkkkkkk")
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(
@@ -73,6 +78,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         tableName,
         data?.equipmentResponse?.equipment_id,
       );
+      await updateDependcyEndPointsEquipment(clientId,data?.equipmentResponse?.equipment_id);
       //TODO: updateworkflowEquipment table with server side equipment id
       break;
 
@@ -242,14 +248,13 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND transaction_type = 'Edit' AND (client_id = ? OR index_id = ?)`,
-        [clientId, clientId],
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND (client_id = ? OR index_id = ?)`,
+        [tableName,clientId, clientId],
         async (_, {rows}) => {
           let data = rows.raw();
           const promises = data.map(async dataItem => {
             let url;
             let transactionData = JSON.parse(dataItem.transaction_data);
-
             if (tableName === 'work_order') {
               transactionData.work_order_id = responseID;
               url = dataItem?.request_uri;
@@ -262,7 +267,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
                 `id=${responseID}`,
               );
             } else {
-              return null; // Skip this item
+              resolve('completed'); // Skip this item
             }
 
             dataItem.transaction_data = JSON.stringify(transactionData);
@@ -289,38 +294,75 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   });
 };
 
-export const updateDependcyEndPoints = async (clientUuid, serverId) => {
+const updateDependcyEndPoints = async (clientUuid, serverId) => {
+  console.log(clientUuid,"enter999t")
+  console.log(serverId,"enter999t")
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM Transactions',
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, {rows}) => {
+        async (_, { rows }) => {
           const data = await rows.raw();
-          let requestUrl;
-          let clientId;
-
+          console.log(data,"enter999t")
+          const updatePromises = []; // Store promises for updates
           for (let transData of data) {
+            let requestUrl;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
             if (transData?.table_name === 'equipment') {
-              let UpdateUrl = transData?.request_uri;
-              clientId = transData?.client_id;
-              requestUrl = await UpdateUrl.replace(clientUuid, serverId);
+              requestUrl = transData?.request_uri?.replace(clientUuid, serverId);
+              await updateWorkorderEquipmentWOID(serverId,clientUuid);
+            } else if (transData?.table_name === 'Notes') {
+              requestUrl = transData?.request_uri
+                ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
+                ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+            } else if (transData?.table_name === 'tags') {
+              let  json = await JSON.parse(transData?.transaction_data);
+              requestUrl = transData?.request_uri;
+              if (json?.work_order_id === clientUuid &&  json?.referenceId === clientUuid ){
+                const UpdataedData = {
+                  ...json,
+                  work_order_id:serverId,
+                  referenceId:serverId,
+                };
+                transaction_data =  JSON.stringify(UpdataedData);
+              }
+
+              if (json?.work_order_id === clientUuid &&  json?.referenceType === 30 ){
+                const UpdataedData = {
+                  ...json,
+                  work_order_id:serverId,
+                };
+                transaction_data =  JSON.stringify(UpdataedData);
+              }
+
+              if (json?.work_order_id === clientUuid && json?.referenceType === 10) {
+                const updatedData = {
+                  ...json,
+                  work_order_id: serverId,
+                };
+                transaction_data = JSON.stringify(updatedData);
+              }
+            } else {
+              console.log('No URLs are updated for table:', transData?.table_name);
+              continue;
             }
-            if (transData?.table_name === 'Notes') {
-              let UpdateUrl = transData?.request_uri;
-              clientId = transData?.client_id;
-              requestUrl = await UpdateUrl.replace(
-                `woId=${clientUuid}`,
-                `woId=${serverId}`,
-              ).replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+
+            if (requestUrl) {
+              updatePromises.push(updatedTransactionListForDependentEndPoint(requestUrl, clientId,transaction_data));
             }
           }
 
-          await updatedTransactionListForDependentEndPoint(
-            requestUrl,
-            clientId,
-          );
-          resolve(data);
+          try {
+            // Wait for all update operations to complete
+            await Promise.all(updatePromises);
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
         },
         (_, error) => {
           reject(error);
@@ -330,21 +372,90 @@ export const updateDependcyEndPoints = async (clientUuid, serverId) => {
   });
 };
 
+
+const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'equipment'`,
+        [],
+        async (_, { rows }) => {
+          const data = await rows.raw();
+          console.log(data,'enter999t111');
+          const updatePromises = []; // Store promises for updates
+          for (let transData of data) {
+            let requestUrl;
+            let clientId = transData?.client_id;
+            let transaction_data;
+              if (transData?.table_name === 'tags') {
+              let  json = await JSON.parse(transData?.transaction_data);
+              requestUrl = transData?.request_uri;
+              if (json?.referenceId === clientUuid ){
+                const UpdataedData = {
+                  ...json,
+                  referenceId:serverId,
+                };
+                transaction_data =  JSON.stringify(UpdataedData);
+              }
+            } else {
+              console.log('No URLs are updated for table:', transData?.table_name);
+              continue;
+            }
+
+            if (requestUrl) {
+              updatePromises.push(updatedTransactionListForDependentEndPoint(requestUrl, clientId,transaction_data));
+            }
+          }
+
+          try {
+            // Wait for all update operations to complete
+            await Promise.all(updatePromises);
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+
 export const updatedTransactionListForDependentEndPoint = (
   requestUrl,
   clientId,
+  transaction_data
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
+        let query = '';
+        let queryParams = [];
+
+        // Determine the SQL query based on whether transaction_data is provided
+        if (transaction_data !== undefined) {
+          query = `UPDATE Transactions SET request_uri = ?, transaction_data = ? WHERE client_id = ?`;
+          queryParams = [requestUrl, transaction_data, clientId];
+        } else {
+          query = `UPDATE Transactions SET request_uri = ? WHERE client_id = ?`;
+          queryParams = [requestUrl, clientId];
+        }
+
         tx.executeSql(
-          `UPDATE Transactions SET  request_uri = ?  WHERE client_id = ?`,
-          [requestUrl, clientId],
+          query,
+          queryParams,
           (_, results) => {
             resolve(results);
+          console.log(results,"updatedTransactionListForDependentEndPoint")
+
           },
           (_, error) => {
             reject(error);
+           console.log(error,"updatedTransactionListForDependentEndPoint")
+
           },
         );
       },
@@ -355,6 +466,7 @@ export const updatedTransactionListForDependentEndPoint = (
     );
   });
 };
+
 
 // const idForExchange = async(clientId) =>{
 //   return  new Promise((resolve, reject) => {
@@ -407,3 +519,28 @@ const  UpdateTransactionDataFun = (clientId,transactionData,url) =>{
   });
 };
 
+
+
+export const updateWorkorderEquipmentWOID = async (WoId,clientId) => {
+  try {
+    db.transaction(tx => {
+      tx.executeSql(
+         'UPDATE work_order_equipment SET work_order_id=? WHERE work_order_id =?',
+        [
+          WoId,
+          clientId,
+        ],
+        async (_tx, results) => {
+          if (results.rowsAffected > 0) {
+          console.log(results,'updateWorkorderEquipment');
+          }
+        },
+        (_err, error) => console.error('Error inserting data: ', error.message),
+      );
+    });
+  } catch (error) {
+    // Handle any unexpected errors during insertion
+    console.error('Error in updateWorkorderEquipment:', error);
+    throw error; // Rethrow the error to propagate it upwards
+  }
+};
