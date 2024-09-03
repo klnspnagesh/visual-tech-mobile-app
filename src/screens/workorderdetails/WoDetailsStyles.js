@@ -533,6 +533,16 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
   }),
+  NotesDetailTextfullView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.details,
+    marginLeft: 5,
+    backgroundColor: 'red',
+    // width: (WINDOWWIDTH * 90) / 100,
+  }),
   IconNoteView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

@@ -29,6 +29,7 @@ import {SubNavigation} from '../../../../navigation/SubNavigation';
 import EquipmentInfoStyles from '../../../equipment/info/EquipmentInfoStyles';
 import {
   getSponsorMaintenanceData,
+  getStatusListAsync,
   getWoTypeAync,
 } from '../../../../services/WoTypeService';
 import createandUpdateWoFn from '../../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
@@ -67,6 +68,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // const [isModalVisible, setModalVisible] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
   const [getWoType, setgetWoType] = React.useState([]);
+  const [statusType, setstatusType] = React.useState([]);
   const [customername, setcustomerName] = React.useState('');
   const [customerEmail, setcustomerEmail] = React.useState('');
   const [customerPhNum, setcustomerPhNum] = React.useState('');
@@ -620,13 +622,46 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
   };
 
+  const renderStatusType = (item, index, isSelected) => {
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text style={{color: 'black'}}>{item.status}</Text>
+      </View>
+    );
+  };
+
   const contactModalOpen = item => {
     setCreateContactModal(!createContactModal);
     setContactObj(item);
   };
 
+  // const getStatusList = React.useCallback(async () => {
+  //   setLoading(true);
+  //   try {
+  //     const res = await getCustomersAsync();
+  //     // setCustomerList(res); // Set the customer list
+  //     // setFilteredCustomerList(res); // Initialize filtered list with all customers
+  //   } catch (error) {
+  //     console.error('Error fetching status:', error);
+  //   }
+  //   setLoading(false);
+  // }, []);
+
+  // Effect to fetch customers on component mount
+  // React.useEffect(() => {
+  //   getCustomersList();
+  // }, [getCustomersList]);
+
+  const getStatusList = async () => {
+    const res = await getStatusListAsync();
+
+    setstatusType(res.data);
+    // setgetWoType(JSON.parse(res[0].browse_data));
+  };
+
   React.useEffect(() => {
     getWorkorderType();
+    getStatusList();
     getAdditionalFields();
   }, [getAdditionalFields]);
 
@@ -1011,8 +1046,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           </View>
 
                           {/* {status} */}
-                          {/* 
-                          <View
+
+                          {/* <View
                             style={CreateWoUiStyles.custDropdown(orientation)}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -1041,7 +1076,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               labelField={'field_setup'}
                               valueField={'field_setup'}
                               iconStyle={CreateWoUiStyles.iconStyle}
-                              data={getWoType}
+                              data={statusType}
                               maxHeight={180}
                               placeholder={
                                 WorkOrderTypeObj?.field_setup ||
@@ -1060,7 +1095,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                                 setdropDownError(false);
                               }}
-                              renderItem={renderItemPartNum}
+                              renderItem={renderStatusType}
                             />
                           </View> */}
 
@@ -1521,6 +1556,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           ))}
                         </View>
                       )}
+                      {/* 
+                      <View
+                        style={{
+                          backgroundColor: 'red',
+                        }}>
+                    
+                        {statusType?.map(item => (
+                          <View>
+                            <Text>{item.status}</Text>
+                          </View>
+                        ))}
+                      </View> */}
                       <View style={{marginTop: 30}}></View>
                     </View>
                   </TouchableWithoutFeedback>

@@ -199,23 +199,30 @@ const NotesItem = ({
             <View style={styles.custContentView}>
               <View style={WoDetailsStyles.NotesDetailMainView}>
                 {item?.content ? (
-                  numberOfLinesTwo ? (
+                  numberOfLinesTwo === true ? (
                     <Text
                       style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text
-                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
-                      numberOfLines={2}>
+                    <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                       {item?.content}
                     </Text>
                   )
-                ) : (
+                ) : // <Text
+                //   numberOfLines={2}
+                //   style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
+                //   {item?.notes}
+                // </Text>
+                numberOfLinesTwo === true ? (
                   <Text
                     style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                     numberOfLines={2}>
+                    {item?.notes}
+                  </Text>
+                ) : (
+                  <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                     {item?.notes}
                   </Text>
                 )}

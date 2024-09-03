@@ -62,6 +62,7 @@ export const TagSearchStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+    marginTop: 10,
   }),
   searchHeaderView: {
     backgroundColor: Colors.white,

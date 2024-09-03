@@ -39,6 +39,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
+import {ReactNativeZoomableView} from '@openspacelabs/react-native-zoomable-view';
 import {
   PICK_MEDIA,
   Varaitions,
@@ -321,233 +322,311 @@ export const WoListImageModal = ({
       transparent={true}
       // propagateSwipe={true}
       visible={handleImage}>
-      <TouchableWithoutFeedback>
-        <View style={WoListImgModalStyles.mainView}>
-          <View style={WoListImgModalStyles.modalView(orientation)}>
-            <View style={WoListImgModalStyles.ImageGalleryView}>
-              <View>
-                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
-                  {Strings.IMAGEGALLERY}
-                </Text>
-              </View>
+      {/* <TouchableWithoutFeedback> */}
+      <View
+        style={{
+          flex: 1,
+          // height: WINDOWHEIGHT,
+          // width: WINDOWWIDTH,
+          backgroundColor: 'white',
+        }}>
+        <View
+          style={{
+            flex: 1,
+            // backgroundColor: 'red',
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 90) / 100
+                : WINDOWWIDTH,
+            height: WINDOWHEIGHT,
+          }}>
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <View style={{padding: 10}}>
+              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
+                {Strings.IMAGEGALLERY}
+              </Text>
+            </View>
 
-              <TouchableOpacity onPress={ImageModal}>
+            <TouchableOpacity onPress={ImageModal}>
+              <View style={{padding: 10}}>
                 <Image
                   source={require(closeImg)}
                   resizeMode={AttachmentDimensions.RESIZEMODE}
                   style={WoListImgModalStyles.closeIcon(iconSize)}
                 />
-              </TouchableOpacity>
-            </View>
-            <View style={WoListImgModalStyles.mainImgView}>
-              {loading ? (
-                <Loader />
-              ) : (
-                <>
-                  {workOrderAttachImage?.file_type?.startsWith(
-                    PICK_MEDIA.VIDEO,
-                  ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
-                    <View style={styles.videoView}>
-                      <View style={styles.webViewStyle(orientation)}>
-                        <Video
-                          source={{
-                            uri: activeObject?.original_file_path,
-                          }}
-                          style={styles.video}
-                          resizeMode={'contain'}
-                          controls={false}
-                          paused={isVideoPlay}
-                          onTouchStart={onVideoTouch}
-                        />
+              </View>
+            </TouchableOpacity>
+          </View>
 
-                        {showControls && (
-                          <View style={styles.controlsContainer}>
-                            {/* Your custom video controls */}
-                            <TouchableOpacity onPress={videoPlayFun}>
-                              {!isVideoPlay ? (
-                                <Image
-                                  source={require('../../../../assets/Images/Pause.png')}
-                                  style={styles.videoPlay(iconSize)}
-                                />
-                              ) : (
-                                <Image
-                                  source={require('../../../../assets/Images/Play.png')}
-                                  style={styles.videoPlay(iconSize)}
-                                />
-                              )}
-                            </TouchableOpacity>
-                            {/* Add other controls as needed */}
-                          </View>
-                        )}
+          {/* <TouchableOpacity onPress={ImageModal}>
+            <Image
+              source={require(closeImg)}
+              resizeMode={AttachmentDimensions.RESIZEMODE}
+              style={WoListImgModalStyles.closeIcon(iconSize)}
+            />
+          </TouchableOpacity> */}
+        </View>
+        <View style={WoListImgModalStyles.mainView}>
+          <View>
+            <View
+              style={{
+                flex: 1,
+                // backgroundColor: 'green',
+                // height: (WINDOWHEIGHT * 30) / 100,
+              }}>
+              <View style={WoListImgModalStyles.mainImgView}>
+                {loading ? (
+                  <Loader />
+                ) : (
+                  <>
+                    {workOrderAttachImage?.file_type?.startsWith(
+                      PICK_MEDIA.VIDEO,
+                    ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+                      <View style={styles.videoView}>
+                        <View style={styles.webViewStyle(orientation)}>
+                          <Video
+                            source={{
+                              uri: activeObject?.original_file_path,
+                            }}
+                            style={styles.video}
+                            resizeMode={'contain'}
+                            controls={false}
+                            paused={isVideoPlay}
+                            onTouchStart={onVideoTouch}
+                          />
+
+                          {showControls && (
+                            <View style={styles.controlsContainer}>
+                              {/* Your custom video controls */}
+                              <TouchableOpacity onPress={videoPlayFun}>
+                                {!isVideoPlay ? (
+                                  <Image
+                                    source={require('../../../../assets/Images/Pause.png')}
+                                    style={styles.videoPlay(iconSize)}
+                                  />
+                                ) : (
+                                  <Image
+                                    source={require('../../../../assets/Images/Play.png')}
+                                    style={styles.videoPlay(iconSize)}
+                                  />
+                                )}
+                              </TouchableOpacity>
+                              {/* Add other controls as needed */}
+                            </View>
+                          )}
+                        </View>
                       </View>
-                    </View>
-                  ) : workOrderAttachImage?.file_type?.startsWith(
-                      PICK_MEDIA.IMAGE,
-                    ) || activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
-                    // <View
-                    //   style={{
-                    //     flex: 1,
-                    //   }}>
-                    <View
-                      style={{
-                        flex: 1,
-                        position: 'relative',
-                        flexDirection: 'row',
-                        // justifyContent: 'space-between',
-                        // alignItems: 'center',
-                      }}>
+                    ) : workOrderAttachImage?.file_type?.startsWith(
+                        PICK_MEDIA.IMAGE,
+                      ) ||
+                      activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
+                      // <View
+                      //   style={{
+                      //     flex: 1,
+                      //   }}>
                       <View
                         style={{
-                          position: 'absolute',
-                          zIndex: 1,
-                          top: '50%',
-                          left: '3%',
+                          flex: 1,
+                          position: 'relative',
+                          flexDirection: 'row',
+                          // justifyContent: 'space-between',
+                          // alignItems: 'center',
                         }}>
-                        {Index > 0 && (
-                          <TouchableOpacity
-                            onPress={handlePrevious}
-                            style={{
-                              color: 'white',
-                              height: 30,
-                              width: 30,
-                              // position: 'absolute',
-                              borderRadius: 15,
-                              backgroundColor: Colors.gray9,
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              // zIndex: 1,
-                            }}>
-                            <Icon
-                              name={IconNames.CHEVRONBACKOUTLINE}
-                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                              style={WoListImgModalStyles.iconStyle}
-                              color={Colors.white}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                      {/* <View>
+                        <View
+                          style={{
+                            position: 'absolute',
+                            zIndex: 1,
+                            // top: '50%',
+                            left: '2%',
+                          }}>
+                          {Index > 0 && (
+                            <TouchableOpacity
+                              onPress={handlePrevious}
+                              style={{
+                                color: 'white',
+                                height: 30,
+                                width: 30,
+                                // position: 'absolute',
+                                borderRadius: 15,
+                                backgroundColor: Colors.gray9,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                // zIndex: 1,
+                              }}>
+                              <Icon
+                                name={IconNames.CHEVRONBACKOUTLINE}
+                                size={increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                )}
+                                style={WoListImgModalStyles.iconStyle}
+                                color={Colors.white}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                        {/* <View>
                           <Image
                             source={require('../../../../assets/Images/AttachImg.png')}
                             style={WorkFlowStyles.titleAttachImgView}
                           />
                         </View> */}
-                      <View
-                        style={{
-                          height:
-                            orientation === Varaitions.LANDSCAPE
-                              ? '100%'
-                              : '60%',
-                          width: '90%',
-                          alignSelf: 'center',
-                          justifyContent: 'center',
-                          position: 'relative',
-                        }}>
-                        <ImageZoom
+                        <View
+                          style={{
+                            // height:
+                            //   orientation === Varaitions.LANDSCAPE
+                            //     ? '100%'
+                            //     : '60%',
+                            // width: '100%',
+                            alignSelf: 'center',
+                            justifyContent: 'center',
+                            // position: 'relative',
+                          }}>
+                          {/* <ImageZoom
                           cropWidth={'100%'}
                           cropHeight={'100%'}
                           imageWidth={'100%'}
                           imageHeight={'100%'}
-                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}>
-                          <FastImage
-                            source={{
-                              priority: FastImage.priority.normal,
-                              uri: activeObject?.original_file_path?.includes(
-                                'storage',
-                              )
-                                ? `file://${activeObject?.original_file_path}`
-                                : activeObject?.original_file_path,
+                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}> */}
 
-                              //   activeObject?.thumbnail?.includes(
-                              //     Strings.BASE64,
-                              //   )
-                              // ? activeObject?.file_path
-                              // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
-                            }}
-                            resizeMode={
-                              AttachmentDimensions.AttachmentDimensions
-                            }
+                          <View
                             style={{
+                              // borderWidth: 5,
+                              // flexShrink: 1,
                               height:
                                 orientation === Varaitions.LANDSCAPE
-                                  ? '100%'
-                                  : (WINDOWHEIGHT * 60) / 100,
-                              width: WINDOWWIDTH,
-
-                              alignSelf: 'center',
+                                  ? (WINDOWHEIGHT * 30) / 100
+                                  : WINDOWHEIGHT,
+                              width:
+                                orientation === Varaitions.LANDSCAPE
+                                  ? (WINDOWWIDTH * 90) / 100
+                                  : WINDOWWIDTH,
                               justifyContent: 'center',
-                            }}
-                          />
-                        </ImageZoom>
-                      </View>
-                      <View
-                        style={{
-                          position: 'absolute',
-                          zIndex: 1,
-                          top: '50%',
-                          left: '92%',
-                        }}>
-                        {Index < lastIndex && (
-                          <TouchableOpacity
-                            onPress={handleNext}
-                            style={{
-                              color: 'white',
-                              height: 30,
-                              width: 30,
-                              borderRadius: 15,
-                              backgroundColor: Colors.gray9,
                               alignItems: 'center',
-                              justifyContent: 'center',
                             }}>
-                            <Icon
-                              name={IconNames.CHEVRONFORWARD}
-                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                              style={WoListImgModalStyles.iconStyle}
-                              color={Colors.white}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                    </View>
-                  ) : // </View>
-                  workOrderAttachImage?.file_type?.startsWith(
-                      PICK_MEDIA.AUDIOMP3,
-                    ) ||
-                    activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
-                    <View style={styles.webViewaudioStyle(orientation)}>
-                      <View style={styles.audiocontainer(orientation)}>
-                        <View style={styles.controls}>
-                          <TouchableOpacity
-                            onPress={playPauseToggle}
-                            style={styles.controlButton}>
-                            <Icon
-                              name={isPlaying ? 'pause-circle' : 'play-circle'}
-                              size={30}
-                              color="#fff"
-                            />
-                          </TouchableOpacity>
+                            <ReactNativeZoomableView
+                              maxZoom={30}
+                              // Give these to the zoomable view so it can apply the boundaries around the actual content.
+                              // Need to make sure the content is actually centered and the width and height are
+                              // dimensions when it's rendered naturally. Not the intrinsic size.
+                              // For example, an image with an intrinsic size of 400x200 will be rendered as 300x150 in this case.
+                              // Therefore, we'll feed the zoomable view the 300x150 size.
+                              contentWidth={310}
+                              contentHeight={500}>
+                              <FastImage
+                                source={{
+                                  priority: FastImage.priority.normal,
+                                  uri: activeObject?.original_file_path?.includes(
+                                    'storage',
+                                  )
+                                    ? `file://${activeObject?.original_file_path}`
+                                    : activeObject?.original_file_path,
+
+                                  //   activeObject?.thumbnail?.includes(
+                                  //     Strings.BASE64,
+                                  //   )
+                                  // ? activeObject?.file_path
+                                  // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                }}
+                                resizeMode={
+                                  AttachmentDimensions.AttachmentDimensions
+                                }
+                                style={{
+                                  height:
+                                    orientation === Varaitions.LANDSCAPE
+                                      ? '100%'
+                                      : WINDOWHEIGHT,
+                                  width: WINDOWWIDTH,
+
+                                  alignSelf: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              />
+                            </ReactNativeZoomableView>
+                          </View>
+
+                          {/* </ImageZoom> */}
                         </View>
-                        <View style={styles.progressView}>
-                          <ProgressBar
-                            styleAttr="Horizontal"
-                            indeterminate={false}
-                            progress={progress}
-                            color="#ffffff"
-                            style={styles.progressBar}
-                          />
-                          <Text style={styles.time}>
-                            {currentPosition}s / {duration}s
-                          </Text>
+
+                        <View
+                          style={{
+                            position: 'absolute',
+                            zIndex: 1,
+                            // top: '50%',
+                            left: '90%',
+                          }}>
+                          {Index < lastIndex && (
+                            <TouchableOpacity
+                              onPress={handleNext}
+                              style={{
+                                color: 'white',
+                                height: 30,
+                                width: 30,
+                                borderRadius: 15,
+                                backgroundColor: Colors.gray9,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CHEVRONFORWARD}
+                                size={increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                )}
+                                style={WoListImgModalStyles.iconStyle}
+                                color={Colors.white}
+                              />
+                            </TouchableOpacity>
+                          )}
                         </View>
                       </View>
-                    </View>
-                  ) : (
-                    <View>
-                      <Text>{Strings.UNKNOWNFILE}</Text>
-                    </View>
-                  )}
-                </>
-              )}
+                    ) : // </View>
+                    workOrderAttachImage?.file_type?.startsWith(
+                        PICK_MEDIA.AUDIOMP3,
+                      ) ||
+                      activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
+                      <View style={styles.webViewaudioStyle(orientation)}>
+                        <View style={styles.audiocontainer(orientation)}>
+                          <View style={styles.controls}>
+                            <TouchableOpacity
+                              onPress={playPauseToggle}
+                              style={styles.controlButton}>
+                              <Icon
+                                name={
+                                  isPlaying ? 'pause-circle' : 'play-circle'
+                                }
+                                size={30}
+                                color="#fff"
+                              />
+                            </TouchableOpacity>
+                          </View>
+                          <View style={styles.progressView}>
+                            <ProgressBar
+                              styleAttr="Horizontal"
+                              indeterminate={false}
+                              progress={progress}
+                              color="#ffffff"
+                              style={styles.progressBar}
+                            />
+                            <Text style={styles.time}>
+                              {currentPosition}s / {duration}s
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    ) : (
+                      <View>
+                        <Text>{Strings.UNKNOWNFILE}</Text>
+                      </View>
+                    )}
+                  </>
+                )}
+              </View>
             </View>
 
             <View
@@ -710,7 +789,8 @@ export const WoListImageModal = ({
             </View> */}
           </View>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
+      {/* </TouchableWithoutFeedback> */}
     </Modal>
   );
 };
