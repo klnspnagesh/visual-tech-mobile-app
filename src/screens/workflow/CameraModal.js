@@ -28,6 +28,7 @@ const CameraModal = ({
   takePicture,
   switchCameraFun,
   cameraFlip,
+  scandata,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = React.useRef(null);
@@ -92,7 +93,7 @@ const CameraModal = ({
                     onPress={() => capturePhoto(camera)}>
                     <View>
                       <Text style={styles.cancelbutton(fontSize)}>
-                        {Strings.CAPTURE}
+                        {scandata === true ? Strings.SCANDATA : Strings.CAPTURE}
                       </Text>
                     </View>
                   </TouchableOpacity>

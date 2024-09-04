@@ -25,7 +25,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
-    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 38) / 100,
+    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 40) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
@@ -126,23 +126,18 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 20,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: 'center',
-    // alignSelf: 'center',
   },
   descTagTxt: fontSize => ({
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    // justifyContent: 'center',
-    // alignItems: 'center',
+    marginTop: 4,
+    marginLeft: 3,
   }),
   tagImg: iconSize => ({
     height: increaseIconSize(13, iconSize),
     width: increaseIconSize(13, iconSize),
-    marginLeft: 3,
-    // justifyContent: 'flex-end',
-    // alignItems: 'center',
-    // marginTop: 4,
-    // marginLeft: 4,
+    marginTop: 4,
+    marginLeft: 4,
   }),
   titlemainView: {
     marginTop: 10,
@@ -167,6 +162,12 @@ export const WorkFlowStyles = StyleSheet.create({
   titleAttachImgView: iconSize => ({
     height: increaseIconSize(38, iconSize),
     width: increaseIconSize(38, iconSize),
+    borderRadius: 2,
+    marginTop: 6,
+  }),
+  titleAttachImgYESView: iconSize => ({
+    height: increaseIconSize(36, iconSize),
+    width: increaseIconSize(36, iconSize),
     borderRadius: 2,
     marginTop: 6,
   }),
@@ -214,7 +215,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   cmpltBtnSubView: {
     height: 35,
-    width: (WINDOWWIDTH * 53) / 100,
+    width: (WINDOWWIDTH * 55) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 6,
     borderWidth: 1,
@@ -333,7 +334,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
-    marginLeft: 5,
+    marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customText: {
@@ -396,6 +397,8 @@ export const WorkFlowStyles = StyleSheet.create({
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // backgroundColor: 'red',
+    // paddingRight: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -416,7 +419,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 8},
+  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
   addTagsecondView: {marginRight: 5},
   delIconView: {marginTop: 9},
   tagsexpand: {paddingHorizontal: 13},
@@ -617,7 +620,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(24, iconSize),
     marginTop: 4,
   }),
-  userIconView: {marginRight: 6, marginTop: 4},
+  userIconView: {marginTop: 4},
   eyeImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),
@@ -634,7 +637,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     height: 100,
   },
-  res: fontSize => ({paddingHorizontal: 8, marginTop: 1}),
+  res: fontSize => ({paddingHorizontal: 8, marginTop: 5}),
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: orientation => ({
@@ -642,12 +645,10 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
-    marginLeft: 5,
+    // marginLeft: 5,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 70) / 100
-        : SearchDimensions.WIDTHAUTO,
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 70) / 100 : '98%',
   }),
 });

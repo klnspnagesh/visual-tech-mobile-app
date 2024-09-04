@@ -44,7 +44,7 @@ const EquipmentTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.name}
+                     {item?.manufacturer_code}
                     </Text>
                     <Icon
                       name={
@@ -67,7 +67,7 @@ const EquipmentTables = ({context}) => {
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item?.equipment_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
@@ -80,21 +80,21 @@ const EquipmentTables = ({context}) => {
                   {TransactionTable_Values.model_number}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {item.equipment_model}
+                  {item?.model_number}
                 </Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.serial}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.serial}</Text>
+                <Text style={styles.decText(fontSize)}>{item?.serial_number}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.manufacturer}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {item.manufacturer}
+                  {item?.equipment_type}
                 </Text>
               </View>
               <View style={styles.decBody}>
@@ -102,7 +102,7 @@ const EquipmentTables = ({context}) => {
                   {TransactionTable_Values.instructions}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {item.instructions}
+                  {item?.note}
                 </Text>
               </View>
             </View>

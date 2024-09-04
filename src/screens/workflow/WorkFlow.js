@@ -75,7 +75,14 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
+import db from '../../sqlDatabase/SqliteMainDb';
+import TagItems from '../workorder/workorder/tags/TagItems';
+import {Uuid} from '../../services/Uuid';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -101,6 +108,7 @@ const WorkFlow = ({
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -114,6 +122,7 @@ const WorkFlow = ({
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
@@ -159,6 +168,8 @@ const WorkFlow = ({
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const uuid = Uuid();
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -169,6 +180,16 @@ const WorkFlow = ({
       handleWorkFlowModalClose();
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
+
+  const tagUpdated = value => {
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updatedWorkflows = workflows.map(workflow => {
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
+    });
+    setworkflows(updatedWorkflows);
+    setWorkorderworkflowId('');
+  };
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
@@ -265,6 +286,18 @@ const WorkFlow = ({
     fetchData();
   }, []);
 
+  const removeItem = (woId, recentViewId) => {
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+  };
+
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -354,30 +387,67 @@ const WorkFlow = ({
 
   useFocusEffect(
     React.useCallback(() => {
+      checkMemoryBoard();
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
+
       softRefersh && getWoResponse();
       return () => {};
       // getWorkFlows();
 
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getWoResponse, softRefersh]),
   );
 
-  React.useEffect(() => {
-    const checkMemoryBoard = async () => {
+  const checkMemoryBoard = async () => {
+    workflows.map(async (it, index) => {
       const flag = await findByRecordeRcentViewExists(
         10,
-        wfId,
+        it.work_order_workflow_id,
         40,
         route?.params?.sono,
       );
-
+      // getMemoryBoardworkflowInfo(it);
       setIsInMemoryBoard(flag);
+    });
+  };
+
+  React.useEffect(() => {
+    const getMemoryBoardworkflowInfo = async () => {
+      workflows.map(async (it, index) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM recent_view where reference_id=?',
+            [it.work_order_workflow_id],
+            async (_, results) => {
+              if (results.rows.length > 0) {
+                let memoryNoteData = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  memoryNoteData.push(results.rows.item(i));
+                }
+                const filteredData = memoryNoteData.filter(
+                  item => item.reference_type !== 100,
+                );
+
+                let res = await fetchSingeResultSet(filteredData);
+
+                // setSingeEntity(res);
+                setmemoryBoardNote(res);
+              } else {
+                // Handle case when there are no results
+              }
+            },
+            (_, error) => {
+              // Handle SQL error
+            },
+          );
+        });
+      });
     };
-    checkMemoryBoard();
-  }, []);
+    getMemoryBoardworkflowInfo();
+  }, [workflows]); // Add dependencies to ensure effect runs when these change
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -402,11 +472,8 @@ const WorkFlow = ({
 
   const handleTagDeletePush = tagId => {
     const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
@@ -730,6 +797,25 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  const removeInMemoryBoard = workflowIdToUpdate => {
+    const updatedWorkflows = workflows.map(workflow => {
+      if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+        SetmemoryBoardObject({
+          ...workflow,
+          isInMemoryBoard: false,
+        });
+        return {
+          ...workflow,
+          isInMemoryBoard: false,
+        };
+      } else {
+        return workflow;
+      }
+    });
+
+    setworkflows(updatedWorkflows);
+  };
+
   const refreshnewEquipment = equipment => {
     setworkflows(prevWorkflows => {
       return prevWorkflows.map(workflow => {
@@ -901,8 +987,12 @@ const WorkFlow = ({
                           )}
                         </View>
 
-                        {it?.isInMemoryBoard ? (
-                          <TouchableOpacity>
+                        {it.isInMemoryBoard ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setMemoryBoardPreview(!MemoryBoardPreview);
+                              setSelectedItem({...it, type: 'WORKFLOW'});
+                            }}>
                             <Image
                               source={require('../../assets/Images/MBoardBlue.png')}
                               style={WorkFlowStyles.usericon(iconSize)}
@@ -948,7 +1038,7 @@ const WorkFlow = ({
                           : Status.AUTO
                       }
                       style={WorkFlowStyles.addTagView}>
-                      <View>
+                      <View style={WorkFlowStyles.addTagsecondView}>
                         <TouchableOpacity
                           onPress={() => {
                             setColorModalVisible(true);
@@ -958,7 +1048,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGSWorkflows}
+                              {Strings.TAGS}
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}
@@ -985,7 +1075,7 @@ const WorkFlow = ({
                       jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                     }>
                     <View style={WorkFlowStyles.tagsView}>
-                      {it?.tags?.slice(0, 4).map(tagnames => (
+                      {/* {it?.tags?.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
                           onLongPress={() => {
                             handlerLongClick(tagnames);
@@ -1006,8 +1096,8 @@ const WorkFlow = ({
                             </Text>
                           </View>
                         </TouchableOpacity>
-                      ))}
-                      {it?.tags?.length > 4 &&
+                      ))} */}
+                      {/* {it?.tags?.length > 4 &&
                         !tagViewExpanded[it?.workflow_id] && (
                           <TouchableOpacity onPress={() => toggleExpands(it)}>
                             <Image
@@ -1015,10 +1105,34 @@ const WorkFlow = ({
                               style={WoDetailsStyles.threedots(iconSize)}
                             />
                           </TouchableOpacity>
-                        )}
+                        )} */}
+
+                      <ScrollView
+                        contentContainerStyle={{flexGrow: 1}}
+                        horizontal={false} // Allows vertical scrolling
+                        showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                      >
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            padding: 3,
+                          }}>
+                          {it?.tags?.map(it => (
+                            <TagItems
+                              key={it.id}
+                              it={it}
+                              item={it}
+                              handlerClick={handlerClick}
+                              handlerLongClick={handlerLongClick}
+                              isEquipmentTag={true}
+                            />
+                          ))}
+                        </View>
+                      </ScrollView>
                     </View>
 
-                    {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
+                    {/* {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
                       <View style={WorkFlowStyles.tagsexpand}>
                         {chunkArray(it.tags.slice(4), 4).map(
                           (chunk, rowIndex) => (
@@ -1070,7 +1184,7 @@ const WorkFlow = ({
                           ),
                         )}
                       </View>
-                    )}
+                    )} */}
                   </View>
 
                   {expandedLabel.includes(it?.work_order_workflow_id) && (
@@ -1209,7 +1323,21 @@ const WorkFlow = ({
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
+            uuid={uuid}
+            referenceType={40}
+            workflowTag={true}
           />
+
+          <DeleteTagModal
+            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+            handleDeleteTagCloseModal={DeleteTagModalVisible}
+            navigation={navigation}
+            tagname={DeleteTag}
+            onHandleTagDeletePush={handleTagDeletePush}
+            action={'workflow'}
+            tagupdate={value => tagUpdated(value)}
+          />
+
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
@@ -1242,14 +1370,24 @@ const WorkFlow = ({
               requiredCountWorkflow={requiredCountWorkflow}
             />
           )}
-          <DeleteTagModal
-            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-            handleDeleteTagCloseModal={DeleteTagModalVisible}
-            navigation={navigation}
-            tagname={DeleteTag}
-            onHandleTagDeletePush={handleTagDeletePush}
-            action={'workflow'}
-          />
+
+          {MemoryBoardPreview && (
+            <MemoryBoardModalPreview
+              ModalVisible={() => setMemoryBoardPreview(false)}
+              handleModal={MemoryBoardPreview}
+              navigation={navigation}
+              preview={selectedItem}
+              workflowpreview={true}
+              removeInMemoryBoard={removeInMemoryBoard}
+              // removeItem={removeItem}
+              mBoardProps={{
+                sono: route.params.sono,
+                custNo: customerNum,
+                customerName: route.params.customerName,
+              }}
+              setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+            />
+          )}
           <ErrorMsgModal
             props={() => setErrorMsgVisible(false)}
             props3={ErrorMsgVisible}

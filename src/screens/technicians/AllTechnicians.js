@@ -130,7 +130,7 @@ const AllTechnicians = ({route, navigation}) => {
           }}
         />
         {/* <View style={styles.borderLine} /> */}
-        <View style={WoDetailsStyles.searchTop}>
+        <View>
           <Search
             onChangeText={filterTechnicians}
             placeholder={Strings.SEARCHCUSTOMER}
@@ -145,7 +145,7 @@ const AllTechnicians = ({route, navigation}) => {
             iconColor={Colors.iconColor}
           />
         </View>
-        <ScrollView>
+        <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
@@ -250,5 +250,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   }),
-  noResultsContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
+  noResultsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
 });

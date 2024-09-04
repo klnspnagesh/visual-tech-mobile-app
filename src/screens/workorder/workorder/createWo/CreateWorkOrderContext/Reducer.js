@@ -65,6 +65,18 @@ const Reducer = (state,action) =>{
                                     WfConformClick:action.payload,
                                    };
 
+        case 'TRANSACTION_STATUS_INPROGRESSION':
+                            return {
+                                ...state,
+                                  transactionProcess:true,
+                                   };
+
+        case 'TRANSACTION_STATUS_COMPLETE':
+                            return {
+                                ...state,
+                                transactionProcess:false,
+                                    };
+
         default:
             return state;
     }

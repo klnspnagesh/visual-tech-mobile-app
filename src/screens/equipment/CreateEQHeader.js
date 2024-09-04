@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 
 import {
   View,
@@ -23,7 +23,6 @@ import {
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {
-  SCREENWIDTH,
   Status,
   Varaitions,
   WINDOWHEIGHT,
@@ -35,6 +34,7 @@ import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const CreateEQHeader = ({
   route,
@@ -42,9 +42,11 @@ const CreateEQHeader = ({
   handleBackFun,
   handleSaveFun,
   spinnerSave,
+  handleScanDataFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
+
   return (
     <SafeAreaView>
       <View style={styles.headerDetails(orientation)}>
@@ -58,17 +60,20 @@ const CreateEQHeader = ({
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>{title}</Text>
+            <Text style={styles.titleColor(fontSize)}>
+              {title ? title : route?.equipObj?.equipment_type}
+            </Text>
           </View>
           <View style={styles.rightSideView}>
             <View style={styles.rightSideButton}>
               <TouchableOpacity
-                onPress={() => {
-                  ToastAndroid.show(
-                    'This feature will be available in a future update.',
-                    ToastAndroid.SHORT,
-                  );
-                }}
+                onPress={handleScanDataFun}
+                // onPress={() => {
+                //   ToastAndroid.show(
+                //     'This feature will be available in a future update.',
+                //     ToastAndroid.SHORT,
+                //   );
+                // }}
                 style={styles.rightSideViewStyle}>
                 <Image
                   source={require('../../assets/Images/Cameraimg.png')}
@@ -115,7 +120,7 @@ const styles = StyleSheet.create({
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? SCREENWIDTH : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),

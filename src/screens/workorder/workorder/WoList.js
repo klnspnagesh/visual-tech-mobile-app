@@ -6,6 +6,8 @@ import {
   TouchableHighlight,
   Text,
   Alert,
+  FlatList,
+  ScrollView,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -47,11 +49,15 @@ import NavButton from '../../../assets/Images/Navigation-Button.png';
 import LocationImage from '../../../assets/Images/location_main.png';
 import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -84,6 +90,7 @@ const WoList = ({item, params, navigation}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
   //   return flag;
@@ -150,6 +157,55 @@ const WoList = ({item, params, navigation}) => {
       .catch(error => {});
     //   }
     // }
+  };
+
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            const filteredData = memoryNoteData.filter(
+              item => item.reference_type !== 100,
+            );
+
+            let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
   };
 
   const NavigateToImage = (it, index) => {
@@ -283,7 +339,9 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameText2(fontSize)}>
                   {item?.name}
                 </Text>
-                <Text style={Workorderstyles.woNameTextname(fontSize)}>
+                <Text
+                  style={Workorderstyles.woNameTextname(fontSize)}
+                  numberOfLines={1}>
                   #{item?.interfacenumber}
                 </Text>
               </View>
@@ -293,7 +351,7 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
+                      setSelectedItem({...item, type: 'WORKORDER'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -420,7 +478,29 @@ const WoList = ({item, params, navigation}) => {
 
             {woViewExpanded === true && (
               <View>
-                <View style={Workorderstyles.tagView}>
+                <ScrollView
+                  contentContainerStyle={{flexGrow: 1}}
+                  horizontal={false} // Allows vertical scrolling
+                  showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      padding: 3,
+                    }}>
+                    {tagsArr.map(it => (
+                      <TagItems
+                        key={it.id}
+                        it={it}
+                        item={item}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                      />
+                    ))}
+                  </View>
+                </ScrollView>
+                {/* <View style={Workorderstyles.tagView}>
                   {tagsArr?.slice(0, 5).map((it, index) => (
                     <TagItems
                       key={it.id}
@@ -473,7 +553,7 @@ const WoList = ({item, params, navigation}) => {
                       </View>
                     ))}
                   </View>
-                )}
+                )} */}
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
@@ -503,12 +583,13 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.wrenchIconstyle(iconSize)}
                       />
                       <CustomText
+                        // numberOfLines={2}
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
                             : ''
-                        } (${item?.workflow_count})`}
+                        }  (${item?.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -761,7 +842,8 @@ const WoList = ({item, params, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // removeItem={removeItem}
+          // wolisttype={true}
+          removeItem={removeItem}
           mBoardProps={{
             sono: item.id,
             custNo: item?.Customer?.id,

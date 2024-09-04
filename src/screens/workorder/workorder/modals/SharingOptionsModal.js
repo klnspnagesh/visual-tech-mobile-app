@@ -37,7 +37,10 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           <TouchableWithoutFeedback>
             <View style={styles.mainView}>
               <View style={styles.modalView}>
-                <TextInput style={styles.SharelinkTextinput}>{url}</TextInput>
+                {/* <Text style={styles.SharelinkTextinput}> {url}</Text> */}
+                <TextInput editable={false} style={styles.SharelinkTextinput}>
+                  {url}
+                </TextInput>
                 <View style={styles.buttonsView}>
                   <TouchableOpacity
                     style={styles.btnView}
@@ -102,7 +105,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.black2,
     borderWidth: 1,
     borderRadius: 8,
-    backgroundColor: Colors.bgColor,
+
+    // backgroundColor: Colors.bgColor,
     width: '95%',
     alignSelf: 'center',
     height: 40,

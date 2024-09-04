@@ -49,10 +49,6 @@ import NoteDeleteModal from './modals/NoteDeteleModal';
 import NotesHistoryModal from './modals/NotesHistoryModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getStatusColor} from '../../utils/StatusColors';
-import {
-  addNoteByIdsInLocal,
-  updateNoteByIdsInLocal,
-} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {
   addWorkFlowNotesAsyncV2,
@@ -60,6 +56,8 @@ import {
   editWorkflowStepNoteByIdsInLocal,
   findLocalMaxNoteIdPlusOne,
 } from '../../sqlDatabase/LocalDbComponents/NotesRepository';
+import {Uuid} from '../../services/Uuid';
+import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -91,11 +89,13 @@ const AddEditNote = ({navigation, route}) => {
   } = route.params;
 
   const {fontSize, iconSize} = useFontSize();
-
+  const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
+  const [noteId, setNoteId] = useState(0);
+  const [noteIdForUrl, setNoteIdForUrl] = useState(0);
   const panelRef = useRef(null);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
@@ -105,6 +105,7 @@ const AddEditNote = ({navigation, route}) => {
   const [noteLoading, setNoteLoading] = React.useState(false);
 
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const uuid = Uuid();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -135,6 +136,31 @@ const AddEditNote = ({navigation, route}) => {
     route.params?.item,
   ]);
 
+  useEffect(() => {
+    if (!isConnected) {
+      setDiscription(
+        flag ? false : route.params?.item?.content || route.params?.item?.notes,
+      );
+      setTitle(route.params?.item?.title);
+      if (
+        isConnected === false &&
+        route.params?.item !== undefined &&
+        flag === false
+      ) {
+        setNoteId(route.params?.item?.note_id);
+        setNoteIdForUrl(route.params?.item?.note_id);
+      } else if (
+        isConnected === false &&
+        route.params?.item === undefined &&
+        flag === true
+      ) {
+        setNoteId(uuid);
+        setNoteIdForUrl(0);
+      } else {
+      }
+    }
+  }, [flag, isConnected, route, uuid]);
+
   const addEditNoteFun = async () => {
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -162,11 +188,10 @@ const AddEditNote = ({navigation, route}) => {
             title: '',
             // technician: user,
           };
-
           const response = await addWorkFlowNotesAsync(
-            0,
+            noteId,
             isCustomerNotes === true ? custNo : sono,
-            // isCustomerNotes === true ? sono : sono,
+
             sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
@@ -176,14 +201,28 @@ const AddEditNote = ({navigation, route}) => {
             isCustomerNotes,
             custNo,
             identifier,
+            uuid,
+            isConnected,
+            flag,
+            item,
+            noteIdForUrl,
           );
 
           const {data} = response;
-
-          handleinstantNotePush(response);
-
           res = {
             data: {
+              // "id": 5,
+              // "type": "",
+              // "notes": "testing notes",
+              // "title": "samba",
+              // "created_by": 1,
+              // "modified_by": 1,
+              // "created_date": "2024-04-24T12:29:53.718Z",
+              // "modified_date": "2024-04-24T12:29:53.718Z",
+              // "reference_type": 100,
+              // "reference_id": 650,
+              // "transaction_id": 0,
+              // "uuid_id": "",
               note: {
                 id: data?.note_id,
                 type: '',
@@ -208,22 +247,44 @@ const AddEditNote = ({navigation, route}) => {
               technician: user,
             };
 
-            // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
-            res = await editWONotesAsync(
-              item.note_id,
-              isCustomerNotes === true ? custNo : sono, //refId
-              isCustomerNotes === true ? 0 : sono, //sono
-              // sono ? sono : 0,
-              isCustomerNotes === true //reType
+            const offlineData = await addWorkFlowNotesAsync(
+              noteId,
+              isCustomerNotes === true ? custNo : sono,
+              // isCustomerNotes === true ? sono : sono,
+              sono ? sono : 0,
+              isCustomerNotes === true
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
 
               requestBody,
               isCustomerNotes,
               custNo,
+              identifier,
+              uuid,
+              isConnected,
+              flag,
+              item,
+              noteIdForUrl,
             );
 
-            handleinstantNotePush(res, true, isCustomerNotes);
+            res = {
+              data: {
+                note: {
+                  id: offlineData?.data?.note_id,
+                  type: '',
+                  notes: offlineData?.data?.notes,
+                  title: offlineData?.data?.title,
+                  reference_type: offlineData?.data?.reference_type,
+                  reference_id: offlineData?.data?.reference_id,
+                  transaction_id: offlineData?.data?.transaction_id,
+                  uuid_id: offlineData?.data?.uuid_id,
+                  workorder_id: offlineData?.data?.work_order_id,
+                },
+              },
+              reason: Mediacenter_values.Req_success,
+              success: true,
+            };
+
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }
@@ -263,8 +324,11 @@ const AddEditNote = ({navigation, route}) => {
           }
         } else if (isDetailsNotes) {
           if (res?.success) {
-            handleDetailsSelectedNoteId(+res?.data?.id);
-            await saveUserInLocalStorageAsync(+res?.data?.id, 'SelectedNoteId');
+            handleDetailsSelectedNoteId(+res?.data?.note?.id);
+            await saveUserInLocalStorageAsync(
+              +res?.data?.note?.id,
+              'SelectedNoteId',
+            );
             setDiscription('');
             setTitle('');
             SubNavigation({
@@ -304,6 +368,7 @@ const AddEditNote = ({navigation, route}) => {
                     workorder_step_id: workorder_step_id,
                     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
                     navigateTwoStop: navigateTwoStop,
+                    custnotes: false,
                     // action: action,
                   },
 
@@ -343,7 +408,7 @@ const AddEditNote = ({navigation, route}) => {
         title: name,
         technician: user,
       };
-      setNoteLoading(true);
+
       if (internetConnection) {
         await editWorkflowStepNoteByIdsInLocal(
           item?.note_id,
@@ -390,7 +455,6 @@ const AddEditNote = ({navigation, route}) => {
           navigation.goBack();
         }
       }
-      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }
@@ -821,7 +885,7 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    // marginTop: 5,
+    // marginTop: 8,
   }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,

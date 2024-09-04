@@ -14,7 +14,12 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -232,7 +237,7 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     // color: Colors.black,
     letterSpacing: 0.5,
@@ -260,14 +265,15 @@ const CreateWoUiStyles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
-  starfields: {
-    color: 'red',
-    marginLeft: 2,
-  },
 
   StarMandateaddfields: {
     color: 'red',
     marginTop: 3,
+  },
+  starfields: {
+    color: 'red',
+    marginLeft: 2,
+    // marginTop: 3,
   },
   item: {
     borderColor: Colors.black,
@@ -357,7 +363,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // letterSpacing: 0.5,
     color: Colors.black,
-    // marginTop: 3,
+    marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   }),
   headingText: fontSize => ({
@@ -377,6 +383,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'gray',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    width: (WINDOWWIDTH * 60) / 100,
   }),
 
   headingTextCc: fontSize => ({
@@ -502,12 +509,13 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEquipNbrView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
 
-  custDropdown: {
+  custDropdown: orientation => ({
     marginTop: 10,
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
     // width: '92%',
-  },
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 10,
+  }),
   InfoView: {
     flexDirection: 'row',
     marginTop: 4,
@@ -617,6 +625,10 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 50) / 100
+    //     : (WINDOWWIDTH * 90) / 100,
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -679,7 +691,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 4,
+    paddingVertical: 0,
   }),
   descText: {
     flex: 1,
@@ -1293,8 +1305,6 @@ const CreateWoUiStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
-    justifyContent: 'center',
-    // alignItems: 'center',
   },
   customerNameView: {marginLeft: 5},
   mainContactView: {
@@ -1319,7 +1329,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: '100%',
+    width: windowHeight,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,
@@ -1429,7 +1439,7 @@ const CreateWoUiStyles = StyleSheet.create({
   contactSubText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    lineHeight: 11,
+    // lineHeight: 11,
   }),
 });
 export default CreateWoUiStyles;

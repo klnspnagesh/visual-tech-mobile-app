@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   increaseFontSize,
   FontsFamily,
@@ -29,7 +28,7 @@ import Colors from '../../../utils/Colors';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -73,7 +72,7 @@ const AllCustomers = ({route, navigation}) => {
     setFilteredCustomerList(filteredAndSorted);
   }, [customerList, searchTerm]);
 
-  // Filter customer list based on search term
+  // // Filter customer list based on search term
   // React.useEffect(() => {
   //   const filteredList = customerList.filter(item =>
   //     item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -117,7 +116,11 @@ const AllCustomers = ({route, navigation}) => {
         </View>
         {/* Separator */}
         <View
-          style={{width: '100%', height: 2, backgroundColor: Colors.blue7}}
+          style={{
+            width: WINDOWHEIGHT,
+            height: 2,
+            backgroundColor: Colors.blue7,
+          }}
         />
         {/* Search input */}
         <View style={WoDetailsStyles.searchTop}>
@@ -136,7 +139,7 @@ const AllCustomers = ({route, navigation}) => {
           />
         </View>
         {/* Customer list */}
-        <ScrollView>
+        <ScrollView style={{marginTop: 10}}>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>
@@ -150,36 +153,15 @@ const AllCustomers = ({route, navigation}) => {
                 <TouchableOpacity onPress={() => handleCustomerPress(item)}>
                   <View style={styles.second}>
                     <View style={styles.imageText}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          // backgroundColor: 'red',
-                          width: (WINDOWWIDTH * 90) / 100,
-                        }}>
-                        <View>
-                          <Image
-                            source={CHAT_USER}
-                            style={styles.imageline(iconSize)}
-                          />
-                        </View>
-                        <Text style={styles.nameText(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-
-                      {/* <View
-                        style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Icon
-                          name={'trash'}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={{paddingRight: 5}}
+                      <View>
+                        <Image
+                          source={CHAT_USER}
+                          style={styles.imageline(iconSize)}
                         />
-                      </View> */}
+                      </View>
+                      <Text style={styles.nameText(fontSize)}>
+                        {item?.name}
+                      </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -204,7 +186,6 @@ const styles = StyleSheet.create({
   iconView: {
     justifyContent: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 10,
   },
   addcust: {
     flex: 1,
@@ -219,6 +200,8 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   main: {
+    flex: 1,
+
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -229,15 +212,14 @@ const styles = StyleSheet.create({
   },
   imageText: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
-    // justifyContent: 'flex-end',
-    //  alignItems: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   nameText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
+    width: (WINDOWWIDTH * 85) / 100,
   }),
   imageline: iconSize => ({
     width: increaseIconSize(40, iconSize),
@@ -255,5 +237,6 @@ const styles = StyleSheet.create({
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,
+    marginTop: 10,
   }),
 });

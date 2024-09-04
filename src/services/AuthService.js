@@ -265,13 +265,6 @@ export const workorderListAsync = async () => {
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
 
-  // "Today and Future  1",
-  // "Today 2 ",
-  // "Today and Tomorrow",
-  // "Current and Next Call",
-  // "Current and Next Two Upcoming Calls",
-  // "Current and Next Three Upcoming Calls",
-
   const inpObj = {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
@@ -285,7 +278,7 @@ export const workorderListAsync = async () => {
     // const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetCommonData', // Replace with your API endpoint
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -303,10 +296,8 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
-
     return responseData; // Return parsed data
   } catch (error) {
-    console.error('Error fetching work orders:', error);
     throw error; // Propagate the error
   }
 };

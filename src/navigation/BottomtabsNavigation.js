@@ -93,6 +93,84 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   useEffect(() => {
     getToken();
+    PushNotification.configure({
+      onRegister: async function (token) {
+        const deviceName = await DeviceInfo.getDeviceName();
+        const inpObj = {
+          name: deviceName,
+          device_id: token.token,
+        };
+        await addDeviceDetailsfun(inpObj);
+        await saveUserInLocalStorageAsync(
+          token.token,
+          BottomTabValues.DeviceId,
+        );
+      },
+
+      onNotification: async function (notification) {
+        if (notification.userInteraction === true) {
+          if (notification.data.type === VIDEOROOM) {
+            const userId = await getUserFromStorageAsync(EMP_NAME);
+            const {roomname} = notification.data;
+            CheckPermissions(async () => {
+              const data = await generateVideoToken(userId, roomname);
+              if (data.token) {
+                const token = data.token;
+                navigation.navigate(notification.data.type, {
+                  roomname,
+                  token,
+                });
+                SubNavigation({
+                  to: VIDEOROOM,
+                  params: {chatId: notification.data.conversationId},
+                  navigation: navigation,
+                });
+              }
+            });
+          } else {
+            SubNavigation({
+              to: CHATSCREEN,
+              params: {chatId: notification.data.conversationId},
+              navigation: navigation,
+            });
+          }
+        }
+      },
+      permissions: {
+        alert: true,
+        badge: true,
+        sound: true,
+      },
+      popInitialNotification: true,
+      requestPermissions: true,
+    });
+
+    firebase.messaging().onMessage(async message => {
+      PushNotification.localNotification({
+        channelId: CHANNEL_ID,
+        title: message?.notification?.title,
+        message: message?.notification?.body,
+        data: message?.data,
+        vibrate: true,
+        importance: Importance.HIGH,
+        foreground: true,
+        invokeApp: false,
+      });
+    });
+
+    firebase.messaging().onNotificationOpenedApp(async message => {
+      PushNotification.localNotification({
+        channelId: CHANNEL_ID,
+        title: message?.notification?.title,
+        message: message?.notification?.body,
+        data: message?.data,
+        vibrate: true,
+        foreground: true,
+        importance: Importance.HIGH,
+        // actions: ['Accept', 'Reject'],
+        invokeApp: false,
+      });
+    });
   }, [getToken, navigation]);
 
   return (
@@ -207,9 +285,6 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     marginTop: 5,
-    width:
-      orientation === Strings.LANDSCAPE
-        ? SearchDimensions.WIDTHAUTO
-        : SearchDimensions.WIDTHAUTO,
+    width: orientation === Strings.LANDSCAPE ? 22 : SearchDimensions.WIDTHAUTO,
   }),
 });

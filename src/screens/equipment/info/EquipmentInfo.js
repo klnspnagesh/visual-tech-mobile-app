@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Alert,
   FlatList,
@@ -39,12 +39,16 @@ import TagItems from '../../workorder/workorder/tags/TagItems';
 import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import {Uuid} from '../../../services/Uuid';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -65,6 +69,8 @@ const EquipmentInfo = ({route, navigation}) => {
   const [equipmentObject, setEquipmentObject] = useState([]);
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const uuid = Uuid();
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
@@ -72,7 +78,6 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -86,8 +91,33 @@ const EquipmentInfo = ({route, navigation}) => {
         break;
     }
   };
-  const [equipTags, setEquipTags] = React.useState(data?.tags || []);
+  const [equipTags, setEquipTags] = React.useState();
   const {fontSize, iconSize} = useFontSize();
+
+  useEffect(() => {
+    const gettagDetails = async () => {
+      return new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=30',
+            [sono, data?.equipment_id],
+            (_, results) => {
+              let tagsArray = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                tagsArray.push(results.rows.item(i));
+              }
+              setEquipTags(tagsArray);
+              resolve(tagsArray);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        });
+      });
+    };
+    gettagDetails();
+  }, [data?.equipment_id, sono]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -149,6 +179,55 @@ const EquipmentInfo = ({route, navigation}) => {
   //   checkMemoryBoard();
   // }, []);
 
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            const filteredData = memoryNoteData.filter(
+              item => item.reference_type !== 100,
+            );
+
+            let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
+  };
+
   const getEquipmentMemoryBoard = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -174,6 +253,7 @@ const EquipmentInfo = ({route, navigation}) => {
         (_, error) => {},
       );
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   // const pushToEquiObject = () => {
@@ -289,7 +369,8 @@ const EquipmentInfo = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    const updateTagArr = equipTags?.filter(it => it.id !== value.id);
+    const tagId = value?.id ? value?.id : value?.tag_id;
+    const updateTagArr = equipTags?.filter(it => it.id !== tagId);
     setEquipTags(updateTagArr);
   };
 
@@ -316,7 +397,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(equiObject);
+                      setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                     }}
                     // onPress={() => {
                     //   setAddMemoryBoardModalVisible(true);
@@ -416,7 +497,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.slice(0, 4).map((it, index2) => (
                     <TagItems
-                      key={it.id}
+                      key={it?.id || it?.tag_id}
                       it={it}
                       item={data}
                       handlerClick={handlerClick}
@@ -488,13 +569,15 @@ const EquipmentInfo = ({route, navigation}) => {
         workflowId={0}
         onNewTagPush={handleNewTagPush}
         handleClearAction={handleClearAction}
+        uuid={uuid}
+        referenceType={30}
       />
 
       <AddMemoryBoardNote
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
-        mBoardProps={{sono: route?.params?.equipmentId}}
+        mBoardProps={{sono: route?.params?.sono}}
         equipment={true}
         EQUIPMENTINFO={true}
         EQUIPMENTID={route?.params?.equipmentId}
@@ -507,18 +590,21 @@ const EquipmentInfo = ({route, navigation}) => {
         tagname={DeleteTag}
         tagupdate={value => tagUpdated(value)}
       />
+
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // removeItem={removeItem}
-          // mBoardProps={{
-          //   sono: item.id,
-          //   custNo: item?.Customer?.id,
-          //   customerName: item?.Customer?.name,
-          // }}
+          // eqptType={true}
+          removeItem={removeItem}
+          eqptinfo={true}
+          mBoardProps={{
+            sono: route?.params?.sono,
+            // custNo: item?.Customer?.id,
+            // customerName: item?.Customer?.name,
+          }}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}

@@ -53,6 +53,7 @@ const AddEquipment = ({route, navigation}) => {
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        equipment_id: 0,
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
@@ -155,10 +156,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   createView: orientation => ({
-    marginTop: orientation === Varaitions.LANDSCAPE ? 35 : 15,
+    marginTop: orientation === Varaitions.LANDSCAPE ? '4%' : 10,
     marginLeft: 10,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '25%' : '55%',
+    width: orientation === Varaitions.LANDSCAPE ? '30%' : '55%',
     borderWidth: 1,
     borderColor: Colors.black,
     borderRadius: 10,

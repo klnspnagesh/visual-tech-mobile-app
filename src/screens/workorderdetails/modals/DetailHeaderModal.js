@@ -151,9 +151,7 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -187,7 +185,6 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     // const res = await getWorkOrderAttachments(route.sono);
-
     // // item?.attachment_list?.push(img);
     // setWorkOrderAttachments(item?.attachment_list);
     // item.resallowAttachment = true;
@@ -304,6 +301,7 @@ const DetailHeaderModal = ({
   const takePicture = async function (camera) {
     // setLoading(true);
 
+    // const options = {quality: 0.1, base64: true};
     const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
 
@@ -319,7 +317,6 @@ const DetailHeaderModal = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-
     setcameraModalVisible(false);
   };
 
@@ -443,31 +440,7 @@ const DetailHeaderModal = ({
                 </View>
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
-                    {route?.jobStatus === Status.COMPLETED ? (
-                      <View style={DetailModalStyles.headerModal}>
-                        <Image
-                          source={require('../../../assets/Images/AddMain.png')}
-                          style={styles.updateImagecomplete(iconSize)}
-                        />
-                        <Text
-                          style={DetailModalStyles.sharetxtcomplete(fontSize)}>
-                          Add Media
-                        </Text>
-                      </View>
-                    ) : (
-                      <TouchableOpacity onPress={handleAttachModal}>
-                        <View style={DetailModalStyles.headerModal}>
-                          <Image
-                            source={require('../../../assets/Images/AddMain.png')}
-                            style={styles.updateImage(iconSize)}
-                          />
-                          <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                            Add Media
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                    {/* <TouchableOpacity
+                    <TouchableOpacity
                       // onPress={() => shareFun(item)}
                       // onPress={handleAddMediaModal}
                       onPress={handleAttachModal}
@@ -477,11 +450,10 @@ const DetailHeaderModal = ({
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         style={DetailModalStyles.addIcon}
                       />
-
                       <Text style={DetailModalStyles.sharetxt(fontSize)}>
                         Add Media
                       </Text>
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                   </View>
                 ) : (
                   ''
@@ -493,7 +465,6 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
-                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon

@@ -127,6 +127,7 @@ export const addNewTag = async inpObj => {
         return resJson;
       })
       .catch(_err => {});
+
     return res;
   } catch (error) {}
 };

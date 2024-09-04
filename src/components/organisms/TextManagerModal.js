@@ -45,25 +45,25 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
   const handleIncreaseFont = () => {
     if (fontSize < FONTINCREASERANGE) {
-      updateFontSize(fontSize + 1);
+      updateFontSize(fontSize + 0.5);
     }
   };
 
   const handleIncreaseIcon = () => {
     if (iconSize < FONTINCREASERANGE) {
-      updateIconSize(iconSize + 1);
+      updateIconSize(iconSize + 0.5);
     }
   };
 
   const handleDecreaseFont = () => {
     if (fontSize > FONTDECREASERANGE) {
-      updateFontSize(fontSize - 1);
+      updateFontSize(fontSize - 0.5);
     }
   };
 
   const handleDecreaseIcon = () => {
     if (iconSize > FONTDECREASERANGE) {
-      updateIconSize(iconSize - 1);
+      updateIconSize(iconSize - 0.5);
     }
   };
 
@@ -260,8 +260,7 @@ const styles = StyleSheet.create({
   },
   fontTextView: {
     width: '80%',
-    alignItems: 'center',
-    paddingLeft: '22%',
+    alignItems: 'flex-end',
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -367,6 +366,5 @@ const styles = StyleSheet.create({
     color: Colors?.black,
     fontSize: FontsValues.MEDIUM,
     textAlign: 'left',
-    marginTop: 14,
   },
 });

@@ -28,7 +28,12 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
-import {WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -47,6 +52,8 @@ const CustomerContacts = ({route, navigation}) => {
   // const [conData, setConData] = useState([]);
   // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+
+  let orientation = HandleModeChange();
 
   // useEffect(() => {
   //   setData(contextData?.data);
@@ -141,15 +148,19 @@ const CustomerContacts = ({route, navigation}) => {
       <View
         style={{
           flex: 1,
-          padding: 5,
+          padding: 3,
 
           // padding: 5,
           borderWidth: 1,
           borderColor: 'black',
           borderRadius: 4,
           marginTop: 7,
-          marginBottom: 2,
-          width: (WINDOWWIDTH * 96) / 100,
+          // marginBottom: 2,
+          width:
+            orientation === Varaitions.LANDSCAPE
+              ? (WINDOWHEIGHT * 90) / 100
+              : (WINDOWWIDTH * 96) / 100,
+          // width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
           <View
@@ -225,7 +236,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <View style={styles.blueLine} />
-      <View style={WoDetailsStyles.searchTop}>
+      <View>
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
@@ -242,6 +253,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <FlatList
+        style={{marginTop: 15}}
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
@@ -258,6 +270,7 @@ const CustomerContacts = ({route, navigation}) => {
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
       />
+      <View style={{marginTop: 10}}></View>
     </SafeAreaView>
   );
 };

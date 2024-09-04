@@ -16,7 +16,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     marginTop: 5,
-    padding: 5,
+    paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
@@ -32,6 +32,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
+    // backgroundColor: 'orange',
   },
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

@@ -1,4 +1,4 @@
-import {FlatList, View, ToastAndroid} from 'react-native';
+import {FlatList, View, ToastAndroid, Alert} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -57,48 +57,53 @@ const ChatScreen = ({route, navigation}) => {
   const [search, setSearch] = useState('');
 
   const getMessages = useCallback(async () => {
-    const {chatId} = route.params;
-    setLoading(true);
-    const user = await getUserFromStorageAsync(EMP_NAME);
-    setUserId(user);
-    const res = await getContactsAsync();
-    const deviceDetailsList = await getDeviceDetailsList();
-    const technicianList = res.filter(
-      item => item.name !== user && item.id !== 'EswarT',
-    );
-    const lastDeviceDetailsByTechnician = {};
-    deviceDetailsList.forEach(device => {
-      const matchingTechnician = technicianList.find(
-        tech => JSON.parse(tech.id) === device.technician_id,
+    try {
+      const {chatId} = route.params;
+      setLoading(true);
+      const user = await getUserFromStorageAsync(EMP_NAME);
+      setUserId(user);
+      const res = await getContactsAsync();
+      const deviceDetailsList = await getDeviceDetailsList();
+      const technicianList = res.filter(
+        item => item.name !== user && item.id !== 'EswarT',
       );
-      if (matchingTechnician) {
-        const deviceWithTechnician = {
-          ...device,
-          avatar: matchingTechnician.avatar,
-          name: matchingTechnician.name,
-          email: matchingTechnician.email,
-        };
-        lastDeviceDetailsByTechnician[device.technician_id] =
-          deviceWithTechnician;
+      const lastDeviceDetailsByTechnician = {};
+      deviceDetailsList.forEach(device => {
+        const matchingTechnician = technicianList.find(
+          tech => tech.id === device.technician_code,
+        );
+        if (matchingTechnician) {
+          const deviceWithTechnician = {
+            ...device,
+            avatar: matchingTechnician.avatar,
+            name: matchingTechnician.name,
+            email: matchingTechnician.email,
+          };
+          lastDeviceDetailsByTechnician[device.technician_code] =
+            deviceWithTechnician;
+        }
+      });
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversation = await client.getConversationBySid(chatId);
+      await getParticipantDeviceIDs(
+        conversation,
+        lastDeviceDetailsByTechnician,
+        user,
+      );
+      setConversationId(conversation);
+      const messagesCount = await conversation.getMessagesCount();
+      if (messagesCount === 0) {
+        setLoading(false);
+        setMessagesArr([]);
+      } else {
+        const messagesList = await conversation.getMessages(messagesCount);
+
+        setMessagesArr(messagesList.items);
+        setDupMsgArr(messagesList.items);
+        setLoading(false);
       }
-    });
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    const client = TwilioClient(Ttoken);
-    const conversation = await client.getConversationBySid(chatId);
-    await getParticipantDeviceIDs(
-      conversation,
-      lastDeviceDetailsByTechnician,
-      user,
-    );
-    setConversationId(conversation);
-    const messagesCount = await conversation.getMessagesCount();
-    if (messagesCount === 0) {
-      setLoading(false);
-      setMessagesArr([]);
-    } else {
-      const messagesList = await conversation.getMessages(messagesCount);
-      setMessagesArr(messagesList.items);
-      setDupMsgArr(messagesList.items);
+    } catch (error) {
       setLoading(false);
     }
   }, [route.params]);
@@ -137,38 +142,46 @@ const ChatScreen = ({route, navigation}) => {
         ToastAndroid.SHORT,
         ToastAndroid.CENTER,
       );
-    } 
-    // else {
-    //   setMsgLoading(true);
-    //   const body = {
-    //     registration_ids: participantsDeviceIds,
-    //     notification: {
-    //       title: userId,
-    //       body: message,
-    //       sound: CHANNEL_SOUND,
-    //       priority: Importance.HIGH,
-    //       show_in_foreground: true,
-    //       content_available: true,
-    //     },
-    //     data: {
-    //       type: CHATSCREEN,
-    //       sender: userId,
-    //       conversationId: conversationId.sid,
-    //     },
-    //   };
-    //   try {
-    //     const res = await pushnotifcationasync(body);
-    //     if (res.success >= 0) {
-    //       conversationId.sendMessage(message);
-    //       setMessage('');
-    //       setMsgLoading(false);
-    //     }
-    //   } catch (err) {
-    //     conversationId.sendMessage(message);
-    //     setMessage('');
-    //     setMsgLoading(false);
-    //   }
-    // }
+    } else {
+      try {
+        setMsgLoading(true);
+        const body = {
+          message: {
+            token: participantsDeviceIds[0],
+            notification: {
+              title: userId,
+              body: message,
+              // sound: CHANNEL_SOUND,
+              // priority: Importance.HIGH,
+              // show_in_foreground: true,
+              // content_available: true,
+            },
+            data: {
+              type: CHATSCREEN,
+              sender: userId,
+              conversationId: conversationId.sid,
+            },
+          },
+        };
+        const res = await pushnotifcationasync(body);
+        if (res?.error) {
+          // conversationId.sendMessage(message);
+          Alert.alert(res?.error?.message);
+          setMessage('');
+          setMsgLoading(false);
+        } else {
+          {
+            conversationId.sendMessage(message);
+            setMessage('');
+            setMsgLoading(false);
+          }
+        }
+      } catch (err) {
+        conversationId.sendMessage(message);
+        setMessage('');
+        setMsgLoading(false);
+      }
+    }
   };
   const updateCoversation = useCallback(async () => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);

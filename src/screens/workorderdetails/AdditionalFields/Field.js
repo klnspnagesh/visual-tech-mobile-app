@@ -34,7 +34,7 @@ const Field = ({field}) => {
             paddingHorizontal:
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 2) / 100
-                : (WINDOWWIDTH * 2) / 100,
+                : (WINDOWWIDTH * 4) / 100,
             // backgroundColor: 'red',
             width:
               orientation === Varaitions.LANDSCAPE
@@ -103,10 +103,10 @@ const styles = StyleSheet.create({
   }),
   selfTextField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 25) / 100
-        : (WINDOWWIDTH * 50) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 25) / 100
+    //     : (WINDOWWIDTH * 50) / 100,
     // gap: 10,
     // height: 33,
     // backgroundColor: Colors.AddFields,
@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
-    paddingHorizontal: 5,
   }),
 });
 

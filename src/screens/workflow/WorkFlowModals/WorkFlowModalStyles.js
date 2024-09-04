@@ -441,7 +441,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   searchworkflownameView2: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 10,
+    // marginTop: 10,
     height: 34,
     borderRadius: 5,
     borderWidth: 1,

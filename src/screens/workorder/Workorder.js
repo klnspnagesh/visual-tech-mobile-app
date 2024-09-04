@@ -34,6 +34,7 @@ import {
   CreateEquipPage_values,
   DAYS,
   FilterDate,
+  TransactionTable_Values,
   equipement_type,
   manufacture_type,
 } from '../../utils/constants';
@@ -44,10 +45,11 @@ import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from '../equipment/components/EquipDropDownAPI';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {uploadTransactions} from '../../services/TransactionUploader';
+import {configureBackgroundFetch} from '../../services/BackGroundService';
+import BackgroundFetch from 'react-native-background-fetch';
+import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -64,7 +66,9 @@ const Workorder = ({navigation, route}) => {
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
-
+  const workOrderState = WorkOrderUseContext();
+  const {handleSyncComplete, handleSyncInProgress} = workOrderState;
+  const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
   );
@@ -75,16 +79,42 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
 
-  // React.useEffect(() => {
-  //   const backAction = () => {
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener(
-  //     CreateEquipPage_values.hardwareBackPress,
-  //     backAction,
-  //   );
-  //   return () => backHandler.remove();
-  // }, []);
+  // Register the headless task
+  const backgroundFetchHeadlessTask = async event => {
+    if (event.taskId) {
+      await uploadTransactions();
+      BackgroundFetch.finish(event.taskId); // Finish the background task
+    }
+  };
+
+  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+
+  // Configure and start background fetch on app startup
+  configureBackgroundFetch();
+
+  useEffect(() => {
+    selectUUID();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
+  const selectUUID = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM Transactions',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+        console.log(data,"wed999t")
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -140,6 +170,7 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
@@ -148,7 +179,8 @@ const Workorder = ({navigation, route}) => {
         console.log(res,'WoresWores')
 
         const item = JSON.parse(res);
-        await insertOrReplaceBulkObjects(item.data);
+        const respr = await insertOrReplaceBulkObjects(item.data);
+
         // res.forEach(async item => {
         //   await insertOrReplaceBulkObjects(item.data);
         // });
@@ -259,6 +291,7 @@ const Workorder = ({navigation, route}) => {
         navigation={navigation}
         loading={loading}
         workOder={true}
+        isFocused={isFocused}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -277,7 +310,7 @@ const Workorder = ({navigation, route}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      {loading === false ? (
+      {!loading ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

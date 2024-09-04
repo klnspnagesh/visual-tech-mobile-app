@@ -1,5 +1,12 @@
-import {View, Text, StyleSheet, FlatList, TouchableOpacity} from 'react-native';
-import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+import React, {useState} from 'react';
 import {
   Collapse,
   CollapseHeader,
@@ -19,10 +26,23 @@ import {
 import Colors from '../../utils/Colors';
 import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
+import Clipboard from '@react-native-clipboard/clipboard';
+
+const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
 export default function TransactionList({item}) {
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
+  const [copiedText, setCopiedText] = useState('');
+
+  const copyToClipboard = () => {
+    Clipboard.setString(item?.transaction_data);
+  };
+
+  const fetchCopiedText = async () => {
+    const text = await Clipboard.getString();
+    setCopiedText(text);
+  };
 
   const funExpand = expandname => {
     if (expandname === Strings.WODETAILSDETAILS) {
@@ -117,7 +137,22 @@ export default function TransactionList({item}) {
               borderWidth: 1,
               paddingHorizontal: 10,
               paddingVertical: 10,
+              position: 'relative',
             }}>
+            <TouchableOpacity
+              style={{position: 'absolute', zIndex: 100, top: 5, right: 5}}
+              onPress={() => {
+                copyToClipboard();
+              }}>
+              <Image
+                source={COPY_TEXT}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                }}
+              />
+            </TouchableOpacity>
+
             <View
               style={{
                 flexDirection: 'row',
@@ -211,4 +246,14 @@ const styles = StyleSheet.create({
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
   }),
+
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  copiedText: {
+    marginTop: 10,
+    color: 'red',
+  },
 });

@@ -19,8 +19,13 @@ import {
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION} from '../../utils/constants';
+import {
+  BOTTOM_TAB_NAVIGATION,
+  Varaitions,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
@@ -30,6 +35,7 @@ const logout = '../../assets/Images/logout.png';
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
+  let orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -42,9 +48,9 @@ const TechnicianModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
+              <View style={CustomerModalStyles.viewAlign1(orientation)}>
                 <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
+                  <View style={CustomerModalStyles.viewAlign3(orientation)}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <Image
                         source={CustomerImg}
@@ -92,7 +98,11 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 70,
+                            // width: 70,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 60 : 70,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -129,7 +139,10 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 100,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 130 : 100,
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -153,7 +166,7 @@ const TechnicianModal = ({...props}) => {
                           </Text>
                           <Image
                             source={require(ChatImg)}
-                            style={{marginLeft: 8}}
+                            style={{marginLeft: 4, resizeMode: 'contain'}}
                           />
                         </View>
                       </TouchableOpacity>
@@ -170,7 +183,10 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 155,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 8,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',

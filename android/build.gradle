@@ -25,6 +25,10 @@ buildscript {
     allprojects {
     repositories {
         maven { url 'https://artifactory.img.ly/artifactory/imgly' }
+          maven {
+          // react-native-background-fetch
+        url("${project(':react-native-background-fetch').projectDir}/libs")
+      }
     }
 }
   

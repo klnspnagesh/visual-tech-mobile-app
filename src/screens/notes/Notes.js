@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -99,15 +100,10 @@ const Notes = ({route, navigation}) => {
           return note; // Keep the note unchanged
         }
       });
-      setNoteListforFilter(updatedNoteList);
       setallNoteList(updatedNoteList);
     } else {
       setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -224,7 +220,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setallNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -247,7 +243,7 @@ const Notes = ({route, navigation}) => {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
@@ -265,23 +261,37 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            setNoteListforFilter(detailnotes);
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
   }, [custNo]);
 
-  React.useEffect(() => {
-    custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
-    // getdetailspageNotes();
-  }, [getcustomerpageNotes, getdetailspageNotes]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (custnotes === true) {
+        getcustomerpageNotes();
+      } else {
+        getdetailspageNotes();
+      }
+      // Optional cleanup if needed
+      return () => {
+        // Cleanup code if necessary
+      };
+    }, [custnotes, getcustomerpageNotes, getdetailspageNotes]),
+  );
+
+  // React.useEffect(() => {
+  //   custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
+  //   // getdetailspageNotes();
+  // }, [custnotes, getcustomerpageNotes, getdetailspageNotes]);
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
@@ -416,13 +426,13 @@ const Notes = ({route, navigation}) => {
               handleinstantNotePush={handleinstantNotePush}
               // isDetailsNotes={true}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
             />
           )}
         />
         {/* ) : (
           // Display Loader when WoData is null
- 
+
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

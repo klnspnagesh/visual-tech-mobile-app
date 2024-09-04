@@ -58,37 +58,47 @@ const AddTechnician = ({navigation, route}) => {
 
   const getTechnician = useCallback(async () => {
     setLoading(true);
-    const res = await getContactsAsync();
-    const user = await getUserFromStorageAsync(EMP_NAME);
-    const deviceDetailsList = await getDeviceDetailsList();
+    try {
+      const res = await getContactsAsync();
 
-    const technicianList = res.filter(
-      item =>
-        item.name !== user && item.id !== AddTechnician_Values.Tech_Filter_Name,
-    );
+      const user = await getUserFromStorageAsync(EMP_NAME);
 
-    const lastDeviceDetailsByTechnician = {};
-    deviceDetailsList.forEach(device => {
-      const matchingTechnician = technicianList.find(
-        tech => JSON.parse(tech.id) === device.technician_id,
+      const deviceDetailsList = await getDeviceDetailsList();
+
+      const technicianList = res.filter(
+        item =>
+          item.name !== user &&
+          item.id !== AddTechnician_Values.Tech_Filter_Name,
       );
-      if (matchingTechnician) {
-        const deviceWithTechnician = {
-          ...device,
-          avatar: matchingTechnician.avatar,
-          name: matchingTechnician.name,
-          email: matchingTechnician.email,
-        };
-        lastDeviceDetailsByTechnician[device.technician_id] =
-          deviceWithTechnician;
-      }
-    });
 
-    const lastDeviceDetailsList = Object.values(lastDeviceDetailsByTechnician);
+      const lastDeviceDetailsByTechnician = {};
 
-    setTechList(lastDeviceDetailsList);
-    setTempTechList(lastDeviceDetailsList);
-    setLoading(false);
+      deviceDetailsList.forEach(device => {
+        const matchingTechnician = technicianList.find(
+          // tech => JSON.parse(tech.id) === device.technician_id,
+          tech => tech.id === device.technician_code,
+        );
+
+        if (matchingTechnician) {
+          const deviceWithTechnician = {
+            ...device,
+            avatar: matchingTechnician.avatar,
+            name: matchingTechnician.name,
+            email: matchingTechnician.email,
+          };
+          lastDeviceDetailsByTechnician[device.technician_code] =
+            deviceWithTechnician;
+        }
+      });
+
+      const lastDeviceDetailsList = Object.values(
+        lastDeviceDetailsByTechnician,
+      );
+
+      setTechList(lastDeviceDetailsList);
+      setTempTechList(lastDeviceDetailsList);
+      setLoading(false);
+    } catch (err) {}
   }, []);
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -118,11 +128,11 @@ const AddTechnician = ({navigation, route}) => {
     const name = item.name;
     if (route.params.type === CALL_TYPE) {
       const selectedTech = techList.find(
-        tech => tech.technician_id === item.technician_id,
+        tech => tech.technician_code === item.technician_code,
       );
       setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
       const filteredTechList = techList.filter(
-        device => device.technician_id !== selectedTech.technician_id,
+        device => device.technician_code !== selectedTech.technician_code,
       );
       setTechList(filteredTechList);
       setLoading(false);
@@ -158,12 +168,12 @@ const AddTechnician = ({navigation, route}) => {
         ToastAndroid.CENTER,
       );
       const selectedTech = techList.find(
-        tech => tech.technician_id === item.technician_id,
+        tech => tech.technician_code === item.technician_code,
       );
       setSelectedPaticipantList(Plist => [...Plist, selectedTech]);
       setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
       const filteredTechList = techList.filter(
-        device => device.technician_id !== selectedTech.technician_id,
+        device => device.technician_code !== selectedTech.technician_code,
       );
       setTechList(filteredTechList);
       setLoading(false);
@@ -246,7 +256,9 @@ const AddTechnician = ({navigation, route}) => {
   const removeParticipant = async item => {
     setLoading(true);
     if (
-      !techList.some(techItem => techItem.technician_id === item.technician_id)
+      !techList.some(
+        techItem => techItem.technician_code === item.technician_code,
+      )
     ) {
       const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
       const client = TwilioClient(Ttoken);
@@ -258,7 +270,7 @@ const AddTechnician = ({navigation, route}) => {
         const res = await removeParticipants(conversation.sid, participant.sid);
         if (res?.sucess) {
           const filteredTechList = selectedPaticipantList.filter(
-            device => device.technician_id !== item.technician_id,
+            device => device.technician_code !== item.technician_code,
           );
           setSelectedPaticipantList(filteredTechList);
           setTechList(Plist => [...Plist, item]);
@@ -268,7 +280,7 @@ const AddTechnician = ({navigation, route}) => {
         const res = await deleteCoversation(conversation.sid);
         if (res?.sucess) {
           const filteredTechList = selectedPaticipantList.filter(
-            device => device.technician_id !== item.technician_id,
+            device => device.technician_code !== item.technician_code,
           );
           setSelectedPaticipantList(filteredTechList);
           setTechList(Plist => [...Plist, item]);

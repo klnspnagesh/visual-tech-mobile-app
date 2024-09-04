@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   // SafeAreaView,
   View,
@@ -40,12 +40,14 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {Uuid} from '../../services/Uuid';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
-    route?.jobStatus ? route?.jobStatus : route.params.status,
+    route?.jobStatus ? route?.jobStatus : route?.params?.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
@@ -57,6 +59,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
   const isFocused = useIsFocused();
+  const uuid = Uuid();
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
@@ -77,6 +80,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const refreshnewEquipment = equipement => {
     navigation.goBack();
   };
+
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
 
@@ -85,7 +89,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       navigation: navigation,
       params: {
         sono: params?.sono,
-        jobStatus: params?.jobStatus,
+        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status ,
         custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
@@ -93,10 +97,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           : params?.custName,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
-        equipObj: route?.equipObj ? route?.equipObj : route?.params?.equipObj,
-        type: 'Edit',
+        equipObj: route?.params?.equipObj,
         refreshnewEquipment: refreshnewEquipment,
-        pageName: params?.pageName,
+        type: 'Edit',
       },
     });
   };
@@ -110,42 +113,41 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
           params: {
-            sono: params?.sono,
-            interfacenumber: params?.interfacenumber,
-            custNo: params?.custNo,
-            customerName: params?.customerName,
-            customerDesc: params?.customerDesc,
-            jobStatus: params?.jobStatus,
+            sono: route?.params?.route?.params?.sono,
+            interfacenumber: route?.params?.route?.params?.interfacenumber,
+            custNo: route?.params?.route?.params?.custNo,
+            customerName: route?.params?.route?.params?.customerName,
+            customerDesc: route?.params?.route?.params?.customerDesc,
+            jobStatus: route?.params?.route?.params?.jobStatus,
             // cookies: params?.cookies,
-            // attachment: params?.custItem?.attachments,
-            // woObject: params?.custItem,
+            // attachment: route?.params?.custItem?.attachments,
+            // woObject: route?.params?.custItem,
           },
           navigation: navigation,
         });
-      } else if (params?.pageName === 'workflows') {
+      } else if (route?.params?.pageName === 'workflows') {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           params: {
-            sono: params?.sono,
-            interfacenumber: params?.interfacenumber,
-            custNo: params?.custNo,
-            customerName: params?.customerName,
-            customerDesc: params?.customerDesc,
-            jobStatus: params?.jobStatus,
+            sono: route?.params?.route?.params?.sono,
+            interfacenumber: route?.params?.route?.params?.interfacenumber,
+            custNo: route?.params?.route?.params?.custNo,
+            customerName: route?.params?.route?.params?.customerName,
+            customerDesc: route?.params?.route?.params?.customerDesc,
+            jobStatus: route?.params?.route?.params?.jobStatus,
             screen: WORK_FLOW,
             // cookies: params?.cookies,
-            // attachment: params?.custItem?.attachments,
-            // woObject: params?.custItem,
+            // attachment: route?.params?.custItem?.attachments,
+            // woObject: route?.params?.custItem,
           },
           navigation: navigation,
         });
-      } else {
-        navigation.goBack();
       }
     } else {
       navigation.goBack();
     }
   };
+
   return (
       <View>
         <View style={styles.threeViews}>
@@ -161,10 +163,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
               {route?.params?.equipmentName
-                ? getEquipType(route?.params?.equipmentName)
+                ? route?.params?.equipmentName
                 : 'Equipment'}
             </Text>
           </View>
+
           <View style={styles.cameraIcon}>
             {route?.params?.status !== 'Completed' && scrName && (
               <TouchableOpacity
@@ -182,7 +185,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName ||
               route?.params?.route?.customerName ||
-              route?.custName}
+              route?.custName || route?.params?.custName}
             {/* {route?.customerName ||
               route?.params?.route?.customerName ||
               route?.params?.custName} */}
@@ -266,6 +269,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
+    // width: (WINDOWWIDTH * 60) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,

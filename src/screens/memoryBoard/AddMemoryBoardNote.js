@@ -53,14 +53,37 @@ const AddMemoryBoardNote = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
 
+  // const handleChange = text => {
+
+  //   if (text.length > 200) {
+  //     Alert.alert(
+  //       'Character Limit Exceeded',
+  //       'You can only enter up to 200 characters.',
+  //     );
+  //     return; // Do not update the state if the limit is exceeded
+  //   }
+  //   setDescription(text);
+  //   setDescriptionError(false);
+  // };
+
   const handleChange = text => {
-    setDescription(text);
-    setDescriptionError(false);
+    if (text.length > 200) {
+      // Trim the text to 200 characters
+      text = text.slice(0, 200);
+      setDescription(text);
+      setDescriptionError(true); // Show error message
+      Alert.alert(
+        'Character Limit Exceeded',
+        'You can only enter up to 200 characters.',
+      );
+    } else {
+      setDescription(text);
+      setDescriptionError(false); // Hide error message
+    }
   };
 
   const saveMemoryBoardNote = async () => {
     try {
-      const network = await InternetConnectionCheck();
       if (description.trim() !== '') {
         let InpObj = {};
 
@@ -82,11 +105,16 @@ const AddMemoryBoardNote = ({
             note: description,
             work_order_id: mBoardProps.sono,
           };
-        }
-        // else if (condition3) {
-        //   // Code to execute if both condition1 and condition2 are false and condition3 is true
-        // }
-        else {
+        } else if (customer) {
+          InpObj = {
+            view_type: ViewType?.MEMORY_BOARD,
+            reference_type: 10,
+            reference_id: mBoardProps.sono, //sono here is customernum
+            resolve: 1,
+            note: description,
+            work_order_id: mBoardProps.workordno,
+          };
+        } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 20,
@@ -95,34 +123,7 @@ const AddMemoryBoardNote = ({
             note: description,
             work_order_id: mBoardProps.sono,
           };
-          // Code to execute if all conditions are false
         }
-
-        // if (EQUIPMENTINFO) {
-        //   InpObj = {
-        //     view_type: 10,
-        //     reference_type: 30,
-        //     reference_id: EQUIPMENTID,
-        //     resolve: 1,
-        //     note: description,
-        //     work_order_id: mBoardProps.sono,
-        //   };
-        // } else {
-        //   InpObj = {
-        //     view_type: ViewType?.MEMORY_BOARD,
-        //     reference_type: customer
-        //       ? referenceType?.CUSTOMER
-        //       : equipment
-        //       ? referenceType?.EQUIPMENT
-        //       : workflow
-        //       ? referenceType?.WORK_FLOW
-        //       : referenceType?.WORK_ORDER,
-        //     reference_id: mBoardProps.sono,
-        //     resolve: 1,
-        //     note: description,
-        //     work_order_id: mBoardProps.sono,
-        //   };
-        // }
 
         let flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
@@ -137,13 +138,8 @@ const AddMemoryBoardNote = ({
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            // Alert.alert('Success', 'Memory board note added successfully.');
+            await localdbAllMemoryBoardData(result);
 
-            if (network) {
-              await localdbAllMemoryBoardData(result);
-            } else {
-              // Handle offline scenario if needed
-            }
             setDescription('');
             ModalVisible(false);
           } else {
@@ -156,17 +152,10 @@ const AddMemoryBoardNote = ({
           Alert.alert('Warning', 'This memory board note already exists.');
         }
       } else {
-        // Empty description
         setDescriptionError(true);
         Alert.alert('Error', 'Please enter a description.');
       }
-    } catch (error) {
-      // Error occurred
-      Alert.alert(
-        'Error',
-        'Failed to add memory board note. Please try again later.',
-      );
-    }
+    } catch (error) {}
   };
 
   const clearDescription = () => {
@@ -221,6 +210,11 @@ const AddMemoryBoardNote = ({
                       value={description}
                       onChangeText={handleChange}
                     />
+                    {/* {descriptionError && (
+                      <Text style={{color: 'red'}}>
+                        Description exceeds 200 characters.
+                      </Text>
+                    )} */}
                   </View>
                 </View>
 

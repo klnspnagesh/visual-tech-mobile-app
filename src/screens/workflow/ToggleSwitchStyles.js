@@ -57,7 +57,6 @@ export const ToggleSwitchStyles = StyleSheet.create({
     borderRadius: 10,
     // marginTop: '2.5%',
     justifyContent: 'center',
-    // width: (WINDOWWIDTH * 60) / 100,
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,

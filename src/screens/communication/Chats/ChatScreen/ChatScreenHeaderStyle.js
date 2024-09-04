@@ -12,8 +12,9 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
   mainRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'center',
-    height: 50,
+    // alignSelf: 'center',
+    justifyContent: 'space-between',
+    height: 40,
   },
   backImg: {
     width: '10%',
@@ -27,28 +28,30 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     resizeMode: 'contain',
   }),
   middleView: {
-    width: '50%',
+    // width: '50%',
     height: '100%',
+    paddingHorizontal: 10,
     justifyContent: 'space-evenly',
   },
   headerTxt: fontSize => ({
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.14,
+    letterSpacing: 0.5,
   }),
   secondaryTxt: fontSize => ({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
   }),
   rightView: {
-    width: '40%',
+    flex: 1,
+    // width: '90%',
     height: '100%',
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  callImageStyle: iconSize => ({}),
+  callImageStyle: iconSize => ({marginRight: 5}),
   videocamImageStyle: iconSize => ({}),
   ellipseImageStyle: iconSize => ({}),
 });
