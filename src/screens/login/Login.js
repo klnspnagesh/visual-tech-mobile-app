@@ -54,6 +54,7 @@ import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbS
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsFamily} from '../../utils/Values';
+import {localdbAllStatus} from '../../sqlDatabase/LocalDbComponents/DbAllStatus';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -170,6 +171,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbStepChoice();
               UserData();
               localdbAllTechnicians();
+              localdbAllStatus();
               localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();

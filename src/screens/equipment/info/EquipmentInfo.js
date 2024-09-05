@@ -269,7 +269,13 @@ const EquipmentInfo = ({route, navigation}) => {
     getAdditionalFieldsFun();
     getEquipmentTags();
     getEquipmentMemoryBoard();
-  }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
+  }, []);
+
+  // React.useEffect(() => {
+  //   getAdditionalFieldsFun();
+  //   getEquipmentTags();
+  //   getEquipmentMemoryBoard();
+  // }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
 
   const renderItemFun = ({item, index}) => {
     return (
@@ -426,7 +432,11 @@ const EquipmentInfo = ({route, navigation}) => {
               <View>
                 <View>
                   <View style={styles.EquipView}>
-                    <View>
+                    <View
+                      style={{
+                        width: (WINDOWWIDTH * 50) / 100,
+                        // backgroundColor: 'red',
+                      }}>
                       <Text style={styles.headingText(fontSize)}>
                         {'ID: '}
                         <Text style={styles.requiredStyles(fontSize)}>
@@ -435,8 +445,16 @@ const EquipmentInfo = ({route, navigation}) => {
                       </Text>
                     </View>
 
-                    <View>
-                      <Text style={styles.custnameInputView(fontSize)}>
+                    <View
+                      style={{
+                        flex: 1,
+                        width: (WINDOWWIDTH * 45) / 100,
+                        // backgroundColor: 'green',
+                        alignItems: 'flex-end',
+                      }}>
+                      <Text
+                        numberOfLines={1}
+                        style={styles.custnameeqptInputView(fontSize)}>
                         {equiObject?.name?.equipment_type_name}
                       </Text>
                     </View>
@@ -495,7 +513,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
                 <View style={Workorderstyles.tagView}>
-                  {equipTags?.slice(0, 4).map((it, index2) => (
+                  {equipTags?.map((it, index2) => (
                     <TagItems
                       key={it?.id || it?.tag_id}
                       it={it}
@@ -735,6 +753,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: 0.14,
+  }),
+  custnameeqptInputView: fontSize => ({
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+    // justifyContent: 'flex-end',
+    // width: 130,
+    // width: (WINDOWWIDTH * 60) / 100,
   }),
   noteTextStyle: fontSize => ({
     color: Colors.black2,

@@ -293,7 +293,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data,'notessss999t');
+
             resolve(data);
           },
           (_, error) => {
@@ -597,7 +597,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            // Linking.openURL(
+                            //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                            // )
+                            Linking.openURL(
+                              `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
+                            )
+                          }>
                           <Image
                             source={require('../../assets/Images/Locimg.png')}
                             style={WoDetailsStyles.locImg(iconSize)}

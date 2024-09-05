@@ -53,18 +53,14 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   }
 };
 
-export const updateWorkorderEquipment = async (item,transID) => {
+export const updateWorkorderEquipment = async (item, transID) => {
   try {
     db.transaction(tx => {
       tx.executeSql(
-         'UPDATE work_order_equipment SET equipment_id=? WHERE transaction_id =?',
-        [
-          item?.equipment_id,
-          transID,
-        ],
+        'UPDATE work_order_equipment SET equipment_id=? WHERE transaction_id =?',
+        [item?.equipment_id, transID],
         async (_tx, results) => {
           if (results.rowsAffected > 0) {
-          console.log(results,'updateWorkorderEquipment');
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),

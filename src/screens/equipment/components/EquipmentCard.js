@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
@@ -291,7 +291,29 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
           {cardViewExpanded === true && (
             <View>
-              <View style={Workorderstyles.tagView}>
+              <ScrollView
+                contentContainerStyle={{flexGrow: 1}}
+                horizontal={false} // Allows vertical scrolling
+                showsVerticalScrollIndicator={false} // Hide the scroll indicator
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    padding: 3,
+                  }}>
+                  {tagsArr.map(it => (
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={item}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+              {/* <View style={Workorderstyles.tagView}>
                 {tagsArr?.slice(0, 4).map((it, index2) => (
                   <TagItems
                     key={it.id}
@@ -310,37 +332,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                     />
                   </TouchableOpacity>
                 )}
-              </View>
-
-              {tagViewExpanded && tagsArr?.length > 1 && (
-                <View style={Workorderstyles.tagSecondView}>
-                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
-                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
-                      {chunk.map(it => (
-                        <TagItems
-                          key={it.id}
-                          it={it}
-                          item={item}
-                          handlerClick={handlerClick}
-                          handlerLongClick={handlerLongClick}
-                        />
-                      ))}
-                      {rowIndex ===
-                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                        <TouchableOpacity
-                          onPress={() => settagViewExpanded(false)}>
-                          <Icon
-                            name="chevron-up-outline"
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                            color={Colors.black2}
-                            style={Workorderstyles.ChevronupIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
+              </View> */}
             </View>
           )}
           <View style={Workorderstyles.imagesView}>

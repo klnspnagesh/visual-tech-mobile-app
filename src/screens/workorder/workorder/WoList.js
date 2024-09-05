@@ -450,8 +450,11 @@ const WoList = ({item, params, navigation}) => {
                 {item?.Customer?.latitude && item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
+                      // Linking.openURL(
+                      //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                      // )
                       Linking.openURL(
-                        `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
                       )
                     }>
                     <Image

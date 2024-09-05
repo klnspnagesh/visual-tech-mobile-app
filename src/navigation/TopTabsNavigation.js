@@ -16,7 +16,7 @@ import {
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import {Image, View, Text, Alert} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
@@ -52,6 +52,7 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 import {useFontSize} from '../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Tab = createMaterialTopTabNavigator();
 

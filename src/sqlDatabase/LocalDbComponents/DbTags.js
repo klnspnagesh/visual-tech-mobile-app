@@ -81,6 +81,7 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
+
           resolve(tagsArray);
         },
         (_, error) => {

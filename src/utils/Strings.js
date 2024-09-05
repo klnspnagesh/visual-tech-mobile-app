@@ -136,6 +136,7 @@ export default {
   SAVE: 'Save',
   SAVE_AND_UPLOAD: 'Save and Upload',
   WORKORDER3: 'Work Order #',
+  WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment  ',
   SEARCHCUSTOMER: 'Type a name  or address.',
 

@@ -963,7 +963,7 @@ const MemoryBoardModalPreview = ({
                                         editable: false,
                                         sono: mBoardProps?.sono,
                                         mBoardProps,
-                                        status: '',
+                                        status: 'To Do',
                                       },
                                     },
                                   );

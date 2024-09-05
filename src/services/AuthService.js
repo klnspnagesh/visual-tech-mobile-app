@@ -524,17 +524,26 @@ export const generateVideoToken = async (user, room) => {
   return res;
 };
 
-export const pushnotifcationasync = async inpObj => {
+const getOAuthtoken = async token => {
+  const inpObj = {
+    client_id:
+      '262843327310-bclmdlu2oe8titp65t10viqrmcrvck4a.apps.googleusercontent.com',
+    client_secret: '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',
+    refresh_token:
+      token !== undefined
+        ? FIREBASE_SERVER_KEY.data.access_token
+        : 'ya29.a0AcM612ycn948_L2QVG6F_2HOjkP8O4B42EJpc8i4oOlfDtuTeLSg1OW-WlFZdSA2_LaBy7rSfVSHuwQ_0jCmJVq6sNfjYYkDruq2nk1mDN-2wa2IQFteH_c5SjYk-JC4RVJooSkcTtXfVzD3eKZADya_bA3dKc3BH9U-RufbaCgYKAXASARISFQHGX2MiWelB54xmloTb-MshXad7fA0175',
+    grant_type: 'refresh_token',
+  };
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.POST,
-        FIREBASE_PUSH_NOTIFICATION,
+        'https://oauth2.googleapis.com/token',
         {
-          'Content-Type': CONTENT_TYPE,
-          Authorization: FIREBASE_SERVER_KEY,
+          'Content-Type': 'application/x-www-form-urlencoded',
         },
         JSON.stringify(inpObj),
       )
@@ -547,6 +556,56 @@ export const pushnotifcationasync = async inpObj => {
     return res;
   } catch (error) {}
 };
+export const pushnotifcationasync = async inpObj => {
+  const FIREBASE_SERVER_KEY = await getOAuthtoken(
+    FIREBASE_SERVER_KEY?.data?.access_token,
+  );
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        FIREBASE_PUSH_NOTIFICATION,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY.data.access_token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
+
+// export const pushnotifcationasync = async inpObj => {
+//   try {
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.POST,
+//         FIREBASE_PUSH_NOTIFICATION,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Authorization: FIREBASE_SERVER_KEY,
+//         },
+//         JSON.stringify(inpObj),
+//       )
+
+//       .then(resp => resp.json())
+//       .then(resJson => {
+//         return resJson;
+//       })
+//       .catch(_err => {});
+//     return res;
+//   } catch (error) {}
+// };
 export const getMediaCenterGalleryAsync = async user => {
   const token = await getUserFromStorageAsync(TOKEN);
   const res = await RNFetchBlob.config({

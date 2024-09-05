@@ -51,8 +51,11 @@
 
     "CREATE TABLE IF NOT EXISTS workflow_step ( id INTEGER PRIMARY KEY AUTOINCREMENT,sponsor_id integer NOT NULL,step_required BOOLEAN, workflow_id integer NOT NULL, workflow_step_id integer NOT NULL, step_name character varying(500) , step_location character varying(50) , step_type character varying(250) , numeric_type  character varying(250) , numeric_unit  character varying(250), equipment_required boolean, step_question character varying(2000) , step_instructions character varying(2000) , step_attachments character varying(2000) , share_customer character varying(2000) , share_knowledge_base character varying(2000) , image_required boolean, note_required boolean, transcript_allowed boolean, read_data_plate character varying(2000) , transcribe_video character varying(2000) , allow_live_recording boolean, category character varying(250) , group_number character varying(250) , group_sub_number character varying(250) , integration_field character varying(250) , notification_contacts character varying(2000) , created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT, created_by integer, modified_by integer, template bit)",
 
-    "CREATE TABLE IF NOT EXISTS uuid(sponsor_id INTEGER,uuid_uuid VARCHAR(200), created_date TEXT, modified_date TEXT, created_by INTEGER, modified_by INTEGER,  reference_id INTEGER, reference_type INTEGER,interface_number VARCHAR(50),interface_sub_number VARCHAR(50),transaction_id INT,uuid_id VARCHAR(200))"
+    "CREATE TABLE IF NOT EXISTS uuid(sponsor_id INTEGER,uuid_uuid VARCHAR(200), created_date TEXT, modified_date TEXT, created_by INTEGER, modified_by INTEGER,  reference_id INTEGER, reference_type INTEGER,interface_number VARCHAR(50),interface_sub_number VARCHAR(50),transaction_id INT,uuid_id VARCHAR(200))",
 
+    "CREATE TABLE IF NOT EXISTS status(sponsor_id INTEGER,status_id INTEGER(15),status character varying(250),complete_status bit(10))",
+
+    "CREATE TABLE IF NOT EXISTS assignment(assignment_id INTEGER(10),sponsor_id INTEGER(15),work_order_id INTEGER(10),status character varying(50),note VARCHAR(2000),created_date TEXT, modified_date TEXT,created_by INTEGER(10), modified_by INTEGER(10),scheduled TEXT,scheduled_time TEXT,transaction_id INTEGER,uuid_id VARCHAR(32),technician_code VARCHAR(10),interface_number VARCHAR(100))"
   ]
 }
 

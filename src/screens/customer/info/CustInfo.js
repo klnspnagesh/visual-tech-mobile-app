@@ -393,7 +393,15 @@ const CustInfo = ({route, navigation, data}) => {
 
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <View style={WoDetailsStyles.servicedateView}>
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            // Linking.openURL(
+                            //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                            // )
+                            Linking.openURL(
+                              `https://www.google.com/maps?q=${customerData?.latitude},${customerData?.longitude}`,
+                            )
+                          }>
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/Locimg.png')}
@@ -856,6 +864,7 @@ const CustInfo = ({route, navigation, data}) => {
                             flag: true,
                             isCustomerNotes: true,
                             isWorkflowsAdd: true,
+                            isCustNote: true,
                             newFigmaScreens: true,
                             isdetailsDel: true,
                             handleCustomerSelectedNoteId:

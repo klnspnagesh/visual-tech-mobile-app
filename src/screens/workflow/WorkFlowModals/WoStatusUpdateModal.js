@@ -35,6 +35,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -193,6 +194,20 @@ const WoStatusUpdateModal = ({
     getStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WFStatus?.workFlowStatus]);
+
+  // useEffect(() => {
+  //   const fetchAllStatus = async () => {
+  //     try {
+  //       const data = await getAllStatusFromdb();
+  //       console.log(data, 'line205555');
+  //     } catch (err) {
+  //       console.error('Failed to fetch statuses:', err);
+  //       // setError(err);
+  //     }
+  //   };
+
+  //   fetchAllStatus();
+  // }, []);
 
   const handleCloseModal = () => {
     handleStatusChange(status);

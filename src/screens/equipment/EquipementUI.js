@@ -49,6 +49,7 @@ import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import CameraModal from '../workflow/CameraModal';
+import CustomDropdown from './CustomDropDown';
 
 const EquipementUI = ({
   data,
@@ -613,6 +614,30 @@ const EquipementUI = ({
                       }}
                       renderItem={renderManufactureitem}
                     />
+                    {/* <View>
+                      <CustomDropdown
+                        // style={{margin: 20}}
+                        placeholderStyle={{fontSize: 16, color: 'gray'}}
+                        selectedTextStyle={{fontSize: 16, color: 'black'}}
+                        iconStyle={{fontSize: 16, color: 'gray'}}
+                        data={manfArr}
+                        maxHeight={180}
+                        labelField={equipementUI_keys.Manufacturelabel}
+                        valueField={equipementUI_keys.Manufacturevalue}
+                        value={manufactureID}
+                        placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                        onChange={item => {
+                          const higlitField = highlightedFields.filter(
+                            it =>
+                              it !==
+                              equipementUI_keys.Equipment_Manufacturer_Code,
+                          );
+                          setHighlightedFields(higlitField);
+                          // setManufactureID(item);
+                        }}
+                        renderItem={renderManufactureitem}
+                      />
+                    </View> */}
                   </TouchableOpacity>
                 </View>
               </View>

@@ -61,6 +61,7 @@ import Search from '../../workorder/search/Search';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 
 const EquipmentWorkFlows = ({
   route,
@@ -101,6 +102,7 @@ const EquipmentWorkFlows = ({
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -157,6 +159,18 @@ const EquipmentWorkFlows = ({
 
     setErrorMsg(AttachContentRules);
   };
+
+  const getcustName = async () => {
+    const customerNameFromDb = await getCustomerDataFromDb(
+      route?.params?.equipObj?.customer_id,
+    );
+
+    setcustNameFromdb(customerNameFromDb);
+  };
+
+  React.useEffect(() => {
+    getcustName();
+  }, []);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -438,9 +452,13 @@ const EquipmentWorkFlows = ({
                         sono: it.work_order_id,
                         interfacenumber: it.interface_number,
                         custNo: it.customer_id,
-                        customerName: route?.params?.route?.customerName
-                          ? route?.params?.route?.customerName
-                          : route?.params.custName,
+                        customerName:
+                          route?.params?.route?.customerName ||
+                          route?.params?.custName ||
+                          custNameFromdb?.name,
+                        // customerName: route?.params?.route?.customerName
+                        //   ? route?.params?.route?.customerName
+                        //   : route?.params.custName,
                         // customerDesc: item?.note,
                         jobStatus: it.status,
                         // cookies: params?.cookies,

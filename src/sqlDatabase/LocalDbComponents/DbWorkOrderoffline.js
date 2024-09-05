@@ -717,8 +717,8 @@ export async function fetchDetails(techcode, workorder, customer) {
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
-        longitude: details?.customers?.longitude || '',
-        latitude: details?.customers?.latitude || '',
+        longitude: customers?.longitude || '',
+        latitude: customers?.latitude || '',
         address: {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
