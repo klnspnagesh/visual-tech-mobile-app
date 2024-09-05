@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import {
   View,
   Text,
@@ -69,6 +69,7 @@ import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
 import {Uuid} from '../../services/Uuid';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -108,7 +109,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
   const [isScrollDown, setIsScrollDown] = React.useState(false);
-  const Uuid1 = Uuid();
+  const isConnected = useIsConnected();
+  const uuid_id = Uuid();
 
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
@@ -191,6 +193,30 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     fetchData();
   }, [isAddedExist, previousSelecetedWorkflows, selectedWorkflows]);
+
+  useEffect(() => {
+    selectUUID();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
+  const selectUUID = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_Flows',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+        console.log(data,"wed999t")
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
 
   const localdbaddWorkFlows = () => {
     setIndicatorLoad(true);
@@ -317,15 +343,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             );
 
             if (wostep.rowsAffected > 0) {
-              if (internetConnection) {
-                insertTransactionFun(
-                  'work_order_workflow_step',
-                  'add',
-                  workorder_step_id,
-                  true,
-                  workorder_step_id,
-                );
-              }
+              return wostep.rows.item();
+              // if (internetConnection) {
+              //   // insertTransactionFun(
+              //   //   'work_order_workflow_step',
+              //   //   'add',
+              //   //   workorder_step_id,
+              //   //   true,
+              //   //   workorder_step_id,
+              //   // );
+              // }
             }
           },
           error => {},
@@ -386,22 +413,25 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         for (const it of selOptions) {
           let workorder_workflow_id = 0;
           let woworkflowres;
-          if (internetConnection) {
             try {
               woworkflowres = await InsertWorkorderWorkFlow({
                 work_order_id: JSON.parse(wono),
                 label: it?.workflow_name,
                 notes: it?.note || '',
                 workflow_id: it?.workflow_id,
+                isConnected:isConnected,
+                uuid_id:uuid_id,
               });
+              console.log(woworkflowres,'liz9999t');
 
               if (woworkflowres.success) {
                 workorder_workflow_id = woworkflowres.data.woworkflowId;
               }
             } catch (error) {}
-          } else {
-            workorder_workflow_id = await getMaxWoworkflowId();
-          }
+          // } else {
+          //   workorder_workflow_id = await getMaxWoworkflowId();
+          // }
+          console.log(workorder_workflow_id,"imp999t")
           const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
           promises.push(
             new Promise((resolve, reject) => {
@@ -422,13 +452,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     (_tx, woworkflow) => {
                       if (woworkflow.rowsAffected > 0) {
                         if (internetConnection) {
-                          insertTransactionFun(
-                            'work_order_workflow',
-                            'add',
-                            workorder_workflow_id,
-                            true,
-                            workorder_workflow_id,
-                          );
+                          // insertTransactionFun(
+                          //   'work_order_workflow',
+                          //   'add',
+                          //   workorder_workflow_id,
+                          //   true,
+                          //   workorder_workflow_id,
+                          // );
                         }
                       }
 
@@ -449,8 +479,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           const promises = workflowsteparray.map(
                             async (workflowstepitem, index) => {
                               let workorder_step_id = 0;
-
-                              if (internetConnection) {
                                 try {
                                   const response = await InsertWorkorderstep({
                                     work_order_id: sono,
@@ -459,20 +487,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                     attachment_list: 0,
                                     content_note: '',
                                     workorder_workflow_id:
-                                      workorder_workflow_id,
+                                    workorder_workflow_id,
+                                    isConnected:isConnected,
+                                    uuid_id:uuid_id,
                                   });
 
                                   if (response.success) {
                                     workorder_step_id =
                                       response.data.woworkflowstepId;
                                   }
-                                } catch (ex) {}
-                              } else {
-                                workorder_step_id = await getMaxWoworkstepId(
-                                  index,
-                                );
-                              }
+                                } catch (ex) {
 
+                                }
+                                console.log(workorder_step_id,"imp999t")
                               const resultwostep = await insertworkorderstep(
                                 workorder_step_id,
                                 workflowstepitem,

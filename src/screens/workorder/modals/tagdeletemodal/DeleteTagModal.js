@@ -15,6 +15,7 @@ import {ModalPositions} from '../../../../utils/Values';
 // import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import db from '../../../../sqlDatabase/SqliteMainDb';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -25,6 +26,7 @@ const DeleteTagModal = ({
   action,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isConnected = useIsConnected();
   // const DeleteTag = async () => {
   //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
   //   const res = await deleteTagAsync(tagId);
@@ -41,8 +43,8 @@ const DeleteTagModal = ({
   // };
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-    const res = await deleteTagAsync(tagId);
-
+    const res = await deleteTagAsync(tagId,isConnected,tagname);
+     console.log(res,"delete999t",action,tagname);
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();
       await onHandleTagDeletePush(tagId);
