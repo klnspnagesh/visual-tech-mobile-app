@@ -28,6 +28,7 @@ import Strings from '../../../../utils/Strings';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import EquipmentInfoStyles from '../../../equipment/info/EquipmentInfoStyles';
 import {
+  getCallTypeListAsync,
   getSponsorMaintenanceData,
   getStatusListAsync,
   getWoTypeAync,
@@ -52,6 +53,7 @@ import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import {Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {getAllStatusFromdb} from '../../../../sqlDatabase/LocalDbComponents/DbAllStatus';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -69,6 +71,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [getAddFields, setgetAddFields] = React.useState([]);
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
+  const [woCallType, setwoCallType] = React.useState([]);
   const [customername, setcustomerName] = React.useState('');
   const [customerEmail, setcustomerEmail] = React.useState('');
   const [customerPhNum, setcustomerPhNum] = React.useState('');
@@ -137,6 +140,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     reason: '',
     work_order_additional_fields: [],
     selectedDate: '',
+    scheduled: '',
+    scheduled_time: '',
     selectedTime: '',
     contact_id: 0,
   });
@@ -198,6 +203,37 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const formattedDateTime =
       utcDateTime.format('YYYY-MM-DDTHH:mm:ss.SSS') + 'Z';
 
+    //////////////
+
+    const CombinedScheduledDate = moment(
+      `${
+        workOrderData.selectedDate
+          ? workOrderData.selectedDate
+          : workOrderData.scheduled
+      }`,
+      'YYYY-MM-DD',
+    );
+
+    // const utcScheduledDate = CombinedScheduledDate.utcOffset(0);
+    const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
+    console.log(formattedscheduledDate, 'linedara');
+
+    const CombinedScheduledTime = moment(
+      `${
+        workOrderData.selectedTime
+          ? workOrderData.selectedTime
+          : workOrderData.scheduled_time
+      }`,
+      'hh:mm',
+    );
+
+    const utcScheduledTime = CombinedScheduledTime.utcOffset(0);
+    const formattedscheduledTime = utcScheduledTime.format('hh:mm');
+
+    // const utcDateTime = combinedDateTime.utcOffset(0);
+    // const formattedDateTime =
+    //   utcDateTime.format('YYYY-MM-DDTHH:mm:ss.SSS') + 'Z';
+
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
@@ -213,9 +249,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         call_type_code: workOrderData.call_type_code,
         address: workOrderData.address,
         reason: workOrderData.reason,
-        created_date: formattedDateTime,
-        scheduled: '2024-09-05',
-        scheduled_time: '11:30',
+        // created_date: formattedDateTime,
+        scheduled: formattedscheduledDate,
+        scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
         contact_id: customerContact.contact_id,
         extra_field_1: getAddFields[0]?.value ? getAddFields[0]?.value : '',
@@ -250,7 +286,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         show_on_grid: true,
       };
-      console.log(createWorkOrderData, 'line253333inputobj');
+      console.log(createWorkOrderData, 'line26567u');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
@@ -338,13 +374,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     if (route?.params?.sono) {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order WHERE work_order_id = ?',
+          `SELECT wo.*, a.* 
+           FROM work_order wo
+           INNER JOIN assignment a ON wo.work_order_id = a.work_order_id
+           WHERE wo.work_order_id = ?`,
           [route?.params?.sono],
           async (txn, results) => {
             try {
               if (results.rows.length > 0) {
                 const workOrderDetails = results.rows.item(0);
-
+                console.log(workOrderDetails, 'workOrderDetails');
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
@@ -363,6 +402,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 const technicianId = await getTechniciansList(
                   workOrderDetails.technician_code,
                 );
+                console.log(workOrderDetails, 'line7465465');
+                const parsedTime = moment(
+                  workOrderDetails.scheduled_time,
+                  'HH:mm:ssZ',
+                );
+
+                // Format the parsed time to 'hh:mm'
+                const formattedTime = parsedTime.format('hh:mm a');
 
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
@@ -385,12 +432,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       ? ''
                       : workOrderDetails.reason,
                   work_order_additional_fields: updatedFields,
-                  selectedDate: moment(workOrderDetails?.created_date).format(
+                  scheduled: moment(workOrderDetails?.scheduled).format(
                     'YYYY-MM-DD',
                   ),
-                  selectedTime: moment(workOrderDetails.created_date).format(
-                    'hh:mm A',
-                  ),
+                  scheduled_time: formattedTime,
                   contact_id:
                     workOrderDetails.contact_id > 0
                       ? workOrderDetails.contact_id
@@ -419,7 +464,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getWorkorderType = async () => {
     const res = await getWoTypeAync();
-
     setgetWoType(JSON.parse(res[0].browse_data));
   };
 
@@ -430,7 +474,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       date_Err: false,
     }));
 
-    setWorkOrderData({...workOrderData, selectedDate: formattedDate});
+    setWorkOrderData({
+      ...workOrderData,
+      selectedDate: formattedDate,
+      scheduled: formattedDate,
+    });
     handleDatePickerModal();
   };
 
@@ -440,7 +488,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       time_Err: false,
     }));
-    setWorkOrderData({...workOrderData, selectedTime: formattedTime});
+    setWorkOrderData({
+      ...workOrderData,
+      selectedTime: formattedTime,
+      scheduled_time: formattedTime,
+    });
     handleTimePickerModal();
   };
 
@@ -492,6 +544,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const ValidationsFun = async () => {
+    console.log(workOrderData, 'line8989898');
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
@@ -518,7 +571,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.selectedDate) {
+    if (!workOrderData.selectedDate || !workOrderData.scheduled) {
       setvalidationErrors(prevState => ({
         ...prevState,
         date_Err: true,
@@ -526,7 +579,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.selectedTime) {
+    if (!workOrderData.scheduled_time || !workOrderData.selectedTime) {
       setvalidationErrors(prevState => ({
         ...prevState,
         time_Err: true,
@@ -633,6 +686,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
   };
 
+  const renderCallType = (item, index, isSelected) => {
+    console.log(item, 'line661');
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
+      </View>
+    );
+  };
+  // renderCallType;
+
   const contactModalOpen = item => {
     setCreateContactModal(!createContactModal);
     setContactObj(item);
@@ -656,17 +719,26 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // }, [getCustomersList]);
 
   const getStatusList = async () => {
-    const res = await getStatusListAsync();
-
+    const res = await getAllStatusFromdb();
+    console.log(res, 'allssssssssstatus');
     setstatusType(res.data);
     // setgetWoType(JSON.parse(res[0].browse_data));
   };
 
+  const getCallTypesList = async () => {
+    const res = await getCallTypeListAsync();
+    setwoCallType(res.data);
+  };
+
   React.useEffect(() => {
     getWorkorderType();
-    getStatusList();
+    // getCallTypesList();
     getAdditionalFields();
   }, [getAdditionalFields]);
+
+  React.useEffect(() => {
+    getStatusList();
+  }, []);
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -927,7 +999,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     placeholder={
                                       createworkorderUI_keys.customer_Placeholder
                                     }
-                                    value={workOrderData?.selectedDate}
+                                    value={
+                                      workOrderData?.selectedDate
+                                        ? workOrderData?.selectedDate
+                                        : workOrderData.scheduled
+                                    }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
@@ -977,7 +1053,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     placeholder={
                                       createworkorderUI_keys.Time_Placeholder
                                     }
-                                    value={workOrderData?.selectedTime}
+                                    value={
+                                      workOrderData?.selectedTime
+                                        ? workOrderData?.selectedTime
+                                        : workOrderData.scheduled_time
+                                    }
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
@@ -1099,6 +1179,60 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 setdropDownError(false);
                               }}
                               renderItem={renderStatusType}
+                            />
+                          </View> */}
+
+                          {/* calltypestatus */}
+
+                          {/* <View
+                            style={CreateWoUiStyles.custDropdown(orientation)}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Text
+                                style={CreateWoUiStyles.headingText(fontSize)}>
+                                {createworkorderUI_keys.WorkOrder_CallTypes}
+                              </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
+                            </View>
+
+                            <Dropdown
+                              style={EquipmentInfoStyles.dropdown(
+                                validationErrors.type_Err,
+                                orientation,
+                              )}
+                              placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                                fontSize,
+                              )}
+                              // selectedTextStyle={{color: 'red'}}
+                              selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                                fontSize,
+                              )}
+                              labelField={'field_setup'}
+                              valueField={'field_setup'}
+                              iconStyle={CreateWoUiStyles.iconStyle}
+                              data={woCallType}
+                              maxHeight={180}
+                              placeholder={
+                                WorkOrderTypeObj?.field_setup ||
+                                createworkorderUI_keys.Select_WoStatus
+                              }
+                              onChange={item => {
+                                setWorkOrderTypeObj(item);
+                                setWorkOrderData({
+                                  ...workOrderData,
+                                  call_type_code: item.field_setup,
+                                });
+                                setvalidationErrors({
+                                  ...validationErrors,
+                                  type_Err: false,
+                                });
+
+                                setdropDownError(false);
+                              }}
+                              renderItem={renderCallType}
                             />
                           </View> */}
 

@@ -30,31 +30,6 @@ export const localdbAllStatus = async () => {
       console.error('Error inserting or updating technician:', error);
     }
   });
-
-  // Selecting all records from the technician table
-  // try {
-  //   db.transaction(tx => {
-  //     tx.executeSql(
-  //       'SELECT * FROM technician',
-  //       [],
-  //       (_tx, results) => {
-  //         const len = results.rows.length;
-  //         const technicians = [];
-  //         for (let i = 0; i < len; i++) {
-  //           let row = results.rows.item(i);
-  //           technicians.push(row);
-  //         }
-
-  //         // Process technicians array as needed
-  //       },
-  //       (_tx, error) => {
-  //         console.error('Error selecting technicians:', error);
-  //       },
-  //     );
-  //   });
-  // } catch (error) {
-  //   console.error('Error selecting technicians:', error);
-  // }
 };
 
 export const getAllStatusFromdb = async () => {
@@ -71,7 +46,7 @@ export const getAllStatusFromdb = async () => {
               let row = results.rows.item(i);
               finalResult.push(row);
             }
-
+            console.log(finalResult, 'line72444');
             // Resolve the promise with the finalResult array
             resolve(finalResult);
           },

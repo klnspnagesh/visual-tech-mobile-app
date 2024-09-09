@@ -592,6 +592,17 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
+  custscheduleddateInputView: scheduledDate_Err => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    height: 36,
+    width: (windowWidth * 93) / 100,
+    borderWidth: 1,
+    borderColor: scheduledDate_Err ? Colors.requiredRed : Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
   custtimeInputView: timeErr => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,

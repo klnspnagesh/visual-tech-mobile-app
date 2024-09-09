@@ -33,6 +33,7 @@ export const createWorkOrderasync = async (
   uuid,
   route,
 ) => {
+  console.log(createWorkOrderData, 'linecreate20898');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -50,6 +51,7 @@ export const createWorkOrderasync = async (
       reference_type: 100,
       data: createWorkOrderData,
     };
+    console.log(obj, 'linsajgfkh');
 
     await insertTransactionFun(
       'work_order',
@@ -75,6 +77,8 @@ export const createWorkOrderasync = async (
       const res = await insertWorkOrderOfflineDb(
         createWorkOrderData,
         transId[0].transaction_id,
+        scheduled,
+        scheduled_time,
       );
       return res;
     } else {
@@ -91,8 +95,13 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
+      console.log(responseData, 'line98867897');
       if (responseData?.success === true) {
-        await createandUpdateWoFn(responseData?.data?.workOrderResponse?.data);
+        await createandUpdateWoFn(
+          responseData?.data?.workOrderResponse?.data,
+          createWorkOrderData.scheduled,
+          createWorkOrderData.scheduled_time,
+        );
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
           responseData?.data?.workOrderResponse != null &&
@@ -365,8 +374,8 @@ export const getContactList = async cusID => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact where sponsor_id = ?',
-          [sponsor_id],
+          'SELECT * FROM contact where sponsor_id = ? and customer_id =?',
+          [sponsor_id, cusID],
           (_, {rows}) => {
             const data = rows.raw();
 

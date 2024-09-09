@@ -421,6 +421,7 @@ export default {
   SELECTDATE: 'Select Date',
   SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
+  SCHEDULED_DATEE: 'scheduled_date',
   TEXTTAG: 'Tag Creation - WorkOrder',
   TEXTCUSTTAG: 'Tag Creation - Customer',
   TEXTEQUIPTAG: 'Tag Creation - Equipment',

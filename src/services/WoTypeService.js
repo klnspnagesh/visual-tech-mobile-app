@@ -122,4 +122,30 @@ export const getStatusListAsync = async () => {
   }
 };
 
+export const getCallTypeListAsync = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url = DEV_NINEPACK_URL + '/maintenance/call/type';
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: headers,
+      // body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error('error');
+    }
+    const responseData = await response.json();
+    console.log(responseData, 'calltypesssss');
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 // Usage

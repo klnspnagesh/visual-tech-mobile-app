@@ -540,6 +540,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
+    console.log(wolist, 'line8976976');
     const workorders = [];
 
     for (const wo of wolist) {
@@ -744,6 +745,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       //   value: it.value,
       // })),
     }));
+    console.log(serviceOrder[0], 'line987897');
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

@@ -304,6 +304,30 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
+  useEffect(() => {
+    selectassignment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const selectassignment = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM assignment',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+            console.log(data, 'line329');
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
   const handleNewTagPush = async tag => {
     // const inpObj = {
     //   work_order_id: sono,
