@@ -48,6 +48,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import { useIsFocused } from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 
 const EquipmentInfo = ({route, navigation}) => {
@@ -70,13 +71,18 @@ const EquipmentInfo = ({route, navigation}) => {
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [equipTags, setEquipTags] = React.useState();
+  const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
+  const isFocused = useIsFocused();
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
+
+
   const equiObject = CommonEquipObj(data);
   const funExpand = item => {
     switch (item) {
@@ -91,8 +97,7 @@ const EquipmentInfo = ({route, navigation}) => {
         break;
     }
   };
-  const [equipTags, setEquipTags] = React.useState();
-  const {fontSize, iconSize} = useFontSize();
+
 
   useEffect(() => {
     const gettagDetails = async () => {
@@ -100,7 +105,7 @@ const EquipmentInfo = ({route, navigation}) => {
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=30',
-            [sono, data?.equipment_id],
+            [sono,data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -117,7 +122,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono]);
+  }, [data?.equipment_id, sono ,route,isFocused]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -126,23 +131,7 @@ const EquipmentInfo = ({route, navigation}) => {
       ?.manufacturer_code;
   };
 
-  const getEquipmentTags = React.useCallback(async () => {
-    const TagsList = await getEquiptagDetails(
-      data?.work_order_id,
-      data?.equipment_id,
-    );
 
-    const renameTagArr = TagsList?.map(item => ({
-      color: item?.color,
-      equipment_id: item?.equipment_id,
-      id: item?.tag_id,
-      name: item?.tag_data,
-      work_order_id: item?.work_order_id,
-      workflow_id: item?.workflow_id,
-      workorder_workflow: item?.workorder_workflow_id || 0,
-    }));
-    setEquipTags(renameTagArr);
-  }, [data]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -267,7 +256,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
   React.useEffect(() => {
     getAdditionalFieldsFun();
-    getEquipmentTags();
     getEquipmentMemoryBoard();
   }, []);
 
