@@ -444,7 +444,7 @@ export const WoListImageModal = ({
                             left: '2%',
                           }}>
                           {Index > 0 && (
-                            <TouchableOpacity
+                            <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                               onPress={handlePrevious}
                               style={{
                                 color: 'white',
@@ -560,7 +560,7 @@ export const WoListImageModal = ({
                             left: '90%',
                           }}>
                           {Index < lastIndex && (
-                            <TouchableOpacity
+                            <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                               onPress={handleNext}
                               style={{
                                 color: 'white',
@@ -594,7 +594,7 @@ export const WoListImageModal = ({
                           <View style={styles.controls}>
                             <TouchableOpacity
                               onPress={playPauseToggle}
-                              style={styles.controlButton}>
+                              style={styles.controlButton} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <Icon
                                 name={
                                   isPlaying ? 'pause-circle' : 'play-circle'

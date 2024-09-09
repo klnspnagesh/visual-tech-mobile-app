@@ -328,7 +328,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                       {rowIndex ===
                         chunkArray(tagsArr?.slice(4), 4).length - 1 && (
                         <TouchableOpacity
-                          onPress={() => settagViewExpanded(false)}>
+                          onPress={() => settagViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                           <Icon
                             name="chevron-up-outline"
                             size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -396,7 +396,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 ),
               )}
               {imageViewExpanded === true && (
-                <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
+                <TouchableOpacity onPress={() => setimageViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <Icon
                     name="chevron-up-outline"
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

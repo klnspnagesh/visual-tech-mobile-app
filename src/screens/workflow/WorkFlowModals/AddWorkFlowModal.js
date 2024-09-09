@@ -426,7 +426,7 @@ const AddWorkFlowModal = ({
         visible={handleAddWorkFlowCloseModal}>
         <TouchableOpacity
           onPress={handleAddWorkFlowModal}
-          style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
+          style={WorkFlowModalStyles.wfaddHeadermodalfirst} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
             {/* <View style={WorkFlowModalStyles.smallModalView}>
               <Text style={WorkFlowModalStyles.smallModalTxt}>

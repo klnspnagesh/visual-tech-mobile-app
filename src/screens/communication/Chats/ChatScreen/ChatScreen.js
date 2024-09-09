@@ -38,7 +38,7 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
-// import {Importance} from 'react-native-push-notification';
+ import {Importance} from 'react-native-push-notification';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
@@ -59,53 +59,57 @@ const ChatScreen = ({route, navigation}) => {
   const getMessages = useCallback(async () => {
     try {
       const {chatId} = route.params;
-      setLoading(true);
-      const user = await getUserFromStorageAsync(EMP_NAME);
-      setUserId(user);
-      const res = await getContactsAsync();
-      const deviceDetailsList = await getDeviceDetailsList();
-      const technicianList = res.filter(
-        item => item.name !== user && item.id !== 'EswarT',
+    setLoading(true);
+    const user = await getUserFromStorageAsync(EMP_NAME);
+    setUserId(user);
+    const res = await getContactsAsync();
+    const deviceDetailsList = await getDeviceDetailsList();
+    const technicianList = res.filter(
+      item => item.name !== user && item.id !== 'EswarT',
+    );
+    const lastDeviceDetailsByTechnician = {};
+    deviceDetailsList.forEach(device => {
+      const matchingTechnician = technicianList.find(
+        tech => tech.id === device.technician_code,
       );
-      const lastDeviceDetailsByTechnician = {};
-      deviceDetailsList.forEach(device => {
-        const matchingTechnician = technicianList.find(
-          tech => tech.id === device.technician_code,
-        );
-        if (matchingTechnician) {
-          const deviceWithTechnician = {
-            ...device,
-            avatar: matchingTechnician.avatar,
-            name: matchingTechnician.name,
-            email: matchingTechnician.email,
-          };
-          lastDeviceDetailsByTechnician[device.technician_code] =
-            deviceWithTechnician;
-        }
-      });
-      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-      const client = TwilioClient(Ttoken);
-      const conversation = await client.getConversationBySid(chatId);
-      await getParticipantDeviceIDs(
-        conversation,
-        lastDeviceDetailsByTechnician,
-        user,
-      );
-      setConversationId(conversation);
-      const messagesCount = await conversation.getMessagesCount();
-      if (messagesCount === 0) {
-        setLoading(false);
-        setMessagesArr([]);
-      } else {
-        const messagesList = await conversation.getMessages(messagesCount);
-
-        setMessagesArr(messagesList.items);
-        setDupMsgArr(messagesList.items);
-        setLoading(false);
+      if (matchingTechnician) {
+        const deviceWithTechnician = {
+          ...device,
+          avatar: matchingTechnician.avatar,
+          name: matchingTechnician.name,
+          email: matchingTechnician.email,
+        };
+        lastDeviceDetailsByTechnician[device.technician_code] =
+          deviceWithTechnician;
       }
-    } catch (error) {
+    });
+    console.log(lastDeviceDetailsByTechnician,'kfksdjflksjdklf')
+    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+    const client = TwilioClient(Ttoken);
+    const conversation = await client.getConversationBySid(chatId);
+    await getParticipantDeviceIDs(
+      conversation,
+      lastDeviceDetailsByTechnician,
+      user,
+    );
+    setConversationId(conversation);
+    const messagesCount = await conversation.getMessagesCount();
+    if (messagesCount === 0) {
+      setLoading(false);
+      setMessagesArr([]);
+    } else {
+      const messagesList = await conversation.getMessages(messagesCount);
+
+      setMessagesArr(messagesList.items);
+      setDupMsgArr(messagesList.items);
       setLoading(false);
     }
+
+    } catch (error) {
+      setLoading(false)
+      console.log(error,'errroororo')
+    }
+    
   }, [route.params]);
 
   const TwilioClient = Ttoken => {
@@ -142,34 +146,35 @@ const ChatScreen = ({route, navigation}) => {
         ToastAndroid.SHORT,
         ToastAndroid.CENTER,
       );
-    } else {
+    } 
+    else {
       try {
-        setMsgLoading(true);
-        const body = {
-          message: {
-            token: participantsDeviceIds[0],
-            notification: {
-              title: userId,
-              body: message,
-              // sound: CHANNEL_SOUND,
-              // priority: Importance.HIGH,
-              // show_in_foreground: true,
-              // content_available: true,
-            },
-            data: {
-              type: CHATSCREEN,
-              sender: userId,
-              conversationId: conversationId.sid,
-            },
-          },
-        };
+      setMsgLoading(true);
+      const body = {
+        "message":{
+          token: participantsDeviceIds[0],
+        notification: {
+          title: userId,
+          body: message,
+          // sound: CHANNEL_SOUND,
+          // priority: Importance.HIGH,
+          // show_in_foreground: true,
+          // content_available: true,
+        },
+        data: {
+          type: CHATSCREEN,
+          sender: userId,
+          conversationId: conversationId.sid,
+        },
+      }};
         const res = await pushnotifcationasync(body);
         if (res?.error) {
           // conversationId.sendMessage(message);
-          Alert.alert(res?.error?.message);
+          Alert.alert(res?.error?.message)
           setMessage('');
           setMsgLoading(false);
-        } else {
+        }
+        else{
           {
             conversationId.sendMessage(message);
             setMessage('');
@@ -177,7 +182,8 @@ const ChatScreen = ({route, navigation}) => {
           }
         }
       } catch (err) {
-        conversationId.sendMessage(message);
+        console.log(err,'ajsfkljsdf')
+        // conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);
       }

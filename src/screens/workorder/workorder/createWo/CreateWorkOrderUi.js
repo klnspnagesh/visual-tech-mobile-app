@@ -8,6 +8,7 @@ import {
   TextInput,
   TouchableWithoutFeedback,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -214,6 +215,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         address: workOrderData.address,
         reason: workOrderData.reason,
         created_date: formattedDateTime,
+        scheduled: '2024-09-05',
+        scheduled_time: '11:30',
         description: workOrderData.description,
         contact_id: customerContact.contact_id,
         extra_field_1: getAddFields[0]?.value ? getAddFields[0]?.value : '',
@@ -249,6 +252,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
       };
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+      console.log(res,'kjsakdfjlkdsjf')
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -587,7 +591,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return;
     } else {
       const res = await CreateWoFun();
-
+console.log(res,'CreateWoFunCreateWoFun')
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -707,7 +711,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
-              <TouchableOpacity
+              <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={() => {
                   ValidationsFun();
                 }}>
@@ -724,8 +728,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-
-        <ScrollView>
+        <ScrollView automaticallyAdjustKeyboardInsets={true}>
           <TouchableWithoutFeedback>
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>

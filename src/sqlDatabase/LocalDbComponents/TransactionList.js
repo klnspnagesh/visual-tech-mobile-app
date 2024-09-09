@@ -26,7 +26,7 @@ import {
 import Colors from '../../utils/Colors';
 import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
-import Clipboard from '@react-native-clipboard/clipboard';
+// import Clipboard from '@react-native-clipboard/clipboard';
 
 const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
@@ -35,14 +35,14 @@ export default function TransactionList({item}) {
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [copiedText, setCopiedText] = useState('');
 
-  const copyToClipboard = () => {
-    Clipboard.setString(item?.transaction_data);
-  };
+  // const copyToClipboard = () => {
+  //   Clipboard.setString(item?.transaction_data);
+  // };
 
-  const fetchCopiedText = async () => {
-    const text = await Clipboard.getString();
-    setCopiedText(text);
-  };
+  // const fetchCopiedText = async () => {
+  //   const text = await Clipboard.getString();
+  //   setCopiedText(text);
+  // };
 
   const funExpand = expandname => {
     if (expandname === Strings.WODETAILSDETAILS) {
@@ -141,9 +141,10 @@ export default function TransactionList({item}) {
             }}>
             <TouchableOpacity
               style={{position: 'absolute', zIndex: 100, top: 5, right: 5}}
-              onPress={() => {
-                copyToClipboard();
-              }}>
+              // onPress={() => {
+              //   copyToClipboard();
+              // }}
+              >
               <Image
                 source={COPY_TEXT}
                 style={{

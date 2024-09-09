@@ -34,7 +34,7 @@ const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
     <View style={styles.text4Top}>
       <Text style={styles.text4(fontSize)}>{label}:</Text>
       <View style={styles.titleSubView}>
-        <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+        <TouchableOpacity onPress={onPress} activeOpacity={0.8} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={styles.checkmarkView}>
             {checked ? (
               <Icon
@@ -111,7 +111,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
-                      <TouchableOpacity style={{}} onPress={handleModal}>
+                      <TouchableOpacity style={{}} onPress={handleModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}

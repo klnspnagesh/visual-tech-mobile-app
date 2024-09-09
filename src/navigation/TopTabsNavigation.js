@@ -16,7 +16,7 @@ import {
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import {Image, View, Text, Alert} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
@@ -52,6 +52,7 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 import {useFontSize} from '../components/FontSizeContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -190,7 +191,8 @@ const TopTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <SafeAreaView>
+    <View style={styles.MainView}>
       <DynamicHeader
         title={_title}
         route={params}
@@ -298,6 +300,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
+    </View>
     </SafeAreaView>
   );
 };
@@ -305,7 +308,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
-    flex: 1,
+    width:WINDOWWIDTH,
+    height:WINDOWHEIGHT,
     backgroundColor: Colors.white,
   },
   iconTop: iconSize => ({

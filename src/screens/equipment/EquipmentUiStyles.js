@@ -397,6 +397,8 @@ const EquipmentUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 10,
+    paddingTop:8,
+    paddingBottom:8
   }),
 
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},

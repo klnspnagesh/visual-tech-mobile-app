@@ -810,7 +810,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
       }}
       key={item.workflow_name}
-      style={WorkFlowModalStyles.checkboxContainer}>
+      style={WorkFlowModalStyles.checkboxContainer} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
       <View style={styles.addIconView}>
         <Icon
           name={'add'}
@@ -831,7 +831,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
-          <TouchableOpacity
+          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={() =>
               filterWorkflowById(
                 selectedWorkflows,
@@ -893,7 +893,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
-          <TouchableOpacity
+          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={() =>
               !item?.isAttachContent
                 ? removeWorkflows(item)
@@ -997,7 +997,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             </View>
             {!spinnerSave ? (
               <View style={{width: 20}}>
-                <TouchableOpacity onPress={handleButtonClick}>
+                <TouchableOpacity onPress={handleButtonClick} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <Icon
                     name={'save'}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

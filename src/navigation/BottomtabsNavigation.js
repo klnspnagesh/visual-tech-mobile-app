@@ -34,6 +34,8 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
+import {firebase} from '@react-native-firebase/messaging';
+import PushNotification, {Importance} from 'react-native-push-notification';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -95,6 +97,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
     getToken();
     PushNotification.configure({
       onRegister: async function (token) {
+        console.log(token,'ksdjflkjdl;kfjjdh')
         const deviceName = await DeviceInfo.getDeviceName();
         const inpObj = {
           name: deviceName,
@@ -178,7 +181,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
       <StatusBar
         translucent={true}
         backgroundColor={Colors.transparent}
-        barStyle={Colors.white}
+        barStyle='default'
       />
       <Tab.Navigator
         screenOptions={{

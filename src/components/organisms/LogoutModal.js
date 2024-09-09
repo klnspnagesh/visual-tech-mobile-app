@@ -36,7 +36,7 @@ import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisible}) => {
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -64,13 +64,15 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
 
     if (hasPin && usePasswordLogin) {
+      handleCloseLogoutModal();
+      ModalVisible();
+      handleHideResetPin();
       SubNavigation({
         to: ENTERPIN,
         params: '',
         navigation: navigation,
       });
-      handleCloseLogoutModal();
-      handleHideResetPin();
+     
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {

@@ -22,7 +22,7 @@ import {
   getUserFromStorageAsync,
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
-import {useIsFocused} from '@react-navigation/native';
+import {StackActions, useIsFocused} from '@react-navigation/native';
 import {LOGIN, TOKEN} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -178,11 +178,14 @@ const EnterPin = ({navigation, route}) => {
         });
       } else if (storedPswd && storedCompanyId) {
         refreshTokenFunction();
-        SubNavigation({
-          to: 'Homepage',
-          params: storedUser,
-          navigation: navigation,
-        });
+        navigation.dispatch(
+          StackActions.replace('Homepage', storedUser)
+      )
+        // SubNavigation({
+        //   to: 'Homepage',
+        //   params: storedUser,
+        //   navigation: navigation,
+        // });
       } else {
         navigation.navigate(LOGIN);
       }

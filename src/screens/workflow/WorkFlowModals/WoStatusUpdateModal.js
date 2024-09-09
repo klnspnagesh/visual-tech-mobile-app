@@ -225,7 +225,7 @@ const WoStatusUpdateModal = ({
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
+                      <TouchableOpacity style={{}} onPress={handleCloseModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(
@@ -247,7 +247,7 @@ const WoStatusUpdateModal = ({
                 </View>
 
                 <View style={styles.statusView}>
-                  <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
+                  <TouchableOpacity onPress={() => handleStatusChange('To Do')} >
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}

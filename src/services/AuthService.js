@@ -524,7 +524,77 @@ export const generateVideoToken = async (user, room) => {
   return res;
 };
 
+const getInitialOAuthtoken = async() => {
+  const inpObj = {
+    code:'4/0AQlEd8wM07ttVu7vmT5J-GgBSjtQqhjsuZOMKgNUoebOdAtvw4I_lyq5I_L-8tbqfMzDrA',
+    client_id:'262843327310-bclmdlu2oe8titp65t10viqrmcrvck4a.apps.googleusercontent.com',
+    client_secret:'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',
+grant_type: "client_credentials",
+  }
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        'https://oauth2.googleapis.com/token',
+        {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson,'resJsonresJson')
+        return resJson;
+      })
+      .catch(_err => {
+        console.log(_err,'_err_err_err')
+      });
+    return res;
+  } catch (error) {}
+}
+
+const getOAuthtoken = async (token) => {
+  const inpObj = {
+    client_id:'262843327310-bclmdlu2oe8titp65t10viqrmcrvck4a.apps.googleusercontent.com',
+    client_secret:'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',
+    refresh_token: token !== undefined ? FIREBASE_SERVER_KEY.data.access_token :'ya29.a0AcM612ycn948_L2QVG6F_2HOjkP8O4B42EJpc8i4oOlfDtuTeLSg1OW-WlFZdSA2_LaBy7rSfVSHuwQ_0jCmJVq6sNfjYYkDruq2nk1mDN-2wa2IQFteH_c5SjYk-JC4RVJooSkcTtXfVzD3eKZADya_bA3dKc3BH9U-RufbaCgYKAXASARISFQHGX2MiWelB54xmloTb-MshXad7fA0175',
+grant_type: "refresh_token"
+  }
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        'https://oauth2.googleapis.com/token',
+        {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson,'resJsonresJson')
+        return resJson;
+      })
+      .catch(_err => {
+        console.log(_err,'_err_err_err')
+      });
+    return res;
+  } catch (error) {}
+}
 export const pushnotifcationasync = async inpObj => {
+  const FIREBASE_SERVER_KEY= await getInitialOAuthtoken();
+  console.log(FIREBASE_SERVER_KEY,'jshadfjhsdkjfh')
+  // if(FIREBASE_SERVER_KEY?.error)
+  // {
+  //   const token = await getInitialOAuthtoken();
+  //   FIREBASE_SERVER_KEY = 
+  // }
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -534,16 +604,19 @@ export const pushnotifcationasync = async inpObj => {
         FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
-          Authorization: FIREBASE_SERVER_KEY,
+          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY.data.access_token}`,
         },
         JSON.stringify(inpObj),
       )
 
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson,'resJsonresJson')
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => {
+        console.log(_err,'_err_err_err')
+      });
     return res;
   } catch (error) {}
 };

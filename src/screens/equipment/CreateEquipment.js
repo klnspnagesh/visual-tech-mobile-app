@@ -27,6 +27,7 @@ import {types} from 'react-native-document-picker';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -244,6 +245,7 @@ const CreateEquipment = ({route, navigation}) => {
     return equipement_type.find(item => item.equipment_type_id === key);
   };
   return (
+    <SafeAreaView style={{flex:1}}>
     <View style={EquipmentInfoStyles.topMainView}>
       <CreateEQHeader
         title={
@@ -292,6 +294,7 @@ const CreateEquipment = ({route, navigation}) => {
         navigation={navigation}
       />
     </View>
+    </SafeAreaView>
   );
 };
 

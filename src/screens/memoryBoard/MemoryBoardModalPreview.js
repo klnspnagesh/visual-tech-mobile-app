@@ -470,7 +470,7 @@ const MemoryBoardModalPreview = ({
 
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               {/* onPress={editmbnote(memoryBoardNote)}> */}
 
                               <View style={{flexDirection: 'row'}}>
@@ -626,7 +626,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}
@@ -924,7 +924,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}
@@ -1125,7 +1125,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}

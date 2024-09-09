@@ -22,6 +22,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { Alert } from 'react-native';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -105,6 +106,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
+      console.log(resJson,'resJsonresJson')
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
           {
@@ -166,7 +168,8 @@ export const addWorkFlowNotesAsync = async (
       return res;
     }
   } catch (error) {
-    // throw error;
+    console.log(error,'kajsflkjsd')
+    throw error;
   }
 };
 

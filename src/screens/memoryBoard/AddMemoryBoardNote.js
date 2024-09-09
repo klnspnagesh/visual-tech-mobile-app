@@ -222,7 +222,7 @@ const AddMemoryBoardNote = ({
                   <View style={styles.btnsView}>
                     <TouchableOpacity
                       style={styles.firstBtn}
-                      onPress={ModalVisible}>
+                      onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={'close'}
@@ -245,7 +245,7 @@ const AddMemoryBoardNote = ({
 
                     <TouchableOpacity
                       style={styles.secondbtn}
-                      onPress={saveMemoryBoardNote}>
+                      onPress={saveMemoryBoardNote} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={IconNames.SAVE}

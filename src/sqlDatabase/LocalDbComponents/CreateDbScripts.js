@@ -5,6 +5,7 @@ import {
 } from '../Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import { StackActions } from '@react-navigation/native';
 
 const createTable = async (username, navigation) => {
   try {
@@ -16,11 +17,14 @@ const createTable = async (username, navigation) => {
 
       transactionqueries.forEach(query => {
         tx.executeSql(query, {}, (_, resultSet) => {
-          SubNavigation({
-            to: 'Homepage',
-            params: username,
-            navigation: navigation,
-          });
+          navigation.dispatch(
+            StackActions.replace('Homepage', username)
+        )
+          // SubNavigation({
+          //   to: 'Homepage',
+          //   params: username,
+          //   navigation: navigation,
+          // });
         });
       });
       maintenancequeries.forEach(query => {

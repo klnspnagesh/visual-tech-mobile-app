@@ -305,8 +305,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         <LogoutModal
           navigation={navigation}
           handlePswdModal={() => setchangePswdModalVisible(false)}
+          ModalVisible = {ModalVisible}
         />
-      )}
+      )}   
        <ChangePasswordModal
         handlePswdModal={() => setchangePswdModalVisible(false)}
         handleModal={changePswdModalVisible}
@@ -327,7 +328,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         onClose={() => setMessageDialogVisible(false)}
         navigation={navigation}
       />
-      </Modal>     
+      </Modal>  
+     
     </ScrollView>
   );
 };

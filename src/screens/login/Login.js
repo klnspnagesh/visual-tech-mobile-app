@@ -54,6 +54,7 @@ import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbS
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsFamily} from '../../utils/Values';
+import { StackActions } from '@react-navigation/native';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -189,11 +190,14 @@ const Login = ({navigation, EsLintIssues}) => {
                   navigation: navigation,
                 });
               } else {
-                SubNavigation({
-                  to: Strings.HOMEPAGE,
-                  params: username,
-                  navigation: navigation,
-                });
+                navigation.dispatch(
+                  StackActions.replace(Strings.HOMEPAGE, username)
+              )
+                // SubNavigation({
+                //   to: Strings.HOMEPAGE,
+                //   params: username,
+                //   navigation: navigation,
+                // });
               }
               resolve(); // Resolve the outer promise to indicate completion
             })

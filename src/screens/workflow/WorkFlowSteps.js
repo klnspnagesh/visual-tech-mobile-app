@@ -53,7 +53,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-// import TextRecognition from '@react-native-ml-kit/text-recognition';
 // import DocumentPicker from 'react-native-document-picker';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';

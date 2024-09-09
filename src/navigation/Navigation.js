@@ -216,6 +216,7 @@ const HomepageStack = () => (
       component={BottomtabsNavigation}
       options={{
         headerShown: false,
+        gestureEnabled: false,
       }}
     />
     <Stack.Screen
@@ -440,6 +441,27 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+     <Stack.Screen
+          name={ENTERPIN}
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={LOGIN}
+          component={Login}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+        name="PinLogin"
+        component={PinLogin}
+        options={{
+          headerShown: false,
+        }}
+      />
   </Stack.Navigator>
 );
 const Navigation = () => {

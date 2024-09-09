@@ -269,7 +269,7 @@ const EquipmentInfo = ({route, navigation}) => {
     getAdditionalFieldsFun();
     getEquipmentTags();
     getEquipmentMemoryBoard();
-  }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
+  }, []);
 
   const renderItemFun = ({item, index}) => {
     return (

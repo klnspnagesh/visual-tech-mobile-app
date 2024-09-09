@@ -618,7 +618,7 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-
+console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
     const customers = await fetchCustomerDetails(customer);
 
     const tags = await fetchTagDetails(workorder);
@@ -744,6 +744,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       //   value: it.value,
       // })),
     }));
+    console.log(serviceOrder[0],'jsdhfkjsdafh')
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

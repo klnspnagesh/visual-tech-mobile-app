@@ -137,7 +137,6 @@ const DynamicHeader = ({
   };
 
   return (
-    <SafeAreaView>
       <View>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -246,13 +245,12 @@ const DynamicHeader = ({
                 </TouchableOpacity> */}
               </View>
             )}
-            <TouchableOpacity onPress={() => getActionOnHeader()}>
               <Icon
                 name={IconNames.ELLIPSISVERTICAL}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                style={{color: Colors.black}}
+                style={{color: Colors.black,width:25,height:25}}
+                onPress={() => getActionOnHeader()}
               />
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -349,8 +347,7 @@ const DynamicHeader = ({
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
         /> */}
-      </View>
-      <SoStatusModal
+       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
         status={route?.jobStatus}
@@ -370,7 +367,8 @@ const DynamicHeader = ({
         longitude={longitude}
         params={DYNAMICHEADER}
       />
-    </SafeAreaView>
+      </View>
+     
   );
 };
 export default DynamicHeader;
