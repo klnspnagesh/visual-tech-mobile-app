@@ -1099,7 +1099,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 bottom:
                 (selectedWorkflows.length > 0 || previousSelecetedWorkflows.length > 0)
                 ? (WINDOWHEIGHT * 45) / 500
-                : (WINDOWHEIGHT * 45) / 156,
+                : (WINDOWHEIGHT * 45) / 130,
                 right: 0,
               }}>
               {!isArrowDown && (
