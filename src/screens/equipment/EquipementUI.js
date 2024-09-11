@@ -392,7 +392,9 @@ const EquipementUI = ({
             item?.field_id,
             fontSize,
           )}
+          // placeholder={equipementUI_keys.AdditionalField_Placeholder}
           placeholder={equipementUI_keys.AdditionalField_Placeholder}
+          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
           value={item?.value}
           onChangeText={text => onChangeTextHandler(text, item)}
         />

@@ -857,6 +857,7 @@ const WorkFlow = ({
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: item[0],
+        type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
       },
     });

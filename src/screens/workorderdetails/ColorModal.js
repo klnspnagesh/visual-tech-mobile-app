@@ -230,7 +230,7 @@ const ColorModal = ({
                 />
                 <CustomText
                   txtStyle={styles.headerText(fontSize)}
-                  text={`#${serviceId}`}
+                  text={`#${equipmentId ? equipmentId : serviceId}`}
                 />
               </View>
               {/* <View>
