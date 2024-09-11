@@ -90,7 +90,7 @@ const AddMemoryBoardNote = ({
         if (EQUIPMENTINFO) {
           InpObj = {
             view_type: 10,
-            reference_type: 30,
+            reference_type: 11,
             reference_id: EQUIPMENTID,
             resolve: 1,
             note: description,
@@ -99,7 +99,7 @@ const AddMemoryBoardNote = ({
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 40,
+            reference_type: 50,
             reference_id: mBoardProps.workflowId,
             resolve: 1,
             note: description,
@@ -117,7 +117,7 @@ const AddMemoryBoardNote = ({
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 20,
+            reference_type: 100,
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,

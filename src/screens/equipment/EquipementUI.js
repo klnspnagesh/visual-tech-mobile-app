@@ -48,6 +48,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
 import CameraModal from '../workflow/CameraModal';
+import CustomDropdown from './CustomDropDown';
 
 const EquipementUI = ({
   data,
@@ -390,7 +391,9 @@ const EquipementUI = ({
             item?.field_id,
             fontSize,
           )}
+          // placeholder={equipementUI_keys.AdditionalField_Placeholder}
           placeholder={equipementUI_keys.AdditionalField_Placeholder}
+          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
           value={item?.value}
           onChangeText={text => onChangeTextHandler(text, item)}
         />
@@ -612,6 +615,30 @@ const EquipementUI = ({
                       }}
                       renderItem={renderManufactureitem}
                     />
+                    {/* <View>
+                      <CustomDropdown
+                        // style={{margin: 20}}
+                        placeholderStyle={{fontSize: 16, color: 'gray'}}
+                        selectedTextStyle={{fontSize: 16, color: 'black'}}
+                        iconStyle={{fontSize: 16, color: 'gray'}}
+                        data={manfArr}
+                        maxHeight={180}
+                        labelField={equipementUI_keys.Manufacturelabel}
+                        valueField={equipementUI_keys.Manufacturevalue}
+                        value={manufactureID}
+                        placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                        onChange={item => {
+                          const higlitField = highlightedFields.filter(
+                            it =>
+                              it !==
+                              equipementUI_keys.Equipment_Manufacturer_Code,
+                          );
+                          setHighlightedFields(higlitField);
+                          // setManufactureID(item);
+                        }}
+                        renderItem={renderManufactureitem}
+                      />
+                    </View> */}
                   </TouchableOpacity>
                 </View>
               </View>

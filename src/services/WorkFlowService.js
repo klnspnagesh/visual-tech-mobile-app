@@ -7,6 +7,7 @@ import {
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
+import { insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -280,50 +281,117 @@ export const getwoWorkflowStepSummary = async () => {
 };
 export const InsertWorkorderWorkFlow = async inpObj => {
   try {
+    const requestUrl =  DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflow';
+
+    await insertTransactionFun(
+      'work_order_workflow',
+      'add',
+      0,
+      false,
+      inpObj?.uuid_id,
+      requestUrl,
+      JSON.stringify(inpObj),
+      inpObj?.isConnected,
+    );
+
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflow',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
+
+
+if (inpObj?.isConnected === true){
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      requestUrl,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      JSON.stringify(inpObj),
+    )
+    .then(resp => resp.json())
+    .then(async(resJson) => {
+      if (resJson.success){
+        await UpdateTransactionFun(
+          resJson?.data != null ? true : false,
+          resJson?.data != null &&
+            resJson?.data.woworkflowId != null
+            ? Number(resJson?.data.woworkflowId) : 0, // zero
+            inpObj?.uuid_id, // Client-TransactionId
+            resJson?.data
+            ? JSON.stringify(resJson?.data)
+            : null,
+        );
+      }
+      return resJson;
+    });
+  return res;
+} else {
+    return {
+      success : true,
+      data:{woworkflowId:inpObj?.uuid_id},
+      reason:'',
+    }
+}
+
   } catch (error) {}
 };
 
 export const InsertWorkorderstep = async inpObj => {
+  console.log(inpObj,"birya999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(
-        APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflowSteps',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-
-    return res;
+    const requestUrl =  DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflowSteps';
+    await insertTransactionFun(
+      'work_order_workflow_steps',
+      'add',
+      0,
+      false,
+      inpObj?.uuid_id,
+      requestUrl,
+      JSON.stringify(inpObj),
+      inpObj?.isConnected,
+    );
+    if (inpObj?.isConnected === true){
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+          requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${token}`,
+          },
+          JSON.stringify(inpObj),
+        )
+        .then(resp => resp.json())
+        .then(async(resJson) => {
+          if (resJson.success){
+            await UpdateTransactionFun(
+              resJson?.data != null ? true : false,
+              resJson?.data != null &&
+                resJson?.data.woworkflowstepId != null
+                ? Number(resJson?.data.woworkflowstepId) : 0, // zero
+                inpObj?.uuid_id, // Client-TransactionId
+                resJson?.data
+                ? JSON.stringify(resJson?.data)
+                : null,
+            );
+          }
+          return resJson;
+        });
+        return res;
+    } else {
+      return {
+        success : true,
+        data:{woworkflowstepId:inpObj?.uuid_id},
+        reason:'',
+      }
+    }
   } catch (error) {}
 };
 

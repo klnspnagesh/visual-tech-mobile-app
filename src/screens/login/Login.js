@@ -55,6 +55,8 @@ import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDo
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsFamily} from '../../utils/Values';
 import { StackActions } from '@react-navigation/native';
+import {localdbAllStatus} from '../../sqlDatabase/LocalDbComponents/DbAllStatus';
+import {localdbAllCallTypes} from '../../sqlDatabase/LocalDbComponents/DbAllCallTypes';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -171,10 +173,12 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbStepChoice();
               UserData();
               localdbAllTechnicians();
+              // localdbAllCallTypes();
               localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();
               await localEquipAndManufactureTypes();
+              localdbAllStatus();
 
               if (!hasPin) {
                 SubNavigation({

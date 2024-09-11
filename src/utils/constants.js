@@ -377,9 +377,11 @@ export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name:',
   Address: 'Address:',
   Date: 'Date:',
+  Scheduled_Date: 'Scheduled Date:',
   Time: 'Time:',
   WorkOrder_Type: 'Work Order Type:',
   WorkOrder_Status: 'Status:',
+  WorkOrder_CallTypes: 'Call Types:',
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description:',
   Name: 'Work Order Name:',
@@ -390,6 +392,7 @@ export const createworkorderUI_keys = {
   Contacts: 'Contacts',
   Address_Placeholder: 'Please enter address.',
   customer_Placeholder: 'Please select date.',
+  scheduled_date_Placeholder: 'Please select scheduled date.',
   Select_Placeholder: 'Please select customer.',
   Select_Contact: 'Please select contact.',
   Select_WoType: 'Please select workorder type.',
@@ -561,15 +564,6 @@ export const referenceType = {
   EQUIPMENT: 30,
   WORK_FLOW: 40,
 };
-
-// export const viewLimitType = {
-//   Todayand Future: 1,
-//   Today: 0,
-//   'Today and Tomorrow': 2,
-//   'Current and Next Call': 3,
-//   'Current and Next Two Upcoming Calls': 4,
-//   'Current and Next Three Upcoming Calls': 5,
-// };
 
 export const notesTagsTypes = {
   company: 1,

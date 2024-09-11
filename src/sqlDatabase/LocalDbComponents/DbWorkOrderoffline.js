@@ -101,7 +101,7 @@ function fetchTagDetails(workorderId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM tag WHERE reference_type = 20 and reference_id=?',
+          'SELECT * FROM tag WHERE reference_type = 100 and reference_id=?',
           [workorderId],
           async (_, res) => {
             const tags = [];
@@ -540,6 +540,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
+    console.log(wolist, 'line8976976');
     const workorders = [];
 
     for (const wo of wolist) {
@@ -717,8 +718,8 @@ console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
-        longitude: details?.customers?.longitude || '',
-        latitude: details?.customers?.latitude || '',
+        longitude: customers?.longitude || '',
+        latitude: customers?.latitude || '',
         address: {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
@@ -744,7 +745,7 @@ console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
       //   value: it.value,
       // })),
     }));
-    console.log(serviceOrder[0],'jsdhfkjsdafh')
+    console.log(serviceOrder[0], 'line987897');
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

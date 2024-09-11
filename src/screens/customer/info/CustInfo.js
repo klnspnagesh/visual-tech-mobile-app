@@ -180,7 +180,7 @@ const CustInfo = ({route, navigation, data}) => {
       setcustomerAllContactsList(res);
     } catch (error) {}
 
-    const TagsList = await getCusttagDetails(sono, route?.params?.custItem);
+    const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -284,7 +284,7 @@ const CustInfo = ({route, navigation, data}) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         route?.params?.custItem,
-        10,
+        notesTagsTypes.customer,
         route?.params?.wonum,
       );
 
@@ -393,7 +393,15 @@ const CustInfo = ({route, navigation, data}) => {
 
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <View style={WoDetailsStyles.servicedateView}>
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            // Linking.openURL(
+                            //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                            // )
+                            Linking.openURL(
+                              `https://www.google.com/maps?q=${customerData?.latitude},${customerData?.longitude}`,
+                            )
+                          }>
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/Locimg.png')}
@@ -856,6 +864,7 @@ const CustInfo = ({route, navigation, data}) => {
                             flag: true,
                             isCustomerNotes: true,
                             isWorkflowsAdd: true,
+                            isCustNote: true,
                             newFigmaScreens: true,
                             isdetailsDel: true,
                             handleCustomerSelectedNoteId:
@@ -953,7 +962,7 @@ const CustInfo = ({route, navigation, data}) => {
               handleClearAction={handleClearAction}
               customertag={true}
               uuid={uuid}
-              referenceType={10}
+              referenceType={notesTagsTypes.customer}
             />
 
             <AddMemoryBoardNote

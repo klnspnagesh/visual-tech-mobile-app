@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Alert,
 } from 'react-native';
 import {getStatusColor} from '../../utils/StatusColors';
 import {
@@ -42,6 +43,7 @@ import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../services/Uuid';
+import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -58,6 +60,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     React.useState(false);
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const isFocused = useIsFocused();
   const uuid = Uuid();
   const handleNewStatusPush = newStatus => {
@@ -71,6 +74,28 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const getColor = () => {
     return getStatusColor(prevStatus);
   };
+
+  const handlePinManager = async () => {
+    const hasPinApp = await hasUserSetPinCode();
+    if (hasPinApp) {
+      SubNavigation({
+        to: ENTERPIN,
+        params: Strings.PINMANAGER,
+        navigation: navigation,
+      });
+    }
+  };
+
+  const getcustName = async () => {
+    const customerNameFromDb = await getCustomerDataFromDb(
+      route?.params?.equipObj?.customer_id,
+    );
+    setcustNameFromdb(customerNameFromDb);
+  };
+
+  React.useEffect(() => {
+    getcustName();
+  }, []);
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
@@ -89,7 +114,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       navigation: navigation,
       params: {
         sono: params?.sono,
-        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status ,
+        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
         custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
@@ -185,7 +210,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName ||
               route?.params?.route?.customerName ||
-              route?.custName || route?.params?.custName}
+              route?.custName ||
+              custNameFromdb?.name ||
+              route?.params?.custName}
             {/* {route?.customerName ||
               route?.params?.route?.customerName ||
               route?.params?.custName} */}

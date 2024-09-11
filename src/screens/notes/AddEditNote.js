@@ -86,6 +86,7 @@ const AddEditNote = ({navigation, route}) => {
     when,
     identifier,
     handleinstantNotePush,
+    isCustNote,
   } = route.params;
 
   const {fontSize, iconSize} = useFontSize();
@@ -830,9 +831,19 @@ console.log(offlineData,'offlineDataofflineData')
 
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
-          <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
-            {`${Strings.WORKORDER3}${sono ? sono : route.params.wonum}`}
-          </Text>
+          {isCustNote === true ? (
+            <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
+              {`${Strings.WORKORDERCUSTOMER}${
+                custNo ? custNo : route?.params?.custNo
+              }`}
+            </Text>
+          ) : (
+            <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
+              {`${Strings.WORKORDER3}${
+                sono || route?.params?.wonum || route?.params?.woObject?.id
+              }`}
+            </Text>
+          )}
         </View>
         <View>
           <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>

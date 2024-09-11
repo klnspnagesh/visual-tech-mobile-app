@@ -60,11 +60,13 @@ export default AddEquipmentCard;
 const styles = StyleSheet.create({
   equipCard: {
     width: '98%',
-    height: 60,
+    height: 'auto',
+    padding: 5,
     borderWidth: 1,
     alignSelf: alignProps.SELFCENTER,
     borderColor: Colors.TXTINPT,
     // marginTop: 10,
+    // backgroundColor: 'red',
     borderRadius: 5,
     marginTop: 8,
   },

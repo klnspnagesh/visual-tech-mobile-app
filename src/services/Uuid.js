@@ -1,13 +1,11 @@
 import {useState, useEffect} from 'react';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
- 
 export const Uuid = () => {
   const [uuid, setUUid] = useState('');
   useEffect(() => {
     fetchData();
   }, []);
- 
   const fetchData = async () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -21,7 +19,7 @@ export const Uuid = () => {
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
- 
+
     setUUid(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
   };
   return uuid;

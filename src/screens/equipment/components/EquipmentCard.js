@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
@@ -13,7 +13,11 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {equipement_type, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  equipement_type,
+  notesTagsTypes,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -169,7 +173,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         item?.equipment_id,
-        30,
+        notesTagsTypes.equipment,
         route?.params?.sono,
       );
       setIsInMemoryBoard(flag);
@@ -291,7 +295,29 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
           {cardViewExpanded === true && (
             <View>
-              <View style={Workorderstyles.tagView}>
+              <ScrollView
+                contentContainerStyle={{flexGrow: 1}}
+                horizontal={false} // Allows vertical scrolling
+                showsVerticalScrollIndicator={false} // Hide the scroll indicator
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    padding: 3,
+                  }}>
+                  {tagsArr.map(it => (
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={item}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+              {/* <View style={Workorderstyles.tagView}>
                 {tagsArr?.slice(0, 4).map((it, index2) => (
                   <TagItems
                     key={it.id}
@@ -341,6 +367,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   ))}
                 </View>
               )}
+              </View> */}
             </View>
           )}
           <View style={Workorderstyles.imagesView}>
@@ -436,7 +463,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleClearAction={handleClearAction}
             uuid={uuid}
             equipmentTag={true}
-            referenceType={30}
+            referenceType={notesTagsTypes.equipment}
           />
 
           {MemoryBoardPreview && (

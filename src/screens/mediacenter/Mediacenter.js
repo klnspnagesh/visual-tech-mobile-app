@@ -132,12 +132,12 @@ const Mediacenter = ({route, navigation}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
 
+            const filteredData = memoryNoteData;
             let res = await fetchSingeResultSet(filteredData);
-
             // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {

@@ -105,7 +105,6 @@ console.log(obj,'jsaldkfjlsdk')
       });
 
       const responseData = await response.json();
-      console.log(responseData,'responseDataresponseData')
       if (responseData?.success === true) {
         const res = await createandUpdateTagFn(
           responseData?.data?.tag?.tagsResponse,

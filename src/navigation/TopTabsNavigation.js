@@ -52,7 +52,7 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 import {useFontSize} from '../components/FontSizeContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Tab = createMaterialTopTabNavigator();
 

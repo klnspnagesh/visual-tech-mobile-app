@@ -468,32 +468,6 @@ export const updatedTransactionListForDependentEndPoint = (
 };
 
 
-// const idForExchange = async(clientId) =>{
-//   return  new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 1`
-//         ,
-//         [clientId],
-//         (_, { rows }) => {
-//           let data = rows.raw();
-//           // eslint-disable-next-line no-shadow
-//           data.forEach(data => {
-//             let transactionData = JSON.parse(data.transaction_data);
-//              let mapedID =  transactionData.work_order_id;
-//              resolve(mapedID);
-//         });
-//         },
-//         (_, error) => {
-//           reject(error);
-//           return true;
-//         }
-//       );
-//     });
-//   });
-
-// };
-
 const  UpdateTransactionDataFun = (clientId,transactionData,url) =>{
   return new Promise((resolve, reject) => {
     db.transaction(

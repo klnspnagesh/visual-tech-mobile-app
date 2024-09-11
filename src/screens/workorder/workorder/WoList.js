@@ -91,6 +91,7 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
   //   return flag;
@@ -172,9 +173,10 @@ const WoList = ({item, params, navigation}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
+            const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
 
@@ -190,6 +192,32 @@ const WoList = ({item, params, navigation}) => {
       );
     });
   }, []);
+
+  React.useEffect(() => {
+    Alert.alert;
+    selectassignment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectassignment]);
+
+  const selectassignment = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM assignment where work_order_id=?',
+          [item.id],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            setwoScheduledDate(data[0]);
+            // resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
 
   React.useEffect(() => {
     getMemoryInfo();
@@ -273,9 +301,9 @@ const WoList = ({item, params, navigation}) => {
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
       const flag = await findByRecordeRcentViewExists(
-        10,
+        10, //viewType
         item?.id,
-        20,
+        100,
         item.id,
       );
 
@@ -414,12 +442,22 @@ const WoList = ({item, params, navigation}) => {
 
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
-                <CustomText
-                  txtStyle={Workorderstyles.reqDate(fontSize)}
-                  text={moment(item.request_date).format(
-                    'h:mm A [on] MM/DD/YY',
-                  )}
-                />
+                <View style={{flexDirection: 'row'}}>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={woScheduledDate?.scheduled}
+                    // text={moment(item.request_date).format(
+                    //   'h:mm A [on] MM/DD/YY',
+                    // )}
+                  />
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={woScheduledDate?.scheduled_time?.split('+')[0]}
+                    // text={moment(woScheduledDate.scheduled_time).format(
+                    //   'h:mm A [on] MM/DD/YY',
+                    // )}
+                  />
+                </View>
               </View>
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.Customer?.id === undefined ||
@@ -450,8 +488,11 @@ const WoList = ({item, params, navigation}) => {
                 {item?.Customer?.latitude && item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
+                      // Linking.openURL(
+                      //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                      // )
                       Linking.openURL(
-                        `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
                       )
                     }>
                     <Image

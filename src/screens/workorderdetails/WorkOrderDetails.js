@@ -39,6 +39,7 @@ import {
   ADDEQUIPMENT,
   BottomTabValues,
   WINDOWWIDTH,
+  notesTagsTypes,
 } from '../../utils/constants';
 // import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
@@ -111,6 +112,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
+  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
   // const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -293,8 +295,33 @@ const WorkOrderDetails = ({route, navigation}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data,'notessss999t');
+
             resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  useEffect(() => {
+    selectassignment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const selectassignment = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM assignment where work_order_id=?',
+          [sono],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            setwoScheduledDate(data[0]);
+            // resolve(data);
           },
           (_, error) => {
             reject(error);
@@ -355,6 +382,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
 
     setServiceOrderNotes(res?.WorkOrderDetails?.notes);
+
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
@@ -364,7 +392,16 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
 
     setWoData(res);
-    const flag = await findByRecordeRcentViewExists(10, sono, 20, sono);
+    //   viewType,
+    // referenceId,
+    // referenceType,
+    // workorderId,
+    const flag = await findByRecordeRcentViewExists(
+      10,
+      sono,
+      notesTagsTypes.work_order,
+      sono,
+    );
 
     setIsInMemoryBoard(flag);
     setLoading(false);
@@ -437,9 +474,11 @@ const WorkOrderDetails = ({route, navigation}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
+
+            const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
 
@@ -597,7 +636,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            // Linking.openURL(
+                            //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                            // )
+                            Linking.openURL(
+                              `https://www.google.com/maps?q=${woDetails?.Customer?.latitude},${woDetails?.Customer?.longitude}`,
+                            )
+                          }>
                           <Image
                             source={require('../../assets/Images/Locimg.png')}
                             style={WoDetailsStyles.locImg(iconSize)}
@@ -695,12 +742,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                 )}
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                  {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
                           'MM/DD/YY',
                         )
                       : ''}
+                  </Text> */}
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                    {woScheduledDate?.scheduled}
                   </Text>
                 </View>
               </View>
@@ -719,12 +769,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
 
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                  {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
                           'h:mm A',
                         )
                       : ''}
+                  </Text> */}
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                    {woScheduledDate?.scheduled_time?.split('+')[0]}
                   </Text>
                 </View>
               </View>
@@ -1531,7 +1584,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
             uuid={uuid}
-            referenceType={20}
+            referenceType={notesTagsTypes.work_order}
           />
 
           <WoListImageModal

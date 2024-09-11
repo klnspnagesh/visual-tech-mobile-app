@@ -15,6 +15,7 @@ import CryptoJS from 'crypto-js';
 import NetInfo from '@react-native-community/netinfo';
 
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {insertTransactionFun} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
@@ -154,27 +155,74 @@ export const wostatusasync = async (sono, status) => {
   } catch (error) {}
 };
 
-export const deleteTagAsync = async tagId => {
-  try {
-    const token = await getUserFromStorageAsync(TOKEN);
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
-    const url = DEV_NINEPACK_URL + `/tag/${tagId}`;
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.DELETE, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
+// export const deleteTagAsync = async (tagId,isConnected) => {
+// console.log(tagId,"delete999t",isConnected);
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const headers = {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url = DEV_NINEPACK_URL + `/tag/${tagId}`;
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(APIMETHODS.DELETE, url, headers)
+//       .then(resp => resp.json())
+//       .then(resJson => {
+//         return resJson;
+//       })
+//       .catch(_err => {});
+//       console.log(res,'delete999t');
+//     return res;
+//   } catch (error) {}
+// };
 
-    return res;
-  } catch (error) {}
+export const deleteTagAsync = async (tagId, isConnected, tagData) => {
+  try {
+    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    if (isConnected) {
+      // Online mode
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(resJson => {
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to delete tag online');
+        });
+
+      return res;
+    } else {
+      // Offline mode
+      // await insertTransactionFun(
+      //   'tags',
+      //   'Delete',
+      //   tagId, //TODO: index id must  decide based on future requirement
+      //   isConnected,
+      //   tagId, // Client-UUID
+      //   requestUrl,
+      //   JSON.stringify(tagData),
+      //   isConnected,
+      // );
+
+      // Assuming you have a function to handle offline delete operations
+      return {success: true, offline: true};
+    }
+  } catch (error) {
+    console.error('Error in deleteTagAsync:', error);
+    return {success: false, error: error.message};
+  }
 };
 
 export const getCustomerInfoAsync = async (
