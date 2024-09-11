@@ -79,7 +79,8 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          referenceType: referenceType ? referenceType : 100,
+          // referenceType: referenceType ? referenceType : 100,
+          referenceType: referenceType,
           referenceId: equipmentId ? equipmentId : serviceId,
           name: title,
           color: oldColor,
@@ -147,8 +148,9 @@ const ColorModal = ({
         // };
 
         const inpObj = {
-          work_order_id: serviceId || 0,
-          referenceType: referenceType ? referenceType : 100,
+          work_order_id: customertag === true ? 0 : serviceId,
+          // referenceType: referenceType ? referenceType : 100,
+          referenceType: referenceType,
           referenceId: equipmentId
             ? equipmentId
             : workflowId

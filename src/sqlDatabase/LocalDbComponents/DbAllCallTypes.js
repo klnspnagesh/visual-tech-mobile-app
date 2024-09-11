@@ -8,8 +8,6 @@ import {
 export const localdbAllCallTypes = async () => {
   const allCallTyeps = await getCallTypeListAsync();
 
-  console.log(allCallTyeps, 'line089898');
-
   //   allWoStatus.data.forEach(item => {
   //     try {
   //       db.transaction(tx => {

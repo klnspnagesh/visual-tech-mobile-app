@@ -432,7 +432,10 @@ export const getWorkOrderWorkFlow = sono => {
   });
 };
 
+// "CREATE TABLE IF NOT EXISTS user(user_id INTEGER PRIMARY KEY,technician_code  VARCHAR(20), first_name TEXT,last_name TEXT,email_id TEXT, created_date DATETIME DEFAULT CURRENT_TIMESTAMP,modified_date DATETIME,active TEXT,telephone TEXT,time_zone TEXT,created_by INTEGER,modified_by INTEGER,password TEXT,sponsor_id INTEGER NOT NULL, user_name TEXT,role TEXT,create_work_order bit null)",
+
 export const getWorkOrderTech = sono => {
+  console.log(sono, 'line438888');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -440,7 +443,7 @@ export const getWorkOrderTech = sono => {
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
-
+          console.log(data, 'line564654');
           resolve(data);
         },
         (_, error) => {

@@ -113,7 +113,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-
+        console.log(res, 'line116666');
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
         if (res || res1 || res2) {
@@ -145,12 +145,39 @@ const DuplicateWoCreationModal = ({
     };
 
     const network = await InternetConnectionCheck();
+
     if (network) {
+      console.log(data, 'beforinsertion');
+
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM assignment',
+          [],
+          (_, {rows}) => {
+            const assignedData = rows.raw();
+            console.log(assignedData, 'line3jasfdh9');
+            // setwoScheduledDate(data[0]);
+            // resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+
       const responseData = await CreateDuplicateAsyn(data);
+      console.log(responseData, 'line1500000');
 
       if (responseData.success === true) {
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse);
         setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
+        console.log(
+          selectedWork,
+          responseData?.data?.workorderResponse?.work_order_id,
+          user,
+          Today,
+          'line976765765',
+        );
         let newdata = await insertData(
           selectedWork,
           responseData?.data?.workorderResponse?.work_order_id,
@@ -312,6 +339,7 @@ const DuplicateWoCreationModal = ({
   };
 
   function insertData(selOptions, wono, user, Today) {
+    console.log(selOptions, wono, user, Today, 'inputsss');
     return new Promise(async (resolve, reject) => {
       try {
         const promises = [];
@@ -327,6 +355,7 @@ const DuplicateWoCreationModal = ({
                 notes: it?.workflow_name || '',
                 workflow_id: it?.workflow_id,
               });
+              console.log(woworkflowres, 'woworkflowres');
               if (woworkflowres.success) {
                 workorder_workflow_id = woworkflowres.data.woworkflowId;
               }
@@ -419,6 +448,7 @@ const DuplicateWoCreationModal = ({
 
                           Promise.all(promises)
                             .then(results => {
+                              console.log(results, 'line878976876');
                               resolve();
                             })
                             .catch(error => {

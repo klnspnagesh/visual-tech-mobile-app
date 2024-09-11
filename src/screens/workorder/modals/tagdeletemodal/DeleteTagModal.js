@@ -43,8 +43,8 @@ const DeleteTagModal = ({
   // };
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-    const res = await deleteTagAsync(tagId,isConnected,tagname);
-     console.log(res,"delete999t",action,tagname);
+    const res = await deleteTagAsync(tagId, isConnected, tagname);
+
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();
       await onHandleTagDeletePush(tagId);

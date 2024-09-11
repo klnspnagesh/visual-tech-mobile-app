@@ -175,7 +175,6 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-        console.log(res, 'line178787');
 
         const item = JSON.parse(res);
         const respr = await insertOrReplaceBulkObjects(item.data);
@@ -204,7 +203,6 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-      console.log(Wores, 'line207777');
 
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {

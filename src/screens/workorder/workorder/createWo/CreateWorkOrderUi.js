@@ -288,6 +288,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
       console.log(createWorkOrderData, 'line26567u');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+      console.log(res, 'line2911');
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');

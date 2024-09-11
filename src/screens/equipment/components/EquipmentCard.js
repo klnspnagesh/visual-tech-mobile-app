@@ -13,7 +13,11 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {equipement_type, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  equipement_type,
+  notesTagsTypes,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -169,7 +173,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         item?.equipment_id,
-        30,
+        notesTagsTypes.equipment,
         route?.params?.sono,
       );
       setIsInMemoryBoard(flag);
@@ -428,7 +432,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleClearAction={handleClearAction}
             uuid={uuid}
             equipmentTag={true}
-            referenceType={30}
+            referenceType={notesTagsTypes.equipment}
           />
 
           {MemoryBoardPreview && (

@@ -17,6 +17,7 @@ import {
   ViewType,
   WINDOWWIDTH,
   WORK_FLOW,
+  notesTagsTypes,
   referenceType,
   reference_type,
 } from '../../utils/constants';
@@ -133,13 +134,16 @@ const MemoryBoardModalPreview = ({
   React.useEffect(() => {
     if (preview && preview.id) {
       // Dynamically pass referenceId and referenceType as needed
-      getMemoryInfoPreview(preview.id, 20); // Replace 20 with the appropriate reference type
+      getMemoryInfoPreview(preview.id, notesTagsTypes.work_order); //  100 with the appropriate reference type
     } else if (preview && preview.work_order_workflow_id) {
-      getMemoryInfoPreview(preview.work_order_workflow_id, 40);
+      getMemoryInfoPreview(
+        preview.work_order_workflow_id,
+        notesTagsTypes.work_flow, //50
+      );
     } else if (preview && preview.equipment_id) {
-      getMemoryInfoPreview(preview.equipment_id, 30);
+      getMemoryInfoPreview(preview.equipment_id, notesTagsTypes.equipment); //11
     } else if (preview && preview.type === 'CUSTOMER') {
-      getMemoryInfoPreview(preview?.reference_id, 10);
+      getMemoryInfoPreview(preview?.reference_id, notesTagsTypes.customer); //10
     } else {
       console.warn('Unknown preview type');
       return; // Exit if the type is unknown

@@ -290,7 +290,7 @@ export const workorderListAsync = async () => {
         body: JSON.stringify(inpObj), // Convert input object to JSON string
       },
     );
-    console.log(response, 'line29797');
+
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }

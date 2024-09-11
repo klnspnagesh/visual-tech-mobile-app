@@ -5,14 +5,22 @@ export const DbWorkOrderDuplicate = data => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
+        // Perform the INSERT operation
         tx.executeSql(
-          'INSERT INTO work_order (call_type_code,contact_id,created_by,created_date,customer_id,extra_field_1,extra_field_2,extra_field_3,extra_field_4,extra_field_5,extra_field_6,extra_field_7,extra_field_8,extra_field_9,extra_field_10,extra_field_11,extra_field_12,extra_field_13,extra_field_14,extra_field_15,extra_field_16,extra_field_17,extra_field_18,extra_field_19,extra_field_20,extra_field_21,extra_field_22,extra_field_23,extra_field_24,extra_field_25,extra_field_26,extra_field_27,extra_field_28,extra_field_29,extra_field_30,interface_number,modified_by,modified_date,name,note,reason,sponsor_id,status,technician_id,telephone,work_order_date,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [
+            data.work_order_id,
+            data.sponsor_id,
+            data.name,
+            data.status,
+            data.description,
+            data.technician_code,
             data.call_type_code,
-            data.contact_id,
-            data.created_by,
-            data.created_date,
             data.customer_id,
+            data.work_order_date,
+            data.telephone,
+            data.interface_number,
+            data.contact_id,
             data.extra_field_1,
             data.extra_field_2,
             data.extra_field_3,
@@ -43,30 +51,46 @@ export const DbWorkOrderDuplicate = data => {
             data.extra_field_28,
             data.extra_field_29,
             data.extra_field_30,
-            data.interface_number,
+            data.created_date,
+            data.created_by,
             data.modified_by,
             data.modified_date,
-            data.name,
-            data.note,
             data.reason,
-            data.sponsor_id,
-            data.status,
-            data.technician_id,
-            data.telephone,
-            data.work_order_date,
-            data.work_order_id,
+            data.transaction_id,
           ],
-
+          // Success callback for INSERT
           (_, results) => {
-            resolve(results);
+            console.log('Insert results:', results);
+
+            // Perform the SELECT operation to retrieve the inserted row
+            tx.executeSql(
+              'SELECT * FROM work_order WHERE work_order_id = ?',
+              [data.work_order_id],
+              (_, {rows}) => {
+                const insertedData = rows.raw(); // Get the inserted data
+                console.log('Inserted data:', insertedData);
+
+                //insertint
+
+                resolve(insertedData); // Resolve with the inserted data
+              },
+              (_, error) => {
+                console.error('Error fetching inserted data:', error);
+                reject(error); // Reject if there's an error fetching data
+              },
+            );
           },
+          // Error callback for INSERT
           (_, error) => {
-            reject(error);
-          }, // Removed the extra comma here
+            console.error('Error inserting data:', error);
+            reject(error); // Reject if there's an error inserting data
+          },
         );
       },
+      // Error callback for transaction
       error => {
-        reject(error);
+        console.error('Transaction error:', error);
+        reject(error); // Reject if there's a transaction error
       },
     );
   });

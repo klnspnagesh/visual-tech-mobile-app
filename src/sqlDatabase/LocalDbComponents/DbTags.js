@@ -53,7 +53,7 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=40',
+        'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=50',
         [work_order_id, WoWfId],
         (_, results) => {
           let tagsArray = [];
@@ -74,7 +74,7 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE reference_type=30 AND work_order_id = ? AND reference_id = ? ',
+        'SELECT * FROM tag WHERE reference_type=11 AND work_order_id = ? AND reference_id = ? ',
         [work_order_id, eqpId],
         (_, results) => {
           let tagsArray = [];
@@ -113,12 +113,12 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
 //   });
 // };
 
-export const getCusttagDetails = async (sono, customer_id) => {
+export const getCusttagDetails = async customer_id => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * from tag WHERE reference_type = 10  AND work_order_id = ? AND reference_id = ? ',
-        [sono, customer_id],
+        'SELECT * FROM tag WHERE reference_id= ? AND reference_type=10',
+        [customer_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {

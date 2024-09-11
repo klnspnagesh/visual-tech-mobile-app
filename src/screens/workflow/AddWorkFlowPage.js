@@ -1,4 +1,4 @@
-import React,{useEffect} from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -207,7 +207,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-        console.log(data,"wed999t")
             resolve(data);
           },
           (_, error) => {
@@ -413,25 +412,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         for (const it of selOptions) {
           let workorder_workflow_id = 0;
           let woworkflowres;
-            try {
-              woworkflowres = await InsertWorkorderWorkFlow({
-                work_order_id: JSON.parse(wono),
-                label: it?.workflow_name,
-                notes: it?.note || '',
-                workflow_id: it?.workflow_id,
-                isConnected:isConnected,
-                uuid_id:uuid_id,
-              });
-              console.log(woworkflowres,'liz9999t');
+          try {
+            woworkflowres = await InsertWorkorderWorkFlow({
+              work_order_id: JSON.parse(wono),
+              label: it?.workflow_name,
+              notes: it?.note || '',
+              workflow_id: it?.workflow_id,
+              isConnected: isConnected,
+              uuid_id: uuid_id,
+            });
 
-              if (woworkflowres.success) {
-                workorder_workflow_id = woworkflowres.data.woworkflowId;
-              }
-            } catch (error) {}
+            if (woworkflowres.success) {
+              workorder_workflow_id = woworkflowres.data.woworkflowId;
+            }
+          } catch (error) {}
           // } else {
           //   workorder_workflow_id = await getMaxWoworkflowId();
           // }
-          console.log(workorder_workflow_id,"imp999t")
+
           const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
           promises.push(
             new Promise((resolve, reject) => {
@@ -479,27 +477,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           const promises = workflowsteparray.map(
                             async (workflowstepitem, index) => {
                               let workorder_step_id = 0;
-                                try {
-                                  const response = await InsertWorkorderstep({
-                                    work_order_id: sono,
-                                    workflow_id: workflowstepitem.workflow_id,
-                                    step_id: workflowstepitem.workflow_step_id,
-                                    attachment_list: 0,
-                                    content_note: '',
-                                    workorder_workflow_id:
-                                    workorder_workflow_id,
-                                    isConnected:isConnected,
-                                    uuid_id:uuid_id,
-                                  });
+                              try {
+                                const response = await InsertWorkorderstep({
+                                  work_order_id: sono,
+                                  workflow_id: workflowstepitem.workflow_id,
+                                  step_id: workflowstepitem.workflow_step_id,
+                                  attachment_list: 0,
+                                  content_note: '',
+                                  workorder_workflow_id: workorder_workflow_id,
+                                  isConnected: isConnected,
+                                  uuid_id: uuid_id,
+                                });
 
-                                  if (response.success) {
-                                    workorder_step_id =
-                                      response.data.woworkflowstepId;
-                                  }
-                                } catch (ex) {
-
+                                if (response.success) {
+                                  workorder_step_id =
+                                    response.data.woworkflowstepId;
                                 }
-                                console.log(workorder_step_id,"imp999t")
+                              } catch (ex) {}
+
                               const resultwostep = await insertworkorderstep(
                                 workorder_step_id,
                                 workflowstepitem,
@@ -1097,9 +1092,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 position: 'absolute',
                 backgroundColor: 'red',
                 bottom:
-                (selectedWorkflows.length > 0 || previousSelecetedWorkflows.length > 0)
-                ? (WINDOWHEIGHT * 45) / 500
-                : (WINDOWHEIGHT * 45) / 130,
+                  selectedWorkflows.length > 0 ||
+                  previousSelecetedWorkflows.length > 0
+                    ? (WINDOWHEIGHT * 45) / 500
+                    : (WINDOWHEIGHT * 45) / 130,
                 right: 0,
               }}>
               {!isArrowDown && (

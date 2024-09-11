@@ -141,7 +141,7 @@ export const getCallTypeListAsync = async () => {
       throw new Error('error');
     }
     const responseData = await response.json();
-    console.log(responseData, 'calltypesssss');
+
     return responseData;
   } catch (error) {
     throw error;

@@ -16,6 +16,7 @@ import {
   WINDOWWIDTH,
   equipement_type,
   manufacture_type,
+  notesTagsTypes,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
@@ -48,7 +49,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import { useIsFocused } from '@react-navigation/native';
+import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 
 const EquipmentInfo = ({route, navigation}) => {
@@ -82,7 +83,6 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
 
-
   const equiObject = CommonEquipObj(data);
   const funExpand = item => {
     switch (item) {
@@ -98,14 +98,13 @@ const EquipmentInfo = ({route, navigation}) => {
     }
   };
 
-
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=30',
-            [sono,data?.equipment_id],
+            'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ?  AND reference_type=11',
+            [sono, data?.equipment_id],
             (_, results) => {
               let tagsArray = [];
               for (let i = 0; i < results.rows.length; i++) {
@@ -122,7 +121,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono ,route,isFocused]);
+  }, [data?.equipment_id, sono, route, isFocused]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -130,8 +129,6 @@ const EquipmentInfo = ({route, navigation}) => {
     return manufacture_type?.find(item => item?.manufacturer_id === key)
       ?.manufacturer_code;
   };
-
-
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -342,7 +339,7 @@ const EquipmentInfo = ({route, navigation}) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         route?.params?.equipmentId,
-        30,
+        notesTagsTypes.equipment,
         sono,
       );
 
@@ -576,7 +573,7 @@ const EquipmentInfo = ({route, navigation}) => {
         onNewTagPush={handleNewTagPush}
         handleClearAction={handleClearAction}
         uuid={uuid}
-        referenceType={30}
+        referenceType={notesTagsTypes.equipment}
       />
 
       <AddMemoryBoardNote

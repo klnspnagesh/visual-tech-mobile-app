@@ -32,6 +32,7 @@ import {
   ADDEQUIPMENT,
   CREATEEQUIPMENT,
   EquipmentWorkFlows_Values,
+  notesTagsTypes,
   Status,
   WINDOWHEIGHT,
 } from '../../utils/constants';
@@ -395,7 +396,6 @@ const WorkFlow = ({
       softRefersh && getWoResponse();
       return () => {};
       // getWorkFlows();
-
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getWoResponse, softRefersh]),
@@ -406,7 +406,7 @@ const WorkFlow = ({
       const flag = await findByRecordeRcentViewExists(
         10,
         it.work_order_workflow_id,
-        40,
+        notesTagsTypes.work_flow,
         route?.params?.sono,
       );
       // getMemoryBoardworkflowInfo(it);
@@ -1324,7 +1324,7 @@ const WorkFlow = ({
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
             uuid={uuid}
-            referenceType={40}
+            referenceType={notesTagsTypes.work_flow}
             workflowTag={true}
           />
 

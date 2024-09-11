@@ -15,7 +15,7 @@ import CryptoJS from 'crypto-js';
 import NetInfo from '@react-native-community/netinfo';
 
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {insertTransactionFun} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
@@ -179,9 +179,7 @@ export const wostatusasync = async (sono, status) => {
 //   } catch (error) {}
 // };
 
-
-export const deleteTagAsync = async (tagId, isConnected,tagData) => {
-  console.log(tagId, "delete999t", isConnected);
+export const deleteTagAsync = async (tagId, isConnected, tagData) => {
   try {
     const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
     if (isConnected) {
@@ -203,7 +201,7 @@ export const deleteTagAsync = async (tagId, isConnected,tagData) => {
         .catch(_err => {
           throw new Error('Failed to delete tag online');
         });
-      console.log(res, 'delete999t');
+
       return res;
     } else {
       // Offline mode
@@ -217,13 +215,13 @@ export const deleteTagAsync = async (tagId, isConnected,tagData) => {
       //   JSON.stringify(tagData),
       //   isConnected,
       // );
-      console.log('No internet connection, saving delete operation for later');
+
       // Assuming you have a function to handle offline delete operations
-      return { success: true, offline: true };
+      return {success: true, offline: true};
     }
   } catch (error) {
     console.error('Error in deleteTagAsync:', error);
-    return { success: false, error: error.message };
+    return {success: false, error: error.message};
   }
 };
 

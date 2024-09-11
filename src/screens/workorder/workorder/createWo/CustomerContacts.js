@@ -85,9 +85,8 @@ const CustomerContacts = ({route, navigation}) => {
 
   const getCustomerContactsList = React.useCallback(async () => {
     try {
-      console.log(route?.params?.customerIdforContact, 'line8768676');
       const res = await getContactList(route?.params?.customerIdforContact);
-      console.log(res, 'line89898989jasg');
+
       const reverse = res.reverse();
       setcustomerAllContactsList(reverse);
       // network ? setCustomerList(res.data) : setCustomerList(res);

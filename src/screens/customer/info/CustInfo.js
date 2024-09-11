@@ -180,7 +180,7 @@ const CustInfo = ({route, navigation, data}) => {
       setcustomerAllContactsList(res);
     } catch (error) {}
 
-    const TagsList = await getCusttagDetails(sono, route?.params?.custItem);
+    const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -284,7 +284,7 @@ const CustInfo = ({route, navigation, data}) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         route?.params?.custItem,
-        10,
+        notesTagsTypes.customer,
         route?.params?.wonum,
       );
 
@@ -962,7 +962,7 @@ const CustInfo = ({route, navigation, data}) => {
               handleClearAction={handleClearAction}
               customertag={true}
               uuid={uuid}
-              referenceType={10}
+              referenceType={notesTagsTypes.customer}
             />
 
             <AddMemoryBoardNote

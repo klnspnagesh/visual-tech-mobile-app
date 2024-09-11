@@ -46,7 +46,7 @@ export const getAllStatusFromdb = async () => {
               let row = results.rows.item(i);
               finalResult.push(row);
             }
-            console.log(finalResult, 'line72444');
+
             // Resolve the promise with the finalResult array
             resolve(finalResult);
           },
