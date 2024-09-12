@@ -399,7 +399,7 @@ const CustInfo = ({route, navigation, data}) => {
                             //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
                             // )
                             Linking.openURL(
-                              `https://www.google.com/maps?q=${customerData?.latitude},${customerData?.longitude}`,
+                              `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
                             )
                           }>
                           <View style={styles.imageicons}>

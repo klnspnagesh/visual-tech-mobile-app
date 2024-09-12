@@ -1085,7 +1085,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
               onScroll={handleScroll}
             />
-            <View style={{marginBottom: 20}} />
+            {selectedWorkflows.length > 0 ||
+            previousSelecetedWorkflows.length > 0 ? (
+              <View style={{padding: 0}} />
+            ) : (
+              <View style={{paddingBottom: 200}} />
+            )}
+
             {/* {selectedWorkflows.length > 0 && ( */}
             <View
               style={{
@@ -1095,7 +1101,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   selectedWorkflows.length > 0 ||
                   previousSelecetedWorkflows.length > 0
                     ? (WINDOWHEIGHT * 45) / 500
-                    : (WINDOWHEIGHT * 45) / 130,
+                    : (WINDOWHEIGHT * 43) / 130,
                 right: 0,
               }}>
               {!isArrowDown && (

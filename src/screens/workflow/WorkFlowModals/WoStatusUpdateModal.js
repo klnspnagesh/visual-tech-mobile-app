@@ -53,6 +53,7 @@ const WoStatusUpdateModal = ({
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
   const [prvStatus, setPrvStatus] = useState(status);
+  const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
@@ -199,7 +200,8 @@ const WoStatusUpdateModal = ({
   //   const fetchAllStatus = async () => {
   //     try {
   //       const data = await getAllStatusFromdb();
-  //       console.log(data, 'line205555');
+
+  //       setallStatus(data);
   //     } catch (err) {
   //       console.error('Failed to fetch statuses:', err);
   //       // setError(err);
@@ -310,6 +312,20 @@ const WoStatusUpdateModal = ({
                     </View>
                   </TouchableOpacity>
                 </View>
+
+                {/* <View style={styles.statusView}>
+                  {allStatus?.map(item => (
+                    <View style={styles.rowStyle}>
+                      <Icon
+                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                        color={Colors.black}
+                        style={styles.iconStyle}
+                      />
+                      <Text>{item.status}</Text>
+                    </View>
+                  ))}
+                </View> */}
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>

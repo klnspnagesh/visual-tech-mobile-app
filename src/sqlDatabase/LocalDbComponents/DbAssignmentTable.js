@@ -6,11 +6,8 @@ export const insertWOinAssignmentTable = (
   scheduled,
   scheduled_time,
 ) => {
-  console.log(presentWorkOrder, scheduled, scheduled_time, 'line939393');
-
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      // Step 1: Check if work_order_id exists
       tx.executeSql(
         'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ?',
         [presentWorkOrder?.work_order_id],
@@ -18,8 +15,6 @@ export const insertWOinAssignmentTable = (
           const count = result.rows.item(0).count;
 
           if (count > 0) {
-            console.log(presentWorkOrder, 'line3111');
-            // Step 2a: If exists, update the work order
             tx.executeSql(
               'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, technician_code = ?, interface_number = ? WHERE work_order_id = ?',
               [
@@ -35,9 +30,7 @@ export const insertWOinAssignmentTable = (
                 presentWorkOrder.work_order_id,
               ],
               async (innertx, updateResults) => {
-                console.log(updateResults, 'keaokh');
                 if (updateResults.rowsAffected > 0) {
-                  // Fetch updated record
                   innertx.executeSql(
                     'SELECT * FROM assignment WHERE work_order_id = ?',
                     [presentWorkOrder.work_order_id],
@@ -50,7 +43,7 @@ export const insertWOinAssignmentTable = (
                         },
                         success: true,
                       };
-                      console.log(dataObj, 'lineasdasduyt');
+
                       resolve(dataObj);
                     },
                     error => {
@@ -68,8 +61,6 @@ export const insertWOinAssignmentTable = (
               },
             );
           } else {
-            console.log(presentWorkOrder, 'presentWorkOrder');
-            // Step 2b: If not exists, insert the work order
             tx.executeSql(
               'INSERT INTO assignment (assignment_id, sponsor_id, work_order_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
               [
@@ -99,7 +90,7 @@ export const insertWOinAssignmentTable = (
                         },
                         success: true,
                       };
-                      console.log(dataObj, 'lineuyt');
+
                       resolve(dataObj);
                     },
                     error => {

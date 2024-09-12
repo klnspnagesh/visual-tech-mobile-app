@@ -57,6 +57,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: 'black',
+    width: (WINDOWWIDTH * 70) / 100,
   }),
   woNumView: {
     flex: 1,
@@ -72,7 +73,8 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEditmainView: {
     flexDirection: 'row',
-
+    // padding: 5,
+    // backgroundColor: 'red',
     // paddingVertical: 4,
     paddingHorizontal: 6,
   },

@@ -216,7 +216,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     // const utcScheduledDate = CombinedScheduledDate.utcOffset(0);
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
-    console.log(formattedscheduledDate, 'linedara');
 
     const CombinedScheduledTime = moment(
       `${
@@ -286,9 +285,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         show_on_grid: true,
       };
-      console.log(createWorkOrderData, 'line26567u');
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'line2911');
+
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -384,7 +383,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             try {
               if (results.rows.length > 0) {
                 const workOrderDetails = results.rows.item(0);
-                console.log(workOrderDetails, 'workOrderDetails');
+
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
@@ -403,7 +402,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 const technicianId = await getTechniciansList(
                   workOrderDetails.technician_code,
                 );
-                console.log(workOrderDetails, 'line7465465');
+
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,
                   'HH:mm:ssZ',
@@ -545,7 +544,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const ValidationsFun = async () => {
-    console.log(workOrderData, 'line8989898');
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
@@ -688,7 +686,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const renderCallType = (item, index, isSelected) => {
-    console.log(item, 'line661');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
@@ -721,7 +718,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getStatusList = async () => {
     const res = await getAllStatusFromdb();
-    console.log(res, 'allssssssssstatus');
     setstatusType(res.data);
     // setgetWoType(JSON.parse(res[0].browse_data));
   };

@@ -160,7 +160,6 @@ const TagSearch = ({navigation, route}) => {
       try {
         // const network = await InternetConnectionCheck();
         const res = await postTagsAsync(textSearch);
-
         setsearchResults(res?.data);
         // network ? setTechnicianList(res.data) : setTechnicianList(res);
       } catch (error) {}

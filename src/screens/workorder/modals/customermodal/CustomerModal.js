@@ -78,7 +78,10 @@ const CustomerModal = ({
                         style={CustomerModalStyles.custImage(iconSize)}
                       />
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(
+                          fontSize,
+                          orientation,
+                        )}
                         text={customerItem?.Customer?.name}
                       />
                     </View>

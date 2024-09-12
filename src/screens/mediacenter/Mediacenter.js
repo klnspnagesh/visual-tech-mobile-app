@@ -208,6 +208,7 @@ const Mediacenter = ({route, navigation}) => {
       />
       {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
+
       <ScrollView>
         <Collapse
           isExpanded={GalleryExpanded}
@@ -228,16 +229,29 @@ const Mediacenter = ({route, navigation}) => {
               </View>
             </TouchableOpacity>
           </CollapseHeader>
+
           <CollapseBody>
-            <View style={{flex: 1, alignItems: 'center'}}>
-              {memoryBoardNote?.map((item, index) => (
-                <MemoryBoardNoteItem
-                  key={index}
-                  item={item}
-                  removeItem={removeItem}
-                />
-              ))}
-            </View>
+            {memoryBoardNote.length > 0 ? (
+              <View style={{flex: 1, alignItems: 'center'}}>
+                {memoryBoardNote?.map((item, index) => (
+                  <MemoryBoardNoteItem
+                    key={index}
+                    item={item}
+                    removeItem={removeItem}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: (WINDOWWIDTH * 80) / 100,
+                }}>
+                <Text>No Memory Board data</Text>
+              </View>
+            )}
           </CollapseBody>
         </Collapse>
         {/*
