@@ -277,6 +277,7 @@ const Notes = ({route, navigation}) => {
   useFocusEffect(
     React.useCallback(() => {
       if (custnotes === true) {
+        // Alert.alert('called');
         getcustomerpageNotes();
       } else {
         getdetailspageNotes();
@@ -352,12 +353,13 @@ const Notes = ({route, navigation}) => {
 
                   action: Strings.WORKORDERNOTE,
                   flag: true,
-                  isCustomerNotes: false,
+                  isCustomerNotes: isCustomerNotes,
                   isWorkflowsAdd: true,
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
                   identifier: isCustomerNotes,
+                  // custnotes: true,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
                 navigation: navigation,

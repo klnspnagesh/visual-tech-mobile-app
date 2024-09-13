@@ -58,6 +58,8 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: 'black',
     width: (WINDOWWIDTH * 70) / 100,
+
+    textAlign: 'center',
   }),
   woNumView: {
     flex: 1,

@@ -338,15 +338,33 @@ const AddEditNote = ({navigation, route}) => {
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            handleCustomerSelectedNoteId(+res?.data?.note?.id);
-            await saveUserInLocalStorageAsync(
-              +res?.data?.note?.id,
-              'SelectedNoteId',
-            );
+            // handleCustomerSelectedNoteId(res?.data?.note?.id);
+            // await saveUserInLocalStorageAsync(
+            //   res?.data?.note?.id,
+            //   'SelectedNoteId',
+            // );
             setDiscription('');
             setTitle('');
+            // SubNavigation({
+            //   navigation: navigation.goBack(),
+            // });
             SubNavigation({
-              navigation: navigation.goBack(),
+              to: NOTES,
+              params: {
+                sono: sono,
+                jobStatus: prevStatus,
+                custNo: custNo,
+                customerName: customerName,
+                action: Strings.WORKORDERNOTE,
+                work_order_workflow_id: work_order_workflow_id,
+                workorder_step_id: workorder_step_id,
+                selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                navigateTwoStop: navigateTwoStop,
+                custnotes: true,
+                // action: action,
+              },
+
+              navigation: navigation,
             });
           }
         } else {

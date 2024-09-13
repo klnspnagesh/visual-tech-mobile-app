@@ -239,7 +239,13 @@ const CustomerEditScreen = ({route, navigation}) => {
           <View>
             <Image
               source={BACK_ICON}
-              style={{justifyContent: 'center', alignItems: 'center', size}}
+              size={20}
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: 40,
+                width: 30,
+              }}
             />
           </View>
         </TouchableOpacity>
