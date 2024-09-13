@@ -104,7 +104,7 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          'SELECT * FROM work_order_workflow_step',
           [],
           (_, {rows}) => {
             const data = rows.raw();

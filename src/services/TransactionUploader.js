@@ -233,8 +233,12 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
     } else if (transactions[0].table_name === 'work_order_workflow') {
       const jsonData = JSON.parse(transactions[0].transaction_data);
-      bodyData = jsonData,
+      bodyData = jsonData;
       transType = transactions[0].transaction_type === 'Add' ? 'Add work_order_workflow' : 'Edit work_order_workflow';
+    } else if (transactions[0].table_name === 'work_order_workflow_steps') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData,
+      transType = transactions[0].transaction_type === 'Add' ? 'Add work_order_workflow_steps' : 'Edit work_order_workflow_steps';
     } else {
     }
     console.log(transactions[0].request_uri,"main999t")

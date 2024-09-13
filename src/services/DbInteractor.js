@@ -18,6 +18,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbTags';
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
+import { getUserFromStorageAsync } from './LocalStorage';
 import {uploadTransactions} from './TransactionUploader';
 import {UpdateTransactionInUUID} from './uuidOperations';
 import { UpdateWork_Order_Workflow } from './WorkFlowService';
@@ -135,6 +136,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateWork_Order_Workflow(data,clientId);
       await UpdateWork_Order_WorkflowDependency(clientId,data?.workflow?.workflowId);
       break;
+
+      case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
+        await UpdateTransactionFun(
+          transID,
+          data?.woworkflowstepId?.workflowStepId,
+          JSON.stringify(data),
+        );
+        await UpdateWork_Order_Workflow(data,clientId);
+        break;
+
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -608,4 +619,7 @@ const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
       );
     });
   });
-}
+};
+
+
+

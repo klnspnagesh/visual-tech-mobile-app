@@ -77,8 +77,8 @@ export const createWorkOrderasync = async (
       const res = await insertWorkOrderOfflineDb(
         createWorkOrderData,
         transId[0].transaction_id,
-        scheduled,
-        scheduled_time,
+        createWorkOrderData?.scheduled,
+        createWorkOrderData?.scheduled_time,
       );
       return res;
     } else {

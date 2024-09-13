@@ -484,7 +484,7 @@ export const InsertWorkorderstep = async inpObj => {
 
     await insertTransactionFun(
       'work_order_workflow_steps',
-      'add',
+      'Add',
       0,
       false,
       inpObj?.uuid_id,
@@ -675,6 +675,59 @@ export const UpdateWork_Order_Workflow = (data,clientId) => {
           ],
           (_, results) => {
             console.log('Transactions work_order_workflow Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('Transactions work_order_workflow Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        console.error('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+};
+
+
+
+
+export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
+  console.log(data, "UpdateWork_Order_Workflow999t",clientId);
+
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow_step 
+              SET work_order_id = ?, 
+                  work_order_workflow_step_id = ?, 
+                  content_note = ?, 
+                  attachment_id_list = ?, 
+                  created_by = ?, 
+                  modified_by = ?, 
+                  created_date = ?, 
+                  modified_date = ?, 
+                  sponsor_id = ?, 
+                  work_order_workflow_id = ?,  
+              WHERE work_order_workflow_step_id = ?`,
+          [
+            data?.woworkflowstepId?.mobileTranslog?.data?.work_order_id,                   // work_order_id
+            data?.woworkflowstepId?.workflowStepId,                // workflow_step_id
+            data?.woworkflowstepId?.mobileTranslog?.content_note || '',              // content_note
+            JSON.stringify(data?.woworkflowstepId?.mobileTranslog?.attachment_list || []), // attachment_id_list as a stringified array
+            data?.woworkflowstepId?.mobileTranslog?.created_by || '',          // created_by
+            data?.woworkflowstepId?.mobileTranslog?.modified_by || '',         // modified_by
+            data?.woworkflowstepId?.mobileTranslog?.created_date || '',           // created_date
+            data?.woworkflowstepId?.mobileTranslog?.modified_date || '',          // modified_date
+            data?.woworkflowstepId?.mobileTranslog?.sponsor_id,                      // sponsor_id
+            data?.woworkflowstepId?.mobileTranslog?.data.work_order_workflow_id,           // work_order_workflow_id
+            clientId,      // WHERE condition: work_order_workflow_step_id
+          ],
+          (_, results) => {
+            console.log('Transactions work_order_workflow Update Successful:', results);
             resolve(results);
           },
           (_, error) => {
