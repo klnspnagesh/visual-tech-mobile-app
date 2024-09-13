@@ -706,6 +706,7 @@ export const transactionType = {
   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
   TYPE_ADD_TAGS: 'Add Tags',
   TYPE_EDIT_TAGS: 'Edit Tags',
+  TYPE_ADD_WORK_FLOW:'Add work_order_workflow',
 };
 
 export const transactionTypePriority = {

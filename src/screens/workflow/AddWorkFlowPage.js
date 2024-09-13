@@ -10,6 +10,7 @@ import {
   ScrollView,
   FlatList,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -31,7 +32,7 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
+import {ComStatus, WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -70,6 +71,8 @@ import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid 
 import NotesStyles from '../notes/notesStyles';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import generateUuid  from '../../services/generateUuid';
+import DeviceInfo from 'react-native-device-info';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -108,10 +111,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
-  const [isScrollDown, setIsScrollDown] = React.useState(false);
+ const [uuidNum,setUuidNum] = React.useState();
+ const [trigger,setTrigger] = React.useState(false);
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
-
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
       ...prevState,
@@ -137,6 +140,32 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     fetchData();
     setIndicatorLoad(false);
   }, [sono]);
+
+  useEffect(() => {
+    if (trigger) {
+     generateUuid();
+    }
+    setTrigger(false);
+  },[trigger]);
+
+  const generateUuid = async () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    let res = await DeviceInfo.getUniqueId();
+    // UUID format: device id, dd-mm-yy, hr-min-sec
+    if (Platform.OS === 'ios') {
+      res = res.replace(/-/g, '');
+    }
+    setUuidNum(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
+    return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+  };
+
+  console.log(uuidNum,trigger,"mmmmmm")
 
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
@@ -299,19 +328,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     ]);
   };
 
-  const insertworkorderstep = async (
+const insertworkorderstep = async (
     workorder_step_id,
     workflowstepitem,
     workorder_workflow_id,
     user,
     Today,
+    workflow_id,
   ) => {
     // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number,workflow_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,? , ?)',
           [
             workorder_step_id,
             sono,
@@ -327,6 +357,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             '',
             0,
             0,
+            workflow_id
           ],
           (_tx, wostep) => {
             tx.executeSql(
@@ -405,138 +436,405 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
+  // function insertData(selOptions, wono, user, Today) {
+  //   return new Promise(async (resolve, reject) => {
+  //     try {
+  //       const promises = [];
+  //       let data = [];
+  //       for (const it of selOptions) {
+  //         let workorder_workflow_id = 0;
+  //         let woworkflowres;
+  //          data.push({
+  //           workflow: it?.workflow_id,
+  //           label: it?.workflow_name,
+  //           notes: it?.note || '',
+  //         });
+  //         console.log(data,"mmmm9999t")
+  //           try {
+  //             woworkflowres = await InsertWorkorderWorkFlow({   //api call
+  //               work_order_id: JSON.parse(wono),
+  //               label: it?.workflow_name,
+  //               notes: it?.note || '',
+  //               workflow_id: it?.workflow_id,
+  //               isConnected:isConnected,
+  //               uuid_id:uuid_id,
+  //               data,
+  //             });
+  //             console.log(woworkflowres,'liz9999t');
+
+  //             if (woworkflowres.success) {
+  //               workorder_workflow_id = woworkflowres.data.woworkflowId;
+  //             }
+  //           } catch (error) {}
+  //         // } else {
+  //         //   workorder_workflow_id = await getMaxWoworkflowId();
+  //         // }
+  //         console.log(workorder_workflow_id,"imp999t")
+  //         const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  //         promises.push(
+  //           new Promise((resolve, reject) => {
+  //             db.transaction(
+  //               tx => {
+  //                 tx.executeSql(
+  //                   'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+  //                   [
+  //                     it.workflow_id,
+  //                     workorder_workflow_id,
+  //                     sono,
+  //                     sponsor_id,
+  //                     it.workflow_name,
+  //                     it?.note || null,
+  //                     user,
+  //                     Today,
+  //                   ],
+  //                   (_tx, woworkflow) => {
+  //                     if (woworkflow.rowsAffected > 0) {
+  //                       if (internetConnection) {
+  //                         // insertTransactionFun(
+  //                         //   'work_order_workflow',
+  //                         //   'add',
+  //                         //   workorder_workflow_id,
+  //                         //   true,
+  //                         //   workorder_workflow_id,
+  //                         // );
+  //                       }
+  //                     }
+
+  //                     tx.executeSql(
+  //                       'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
+  //                       [it.workflow_id],
+  //                       (_txres, workflowstepresults) => {
+  //                         const workflowsteparray = [];
+  //                         for (
+  //                           let i = 0;
+  //                           i < workflowstepresults.rows.length;
+  //                           i++
+  //                         ) {
+  //                           workflowsteparray.push(
+  //                             workflowstepresults.rows.item(i),
+  //                           );
+  //                         }
+  //                         const promises = workflowsteparray.map(
+  //                           async (workflowstepitem, index) => {
+  //                             let workorder_step_id = 0;
+  //                               try {
+  //                                 const response = await InsertWorkorderstep({
+  //                                   work_order_id: sono,
+  //                                   workflow_id: workflowstepitem.workflow_id,
+  //                                   step_id: workflowstepitem.workflow_step_id,
+  //                                   attachment_list: 0,
+  //                                   content_note: '',
+  //                                   workorder_workflow_id:
+  //                                   workorder_workflow_id,
+  //                                   isConnected:isConnected,
+  //                                   uuid_id:uuid_id,
+  //                                 });
+
+  //                                 if (response.success) {
+  //                                   workorder_step_id =
+  //                                     response.data.woworkflowstepId;
+  //                                 }
+  //                               } catch (ex) {
+
+  //                               }
+  //                               console.log(workorder_step_id,"imp999t")
+  //                             const resultwostep = await insertworkorderstep(
+  //                               workorder_step_id,
+  //                               workflowstepitem,
+  //                               workorder_workflow_id,
+  //                               user,
+  //                               Today,
+  //                             );
+
+  //                             return resultwostep;
+  //                           },
+  //                         );
+
+  //                         Promise.all(promises)
+  //                           .then(results => {
+  //                             resolve();
+  //                           })
+  //                           .catch(error => {
+  //                             reject(error);
+  //                           });
+  //                       },
+  //                     );
+  //                   },
+  //                 );
+  //               },
+  //               error => {
+  //                 reject(error);
+  //               },
+  //             );
+  //           }),
+  //         );
+  //       }
+
+  //       Promise.all(promises)
+  //         .then(() => {
+  //           setSpinnerSave(false);
+  //           // All tasks completed successfully, navigate here
+  //           navigation.goBack();
+  //           // SubNavigation({
+  //           //   to: TOP_TABS_NAVIGATION,
+  //           //   params: { ...route?.params, isRefresh: true },
+  //           //   navigation: navigation,
+  //           // });
+  //           resolve();
+  //         })
+  //         .catch(error => {
+  //           reject(error);
+  //         });
+  //     } catch (error) {
+  //       reject(error);
+  //     }
+  //   });
+  // }
+
   function insertData(selOptions, wono, user, Today) {
     return new Promise(async (resolve, reject) => {
       try {
         const promises = [];
+        let data = [];
+        let offlineData = []
+        let workorder_workflow_id = 0;  // Declare outside the loop
+        let woworkflowres;
+  
+        // Accumulate data in one go
         for (const it of selOptions) {
-          let workorder_workflow_id = 0;
-          let woworkflowres;
-          try {
-            woworkflowres = await InsertWorkorderWorkFlow({
-              work_order_id: JSON.parse(wono),
+          if (isConnected === true ){
+            data.push({
+              workflow: it?.workflow_id,
               label: it?.workflow_name,
               notes: it?.note || '',
-              workflow_id: it?.workflow_id,
-              isConnected: isConnected,
-              uuid_id: uuid_id,
+              uuid_id:it?.uuid_id,
             });
+          } else if (isConnected === false){
+            data.push({
+              workflow: it?.workflow_id,
+              label: it?.workflow_name,
+              notes: it?.note || '',
+              uuid_id:it?.uuid_id,
+            });
+            offlineData.push({
+              workflow: it?.workflow_id,
+              label: it?.workflow_name,
+              notes: it?.note || '',
+              uuid_id:it?.uuid_id,
+            });
+          }
+        }
+        console.log(data,'nnnnnnnnnnnnnn',offlineData);
+        // Make API call after the loop, when all data has been accumulated
+        try {
+          woworkflowres = await InsertWorkorderWorkFlow({
+            work_order_id: JSON.parse(wono),
+            label: selOptions[0]?.workflow_name,
+            notes: selOptions[0]?.note || '',
+            workflow_id: selOptions[0]?.workflow_id,
+            isConnected: isConnected,
+            uuid_id:data?.uuid_id,
+            data,
+            offlineData,
+          });
 
-            if (woworkflowres.success) {
-              workorder_workflow_id = woworkflowres.data.woworkflowId;
-            }
-          } catch (error) {}
-          // } else {
-          //   workorder_workflow_id = await getMaxWoworkflowId();
-          // }
+          console.log('API response',woworkflowres);
 
-          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-          promises.push(
-            new Promise((resolve, reject) => {
-              db.transaction(
-                tx => {
-                  tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-                    [
-                      it.workflow_id,
-                      workorder_workflow_id,
-                      sono,
-                      sponsor_id,
-                      it.workflow_name,
-                      it?.note || null,
-                      user,
-                      Today,
-                    ],
-                    (_tx, woworkflow) => {
-                      if (woworkflow.rowsAffected > 0) {
-                        if (internetConnection) {
-                          // insertTransactionFun(
-                          //   'work_order_workflow',
-                          //   'add',
-                          //   workorder_workflow_id,
-                          //   true,
-                          //   workorder_workflow_id,
-                          // );
-                        }
-                      }
-
+          if (woworkflowres.length > 0) {
+            const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+            for (let data of woworkflowres){
+              console.log(data,"prob999t")
+              promises.push(
+                new Promise((resolve, reject) => {
+                  db.transaction(
+                    tx => {
                       tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
-                        [it.workflow_id],
-                        (_txres, workflowstepresults) => {
-                          const workflowsteparray = [];
-                          for (
-                            let i = 0;
-                            i < workflowstepresults.rows.length;
-                            i++
-                          ) {
-                            workflowsteparray.push(
-                              workflowstepresults.rows.item(i),
-                            );
+                        'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                        [
+                          data?.data?.workflow?.mobileTranslog?.data?.workflow_id,
+                          data?.data?.workflow?.workflowId,
+                          sono,
+                          sponsor_id,
+                          data?.data?.workflow?.mobileTranslog?.data?.label,
+                          data?.data?.workflow?.mobileTranslog.data?.note || null,
+                          user,
+                          Today,
+                        ],
+                        (_tx, woworkflow) => {
+                          if (woworkflow.rowsAffected > 0) {
+                            if (internetConnection) {
+                              // insertTransactionFun('work_order_workflow', 'add', workorder_workflow_id, true, workorder_workflow_id);
+                            }
                           }
-                          const promises = workflowsteparray.map(
-                            async (workflowstepitem, index) => {
-                              let workorder_step_id = 0;
-                              try {
-                                const response = await InsertWorkorderstep({
-                                  work_order_id: sono,
-                                  workflow_id: workflowstepitem.workflow_id,
-                                  step_id: workflowstepitem.workflow_step_id,
-                                  attachment_list: 0,
-                                  content_note: '',
-                                  workorder_workflow_id: workorder_workflow_id,
-                                  isConnected: isConnected,
-                                  uuid_id: uuid_id,
-                                });
+                          tx.executeSql(
+                            'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
+                            [data?.data?.workflow?.mobileTranslog?.data?.workflow_id],
+                            async (_txres, workflowstepresults) => {
+                              const workflowsteparray = [];
+                              const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+                              for (let i = 0; i < workflowstepresults.rows.length; i++) {
+                                await delay(10);
+                                let uuid_workflowstepresults  = await generateUuid();
+                                let stepResult = workflowstepresults.rows.item(i);
+                                const updatedStepResult = {
+                                  ...stepResult,   // Spread the original step result object
+                                  uuid_id: uuid_workflowstepresults,  // Add the new uuid_id
+                                };
+                                workflowsteparray.push(updatedStepResult);
+                              }
+                              console.log(workflowsteparray,'assssssssssss');
+                              const stepPromises = workflowsteparray.map(async (workflowstepitem) => {
+                                let workorder_step_id = 0;
+                                try {
+                                  const response = await InsertWorkorderstep({
+                                    work_order_id: sono,
+                                    workflow_id: workflowstepitem.workflow_id,
+                                    step_id: workflowstepitem.workflow_step_id,
+                                    attachment_list: 0,
+                                    content_note: '',
+                                    workorder_workflow_id: data?.data?.workflow?.workflowId,
+                                    isConnected: isConnected,
+                                    uuid_id: workflowstepitem?.uuid_id,
+                                  });
 
-                                if (response.success) {
-                                  workorder_step_id =
-                                    response.data.woworkflowstepId;
+                                  console.log(response,"prob999t")
+
+
+                                  if (response.success) {
+                                    workorder_step_id = response.data.woworkflowstepId?.workflowStepId;
+                                  }
+                                } catch (ex) {
+                                  console.error("Error inserting workorder step", ex);
                                 }
-                              } catch (ex) {}
 
-                              const resultwostep = await insertworkorderstep(
-                                workorder_step_id,
-                                workflowstepitem,
-                                workorder_workflow_id,
-                                user,
-                                Today,
-                              );
+                                const resultwostep = await insertworkorderstep(
+                                  workorder_step_id,
+                                  workflowstepitem,
+                                  data?.data?.workflow?.workflowId,
+                                  user,
+                                  Today,
+                                  workflowstepitem.workflow_id,
+                                );
 
-                              return resultwostep;
+                                return resultwostep;
+                              });
+
+                              Promise.all(stepPromises)
+                                .then(() => {
+                                  resolve();
+                                })
+                                .catch(error => {
+                                  reject(error);
+                                });
                             },
                           );
-
-                          Promise.all(promises)
-                            .then(results => {
-                              resolve();
-                            })
-                            .catch(error => {
-                              reject(error);
-                            });
                         },
                       );
                     },
+                    error => {
+                      reject(error);
+                    }
                   );
-                },
-                error => {
-                  reject(error);
-                },
+                })
               );
-            }),
-          );
+            }
+          }
+        } catch (error) {
+          console.error("Error in API call InsertWorkorderWorkFlow", error);
         }
+  
+        // for (const it of selOptions) {
+        //   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  
+        //   // Add database insertion logic here, using the accumulated workorder_workflow_id
+        //   promises.push(
+        //     new Promise((resolve, reject) => {
+        //       db.transaction(
+        //         tx => {
+        //           tx.executeSql(
+        //             'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+        //             [
+        //               it.workflow_id,
+        //               workorder_workflow_id,
+        //               sono,
+        //               sponsor_id,
+        //               it.workflow_name,
+        //               it?.note || null,
+        //               user,
+        //               Today,
+        //             ],
+        //             (_tx, woworkflow) => {
+        //               if (woworkflow.rowsAffected > 0) {
+        //                 if (internetConnection) {
+        //                   // insertTransactionFun('work_order_workflow', 'add', workorder_workflow_id, true, workorder_workflow_id);
+        //                 }
+        //               }
+  
+        //               tx.executeSql(
+        //                 'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
+        //                 [it.workflow_id],
+        //                 (_txres, workflowstepresults) => {
+        //                   const workflowsteparray = [];
+        //                   for (let i = 0; i < workflowstepresults.rows.length; i++) {
+        //                     workflowsteparray.push(workflowstepresults.rows.item(i));
+        //                   }
+
+        //                   const stepPromises = workflowsteparray.map(async (workflowstepitem) => {
+        //                     let workorder_step_id = 0;
+        //                     try {
+        //                       const response = await InsertWorkorderstep({
+        //                         work_order_id: sono,
+        //                         workflow_id: workflowstepitem.workflow_id,
+        //                         step_id: workflowstepitem.workflow_step_id,
+        //                         attachment_list: 0,
+        //                         content_note: '',
+        //                         workorder_workflow_id: workorder_workflow_id,
+        //                         isConnected: isConnected,
+        //                         uuid_id: uuid_id,
+        //                       });
+  
+        //                       if (response.success) {
+        //                         workorder_step_id = response.data.woworkflowstepId;
+        //                       }
+        //                     } catch (ex) {
+        //                       console.error("Error inserting workorder step", ex);
+        //                     }
+  
+        //                     const resultwostep = await insertworkorderstep(
+        //                       workorder_step_id,
+        //                       workflowstepitem,
+        //                       workorder_workflow_id,
+        //                       user,
+        //                       Today
+        //                     );
+                            
+        //                     return resultwostep;
+        //                   });
+  
+        //                   Promise.all(stepPromises)
+        //                     .then(() => {
+        //                       resolve();
+        //                     })
+        //                     .catch(error => {
+        //                       reject(error);
+        //                     });
+        //                 },
+        //               );
+        //             },
+        //           );
+        //         },
+        //         error => {
+        //           reject(error);
+        //         }
+        //       );
+        //     })
+        //   );
+        // }
 
         Promise.all(promises)
           .then(() => {
             setSpinnerSave(false);
-            // All tasks completed successfully, navigate here
             navigation.goBack();
-            // SubNavigation({
-            //   to: TOP_TABS_NAVIGATION,
-            //   params: { ...route?.params, isRefresh: true },
-            //   navigation: navigation,
-            // });
             resolve();
           })
           .catch(error => {
@@ -547,6 +845,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }
     });
   }
+
+
   const forEachRemoveWorkflows = React.useCallback(
     async rec => {
       try {
@@ -645,11 +945,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   EslintIssues && handleDeleteWorkflow;
-
-  const handleOptionSelect = opt => {
+console.log(selectedOptions,"sat999t")
+  const handleOptionSelect = async(opt) => {
     const option = {
       ...opt,
-      workflow_id2: uuid.v4(),
+      uuid_id:await generateUuid(),
     };
     const isSelected = selectedOptions.some(
       selectedOption => selectedOption.workflow_id === option.workflow_id,
@@ -821,14 +1121,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   const renderWoAddItem = ({item}) => (
     <TouchableOpacity
-      onPress={() => {
+      onPress={async() => {
         if (existById(item?.workflow_id)) {
           setOptinalSelected(item);
           setWorkflowIsOnWorkOrderModalVisible(
             !workflowIsOnWorkOrderModalVisible,
           );
+          setTrigger(!trigger);
+          const uuid = await generateUuid();
+          setUuidNum(uuid);
         } else {
           handleOptionSelect(item);
+          setTrigger(!trigger);
+          const uuid = await generateUuid();
+          setUuidNum(uuid);
         }
       }}
       key={item.workflow_name}

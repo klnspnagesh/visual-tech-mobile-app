@@ -94,6 +94,9 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
+    // selectUUID2();
+    // selectUUID3();
+    // UpdateWork_Order_WorkflowDependency(client_id,server_id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
@@ -105,6 +108,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log("pressure999tTransactions",data)
             resolve(data);
           },
           (_, error) => {
@@ -114,6 +118,92 @@ const Workorder = ({navigation, route}) => {
       });
     });
   };
+
+
+//  const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
+//     return new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
+//           [],
+//           async (_, { rows }) => {
+//             const data = await rows.raw();
+//             console.log(data,"pressure999t2work_order_workflow")
+//             const result = data.map(async (item,index)=>{
+//                  const TransacData =  await JSON.parse(item.transaction_data);
+//                  let clientID = TransacData?.client_id;
+//                  let url = TransacData?.request_uri;
+//                  let UpdatedData;
+//                  let UpDatedTransData;
+//                  if (TransacData?.data?.workorder_workflow_id === client_id){
+//                    UpdatedData = {
+//                     ...TransacData?.data,
+//                     workorder_workflow_id:server_id,
+//                   };
+//                  }
+//                  UpDatedTransData = {
+//                   ...TransacData,
+//                   data:UpdatedData,
+//                 };
+
+//                  console.log(UpDatedTransData,'pressure999t2work_order_workflow')
+//             });
+//             try {
+//               // Wait for all update operations to complete
+//               await Promise.all(result);
+//               resolve(data);
+//             } catch (error) {
+//               reject(error);
+//             }
+//           },
+//           (_, error) => {
+//             reject(error);
+//           },
+//         );
+//       });
+//     });
+//   }
+  
+
+
+  // const selectUUID2 = () => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM work_order_workflow ',
+  //         [],
+  //         (_, {rows}) => {
+  //           const data = rows.raw();
+  //           console.log("pressure999t2work_order_workflow",data)
+  //           resolve(data);
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
+
+  // const selectUUID3 = () => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM work_order_workflow_step',
+  //         [],
+  //         (_, {rows}) => {
+  //           const data = rows.raw();
+  //           console.log("pressure999t3work_order_workflow_step",data)
+  //           resolve(data);
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
+  
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
