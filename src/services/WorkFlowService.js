@@ -7,8 +7,9 @@ import {
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
-import { insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import db from '../sqlDatabase/SqliteMainDb';
+import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -395,6 +396,14 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         inpObj?.isConnected,
       );
 
+      const transId = await getTransactionIdFun(obj.uuid);
+
+      await  addTransactionInUUID(
+        data,
+        data?.uuid_id,
+      );
+
+
       console.log(obj, "9999999tttt");
 
       if (inpObj?.isConnected === true) {
@@ -419,11 +428,22 @@ export const InsertWorkorderWorkFlow = async inpObj => {
                 data?.uuid_id, // Client-TransactionId
                 resJson?.data ? JSON.stringify(resJson?.data) : null,
               );
+
+              await UpdateTransactionInUUID(
+                resJson?.data?.workflow,
+                transId[0].transaction_id, // Client-TransactionId
+                data?.uuid_id
+                ,
+              );
             }
             return resJson;
           });
         return res;
       } else if (inpObj?.isConnected === false && (inpObj?.data?.length > 0 || inpObj?.offlineData?.length > 0)) {
+        await UpdateTransactionIdInUUID(
+          transId[0].transaction_id, // Client-TransactionId
+          data?.uuid_id,
+        );
         return {
           success: true,
           data: {
@@ -460,7 +480,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 
 
 export const InsertWorkorderstep = async inpObj => {
-  console.log(inpObj,"obj999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =  DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflowStepsUuid';
@@ -492,6 +511,14 @@ export const InsertWorkorderstep = async inpObj => {
       JSON.stringify(obj),
       inpObj?.isConnected,
     );
+
+    const transId = await getTransactionIdFun(obj.uuid);
+
+    await  addTransactionInUUID(
+      inpObj,
+      inpObj?.uuid_id,
+    );
+
     if (inpObj?.isConnected === true){
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -519,11 +546,21 @@ export const InsertWorkorderstep = async inpObj => {
                 ? JSON.stringify(resJson?.data)
                 : null,
             );
+
+            await UpdateTransactionInUUID(
+              resJson?.data?.woworkflowstepId,
+              transId[0].transaction_id, // Client-TransactionId
+              inpObj?.uuid_id,
+            );
           }
           return resJson;
         });
         return res;
     } else {
+      await UpdateTransactionIdInUUID(
+        transId[0].transaction_id, // Client-TransactionId
+        inpObj?.uuid_id,
+      );
       return {
                 success: true,
                 data: {

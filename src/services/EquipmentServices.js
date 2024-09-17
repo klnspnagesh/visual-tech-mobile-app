@@ -36,7 +36,7 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    addTransactionInUUID(inpObj, inpObj?.uuid_id);
+    await addTransactionInUUID(inpObj, inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 

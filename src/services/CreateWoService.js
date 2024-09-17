@@ -37,7 +37,7 @@ export const createWorkOrderasync = async (
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    addTransactionInUUID(
+   await  addTransactionInUUID(
       createWorkOrderData,
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );

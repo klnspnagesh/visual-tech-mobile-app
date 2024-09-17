@@ -628,7 +628,7 @@ const insertworkorderstep = async (
         // Make API call after the loop, when all data has been accumulated
         try {
           woworkflowres = await InsertWorkorderWorkFlow({
-            work_order_id: JSON.parse(wono),
+            work_order_id:wono,
             label: selOptions[0]?.workflow_name,
             notes: selOptions[0]?.note || '',
             workflow_id: selOptions[0]?.workflow_id,

@@ -96,6 +96,7 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
+
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -268,7 +269,6 @@ const WorkFlow = ({
 
       [stepName]: {
         content_note: data,
-
         work_order_step_id: workorderstepId,
       },
     }));

@@ -59,7 +59,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
-    case transactionType.TYPE_EDIT_WORK_ORDER:
+      case transactionType.TYPE_EDIT_WORK_ORDER:
       await UpdateTransactionFun(
         transID,
         data?.workOrderResponse?.data?.work_order_id,
@@ -133,6 +133,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workflow?.workflowId,
         JSON.stringify(data),
       );
+      await UpdateTransactionInUUID(data?.workflow, transID, clientId);
       await UpdateWork_Order_Workflow(data,clientId);
       await UpdateWork_Order_WorkflowDependency(clientId,data?.workflow?.workflowId);
       break;
@@ -143,6 +144,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
           data?.woworkflowstepId?.workflowStepId,
           JSON.stringify(data),
         );
+        await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
         await UpdateWork_Order_Workflow(data,clientId);
         break;
 
@@ -374,6 +376,40 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 };
                 transaction_data = JSON.stringify(updatedData);
               }
+            } else if (transData?.table_name === 'work_order_workflow') {
+              const TransacData =  await JSON.parse(transData?.transaction_data);
+              clientId = transData?.client_id;
+              requestUrl = transData?.request_uri;
+              let UpdatedData;
+              let UpDatedTransData;
+              if (TransacData?.data?.work_order_id === clientUuid){
+                UpdatedData = {
+                 ...TransacData?.data,
+                 work_order_id:serverId,
+               };
+              }
+              UpDatedTransData = {
+               ...TransacData,
+               data:UpdatedData,
+             };
+             transaction_data = JSON.stringify(UpDatedTransData);
+            } else if (transData?.table_name === 'work_order_workflow_steps') {
+              const TransacData =  await JSON.parse(transData?.transaction_data);
+              clientId = transData?.client_id;
+              requestUrl = transData?.request_uri;
+              let UpdatedData;
+              let UpDatedTransData;
+              if (TransacData?.data?.work_order_id === clientUuid){
+                UpdatedData = {
+                 ...TransacData?.data,
+                 work_order_id:serverId,
+               };
+              }
+              UpDatedTransData = {
+               ...TransacData,
+               data:UpdatedData,
+             };
+             transaction_data = JSON.stringify(UpDatedTransData);
             } else {
               console.log('No URLs are updated for table:', transData?.table_name);
               continue;
