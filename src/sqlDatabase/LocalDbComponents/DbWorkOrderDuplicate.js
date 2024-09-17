@@ -1,7 +1,8 @@
 import React from 'react';
 import db from '../SqliteMainDb';
+import {insertWOinAssignmentTable} from './DbAssignmentTable';
 
-export const DbWorkOrderDuplicate = data => {
+export const DbWorkOrderDuplicate = (data, cID) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -63,22 +64,33 @@ export const DbWorkOrderDuplicate = data => {
             console.log('Insert results:', results);
 
             // Perform the SELECT operation to retrieve the inserted row
-            tx.executeSql(
-              'SELECT * FROM work_order WHERE work_order_id = ?',
-              [data.work_order_id],
-              (_, {rows}) => {
-                const insertedData = rows.raw(); // Get the inserted data
-                console.log('Inserted data:', insertedData);
+            if (results.rowsAffected > 0) {
+              console.log('WorkorderskjfskdjID:', typeof cID);
+              tx.executeSql(
+                'SELECT * FROM assignment WHERE work_order_id=?',
+                [Number(cID)],
+                (_, {rows}) => {
+                  const insertedData = rows.raw(); // Get the fetched data
+                  console.log('Last record:', insertedData[0]);
 
-                //insertint
-
-                resolve(insertedData); // Resolve with the inserted data
-              },
-              (_, error) => {
-                console.error('Error fetching inserted data:', error);
-                reject(error); // Reject if there's an error fetching data
-              },
-            );
+                  if (insertedData.length > 0) {
+                    const reswo = insertWOinAssignmentTable(
+                      data,
+                      insertedData[0]?.scheduled,
+                      insertedData[0]?.scheduled_time,
+                    );
+                    console.log(reswo, 'lineuuuuuu');
+                  }
+                  resolve(data);
+                },
+                (_, error) => {
+                  console.error(
+                    'Error fetching data from work_order table:',
+                    error,
+                  );
+                },
+              );
+            }
           },
           // Error callback for INSERT
           (_, error) => {

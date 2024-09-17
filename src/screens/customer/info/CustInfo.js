@@ -393,28 +393,36 @@ const CustInfo = ({route, navigation, data}) => {
 
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <View style={WoDetailsStyles.servicedateView}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            // Linking.openURL(
-                            //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                            // )
-                            Linking.openURL(
-                              `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
-                            )
-                          }>
-                          <View style={styles.imageicons}>
-                            <Image
-                              source={require('../../../assets/Images/Locimg.png')}
-                              style={styles.locImageStyle(iconSize)}
-                            />
-                            {/* <Icon
+                        {customerData[0]?.latitude &&
+                        customerData[0]?.longitude ? (
+                          <TouchableOpacity
+                            onPress={() =>
+                              // Linking.openURL(
+                              //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                              // )
+                              Linking.openURL(
+                                `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
+                              )
+                            }>
+                            <View style={styles.imageicons}>
+                              <Image
+                                source={require('../../../assets/Images/Locimg.png')}
+                                style={styles.locImageStyle(iconSize)}
+                              />
+                              {/* <Icon
                             name={'location'}
                             size={IconSizes.MEDIUM}
                             color={Colors.shadow}
                             style={WoDetailsStyles.iconsView}
                           /> */}
-                          </View>
-                        </TouchableOpacity>
+                            </View>
+                          </TouchableOpacity>
+                        ) : (
+                          <Image
+                            source={require('../../../assets/Images/Locimg.png')}
+                            style={styles.grayImg(iconSize)}
+                          />
+                        )}
 
                         <TouchableOpacity
                           onPress={item => {
@@ -1066,6 +1074,12 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     marginLeft: 5,
     marginTop: 1,
+  }),
+  grayImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'gray', // Change color to gray for the blurred icon
+    marginRight: 10,
   }),
   imageicons: {marginRight: 8},
   singleIcon: {marginRight: 5, marginTop: 2},

@@ -403,12 +403,14 @@ const WorkFlow = ({
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
+      console.log(it, 'line87487878');
       const flag = await findByRecordeRcentViewExists(
         10,
         it.work_order_workflow_id,
         notesTagsTypes.work_flow,
-        route?.params?.sono,
+        sono,
       );
+      console.log(flag, 'line99999999999');
       // getMemoryBoardworkflowInfo(it);
       setIsInMemoryBoard(flag);
     });
@@ -427,9 +429,11 @@ const WorkFlow = ({
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
-                const filteredData = memoryNoteData.filter(
-                  item => item.reference_type !== 100,
-                );
+                const filteredData = memoryNoteData;
+                // const filteredData = memoryNoteData.filter(
+                //   // item => item.reference_type !== 100,
+                //   item => item.reference_type,
+                // );
 
                 let res = await fetchSingeResultSet(filteredData);
 
@@ -988,7 +992,7 @@ const WorkFlow = ({
                           )}
                         </View>
 
-                        {it.isInMemoryBoard ? (
+                        {it.isInMemoryBoard || isInMemoryBoard ? (
                           <TouchableOpacity
                             onPress={() => {
                               setMemoryBoardPreview(!MemoryBoardPreview);

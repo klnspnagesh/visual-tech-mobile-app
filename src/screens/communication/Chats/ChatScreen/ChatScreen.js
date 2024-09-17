@@ -64,6 +64,7 @@ const ChatScreen = ({route, navigation}) => {
       setUserId(user);
       const res = await getContactsAsync();
       const deviceDetailsList = await getDeviceDetailsList();
+      console.log(deviceDetailsList, 'line9897');
       const technicianList = res.filter(
         item => item.name !== user && item.id !== 'EswarT',
       );

@@ -100,11 +100,14 @@ export default {
   UPDATEAPP: 'Update App',
   APPVERSION: 'App Version 1.2',
   PASSWORDRESET: 'Password Reset',
+  FORGOTOTPRESET: 'Email Instructions Sent',
   LOGOUTDESIGN: 'Logout !',
   SUBTITLELOGOUT: 'Are you sure? you want to logout?',
 
   PSWDTXT:
     'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
+  FORGOTPSWDTXT:
+    'Check your junk or spam for the email.The verification was sent to',
   DETAILSDESC:
     '       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod temporincididunt ut labore et dolore magna aliqua. Utenim ad minim veniam, quis nostrud exercitationullamco.',
   RETURNHOME: 'RETURN TO HOME SCREEN',

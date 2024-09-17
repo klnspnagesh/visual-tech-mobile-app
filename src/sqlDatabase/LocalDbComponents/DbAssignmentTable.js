@@ -6,6 +6,7 @@ export const insertWOinAssignmentTable = (
   scheduled,
   scheduled_time,
 ) => {
+  console.log(presentWorkOrder, scheduled, scheduled_time, 'assignmente');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -43,7 +44,7 @@ export const insertWOinAssignmentTable = (
                         },
                         success: true,
                       };
-
+                      console.log(dataObj, 'line87867686');
                       resolve(dataObj);
                     },
                     error => {
@@ -77,11 +78,14 @@ export const insertWOinAssignmentTable = (
                 presentWorkOrder.interface_number,
               ],
               (innertx, results) => {
+                console.log(results, 'lime08899');
+                console.log(presentWorkOrder.work_order_id, 'line96');
                 if (results.rowsAffected > 0) {
                   innertx.executeSql(
                     'SELECT * FROM assignment WHERE work_order_id = ?',
                     [presentWorkOrder.work_order_id],
                     (_tx, tes) => {
+                      console.log(tes.rows.item(0), 'hsagdjhg');
                       const dataObj = {
                         data: {
                           workOrderResponse: {
@@ -90,7 +94,7 @@ export const insertWOinAssignmentTable = (
                         },
                         success: true,
                       };
-
+                      console.log(dataObj, 'line9999999999');
                       resolve(dataObj);
                     },
                     error => {
