@@ -65,7 +65,7 @@ export const addWorkFlowNotesAsync = async (
   noteId_url,
 ) => {
   try {
-    addTransactionInUUID(inpObj, uuid);
+    await addTransactionInUUID(inpObj, uuid);
     const requestUrl =
       DEV_NINEPACK_URL +
       `/notes/addNoteswithuuid?woId=${sono}&id=${noteId_url}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
@@ -77,6 +77,9 @@ export const addWorkFlowNotesAsync = async (
       reference_type: 0,
       data: inpObj,
     };
+
+    console.log(obj,"ddddddddddd999999")
+
     await insertTransactionFun(
       'Notes',
       flag ? 'Add' : 'Edit',

@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -96,6 +97,7 @@ const DuplicateWoCreationModal = ({
 
     const techIDs = selectedTech.map(item => item.user_id);
     const tech = techIDs.map(number => Number(number));
+    console.log(tech, 'line93898398');
     setTectUserId(tech);
 
     const SelectedEqKey = selectedEquip.map((item, index) => {
@@ -168,8 +170,9 @@ const DuplicateWoCreationModal = ({
       const responseData = await CreateDuplicateAsyn(data);
       console.log(responseData, 'line1500000');
 
-      if (responseData.success === true) {
-        DbWorkOrderDuplicate(responseData?.data?.workorderResponse);
+      if (responseData?.success === true) {
+        Alert.alert('entered');
+        DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
         setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
         console.log(
           selectedWork,

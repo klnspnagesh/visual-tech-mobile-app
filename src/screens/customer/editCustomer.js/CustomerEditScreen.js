@@ -57,7 +57,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
 
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
-  const BACK_ICON = require('../../../assets/Images/BackArrow.png');
+  const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
 
   const funExpand = item => {
     switch (item) {
@@ -236,14 +236,23 @@ const CustomerEditScreen = ({route, navigation}) => {
           onPress={() => {
             navigation.goBack();
           }}>
-          <View style={CreateWoUiStyles.emailIcon}>
-            <Image source={BACK_ICON} />
+          <View>
+            <Image
+              source={BACK_ICON}
+              size={20}
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: 40,
+                width: 30,
+              }}
+            />
           </View>
         </TouchableOpacity>
 
         <View style={CreateWoUiStyles.woNumView}>
           <TouchableOpacity>
-            <Text style={CreateWoUiStyles.woText(fontSize)}>
+            <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>
               {editCustName}
             </Text>
           </TouchableOpacity>

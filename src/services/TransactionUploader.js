@@ -231,8 +231,18 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       };
       transType =
         transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
+    } else if (transactions[0].table_name === 'work_order_workflow') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      transType = transactions[0].transaction_type === 'Add' ? 'Add work_order_workflow' : 'Edit work_order_workflow';
+    } else if (transactions[0].table_name === 'work_order_workflow_steps') {
+      const jsonData = JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData,
+      transType = transactions[0].transaction_type === 'Add' ? 'Add work_order_workflow_steps' : 'Edit work_order_workflow_steps';
     } else {
     }
+    console.log(transactions[0].request_uri,"main999t")
+    console.log(bodyData,'main999t');
     const response = await fetch(transactions[0].request_uri, {
       method: APIMETHODS.POST,
       headers: {
@@ -250,6 +260,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    console.log(result,"main999t")
     GconsoleLog('Transaction uploaded successfully:', result);
 
     // Mark transaction as processed

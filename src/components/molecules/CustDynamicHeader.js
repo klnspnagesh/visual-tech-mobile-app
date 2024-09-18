@@ -232,6 +232,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     // backgroundColor: 'green',
+    alignItems: 'center',
   },
   rightSideView: {
     // width: (WINDOWWIDTH * 10) / 100,

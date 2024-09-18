@@ -107,7 +107,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? ORDER BY wostep.work_order_workflow_step_id ASC',
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -376,7 +376,7 @@ const woresponse = async sono => {
         // ... (Rest of your code)
 
         const workflowtagdetails = await gettagDetails(
-          parseInt(sono),
+          sono,
           woworkflowitem.workflow_id
         );
 
@@ -583,7 +583,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
           // ... (Rest of your code)
 
           const workflowtagdetails = await gettagDetails(
-            parseInt(sono),
+            sono,
             woworkflowitem.workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
@@ -794,7 +794,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           // ... (Rest of your code)
 
           const workflowtagdetails = await gettagDetails(
-            parseInt(workOrderID, 10),
+            workOrderID,
             woworkflowitem.workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(

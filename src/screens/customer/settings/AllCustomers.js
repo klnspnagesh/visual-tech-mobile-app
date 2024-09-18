@@ -29,6 +29,8 @@ import InternetConnectionCheck from '../../../components/molecules/InternetConne
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {StatusOptionModalStyle} from '../../workorder/modals/statusoptionmodal/StatusOptionModalStyle';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -163,6 +165,21 @@ const AllCustomers = ({route, navigation}) => {
                         {item?.name}
                       </Text>
                     </View>
+                    {/* <TouchableOpacity>
+                      <View
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          marginTop: 3,
+                        }}>
+                        <Icon
+                          name={'trash'}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          color={Colors.grey35}
+                          style={StatusOptionModalStyle.statusIcon}
+                        />
+                      </View>
+                    </TouchableOpacity> */}
                   </View>
                 </TouchableOpacity>
               </View>
@@ -219,7 +236,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-    width: (WINDOWWIDTH * 85) / 100,
+    width: (WINDOWWIDTH * 80) / 100,
   }),
   imageline: iconSize => ({
     width: increaseIconSize(40, iconSize),

@@ -310,6 +310,19 @@ const Loginstyles = StyleSheet.create({
         ? UpdateAppModal.MARGNTOP2
         : UpdateAppModal.MARGNTOP3,
   }),
+
+  forgottext: (orientation, fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    textAlign: alignProps.ITEMSCENTER,
+    color: Colors.white,
+    letterSpacing: 1,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP2
+        : UpdateAppModal.MARGNTOP3,
+  }),
   logo: {
     width: 70,
     height: 80,

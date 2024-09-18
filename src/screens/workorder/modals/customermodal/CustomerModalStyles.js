@@ -94,12 +94,17 @@ export const CustomerModalStyles = StyleSheet.create({
     bottom: 10,
     marginBottom: 10,
   },
-  ImageGallerytxt: fontSize => ({
+  ImageGallerytxt: (fontSize, orientation) => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    // marginLeft: 5,
-    marginTop: 5,
+    paddingLeft: 5,
+    // width: (WINDOWWIDTH * 60) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 90) / 100
+        : (WINDOWWIDTH * 60) / 100,
+    // marginTop: 5,
   }),
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),

@@ -10,6 +10,7 @@ import {
   FlatList,
   Alert,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -54,6 +55,8 @@ const CreateContactModal = ({
   editData,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phNum, setPhNum] = useState('');
@@ -320,37 +323,81 @@ const CreateContactModal = ({
       } else {
         Type = 'Edit';
       }
-      if (network) {
-        responseData = await CustomerContactAsyn(custdata);
+      // if (network) {
+      //   setLoading(true);
+      //   responseData = await CustomerContactAsyn(custdata);
 
-        custdata.contact_id = responseData?.data?.contact_id;
+      //   custdata.contact_id = responseData?.data?.contact_id;
 
-        const resContactSave = await DbContactSave(
-          custdata,
-          responseData?.data?.contact_id, //needmax contact id +1
-          Type,
-        );
-        // setcustContacts(responseData?.data);
-        // if (responseData.success) {
-      } else {
-        const getmaxContactId = await getContactId();
+      //   const resContactSave = await DbContactSave(
+      //     custdata,
+      //     responseData?.data?.contact_id, //needmax contact id +1
+      //     Type,
+      //   );
+      //   // setcustContacts(responseData?.data);
+      //   // if (responseData.success) {
+      // } else {
+      //   const getmaxContactId = await getContactId();
 
-        custdata.contact_id = getmaxContactId?.data;
+      //   custdata.contact_id = getmaxContactId?.data;
 
-        const resContactSave = await DbContactSave(
-          custdata,
-          custdata.contact_id, //needmax contact id +1
-          Type,
-        );
+      //   const resContactSave = await DbContactSave(
+      //     custdata,
+      //     custdata.contact_id, //needmax contact id +1
+      //     Type,
+      //   );
+      // }
+
+      try {
+        setLoading(true); // Show loader before making the API call
+
+        if (network) {
+          const responseData = await CustomerContactAsyn(custdata);
+
+          custdata.contact_id = responseData?.data?.contact_id;
+
+          const resContactSave = await DbContactSave(
+            custdata,
+            responseData?.data?.contact_id, // need max contact id +1
+            Type,
+          );
+        } else {
+          const getmaxContactId = await getContactId();
+
+          custdata.contact_id = getmaxContactId?.data;
+
+          const resContactSave = await DbContactSave(
+            custdata,
+            custdata.contact_id, // need max contact id +1
+            Type,
+          );
+        }
+
+        // Show success spinner after saving
+        setSuccess(true);
+
+        // Hide success spinner after a delay (optional)
+        setTimeout(() => setSuccess(false), 1000); // spinner shows for 3 seconds
+        setNewContact(custdata);
+        // // }
+        setFirstName('');
+        setLastName('');
+        setPhNum('');
+        setEmail('');
+        closeModalAndNavigateBack();
+      } catch (error) {
+        console.error('Error during API call:', error);
+      } finally {
+        setLoading(false); // Hide initial loading spinner after API call is completed
       }
 
-      setNewContact(custdata);
-      // // }
-      setFirstName('');
-      setLastName('');
-      setPhNum('');
-      setEmail('');
-      closeModalAndNavigateBack();
+      // setNewContact(custdata);
+      // // // }
+      // setFirstName('');
+      // setLastName('');
+      // setPhNum('');
+      // setEmail('');
+      // closeModalAndNavigateBack();
       // handleReset();
     }
   };
@@ -601,8 +648,17 @@ const CreateContactModal = ({
                   <View>
                     <CustomButton
                       btnStyle={styles.customBtn}
-                      IconUrl={SaveIcon}
-                      text={Strings.SAVE}
+                      IconUrl={loading ? '' : SaveIcon}
+                      text={
+                        loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          Strings.SAVE
+                        )
+                      }
                       iconStyle={styles.iconSaveStyle}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={() => handleSaveData()}

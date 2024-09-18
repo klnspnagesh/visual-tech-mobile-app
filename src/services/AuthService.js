@@ -129,6 +129,7 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'testttt');
         return resJson;
       })
       .catch(_err => {});
@@ -572,7 +573,7 @@ export const pushnotifcationasync = async inpObj => {
         FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY.data.access_token}`,
+          Authorization: `${BEARER_VALUE} ${'ya29.c.c0ASRK0GbdMlHzpgi4vD_3qwGnoWb663H1xY3yXMiscTPrUsfvVCrRc9RZZu7G4ffQbXhspDbFrqVHPlaNZVhVnZUXotAKar3UITZaOqwBBhk6_O-8wMQTGX7dYeDEDKg8qhhCh2Y0VVkACho8C29yqdU-sDETe__N_wmUDkSN05k1Tf_DZIEXUwVDJAJfvwOFoFEyt7RL1tAzmEOJBa7JRhcwQLZ5filWuytiTVaKz52zXSS_ARvcYUD2tIyrp6fPJZYEKZ_wEDRobYPTR_gCEutWuI65Sm3uNpd6F8Z2uqWa221mqUBolk6okeJjtQcQFD_VcwuBtFcD_kIECiYH3mNqwvQjvfUB6Y5X6_wbO2VvlSOANFOXm7un28SBKwL391AZS1FWfRf8ekRsBgc7BR9u_r5lrj_t5imd7fen7Bux5tvzpu7xt_4maa4B-5qifI1kX4OMhnkfIIMM0dbygjWu2I3RMRXe3MQFwV4OMfnSBzucJo_qjQI8jOcdkypStdbxZo-ZjF39gl4v50d1Zo_ikwvrWrkBWyeRStVt8uzSqt5aYYjFR7itVzxeFyQI7V8RF8zklqQqSzY-u_vVR4F4FMWnprBIxIF7xW_Su53B6q0VqdBZXpauFSY6VmjmBp55_nIJRV0SQ5XRx9qO_uyWmbFfvqYtWufXRnyBBwV2Ji9RY_Qzv8maJzQJkMMUYFJxna1f4uhtMenW3g76amtYIVMcJFxnzUJ7iZteZOoXJ64fmjBUin04nBfaWtz1vdmIkSn7yqSOSQ8c1QuBar8ixzU4wqyqXOepee4gphabglsaw3Q3Ob_en5o2lxI31ev59Y6JX1lYi8FRQ_kByh50qhady9V_itn4Yc-lM6-5wkee9iZXV5zii1Jgcim4iXOnUhwslgW654Fq9itQm30vbF7ModIVtfm-BhsSq7wWYcBvf58yUYa4urfchfnQ2gOdg55xcOha_SvMZ2BX1md071IMpBSUqWq0Qwt1uJXSjtVs6RcbMvv'}`,
         },
         JSON.stringify(inpObj),
       )

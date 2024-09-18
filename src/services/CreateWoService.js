@@ -36,8 +36,8 @@ export const createWorkOrderasync = async (
   console.log(createWorkOrderData, 'linecreate20898');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
- 
-    addTransactionInUUID(
+
+   await  addTransactionInUUID(
       createWorkOrderData,
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
@@ -78,8 +78,8 @@ export const createWorkOrderasync = async (
       const res = await insertWorkOrderOfflineDb(
         createWorkOrderData,
         transId[0].transaction_id,
-        scheduled,
-        scheduled_time,
+        createWorkOrderData?.scheduled,
+        createWorkOrderData?.scheduled_time,
       );
       return res;
     } else {

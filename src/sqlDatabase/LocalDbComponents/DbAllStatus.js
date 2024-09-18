@@ -1,10 +1,8 @@
 import db from '../SqliteMainDb';
-import {getTechnicianAync} from '../../services/TechnicianService';
 import {getStatusListAsync} from '../../services/WoTypeService';
 
 export const localdbAllStatus = async () => {
   const allWoStatus = await getStatusListAsync();
-
   allWoStatus.data.forEach(item => {
     try {
       db.transaction(tx => {
@@ -46,20 +44,15 @@ export const getAllStatusFromdb = async () => {
               let row = results.rows.item(i);
               finalResult.push(row);
             }
-
-            // Resolve the promise with the finalResult array
             resolve(finalResult);
           },
           (_tx, error) => {
-            // Reject the promise if there is an error
             console.error('Error selecting statuses:', error);
             reject(error);
           },
         );
       });
     } catch (error) {
-      // Reject the promise if there is an unexpected error
-      console.error('Unexpected error:', error);
       reject(error);
     }
   });
