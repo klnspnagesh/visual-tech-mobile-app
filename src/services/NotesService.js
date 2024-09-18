@@ -108,6 +108,8 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
+    console.log(resJson,"ddddddddddd999999")
+
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
           {
@@ -206,16 +208,18 @@ export const offlinenote = async (
       );
       const response = {
         data: {
-          notes: res[0]?.notes,
-          note_id: res[0]?.note_id,
-          created_date: res[0]?.created_date,
-          title: res[0]?.title,
-          uuid_id: res[0]?.uuid_id,
-          workorder_id: res[0]?.workorder_id,
-          reference_type: res[0]?.reference_type,
-          reference_id: res[0]?.reference_id,
-          transaction_id: res[0]?.transaction_id,
-          id: res[0]?.id,
+          notesResponse:{
+            notes: res[0]?.notes,
+            note_id: res[0]?.note_id,
+            created_date: res[0]?.created_date,
+            title: res[0]?.title,
+            uuid_id: res[0]?.uuid_id,
+            workorder_id: res[0]?.workorder_id,
+            reference_type: res[0]?.reference_type,
+            reference_id: res[0]?.reference_id,
+            transaction_id: res[0]?.transaction_id,
+            id: res[0]?.id,
+          },
         },
       };
       // You may implement local storage or other offline handling logic here

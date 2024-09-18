@@ -1087,7 +1087,7 @@ const AddEditNote = ({navigation, route}) => {
     setDiscription(
       flag ? '' : route.params?.item?.content || route.params?.item?.notes,
     );
-    setTitle(route.params?.item?.title);
+    setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     setNoteCannotBeSavedModal(false);
   }, [
     flag,
@@ -1101,7 +1101,7 @@ const AddEditNote = ({navigation, route}) => {
       setDiscription(
         flag ? false : route.params?.item?.content || route.params?.item?.notes,
       );
-      setTitle(route.params?.item?.title);
+      setTitle(route.params?.item?.title ? route.params?.item?.title : '');
       if (
         isConnected === false &&
         route.params?.item !== undefined &&
@@ -1170,6 +1170,7 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
+          console.log(data,"nine999t")
           res = {
             data: {
               // "id": 5,
@@ -1185,15 +1186,15 @@ const AddEditNote = ({navigation, route}) => {
               // "transaction_id": 0,
               // "uuid_id": "",
               note: {
-                id: data?.note_id,
+                id: data?.notesResponse?.note_id,
                 type: '',
-                notes: data?.notes,
-                title: data?.title,
-                reference_type: data?.reference_type,
-                reference_id: data?.reference_id,
-                transaction_id: data?.transaction_id,
-                uuid_id: data?.uuid_id,
-                workorder_id: data?.work_order_id,
+                notes: data?.notesResponse?.notes,
+                title: data?.notesResponse?.title,
+                reference_type: data?.notesResponse?.reference_type,
+                reference_id: data?.notesResponse?.reference_id,
+                transaction_id: data?.notesResponse?.transaction_id,
+                uuid_id: data?.notesResponse?.uuid_id,
+                workorder_id: data?.notesResponse?.work_order_id,
               },
             },
 
