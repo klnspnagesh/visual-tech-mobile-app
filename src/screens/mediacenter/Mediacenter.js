@@ -231,17 +231,17 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {memoryBoardNote.length > 0 ? (
-              <View style={{flex: 1, alignItems: 'center'}}>
-                {memoryBoardNote?.map((item, index) => (
-                  <MemoryBoardNoteItem
-                    key={index}
-                    item={item}
-                    removeItem={removeItem}
-                  />
-                ))}
-              </View>
-            ) : (
+            {/* {memoryBoardNote?.length > 0 ? ( */}
+            <View style={{flex: 1, alignItems: 'center'}}>
+              {memoryBoardNote?.map((item, index) => (
+                <MemoryBoardNoteItem
+                  key={index}
+                  item={item}
+                  removeItem={removeItem}
+                />
+              ))}
+            </View>
+            {/* ) : (
               <View
                 style={{
                   flex: 1,
@@ -251,7 +251,7 @@ const Mediacenter = ({route, navigation}) => {
                 }}>
                 <Text>No Memory Board data</Text>
               </View>
-            )}
+            )} */}
           </CollapseBody>
         </Collapse>
         {/*

@@ -22,7 +22,7 @@ const insertUser = (userData, onSuccess, onError) => {
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {
-          Alert.alert('success');
+          // Alert.alert('success');
           onSuccess(); // Callback on successful insertion
         } else {
           // Alert.alert('Failed');

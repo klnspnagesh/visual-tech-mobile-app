@@ -15,6 +15,7 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   ViewType,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
@@ -84,6 +85,7 @@ const MemoryBoardModalPreview = ({
   const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
     note: preview?.note ? preview?.note : memoryBoardNote?.note,
   });
+
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
@@ -239,7 +241,9 @@ const MemoryBoardModalPreview = ({
         propagateSwipe={true}
         visible={handleModal}
         onRequestClose={clearDescription}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <TouchableOpacity
+          onPress={ModalVisible}
+          style={styles.modalfirst(orientation)}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -1428,11 +1432,14 @@ const MemoryBoardModalPreview = ({
 
 export default MemoryBoardModalPreview;
 const styles = StyleSheet.create({
-  modalfirst: {
-    height: '100%',
+  modalfirst: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 49) / 100
+        : WINDOWHEIGHT,
     width: '100%',
     backgroundColor: Colors.modalbgColor,
-  },
+  }),
   errorBorder: {
     borderColor: 'red',
   },
