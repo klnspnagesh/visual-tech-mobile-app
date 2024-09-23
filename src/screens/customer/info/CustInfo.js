@@ -142,7 +142,7 @@ const CustInfo = ({route, navigation, data}) => {
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
       // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-
+      console.log(newStatus, 'line13490', additionalFields);
       setDetailsExpanded(newStatus);
       setContactExpanded(newStatus);
       setAdditionalFields(newStatus);
@@ -178,7 +178,7 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-            console.log(customerData, 'line9887986756');
+
             getMemoryInfo(customerData);
 
             setLoading(false);
@@ -244,7 +244,6 @@ const CustInfo = ({route, navigation, data}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
   const getMemoryInfo = customerData => {
-    console.log(customerData, 'custdataadfda', route?.params?.wonum);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view where reference_type=? and reference_id=?',
@@ -259,9 +258,9 @@ const CustInfo = ({route, navigation, data}) => {
             const combinedData = memoryNoteData.map(item => {
               return {...item, ...customerData[0]};
             });
-            console.log(combinedData, 'line26658765');
+
             let addedData = {...combinedData[0], type: 'CUSTOMER'};
-            console.log(addedData, 'line979685');
+
             setmemoryBoardNote(addedData);
             // setCustomerData({...combinedData[0], type: 'CUSTOMER'});
           } else {
@@ -314,7 +313,6 @@ const CustInfo = ({route, navigation, data}) => {
         } catch (error) {}
       };
       loadData();
-      console.log(loadData(), 'line988787685', memoryBoardNote);
     }, [getCustomerInfo]),
   );
 
@@ -823,7 +821,7 @@ const CustInfo = ({route, navigation, data}) => {
             </View>
 
             <AdditionalFields
-              additionalFields={additionalFields}
+              additionalFields={!additionalFields}
               setAdditionalFields={() => setAdditionalFields(!additionalFields)}
               navigation={navigation}
               funExpand={funExpand}

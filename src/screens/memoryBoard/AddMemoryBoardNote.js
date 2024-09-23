@@ -133,9 +133,8 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          console.log(InpObj, 'line98978576');
           const result = await addMemoryBoardNoteAsync(InpObj);
-          console.log(result, 'line987989686');
+
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);

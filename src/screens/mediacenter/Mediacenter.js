@@ -139,9 +139,9 @@ const Mediacenter = ({route, navigation}) => {
             // );
             setLoading(true);
             const filteredData = memoryNoteData;
-            console.log(memoryNoteData, 'line976876');
+
             let res = await fetchSingeResultSet(filteredData);
-            console.log(res, 'line141');
+
             // setSingeEntity(res);
             setmemoryBoardNote(res);
             setLoading(false);

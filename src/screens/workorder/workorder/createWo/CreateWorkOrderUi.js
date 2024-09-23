@@ -103,6 +103,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       : 36,
   ); // State to store heights of each TextInput
 
+  const [inputnameHeights, setInputnameHeights] = React.useState(
+    workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
+  );
+
   const {
     handleTimePickerModal,
     timePickerStatus,
@@ -890,21 +894,33 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               </View>
                             </View>
                             <View
+                              // style={CreateWoUiStyles.custdiscInputView(
+                              //   validationErrors.note_Err,
+                              //   inputHeights,
+                              // )}
                               style={CreateWoUiStyles.wonameInputView(
                                 validationErrors.name_Err,
+                                inputnameHeights,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
+                                  // style={[
+                                  //   CreateWoUiStyles.custEquipNbrInput(
+                                  //     fontSize,
+                                  //   ),
+                                  // ]}
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
+                                    {height: inputnameHeights},
                                   ]}
                                   multiline={true}
                                   placeholder={
                                     createworkorderUI_keys.Name_Placeholder
                                   }
                                   value={workOrderData?.name}
+                                  maxLength={500}
                                   onChangeText={text => {
                                     setvalidationErrors(prevState => ({
                                       ...prevState,
@@ -914,6 +930,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       ...workOrderData,
                                       name: text,
                                     });
+                                  }}
+                                  onContentSizeChange={e => {
+                                    if (workOrderData.name?.length > 0) {
+                                      setInputnameHeights(
+                                        17 + e.nativeEvent.contentSize.height,
+                                      );
+                                    } else {
+                                      setInputnameHeights(36);
+                                    }
                                   }}
                                 />
                               </View>
@@ -1285,6 +1310,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     ),
                                     {height: inputHeights},
                                   ]}
+                                  maxLength={2000}
                                   multiline={true}
                                   placeholder={
                                     createworkorderUI_keys.Description_Placeholder

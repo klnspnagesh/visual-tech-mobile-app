@@ -40,6 +40,7 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
+                  padding: 5,
                 }}>
                 <Image
                   source={require('../../../assets/Images/Left_Icon.png')}

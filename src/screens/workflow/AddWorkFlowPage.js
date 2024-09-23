@@ -1444,7 +1444,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={{paddingBottom: 200}} />
             )}
 
-            {selectedWorkflows.length > 0 && (
+            {specificWorkFlow.length > 0 && (
               <View
                 style={{
                   position: 'absolute',

@@ -16,7 +16,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
-  console.log(item, 'kakhd');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);

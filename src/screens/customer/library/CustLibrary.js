@@ -97,7 +97,6 @@ const CustLibrary = ({route, navigation, data}) => {
   };
 
   const getCustomerAttachments = React.useCallback(() => {
-    console.log(route.params.custItem, 'linekhgig');
     setLoading(true);
 
     db.transaction(tx => {
@@ -113,9 +112,6 @@ const CustLibrary = ({route, navigation, data}) => {
             let custAttachments = [];
             for (let i = 0; i < results.rows.length; i++) {
               let rowItem = results.rows.item(i);
-
-              // Log each row's content for debugging
-              console.log('Row:', rowItem, `at index ${i}`);
 
               custAttachments.push({
                 attachment_name: rowItem.filename,
@@ -133,11 +129,10 @@ const CustLibrary = ({route, navigation, data}) => {
                 workorder_workflow_id: rowItem.workorder_workflow_id,
               });
             }
-            console.log(custAttachments, 'customer attachments');
+
             setcustomerAttachments(custAttachments);
             setLoading(false);
           } else {
-            console.log('No attachments found');
             setLoading(false);
           }
         },

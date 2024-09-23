@@ -96,7 +96,6 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
-
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -403,14 +402,12 @@ const WorkFlow = ({
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
-      console.log(it, 'line87487878');
       const flag = await findByRecordeRcentViewExists(
         10,
         it.work_order_workflow_id,
         notesTagsTypes.work_flow,
         sono,
       );
-      console.log(flag, 'line99999999999');
       // getMemoryBoardworkflowInfo(it);
       setIsInMemoryBoard(flag);
     });
