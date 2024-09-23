@@ -16,7 +16,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
-  console.log(item, 'lineuyuyui');
+  console.log(item, 'kakhd');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -64,20 +64,6 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
   // }, [getMemoryBoardEqptPreview]);
 
   const renderNoteType = () => {
-    if (!item || item.length === 0) {
-      return (
-        <View>
-          <Text
-            style={{
-              fontSize: 16,
-              fontFamily: FontsFamily.SOFIAPROBOLD,
-              color: 'black',
-            }}>
-            No Memory Board
-          </Text>
-        </View>
-      );
-    }
     if (item.type === 'WORKORDER') {
       return (
         <TouchableOpacity
@@ -377,7 +363,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
-                  width: (WINDOWWIDTH * 70) / 100,
+                  width: (WINDOWWIDTH * 75) / 100,
                 }}>
                 {item.customer_name}
               </Text>
@@ -456,7 +442,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
     {id: 10, imageUrl: require('../../assets/Images/contacts.png')}, //customer
     {id: 100, imageUrl: require('../../assets/Images/filerromdoc.png')}, //workorder
     {id: 11, imageUrl: require('../../assets/Images/inkedEqpt.png')}, //eqpt
-    {id: 50, imageUrl: require('../../assets/Images/focusWrench.png')}, //workflow
+    {id: 101, imageUrl: require('../../assets/Images/focusWrench.png')}, //workflow
   ];
 
   return (
@@ -483,7 +469,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           // // flag={workflowflag === true ? workflowpreview === true : ''}
           // // flag={eqptflag === true ? eqptType === true : ''}
           // eqptType={true}
-          customermbnote={true}
+          // customermbnote={true}
           // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
           mBoardProps={{

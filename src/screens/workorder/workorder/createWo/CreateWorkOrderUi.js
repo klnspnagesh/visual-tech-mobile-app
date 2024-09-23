@@ -226,7 +226,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       'hh:mm',
     );
 
-    const utcScheduledTime = CombinedScheduledTime.utcOffset(0);
+    // const utcScheduledTime = CombinedScheduledTime.utcOffset(0);
+    const utcScheduledTime = CombinedScheduledTime;
     const formattedscheduledTime = utcScheduledTime.format('hh:mm');
 
     // const utcDateTime = combinedDateTime.utcOffset(0);

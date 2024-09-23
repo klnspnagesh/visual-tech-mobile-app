@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import {
   Collapse,
@@ -65,6 +66,7 @@ const Mediacenter = ({route, navigation}) => {
   const [wExpanded, setwExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
+
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
@@ -135,11 +137,14 @@ const Mediacenter = ({route, navigation}) => {
             // const filteredData = memoryNoteData.filter(
             //   item => item.reference_type !== 100,
             // );
-
+            setLoading(true);
             const filteredData = memoryNoteData;
+            console.log(memoryNoteData, 'line976876');
             let res = await fetchSingeResultSet(filteredData);
+            console.log(res, 'line141');
             // setSingeEntity(res);
             setmemoryBoardNote(res);
+            setLoading(false);
           } else {
             // Handle case when there are no results
           }
@@ -231,17 +236,29 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {/* {memoryBoardNote?.length > 0 ? ( */}
-            <View style={{flex: 1, alignItems: 'center'}}>
-              {memoryBoardNote?.map((item, index) => (
-                <MemoryBoardNoteItem
-                  key={index}
-                  item={item}
-                  removeItem={removeItem}
-                />
-              ))}
-            </View>
-            {/* ) : (
+            {loading === false ? (
+              memoryBoardNote.length > 0 ? (
+                <View style={{flex: 1, alignItems: 'center'}}>
+                  {memoryBoardNote?.map((item, index) => (
+                    <MemoryBoardNoteItem
+                      key={index}
+                      item={item}
+                      removeItem={removeItem}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginTop: (WINDOWWIDTH * 80) / 100,
+                  }}>
+                  <Text>No Memory Board data</Text>
+                </View>
+              )
+            ) : (
               <View
                 style={{
                   flex: 1,
@@ -251,7 +268,7 @@ const Mediacenter = ({route, navigation}) => {
                 }}>
                 <Text>No Memory Board data</Text>
               </View>
-            )} */}
+            )}
           </CollapseBody>
         </Collapse>
         {/*

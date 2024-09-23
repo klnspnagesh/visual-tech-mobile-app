@@ -76,6 +76,7 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
 }) => {
+  console.log(preview, 'line8947i');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -140,7 +141,7 @@ const MemoryBoardModalPreview = ({
     } else if (preview && preview.work_order_workflow_id) {
       getMemoryInfoPreview(
         preview.work_order_workflow_id,
-        notesTagsTypes.work_flow, //50
+        notesTagsTypes.work_order_work_flow, //50
       );
     } else if (preview && preview.equipment_id) {
       getMemoryInfoPreview(preview.equipment_id, notesTagsTypes.equipment); //11
@@ -182,12 +183,13 @@ const MemoryBoardModalPreview = ({
   const handlePress = React.useCallback(async (woId, recentViewId) => {
     try {
       // Call the database function to find and remove if exists
+      console.log(woId, recentViewId, 'line98789');
       let res = await findAndRemoveIfExists(woId, recentViewId);
-
+      console.log(res, 'line1877');
       // If record was deleted locally, call the API
       if (res) {
         let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId);
-
+        console.log(apiRes, 'line1987987');
         setIsInMemoryBoardState;
 
         if (preview?.work_order_workflow_id) {

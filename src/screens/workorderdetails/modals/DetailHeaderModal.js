@@ -465,6 +465,7 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
+                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon

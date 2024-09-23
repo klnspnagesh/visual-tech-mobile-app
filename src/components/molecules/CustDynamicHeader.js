@@ -29,12 +29,14 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {EventRegister} from 'react-native-event-listeners';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = React.useState([]);
+  const [collapsableValue, setcollapsableValue] = React.useState(false);
 
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -67,8 +69,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
   React.useEffect(() => {
     custData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const expandAllCustomersHandle = async () => {
+    setcollapsableValue(!collapsableValue);
+    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
+  };
 
   return (
     <SafeAreaView>
@@ -100,7 +106,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   justifyContent: 'space-between',
                 }}>
                 <View style={styles.custTitleView(orientation)}>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
                     <View style={{flexDirection: 'row'}}>
                       <Text numberOfLines={1} style={styles.title1(fontSize)}>
                         {item.name}

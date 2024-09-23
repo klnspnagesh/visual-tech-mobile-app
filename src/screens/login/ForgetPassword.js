@@ -56,7 +56,7 @@ const ForgetPassword = ({navigation}) => {
       setEmailError('Please enter a valid email address');
       return;
     }
-
+    setLoading(true);
     try {
       const response = await fetch(
         'https://vtapi-dev.azurewebsites.net/auth/forgetPassword',
@@ -79,6 +79,8 @@ const ForgetPassword = ({navigation}) => {
       }
     } catch (error) {
       // Alert.alert('Error', 'Network error, please try again.');
+    } finally {
+      setLoading(false); // Stop loading indicator after request finishes
     }
   };
 
@@ -141,13 +143,28 @@ const ForgetPassword = ({navigation}) => {
             /> */}
             {/* )} */}
             <View>
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={handleSendPress}
                 style={LoginStyles.resetPasswordButton}>
                 <Text style={LoginStyles.forgottext(orientation, fontSize)}>
                   send
                 </Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
+              {loading ? (
+                <ActivityIndicator
+                  size="large"
+                  color={Colors.blue7}
+                  style={{marginTop: 4}}
+                />
+              ) : (
+                <TouchableOpacity
+                  onPress={handleSendPress}
+                  style={LoginStyles.resetPasswordButton}>
+                  <Text style={LoginStyles.forgottext(orientation, fontSize)}>
+                    Send
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             <TouchableOpacity onPress={() => navigation.goBack()}>

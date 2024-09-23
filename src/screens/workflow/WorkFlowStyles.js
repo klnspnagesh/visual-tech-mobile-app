@@ -414,7 +414,10 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE48, iconSize),
     marginRight: 5,
   }),
-  attachmentView: {marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
+  attachmentView: {
+    marginTop: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

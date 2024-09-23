@@ -259,7 +259,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const data = [];
         for (let i = 0; i < rows.length; i++) {
           data.push(rows.item(i));
-
+          console.log(data, 'lskldfhskldh');
           setspecificWorkFlow(data);
           setFilteredWorkflows(data);
         }
@@ -1444,46 +1444,46 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={{paddingBottom: 200}} />
             )}
 
-            {/* {selectedWorkflows.length > 0 && ( */}
-            <View
-              style={{
-                position: 'absolute',
-                backgroundColor: 'red',
-                bottom:
-                  selectedWorkflows.length > 0 ||
-                  previousSelecetedWorkflows.length > 0
-                    ? (WINDOWHEIGHT * 45) / 500
-                    : (WINDOWHEIGHT * 43) / 130,
-                right: 0,
-              }}>
-              {!isArrowDown && (
-                <ActionButton
-                  buttonColor="white"
-                  // offsetY={
-                  //   selectedWorkflows.length > 0
-                  //     ? (WINDOWHEIGHT * 38) / 100
-                  //     : (WINDOWHEIGHT * 75) / 100
-                  // }
-                  onPress={() => {
-                    // Handle Action Button press
-                    scrollViewRef.current.scrollToEnd({animated: true});
-                  }}
-                  icon={
-                    <Image
-                      source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                      style={{
-                        transform: [{rotate: '-90deg'}],
-                        marginBottom: 20,
-                        height: 25,
-                        width: 25,
-                        marginRight: 15,
-                      }}
-                    />
-                  }
-                />
-              )}
-            </View>
-            {/* )} */}
+            {selectedWorkflows.length > 0 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  backgroundColor: 'red',
+                  bottom:
+                    selectedWorkflows.length > 0 ||
+                    previousSelecetedWorkflows.length > 0
+                      ? (WINDOWHEIGHT * 45) / 500
+                      : (WINDOWHEIGHT * 43) / 130,
+                  right: 0,
+                }}>
+                {!isArrowDown && (
+                  <ActionButton
+                    buttonColor="white"
+                    // offsetY={
+                    //   selectedWorkflows.length > 0
+                    //     ? (WINDOWHEIGHT * 38) / 100
+                    //     : (WINDOWHEIGHT * 75) / 100
+                    // }
+                    onPress={() => {
+                      // Handle Action Button press
+                      scrollViewRef.current.scrollToEnd({animated: true});
+                    }}
+                    icon={
+                      <Image
+                        source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                        style={{
+                          transform: [{rotate: '-90deg'}],
+                          marginBottom: 20,
+                          height: 25,
+                          width: 25,
+                          marginRight: 15,
+                        }}
+                      />
+                    }
+                  />
+                )}
+              </View>
+            )}
           </View>
           {/* </ScrollView> */}
 

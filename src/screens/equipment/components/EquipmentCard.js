@@ -29,6 +29,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -36,6 +37,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+
+  let orientation = HandleModeChange();
 
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -209,7 +212,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             },
           });
         }}>
-        <View key={index} style={EquipmentStyles.eqCardStyles}>
+        <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <TouchableOpacity
               onPress={() => setcardViewExpanded(!cardViewExpanded)}>
