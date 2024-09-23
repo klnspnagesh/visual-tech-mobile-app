@@ -688,7 +688,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                 i < workflowstepresults.rows.length;
                                 i++
                               ) {
-                                await delay(10);
+                                await delay(1000);
                                 let uuid_workflowstepresults =
                                   await generateUuid();
                                 let stepResult =

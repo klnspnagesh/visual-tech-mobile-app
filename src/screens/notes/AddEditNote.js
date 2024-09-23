@@ -1457,7 +1457,7 @@ const AddEditNote = ({navigation, route}) => {
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
-          id: maxId_here,
+          id: maxId_here,  //need to add noteId uudi changes  
           owner: user || null,
           step_id: null,
           technician_id: user || null,
@@ -1468,11 +1468,12 @@ const AddEditNote = ({navigation, route}) => {
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
-
-        addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+        console.log('called9999999999999',requestBody,notesTagsTypes)
+        await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
+        console.log('called9999999999999')
         const res = await addWorkFlowNotesAsyncV2(
           sono,
           0,
@@ -1488,6 +1489,26 @@ const AddEditNote = ({navigation, route}) => {
           requestBody,
         );
 
+        // const res = await addWorkFlowNotesAsync(
+        //   noteId,
+        //   isCustomerNotes === true ? custNo : sono,
+
+        //   sono ? sono : 0,
+        //   isCustomerNotes === true
+        //     ? notesTagsTypes.customer
+        //     : notesTagsTypes.work_order,
+
+        //   requestBody,
+        //   isCustomerNotes,
+        //   custNo,
+        //   identifier,
+        //   uuid,
+        //   isConnected,
+        //   flag,
+        //   item,
+        //   noteIdForUrl,
+        // );
+        console.log('called9999999999999',res)
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data);
           // await addNoteByIdsInLocal(target);
