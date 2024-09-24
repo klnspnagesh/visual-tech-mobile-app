@@ -573,6 +573,7 @@ const EquipmentInfo = ({route, navigation}) => {
         onNewTagPush={handleNewTagPush}
         handleClearAction={handleClearAction}
         uuid={uuid}
+        equipmentTag={true}
         referenceType={notesTagsTypes.equipment}
       />
 

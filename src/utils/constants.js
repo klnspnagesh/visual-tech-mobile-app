@@ -395,7 +395,7 @@ export const createworkorderUI_keys = {
   scheduled_date_Placeholder: 'Please select scheduled date.',
   Select_Placeholder: 'Please select customer.',
   Select_Contact: 'Please select contact.',
-  Select_WoType: 'Please select workorder type.',
+  Select_WoType: 'Please select Work Order type.',
   Select_WoStatus: 'Please select workorder status.',
   Description_Placeholder: 'Please enter a description.',
   Name_Placeholder: 'Please enter Work Order name.',
@@ -706,8 +706,8 @@ export const transactionType = {
   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
   TYPE_ADD_TAGS: 'Add Tags',
   TYPE_EDIT_TAGS: 'Edit Tags',
-  TYPE_ADD_WORK_FLOW:'Add work_order_workflow',
-  TYPE_ADD_WORK_FLOW_STEPS:'Add work_order_workflow_steps',
+  TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
+  TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
 };
 
 export const transactionTypePriority = {

@@ -14,14 +14,14 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
-  equipView: {paddingHorizontal: 10, marginTop: 5},
+  equipView: {marginTop: 5, justifyContent: 'center', alignItems: 'center'},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -143,7 +143,7 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: alignProps.SPACEBETWEEN,
   },
   mainElseView: {paddingHorizontal: 5, marginTop: 10},
-  eqCardStyles: {
+  eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
     // borderColor: 'gray',
@@ -151,8 +151,15 @@ export const EquipmentStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',
+    // alignItems: 'center',
     paddingHorizontal: 5,
-  },
+
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 92) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    // width: (WINDOWWIDTH * 98) / 100,
+  }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: 'black',

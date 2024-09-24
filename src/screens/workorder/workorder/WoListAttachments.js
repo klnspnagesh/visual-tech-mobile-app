@@ -8,6 +8,7 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const WoListAttachments = ({data}) => {
+  console.log(data?.attachment_name,"ggggggggg99999t")
   const {fontSize, iconSize} = useFontSize();
 
   const showPdfFun = async data => {
@@ -71,21 +72,20 @@ const WoListAttachments = ({data}) => {
                   </TouchableOpacity>
                 ) : (
                   <FastImage
-                    key={data?.id}
-                    source={
-                      {
-                        uri: data?.file_path.includes('storage')
-                          ? `file://${data?.file_path}`
-                          : data?.file_path,
-                        priority: FastImage.priority.normal,
-                      }
-                      // : {
-                      //     uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                      //     priority: FastImage.priority.normal,
-                      //   }
-                    }
-                    style={Workorderstyles.imageStyle(iconSize)}
-                  />
+                  key={data?.id}
+                  source={{
+                    uri: data?.file_path.includes('storage')
+                      ? `file://${data?.file_path}`
+                      : data?.file_path,
+                    priority: FastImage.priority.normal,
+                  }}
+                  style={[
+                    Workorderstyles.imageStyle(iconSize),
+                    {
+                      transform: [{ rotate: data?.attachment_name?.includes('undefined') ? '90deg' : '0deg'  }], // Rotate the image 90 degrees to the right
+                    },
+                  ]}
+                />
                 )}
               </View>
             )}

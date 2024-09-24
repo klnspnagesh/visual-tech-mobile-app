@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Image,
 } from 'react-native';
 import React from 'react';
 import {
@@ -76,10 +77,16 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     {Strings.SELECTCOMMETHOD}
                   </Text>
                   <TouchableOpacity onPress={handleComModal}>
-                    <Icon
+                    {/* <Icon
                       name={IconNames.CLOSE}
                       style={styles.closeicon}
                       size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                    /> */}
+
+                    <Image
+                      source={require('../../../assets/Images/Overlay_Close.png')}
+                      style={styles.closeicon}
+                      // size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -135,7 +142,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: '85%',
   }),
-  closeicon: {marginRight: 15, marginTop: 5, color: Colors.black3},
+  closeicon: {
+    marginRight: 15,
+    marginTop: 5,
+    color: Colors.black3,
+    height: 20,
+    width: 20,
+  },
   tagFullName: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

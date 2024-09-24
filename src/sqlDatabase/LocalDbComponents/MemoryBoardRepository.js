@@ -1,3 +1,4 @@
+import {Alert} from 'react-native';
 import {equipement_type} from '../../utils/constants';
 import db from '../SqliteMainDb';
 const fetchSingeResultSet = request => {
@@ -5,7 +6,7 @@ const fetchSingeResultSet = request => {
     {id: 10, return: 'CUSTOMER'}, //customer
     {id: 100, return: 'WORKORDER'}, //workorder
     {id: 11, return: 'EQUIPMENT'}, //eqpt
-    {id: 50, return: 'WORKFLOW'}, //workflow
+    {id: 101, return: 'WORKFLOW'}, //workflow
   ];
   const getEquipType = value => {
     return equipement_type.find(item => item.equipment_type_id === value);
@@ -14,8 +15,6 @@ const fetchSingeResultSet = request => {
   return new Promise((resolve, reject) => {
     const results = [];
     db.transaction(tx => {
-      // Log the start of the transaction
-
       const promises = request
         .filter(
           item =>
@@ -23,7 +22,7 @@ const fetchSingeResultSet = request => {
             item?.reference_id !== null &&
             item?.reference_type !== null,
         )
-        .map(requestBody => {
+        ?.map(requestBody => {
           return new Promise((innerResolve, innerReject) => {
             let query = '';
             let parameters = [];
@@ -32,45 +31,30 @@ const fetchSingeResultSet = request => {
               it => it?.id === requestBody?.reference_type,
             )?.return;
 
-            // Log the referenceType and requestBody
-
             if (referenceType === 'WORKFLOW') {
-              query = `
-                SELECT wow.work_order_id, wow.label_workflow, wow.notes, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name
-                FROM work_order_workflow wow
-                LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id
-                LEFT JOIN customer c ON wo.customer_id = c.customer_id
-                WHERE wow.work_order_workflow_id = ?
-              `;
+              query =
+                'SELECT wow.work_order_id, wow.label_workflow, wow.notes, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
             } else if (referenceType === 'EQUIPMENT') {
-              query = `
-                SELECT rv.*, eq.*
-                FROM recent_view rv
-                LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id
-                WHERE rv.reference_id = ?
-              `;
+              query =
+                'SELECT rv.*, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
             } else if (referenceType === 'WORKORDER') {
               query = `
-                SELECT work_order.work_order_id, work_order.interface_number, work_order.status, work_order.customer_id, customer.name AS customer_name
+                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, customer.name AS customer_name
                 FROM work_order
                 LEFT JOIN customer ON work_order.customer_id = customer.customer_id
-                WHERE work_order.work_order_id = ?
+                WHERE work_order.work_order_id=?
               `;
             } else if (referenceType === 'CUSTOMER') {
               query = `
-                SELECT address, address_2, city, country, name
+                SELECT address,address_2,city,country,name
                 FROM customer
-                WHERE customer_id = ?
+                WHERE customer_id=?
               `;
             } else {
-              // Log invalid reference type error
-              console.error('Invalid reference type:', referenceType);
               innerReject(new Error('Invalid reference type'));
             }
 
             parameters.push(requestBody?.reference_id);
-
-            // Log the query and parameters
 
             tx.executeSql(
               query,
@@ -108,21 +92,13 @@ const fetchSingeResultSet = request => {
                     response.type = 'CUSTOMER';
                   }
                   results.push(response);
-
-                  // Log successful query result
-
                   innerResolve();
                 } else {
                   results.push(null);
-
-                  // Log when no rows are returned
-
                   innerResolve();
                 }
               },
               (_tx, error) => {
-                // Log the error
-                console.error('Error executing SQL:', error);
                 innerReject(error);
               },
             );
@@ -131,17 +107,11 @@ const fetchSingeResultSet = request => {
 
       Promise.all(promises)
         .then(() => {
-          const filteredResults = results.filter(
-            result => result !== null && result !== undefined,
+          resolve(
+            results?.filter(result => result !== null && result !== undefined),
           );
-
-          // Log the final results
-
-          resolve(filteredResults);
         })
         .catch(error => {
-          // Log any errors in Promise.all
-          console.error('Error in Promise.all:', error);
           reject(error);
         });
     });
@@ -178,19 +148,49 @@ export const findByRecordeRcentViewExists = async (
   }
 };
 
+export const findByCustomerRcentViewExists = async (
+  viewType,
+  referenceId,
+  referenceType,
+) => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+          [viewType, referenceId, referenceType],
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+
+            resolve(count > 0);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
+  // console.log(typeof woId, typeofrecentViewId, 'line2857');
+
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE work_order_id = ? AND recent_view_id=?',
-          [woId, recentViewId],
+          [Number(woId), recentViewId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
+            console.log(count, 'line18999');
             if (count > 0) {
               tx.executeSql(
                 'DELETE FROM recent_view WHERE work_order_id = ? AND  recent_view_id = ?',
-                [woId, recentViewId],
+                [Number(woId), recentViewId],
                 () => {
                   resolve(true);
                 },

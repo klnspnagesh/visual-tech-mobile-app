@@ -118,18 +118,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   pswdmodalView: orientation => ({
-    // margin: 20,
+    margin: 20,
+    // justifyContent: 'center',
+    // alignItems: 'center',
     backgroundColor: Colors.white,
     // height: '20%',
     height:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 35) / 100 : '17%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 38) / 100 : '19%',
     width: ChangePswdModal.WIDTH,
     borderRadius: 10,
   }),
   textdesc: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 1,
     color: Colors.black3,
   }),
   viewTxt: {

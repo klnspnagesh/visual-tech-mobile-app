@@ -225,7 +225,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       color: 'black',
                     }}>
-                    serial #:
+                    Serial #:
                   </Text>
                   <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
                     {item.serial_number}
@@ -356,11 +356,13 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
 
               <Text
+                numberOfLines={1}
                 style={{
                   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
+                  width: (WINDOWWIDTH * 75) / 100,
                 }}>
                 {item.customer_name}
               </Text>
@@ -439,7 +441,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
     {id: 10, imageUrl: require('../../assets/Images/contacts.png')}, //customer
     {id: 100, imageUrl: require('../../assets/Images/filerromdoc.png')}, //workorder
     {id: 11, imageUrl: require('../../assets/Images/inkedEqpt.png')}, //eqpt
-    {id: 50, imageUrl: require('../../assets/Images/focusWrench.png')}, //workflow
+    {id: 101, imageUrl: require('../../assets/Images/focusWrench.png')}, //workflow
   ];
 
   return (

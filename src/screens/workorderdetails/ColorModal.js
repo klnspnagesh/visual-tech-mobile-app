@@ -218,26 +218,39 @@ const ColorModal = ({
                   txtStyle={styles.headerText(fontSize)}
                   text={customertag ? Strings.TEXTCUSTTAG : Strings.TEXTTAG}
                 /> */}
-                <CustomText
-                  txtStyle={styles.headerText(fontSize)}
-                  text={
-                    customertag
-                      ? Strings.TEXTCUSTTAG
-                      : equipmentTag
-                      ? Strings.TEXTEQUIPTAG
-                      : workflowTag
-                      ? Strings.TEXTWORKFLOWTAG
-                      : Strings.TEXTTAG
-                  }
-                />
-                <CustomText
-                  txtStyle={styles.headerText(fontSize)}
-                  text={`#${equipmentId ? equipmentId : serviceId}`}
-                />
+                <View style={{flexDirection: 'row'}}>
+                  <CustomText
+                    txtStyle={styles.headerText(fontSize)}
+                    text={
+                      customertag
+                        ? Strings.TEXTCUSTTAG
+                        : equipmentTag
+                        ? Strings.TEXTEQUIPTAG
+                        : workflowTag
+                        ? Strings.TEXTWORKFLOWTAG
+                        : Strings.TEXTTAG
+                    }
+                  />
+                  <CustomText
+                    txtStyle={styles.headerText(fontSize)}
+                    text={`#${equipmentId ? equipmentId : serviceId}`}
+                  />
+                </View>
+                <TouchableOpacity onPress={handleCancelColor}>
+                  <View>
+                    <Image
+                      source={require('../../assets/Images/Overlay_Close.png')}
+                      style={{
+                        height: 20,
+                        width: 20,
+                        // marginRight: 5,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </View>
+                </TouchableOpacity>
               </View>
-              {/* <View>
-                <Text>ho</Text>
-              </View> */}
+
               <View>
                 <View style={styles.inputContainer}>
                   <Text style={styles.labelText(fontSize)}>

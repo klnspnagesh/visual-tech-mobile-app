@@ -11,9 +11,9 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import { useFontSize } from '../../../components/FontSizeContext';
-import { HandleModeChange } from '../../../utils/OrientationChange';
-import { SubNavigation } from '../../../navigation/SubNavigation';
+import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -107,7 +107,7 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
-                      <TouchableOpacity
+                      {/* <TouchableOpacity
                         onPress={() => {
                           const {user, sono, work_order_workflow_id} =
                             route?.params;
@@ -124,7 +124,8 @@ const EquipmentCannotBeSavedModal = ({
                             // Assuming you need to return the updated object or state
                             return currentEquipObj; // or whatever your updated object should be
                           });
-                        }}>
+                        }}> */}
+                      <TouchableOpacity onPress={onClose}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonReturn
@@ -133,7 +134,7 @@ const EquipmentCannotBeSavedModal = ({
                             style={
                               EquipmentCannotBeSavedModalStyles.buttonReturnText
                             }>
-                            {'Save Equipment'}
+                            {'Continue Editing'}
                           </Text>
                           <Icon
                             name={IconNames.PENCIL}

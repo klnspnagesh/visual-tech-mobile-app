@@ -8,6 +8,7 @@ import {
   StyleSheet,
   FlatList,
   ToastAndroid,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -783,7 +784,7 @@ const EquipementUI = ({
                       equipementUI_keys.Note,
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
+                      {/* <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {height: equipNote.length > 0 ? 18+inputHeight : 36},
@@ -801,6 +802,33 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                           setEquipNote(text);
                         }}
+                      /> */}
+                      <TextInput
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: inputHeight},
+                        ]}
+                        placeholder={equipementUI_keys.Note_Placeholder}
+                        value={equipNote}
+                        multiline={true}
+                        onContentSizeChange={e =>
+                          setInputHeight(e.nativeEvent.contentSize.height)
+                        }
+                        onChangeText={text => {
+                          if (text.length > 480) {
+                            Alert.alert(
+                              'Character Limit Exceeded',
+                              'You can only enter up to 500 characters.',
+                            );
+                          } else {
+                            const higlitField = highlightedFields.filter(
+                              it => it !== equipementUI_keys.Note,
+                            );
+                            setHighlightedFields(higlitField);
+                            setEquipNote(text);
+                          }
+                        }}
+                        maxLength={480} // Optional: Can still use this as a soft limit
                       />
                     </View>
                   </View>

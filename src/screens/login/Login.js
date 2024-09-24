@@ -127,7 +127,7 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
-      console.log(res, 'line87387');
+
       const resinsert = insertUser(response.data);
     } catch (error) {
       console.error('Error fetching user data:', error);

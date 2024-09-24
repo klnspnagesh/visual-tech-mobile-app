@@ -576,6 +576,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
 }
 
 export const insertAttachmentIfNeeded = async attachment => {
+  console.log(attachment, 'line89378');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

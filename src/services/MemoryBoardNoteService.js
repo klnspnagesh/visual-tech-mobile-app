@@ -86,7 +86,42 @@ export const addMemoryBoardNoteAsync = async InpObj => {
                   offlineData.note,
                   offlineData.work_order_id,
                 ],
-                () => {
+                (ttxx, result) => {
+                  try {
+                    ttxx.executeSql(
+                      'SELECT * FROM recent_view',
+                      [],
+                      (_tx, selectResults) => {
+                        try {
+                          // Get the rows from the selectResults
+                          let len = selectResults.rows.length;
+
+                          // Loop through each row and display the data
+                          for (let i = 0; i < len; i++) {
+                            let row = selectResults.rows.item(i);
+                            console.log(`Rodsfhw ${i}: `, row);
+
+                            // You can access individual columns like this
+                            console.log(`Column data: ${row.column_name}`); // Replace 'column_name' with the actual column name from the table
+                          }
+                        } catch (error) {
+                          console.error(
+                            'Error processing selectResults: ',
+                            error,
+                          );
+                        }
+                      },
+                      (tx, error) => {
+                        console.error(
+                          'Error executing SELECT statement: ',
+                          error,
+                        );
+                      },
+                    );
+                  } catch (error) {
+                    console.error('Error executing SQL transaction: ', error);
+                  }
+
                   resolve({
                     success: true,
                     data: {...offlineData, success: true},

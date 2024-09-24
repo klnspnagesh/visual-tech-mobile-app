@@ -125,7 +125,7 @@ export default {
   SERIALNUMBER: 'SERIAL NUMBER :',
   NOEQUIPMENTS: 'No Equipment',
   NONOTES: 'No Notes',
-  NOCOMMUNICATION: 'No Conversations',
+  NOCOMMUNICATION: 'No Communications',
   HISTORY: 'History',
   ADDTION: 'Add Note',
   DELETION: 'Delete',

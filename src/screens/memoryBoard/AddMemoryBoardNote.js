@@ -99,7 +99,7 @@ const AddMemoryBoardNote = ({
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: 50,
+            reference_type: 101,
             reference_id: mBoardProps.workflowId,
             resolve: 1,
             note: description,

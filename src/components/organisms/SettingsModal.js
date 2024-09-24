@@ -294,7 +294,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 12.09.2024 V4
+                    App Version : 20.09.2024 test
                   </Text>
                 </View>
               </View>
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   modalfirst: {
-    height: '100%',
+    height: '105%',
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

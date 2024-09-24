@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    width: '50%',
+    width: '55%',
   },
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

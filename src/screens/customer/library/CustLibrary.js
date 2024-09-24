@@ -98,51 +98,51 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
+
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM attachment WHERE reference_id=? AND reference_type =?',
-        [route.params.custItem, notesTagsTypes.customer],
+        `SELECT * 
+         FROM work_order wo 
+         INNER JOIN attachment at 
+         ON wo.work_order_id = at.work_order_id 
+         WHERE wo.customer_id = ?`,
+        [route?.params?.custItem],
         (_, results) => {
           if (results.rows.length > 0) {
             let custAttachments = [];
             for (let i = 0; i < results.rows.length; i++) {
-              custAttachments.push({
-                attachment_name: results.rows.item(i).filename,
-                attachment_type: results.rows.item(i).file_type,
-                company_id: results.rows.item(i).sponsor_id,
-                customer_id: results.rows.item(i).customer_id,
-                equipment_id: results.rows.item(i).equipment_id,
-                file_type: results.rows.item(i).file_type,
-                id: results.rows.item(i).id,
-                technician_id: results.rows.item(i).technician_id,
-                file_path: results.rows.item(i).path_url,
-                original_file_path: results.rows.item(i).original_path_url,
-                // thumbnail_name : results.rows.item(i).filename,
-                // thumbnail: `data:${
-                //   results.rows.item(i).file_type
-                // };base64,${content_type_compressed}`,
-                workorder_id: results.rows.item(i).workorder_id,
-                workorder_step_id: results.rows.item(i).workorder_step_id,
-                workorder_workflow_id:
-                  results.rows.item(i).workorder_workflow_id,
+              let rowItem = results.rows.item(i);
 
-                // thumbnail: content_type_compressed,
-                // Original: content_type_original,
+              custAttachments.push({
+                attachment_name: rowItem.filename,
+                attachment_type: rowItem.file_type,
+                company_id: rowItem.sponsor_id,
+                customer_id: rowItem.reference_id,
+                equipment_id: rowItem.equipment_id,
+                file_type: rowItem.file_type,
+                id: rowItem.id,
+                technician_id: rowItem.technician_id,
+                file_path: rowItem.path_url,
+                original_file_path: rowItem.original_path_url,
+                workorder_id: rowItem.workorder_id,
+                workorder_step_id: rowItem.workorder_step_id,
+                workorder_workflow_id: rowItem.workorder_workflow_id,
               });
-              // custAttachments.push(results.rows.item(i));
             }
 
             setcustomerAttachments(custAttachments);
             setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
+          console.error('SQL error:', error);
           setLoading(false);
         },
       );
     });
-  }, [route.params.custItem]);
+  }, []);
 
   React.useEffect(() => {
     getCustomerAttachments();
@@ -196,6 +196,14 @@ const CustLibrary = ({route, navigation, data}) => {
   //   getImageBase64();
   // }, [customerAttachments]);
 
+  const galleryCount = customerAttachments.filter(
+    attachment => !attachment.file_type.startsWith('application/'),
+  ).length;
+
+  const documentCount = customerAttachments.filter(attachment =>
+    attachment.file_type.startsWith('application/'),
+  ).length;
+
   return (
     <View style={CustLibraryStyles.mainView}>
       <View style={CustLibraryStyles.subView} />
@@ -215,7 +223,7 @@ const CustLibrary = ({route, navigation, data}) => {
                     style={CustLibraryStyles.forwardIcon(iconSize)}
                   />
                   <Text style={CustLibraryStyles.typeText(fontSize)}>
-                    {Strings.GALLERY}
+                    {Strings.GALLERY} ({galleryCount})
                   </Text>
                 </View>
               </View>
@@ -365,7 +373,7 @@ const CustLibrary = ({route, navigation, data}) => {
                     style={CustLibraryStyles.forwardIcon(iconSize)}
                   />
                   <Text style={CustLibraryStyles.typeText(fontSize)}>
-                    {Strings.DOCUMENTS}
+                    {Strings.DOCUMENTS} ({documentCount})
                   </Text>
                 </View>
               </View>

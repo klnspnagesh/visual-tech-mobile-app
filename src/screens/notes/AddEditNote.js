@@ -1087,7 +1087,7 @@ const AddEditNote = ({navigation, route}) => {
     setDiscription(
       flag ? '' : route.params?.item?.content || route.params?.item?.notes,
     );
-    setTitle(route.params?.item?.title);
+    setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     setNoteCannotBeSavedModal(false);
   }, [
     flag,
@@ -1101,7 +1101,7 @@ const AddEditNote = ({navigation, route}) => {
       setDiscription(
         flag ? false : route.params?.item?.content || route.params?.item?.notes,
       );
-      setTitle(route.params?.item?.title);
+      setTitle(route.params?.item?.title ? route.params?.item?.title : '');
       if (
         isConnected === false &&
         route.params?.item !== undefined &&
@@ -1172,6 +1172,7 @@ const AddEditNote = ({navigation, route}) => {
           );
 console.log(response,'noteIdForUrlnoteIdForUrl');
           const {data} = response;
+          console.log(data,"nine999t")
           res = {
             data: {
               // "id": 5,
@@ -1187,15 +1188,15 @@ console.log(response,'noteIdForUrlnoteIdForUrl');
               // "transaction_id": 0,
               // "uuid_id": "",
               note: {
-                id: data?.note_id,
+                id: data?.notesResponse?.note_id,
                 type: '',
-                notes: data?.notes,
-                title: data?.title,
-                reference_type: data?.reference_type,
-                reference_id: data?.reference_id,
-                transaction_id: data?.transaction_id,
-                uuid_id: data?.uuid_id,
-                workorder_id: data?.work_order_id,
+                notes: data?.notesResponse?.notes,
+                title: data?.notesResponse?.title,
+                reference_type: data?.notesResponse?.reference_type,
+                reference_id: data?.notesResponse?.reference_id,
+                transaction_id: data?.notesResponse?.transaction_id,
+                uuid_id: data?.notesResponse?.uuid_id,
+                workorder_id: data?.notesResponse?.work_order_id,
               },
             },
 
@@ -1464,7 +1465,7 @@ console.log(offlineData,'offlineDataofflineData')
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
-          id: maxId_here,
+          id: maxId_here,  //need to add noteId uudi changes  
           owner: user || null,
           step_id: null,
           technician_id: user || null,
@@ -1475,11 +1476,12 @@ console.log(offlineData,'offlineDataofflineData')
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
-
-        addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+        console.log('called9999999999999',requestBody,notesTagsTypes)
+        await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
+        console.log('called9999999999999')
         const res = await addWorkFlowNotesAsyncV2(
           sono,
           0,
@@ -1495,6 +1497,26 @@ console.log(offlineData,'offlineDataofflineData')
           requestBody,
         );
 
+        // const res = await addWorkFlowNotesAsync(
+        //   noteId,
+        //   isCustomerNotes === true ? custNo : sono,
+
+        //   sono ? sono : 0,
+        //   isCustomerNotes === true
+        //     ? notesTagsTypes.customer
+        //     : notesTagsTypes.work_order,
+
+        //   requestBody,
+        //   isCustomerNotes,
+        //   custNo,
+        //   identifier,
+        //   uuid,
+        //   isConnected,
+        //   flag,
+        //   item,
+        //   noteIdForUrl,
+        // );
+        console.log('called9999999999999',res)
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data);
           // await addNoteByIdsInLocal(target);

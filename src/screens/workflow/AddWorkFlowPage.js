@@ -32,7 +32,12 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {ComStatus, WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
+import {
+  ComStatus,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+  notesTagsTypes,
+} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -71,7 +76,7 @@ import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid 
 import NotesStyles from '../notes/notesStyles';
 import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import generateUuid  from '../../services/generateUuid';
+import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
@@ -111,8 +116,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
- const [uuidNum,setUuidNum] = React.useState();
- const [trigger,setTrigger] = React.useState(false);
+  const [uuidNum, setUuidNum] = React.useState();
+  const [trigger, setTrigger] = React.useState(false);
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
@@ -143,10 +148,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   useEffect(() => {
     if (trigger) {
-     generateUuid();
+      generateUuid();
     }
     setTrigger(false);
-  },[trigger]);
+  }, [trigger]);
 
   const generateUuid = async () => {
     const now = new Date();
@@ -165,7 +170,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
 
-  console.log(uuidNum,trigger,"mmmmmm")
+  console.log(uuidNum, trigger, 'mmmmmm');
 
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
@@ -254,7 +259,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         const data = [];
         for (let i = 0; i < rows.length; i++) {
           data.push(rows.item(i));
-
+          console.log(data, 'lskldfhskldh');
           setspecificWorkFlow(data);
           setFilteredWorkflows(data);
         }
@@ -328,7 +333,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     ]);
   };
 
-const insertworkorderstep = async (
+  const insertworkorderstep = async (
     workorder_step_id,
     workflowstepitem,
     workorder_workflow_id,
@@ -357,7 +362,7 @@ const insertworkorderstep = async (
             '',
             0,
             0,
-            workflow_id
+            workflow_id,
           ],
           (_tx, wostep) => {
             tx.executeSql(
@@ -596,54 +601,54 @@ const insertworkorderstep = async (
       try {
         const promises = [];
         let data = [];
-        let offlineData = []
-        let workorder_workflow_id = 0;  // Declare outside the loop
+        let offlineData = [];
+        let workorder_workflow_id = 0; // Declare outside the loop
         let woworkflowres;
-  
+
         // Accumulate data in one go
         for (const it of selOptions) {
-          if (isConnected === true ){
+          if (isConnected === true) {
             data.push({
               workflow: it?.workflow_id,
               label: it?.workflow_name,
               notes: it?.note || '',
-              uuid_id:it?.uuid_id,
+              uuid_id: it?.uuid_id,
             });
-          } else if (isConnected === false){
+          } else if (isConnected === false) {
             data.push({
               workflow: it?.workflow_id,
               label: it?.workflow_name,
               notes: it?.note || '',
-              uuid_id:it?.uuid_id,
+              uuid_id: it?.uuid_id,
             });
             offlineData.push({
               workflow: it?.workflow_id,
               label: it?.workflow_name,
               notes: it?.note || '',
-              uuid_id:it?.uuid_id,
+              uuid_id: it?.uuid_id,
             });
           }
         }
-        console.log(data,'nnnnnnnnnnnnnn',offlineData);
+        console.log(data, 'nnnnnnnnnnnnnn', offlineData);
         // Make API call after the loop, when all data has been accumulated
         try {
           woworkflowres = await InsertWorkorderWorkFlow({
-            work_order_id:wono,
+            work_order_id: wono,
             label: selOptions[0]?.workflow_name,
             notes: selOptions[0]?.note || '',
             workflow_id: selOptions[0]?.workflow_id,
             isConnected: isConnected,
-            uuid_id:data?.uuid_id,
+            uuid_id: data?.uuid_id,
             data,
             offlineData,
           });
 
-          console.log('API response',woworkflowres);
+          console.log('API response', woworkflowres);
 
           if (woworkflowres.length > 0) {
             const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-            for (let data of woworkflowres){
-              console.log(data,"prob999t")
+            for (let data of woworkflowres) {
+              console.log(data, 'prob999t');
               promises.push(
                 new Promise((resolve, reject) => {
                   db.transaction(
@@ -651,12 +656,14 @@ const insertworkorderstep = async (
                       tx.executeSql(
                         'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
                         [
-                          data?.data?.workflow?.mobileTranslog?.data?.workflow_id,
+                          data?.data?.workflow?.mobileTranslog?.data
+                            ?.workflow_id,
                           data?.data?.workflow?.workflowId,
                           sono,
                           sponsor_id,
                           data?.data?.workflow?.mobileTranslog?.data?.label,
-                          data?.data?.workflow?.mobileTranslog.data?.note || null,
+                          data?.data?.workflow?.mobileTranslog.data?.note ||
+                            null,
                           user,
                           Today,
                         ],
@@ -668,56 +675,75 @@ const insertworkorderstep = async (
                           }
                           tx.executeSql(
                             'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
-                            [data?.data?.workflow?.mobileTranslog?.data?.workflow_id],
+                            [
+                              data?.data?.workflow?.mobileTranslog?.data
+                                ?.workflow_id,
+                            ],
                             async (_txres, workflowstepresults) => {
                               const workflowsteparray = [];
-                              const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-                              for (let i = 0; i < workflowstepresults.rows.length; i++) {
-                                await delay(10);
-                                let uuid_workflowstepresults  = await generateUuid();
-                                let stepResult = workflowstepresults.rows.item(i);
+                              const delay = ms =>
+                                new Promise(resolve => setTimeout(resolve, ms));
+                              for (
+                                let i = 0;
+                                i < workflowstepresults.rows.length;
+                                i++
+                              ) {
+                                await delay(1000);
+                                let uuid_workflowstepresults =
+                                  await generateUuid();
+                                let stepResult =
+                                  workflowstepresults.rows.item(i);
                                 const updatedStepResult = {
-                                  ...stepResult,   // Spread the original step result object
-                                  uuid_id: uuid_workflowstepresults,  // Add the new uuid_id
+                                  ...stepResult, // Spread the original step result object
+                                  uuid_id: uuid_workflowstepresults, // Add the new uuid_id
                                 };
                                 workflowsteparray.push(updatedStepResult);
                               }
-                              console.log(workflowsteparray,'assssssssssss');
-                              const stepPromises = workflowsteparray.map(async (workflowstepitem) => {
-                                let workorder_step_id = 0;
-                                try {
-                                  const response = await InsertWorkorderstep({
-                                    work_order_id: sono,
-                                    workflow_id: workflowstepitem.workflow_id,
-                                    step_id: workflowstepitem.workflow_step_id,
-                                    attachment_list: 0,
-                                    content_note: '',
-                                    workorder_workflow_id: data?.data?.workflow?.workflowId,
-                                    isConnected: isConnected,
-                                    uuid_id: workflowstepitem?.uuid_id,
-                                  });
+                              console.log(workflowsteparray, 'assssssssssss');
+                              const stepPromises = workflowsteparray.map(
+                                async workflowstepitem => {
+                                  let workorder_step_id = 0;
+                                  try {
+                                    const response = await InsertWorkorderstep({
+                                      work_order_id: sono,
+                                      workflow_id: workflowstepitem.workflow_id,
+                                      step_id:
+                                        workflowstepitem.workflow_step_id,
+                                      attachment_list: 0,
+                                      content_note: '',
+                                      workorder_workflow_id:
+                                        data?.data?.workflow?.workflowId,
+                                      isConnected: isConnected,
+                                      uuid_id: workflowstepitem?.uuid_id,
+                                    });
 
-                                  console.log(response,"prob999t")
+                                    console.log(response, 'prob999t');
 
-
-                                  if (response.success) {
-                                    workorder_step_id = response.data.woworkflowstepId?.workflowStepId;
+                                    if (response.success) {
+                                      workorder_step_id =
+                                        response.data.woworkflowstepId
+                                          ?.workflowStepId;
+                                    }
+                                  } catch (ex) {
+                                    console.error(
+                                      'Error inserting workorder step',
+                                      ex,
+                                    );
                                   }
-                                } catch (ex) {
-                                  console.error("Error inserting workorder step", ex);
-                                }
 
-                                const resultwostep = await insertworkorderstep(
-                                  workorder_step_id,
-                                  workflowstepitem,
-                                  data?.data?.workflow?.workflowId,
-                                  user,
-                                  Today,
-                                  workflowstepitem.workflow_id,
-                                );
+                                  const resultwostep =
+                                    await insertworkorderstep(
+                                      workorder_step_id,
+                                      workflowstepitem,
+                                      data?.data?.workflow?.workflowId,
+                                      user,
+                                      Today,
+                                      workflowstepitem.workflow_id,
+                                    );
 
-                                return resultwostep;
-                              });
+                                  return resultwostep;
+                                },
+                              );
 
                               Promise.all(stepPromises)
                                 .then(() => {
@@ -733,19 +759,19 @@ const insertworkorderstep = async (
                     },
                     error => {
                       reject(error);
-                    }
+                    },
                   );
-                })
+                }),
               );
             }
           }
         } catch (error) {
-          console.error("Error in API call InsertWorkorderWorkFlow", error);
+          console.error('Error in API call InsertWorkorderWorkFlow', error);
         }
-  
+
         // for (const it of selOptions) {
         //   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  
+
         //   // Add database insertion logic here, using the accumulated workorder_workflow_id
         //   promises.push(
         //     new Promise((resolve, reject) => {
@@ -769,7 +795,7 @@ const insertworkorderstep = async (
         //                   // insertTransactionFun('work_order_workflow', 'add', workorder_workflow_id, true, workorder_workflow_id);
         //                 }
         //               }
-  
+
         //               tx.executeSql(
         //                 'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
         //                 [it.workflow_id],
@@ -792,14 +818,14 @@ const insertworkorderstep = async (
         //                         isConnected: isConnected,
         //                         uuid_id: uuid_id,
         //                       });
-  
+
         //                       if (response.success) {
         //                         workorder_step_id = response.data.woworkflowstepId;
         //                       }
         //                     } catch (ex) {
         //                       console.error("Error inserting workorder step", ex);
         //                     }
-  
+
         //                     const resultwostep = await insertworkorderstep(
         //                       workorder_step_id,
         //                       workflowstepitem,
@@ -807,10 +833,10 @@ const insertworkorderstep = async (
         //                       user,
         //                       Today
         //                     );
-                            
+
         //                     return resultwostep;
         //                   });
-  
+
         //                   Promise.all(stepPromises)
         //                     .then(() => {
         //                       resolve();
@@ -845,7 +871,6 @@ const insertworkorderstep = async (
       }
     });
   }
-
 
   const forEachRemoveWorkflows = React.useCallback(
     async rec => {
@@ -937,6 +962,26 @@ const insertworkorderstep = async (
     }
   };
 
+  const handlePress = item => {
+    console.log(item, 'linejakdh');
+    if (existById(item?.workflow_id)) {
+      setOptinalSelected(item);
+      setWorkflowIsOnWorkOrderModalVisible(!workflowIsOnWorkOrderModalVisible);
+      setTrigger(!trigger);
+      generateUuidAndSet();
+    } else {
+      handleOptionSelect(item);
+      setTrigger(!trigger);
+      generateUuidAndSet();
+    }
+  };
+
+  const generateUuidAndSet = () => {
+    generateUuid().then(uuid => {
+      setUuidNum(uuid);
+    });
+  };
+
   const handleDeleteWorkflow = async it => {
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
@@ -945,11 +990,11 @@ const insertworkorderstep = async (
   };
 
   EslintIssues && handleDeleteWorkflow;
-console.log(selectedOptions,"sat999t")
-  const handleOptionSelect = async(opt) => {
+  console.log(selectedOptions, 'sat999t');
+  const handleOptionSelect = async opt => {
     const option = {
       ...opt,
-      uuid_id:await generateUuid(),
+      uuid_id: await generateUuid(),
     };
     const isSelected = selectedOptions.some(
       selectedOption => selectedOption.workflow_id === option.workflow_id,
@@ -989,8 +1034,9 @@ console.log(selectedOptions,"sat999t")
   };
 
   function filterWorkflowById(workflowList, targetId) {
+    console.log(workflowList, targetId, 'line878');
     const filterLock = workflowList.filter(
-      workflow => workflow.workflow_id2 !== targetId,
+      workflow => workflow.workflow_id !== targetId,
     );
     // const target = workflowList.filter(workflow => {
     //   if (workflow.workflow_id === targetId) {
@@ -998,6 +1044,7 @@ console.log(selectedOptions,"sat999t")
     //     return workflow;
     //   }
     // });
+    console.log(filterLock, 'line10477777');
     setselectedWorkFlow(filterLock);
 
     // setFilteredWorkflows(prev => [...prev, ...target]);
@@ -1121,7 +1168,8 @@ console.log(selectedOptions,"sat999t")
 
   const renderWoAddItem = ({item}) => (
     <TouchableOpacity
-      onPress={async() => {
+      // onPress={() => handlePress(item)}
+      onPress={async () => {
         if (existById(item?.workflow_id)) {
           setOptinalSelected(item);
           setWorkflowIsOnWorkOrderModalVisible(
@@ -1156,15 +1204,13 @@ console.log(selectedOptions,"sat999t")
   );
 
   const selected = ({item: selectedOption}) => {
+    console.log(selectedOption, 'line987987');
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
           <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={() =>
-              filterWorkflowById(
-                selectedWorkflows,
-                selectedOption?.workflow_id2,
-              )
+              filterWorkflowById(selectedWorkflows, selectedOption?.workflow_id)
             }>
             <Icon
               name={'trash'}
@@ -1398,46 +1444,46 @@ console.log(selectedOptions,"sat999t")
               <View style={{paddingBottom: 200}} />
             )}
 
-            {/* {selectedWorkflows.length > 0 && ( */}
-            <View
-              style={{
-                position: 'absolute',
-                backgroundColor: 'red',
-                bottom:
-                  selectedWorkflows.length > 0 ||
-                  previousSelecetedWorkflows.length > 0
-                    ? (WINDOWHEIGHT * 45) / 500
-                    : (WINDOWHEIGHT * 43) / 130,
-                right: 0,
-              }}>
-              {!isArrowDown && (
-                <ActionButton
-                  buttonColor="white"
-                  // offsetY={
-                  //   selectedWorkflows.length > 0
-                  //     ? (WINDOWHEIGHT * 38) / 100
-                  //     : (WINDOWHEIGHT * 75) / 100
-                  // }
-                  onPress={() => {
-                    // Handle Action Button press
-                    scrollViewRef.current.scrollToEnd({animated: true});
-                  }}
-                  icon={
-                    <Image
-                      source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                      style={{
-                        transform: [{rotate: '-90deg'}],
-                        marginBottom: 20,
-                        height: 25,
-                        width: 25,
-                        marginRight: 15,
-                      }}
-                    />
-                  }
-                />
-              )}
-            </View>
-            {/* )} */}
+            {specificWorkFlow.length > 0 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  backgroundColor: 'red',
+                  bottom:
+                    selectedWorkflows.length > 0 ||
+                    previousSelecetedWorkflows.length > 0
+                      ? (WINDOWHEIGHT * 45) / 500
+                      : (WINDOWHEIGHT * 43) / 130,
+                  right: 0,
+                }}>
+                {!isArrowDown && (
+                  <ActionButton
+                    buttonColor="white"
+                    // offsetY={
+                    //   selectedWorkflows.length > 0
+                    //     ? (WINDOWHEIGHT * 38) / 100
+                    //     : (WINDOWHEIGHT * 75) / 100
+                    // }
+                    onPress={() => {
+                      // Handle Action Button press
+                      scrollViewRef.current.scrollToEnd({animated: true});
+                    }}
+                    icon={
+                      <Image
+                        source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                        style={{
+                          transform: [{rotate: '-90deg'}],
+                          marginBottom: 20,
+                          height: 25,
+                          width: 25,
+                          marginRight: 15,
+                        }}
+                      />
+                    }
+                  />
+                )}
+              </View>
+            )}
           </View>
           {/* </ScrollView> */}
 
