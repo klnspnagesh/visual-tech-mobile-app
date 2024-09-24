@@ -67,6 +67,9 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisibl
       handleCloseLogoutModal();
       ModalVisible();
       handleHideResetPin();
+    //   navigation.dispatch(
+    //     StackActions.replace('Authpage', '')
+    // )
       SubNavigation({
         to: ENTERPIN,
         params: '',

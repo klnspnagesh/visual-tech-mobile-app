@@ -74,7 +74,7 @@ export const addWorkFlowNotesAsync = async (
       device_id: 12,
       action: 'post',
       uuid: uuid,
-      reference_type: 0,
+      reference_type: 100,
       data: inpObj,
     };
 
@@ -101,7 +101,6 @@ export const addWorkFlowNotesAsync = async (
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       const url = requestUrl;
 
       const response = await RNFetchBlob.config({
@@ -109,7 +108,8 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
-      console.log(resJson,'resJsonresJson')
+      console.log(obj,'resJsonresJson',resJson)
+
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
           {

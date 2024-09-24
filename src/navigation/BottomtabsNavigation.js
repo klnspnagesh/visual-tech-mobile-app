@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect} from 'react';
-import {View, StatusBar, StyleSheet, Image} from 'react-native';
+import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -36,6 +36,7 @@ import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
 import {firebase} from '@react-native-firebase/messaging';
 import PushNotification, {Importance} from 'react-native-push-notification';
+import DeviceInfo from 'react-native-device-info';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -88,26 +89,40 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
+   
     await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
   }, []);
 
   const {handleIconStatusHide} = UseAppContext();
 
+
   useEffect(() => {
     getToken();
-    PushNotification.configure({
+    PushNotification.configure({    
       onRegister: async function (token) {
-        console.log(token,'ksdjflkjdl;kfjjdh')
+       console.log('counttimes')
+        try {
+          let fcmToken = '';
+        if(Platform.OS === 'ios')
+        {
+          fcmToken = await firebase.messaging().getToken();
+        }
+        console.log(fcmToken,'ksdjflkjdl;kfjjdh')
         const deviceName = await DeviceInfo.getDeviceName();
         const inpObj = {
           name: deviceName,
-          device_id: token.token,
+          device_id: Platform.OS === 'ios' ? fcmToken : token.token,
         };
+        console.log(inpObj,'inpObjinpObj')
         await addDeviceDetailsfun(inpObj);
         await saveUserInLocalStorageAsync(
-          token.token,
+          Platform.OS === 'ios' ? fcmToken : token.token,
           BottomTabValues.DeviceId,
         );
+        } catch (error) {
+          console.log(error,'errorerrorerror')
+        }
+        
       },
 
       onNotification: async function (notification) {
@@ -149,6 +164,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
 
     firebase.messaging().onMessage(async message => {
+      console.log(message,'messagemessage')
       PushNotification.localNotification({
         channelId: CHANNEL_ID,
         title: message?.notification?.title,
@@ -191,7 +207,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           },
           tabBarStyle: {
             elevation: 1,
-            shadowOpacity: 1,
+            shadowOpacity: 0,
             borderTopWidth: 1.2,
           },
           tabBarIconStyle: {

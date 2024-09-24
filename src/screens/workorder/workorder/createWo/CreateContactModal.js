@@ -684,6 +684,7 @@ const CreateContactModal = ({
               handleMediaModal();
             }}
             style={styles.modalfirst}>
+              <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
             <View style={styles.centeredView}>
               <View style={styles.mediamodalView}>
                 <View style={styles.headerView}>
@@ -770,6 +771,7 @@ const CreateContactModal = ({
                 </View>
               </View>
             </View>
+            </KeyboardAvoidingView>
           </TouchableOpacity>
         </Modal>
       )}

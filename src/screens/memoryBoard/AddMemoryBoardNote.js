@@ -8,6 +8,7 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {Varaitions, ViewType, referenceType} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -91,7 +92,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: 10,
             reference_type: 11,
-            reference_id: EQUIPMENTID,
+            reference_id: Math.trunc(EQUIPMENTID),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -131,9 +132,10 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-
+        console.log('kjsdlkfjdskf',InpObj);
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj);
+         
 
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
@@ -172,6 +174,7 @@ const AddMemoryBoardNote = ({
         visible={handleModal}
         onRequestClose={clearDescription}>
         <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -270,6 +273,7 @@ const AddMemoryBoardNote = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

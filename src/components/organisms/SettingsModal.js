@@ -102,6 +102,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handlePinManager = async () => {
     const hasPinApp = await hasUserSetPinCode();
+    ModalVisible();
     if (hasPinApp) {
       SubNavigation({
         to: ENTERPIN,

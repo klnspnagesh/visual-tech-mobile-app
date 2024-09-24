@@ -19,7 +19,7 @@ function fetchWorkOrders(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
             }
-
+console.log(woDetails,'ksdjfwoDetails')
             resolve(woDetails);
           },
           (_, error) => {
@@ -700,7 +700,7 @@ console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
     //     }
 
     let serviceOrder = woDetails.map(details => ({
-      id: details.work_order_id,
+      id: Math.trunc(details.work_order_id),
       interfacenumber: details.interface_number,
       contact_id: details.contact_id,
       description: details.description || '',

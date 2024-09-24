@@ -63,10 +63,13 @@ const ChatScreen = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     setUserId(user);
     const res = await getContactsAsync();
+    
+
     const deviceDetailsList = await getDeviceDetailsList();
     const technicianList = res.filter(
       item => item.name !== user && item.id !== 'EswarT',
     );
+
     const lastDeviceDetailsByTechnician = {};
     deviceDetailsList.forEach(device => {
       const matchingTechnician = technicianList.find(
@@ -83,7 +86,7 @@ const ChatScreen = ({route, navigation}) => {
           deviceWithTechnician;
       }
     });
-    console.log(lastDeviceDetailsByTechnician,'kfksdjflksjdklf')
+    console.info(lastDeviceDetailsByTechnician,'kfksdjflksjdklf')
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversation = await client.getConversationBySid(chatId);
@@ -132,6 +135,7 @@ const ChatScreen = ({route, navigation}) => {
         ),
       )
       .map(device => device.device_id);
+      console.log(filteredDeviceIds,'filteredDeviceIds')
     setParticipantsDeviceIds(filteredDeviceIds);
   };
   const messageAdded = useCallback(msg => {
@@ -152,7 +156,7 @@ const ChatScreen = ({route, navigation}) => {
       setMsgLoading(true);
       const body = {
         "message":{
-          token: participantsDeviceIds[0],
+          token:participantsDeviceIds[0],
         notification: {
           title: userId,
           body: message,

@@ -23,16 +23,17 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
 } from '../utils/constants';
-import {saveUserInLocalStorageAsync} from './LocalStorage';
-import {getUserFromStorageAsync} from './LocalStorage';
+import { saveUserInLocalStorageAsync } from './LocalStorage';
+import { getUserFromStorageAsync } from './LocalStorage';
 
-import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
 
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import {Alert} from 'react-native';
+import { Alert } from 'react-native';
+import { google } from 'googleapis';
 
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
@@ -44,7 +45,7 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+          `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
           {
             // https://vtapi-dev.azurewebsites.net/auth/124/124/company/2?ip_address=1&os=1&device=1&app_type=virtual%20tech%20mobile
             'Content-Type': CONTENT_TYPE,
@@ -77,7 +78,7 @@ export const loginAsync = async (username, password, companyId) => {
       const success = await findByUserName(username, password);
       return success;
     }
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const middlewareloginAsync = async (clientCode, integrationCode) => {
@@ -131,10 +132,10 @@ export const loginUserDataAsync = async () => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 //need to conform
@@ -419,7 +420,7 @@ export const getContactsAsync = async () => {
         return technicians;
       }
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -446,9 +447,9 @@ export const readMailsFromCust = async inpObj => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const createConversationAsync = async name => {
@@ -470,7 +471,7 @@ export const createConversationAsync = async name => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -494,7 +495,7 @@ export const addParticipant = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -524,45 +525,35 @@ export const generateVideoToken = async (user, room) => {
   return res;
 };
 
-const getOAuthtoken = async token => {
-  const inpObj = {
-    client_id:
-      '262843327310-bclmdlu2oe8titp65t10viqrmcrvck4a.apps.googleusercontent.com',
-    client_secret: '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',
-    refresh_token:
-      token !== undefined
-        ? FIREBASE_SERVER_KEY.data.access_token
-        : 'ya29.a0AcM612ycn948_L2QVG6F_2HOjkP8O4B42EJpc8i4oOlfDtuTeLSg1OW-WlFZdSA2_LaBy7rSfVSHuwQ_0jCmJVq6sNfjYYkDruq2nk1mDN-2wa2IQFteH_c5SjYk-JC4RVJooSkcTtXfVzD3eKZADya_bA3dKc3BH9U-RufbaCgYKAXASARISFQHGX2MiWelB54xmloTb-MshXad7fA0175',
-    grant_type: 'refresh_token',
-  };
+const getOAuthtoken = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
-        APIMETHODS.POST,
-        'https://oauth2.googleapis.com/token',
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL+'/firebasetoken/token',
         {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
         },
-        JSON.stringify(inpObj),
       )
 
-      .then(resp => resp.json())
-      .then(resJson => {
-        console.log(resJson,'resJsonresJson')
-        return resJson;
-      })
+    .then(resp => {return resp})
       .catch(_err => {
-        console.log(_err,'_err_err_err')
+        console.log(_err, '_err_err_err')
       });
-    return res;
-  } catch (error) {}
-};
+      console.log(res,'resrearafsfewfef')
+    return res.data;
+  } catch (error) { 
+    console.log(error,'kjadlkfjsdlkfj')
+  }
+}
 export const pushnotifcationasync = async inpObj => {
-  const FIREBASE_SERVER_KEY = await getOAuthtoken(
-    FIREBASE_SERVER_KEY?.data?.access_token,
-  );
+  const FIREBASE_SERVER_KEY = await getOAuthtoken();
+  console.log(FIREBASE_SERVER_KEY, 'jshadfjhsdkjfh')
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -572,18 +563,21 @@ export const pushnotifcationasync = async inpObj => {
         FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${'ya29.c.c0ASRK0GbdMlHzpgi4vD_3qwGnoWb663H1xY3yXMiscTPrUsfvVCrRc9RZZu7G4ffQbXhspDbFrqVHPlaNZVhVnZUXotAKar3UITZaOqwBBhk6_O-8wMQTGX7dYeDEDKg8qhhCh2Y0VVkACho8C29yqdU-sDETe__N_wmUDkSN05k1Tf_DZIEXUwVDJAJfvwOFoFEyt7RL1tAzmEOJBa7JRhcwQLZ5filWuytiTVaKz52zXSS_ARvcYUD2tIyrp6fPJZYEKZ_wEDRobYPTR_gCEutWuI65Sm3uNpd6F8Z2uqWa221mqUBolk6okeJjtQcQFD_VcwuBtFcD_kIECiYH3mNqwvQjvfUB6Y5X6_wbO2VvlSOANFOXm7un28SBKwL391AZS1FWfRf8ekRsBgc7BR9u_r5lrj_t5imd7fen7Bux5tvzpu7xt_4maa4B-5qifI1kX4OMhnkfIIMM0dbygjWu2I3RMRXe3MQFwV4OMfnSBzucJo_qjQI8jOcdkypStdbxZo-ZjF39gl4v50d1Zo_ikwvrWrkBWyeRStVt8uzSqt5aYYjFR7itVzxeFyQI7V8RF8zklqQqSzY-u_vVR4F4FMWnprBIxIF7xW_Su53B6q0VqdBZXpauFSY6VmjmBp55_nIJRV0SQ5XRx9qO_uyWmbFfvqYtWufXRnyBBwV2Ji9RY_Qzv8maJzQJkMMUYFJxna1f4uhtMenW3g76amtYIVMcJFxnzUJ7iZteZOoXJ64fmjBUin04nBfaWtz1vdmIkSn7yqSOSQ8c1QuBar8ixzU4wqyqXOepee4gphabglsaw3Q3Ob_en5o2lxI31ev59Y6JX1lYi8FRQ_kByh50qhady9V_itn4Yc-lM6-5wkee9iZXV5zii1Jgcim4iXOnUhwslgW654Fq9itQm30vbF7ModIVtfm-BhsSq7wWYcBvf58yUYa4urfchfnQ2gOdg55xcOha_SvMZ2BX1md071IMpBSUqWq0Qwt1uJXSjtVs6RcbMvv'}`,
+          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
         },
         JSON.stringify(inpObj),
       )
 
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson,'lksajdfkjsdklfj')
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { 
+        console.log(_err,'lksajdfkjsdklfj')
+      });
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 // export const pushnotifcationasync = async inpObj => {
@@ -627,26 +621,32 @@ export const getMediaCenterGalleryAsync = async user => {
     .then(resJson => {
       return resJson.data;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
 export const getDeviceDetailsList = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
     })
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.data;
-    })
-    .catch(_err => {});
-  return res;
+      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson.data,'resJson.data')
+        return resJson.data;
+      })
+      .catch(_err => { });
+    return res;
+  } catch (error) {
+    console.log(error,'resJson.data')
+  }
+ 
 };
 
 export const addDeviceDetailsfun = async inpObj => {
@@ -668,11 +668,16 @@ export const addDeviceDetailsfun = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'ajfksdjfkjsd')
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => {
+        console.log(_err, 'ajfksdjfkjsd')
+      });
     return res;
-  } catch (error) {}
+  } catch (error) { 
+    console.log(error,'addDeviceDetailsfun')
+  }
 };
 
 export const removeParticipants = async (token, user) => {
@@ -695,7 +700,7 @@ export const removeParticipants = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -718,7 +723,7 @@ export const deleteCoversation = async token => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 

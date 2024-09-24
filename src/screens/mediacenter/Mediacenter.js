@@ -57,6 +57,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -201,7 +202,7 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   return (
-    <View style={MediacenterStyles.mainView}>
+    <SafeAreaView style={MediacenterStyles.mainView}>
       <Header
         IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -426,7 +427,7 @@ const Mediacenter = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <View style={MediacenterStyles.bottomLine} />
-    </View>
+    </SafeAreaView>
   );
 };
 

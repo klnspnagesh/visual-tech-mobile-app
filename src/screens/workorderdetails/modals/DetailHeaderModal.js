@@ -465,7 +465,7 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
-                    handleWorkFlowHeaderModal();
+                    handleWorkFlowHeaderModal()
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon
@@ -489,25 +489,7 @@ const DetailHeaderModal = ({
         custNo={custId}
         navigation={navigation}
       /> */}
-      <WoStatusUpdateModal
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() => setWorkFlowStatusModalVisible(false)}
-        navigation={navigation}
-        status={route?.jobStatus}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-        // status={route?.jobStatus}
-        // sono={route?.sono}
-        // handleNewStatusPush={handleNewStatusPush}
-        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <AttachPickerModal
+       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -517,6 +499,18 @@ const DetailHeaderModal = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
+      
+      </Modal>
+      <MediaAddModal
+        mediamodalVisible={addMediaModalVisible}
+        handleCloseModal={() => setaddMediaModalVisible(false)}
+        navigation={navigation}
+        // status={route?.jobStatus}
+        // sono={route?.sono}
+        // handleNewStatusPush={handleNewStatusPush}
+        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+    
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
@@ -536,8 +530,15 @@ const DetailHeaderModal = ({
         switchCameraFun={switchVideoFun}
         cameraFlip={videoSwitch}
       />
-      </Modal>
-     
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
     </View>
   );
 };
