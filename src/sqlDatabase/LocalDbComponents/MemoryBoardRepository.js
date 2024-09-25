@@ -126,6 +126,7 @@ export const findByRecordeRcentViewExists = async (
   referenceType,
   workorderId,
 ) => {
+  console.log(viewType, referenceId, referenceType, workorderId, 'linehgjhgh');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {

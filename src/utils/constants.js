@@ -331,6 +331,17 @@ export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
   manufacture_type = [...data];
 };
+export const allStatusAssignArr = async data => {
+  all_status = [...data];
+};
+
+export const allCallTypesAssignArr = async data => {
+  all_calltypes = [...data];
+};
+
+export const allWorkOrderTypesAssignArr = async data => {
+  all_WorkOrdertypes = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
@@ -397,6 +408,7 @@ export const createworkorderUI_keys = {
   Select_Contact: 'Please select contact.',
   Select_WoType: 'Please select Work Order type.',
   Select_WoStatus: 'Please select workorder status.',
+  Select_WoCallType: 'Please select calltype.',
   Description_Placeholder: 'Please enter a description.',
   Name_Placeholder: 'Please enter Work Order name.',
   Reason_Placeholder: 'Please enter a reason.',

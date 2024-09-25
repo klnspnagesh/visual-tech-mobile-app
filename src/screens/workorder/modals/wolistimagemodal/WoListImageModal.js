@@ -70,7 +70,6 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
-  console.log(activeObject,"999999999999gggggggggggg")
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -545,7 +544,7 @@ export const WoListImageModal = ({
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [{ rotate: activeObject?.attachment_name?.includes('undefined') ? '90deg' : '0deg' }],
+                                  transform: [{  rotate: activeObject?.attachment_name?.includes('undefined') || activeObject?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }]
                                 }}
                               />
                             </ReactNativeZoomableView>
