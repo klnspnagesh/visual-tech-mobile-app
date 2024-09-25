@@ -545,16 +545,7 @@ export const WoListImageModal = ({
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [
-                                    {
-                                      rotate:
-                                        activeObject?.attachment_name?.includes(
-                                          'undefined',
-                                        )
-                                          ? '90deg'
-                                          : '0deg',
-                                    },
-                                  ],
+                                  transform: [{  rotate: activeObject?.attachment_name?.includes('undefined') || activeObject?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }]
                                 }}
                               />
                             </ReactNativeZoomableView>

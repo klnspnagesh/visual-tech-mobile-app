@@ -54,6 +54,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       setimagedata(prevImageData => [...prevImageData, data]);
     }
   }, [data, media]);
+  console.log(imagedata,"last999t")
 
   //commented code will be used further
   // const handleLongPress = imageID => {
@@ -140,6 +141,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     <TouchableOpacity
                       key={it.ID}
                       onPress={() => NavigateToImage(it)}>
+                        {console.log(it,"last999t")}
                       <Image
                         source={
                           it?.file_path?.includes('storage')
@@ -150,7 +152,12 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                                 uri: it?.file_path,
                               }
                         }
-                        style={WorkFlowStyles.stepattachment(iconSize)}
+                        style={[
+                          Workorderstyles.imageStyle(iconSize),
+                          {
+                            transform: [{  rotate: it?.filename?.includes('undefined') || it?.filename?.includes('Screenshot') ? '0deg' : '90deg' }], // Rotate the image 90 degrees to the right
+                          },
+                        ]}
                       />
                     </TouchableOpacity>
                   )}
