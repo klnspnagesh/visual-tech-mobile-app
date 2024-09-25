@@ -177,7 +177,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbSponsor();
               localdbSponsorMaintanance();
               await localEquipAndManufactureTypes();
-              localdbAllStatus();
+              // localdbAllStatus();
 
               if (!hasPin) {
                 SubNavigation({

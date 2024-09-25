@@ -216,7 +216,7 @@ export const addNoteByIdsInLocal = async res => {
             res?.title,
             res?.reference_type
               ? res?.reference_type
-              : notesTagsTypes.work_flow,
+              : notesTagsTypes.work_order_work_flow,
             res?.reference_id ? res?.reference_id : res?.workorder_step_id,
             res?.date_created,
             '',

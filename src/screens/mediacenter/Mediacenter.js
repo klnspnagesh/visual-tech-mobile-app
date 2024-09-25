@@ -15,7 +15,8 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MediacenterStyles from './MediacenterStyles';
-import {useIsFocused} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -156,9 +157,15 @@ const Mediacenter = ({route, navigation}) => {
     });
   }, []);
 
-  React.useEffect(() => {
-    getMemoryInfo();
-  }, [getMemoryInfo]);
+  useFocusEffect(
+    React.useCallback(() => {
+      getMemoryInfo();
+    }, [getMemoryInfo]),
+  );
+
+  // React.useEffect(() => {
+  //   getMemoryInfo();
+  // }, [getMemoryInfo]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

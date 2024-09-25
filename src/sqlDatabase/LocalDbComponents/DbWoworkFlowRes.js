@@ -3,6 +3,7 @@ import {getnotesDetails} from './DbNotes';
 import {getAttachmentDetails} from './DbAttachments';
 import {gettagDetails} from './DbTags';
 import {findByRecordeRcentViewExists} from './MemoryBoardRepository';
+import {notesTagsTypes} from '../../utils/constants';
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -377,13 +378,13 @@ const woresponse = async sono => {
 
         const workflowtagdetails = await gettagDetails(
           sono,
-          woworkflowitem.workflow_id
+          woworkflowitem.workflow_id,
         );
 
         const flag = await findByRecordeRcentViewExists(
           10,
           woworkflowitem.work_order_workflow_id,
-          40,
+          notesTagsTypes.work_order_work_flow,
           sono,
         );
         // const flag = false;
@@ -400,7 +401,7 @@ const woresponse = async sono => {
           workflow_note: woworkflowitem.notes,
           isInMemoryBoard: flag,
           // eslint-disable-next-line no-undef
-            tags: workflowtagdetails.map(tagdetail => ({
+          tags: workflowtagdetails.map(tagdetail => ({
             id: tagdetail.tag_id || '',
             workorder_id: sono || '',
             workflow_id: workflows.workflow_id || '',

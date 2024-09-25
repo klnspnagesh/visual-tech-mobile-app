@@ -142,7 +142,7 @@ const CustInfo = ({route, navigation, data}) => {
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
       // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-      console.log(newStatus, 'line13490', additionalFields);
+
       setDetailsExpanded(newStatus);
       setContactExpanded(newStatus);
       setAdditionalFields(newStatus);

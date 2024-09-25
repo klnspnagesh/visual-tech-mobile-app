@@ -44,6 +44,7 @@ export const getAllStatusFromdb = async () => {
               let row = results.rows.item(i);
               finalResult.push(row);
             }
+            console.log(finalResult, 'line89089');
             resolve(finalResult);
           },
           (_tx, error) => {

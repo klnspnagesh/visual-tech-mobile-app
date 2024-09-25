@@ -405,9 +405,10 @@ const WorkFlow = ({
       const flag = await findByRecordeRcentViewExists(
         10,
         it.work_order_workflow_id,
-        notesTagsTypes.work_flow,
+        notesTagsTypes.work_order_work_flow,
         sono,
       );
+
       // getMemoryBoardworkflowInfo(it);
       setIsInMemoryBoard(flag);
     });
@@ -1326,7 +1327,7 @@ const WorkFlow = ({
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
             uuid={uuid}
-            referenceType={notesTagsTypes.work_flow}
+            referenceType={notesTagsTypes.work_order_work_flow}
             workflowTag={true}
           />
 

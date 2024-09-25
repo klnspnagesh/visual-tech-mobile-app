@@ -370,7 +370,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-
+    console.log(res, 'ghfjh');
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -741,17 +741,20 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   </View>
                 )}
-                <View style={WoDetailsStyles.servicedateView}>
-                  {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+
+                <View>
+                  <View style={WoDetailsStyles.servicedateView}>
+                    {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
                           'MM/DD/YY',
                         )
                       : ''}
                   </Text> */}
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {woScheduledDate?.scheduled}
-                  </Text>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {woDetails?.work_order_type}
+                    </Text>
+                  </View>
                 </View>
               </View>
 
@@ -772,12 +775,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
-                          'h:mm A',
+                          'MM/DD/YY',
                         )
                       : ''}
                   </Text> */}
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {woScheduledDate?.scheduled_time?.split('+')[0]}
+                    {woScheduledDate?.scheduled}
                   </Text>
                 </View>
               </View>
@@ -833,39 +836,54 @@ const WorkOrderDetails = ({route, navigation}) => {
                         : ''}
                     </Text>
                   </View>
-                  <View>
-                    <View>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setColorModalVisible(true);
-                          setServiceId(sono);
-                        }}>
-                        <View style={WoDetailsStyles.DetailsRighttagView}>
-                          <Text
-                            style={WoDetailsStyles.DetailsRightTagTxt(
-                              fontSize,
-                            )}>
-                            Tag
-                          </Text>
-                          <Image
-                            source={require('../../assets/Images/addround.png')}
-                            style={WoDetailsStyles.DetailsAddImage(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    </View>
+                  <View style={WoDetailsStyles.servicedateView}>
+                    {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? moment(WoData.WorkOrderDetails.request_date).format(
+                          'h:mm A',
+                        )
+                      : ''}
+                  </Text> */}
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {woScheduledDate?.scheduled_time?.split('+')[0]}
+                    </Text>
                   </View>
                 </View>
               </View>
 
-              <View>
-                {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                  <View style={{paddingHorizontal: 10}}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address.street_1}
-                    </Text>
-                  </View>
-                )}
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}>
+                <View>
+                  {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
+                    <View style={{paddingHorizontal: 10}}>
+                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <View style={{marginRight: 10}}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setColorModalVisible(true);
+                      setServiceId(sono);
+                    }}>
+                    <View style={WoDetailsStyles.DetailsRighttagView}>
+                      <Text
+                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                        Tag
+                      </Text>
+                      <Image
+                        source={require('../../assets/Images/addround.png')}
+                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
               </View>
               <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (

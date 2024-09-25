@@ -16,6 +16,7 @@ import QRGenerateModal from './QRGenerateModal';
 import {shareFun} from '../../../../services/WorkOrderService';
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
+  console.log(url, item, 'linejkhk');
   const [qrModal, setQRModal] = React.useState(false);
 
   const generateQRFun = () => {
@@ -67,12 +68,14 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           </TouchableWithoutFeedback>
         </TouchableOpacity>
       </Modal>
-      <QRGenerateModal
-        isVisible={qrModal}
-        requestClose={() => setQRModal(false)}
-        url={url}
-        close={close}
-      />
+      {url.length > 0 && (
+        <QRGenerateModal
+          isVisible={qrModal}
+          requestClose={() => setQRModal(false)}
+          url={url}
+          close={close}
+        />
+      )}
     </View>
   );
 };

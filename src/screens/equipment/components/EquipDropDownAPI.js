@@ -9,6 +9,9 @@ import {
   GETEQUIPMENT_TYPE,
   GETMANUFACTORER_TYPE,
   TOKEN,
+  allCallTypesAssignArr,
+  allStatusAssignArr,
+  allWorkOrderTypesAssignArr,
   equipmentAssignArr,
   manufactureAssignArr,
 } from '../../../utils/constants';
@@ -84,6 +87,81 @@ export const selectAllManufactureTypes = () => {
           await manufactureAssignArr(manufactureTypes);
 
           resolve(manufactureTypes);
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const selectAllStatus = () => {
+  return new Promise((resolve, reject) => {
+    const selectQuery = 'SELECT * FROM status;';
+    db.transaction(tx => {
+      tx.executeSql(
+        selectQuery,
+        [],
+        async (tx, results) => {
+          const len = results.rows.length;
+          const allStatus = [];
+          for (let i = 0; i < len; i++) {
+            allStatus.push(results.rows.item(i));
+          }
+          await allStatusAssignArr(allStatus);
+
+          resolve(allStatus);
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const selectAllCallTypes = () => {
+  return new Promise((resolve, reject) => {
+    const selectQuery = 'SELECT * FROM call_type;';
+    db.transaction(tx => {
+      tx.executeSql(
+        selectQuery,
+        [],
+        async (tx, results) => {
+          const len = results.rows.length;
+          const allCallTypes = [];
+          for (let i = 0; i < len; i++) {
+            allCallTypes.push(results.rows.item(i));
+          }
+          await allCallTypesAssignArr(allCallTypes);
+
+          resolve(allCallTypes);
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const selectAllWorkOrderTypes = () => {
+  return new Promise((resolve, reject) => {
+    const selectQuery = 'SELECT * FROM work_order_type;';
+    db.transaction(tx => {
+      tx.executeSql(
+        selectQuery,
+        [],
+        async (tx, results) => {
+          const len = results.rows.length;
+          const allWorkOrderTypes = [];
+          for (let i = 0; i < len; i++) {
+            allWorkOrderTypes.push(results.rows.item(i));
+          }
+          await allWorkOrderTypesAssignArr(allWorkOrderTypes);
+
+          resolve(allWorkOrderTypes);
         },
         error => {
           reject(error);

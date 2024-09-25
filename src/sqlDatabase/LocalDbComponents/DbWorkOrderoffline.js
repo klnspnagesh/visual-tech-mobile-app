@@ -19,7 +19,7 @@ function fetchWorkOrders(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
             }
-
+            console.log(woDetails, 'fghfgh');
             resolve(woDetails);
           },
           (_, error) => {
@@ -740,6 +740,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       Technician: wotechnician,
       additional_fields: resAdditional,
       contact: contactDetailItem.length > 0 ? contactDetailItem[0] : [],
+      work_order_type: details.work_order_type,
       // additional_fields: woDetails.additional_fields?.map(it => ({
       //   name: it.name,
       //   value: it.value,

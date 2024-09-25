@@ -292,7 +292,12 @@ const DynamicHeader = ({
             </Text>
           </TouchableOpacity>
         </View>
-        {action ? (
+        <View>
+          <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
+            {route?.jobStatus}
+          </Text>
+        </View>
+        {/* {action ? (
           <TouchableOpacity onPress={() => setIsInSelection(true)}>
             <Text
               style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
@@ -306,7 +311,7 @@ const DynamicHeader = ({
               {route?.jobStatus}
             </Text>
           </TouchableOpacity>
-        )}
+        )} */}
       </View>
       <View
         style={[

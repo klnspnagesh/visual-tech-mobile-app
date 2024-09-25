@@ -36,6 +36,7 @@ import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
+import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -57,40 +58,54 @@ const WoStatusUpdateModal = ({
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
+  const [selectedStatus, setSelectedStatus] = useState(null);
+
   const WFStatus = WorkOrderUseContext();
 
   useEffect(() => {
-    setPrvStatus(status);
-    let open = false;
-    let inProgress = false;
-    let hold = false;
-    let completed = false;
+    // setPrvStatus(status);
+    // let open = false;
+    // let inProgress = false;
+    // let hold = false;
+    // let completed = false;
 
-    switch (status) {
-      case 'To Do':
-        setPrvStatus('To Do');
-        open = !open;
-        break;
-      case 'In Progress':
-        setPrvStatus('In Progress');
-        inProgress = !inProgress;
-        break;
-      case 'Hold':
-        setPrvStatus('Hold');
-        hold = !hold;
-        break;
-      case 'Completed':
-        setPrvStatus('Completed');
-        completed = !completed;
-        break;
-      default:
-        break;
-    }
+    // switch (status) {
+    //   case 'To Do':
+    //     setPrvStatus('To Do');
+    //     open = !open;
+    //     break;
+    //   case 'In Progress':
+    //     setPrvStatus('In Progress');
+    //     inProgress = !inProgress;
+    //     break;
+    //   case 'Hold':
+    //     setPrvStatus('Hold');
+    //     hold = !hold;
+    //     break;
+    //   case 'Completed':
+    //     setPrvStatus('Completed');
+    //     completed = !completed;
+    //     break;
+    //   default:
+    //     break;
+    // }
 
-    setOpenStatus(open);
-    setInProgressStatus(inProgress);
-    setHoldStatus(hold);
-    setCompletedStatus(completed);
+    // setOpenStatus(open);
+    // setInProgressStatus(inProgress);
+    // setHoldStatus(hold);
+    // setCompletedStatus(completed);
+    console.log(status, 'line90898');
+    // const updatedStatus = allStatus?.find(it => it.status === status);
+
+    // if (updatedStatus) {
+    // Set the new status based on the selection
+    setSelectedStatus(status);
+
+    // setStatusUpdagte(updatedStatus.status);
+    // setStatusUpdate(updatedStatus.status);
+    // } else {
+    //   console.error('Status not found!');
+    // }
   }, [status]);
 
   NetInfo.fetch().then(state => {
@@ -99,42 +114,55 @@ const WoStatusUpdateModal = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    let res = null;
-    let open = false;
-    let inProgress = false;
-    let hold = false;
-    let completed = false;
-    let statusUpdate = '';
-    switch (newstatus) {
-      case 'To Do':
-        statusUpdate = 'To Do';
-        // setPrvStatus('To Do');
-        open = !open;
-        break;
-      case 'In Progress':
-        statusUpdate = 'In Progress';
-        // setPrvStatus('In Progress');
-        inProgress = !inProgress;
-        break;
-      case 'Hold':
-        statusUpdate = 'Hold';
-        // setPrvStatus('Hold');
-        hold = !hold;
-        break;
-      case 'Completed':
-        statusUpdate = 'Completed';
-        // setPrvStatus('Completed');
-        completed = !completed;
-        break;
-      default:
-        break;
-    }
+    console.log(newstatus, 'line108809');
+    const updatedStatus = allStatus.find(it => it.status === newstatus);
 
-    setOpenStatus(open);
-    setInProgressStatus(inProgress);
-    setHoldStatus(hold);
-    setCompletedStatus(completed);
-    setStatusUpdagte(statusUpdate);
+    if (updatedStatus) {
+      // Set the new status based on the selection
+      setSelectedStatus(updatedStatus.status);
+
+      setStatusUpdagte(updatedStatus.status);
+      // setStatusUpdate(updatedStatus.status);
+    } else {
+      console.error('Status not found!');
+    }
+    // setSelectedStatus(newstatus);
+    // let res = null;
+    // let open = false;
+    // let inProgress = false;
+    // let hold = false;
+    // let completed = false;
+    // let statusUpdate = '';
+    // switch (newstatus) {
+    //   case 'To Do':
+    //     statusUpdate = 'To Do';
+    //     // setPrvStatus('To Do');
+    //     open = !open;
+    //     break;
+    //   case 'In Progress':
+    //     statusUpdate = 'In Progress';
+    //     // setPrvStatus('In Progress');
+    //     inProgress = !inProgress;
+    //     break;
+    //   case 'Hold':
+    //     statusUpdate = 'Hold';
+    //     // setPrvStatus('Hold');
+    //     hold = !hold;
+    //     break;
+    //   case 'Completed':
+    //     statusUpdate = 'Completed';
+    //     // setPrvStatus('Completed');
+    //     completed = !completed;
+    //     break;
+    //   default:
+    //     break;
+    // }
+
+    // setOpenStatus(open);
+    // setInProgressStatus(inProgress);
+    // setHoldStatus(hold);
+    // setCompletedStatus(completed);
+    // setStatusUpdagte(newstatus);
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
@@ -169,7 +197,7 @@ const WoStatusUpdateModal = ({
           res = await wostatusasync(sono, newstatus);
           updateOfflineStatus(sono, newstatus);
         }
-
+        console.log(res, 'line197987');
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
@@ -196,20 +224,20 @@ const WoStatusUpdateModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WFStatus?.workFlowStatus]);
 
-  // useEffect(() => {
-  //   const fetchAllStatus = async () => {
-  //     try {
-  //       const data = await getAllStatusFromdb();
+  useEffect(() => {
+    const fetchAllStatus = async () => {
+      try {
+        const data = await selectAllStatus();
+        console.log(data, 'line20444');
+        setallStatus(data);
+      } catch (err) {
+        console.error('Failed to fetch statuses:', err);
+        // setError(err);
+      }
+    };
 
-  //       setallStatus(data);
-  //     } catch (err) {
-  //       console.error('Failed to fetch statuses:', err);
-  //       // setError(err);
-  //     }
-  //   };
-
-  //   fetchAllStatus();
-  // }, []);
+    fetchAllStatus();
+  }, []);
 
   const handleCloseModal = () => {
     handleStatusChange(status);
@@ -263,7 +291,7 @@ const WoStatusUpdateModal = ({
                   /> */}
                 </View>
 
-                <View style={styles.statusView}>
+                {/* <View style={styles.statusView}>
                   <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
                     <View style={styles.rowStyle}>
                       <Icon
@@ -311,21 +339,30 @@ const WoStatusUpdateModal = ({
                       <Text>Completed</Text>
                     </View>
                   </TouchableOpacity>
-                </View>
+                </View> */}
 
-                {/* <View style={styles.statusView}>
+                <View style={styles.statusView}>
                   {allStatus?.map(item => (
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>{item.status}</Text>
+                    <View>
+                      <TouchableOpacity
+                        style={styles.rowStyle}
+                        onPress={() => handleStatusChange(item?.status)}>
+                        <Icon
+                          // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
+                          name={
+                            selectedStatus === item.status
+                              ? 'ellipse'
+                              : 'ellipse-outline'
+                          }
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          color={Colors.black}
+                          style={styles.iconStyle}
+                        />
+                        <Text>{item.status}</Text>
+                      </TouchableOpacity>
                     </View>
                   ))}
-                </View> */}
+                </View>
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
@@ -435,7 +472,7 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingBottom: 10,
-    width: 260,
+    width: 290,
     // margin: 25,
     borderRadius: 5,
   },
