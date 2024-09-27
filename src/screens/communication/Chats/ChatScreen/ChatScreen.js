@@ -1,4 +1,4 @@
-import {FlatList, View, ToastAndroid, Alert} from 'react-native';
+import {FlatList, View, ToastAndroid, Alert, KeyboardAvoidingView} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -312,6 +312,7 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
       />
       <View style={ChatScreenStyle.BorderLine} />
+      <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
       {!loading ? (
         <View style={ChatScreenStyle.flatListView}>
           <FlatList
@@ -361,6 +362,7 @@ const ChatScreen = ({route, navigation}) => {
           <MessageLoader />
         )}
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

@@ -96,6 +96,7 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson,'editEquipmentUI')
           const isSuccess = resJson != null && resJson?.success;
           if (isSuccess) {
             // Update Transaction if Success

@@ -858,6 +858,7 @@ try{
       item.step_complete = 1;
     }
     await addNoteByIdsInLocal(res);
+    
   };
 
   React.useEffect(() => {

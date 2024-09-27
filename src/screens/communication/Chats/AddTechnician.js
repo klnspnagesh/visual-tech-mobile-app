@@ -229,13 +229,6 @@ const AddTechnician = ({navigation, route}) => {
           navigation: navigation,
         });
         setChatId('');
-      } else {
-        ToastAndroid.showWithGravity(
-          AddTechnician_Values.Email_Fun,
-          ToastAndroid.SHORT,
-          ToastAndroid.CENTER,
-        );
-      }
     } else {
       ToastAndroid.showWithGravity(
         BEGINCHATERROR,

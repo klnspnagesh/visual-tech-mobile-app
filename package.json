@@ -16,6 +16,7 @@
     "@haskkor/react-native-pincode": "^1.22.6",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^1.18.1",
+    "@react-native-camera-roll/camera-roll": "^7.8.3",
     "@react-native-community/checkbox": "^0.5.17",
     "@react-native-community/cli-platform-android": "^11.3.1",
     "@react-native-community/datetimepicker": "^7.6.2",
@@ -95,7 +96,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@babel/preset-env": "^7.20.0",
-    "@babel/runtime": "^7.20.0",
+    "@babel/runtime": "^7.25.6",
     "@react-native-community/eslint-config": "^3.2.0",
     "@tsconfig/react-native": "^2.0.2",
     "@types/jest": "^29.2.1",

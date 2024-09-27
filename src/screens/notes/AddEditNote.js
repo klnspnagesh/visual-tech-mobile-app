@@ -163,7 +163,9 @@ const AddEditNote = ({navigation, route}) => {
       }
     }
   }, [flag, isConnected, route, uuid]);
+
   console.log('doctor', 'called', discription, title);
+
   const addEditNoteFun = async () => {
     console.log('doctor', 'called');
     setNoteLoading(true);
@@ -303,7 +305,7 @@ console.log(offlineData,'offlineDataofflineData')
             return;
           }
         }
-        console.log('doctor', 'called', res);
+        console.log('doctorasdasdasdas', res);
         if (isEquipmentNotes) {
           console.log("isEquipmentNotes")
           if (res?.success) {
@@ -537,16 +539,16 @@ console.log(offlineData,'offlineDataofflineData')
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
-        console.log('called9999999999999', requestBody, notesTagsTypes);
+        // console.log('called999999999999sdfsdfsdf9', responseBody);
         await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
-        console.log('called9999999999999');
+        console.log('called9999999999999asdasd',requestBody);
         const res = await addWorkFlowNotesAsyncV2(
           sono,
           0,
-          route?.params?.i?.workorder_step_id, //refId
+          Math.trunc(route?.params?.i?.workorder_step_id), //refId
           // 0, //equipmentid
           // user, //technician
           // sono,

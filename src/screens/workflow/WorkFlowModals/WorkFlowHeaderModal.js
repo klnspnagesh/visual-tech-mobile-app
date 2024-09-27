@@ -44,6 +44,9 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  console.log(
+    handleWorkflowHeaderCloseModal,
+    title,'DetailHeaderModalzasdasd')
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
@@ -63,7 +66,7 @@ const WorkFlowHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
@@ -201,15 +204,7 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-        <WoStatusUpdateModal
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() => setWorkFlowStatusModalVisible(false)}
-        navigation={navigation}
-        status={route?.jobStatus}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
+       
       {/* <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
         handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
@@ -217,7 +212,16 @@ const WorkFlowHeaderModal = ({
         navigation={navigation}
         route={route}
       /> */}
-      </Modal>     
+      </Modal>  
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />   
     </View>
   );
 };

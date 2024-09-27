@@ -230,7 +230,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipID,
+        equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -806,7 +806,7 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
+                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}

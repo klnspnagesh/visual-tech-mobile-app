@@ -166,6 +166,7 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
+      console.log(resOfAddEquip,'fhsodfhosudfhsdj')
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 

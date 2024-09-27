@@ -94,7 +94,7 @@ export const editWorkflowStepNoteByIdsInLocal = async (
       db.transaction(async tx => {
         tx.executeSql(
           'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
-          [content, id, reference_id, reference_type],
+          [content, Math.trunc(id), Math.trunc(reference_id), reference_type],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
@@ -180,6 +180,7 @@ export const addWorkFlowNotesAsyncV2 = async (
                   workorder_step_id: workordStepId,
                 },
               ];
+              
               const res = await insertnotestoDb(InputNoteitem);
 
               const response = {
@@ -206,6 +207,11 @@ export const addWorkFlowNotesAsyncV2 = async (
         // Handle offline mode
       });
     } else {
+      console.log(sono,
+        id,
+        workordStepId,
+        refType,
+        inpObj,'InputNoteitem')
       const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,

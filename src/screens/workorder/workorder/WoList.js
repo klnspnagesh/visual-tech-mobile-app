@@ -313,23 +313,28 @@ const WoList = ({item, params, navigation}) => {
   }, [item?.id]);
 
   const shareOptionModalFun = async item => {
-    const User = await getUserFromStorageAsync('EmpID');
-    const Password = await getUserFromStorageAsync('pswd');
-    const Company = await getUserFromStorageAsync('companyId');
-    const secretKeyforPin = '1234';
-    const encryptedPin = CryptoJS.AES.encrypt(
-      Password,
-      secretKeyforPin,
-    ).toString();
+    try {
+      const User = await getUserFromStorageAsync('EmpID');
+      const Password = await getUserFromStorageAsync('pswd');
+      const Company = await getUserFromStorageAsync('companyId');
+      const secretKeyforPin = '1234';
+      const encryptedPin = CryptoJS.AES.encrypt(
+        Password,
+        secretKeyforPin,
+      ).toString();
+    
+      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+      const Url =
+        AZURE_SHAREURL +
+        `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+        console.log(Url,'ajfjsdklfjslkdfjklsdf')
 
-    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-
-    const Url =
-      AZURE_SHAREURL +
-      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
-
-    setShareURL(Url);
-    setSharingModal(!sharingModal);
+      setShareURL(Url);
+      setSharingModal(!sharingModal);
+    } catch (error) {
+      console.log(error,'ajfjsdklfjslkdfjklsdf')
+    }
+   
   };
   return (
     <View style={Workorderstyles.listPageMainView}>

@@ -64,6 +64,9 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
+  console.log(
+    handleWorkflowHeaderCloseModal,
+    title,'DetailHeaderModalzasdasd')
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -92,7 +95,7 @@ const DetailHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 

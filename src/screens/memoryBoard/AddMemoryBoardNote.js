@@ -101,7 +101,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 101,
-            reference_id: mBoardProps.workflowId,
+            reference_id: Math.trunc(mBoardProps.workflowId),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -110,7 +110,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 10,
-            reference_id: mBoardProps.sono, //sono here is customernum
+            reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.workordno,
@@ -119,7 +119,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 100,
-            reference_id: mBoardProps.sono,
+            reference_id: Math.trunc(mBoardProps.sono),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -132,10 +132,10 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-        console.log('kjsdlkfjdskf',InpObj);
+       
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj);
-         
+          console.log(result,'kjsdlkfjdskf',InpObj);
 
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
