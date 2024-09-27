@@ -342,8 +342,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     console.log(field_setup, resType, 'getCalldasTypeName');
 
     const typeObj = resType?.find(item => item?.call_type_code === field_setup);
-
-    setCallTypeObj(typeObj);
+    typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
     return typeObj?.call_type_code;
   };
 
@@ -366,8 +365,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const typeObj = resType?.find(item => item?.status === field_setup);
     console.log(field_setup, resType, 'getStatusType', typeObj);
-
-    setStatusTypeObj(typeObj);
+    typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
     return typeObj?.status;
   };
 
@@ -495,7 +493,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   name: workOrderDetails.name,
                   status: getStatusType(workOrderDetails.status, stautsTyperes),
                   work_order_type: getWOTypeName(
-                    workOrderDetails.work_order_type_code,
+                    workOrderDetails.work_order_type,
                     workOrderTyperes,
                   ),
                   description: workOrderDetails.description,
@@ -763,7 +761,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderItemPartNum = (item, index, isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{color: 'black'}}>{item.work_order_type_description}</Text>
+        <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
       </View>
     );
   };
@@ -779,7 +777,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderCallType = (item, index, isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{color: 'black'}}>{item?.call_type_description}</Text>
+        <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
       </View>
     );
   };

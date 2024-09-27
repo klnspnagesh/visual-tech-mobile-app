@@ -89,7 +89,7 @@ const AddEditNote = ({navigation, route}) => {
   } = route.params;
 
   console.log('doctor999t', isEquipmentNotes, isDetailsNotes, isCustomerNotes);
-  console.log('doctor999t', route);
+  console.log('doctosadr999t', route, customerName);
 
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
@@ -344,15 +344,33 @@ const AddEditNote = ({navigation, route}) => {
         } else if (isCustomerNotes) {
           console.log('doctor', 'called', res);
           if (res?.success) {
-            handleCustomerSelectedNoteId(+res?.data?.note?.id);
-            await saveUserInLocalStorageAsync(
-              +res?.data?.note?.id,
-              'SelectedNoteId',
-            );
+            // handleCustomerSelectedNoteId(+res?.data?.note?.id);
+            // await saveUserInLocalStorageAsync(
+            //   +res?.data?.note?.id,
+            //   'SelectedNoteId',
+            // );
             setDiscription('');
             setTitle('');
             SubNavigation({
               navigation: navigation.goBack(),
+            });
+            SubNavigation({
+              to: NOTES,
+              params: {
+                sono: sono,
+                jobStatus: prevStatus,
+                custNo: custNo,
+                customerName: customerName,
+                action: Strings.WORKORDERNOTE,
+                work_order_workflow_id: work_order_workflow_id,
+                workorder_step_id: workorder_step_id,
+                selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                navigateTwoStop: navigateTwoStop,
+                custnotes: true,
+                // action: action,
+              },
+
+              navigation: navigation,
             });
           }
         } else {
@@ -853,9 +871,11 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
           <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
-            {`${Strings.WORKORDER3}${
-              sono || route?.params?.wonum || route?.params?.woObject?.id
-            }`}
+            {isCustomerNotes === true
+              ? `${customerName} #${route?.params?.custNo}`
+              : `${Strings.WORKORDER3}${
+                  sono || route?.params?.wonum || route?.params?.woObject?.id
+                }`}
           </Text>
         </View>
         <View>

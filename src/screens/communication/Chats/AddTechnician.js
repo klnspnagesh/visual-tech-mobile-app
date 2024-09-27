@@ -37,7 +37,7 @@ import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
-import {Importance} from 'react-native-push-notification';
+// import {Importance} from 'react-native-push-notification';
 import SelectedTechList from './TechnicianList/SelectedTechList';
 import {Client} from '@twilio/conversations';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -189,24 +189,24 @@ const AddTechnician = ({navigation, route}) => {
         const roomName = ROOM_NAME;
         const userId = await getUserFromStorageAsync(EMP_NAME);
         const body = {
-          registration_ids: selectedCallList,
-          notification: {
-            title: userId,
-            body: userId + PN_BODY,
-            sound: CHANNEL_SOUND,
-            priority: Importance.HIGH,
-            show_in_foreground: true,
-            content_available: true,
-          },
-          data: {
-            roomname: roomName,
-            type: VIDEOROOM,
-            sender: userId,
+          message: {
+            token: selectedCallList[0],
+            notification: {
+              title: userId,
+              body: userId + PN_BODY,
+            },
+            data: {
+              roomname: roomName,
+              type: VIDEOROOM,
+              sender: userId,
+            },
           },
         };
         try {
           const res = await pushnotifcationasync(body);
-          if (res.success) {
+
+          if (res?.name) {
+            console.log(res, 'klssjdkjsdlkfjsd');
             CheckPermissions(async () => {
               const data = await generateVideoToken(userId, roomName);
               if (data.token) {
@@ -218,7 +218,9 @@ const AddTechnician = ({navigation, route}) => {
               }
             });
           }
-        } catch (err) {}
+        } catch (err) {
+          console.log(err, 'jsdlkjsdklf');
+        }
       } else if (route.params.type === CHAT_TYPE) {
         const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
         SubNavigation({

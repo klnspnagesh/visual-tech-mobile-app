@@ -58,6 +58,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -144,6 +145,7 @@ const Mediacenter = ({route, navigation}) => {
             let res = await fetchSingeResultSet(filteredData);
 
             // setSingeEntity(res);
+            console.log(res, 'lineoihakj');
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
@@ -243,6 +245,34 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
+            {loading ? (
+              <View>
+                <WorkOrderSkeleton />
+              </View>
+            ) : memoryBoardNote.length > 0 ? (
+              <View style={{flex: 1, alignItems: 'center'}}>
+                {memoryBoardNote?.map((item, index) => (
+                  <MemoryBoardNoteItem
+                    key={index}
+                    item={item}
+                    removeItem={removeItem}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: (WINDOWWIDTH * 80) / 100,
+                }}>
+                <Text>No Memory Board data</Text>
+              </View>
+            )}
+          </CollapseBody>
+
+          {/* <CollapseBody>
             {loading === false ? (
               memoryBoardNote.length > 0 ? (
                 <View style={{flex: 1, alignItems: 'center'}}>
@@ -276,7 +306,7 @@ const Mediacenter = ({route, navigation}) => {
                 <Text>No Memory Board data</Text>
               </View>
             )}
-          </CollapseBody>
+          </CollapseBody> */}
         </Collapse>
         {/*
           <Collapse
