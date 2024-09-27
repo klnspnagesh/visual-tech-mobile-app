@@ -22,6 +22,7 @@ import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags'
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
+  findByEquipmentRcentViewExists,
   findByRecordeRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
@@ -32,6 +33,7 @@ import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(woId, 'kjhkhkh');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -135,9 +137,10 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            const filteredData = memoryNoteData;
+            // .filter(
+            //   item => item.reference_type !== 100,
+            // );
 
             let res = await fetchSingeResultSet(filteredData);
 
@@ -173,12 +176,15 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
-      const flag = await findByRecordeRcentViewExists(
+      const flag = await findByEquipmentRcentViewExists(
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
-        route?.params?.sono,
+        // woId,
+        // route?.params?.sono?,
       );
+
+      console.log(flag, 'line897398');
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();

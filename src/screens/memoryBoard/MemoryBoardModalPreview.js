@@ -77,6 +77,7 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
 }) => {
+  console.log(preview, 'linij');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -98,6 +99,37 @@ const MemoryBoardModalPreview = ({
       note: text,
     });
   };
+
+  // const getMemoryInfoPreview = React.useCallback(async () => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       'SELECT * FROM recent_view',
+  //       [],
+  //       async (_, results) => {
+  //         if (results.rows.length > 0) {
+  //           let memoryNoteDataPreview = [];
+  //           for (let i = 0; i < results.rows.length; i++) {
+  //             memoryNoteDataPreview.push(results.rows.item(i));
+  //           }
+
+  //           // Handle the data according to your needs
+  //           let mNote = memoryNoteDataPreview[0];
+
+  //           const descText = preview?.note ? preview?.note : mNote?.note;
+  //           setDescription(descText);
+  //           // console.log(mNote, 'kajshdkj');
+  //           setmemoryBoardNote(mNote);
+  //         } else {
+  //           // Handle case when there are no results
+  //         }
+  //       },
+  //       (_, error) => {
+  //         console.error('SQL error:', error);
+  //         // Handle SQL error
+  //       },
+  //     );
+  //   });
+  // }, []);
 
   const getMemoryInfoPreview = React.useCallback(
     async (referenceId, referenceType) => {
@@ -250,7 +282,7 @@ const MemoryBoardModalPreview = ({
               style={styles.settingsmodalView(orientation)}>
               <View style={styles.settingsmodalView(orientation)}>
                 <View style={styles.settingstxtView}>
-                  {preview.type === 'WORKORDER' && (
+                  {preview?.type === 'WORKORDER' && (
                     <View style={{flex: 1}}>
                       <View
                         style={{
@@ -821,7 +853,7 @@ const MemoryBoardModalPreview = ({
                   {/* {(eqptType === true && preview?.reference_type === 30) ||
                   preview?.equipment_id ? ( */}
                   {
-                    preview.type === 'EQUIPMENT' && (
+                    preview?.type === 'EQUIPMENT' && (
                       <View style={{flex: 1}}>
                         <View
                           style={{

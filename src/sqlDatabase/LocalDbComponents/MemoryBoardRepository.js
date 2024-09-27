@@ -176,6 +176,33 @@ export const findByCustomerRcentViewExists = async (
   }
 };
 
+export const findByEquipmentRcentViewExists = async (
+  viewType,
+  referenceId,
+  referenceType,
+) => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+          [viewType, referenceId, referenceType],
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+
+            resolve(count > 0);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
   // console.log(typeof woId, typeofrecentViewId, 'line2857');
 

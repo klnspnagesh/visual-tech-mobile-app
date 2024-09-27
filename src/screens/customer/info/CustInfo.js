@@ -67,7 +67,7 @@ import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
-
+  console.log(route, 'lahs');
   // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
@@ -79,7 +79,7 @@ const CustInfo = ({route, navigation, data}) => {
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
-  const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [additionalFields, setAdditionalFields] = React.useState(true);
   const [customerData, setCustomerData] = React.useState([]);
   const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
@@ -846,8 +846,11 @@ const CustInfo = ({route, navigation, data}) => {
                                 ? route?.params?.status
                                 : route?.params?.status,
                               custNo: route?.params?.custItem,
-                              customerName:
-                                route?.params?.custItem?.Customer?.name,
+
+                              customerName: route?.params?.custItem?.Customer
+                                ?.name
+                                ? route?.params?.custItem?.Customer?.name
+                                : route?.params?.custName,
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               custnotes: true,
@@ -875,8 +878,7 @@ const CustInfo = ({route, navigation, data}) => {
                             jobStatus: route?.params?.status,
                             interfacenumber: route?.params?.interfacenumber,
                             custNo: route?.params?.custItem,
-                            // customerName:
-                            //   route?.params?.custItem?.Customer?.name,
+                            customerName: route?.params?.custName,
                             // work_order_workflow_id: 0,
                             // workorder_step_id: 0,
                             action: Strings.WORKORDERNOTE,

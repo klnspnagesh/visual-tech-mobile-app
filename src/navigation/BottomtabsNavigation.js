@@ -37,6 +37,8 @@ import {useFontSize} from '../components/FontSizeContext';
 import {firebase} from '@react-native-firebase/messaging';
 import PushNotification, {Importance} from 'react-native-push-notification';
 import DeviceInfo from 'react-native-device-info';
+import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import CheckPermissions from '../components/organisms/CheckPermissions';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -126,6 +128,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
       },
 
       onNotification: async function (notification) {
+        console.log(notification,'notificationnotificationnotification')
         if (notification.userInteraction === true) {
           if (notification.data.type === VIDEOROOM) {
             const userId = await getUserFromStorageAsync(EMP_NAME);
@@ -138,11 +141,11 @@ const BottomtabsNavigation = ({navigation, route}) => {
                   roomname,
                   token,
                 });
-                SubNavigation({
-                  to: VIDEOROOM,
-                  params: {chatId: notification.data.conversationId},
-                  navigation: navigation,
-                });
+                // SubNavigation({
+                //   to: VIDEOROOM,
+                //   params: {chatId: notification.data.conversationId},
+                //   navigation: navigation,
+                // });
               }
             });
           } else {
@@ -165,30 +168,53 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
     firebase.messaging().onMessage(async message => {
       console.log(message,'messagemessage')
-      PushNotification.localNotification({
-        channelId: CHANNEL_ID,
-        title: message?.notification?.title,
-        message: message?.notification?.body,
-        data: message?.data,
-        vibrate: true,
-        importance: Importance.HIGH,
-        foreground: true,
-        invokeApp: false,
-      });
+      if(Platform.OS === 'ios')
+      {
+        PushNotificationIOS.presentLocalNotification({
+          alertTitle: message.notification.title,
+          alertBody: message.notification.body,
+          userInfo: message.data,  // Include data if needed
+        });
+      }
+      else{
+        PushNotification.localNotification({
+          channelId: CHANNEL_ID,
+          title: message?.notification?.title,
+          message: message?.notification?.body,
+          data: message?.data,
+          vibrate: true,
+          importance: Importance.HIGH,
+          foreground: true,
+          invokeApp: false,
+        });
+      }
+     
     });
 
     firebase.messaging().onNotificationOpenedApp(async message => {
-      PushNotification.localNotification({
-        channelId: CHANNEL_ID,
-        title: message?.notification?.title,
-        message: message?.notification?.body,
-        data: message?.data,
-        vibrate: true,
-        foreground: true,
-        importance: Importance.HIGH,
-        // actions: ['Accept', 'Reject'],
-        invokeApp: false,
-      });
+      console.log(message,'jkadjsflkdsjflk')
+      if(Platform.OS === 'ios')
+        {
+          PushNotificationIOS.presentLocalNotification({
+            alertTitle: message.notification.title,
+            alertBody: message.notification.body,
+            userInfo: message.data,  // Include data if needed
+          });
+        }
+        else{
+          PushNotification.localNotification({
+            channelId: CHANNEL_ID,
+            title: message?.notification?.title,
+            message: message?.notification?.body,
+            data: message?.data,
+            vibrate: true,
+            foreground: true,
+            importance: Importance.HIGH,
+            // actions: ['Accept', 'Reject'],
+            invokeApp: false,
+          });
+        }
+     
     });
   }, [getToken, navigation]);
 

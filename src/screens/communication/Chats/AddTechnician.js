@@ -188,25 +188,25 @@ const AddTechnician = ({navigation, route}) => {
       if (route.params.type === CALL_TYPE) {
         const roomName = ROOM_NAME;
         const userId = await getUserFromStorageAsync(EMP_NAME);
-        const body = { 
-          "message":{
-            token:selectedCallList[0],
-          notification: {
-            title: userId,
-            body: userId + PN_BODY,
-          },
-          data: {
-            roomname: roomName,
-            type: VIDEOROOM,
-            sender: userId,
+        const body = {
+          message: {
+            token: selectedCallList[0],
+            notification: {
+              title: userId,
+              body: userId + PN_BODY,
+            },
+            data: {
+              roomname: roomName,
+              type: VIDEOROOM,
+              sender: userId,
+            },
           },
         }}
         try {
           const res = await pushnotifcationasync(body);
-          
 
           if (res?.name) {
-            console.log(res,'klssjdkjsdlkfjsd')
+            console.log(res, 'klssjdkjsdlkfjsd');
             CheckPermissions(async () => {
               const data = await generateVideoToken(userId, roomName);
               if (data.token) {
@@ -219,7 +219,7 @@ const AddTechnician = ({navigation, route}) => {
             });
           }
         } catch (err) {
-          console.log(err,'jsdlkjsdklf')
+          console.log(err, 'jsdlkjsdklf');
         }
       } else if (route.params.type === CHAT_TYPE) {
         const wono = route?.params?.sono ? Number(route?.params?.sono) : '';

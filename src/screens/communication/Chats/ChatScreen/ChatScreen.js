@@ -106,6 +106,7 @@ const ChatScreen = ({route, navigation}) => {
       setMessagesArr(messagesList.items);
       setDupMsgArr(messagesList.items);
       setLoading(false);
+      console.log(error, 'errroororo');
     }
 
     } catch (error) {
@@ -135,7 +136,7 @@ const ChatScreen = ({route, navigation}) => {
         ),
       )
       .map(device => device.device_id);
-      console.log(filteredDeviceIds,'filteredDeviceIds')
+    console.log(filteredDeviceIds, 'filteredDeviceIds');
     setParticipantsDeviceIds(filteredDeviceIds);
   };
   const messageAdded = useCallback(msg => {
@@ -186,7 +187,7 @@ const ChatScreen = ({route, navigation}) => {
           }
         }
       } catch (err) {
-        console.log(err,'ajsfkljsdf')
+        console.log(err, 'ajsfkljsdf');
         // conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);

@@ -54,7 +54,7 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
   } = route.params;
-
+  console.log(route, 'lieooieh');
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 
@@ -347,8 +347,9 @@ const Notes = ({route, navigation}) => {
                   interfacenumber: sono,
                   custNo: custNo,
 
-                  // customerName:
-                  //   route?.params?.custItem?.Customer?.name,
+                  customerName: route?.params?.custItem?.Customer?.name
+                    ? route?.params?.custItem?.Customer?.name
+                    : customerName,
                   // work_order_workflow_id: 0,
                   // workorder_step_id: 0,
 
@@ -379,7 +380,11 @@ const Notes = ({route, navigation}) => {
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
             <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
-              {`${Strings.WORKORDER3}${sono}`}
+              {/* {`${Strings.WORKORDER3}${sono}`} */}
+
+              {isCustomerNotes === true
+                ? `${customerName} #${route?.params?.custNo}`
+                : `${Strings.WORKORDER3}${sono}`}
             </Text>
           </View>
           <View>
