@@ -322,13 +322,11 @@ export const WoListImageModal = ({
       transparent={true}
       // propagateSwipe={true}
       visible={handleImage}>
-      {/* <TouchableWithoutFeedback> */}
       <View
         style={{
           flex: 1,
-          // height: WINDOWHEIGHT,
-          // width: WINDOWWIDTH,
           backgroundColor: 'white',
+          // backgroundColor: 'orange',
         }}>
         <View
           style={{
@@ -338,7 +336,7 @@ export const WoListImageModal = ({
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 90) / 100
                 : WINDOWWIDTH,
-            height: WINDOWHEIGHT,
+            // height: WINDOWHEIGHT,
           }}>
           <View
             style={{
@@ -387,7 +385,19 @@ export const WoListImageModal = ({
                     {workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.VIDEO,
                     ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
-                      <View style={styles.videoView}>
+                      <View
+                        style={{
+                          flex: 1,
+                          marginBottom: (WINDOWHEIGHT * 30) / 100,
+                          // height:
+                          //   orientation === Varaitions.LANDSCAPE
+                          //     ? '100%'
+                          //     : WINDOWHEIGHT,
+                          // width: WINDOWWIDTH,
+
+                          // alignSelf: 'center',
+                          justifyContent: 'center',
+                        }}>
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
                             source={{
@@ -545,7 +555,19 @@ export const WoListImageModal = ({
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',
-                                  transform: [{  rotate: activeObject?.attachment_name?.includes('undefined') || activeObject?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }]
+                                  transform: [
+                                    {
+                                      rotate:
+                                        activeObject?.attachment_name?.includes(
+                                          'undefined',
+                                        ) ||
+                                        activeObject?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
+                                          ? '0deg'
+                                          : '0deg',
+                                    },
+                                  ],
                                 }}
                               />
                             </ReactNativeZoomableView>
@@ -791,7 +813,6 @@ export const WoListImageModal = ({
           </View>
         </View>
       </View>
-      {/* </TouchableWithoutFeedback> */}
     </Modal>
   );
 };
@@ -839,9 +860,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   videoView: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    // flex: 1,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
   },
   webViewStyle: orientation => ({
     height:
@@ -903,7 +924,7 @@ const styles = StyleSheet.create({
   webview: {flex: 1},
   next: {flex: 1, alignItems: alignProps.FLEXEND},
   video: {
-    // flex: 1,
+    flex: 1,
     width: '100%', // Make the video fill the container horizontally
     aspectRatio: 16 / 9,
     height: '100%',

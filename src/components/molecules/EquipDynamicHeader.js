@@ -219,7 +219,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               route?.params?.custName} */}
           </Text>
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
+        <View style={[styles.bottomLine]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -263,6 +264,7 @@ const styles = StyleSheet.create({
   bottomLine: {
     borderBottomWidth: 2,
     width: SearchDimensions.WIDTH100,
+    borderBottomColor: Colors.blue7,
   },
   jobStatusStyle: {
     alignSelf: 'flex-end',

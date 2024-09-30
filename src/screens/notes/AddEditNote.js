@@ -342,7 +342,7 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isCustomerNotes) {
-          console.log('doctor', 'called', 'customer notes',res);
+          console.log('doctor', 'called', 'customer notes', res);
           if (res?.success) {
             // handleCustomerSelectedNoteId(+res?.data?.note?.id);
             // await saveUserInLocalStorageAsync(
@@ -516,7 +516,6 @@ const AddEditNote = ({navigation, route}) => {
         //   })
         //   .catch();
 
-
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
@@ -597,7 +596,7 @@ const AddEditNote = ({navigation, route}) => {
         console.log('called9999999999999', res);
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
-        console.log('called9999999999999', target);
+          console.log('called9999999999999', target);
           // await addNoteByIdsInLocal(target);
           route.params.addNoteForStepSoftReload(target);
           navigation.goBack();
@@ -905,15 +904,14 @@ const AddEditNote = ({navigation, route}) => {
           </Text>
         </View>
         <View>
-          <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
-            {prevStatus}
-          </Text>
+          {/* <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}> */}
+          <Text style={[styles.jobStatusStyle(fontSize)]}>{prevStatus}</Text>
         </View>
       </View>
       <View
         style={[
           styles.bottomLine(orientation),
-          {borderBottomColor: getColor()},
+          // {borderBottomColor: getColor()},
         ]}
       />
 
@@ -961,6 +959,8 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
+    color: Colors.blue7,
+    // Color: Colors.blue7,
     // marginTop: 8,
   }),
   bottomLine: orientation => ({
@@ -969,6 +969,7 @@ const styles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
+    borderBottomColor: Colors.blue7,
   }),
   headerWoText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
