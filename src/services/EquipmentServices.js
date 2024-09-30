@@ -256,6 +256,7 @@ export const equipAdditionalFieldFun = async () => {
             let AdditionalFields = sponsorArray[0]?.equipment_extra_mapping;
             let n = [];
             const dataArray = JSON.parse(AdditionalFields);
+            console.log(dataArray, 'kajshdkjl');
             dataArray.forEach(field => {
               n.push({
                 field_id: field.field_id,

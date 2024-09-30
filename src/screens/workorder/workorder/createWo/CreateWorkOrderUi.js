@@ -241,7 +241,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     // const utcScheduledTime = CombinedScheduledTime.utcOffset(0);
     const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.format('hh:mm');
+    const formattedscheduledTime = utcScheduledTime.format('HH:mm');
 
     // const utcDateTime = combinedDateTime.utcOffset(0);
     // const formattedDateTime =
@@ -557,7 +557,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const handleTimeConfirm = date => {
-    const formattedTime = moment(date).format('hh:mm A');
+    // const formattedTime = moment(date).format('hh:mm A');
+    const formattedTime = moment(date).format('HH:mm');
     setvalidationErrors(prevState => ({
       ...prevState,
       time_Err: false,
@@ -1822,6 +1823,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         <DateTimePickerModal
           isVisible={timePickerStatus}
           mode={'time'}
+          // date={new Date()} // Set the current time as default
           onConfirm={handleTimeConfirm}
           onCancel={() => handleTimePickerModal()}
         />

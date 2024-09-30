@@ -104,7 +104,7 @@ export const CustomerModalStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 90) / 100
         : (WINDOWWIDTH * 60) / 100,
-    // marginTop: 5,
+    marginTop: 5,
   }),
   closeIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),

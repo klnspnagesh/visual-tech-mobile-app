@@ -293,7 +293,15 @@ const DynamicHeader = ({
           </TouchableOpacity>
         </View>
         <View>
-          <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
+          {/* <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}> */}
+          <Text
+            style={{
+              alignSelf: alignProps.FLEXEND,
+              marginRight: 1,
+              marginTop: 3,
+              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+              color: Colors.blue7,
+            }}>
             {route?.jobStatus}
           </Text>
         </View>
@@ -316,7 +324,7 @@ const DynamicHeader = ({
       <View
         style={[
           styles.bottomLine(orientation),
-          {borderBottomColor: getColor()},
+          // {borderBottomColor: getColor()},
         ]}
       />
       <SoStatusModal
@@ -387,12 +395,14 @@ const styles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
+    borderBottomColor: Colors.blue7,
   }),
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
     marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.blue7,
   }),
   custName: (orientation, fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),

@@ -101,31 +101,27 @@ const BottomtabsNavigation = ({navigation, route}) => {
     getToken();
     PushNotification.configure({
       onRegister: async function (token) {
-        console.log('counttimes');
         try {
           let fcmToken = '';
           if (Platform.OS === 'ios') {
             fcmToken = await firebase.messaging().getToken();
           }
-          console.log(fcmToken, 'ksdjflkjdl;kfjjdh');
+
           const deviceName = await DeviceInfo.getDeviceName();
           const inpObj = {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
           };
-          console.log(inpObj, 'inpObjinpObj');
+
           await addDeviceDetailsfun(inpObj);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
             BottomTabValues.DeviceId,
           );
-        } catch (error) {
-          console.log(error, 'errorerrorerror');
-        }
+        } catch (error) {}
       },
 
       onNotification: async function (notification) {
-        console.log(notification, 'notificationnotificationnotification');
         if (notification.userInteraction === true) {
           if (notification.data.type === VIDEOROOM) {
             const userId = await getUserFromStorageAsync(EMP_NAME);
@@ -164,7 +160,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
 
     firebase.messaging().onMessage(async message => {
-      console.log(message, 'messagemessage');
       if (Platform.OS === 'ios') {
         PushNotificationIOS.presentLocalNotification({
           alertTitle: message.notification.title,
@@ -186,7 +181,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
 
     firebase.messaging().onNotificationOpenedApp(async message => {
-      console.log(message, 'jkadjsflkdsjflk');
       if (Platform.OS === 'ios') {
         PushNotificationIOS.presentLocalNotification({
           alertTitle: message.notification.title,

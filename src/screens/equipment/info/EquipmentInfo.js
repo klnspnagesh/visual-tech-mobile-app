@@ -152,19 +152,6 @@ const EquipmentInfo = ({route, navigation}) => {
     }
   }, [data]);
 
-  // React.useEffect(() => {
-  //   const checkMemoryBoard = async () => {
-  //     const flag = await findByRecordeRcentViewExists(
-  //       10,
-  //       item?.id,
-  //       20,
-  //       item.id,
-  //     );
-  //     setIsInMemoryBoard(flag);
-  //   };
-  //   checkMemoryBoard();
-  // }, []);
-
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -178,9 +165,10 @@ const EquipmentInfo = ({route, navigation}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            const filteredData = memoryNoteData;
+            // .filter(
+            //   item => item.reference_type !== 100,
+            // );
 
             let res = await fetchSingeResultSet(filteredData);
 
@@ -265,60 +253,60 @@ const EquipmentInfo = ({route, navigation}) => {
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {item?.value?.length > 0 && (
-          <View>
-            {eqptAdditionalFields === true && (
-              // <Text style={styles.headingText(fontSize)}>
-              //   * {item?.name}:{' '}
-              //   <Text style={styles.requiredStyles(fontSize)}>
-              //     {item?.value}
-              //   </Text>
-              // </Text>
+        {/* {item?.value?.length > 0 && ( */}
+        <View>
+          {eqptAdditionalFields === true && (
+            // <Text style={styles.headingText(fontSize)}>
+            //   * {item?.name}:{' '}
+            //   <Text style={styles.requiredStyles(fontSize)}>
+            //     {item?.value}
+            //   </Text>
+            // </Text>
 
+            <View style={{flexDirection: 'row'}}>
               <View style={{flexDirection: 'row'}}>
-                <View style={{flexDirection: 'row'}}>
-                  <Text
-                    style={{
-                      // width: 100,
-                      width:
-                        orientation === Varaitions.LANDSCAPE
-                          ? (WINDOWHEIGHT * 25) / 100
-                          : (WINDOWWIDTH * 50) / 100,
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                    }}>
-                    {item?.name}
-                    {item.required === true ? (
-                      <View style={{paddingHorizontal: 3}}>
-                        <Text style={{color: 'red'}}>*</Text>
-                      </View>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
-                  </Text>
-                  {/* <View>
+                <Text
+                  style={{
+                    // width: 100,
+                    width:
+                      orientation === Varaitions.LANDSCAPE
+                        ? (WINDOWHEIGHT * 25) / 100
+                        : (WINDOWWIDTH * 50) / 100,
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  }}>
+                  {item?.name}
+                  {item.required === true ? (
+                    <View style={{paddingHorizontal: 3}}>
+                      <Text style={{color: 'red'}}>*</Text>
+                    </View>
+                  ) : (
+                    <Text>{'  '}</Text>
+                  )}
+                </Text>
+                {/* <View>
                     {item.required === true ? (
                       <Text style={{color: 'red'}}>*</Text>
                     ) : (
                       <Text>{'  '}</Text>
                     )}
                   </View> */}
-                </View>
-                <View style={{flexDirection: 'row'}}>
-                  <Text>:</Text>
-                  <Text
-                    style={{
-                      width: '75%',
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                    }}>
-                    {item?.value}
-                  </Text>
-                </View>
               </View>
-            )}
-          </View>
-        )}
+              <View style={{flexDirection: 'row'}}>
+                <Text>:</Text>
+                <Text
+                  style={{
+                    width: '75%',
+                    fontFamily: FontsFamily.SOFIAPRO,
+                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  }}>
+                  {item?.value}
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+        {/* )} */}
       </View>
     );
   };

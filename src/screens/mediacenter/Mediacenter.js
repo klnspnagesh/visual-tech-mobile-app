@@ -145,7 +145,7 @@ const Mediacenter = ({route, navigation}) => {
             let res = await fetchSingeResultSet(filteredData);
 
             // setSingeEntity(res);
-            console.log(res, 'lineoihakj');
+
             setmemoryBoardNote(res);
             setLoading(false);
           } else {

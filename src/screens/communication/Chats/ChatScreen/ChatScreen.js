@@ -108,7 +108,6 @@ const ChatScreen = ({route, navigation}) => {
       }
     } catch (error) {
       setLoading(false);
-      console.log(error, 'errroororo');
     }
   }, [route.params]);
 
@@ -132,7 +131,7 @@ const ChatScreen = ({route, navigation}) => {
         ),
       )
       .map(device => device.device_id);
-    console.log(filteredDeviceIds, 'filteredDeviceIds');
+
     setParticipantsDeviceIds(filteredDeviceIds);
   };
   const messageAdded = useCallback(msg => {
@@ -182,7 +181,6 @@ const ChatScreen = ({route, navigation}) => {
           }
         }
       } catch (err) {
-        console.log(err, 'ajsfkljsdf');
         // conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);
