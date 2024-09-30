@@ -164,6 +164,7 @@ const AddEditNote = ({navigation, route}) => {
     }
   }, [flag, isConnected, route, uuid]);
   console.log('doctor', 'called', discription, title);
+
   const addEditNoteFun = async () => {
     console.log('doctor', 'called');
     setNoteLoading(true);
@@ -435,17 +436,40 @@ const AddEditNote = ({navigation, route}) => {
       };
 
       if (internetConnection) {
-        await editWorkflowStepNoteByIdsInLocal(
-          item?.note_id,
-          item?.reference_id,
-          item.reference_type,
-          // item.workorder_workflow_id,
-          // item.workorder_step_id,
-          discription,
+        // await editWorkflowStepNoteByIdsInLocal(
+        //   item?.note_id,
+        //   item?.reference_id,
+        //   item.reference_type,
+        //   // item.workorder_workflow_id,
+        //   // item.workorder_step_id,
+        //   discription,
+        // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          flag,
+          item,
+          noteIdForUrl,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
         );
-        route.params.editNoteForStepSoftReload(
+
+          route.params.editNoteForStepSoftReload(
           item?.note_id,
-          item?.reference_id,
+          route?.params?.i?.workorder_step_id ,
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,
@@ -453,13 +477,35 @@ const AddEditNote = ({navigation, route}) => {
         );
         navigation.goBack();
       } else {
-        const res = await addWorkFlowNotesAsyncV2(
-          sono,
-          // item?.workorder_workflow_id,
-          item?.note_id,
-          item?.reference_id,
-          notesTagsTypes.work_order_step, //company
+        // const res = await addWorkFlowNotesAsyncV2(
+        //   sono,
+        //   // item?.workorder_workflow_id,
+        //   item?.note_id,
+        //   item?.reference_id,
+        //   notesTagsTypes.work_order_step, //company
+        //   requestBody,
+        // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
           requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          flag,
+          item,
+          noteIdForUrl,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
         );
 
         if (res.success) {
@@ -551,7 +597,7 @@ const AddEditNote = ({navigation, route}) => {
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id, //refID
+          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id , //refID
         );
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
@@ -591,7 +637,7 @@ const AddEditNote = ({navigation, route}) => {
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id, //refID
+          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
         );
         console.log('called9999999999999', res);
         if (res?.success) {

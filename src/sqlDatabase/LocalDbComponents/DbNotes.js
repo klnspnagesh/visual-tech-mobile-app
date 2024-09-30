@@ -60,6 +60,7 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
 };
 
 export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
+  console.log(item,"llllllllllllliiiiii9999t")
   const insertionOrUpdatePromises = item.map(it => {
     return new Promise((resolve, reject) => {
       try {

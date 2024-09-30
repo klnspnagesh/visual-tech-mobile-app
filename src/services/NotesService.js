@@ -113,7 +113,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
-    console.log(resJson,"ddddddddddd999999")
+      console.log(resJson,"ddddddddddd999999")
 
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
@@ -172,6 +172,8 @@ export const addWorkFlowNotesAsync = async (
         customerId,
         uuid,
         id,
+        referenceType,
+        referenceId,
       );
       return res;
     }
@@ -188,6 +190,8 @@ export const offlinenote = async (
   customer_id,
   uuid,
   id,
+  referenceType,
+  referenceId,
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -200,12 +204,13 @@ export const offlinenote = async (
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
           uuid_id: uuid,
-          reference_id: sono,
-          reference_type: 0,
+          reference_id: referenceId,
+          reference_type: referenceType,
           transaction_id: transId,
           note_id: id,
         },
       ];
+      console.log('habibi',InputNoteitem);
       const res = await insertOrUpdateNotesToDb(
         InputNoteitem,
         identifier,

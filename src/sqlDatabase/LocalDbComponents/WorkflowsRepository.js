@@ -178,6 +178,7 @@ export const updateNoteByIdsInLocal = async (
   reference_type,
   content, // new content to update
 ) => {
+
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
@@ -187,17 +188,21 @@ export const updateNoteByIdsInLocal = async (
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
+              console.log('success in notes update fron editNoteForStepSoftReload');
             } else {
               resolve(false);
+              console.log('error in notes update fron editNoteForStepSoftReload');
             }
           },
           error => {
             reject(error);
+            console.log('error in notes update fron editNoteForStepSoftReload',error);
           },
         );
       });
     } catch (error) {
       reject(error);
+      console.log('error in notes update fron editNoteForStepSoftReload',error);
     }
   });
 };
