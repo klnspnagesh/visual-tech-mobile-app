@@ -309,7 +309,7 @@ export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
     width:WINDOWWIDTH,
-    height:WINDOWHEIGHT,
+    height:WINDOWHEIGHT-50,
     backgroundColor: Colors.white,
   },
   iconTop: iconSize => ({

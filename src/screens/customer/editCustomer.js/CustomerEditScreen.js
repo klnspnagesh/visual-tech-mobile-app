@@ -239,12 +239,11 @@ const CustomerEditScreen = ({route, navigation}) => {
           <View>
             <Image
               source={BACK_ICON}
-              size={20}
               style={{
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: 40,
-                width: 30,
+                height: 30,
+                width: 20,
               }}
             />
           </View>
@@ -274,7 +273,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       </View>
 
       <View style={styles.headerBottomLine} />
-      <ScrollView>
+      <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View>
           <TouchableOpacity
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}>

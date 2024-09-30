@@ -70,6 +70,7 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
+  console.log(activeObject,'activeObjectactiveObject')
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -328,6 +329,7 @@ export const WoListImageModal = ({
           // height: WINDOWHEIGHT,
           // width: WINDOWWIDTH,
           backgroundColor: 'white',
+          marginTop:40
         }}>
         <View
           style={{
@@ -386,7 +388,7 @@ export const WoListImageModal = ({
                     {workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.VIDEO,
                     ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
-                      <View style={styles.videoView}>
+                      <View style={{flex:1,marginBottom:WINDOWHEIGHT*30/100,justifyContent:'center'}}>
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
                             source={{

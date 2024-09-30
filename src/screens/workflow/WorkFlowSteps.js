@@ -267,6 +267,8 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log(item,
+      inpObj,'errorerror')
     try {
       let localAttachFun = await insertattachmentlistFn(
         item,
@@ -297,6 +299,7 @@ const WorkFlowSteps = ({
         return false;
       }
     } catch (error) {
+      console.log(error,'errorerror')
       return false;
     }
   };
@@ -340,7 +343,7 @@ try{
     file_path: localfileattachmentscompressed,
     original_file_path: localfileattachmentsoriginal,
   };
-
+console.log(attachmentData,'attachmentDataattachmentData')
   handlenoteImageFun(
     attachmentData,
     item,
@@ -563,6 +566,8 @@ try{
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log(img,
+      item,'handlenoteImageFun')
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;

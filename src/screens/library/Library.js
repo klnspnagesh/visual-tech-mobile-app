@@ -51,6 +51,7 @@ import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
 import {EventRegister} from 'react-native-event-listeners';
+import FastImage from 'react-native-fast-image';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -243,6 +244,7 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
+      {console.log(galleryAttachments,'galleryAttachmentsgalleryAttachments')}
       <View style={LibraryStyles.subView} />
       {!loading ? (
         <ScrollView>
@@ -277,13 +279,14 @@ const Library = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}>
                           {data.file_type.startsWith('image/') ? (
-                            <Image
+                            <FastImage
                               key={data.id}
                               source={
-                                data?.thumbnail.includes(Strings.BASE64)
-                                  ? {uri: data?.thumbnail}
-                                  : {
-                                      uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                // data?.thumbnail.includes(Strings.BASE64)
+                                //   ? {uri: data?.thumbnail}
+                                //   :
+                                   {
+                                      uri:data?.file_path,
                                     }
                               }
                               style={[
