@@ -62,23 +62,28 @@ export const addWorkFlowNotesAsync = async (
   flag,
   item,
   noteId_url,
+  refType,
+  refId
 ) => {
   try {
     await addTransactionInUUID(inpObj, uuid);
+    const referenceType = refType ? refType : type;
+    const noteID_exit = noteId_url ? noteId_url : 0;
+    const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteId_url}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuid}`;
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
       action: 'post',
       uuid: uuid,
-      reference_type: 0,
+      reference_type: refType ? refType : type,
       data: inpObj,
     };
 
     console.log(obj,"ddddddddddd999999")
-
+    console.log(requestUrl,"ddddddddddd999999")
     await insertTransactionFun(
       'Notes',
       flag ? 'Add' : 'Edit',
@@ -171,7 +176,7 @@ export const addWorkFlowNotesAsync = async (
       return res;
     }
   } catch (error) {
-    // throw error;
+    console.log(error,"Error in notes add or edit")
   }
 };
 

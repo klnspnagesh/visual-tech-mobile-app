@@ -146,6 +146,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         );
         await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
         await UpdateWork_Order_Workflow(data,clientId);
+        await updateWorkFlowSpetsDependcyEndPoints(clientId,data?.woworkflowstepId?.workflowStepId);
         break;
 
 
@@ -166,9 +167,10 @@ export const getTransactions = () => {
           CASE 
             WHEN table_name = 'work_order' THEN 1 
             WHEN table_name = 'equipment' THEN 2 
-            WHEN table_name = 'Notes' THEN 3
-            WHEN table_name = 'work_order_workflow' THEN 4
-            ELSE 5 
+            WHEN table_name = 'work_order_workflow' THEN 3
+            WHEN table_name = 'work_order_workflow_steps' THEN 4
+            WHEN table_name = 'Notes' THEN 5
+            ELSE 6
           END, 
           priority ASC 
         LIMIT 1;`,
@@ -346,9 +348,10 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
               requestUrl = transData?.request_uri?.replace(clientUuid, serverId);
               await updateWorkorderEquipmentWOID(serverId,clientUuid);
             } else if (transData?.table_name === 'Notes') {
-              requestUrl = transData?.request_uri
-                ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
-                ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+                // requestUrl = transData?.request_uri
+                // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
+                // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+                requestUrl = await transData?.request_uri.replace(new RegExp(clientUuid, 'g'), serverId);
             } else if (transData?.table_name === 'tags') {
               let  json = await JSON.parse(transData?.transaction_data);
               requestUrl = transData?.request_uri;
@@ -585,6 +588,34 @@ export const  UpdateTransactionDataFunFor_Work_Flow = (clientId,transactionData,
   });
 };
 
+const UpdateTransactionDataFunFor_Work_Flow_Step = (clientId,transactionData,url) =>{
+  console.log(clientId,"ellkano999t")
+  console.log(transactionData,"ellkano999t")
+  console.log(url,"ellkano999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      (tx) => {
+        tx.executeSql(
+          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'Notes'`,
+          [transactionData,true,url,clientId],
+          (_, results) => {
+            GconsoleLog('Transactions Update Successfull:', results);
+           resolve(results);
+          },
+          (_, error) => {
+            GconsoleError('Transactions Update error:', error);
+            reject(error);
+          }
+        );
+      },
+      (error) => {
+        GconsoleError('Transaction error:', error);
+        reject(error);
+      }
+    );
+  });
+}
+
 
 
 export const updateWorkorderEquipmentWOID = async (WoId,clientId) => {
@@ -658,4 +689,36 @@ const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
 };
 
 
-
+const updateWorkFlowSpetsDependcyEndPoints = (client_id,server_id) =>{
+  console.log(client_id,"672 NotesNotesNotes")
+  console.log(server_id,"672 NotesNotesNotes")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
+        [],
+        async (_, { rows }) => {
+          const data = await rows.raw();
+          console.log(data,"672 NotesNotesNotes")
+          const result = data.map(async (item,index)=>{
+               const TransacData =  item.transaction_data;
+               let clientID = item?.client_id;
+               let url = item?.request_uri;
+               const updatedURL = await url.replace(new RegExp(client_id, 'g'), server_id);
+               await UpdateTransactionDataFunFor_Work_Flow_Step(clientID,TransacData,updatedURL);
+          });
+          try {
+            // Wait for all update operations to complete
+            await Promise.all(result);
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};

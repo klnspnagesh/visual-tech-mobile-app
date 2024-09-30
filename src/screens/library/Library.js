@@ -75,6 +75,8 @@ const Library = ({route, navigation}) => {
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
 
+  console.log(galleryAttachments,'blue999999tttt')
+
   const funExpand = item => {
     switch (item) {
       case LibraryCategories.PHOTOS:
@@ -289,7 +291,7 @@ const Library = ({route, navigation}) => {
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
                                 {
-                                   transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '90deg' }]
+                                   transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }],
                                 },
                               ]}
                             />
@@ -300,7 +302,7 @@ const Library = ({route, navigation}) => {
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
                                 {
-                                  transform: [{ rotate: data?.attachment_name?.includes('undefined') ? '90deg' : '0deg' }],
+                                  transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }],
                                 },
                               ]}
                             />
@@ -310,7 +312,7 @@ const Library = ({route, navigation}) => {
                               style={[
                                 Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
                                 {
-                                  transform: [{ rotate: data?.attachment_name?.includes('undefined') ? '90deg' : '0deg' }],
+                                  transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }],
                                 },
                               ]}
                             />

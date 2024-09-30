@@ -342,7 +342,7 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isCustomerNotes) {
-          console.log('doctor', 'called', res);
+          console.log('doctor', 'called', 'customer notes',res);
           if (res?.success) {
             // handleCustomerSelectedNoteId(+res?.data?.note?.id);
             // await saveUserInLocalStorageAsync(
@@ -509,16 +509,18 @@ const AddEditNote = ({navigation, route}) => {
       const moment = require('moment');
       setNoteLoading(true);
       if (internetConnection) {
-        let maxId_here;
-        await findLocalMaxNoteIdPlusOne()
-          .then(maxId => {
-            maxId_here = maxId;
-          })
-          .catch();
+        // let maxId_here;
+        // await findLocalMaxNoteIdPlusOne()
+        //   .then(maxId => {
+        //     maxId_here = maxId;
+        //   })
+        //   .catch();
+
+
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
-          id: maxId_here, //need to add noteId uudi changes
+          id: uuid, //need to add noteId uudi changes
           owner: user || null,
           step_id: null,
           technician_id: user || null,
@@ -529,49 +531,73 @@ const AddEditNote = ({navigation, route}) => {
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
-        console.log('called9999999999999', requestBody, notesTagsTypes);
-        await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+        // await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          flag,
+          item,
+          noteIdForUrl,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id, //refID
+        );
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
         console.log('called9999999999999');
-        const res = await addWorkFlowNotesAsyncV2(
-          sono,
-          0,
-          route?.params?.i?.workorder_step_id, //refId
-          // 0, //equipmentid
-          // user, //technician
-          // sono,
-          // route?.params?.i?.work_order_workflow_id,
-          notesTagsTypes.work_order_step,
-          // 0, //workflowid
-          // custNo,
-          // companyId, //company
-          requestBody,
-        );
-
-        // const res = await addWorkFlowNotesAsync(
-        //   noteId,
-        //   isCustomerNotes === true ? custNo : sono,
-
-        //   sono ? sono : 0,
-        //   isCustomerNotes === true
-        //     ? notesTagsTypes.customer
-        //     : notesTagsTypes.work_order,
-
+        // const res = await addWorkFlowNotesAsyncV2(
+        //   sono,
+        //   0,
+        //   route?.params?.i?.workorder_step_id, //refId
+        //   // 0, //equipmentid
+        //   // user, //technician
+        //   // sono,
+        //   // route?.params?.i?.work_order_workflow_id,
+        //   notesTagsTypes.work_order_step,
+        //   // 0, //workflowid
+        //   // custNo,
+        //   // companyId, //company
         //   requestBody,
-        //   isCustomerNotes,
-        //   custNo,
-        //   identifier,
-        //   uuid,
-        //   isConnected,
-        //   flag,
-        //   item,
-        //   noteIdForUrl,
         // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          flag,
+          item,
+          noteIdForUrl,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id, //refID
+        );
         console.log('called9999999999999', res);
         if (res?.success) {
-          let target = mapNotesOnlineToOffline(res?.data);
+          let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
+        console.log('called9999999999999', target);
           // await addNoteByIdsInLocal(target);
           route.params.addNoteForStepSoftReload(target);
           navigation.goBack();

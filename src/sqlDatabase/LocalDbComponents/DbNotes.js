@@ -315,6 +315,7 @@ export const getnotesDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
+  console.log('chekc777.333',work_order_step_id)
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
