@@ -318,10 +318,10 @@ try{
   };
   const inpObj = {
     file_type: imageObj.fileType,
-    filename: item.workorder_step_id + '_' + imageObj.fileName,
+    filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
     content: imageObj.base64,
-    work_order_id: sono,
-    reference_id: item?.workorder_step_id,
+    work_order_id: Math.trunc(sono),
+    reference_id: Math.trunc(item?.workorder_step_id),
     reference_type: notesTagsTypes.work_order_step,
     uuid: '',
   };
@@ -358,14 +358,15 @@ console.log(attachmentData,'attachmentDataattachmentData')
     // Execute in background
   };
 
-  const takePicture = async function (camera) {
+  const takePicture = async (camera)=> {
+    console.log(camera,'takePicture')
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
-
     const base64Compressed = await compressImagefun(data.uri);
+    
 
     const reqBody = {
       ...data,
