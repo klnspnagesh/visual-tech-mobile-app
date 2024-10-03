@@ -460,7 +460,7 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          flag,
+          false, //flag is false for edit
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
@@ -501,7 +501,7 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          flag,
+          false, //flag is false for edit
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
@@ -593,7 +593,7 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          flag,
+          true,  //flag is true for Add
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
@@ -633,7 +633,7 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          flag,
+          true,  //flag is true for Add
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype

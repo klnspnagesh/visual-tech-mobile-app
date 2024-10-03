@@ -11,6 +11,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -118,6 +119,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
   const [uuidNum, setUuidNum] = React.useState();
   const [trigger, setTrigger] = React.useState(false);
+  const [orientation, setOrientation] = React.useState(false);
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
@@ -145,6 +147,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     fetchData();
     setIndicatorLoad(false);
   }, [sono]);
+
+  useEffect(() => {
+    const updateOrientation = () => {
+      const { height, width } = Dimensions.get('window');
+      setOrientation(width > height); // Set to true if landscape
+    };
+    Dimensions.addEventListener('change', updateOrientation);
+    updateOrientation();
+    return () => {
+      Dimensions.removeEventListener('change', updateOrientation);
+    };
+  }, []);
 
   useEffect(() => {
     if (trigger) {
@@ -1406,6 +1420,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )}
           </View>
 
+
+         {orientation ?
+         <ScrollView
+         >
           <View
             style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
           />
@@ -1458,6 +1476,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onEndReached={handleEndReached}
               onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
               onScroll={handleScroll}
+              nestedScrollEnabled={true}
             />
             {selectedWorkflows.length > 0 ||
             previousSelecetedWorkflows.length > 0 ? (
@@ -1557,7 +1576,163 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           {/* ) : (
               ''
             )} */}
-          {/* </ScrollView> */}
+          </ScrollView>
+          :
+            (<View>
+               <View
+                 style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
+               />
+               <View style={styles.contentView}>
+                 <Text style={styles.contentText1(fontSize)}>
+                   Please select which work you would like to see. The workflow will
+                   display below.
+                 </Text>
+               </View>
+     
+               <View style={styles.searchView}>
+                 <View style={WorkFlowModalStyles.searchworkflownameView2}>
+                   <Icon
+                     name={'search'}
+                     size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                     style={WorkFlowModalStyles.searchIcon}
+                   />
+                   <TextInput
+                     style={WorkFlowModalStyles.searchInput}
+                     value={searchQuery}
+                     onChangeText={handleSearchQueryChange}
+                     placeholder={Strings.ENTERSEARCH}
+                     placeholderTextColor={Colors.black}
+                   />
+                 </View>
+               </View>
+     
+               {/* <ScrollView style={{flex: 1}}> */}
+               {/* <ScrollView
+                 ref={scrollViewRef}
+                 nestedScrollEnabled={true}
+                 style={{flex: 1, backgroundColor: 'orange'}}
+                 // scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
+               > */}
+               <View
+                 style={{
+                   height:
+                     previousSelecetedWorkflows.length > 0 ||
+                     selectedWorkflows.length > 0
+                       ? (WINDOWHEIGHT * 37) / 100
+                       : WINDOWHEIGHT,
+                   position: 'relative',
+                   // backgroundColor: 'orange',
+                 }}>
+                 <FlatList
+                   ref={scrollViewRef}
+                   data={filteredWorkflows}
+                   renderItem={renderWoAddItem}
+                   keyExtractor={item => item?.workflow_id?.toString()}
+                   onEndReached={handleEndReached}
+                   onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                   onScroll={handleScroll}
+                   nestedScrollEnabled={true}
+                 />
+                 {selectedWorkflows.length > 0 ||
+                 previousSelecetedWorkflows.length > 0 ? (
+                   <View style={{padding: 0}} />
+                 ) : (
+                   <View style={{paddingBottom: 200}} />
+                 )}
+     
+                 {specificWorkFlow.length > 0 && (
+                   <View
+                     style={{
+                       position: 'absolute',
+                       backgroundColor: 'red',
+                       bottom:
+                         selectedWorkflows.length > 0 ||
+                         previousSelecetedWorkflows.length > 0
+                           ? (WINDOWHEIGHT * 45) / 500
+                           : (WINDOWHEIGHT * 43) / 130,
+                       right: 0,
+                     }}>
+                     {!isArrowDown && (
+                       <ActionButton
+                         buttonColor="white"
+                         // offsetY={
+                         //   selectedWorkflows.length > 0
+                         //     ? (WINDOWHEIGHT * 38) / 100
+                         //     : (WINDOWHEIGHT * 75) / 100
+                         // }
+                         onPress={() => {
+                           // Handle Action Button press
+                           scrollViewRef.current.scrollToEnd({animated: true});
+                         }}
+                         icon={
+                           <Image
+                             source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                             style={{
+                               transform: [{rotate: '-90deg'}],
+                               marginBottom: 20,
+                               height: 25,
+                               width: 25,
+                               marginRight: 15,
+                             }}
+                           />
+                         }
+                       />
+                     )}
+                   </View>
+                 )}
+               </View>
+               {/* </ScrollView> */}
+     
+               {/* Display added workflows */}
+               {/* {selectedWorkflows.length > 0 ? ( */}
+               <View
+                 style={[
+                   styles.displyAddedWf,
+                   {display: isAddedExist ? 'none' : 'flex'},
+                 ]}>
+                 {/*  added workflows */}
+     
+                 <View style={styles.workflowName}>
+                   <View style={styles.workflowNameSub}>
+                     <Text style={styles.workflownametxt(fontSize)}>
+                       Workflow Name:
+                     </Text>
+                   </View>
+                   <View style={styles.noteTitle}>
+                     <Text style={styles.workflownametxt(fontSize)}>Note:</Text>
+                   </View>
+                 </View>
+                 <View>
+                   <View
+                     style={{
+                       height: (WINDOWHEIGHT * 38) / 100,
+                       // backgroundColor: 'red',
+                     }}>
+                     <ScrollView nestedScrollEnabled={true}>
+                       <FlatList
+                         data={selectedWorkflows}
+                         renderItem={selected}
+                         keyExtractor={item => item.workflow_id.toString()} // Assuming workflow_id is unique
+                         style={{flexGrow: 0}}
+                       />
+     
+                       <FlatList
+                         data={previousSelecetedWorkflows}
+                         renderItem={previousSeleceted}
+                         keyExtractor={item =>
+                           item.work_order_workflow_id.toString()
+                         } // or use a unique identifier if available
+                         style={{flexGrow: 0}}
+                       />
+                     </ScrollView>
+                   </View>
+                 </View>
+               </View>
+               {/* ) : (
+                   ''
+                 )} */}
+               </View>)
+        }
         </View>
       ) : (
         <View style={styles.displayMoreWf}>
