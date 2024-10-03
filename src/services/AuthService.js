@@ -539,18 +539,13 @@ const getOAuthtoken = async () => {
       .then(resp => {
         return resp;
       })
-      .catch(_err => {
-        console.log(_err, '_err_err_err');
-      });
-    console.log(res, 'resrearafsfewfef');
+      .catch(_err => {});
+
     return res.data;
-  } catch (error) {
-    console.log(error, 'kjadlkfjsdlkfj');
-  }
+  } catch (error) {}
 };
 export const pushnotifcationasync = async inpObj => {
   const FIREBASE_SERVER_KEY = await getOAuthtoken();
-  console.log(FIREBASE_SERVER_KEY, 'jshadfjhsdkjfh');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,

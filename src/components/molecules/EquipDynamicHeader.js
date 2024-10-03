@@ -25,6 +25,8 @@ import {
   CREATEEQUIPMENT,
   Status,
   TOP_TABS_NAVIGATION,
+  Varaitions,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
   WORK_FLOW,
   equipement_type,
@@ -44,6 +46,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -70,7 +73,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     return equipement_type?.find(item => item.equipment_type_id === value)
       ?.equipment_type_name;
   };
-
+  let orientation = HandleModeChange();
   const getColor = () => {
     return getStatusColor(prevStatus);
   };
@@ -176,7 +179,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   return (
     <SafeAreaView>
       <View>
-        <View style={styles.threeViews}>
+        <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
               <Image
@@ -309,15 +312,20 @@ const styles = StyleSheet.create({
   headerDetails: {
     marginTop: 40,
   },
-  threeViews: {
-    width: WINDOWWIDTH,
+  threeViews: orientation => ({
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWWIDTH * 70) / 100
+    //     : (WINDOWHEIGHT * 80) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: 'center',
-    alignSelf: 'center',
+    // alignItems: 'center',
+    // alignSelf: 'center',
     paddingHorizontal: 10,
     marginTop: 1,
-  },
+    // backgroundColor: 'red',
+  }),
   filterMain: {
     marginTop: 2,
     marginRight: 3,

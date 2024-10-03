@@ -320,7 +320,7 @@ const EquipmentUiStyles = StyleSheet.create({
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
-    alignSelf: alignProps.SELFCENTER,
+    // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 

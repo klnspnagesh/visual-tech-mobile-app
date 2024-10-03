@@ -944,7 +944,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center',
+    // alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)

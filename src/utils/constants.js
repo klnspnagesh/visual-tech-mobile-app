@@ -176,6 +176,7 @@ export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
 export const VIDEOROOM = 'VideoRoom';
+export const WORKORDER = 'WORKORDER';
 export const ADDEMAIL = 'AddEmail';
 export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';

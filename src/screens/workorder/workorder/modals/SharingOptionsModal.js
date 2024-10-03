@@ -16,7 +16,6 @@ import QRGenerateModal from './QRGenerateModal';
 import {shareFun} from '../../../../services/WorkOrderService';
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
-  console.log(url, item, 'linejkhk');
   const [qrModal, setQRModal] = React.useState(false);
 
   const generateQRFun = () => {

@@ -21,7 +21,12 @@ export const EquipmentStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  equipView: {marginTop: 5, justifyContent: 'center', alignItems: 'center'},
+  equipView: {
+    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // paddingHorizontal: 5,
+  },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -156,7 +161,7 @@ export const EquipmentStyles = StyleSheet.create({
 
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 92) / 100
+        ? (WINDOWHEIGHT * 88) / 100
         : (WINDOWWIDTH * 95) / 100,
     // width: (WINDOWWIDTH * 98) / 100,
   }),

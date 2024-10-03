@@ -15,6 +15,7 @@ import {
   TWILIO_TOKEN,
   VIDEOROOM,
   WORK_ORDER,
+  WORKORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
@@ -39,6 +40,8 @@ import PushNotification, {Importance} from 'react-native-push-notification';
 import DeviceInfo from 'react-native-device-info';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
+import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {insertWorkOrderOfflineDb} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -112,7 +115,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
           };
-
+          console.log(inpObj, 'line1118');
           await addDeviceDetailsfun(inpObj);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
@@ -123,6 +126,27 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {
+          // if (notification.data.type === VIDEOROOM) {
+          //   const userId = await getUserFromStorageAsync(EMP_NAME);
+          //   const {roomname} = notification.data;
+          //   CheckPermissions(async () => {
+          //     const data = await generateVideoToken(userId, roomname);
+          //     if (data.token) {
+          //       const token = data.token;
+          //       navigation.navigate(notification.data.type, {
+          //         roomname,
+          //         token,
+          //       });
+          //     }
+          //   });
+          // } else {
+          //   SubNavigation({
+          //     to: CHATSCREEN,
+          //     params: {chatId: notification.data.conversationId},
+          //     navigation: navigation,
+          //   });
+          // }
+
           if (notification.data.type === VIDEOROOM) {
             const userId = await getUserFromStorageAsync(EMP_NAME);
             const {roomname} = notification.data;
@@ -134,13 +158,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
                   roomname,
                   token,
                 });
-                // SubNavigation({
-                //   to: VIDEOROOM,
-                //   params: {chatId: notification.data.conversationId},
-                //   navigation: navigation,
-                // });
               }
             });
+          } else if (notification.data.type === WORKORDER) {
+            const workOrderData = notification.data;
+            console.log(workOrderData, 'linekgjgjhg');
+            const res = await insertWorkOrderOfflineDb(
+              workOrderData,
+              0, //
+              workOrderData?.scheduled,
+              workOrderData?.scheduled_time,
+            );
+
+            console.log(res, 'akhsgdhg');
           } else {
             SubNavigation({
               to: CHATSCREEN,

@@ -48,9 +48,11 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
   contactsMainView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    // justifyContent: 'center',
+    // alignItems: 'center',
     marginTop: 7,
+    paddingHorizontal: 10,
+    // backgroundColor: 'red',
   },
   contactsSubView: {
     flex: 1,

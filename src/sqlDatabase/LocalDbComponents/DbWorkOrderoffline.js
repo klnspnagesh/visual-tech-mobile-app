@@ -550,7 +550,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-
+        console.log(workorder, 'akjsgdjkgjhg');
         await selectAllEquipmentTypes();
         await selectAllManufactureTypes();
         workorders.push(workorder);

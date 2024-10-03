@@ -24,7 +24,6 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
 const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
-  console.log(url, 'line2777');
   const qrRef = useRef(null);
   const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state

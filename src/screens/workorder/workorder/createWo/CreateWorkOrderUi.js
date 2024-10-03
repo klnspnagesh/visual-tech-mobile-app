@@ -339,20 +339,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // };
 
   const getCallTypeName = (field_setup, resType) => {
-    console.log(field_setup, resType, 'getCalldasTypeName');
-
     const typeObj = resType?.find(item => item?.call_type_code === field_setup);
     typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
     return typeObj?.call_type_code;
   };
 
   const getWOTypeName = (field_setup, resType) => {
-    console.log(field_setup, resType, 'getWOTypeNamekajshd');
-
     const typeObj = resType?.find(
       item => item?.work_order_type_code === field_setup,
     );
-    console.log(field_setup, resType, 'getWOTypeName', typeObj);
 
     typeObj === undefined
       ? setWorkOrderTypeObj({})
@@ -361,10 +356,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getStatusType = (field_setup, resType) => {
-    console.log(field_setup, resType, 'getStatusTypeaksjh');
-
     const typeObj = resType?.find(item => item?.status === field_setup);
-    console.log(field_setup, resType, 'getStatusType', typeObj);
+
     typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
     return typeObj?.status;
   };
@@ -417,15 +410,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     let resType;
 
     const workOrderTyperes = await selectAllWorkOrderTypes();
-    console.log(workOrderTyperes, 'line989');
     setgetWoType(workOrderTyperes);
 
     const stautsTyperes = await selectAllStatus();
-    console.log(stautsTyperes, 'line725565565');
     setstatusType(stautsTyperes);
 
     const callTyperes = await selectAllCallTypes();
-    console.log(callTyperes, 'line7237');
     setwoCallType(callTyperes);
 
     // await getSponsorMaintenanceData()
@@ -458,7 +448,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             try {
               if (results.rows.length > 0) {
                 const workOrderDetails = results.rows.item(0);
-                console.log(workOrderDetails, 'lineiugoiu');
+
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
@@ -1192,7 +1182,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 createworkorderUI_keys.Select_WoType
                               }
                               onChange={item => {
-                                console.log(item, 'line9898df');
                                 setWorkOrderTypeObj(item);
                                 setWorkOrderData({
                                   ...workOrderData,
@@ -1302,7 +1291,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 createworkorderUI_keys.Select_WoCallType
                               }
                               onChange={item => {
-                                console.log(item, 'lineioyyg');
                                 setCallTypeObj(item);
                                 setWorkOrderData({
                                   ...workOrderData,

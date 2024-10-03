@@ -195,5 +195,6 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 14) / 100,
     alignSelf: 'center',
     justifyContent: 'space-between',
+    marginRight: 99,
   },
 });
