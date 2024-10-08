@@ -435,7 +435,7 @@ const AddEditNote = ({navigation, route}) => {
         technician: user,
       };
 
-      if (internetConnection) {
+      if (isConnected) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
         //   item?.reference_id,
@@ -554,7 +554,7 @@ const AddEditNote = ({navigation, route}) => {
 
       const moment = require('moment');
       setNoteLoading(true);
-      if (internetConnection) {
+      if (isConnected) {
         // let maxId_here;
         // await findLocalMaxNoteIdPlusOne()
         //   .then(maxId => {
@@ -577,7 +577,7 @@ const AddEditNote = ({navigation, route}) => {
           wrk_ord_nbr: sono || null,
         };
         // await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
-
+        console.log('called9999999999999', responseBody , internetConnection);
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -599,6 +599,7 @@ const AddEditNote = ({navigation, route}) => {
           notesTagsTypes.work_order_step, //reftype
           route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id , //refID
         );
+        console.log('called9999999999999', res);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {

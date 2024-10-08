@@ -207,7 +207,7 @@ export const offlinenote = async (
           reference_id: referenceId,
           reference_type: referenceType,
           transaction_id: transId,
-          note_id: id,
+          note_id: (id !== 0 && id !== undefined && id !== null) ? id : uuid ,
         },
       ];
       console.log('habibi',InputNoteitem);
@@ -217,6 +217,7 @@ export const offlinenote = async (
         customer_id,
       );
       const response = {
+        success: true,
         data: {
           notesResponse:{
             notes: res[0]?.notes,
