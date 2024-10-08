@@ -1,5 +1,12 @@
 import React, {useCallback, useEffect} from 'react';
-import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
+import {
+  View,
+  StatusBar,
+  StyleSheet,
+  Image,
+  Platform,
+  Alert,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -115,7 +122,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
           };
-          console.log(inpObj, 'line1118');
+
           await addDeviceDetailsfun(inpObj);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
@@ -160,23 +167,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
                 });
               }
             });
-          } else if (notification.data.type === WORKORDER) {
-            const workOrderData = notification.data;
-            console.log(workOrderData, 'linekgjgjhg');
-            const res = await insertWorkOrderOfflineDb(
-              workOrderData,
-              0, //
-              workOrderData?.scheduled,
-              workOrderData?.scheduled_time,
-            );
-
-            console.log(res, 'akhsgdhg');
-          } else {
+          } else if (notification.data.type === CHATSCREEN) {
             SubNavigation({
               to: CHATSCREEN,
               params: {chatId: notification.data.conversationId},
               navigation: navigation,
             });
+          } else {
           }
         }
       },

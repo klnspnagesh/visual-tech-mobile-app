@@ -779,8 +779,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                         )
                       : ''}
                   </Text> */}
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                  {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {woScheduledDate?.scheduled}
+                  </Text> */}
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                    {moment(woScheduledDate?.scheduled).format('MM/DD/YY')}
                   </Text>
                 </View>
               </View>

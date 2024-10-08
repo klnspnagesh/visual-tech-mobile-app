@@ -38,7 +38,7 @@ export const getTechnicianAync = async () => {
             [],
             (_, {rows}) => {
               const data = rows.raw();
-
+              console.log(data, 'fhsdf');
               resolve(data);
             },
             (_, error) => {

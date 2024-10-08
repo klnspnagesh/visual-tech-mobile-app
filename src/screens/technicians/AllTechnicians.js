@@ -19,6 +19,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Loader from '../../utils/Loader';
 
@@ -31,11 +32,13 @@ import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import TechsUi from './TechsUi';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../assets/Images/UserCircle.png');
+const SAVE = require('../../assets/Images/saveLarge.png');
 
 const AllTechnicians = ({route, navigation}) => {
+  console.log(route, 'linejshd');
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [technicianList, setTechnicianList] = React.useState([]);
@@ -43,6 +46,11 @@ const AllTechnicians = ({route, navigation}) => {
   const [filteredTechnicianList, setFilteredTechnicianList] = React.useState(
     [],
   );
+  const [checked, setChecked] = React.useState(false); // State to track checkbox
+  const [selectedTechs, setselectedTechs] = React.useState([]);
+  const handleCheckboxPress = () => {
+    setChecked(!checked); // Toggle checkbox state
+  };
 
   // const getTechniciansList = React.useCallback(async () => {
   //   setLoading(true);
@@ -58,7 +66,7 @@ const AllTechnicians = ({route, navigation}) => {
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
-
+      console.log(res, route, 'lskdjf');
       // Extract the data from the response if needed
       if (res.data) {
         res = res.data;
@@ -71,6 +79,21 @@ const AllTechnicians = ({route, navigation}) => {
 
       // Set the technician list based on network status
       network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+      // let filteredTechnicians = res.filter(item =>
+      //   route?.params?.workOrderData?.technician_code?.includes(item?.id),
+      // );
+
+      // // Add `checked: true` to matched items
+      // filteredTechnicians = filteredTechnicians.map(item => ({
+      //   ...item,
+      //   checked: true,
+      // }));
+
+      // Sort the technicians alphabetically by name
+      // const sortedTechnicians = filteredTechnicians.sort((a, b) =>
+      //   a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+      // );
+      // network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
     } catch (error) {
       console.error('Error fetching technicians:', error);
       // Handle error fetching technicians
@@ -85,8 +108,23 @@ const AllTechnicians = ({route, navigation}) => {
     getTechniciansList();
   }, [getTechniciansList]);
 
-  const handleCustomerPress = item => {
-    route.params.getTechFromStorage(item);
+  const handleCustomerPress = (item, checked) => {
+    console.log(item, 'lkshdkjh', checked);
+    if (checked === true) {
+      setselectedTechs(tempArr => [...tempArr, item]);
+    } else {
+      const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
+      console.log(updatedTechs, 'Filtered List');
+      setselectedTechs(updatedTechs);
+    }
+    // console.log(item, 'lineijdhjh');
+    // route.params.getTechFromStorage(item);
+    // navigation.goBack();
+  };
+
+  const handleTechSave = () => {
+    console.log(selectedTechs, 'lineijdhjh');
+    route.params.getTechFromStorage(selectedTechs);
     navigation.goBack();
   };
 
@@ -119,6 +157,20 @@ const AllTechnicians = ({route, navigation}) => {
           </View>
           <View style={styles.addcust(orientation)}>
             <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
+          </View>
+
+          <View>
+            <TouchableOpacity onPress={handleTechSave}>
+              <Image
+                source={SAVE}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 3,
+                  // marginRight: 10,
+                }}
+              />
+            </TouchableOpacity>
           </View>
         </View>
         <View
@@ -164,21 +216,14 @@ const AllTechnicians = ({route, navigation}) => {
               item =>
                 item.name && (
                   <View key={item.field_id} style={styles.main}>
-                    <TouchableOpacity onPress={() => handleCustomerPress(item)}>
-                      <View style={styles.second}>
-                        <View style={styles.imageText}>
-                          <View>
-                            <Image
-                              source={CHAT_USER}
-                              style={styles.imageline(iconSize)}
-                            />
-                          </View>
-                          <Text style={styles.nameText(fontSize)}>
-                            {item?.name}
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
+                    <TechsUi
+                      key={item.field_id}
+                      it={item}
+                      // item={it}
+                      handlerClick={handleCustomerPress}
+                      // handlerLongClick={handlerLongClick}
+                      // isEquipmentTag={true}
+                    />
                   </View>
                 ),
             )
@@ -205,7 +250,7 @@ const styles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 95) / 100
-        : (WINDOWWIDTH * 90) / 100,
+        : (WINDOWWIDTH * 85) / 100,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

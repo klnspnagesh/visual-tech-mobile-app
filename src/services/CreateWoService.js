@@ -127,20 +127,21 @@ export const createWorkOrderasync = async (
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+  console.log(sponsor_id, 'askjdhkj');
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
           [sponsor_id],
+
           async (_, result) => {
             const sponsorArray = [];
 
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
-
+            console.log(sponsorArray, 'slkdjfhig');
             const AdditionalFields =
               sponsorArray[0]?.wo_extra_mapping !== 'null'
                 ? sponsorArray[0]?.wo_extra_mapping
@@ -160,7 +161,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-
+            console.log(workordersAdditionalField, 'ajshdjkh');
             resolve(workordersAdditionalField);
           },
           error => {

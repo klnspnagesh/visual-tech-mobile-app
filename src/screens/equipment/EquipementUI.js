@@ -51,6 +51,7 @@ import {RNCamera} from 'react-native-camera';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const EquipementUI = ({
   data,
@@ -109,6 +110,8 @@ const EquipementUI = ({
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
+
+  let orientation = HandleModeChange();
 
   // useEffect(()=>{
   //   if (IsConnected === true && params.type === 'Add') {
@@ -494,7 +497,8 @@ const EquipementUI = ({
                     </Text>
                   </View>
 
-                  <View style={EquipmentUiStyles.custnameInputView()}>
+                  <View
+                    style={EquipmentUiStyles.custnameInputView(orientation)}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
@@ -557,6 +561,7 @@ const EquipementUI = ({
                       style={EquipmentUiStyles.custnameInputView(
                         highlightedFields,
                         equipementUI_keys.Equipment_Loacation,
+                        orientation,
                       )}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
@@ -939,7 +944,7 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   dropdown: (highlightedFields, field) => ({
-    width: (WINDOWWIDTH * 93) / 100,
+    // width: (WINDOWWIDTH * 93) / 100,
     height: 40,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,

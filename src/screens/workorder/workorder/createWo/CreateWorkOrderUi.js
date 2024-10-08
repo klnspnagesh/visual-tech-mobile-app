@@ -96,6 +96,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [contData, setContData] = useState([]);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const [selectedTechnicians, setSelectedTechnicians] = useState([]);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
@@ -250,7 +251,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
-        technician_code: workOrderData.technician_code,
+        technician_code: workOrderData?.technician_code,
         work_order_id: route?.params?.sono
           ? route?.params?.sono
           : IsConnected === false
@@ -362,23 +363,53 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return typeObj?.status;
   };
 
-  const getTechniciansList = React.useCallback(async id => {
-    let techItem = {};
+  // const getTechniciansList = React.useCallback(async id => {
+  //   let techItem = [];
+  //   try {
+  //     const network = await InternetConnectionCheck();
+  //     const res = await getTechnicianAync();
+  //     if (network) {
+  //       techItem = res?.data?.filter(item => item?.id === id);
+  //     } else {
+  //       techItem = res?.filter(item => item?.id === id);
+  //     }
+  //     setTechnicianName(techItem);
+  //     setvalidationErrors(prevState => ({
+  //       ...prevState,
+  //       technician_Err: false,
+  //     }));
+  //     return techItem.id;
+  //   } catch (error) {}
+  // }, []);
+
+  const getTechniciansList = React.useCallback(async ids => {
+    console.log(ids, 'akjdfkjsdids');
+    let techItems = [];
     try {
       const network = await InternetConnectionCheck();
       const res = await getTechnicianAync();
+
       if (network) {
-        techItem = res?.data?.find(item => item?.id === id);
+        // Filter technician list based on multiple ids (array of ids)
+        techItems = res?.data?.filter(item => ids.includes(item?.id));
       } else {
-        techItem = res?.find(item => item?.id === id);
+        techItems = res?.filter(item => ids.includes(item?.id));
       }
-      setTechnicianName(techItem.name);
+
+      // Set technician names as a string of all matched technician names
+      const technicianNames = techItems.map(item => item.name).join(', ');
+      setTechnicianName(technicianNames);
+
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: false,
       }));
-      return techItem.id;
-    } catch (error) {}
+      console.log(techItems[0].id, 'slkdjflkstechItems');
+      // Return an array of technician ids
+      return techItems[0].id;
+    } catch (error) {
+      console.error('Error fetching technicians:', error);
+    }
   }, []);
 
   const customerContactEdit = contactId => {
@@ -403,9 +434,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getAdditionalFields = React.useCallback(async () => {
+    // Alert.alert('clicked');
     setLoading(true);
     const res = await getWoAdditionalFieldsAync();
-
+    console.log(res, 'ksjdfhkjgkjg');
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     let resType;
 
@@ -586,13 +618,55 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     // setWorkOrderData({...workOrderData, contact_id: 0});
   };
 
-  const getTechFromStorage = item => {
-    setTechnicianName(item.name);
+  // const getTechFromStorage = item => {
+  //   setTechnicianName(item);
+  //   setvalidationErrors(prevState => ({
+  //     ...prevState,
+  //     technician_Err: false,
+  //   }));
+  //   setWorkOrderData({...workOrderData, technician_code: item.id});
+  // };
+
+  // const getTechFromStorage = items => {
+  //   const techCodes = items.map(item => item.id);
+
+  //   const technicianNames = items.map(item => item.name).join(', ');
+  //   console.log(techCodes, technicianNames, 'kjshdfsgdh');
+  //   setTechnicianName(technicianNames);
+
+  //   setvalidationErrors(prevState => ({
+  //     ...prevState,
+  //     technician_Err: false,
+  //   }));
+
+  //   // Update the work order data with the multiple technician codes
+  //   setWorkOrderData({...workOrderData, technician_code: techCodes});
+  // };
+
+  const getTechFromStorage = items => {
+    console.log(items, 'line646');
+    if (items.length === 0) {
+      setvalidationErrors(prevState => ({
+        ...prevState,
+        technician_Err: true, // Set an error if no technician is selected
+      }));
+      return; // Exit the function early if no items are selected
+    }
+
+    const techCodes = items.map(item => item.id);
+    const technicianNames = items.map(item => item.name).join(', ');
+
+    console.log(techCodes, technicianNames, 'kjshdfsgdh');
+    setTechnicianName(technicianNames);
+
     setvalidationErrors(prevState => ({
       ...prevState,
-      technician_Err: false,
+      technician_Err: false, // Clear the error if a technician is selected
     }));
-    setWorkOrderData({...workOrderData, technician_code: item.id});
+
+    // Update the work order data with the multiple technician codes
+    setWorkOrderData({...workOrderData, technician_code: techCodes});
+    console.log(techCodes, 'skjdhfjkh');
   };
 
   const handleChangeText = (index, fieldId, value, item) => {
@@ -609,6 +683,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const ValidationsFun = async () => {
+    console.log(workOrderData, 'alskdjflksjdfl');
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
@@ -722,7 +797,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return;
     } else {
       const res = await CreateWoFun();
-
+      console.log(res, 'jhgjh');
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -816,7 +891,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   return (
     <SafeAreaView>
-      {console.log(workOrderData, 'reakjhkj')}
+      {/* {console.log(workOrderData, 'reakjhkj')} */}
       <View>
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>
@@ -905,6 +980,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <View
                                 style={CreateWoUiStyles.custnameInputView(
                                   validationErrors.customer_NameErr,
+                                  orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
@@ -956,6 +1032,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               style={CreateWoUiStyles.wonameInputView(
                                 validationErrors.name_Err,
                                 inputnameHeights,
+                                orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
@@ -967,6 +1044,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
+                                      orientation,
                                     ),
                                     {height: inputnameHeights},
                                   ]}
@@ -1017,6 +1095,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             <View
                               style={CreateWoUiStyles.wocreateInputView(
                                 validationErrors.address_Err,
+                                orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
@@ -1065,6 +1144,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <View
                                 style={CreateWoUiStyles.custdateInputView(
                                   validationErrors.date_Err,
+                                  orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
@@ -1115,6 +1195,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <View
                                 style={CreateWoUiStyles.custtimeInputView(
                                   validationErrors.time_Err,
+                                  orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
@@ -1348,6 +1429,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               style={CreateWoUiStyles.custdiscInputView(
                                 validationErrors.note_Err,
                                 inputHeights,
+                                orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
@@ -1413,6 +1495,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             <View
                               style={CreateWoUiStyles.custReasonView(
                                 validationErrors.reason_Err,
+                                orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
@@ -1464,12 +1547,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   navigation: navigation,
                                   params: {
                                     getTechFromStorage,
+                                    workOrderData,
                                   },
                                 });
                               }}>
                               <View
                                 style={CreateWoUiStyles.custTechNameView(
                                   validationErrors.technician_Err,
+                                  orientation,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
@@ -1726,6 +1811,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View
                                     style={CreateWoUiStyles.custAdditionalFields(
                                       dynamicFieldErrors[item.field_id],
+                                      orientation,
                                     )}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>

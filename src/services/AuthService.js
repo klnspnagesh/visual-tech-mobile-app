@@ -22,6 +22,7 @@ import {
   DELETE_CONVERSATION,
   Req_Failed_Status,
   BEARER_VALUE,
+  WO_FIREBASE_PUSH_NOTIFICATION,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -567,6 +568,35 @@ export const pushnotifcationasync = async inpObj => {
       })
       .catch(_err => {
         console.log(_err, 'lksajdfkjsdklfj');
+      });
+    return res;
+  } catch (error) {}
+};
+
+export const wopushnotifcationasync = async inpObj => {
+  console.log(inpObj, 'jyggyu');
+  const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + WO_FIREBASE_PUSH_NOTIFICATION,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'hghg');
+        return resJson;
+      })
+      .catch(_err => {
+        console.log(_err, 'hghgf');
       });
     return res;
   } catch (error) {}
