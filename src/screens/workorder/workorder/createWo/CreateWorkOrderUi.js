@@ -469,12 +469,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     // setgetWoType(JSON.parse(resType[0].browse_data));
     if (route?.params?.sono) {
+      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       db.transaction(tx => {
         tx.executeSql(
           `SELECT wo.*, a.* 
-           FROM work_order wo
-           INNER JOIN assignment a ON wo.work_order_id = a.work_order_id
-           WHERE wo.work_order_id = ?`,
+FROM work_order wo
+INNER JOIN assignment a 
+  ON wo.work_order_id = a.work_order_id
+WHERE wo.work_order_id = ?`,
           [route?.params?.sono],
           async (txn, results) => {
             try {
@@ -891,7 +893,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   return (
     <SafeAreaView>
-      {/* {console.log(workOrderData, 'reakjhkj')} */}
+      {console.log(workOrderData, 'reakjhkj')}
       <View>
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>

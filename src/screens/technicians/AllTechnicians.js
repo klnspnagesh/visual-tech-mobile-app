@@ -71,29 +71,45 @@ const AllTechnicians = ({route, navigation}) => {
       if (res.data) {
         res = res.data;
       }
+      if (route?.params?.workOrderData?.technician_code === 0) {
+        // Sort the technicians alphabetically by name
+        const sortedTechnicians = res.sort((a, b) =>
+          a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+        );
 
-      // Sort the technicians alphabetically by name
-      const sortedTechnicians = res.sort((a, b) =>
-        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-      );
+        // Set the technician list based on network status
+        network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+      } else {
+        let filteredTechnicians1 = res.filter(item =>
+          route?.params?.workOrderData?.technician_code?.includes(item?.id),
+        );
 
-      // Set the technician list based on network status
-      network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
-      // let filteredTechnicians = res.filter(item =>
-      //   route?.params?.workOrderData?.technician_code?.includes(item?.id),
-      // );
+        // Add `checked: true` to matched items
+        filteredTechnicians1 = filteredTechnicians1.map(item => ({
+          ...item,
+          checked: true,
+        }));
 
-      // // Add `checked: true` to matched items
-      // filteredTechnicians = filteredTechnicians.map(item => ({
-      //   ...item,
-      //   checked: true,
-      // }));
+        let filteredTechnicians2 = res.filter(
+          item =>
+            !route?.params?.workOrderData?.technician_code?.includes(item?.id),
+        );
+        filteredTechnicians2 = filteredTechnicians2.map(item => ({
+          ...item,
+          checked: false,
+        }));
+        console.log(
+          filteredTechnicians1,
+          'technomdlsfbhlskjfbSDKJvfLSKJD',
+          filteredTechnicians2,
+        );
 
-      // Sort the technicians alphabetically by name
-      // const sortedTechnicians = filteredTechnicians.sort((a, b) =>
-      //   a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-      // );
-      // network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+        let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
+        const sortedTechnicians = totalTechs.sort((a, b) =>
+          a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+        );
+        network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+      }
     } catch (error) {
       console.error('Error fetching technicians:', error);
       // Handle error fetching technicians

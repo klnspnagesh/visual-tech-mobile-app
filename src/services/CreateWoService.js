@@ -78,6 +78,7 @@ export const createWorkOrderasync = async (
         transId[0].transaction_id,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
+        createWorkOrderData.technician_code,
       );
       return res;
     } else {
@@ -94,12 +95,14 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
+
       console.log(responseData, 'line98867897');
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
+          createWorkOrderData.technician_code,
         );
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
