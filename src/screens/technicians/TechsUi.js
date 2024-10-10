@@ -31,8 +31,13 @@ const TechsUi = ({it, handlerClick}) => {
   };
 
   React.useEffect(() => {
+    // handlerClick(it, it.checked);
     setChecked(it?.checked ? it.checked : false);
   }, [it?.checked]);
+
+  React.useEffect(() => {
+    handlerClick(it, it.checked);
+  }, []);
 
   return (
     <TouchableOpacity
@@ -71,7 +76,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: 'orange',
+    // backgroundColor: 'orange',
     alignItems: 'center',
   },
   imageText: {

@@ -33,6 +33,7 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const SAVE = require('../../assets/Images/saveLarge.png');
@@ -89,7 +90,7 @@ const AllTechnicians = ({route, navigation}) => {
           ...item,
           checked: true,
         }));
-
+        setselectedTechs(filteredTechnicians1);
         let filteredTechnicians2 = res.filter(
           item =>
             !route?.params?.workOrderData?.technician_code?.includes(item?.id),
@@ -124,11 +125,12 @@ const AllTechnicians = ({route, navigation}) => {
     getTechniciansList();
   }, [getTechniciansList]);
 
-  const handleCustomerPress = (item, checked) => {
+  const handleCustomerPress = async (item, checked) => {
     console.log(item, 'lkshdkjh', checked);
     if (checked === true) {
       setselectedTechs(tempArr => [...tempArr, item]);
     } else {
+      const delassignment = await deleteWoAssignment(item.id);
       const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
       console.log(updatedTechs, 'Filtered List');
       setselectedTechs(updatedTechs);
@@ -153,101 +155,105 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeView}>
-      <View>
-        <View style={styles.secondView(orientation)}>
-          <View style={styles.iconView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
-              }}>
-              <Image
-                source={EMAIL_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.addcust(orientation)}>
-            <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
-          </View>
-
-          <View>
-            <TouchableOpacity onPress={handleTechSave}>
-              <Image
-                source={SAVE}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-                  // marginRight: 10,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-        <View
-          style={{
-            width: '100%',
-            height: 2,
-            backgroundColor: Colors.blue7,
-            // marginVertical: 5,
-          }}
-        />
-        {/* <View style={styles.borderLine} /> */}
+    console.log(selectedTechs, 'newselection'),
+    console.log(filteredTechnicianList, 'linehgsjahgdjhg'),
+    (
+      <SafeAreaView style={styles.safeView}>
         <View>
-          <Search
-            onChangeText={filterTechnicians}
-            placeholder={Strings.SEARCHCUSTOMER}
-            placeholderTextColor={Colors.detailsSearch}
-            width={'95%'}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-            iconColor={Colors.iconColor}
-          />
-        </View>
-        <ScrollView style={{marginTop: 10}}>
-          {loading ? (
+          <View style={styles.secondView(orientation)}>
+            <View style={styles.iconView}>
+              <TouchableOpacity
+                onPress={() => {
+                  navigation.goBack();
+                }}>
+                <Image
+                  source={EMAIL_ICON}
+                  style={{
+                    height: increaseIconSize(IconSizes.LARGE, iconSize),
+                    width: increaseIconSize(IconSizes.LARGE, iconSize),
+                    marginTop: 3,
+                  }}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.addcust(orientation)}>
+              <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
+            </View>
+
             <View>
-              <WorkOrderSkeleton />
+              <TouchableOpacity onPress={handleTechSave}>
+                <Image
+                  source={SAVE}
+                  style={{
+                    height: increaseIconSize(IconSizes.LARGE, iconSize),
+                    width: increaseIconSize(IconSizes.LARGE, iconSize),
+                    marginTop: 3,
+                    // marginRight: 10,
+                  }}
+                />
+              </TouchableOpacity>
             </View>
-          ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
-            <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText(fontSize)}>
-                No Results Found
-              </Text>
-            </View>
-          ) : (
-            (searchText.length > 0
-              ? filteredTechnicianList
-              : technicianList
-            ).map(
-              item =>
-                item.name && (
-                  <View key={item.field_id} style={styles.main}>
-                    <TechsUi
-                      key={item.field_id}
-                      it={item}
-                      // item={it}
-                      handlerClick={handleCustomerPress}
-                      // handlerLongClick={handlerLongClick}
-                      // isEquipmentTag={true}
-                    />
-                  </View>
-                ),
-            )
-          )}
-          <View style={{marginBottom: 100}}></View>
-        </ScrollView>
-      </View>
-    </SafeAreaView>
+          </View>
+          <View
+            style={{
+              width: '100%',
+              height: 2,
+              backgroundColor: Colors.blue7,
+              // marginVertical: 5,
+            }}
+          />
+          {/* <View style={styles.borderLine} /> */}
+          <View>
+            <Search
+              onChangeText={filterTechnicians}
+              placeholder={Strings.SEARCHCUSTOMER}
+              placeholderTextColor={Colors.detailsSearch}
+              width={'95%'}
+              height={SearchDimensions.HEIGHT}
+              backgroundColor={Colors.searchbgColor}
+              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+              borderBottomWidth={2}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+              iconColor={Colors.iconColor}
+            />
+          </View>
+          <ScrollView style={{marginTop: 10}}>
+            {loading ? (
+              <View>
+                <WorkOrderSkeleton />
+              </View>
+            ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
+              <View style={styles.noResultsContainer}>
+                <Text style={styles.noResultsText(fontSize)}>
+                  No Results Found
+                </Text>
+              </View>
+            ) : (
+              (searchText.length > 0
+                ? filteredTechnicianList
+                : technicianList
+              ).map(
+                item =>
+                  item.name && (
+                    <View key={item.field_id} style={styles.main}>
+                      <TechsUi
+                        key={item.field_id}
+                        it={item}
+                        // item={it}
+                        handlerClick={handleCustomerPress}
+                        // handlerLongClick={handlerLongClick}
+                        // isEquipmentTag={true}
+                      />
+                    </View>
+                  ),
+              )
+            )}
+            <View style={{marginBottom: 100}}></View>
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    )
   );
 };
 

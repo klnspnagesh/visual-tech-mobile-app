@@ -67,6 +67,7 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
+  console.log(route, 'lineksjdhfkjsdhjjskhdjhdh');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -312,11 +313,24 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const today = new Date();
   const maxDate = today;
+  // function getAllAssignments() {
+  //   db.transaction(tx => {
+  //     tx.executeSql('SELECT * FROM assignment', [], (_tx, tes) => {
+  //       let allAssignments = [];
+  //       for (let i = 0; i < tes.rows.length; i++) {
+  //         allAssignments.push(tes.rows.item(i));
+  //         console.log(tes.rows.item(i), 'assignment data');
+  //       }
 
+  //       console.log(allAssignments, 'All assignments data');
+  //     });
+  //   });
+  // }
   React.useEffect(() => {
     // getWorkorderType();
     // getCallTypesList();
     // getStatusList();
+    // getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
 
@@ -398,15 +412,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       // Set technician names as a string of all matched technician names
       const technicianNames = techItems.map(item => item.name).join(', ');
+      console.log(technicianNames, 'leadkhdjkh', techItems, res);
       setTechnicianName(technicianNames);
-
+      const Techids = techItems.map(item => item.id);
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: false,
       }));
-      console.log(techItems[0].id, 'slkdjflkstechItems');
+      console.log(techItems.id, 'slkdjflkstechItems');
       // Return an array of technician ids
-      return techItems[0].id;
+      return Techids;
     } catch (error) {
       console.error('Error fetching technicians:', error);
     }
@@ -479,8 +494,14 @@ INNER JOIN assignment a
 WHERE wo.work_order_id = ?`,
           [route?.params?.sono],
           async (txn, results) => {
+            let technicianIds = [];
             try {
               if (results.rows.length > 0) {
+                console.log(results.rows.item(0), 'line48444');
+                for (let i = 0; i < results.rows.length; i++) {
+                  const workOrderDetails = results.rows.item(i);
+                  technicianIds.push(workOrderDetails.technician_code);
+                }
                 const workOrderDetails = results.rows.item(0);
 
                 const custDetails = await getCustDeatils(
@@ -495,13 +516,11 @@ WHERE wo.work_order_id = ?`,
                     workOrderDetails[fieldName] || field.value;
                   return {...field, value: updatedValue};
                 });
-
+                const uniqueArray = [...new Set(technicianIds)];
+                console.log(uniqueArray, 'iwewpoejflskdf');
+                const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
-
-                const technicianId = await getTechniciansList(
-                  workOrderDetails.technician_code,
-                );
-
+                console.log(technicianId, 'tttterte');
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,
                   'HH:mm:ssZ',
@@ -509,7 +528,7 @@ WHERE wo.work_order_id = ?`,
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
-
+                console.log(workOrderDetails, 'skdjfhksdjgh');
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
                   work_order_id: workOrderDetails.work_order_id,
@@ -648,6 +667,8 @@ WHERE wo.work_order_id = ?`,
   const getTechFromStorage = items => {
     console.log(items, 'line646');
     if (items.length === 0) {
+      setTechnicianName('');
+      setWorkOrderData({...workOrderData, technician_code: []});
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: true, // Set an error if no technician is selected
@@ -873,6 +894,36 @@ WHERE wo.work_order_id = ?`,
   //   getCustomersList();
   // }, [getCustomersList]);
 
+  const [assignments, setAssignments] = useState([]);
+
+  const selectAllassignments = () => {
+    return new Promise((resolve, reject) => {
+      const selectQuery = 'SELECT * FROM assignment;';
+      db.transaction(tx => {
+        tx.executeSql(
+          selectQuery,
+          [],
+          async (tx, results) => {
+            const len = results.rows.length;
+            const allStatus = [];
+            for (let i = 0; i < len; i++) {
+              allStatus.push(results.rows.item(i));
+            }
+            console.log(allStatus, 'ksjhdfjhgsd');
+
+            resolve(allStatus);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  React.useEffect(() => {
+    selectAllassignments();
+  }, [selectAllassignments]);
   React.useEffect(() => {
     const fetchData = async () => {
       try {
@@ -1582,6 +1633,10 @@ WHERE wo.work_order_id = ?`,
                                     />
                                   </View>
                                 </View>
+
+                                {/* <View>
+                                  <Text>{Technicianname}</Text>
+                                </View> */}
                               </View>
                             </TouchableOpacity>
                           </View>
