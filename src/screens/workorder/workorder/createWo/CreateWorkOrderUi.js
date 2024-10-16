@@ -48,12 +48,14 @@ import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoa
 import {FontsFamily} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {IconSizes, increaseIconSize} from '../../../../utils/Values';
+import AIModal from '../../../../components/AIModal/AIModal';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
 const FIELD_ICON = require('../../../../assets/Images/Left_Icon.png');
 const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
+const AI_ICON = require('../../../../assets/Images/AI.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -93,6 +95,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleDatePickerModal,
     datePickerStatus,
   } = ContextData;
+
+  const [visibleAI, setVisibleAI] = React.useState(false);
+  const [savedData, setSavedData] = useState({
+    responseLabel: [],
+    responseValue: [],
+  });
 
   const [validationErrors, setvalidationErrors] = React.useState({
     customer_NameErr: false,
@@ -460,6 +468,38 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setgetAddFields(updatedFields);
   };
 
+  const handleModalSave = (responseLabel, responseValue) => {
+    setSavedData({
+      responseLabel: responseLabel,
+      responseValue: responseValue,
+    });
+    console.log('values: ',responseValue)
+    let updatedWorkOrderData = { ...workOrderData };
+    for (let index = 0; index < responseLabel.length; index++) {
+      if (responseLabel[index] === "reason" && responseValue[index] !== "") {
+        updatedWorkOrderData.reason = responseValue[index];
+      }
+      if (responseLabel[index] === "description" && responseValue[index] !== "") {
+        updatedWorkOrderData.description = responseValue[index];
+      }
+      if (responseLabel[index] === "work order name" && responseValue[index] !== "") {
+        updatedWorkOrderData.name = responseValue[index];
+      }
+    }
+    setWorkOrderData(updatedWorkOrderData);
+    setVisibleAI(false);
+  };
+  const handleModalDiscard = () => {
+    setVisibleAI(false);
+  };
+  const openModal = () => {
+    setVisibleAI(true);
+  };
+
+  const closeModal = () => {
+    setVisibleAI(false);
+  };
+
   const ValidationsFun = async () => {
     setSpinnerSave(true);
     let Errormsg = 0;
@@ -644,6 +684,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
               </Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity onPress={() => setVisibleAI(true)}>
+            <View style={CreateWoUiStyles.emailIcon}>
+              <Image
+                source={AI_ICON}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                }}
+              />
+            </View>
+          </TouchableOpacity>
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
@@ -1436,6 +1488,21 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           isVisible={isVisible}
           // backButtonFun={backBtnFun}
           onClose={() => setVisible(false)}
+          // onCloseAlert={() => setModalVisible(false)}
+          // equipObj={equipObj}
+          // setEquipObj={setEquipObj}
+          // createEquipFun={createEquipFun}
+          route={route}
+          navigation={navigation}
+        />
+
+        <AIModal
+          isVisible={visibleAI}
+          // backButtonFun={backBtnFun}
+          workOrderData={workOrderData}
+          onClose={() => setVisibleAI(false)}
+          onDiscard={()=>setVisibleAI(false)}
+          onSave={handleModalSave}
           // onCloseAlert={() => setModalVisible(false)}
           // equipObj={equipObj}
           // setEquipObj={setEquipObj}
