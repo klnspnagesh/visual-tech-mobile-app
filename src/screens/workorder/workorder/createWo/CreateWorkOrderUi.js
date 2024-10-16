@@ -489,16 +489,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setWorkOrderData(updatedWorkOrderData);
     setVisibleAI(false);
   };
-  const handleModalDiscard = () => {
-    setVisibleAI(false);
-  };
-  const openModal = () => {
-    setVisibleAI(true);
-  };
-
-  const closeModal = () => {
-    setVisibleAI(false);
-  };
 
   const ValidationsFun = async () => {
     setSpinnerSave(true);
@@ -1498,15 +1488,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
         <AIModal
           isVisible={visibleAI}
-          // backButtonFun={backBtnFun}
           workOrderData={workOrderData}
           onClose={() => setVisibleAI(false)}
           onDiscard={()=>setVisibleAI(false)}
           onSave={handleModalSave}
-          // onCloseAlert={() => setModalVisible(false)}
-          // equipObj={equipObj}
-          // setEquipObj={setEquipObj}
-          // createEquipFun={createEquipFun}
           route={route}
           navigation={navigation}
         />
