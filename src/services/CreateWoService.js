@@ -80,6 +80,7 @@ export const createWorkOrderasync = async (
         createWorkOrderData?.scheduled_time,
         createWorkOrderData.technician_code,
       );
+      console.log(res, 'line982');
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);

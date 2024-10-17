@@ -412,6 +412,7 @@ export const insertWorkOrderOfflineDb = (
                       scheduled,
                       scheduled_time,
                     );
+                    console.log(reswo, 'linejhkjhkj');
                     innertx.executeSql(
                       'SELECT * FROM work_order WHERE work_order_id = ?',
                       [woitem.work_order_id],
@@ -491,27 +492,58 @@ export const insertWorkOrderOfflineDb = (
                 ],
                 async (innertx, results) => {
                   if (results.rowsAffected > 0) {
+                    try {
+                      console.log(
+                        'Executing SQL query to fetch work order:',
+                        woitem.work_order_id,
+                      );
+                      innertx.executeSql(
+                        'SELECT * FROM work_order WHERE work_order_id = ?',
+                        [woitem.work_order_id],
+                        async (_tx, tes) => {
+                          // This code runs only on successful execution
+                          console.log(tes, 'line506');
+                          const dataObj = {
+                            data: {
+                              workOrderResponse: {
+                                data: tes.rows.item(0),
+                              },
+                            },
+                            success: true,
+                          };
+                          console.log(dataObj, 'insertionwo');
+                          resolve(dataObj);
+                        },
+                        error => {
+                          // This code runs on SQL execution error
+                          console.error('SQL execution error:', error);
+                          reject({
+                            success: false,
+                            error: 'SQL execution failed',
+                          });
+                        },
+                      );
+                    } catch (error) {
+                      // This catch block will handle any errors not related to SQL execution
+                      console.error('Error fetching work order:', error);
+                      reject({
+                        success: false,
+                        error: 'Failed to fetch work order',
+                      });
+                    }
                     const reswo = await insertWOinAssignmentTable(
                       woitem,
                       scheduled,
                       scheduled_time,
                       technician_code,
                     );
-                    innertx.executeSql(
-                      'SELECT * FROM work_order WHERE work_order_id = ?',
-                      [woitem.work_order_id],
-                      async (_tx, tes) => {
-                        const dataObj = {
-                          data: {
-                            workOrderResponse: {
-                              data: tes.rows.item(0),
-                            },
-                          },
-                          success: true,
-                        };
-                        console.log(dataObj, 'insertionwo');
-                        resolve(dataObj);
-                      },
+                    console.log(
+                      reswo,
+                      'line501',
+                      woitem,
+                      scheduled,
+                      scheduled_time,
+                      technician_code,
                     );
                   }
                 },

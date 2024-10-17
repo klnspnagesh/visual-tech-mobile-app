@@ -98,6 +98,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [selectedTechnicians, setSelectedTechnicians] = useState([]);
+  const [assignmentsarary, setassignmentsarary] = useState([]);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
@@ -313,24 +314,24 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const today = new Date();
   const maxDate = today;
-  // function getAllAssignments() {
-  //   db.transaction(tx => {
-  //     tx.executeSql('SELECT * FROM assignment', [], (_tx, tes) => {
-  //       let allAssignments = [];
-  //       for (let i = 0; i < tes.rows.length; i++) {
-  //         allAssignments.push(tes.rows.item(i));
-  //         console.log(tes.rows.item(i), 'assignment data');
-  //       }
-
-  //       console.log(allAssignments, 'All assignments data');
-  //     });
-  //   });
-  // }
+  function getAllAssignments() {
+    db.transaction(tx => {
+      tx.executeSql('SELECT * FROM assignment', [], (_tx, tes) => {
+        let allAssignments = [];
+        for (let i = 0; i < tes.rows.length; i++) {
+          allAssignments.push(tes.rows.item(i));
+          console.log(tes.rows.item(i), 'assignment data');
+        }
+        setassignmentsarary(allAssignments);
+        console.log(allAssignments, 'All ASDASDAassignments data');
+      });
+    });
+  }
   React.useEffect(() => {
     // getWorkorderType();
     // getCallTypesList();
     // getStatusList();
-    // getAllAssignments();
+    getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
 
@@ -896,34 +897,34 @@ WHERE wo.work_order_id = ?`,
 
   const [assignments, setAssignments] = useState([]);
 
-  const selectAllassignments = () => {
-    return new Promise((resolve, reject) => {
-      const selectQuery = 'SELECT * FROM assignment;';
-      db.transaction(tx => {
-        tx.executeSql(
-          selectQuery,
-          [],
-          async (tx, results) => {
-            const len = results.rows.length;
-            const allStatus = [];
-            for (let i = 0; i < len; i++) {
-              allStatus.push(results.rows.item(i));
-            }
-            console.log(allStatus, 'ksjhdfjhgsd');
+  // const selectAllassignments = () => {
+  //   return new Promise((resolve, reject) => {
+  //     const selectQuery = 'SELECT * FROM assignment;';
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         selectQuery,
+  //         [],
+  //         async (tx, results) => {
+  //           const len = results.rows.length;
+  //           const allStatus = [];
+  //           for (let i = 0; i < len; i++) {
+  //             allStatus.push(results.rows.item(i));
+  //           }
+  //           console.log(allStatus, 'ksjhdfjhgsd');
 
-            resolve(allStatus);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
+  //           resolve(allStatus);
+  //         },
+  //         error => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
 
-  React.useEffect(() => {
-    selectAllassignments();
-  }, [selectAllassignments]);
+  // React.useEffect(() => {
+  //   selectAllassignments();
+  // }, [selectAllassignments]);
   React.useEffect(() => {
     const fetchData = async () => {
       try {
@@ -1612,6 +1613,7 @@ WHERE wo.work_order_id = ?`,
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
                                     editable={false}
+                                    multiline={true}
                                     style={[
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
@@ -1633,10 +1635,6 @@ WHERE wo.work_order_id = ?`,
                                     />
                                   </View>
                                 </View>
-
-                                {/* <View>
-                                  <Text>{Technicianname}</Text>
-                                </View> */}
                               </View>
                             </TouchableOpacity>
                           </View>
@@ -1908,15 +1906,16 @@ WHERE wo.work_order_id = ?`,
                           ))}
                         </View>
                       )}
-                      {/* 
-                      <View
+
+                      {/* <View
                         style={{
                           backgroundColor: 'red',
                         }}>
-                    
-                        {statusType?.map(item => (
-                          <View>
-                            <Text>{item.status}</Text>
+                        {assignmentsarary?.map(item => (
+                          <View style={{backgroundColor: 'orange'}}>
+                            <Text>{item?.work_order_id}</Text>
+                            <Text>{item?.technician_code}</Text>
+                            <Text>{item?.note}</Text>
                           </View>
                         ))}
                       </View> */}

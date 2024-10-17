@@ -561,7 +561,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: 'auto',
     // width: (windowWidth * 93) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
@@ -572,6 +572,7 @@ const CreateWoUiStyles = StyleSheet.create({
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // paddingVertical: 10,
   }),
   contactInputView: ContactErr => ({
     marginTop: 4,

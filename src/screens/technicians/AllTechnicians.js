@@ -49,6 +49,7 @@ const AllTechnicians = ({route, navigation}) => {
   );
   const [checked, setChecked] = React.useState(false); // State to track checkbox
   const [selectedTechs, setselectedTechs] = React.useState([]);
+  const [unselectedTechs, setunselectedTechs] = React.useState([]);
   const handleCheckboxPress = () => {
     setChecked(!checked); // Toggle checkbox state
   };
@@ -125,25 +126,85 @@ const AllTechnicians = ({route, navigation}) => {
     getTechniciansList();
   }, [getTechniciansList]);
 
+  // const handleCustomerPress = async (item, checked) => {
+  //   console.log(item, 'asdasasdas', checked);
+  //   if (checked === true) {
+  //     setselectedTechs(tempArr => [...tempArr, item]);
+  //   } else {
+  //     console.log(item.id, 'linejhjkhkh');
+  //     let uncheckedObject = selectedTechs.find(it => it.id === item.id);
+  //     const delassignment = await deleteWoAssignment(item.id);
+  //     console.log(delassignment, 'skdhfksjgd');
+  //     console.log(
+  //       selectedTechs,
+  //       'linedelete',
+  //       uncheckedObject,
+  //       selectedTechs.some(tech => tech.id === uncheckedObject.id),
+  //     );
+  //     if (selectedTechs.some(tech => tech.id === uncheckedObject.id)) {
+  //       unselectedTechs.push(uncheckedObject);
+  //     }
+
+  //     const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
+  //     //  setunselectedTechs(tempArr => [...tempArr, item]);
+  //     console.log(updatedTechs, 'Filtered List', unselectedTechs);
+  //     setselectedTechs(updatedTechs);
+  //   }
+  //   // console.log(item, 'lineijdhjh');
+  //   // route.params.getTechFromStorage(item);
+  //   // navigation.goBack();
+  // };
+
   const handleCustomerPress = async (item, checked) => {
-    console.log(item, 'lkshdkjh', checked);
-    if (checked === true) {
-      setselectedTechs(tempArr => [...tempArr, item]);
+    console.log(item, 'Item pressed', checked);
+
+    if (checked) {
+      // If checked, add the technician to the selected list
+      setselectedTechs(prevTechs => [...prevTechs, item]);
     } else {
-      const delassignment = await deleteWoAssignment(item.id);
+      console.log(item.id, 'Technician unchecked');
+      if (route?.params?.workOrderData?.work_order_id !== 0) {
+        let uncheckedObject = selectedTechs.find(it => it.id === item.id);
+        if (uncheckedObject) {
+          setunselectedTechs(prevUnselected => [
+            ...prevUnselected,
+            uncheckedObject,
+          ]);
+        }
+      }
       const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
-      console.log(updatedTechs, 'Filtered List');
+      console.log(updatedTechs, 'Filtered List after unchecking');
       setselectedTechs(updatedTechs);
     }
-    // console.log(item, 'lineijdhjh');
-    // route.params.getTechFromStorage(item);
-    // navigation.goBack();
   };
 
-  const handleTechSave = () => {
-    console.log(selectedTechs, 'lineijdhjh');
-    route.params.getTechFromStorage(selectedTechs);
-    navigation.goBack();
+  const delTechnicianFromLocaldb = async uncheckedlist => {
+    console.log(uncheckedlist, 'LINEIU6876');
+    try {
+      const deletePromises = uncheckedlist.map(item =>
+        deleteWoAssignment(
+          item.id,
+          route?.params?.workOrderData?.work_order_id,
+        ),
+      );
+      console.log('LINE202', deletePromises);
+      await Promise.all(deletePromises);
+      console.log('All deletions successful');
+      return true;
+    } catch (error) {
+      console.error('Error deleting assignment:', error);
+      return false;
+    }
+  };
+
+  const handleTechSave = async () => {
+    console.log(selectedTechs, 'linedasdasijdhjh', unselectedTechs);
+    const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
+    console.log(removedTech, 'LINE225555');
+    if (removedTech === true) {
+      route.params.getTechFromStorage(selectedTechs);
+      navigation.goBack();
+    }
   };
 
   const filterTechnicians = text => {
@@ -156,7 +217,6 @@ const AllTechnicians = ({route, navigation}) => {
 
   return (
     console.log(selectedTechs, 'newselection'),
-    console.log(filteredTechnicianList, 'linehgsjahgdjhg'),
     (
       <SafeAreaView style={styles.safeView}>
         <View>
@@ -230,24 +290,25 @@ const AllTechnicians = ({route, navigation}) => {
                 </Text>
               </View>
             ) : (
-              (searchText.length > 0
-                ? filteredTechnicianList
-                : technicianList
-              ).map(
-                item =>
-                  item.name && (
-                    <View key={item.field_id} style={styles.main}>
-                      <TechsUi
-                        key={item.field_id}
-                        it={item}
-                        // item={it}
-                        handlerClick={handleCustomerPress}
-                        // handlerLongClick={handlerLongClick}
-                        // isEquipmentTag={true}
-                      />
-                    </View>
-                  ),
-              )
+              (searchText.length > 0 ? filteredTechnicianList : technicianList)
+                .sort((a, b) => {
+                  return a.checked === b.checked ? 0 : a.checked ? -1 : 1;
+                })
+                .map(
+                  item =>
+                    item.name && (
+                      <View key={item.field_id} style={styles.main}>
+                        <TechsUi
+                          key={item.field_id}
+                          it={item}
+                          // item={it}
+                          handlerClick={handleCustomerPress}
+                          // handlerLongClick={handlerLongClick}
+                          // isEquipmentTag={true}
+                        />
+                      </View>
+                    ),
+                )
             )}
             <View style={{marginBottom: 100}}></View>
           </ScrollView>

@@ -138,6 +138,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TechnicianModalVisible, setTechnicianModalVisible] =
     React.useState(false);
   const [techName, setTechName] = React.useState('');
+  const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
@@ -1123,6 +1124,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     onPress={() => {
                       setTechnicianModalVisible(true, item);
                       setTechName(item?.name);
+                      setTechId(item.id);
                     }}>
                     <View style={WoDetailsStyles.techsborderView}>
                       <Image
@@ -1160,6 +1162,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
+                        {/* {WoData?.WorkOrderDetails?.contactDisplayObj?.length} */}
+                        {/* {Object?.keys(contactDisplayObj)?.length} */}
                       </Text>
                     </View>
                   </View>
@@ -1703,6 +1707,9 @@ const WorkOrderDetails = ({route, navigation}) => {
             props={() => setTechnicianModalVisible(false)}
             props3={TechnicianModalVisible}
             technicianName={techName}
+            // techItem={WoTechinicians}
+            selectedId={techId}
+            woId={sono}
             // customerName={custName}
             // customerdesc={CustDesc}
             // custNo={CustNo}

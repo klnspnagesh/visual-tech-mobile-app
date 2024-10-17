@@ -1871,7 +1871,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
-    backgroundColor: 'red',
+    // backgroundColor: 'red',
   },
   contentText1: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

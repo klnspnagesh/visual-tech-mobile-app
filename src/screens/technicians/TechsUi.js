@@ -15,16 +15,19 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../assets/Images/UserCircle.png');
 const TechsUi = ({it, handlerClick}) => {
   const {fontSize, iconSize} = useFontSize();
   const [checked, setChecked] = React.useState(false);
-  console.log(it, 'skjhfksd');
+  // console.log(it, 'skjhfksd');
   const orientation = HandleModeChange();
 
-  const handleCheckboxPress = it => {
+  const handleCheckboxPress = async it => {
+    console.log(it, 'linekjdsdshkjh');
+
     handlerClick(it, !checked);
     // setselectedTechs(techArr);
     setChecked(!checked); // Toggle checkbox state

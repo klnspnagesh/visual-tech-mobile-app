@@ -6,12 +6,16 @@ import {
   Image,
   Platform,
   Alert,
+  Text,
+  ScrollView,
 } from 'react-native';
+import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import JSONTree from 'react-native-json-tree';
 import {
   BottomTabValues,
   CHANNEL_ID,
@@ -49,7 +53,11 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {insertWorkOrderOfflineDb} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import {SocketChangesFunction} from '../components/SocketChanges';
+import Toast from 'react-native-toast-message';
 
+const deviceId =
+  'dOk4zbjrToOQZ0HumKEiqg:APA91bFuXgNeq5ZbEbxpm3qHJ4k4-mNqUvzyCsIsmpJflBDh54RXWL739m0EK41V30SiH6XYRnUUkvA2csMq8j7pY0i0uBsDRanxPCfWKq7GWkSR7Y6RaNa1OQxwRTlQOnZDRXUON27Q';
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
   let orientation = HandleModeChange();
@@ -97,6 +105,8 @@ const handleBIcon = (focused, tabName, iconSize) => {
 
 const BottomtabsNavigation = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
+  const [workOrderData, setWorkOrderData] = React.useState(null);
+  const [owndeviceId, setowndeviceId] = React.useState('');
 
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
@@ -123,7 +133,10 @@ const BottomtabsNavigation = ({navigation, route}) => {
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
           };
 
-          await addDeviceDetailsfun(inpObj);
+          console.log(inpObj, 'line897987');
+          const devicedetails = await addDeviceDetailsfun(inpObj);
+          console.log(devicedetails, 'lineiutyutyt');
+          setowndeviceId(devicedetails?.data.device_id);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
             BottomTabValues.DeviceId,
@@ -230,6 +243,32 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
   }, [getToken, navigation]);
 
+  useEffect(() => {
+    // Establish WebSocket connection
+    const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+
+    socket.on('connect', () => {
+      // Alert.alert('Connected to server');
+      console.log('Connected to server');
+    });
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${owndeviceId}`);
+    console.log(owndeviceId, 'line245');
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      // Alert.alert('clicked');
+      console.log('Received work order update:', data);
+      setWorkOrderData(data);
+      await SocketChangesFunction(data);
+    });
+
+    // Cleanup on component unmount
+    return () => {
+      socket.off('updateEvent');
+      socket.disconnect();
+    };
+  }, [owndeviceId]);
+
   return (
     <View style={styles.bottomTabContainer}>
       <StatusBar
@@ -323,6 +362,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
         />
       </Tab.Navigator>
     </View>
+
+    // <View style={{marginTop: 10}}>
+    //   {console.log(workOrderData, 'line35777')}
+    //   <Text style={{marginTop: 20}}>Device ID: {deviceId}</Text>
+    //   {workOrderData ? (
+    //     <ScrollView>
+    //       <JSONTree data={workOrderData} />
+    //       {/* Display more fields as needed */}
+    //     </ScrollView>
+    //   ) : (
+    //     <Text>No updates received yet.</Text>
+    //   )}
+    // </View>
   );
 };
 

@@ -54,8 +54,10 @@ const insertOrReplaceBulkObjects = async tableData => {
 
     // Commit the transaction
     await executeSql('COMMIT');
+    return true;
   } catch (error) {
     console.log(error, 'Error occurred');
+    return false;
     // Alert.alert('Error occurred', error.message);
   }
 };
