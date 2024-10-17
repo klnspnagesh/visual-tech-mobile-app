@@ -18,7 +18,8 @@ export default function App() {
     <FontSizeProvider>
       <WorkOrderProvider>
       <Navigation />
-      <Toast />
+      <Toast/>
+      
       </WorkOrderProvider>
     </FontSizeProvider>
   );

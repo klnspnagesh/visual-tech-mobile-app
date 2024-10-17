@@ -46,7 +46,7 @@ const TechnicianModal = ({...props}) => {
     if (removeDetailsTech === true) {
       console.log(removeDetailsTech, 'delline43');
       Alert.alert('Delete successfully');
-      props.props;
+      // props.props3;
     }
   };
   return (

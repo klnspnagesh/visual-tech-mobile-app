@@ -884,7 +884,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                        ? `${WoData?.WorkOrderDetails?.Customer?.phone}, `
+                        ? `${WoData?.WorkOrderDetails?.Customer?.phone}`
                         : ''}
                     </Text>
                   </View>
@@ -1164,6 +1164,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
+                        {/* {contactDisplayObj.length} */}
                         {/* {WoData?.WorkOrderDetails?.contactDisplayObj?.length} */}
                         {/* {Object?.keys(contactDisplayObj)?.length} */}
                       </Text>

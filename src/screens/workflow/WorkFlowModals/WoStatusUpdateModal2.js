@@ -37,10 +37,16 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import {Status} from '../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 const FilterMain = '../../../assets/Images/Overlay_Close.png';
 
 const WoStatusUpdateModal2 = ({
@@ -62,7 +68,7 @@ const WoStatusUpdateModal2 = ({
   const [prvS, setPrvS] = useState(null);
   const [allStatus, setallStatus] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState(null);
-
+  let orientation = HandleModeChange();
   React.useEffect(() => {
     setSelectedStatus(prvS);
     // setPrvStatus(prvS);
@@ -224,8 +230,9 @@ const WoStatusUpdateModal2 = ({
         visible={modalVisible}>
         <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
-              <View style={styles.statusupdatemodalView}>
+            <TouchableWithoutFeedback
+              style={styles.statusupdatemodalView(orientation)}>
+              <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
                     <View>
@@ -309,11 +316,20 @@ const WoStatusUpdateModal2 = ({
                   </TouchableOpacity>
                 </View> */}
 
-                <View style={styles.statusView}>
+                <View
+                  style={{
+                    flexDirection: 'row', // Align items horizontally
+                    flexWrap: 'wrap',
+                  }}>
                   {allStatus?.map(item => (
                     <View>
                       <TouchableOpacity
-                        style={styles.rowStyle}
+                        style={{
+                          flexDirection: 'row', // Ensure icons and text are in a row
+                          alignItems: 'center', // Vertically align icons and text
+                          marginHorizontal: 10, // Add spacing between items
+                          marginVertical: 5,
+                        }}
                         onPress={() => handleStatusChange(item?.status)}>
                         <Icon
                           // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
@@ -326,7 +342,7 @@ const WoStatusUpdateModal2 = ({
                           color={Colors.black}
                           style={styles.iconStyle}
                         />
-                        <Text>{item.status}</Text>
+                        <Text style={{width: 90}}>{item.status}</Text>
                       </TouchableOpacity>
                     </View>
                   ))}
@@ -467,13 +483,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
-  statusupdatemodalView: {
+  statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
-    width: 290,
-    borderRadius: 3,
-  },
+    paddingBottom: 10,
+    // width: (WINDOWWIDTH * 90) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : (WINDOWWIDTH * 90) / 100,
+    // margin: 25,
+    borderRadius: 5,
+  }),
   closebtn: {
     borderRadius: 5,
     marginLeft: 8,
@@ -518,7 +540,11 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
-  changeStautsTopView: {marginTop: 5},
+  changeStautsTopView: {
+    marginTop: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -532,6 +558,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
+    marginLeft: 18,
     borderColor: Colors.black,
   },
 });

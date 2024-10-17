@@ -7,12 +7,7 @@ import Toast from 'react-native-toast-message';
 
 export const SocketChangesFunction = async data => {
   console.log(data, 'line099');
-  Toast.show({
-    type: 'success',
-    text1: 'New data available. Refresh the app.',
-    // duration: 5000,
-    // text2: 'This is some something 👋',
-  });
+
   //   console.log(data, 'socketchanges');
   let tableData = [];
   tableData.push(data);
@@ -23,7 +18,7 @@ export const SocketChangesFunction = async data => {
       Toast.show({
         type: 'success',
         text1: 'New data available. Refresh the app.',
-
+        props: {style: {backgroundColor: 'green'}},
         // text2: 'This is some something 👋',
       });
       // Toast.showWithGravity(

@@ -123,8 +123,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.01,
 
     // paddingLeft: 12,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',
+    width:
+      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '65%',
     // height: 33,
     // textAlign: UpdateAppModal.LEFT,
   }),
