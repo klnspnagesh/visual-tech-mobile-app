@@ -274,16 +274,17 @@ const ColorModal = ({
                 </View>
                 <View style={styles.buttons}>
                   <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveColor}
-                  />
-                  <CustomButton
                     btnStyle={styles.cancelButton}
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
+                  />
+
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.SAVE}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={handleSaveColor}
                   />
                 </View>
               </View>

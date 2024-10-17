@@ -10,6 +10,8 @@ import {
 import {
   notesTagsTypes,
   TOP_TABS_NAVIGATION,
+  Varaitions,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
@@ -18,10 +20,13 @@ import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
+
+  let orientation = HandleModeChange();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -492,7 +497,11 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
     <View
       style={{
         // maxHeight: (WINDOWWIDTH * 95) / 100,
-        width: (WINDOWWIDTH * 90) / 100,
+        // width: (WINDOWWIDTH * 90) / 100,
+        width:
+          orientation === Varaitions.LANDSCAPE
+            ? (WINDOWHEIGHT * 90) / 100
+            : (WINDOWWIDTH * 90) / 100,
         borderWidth: 1,
         borderColor: '#BDBDBD',
         marginTop: 5,
