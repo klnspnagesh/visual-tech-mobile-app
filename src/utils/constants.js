@@ -15,6 +15,7 @@ export const AZURE_SHAREURL =
 // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
   'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
+export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
@@ -176,6 +177,7 @@ export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
 export const VIDEOROOM = 'VideoRoom';
+export const WORKORDER = 'WORKORDER';
 export const ADDEMAIL = 'AddEmail';
 export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
@@ -720,6 +722,8 @@ export const transactionType = {
   TYPE_EDIT_TAGS: 'Edit Tags',
   TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
+  TYPE_ADD_ATTACHMENT:'Add attachment',
+  TYPE_EDIT_ATTACHMENT:'Edit attachment',
 };
 
 export const transactionTypePriority = {

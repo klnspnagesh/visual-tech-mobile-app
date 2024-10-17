@@ -206,7 +206,6 @@ const AddTechnician = ({navigation, route}) => {
           const res = await pushnotifcationasync(body);
 
           if (res?.name) {
-            console.log(res, 'klssjdkjsdlkfjsd');
             CheckPermissions(async () => {
               const data = await generateVideoToken(userId, roomName);
               if (data.token) {
@@ -218,9 +217,7 @@ const AddTechnician = ({navigation, route}) => {
               }
             });
           }
-        } catch (err) {
-          console.log(err, 'jsdlkjsdklf');
-        }
+        } catch (err) {}
       } else if (route.params.type === CHAT_TYPE) {
         const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
         SubNavigation({

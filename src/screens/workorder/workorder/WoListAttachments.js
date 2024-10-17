@@ -82,7 +82,7 @@ const WoListAttachments = ({data}) => {
                   style={[
                     Workorderstyles.imageStyle(iconSize),
                     {
-                      transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '90deg' }], // Rotate the image 90 degrees to the right
+                      transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }], // Rotate the image 90 degrees to the right
                     },
                   ]}
                 />

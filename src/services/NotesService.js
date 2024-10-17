@@ -63,23 +63,28 @@ export const addWorkFlowNotesAsync = async (
   flag,
   item,
   noteId_url,
+  refType,
+  refId
 ) => {
   try {
     await addTransactionInUUID(inpObj, uuid);
+    const referenceType = refType ? refType : type;
+    const noteID_exit = noteId_url ? noteId_url : 0;
+    const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteId_url}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuid}`;
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
       action: 'post',
       uuid: uuid,
-      reference_type: 100,
+      reference_type: refType ? refType : type,
       data: inpObj,
     };
 
     console.log(obj,"ddddddddddd999999")
-
+    console.log(requestUrl,"ddddddddddd999999")
     await insertTransactionFun(
       'Notes',
       flag ? 'Add' : 'Edit',
@@ -108,7 +113,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
-      console.log(obj,'resJsonresJson',resJson)
+      console.log(resJson,"ddddddddddd999999")
 
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
@@ -167,12 +172,13 @@ export const addWorkFlowNotesAsync = async (
         customerId,
         uuid,
         id,
+        referenceType,
+        referenceId,
       );
       return res;
     }
   } catch (error) {
-    console.log(error,'kajsflkjsd')
-    throw error;
+    console.log(error,"Error in notes add or edit")
   }
 };
 
@@ -184,6 +190,8 @@ export const offlinenote = async (
   customer_id,
   uuid,
   id,
+  referenceType,
+  referenceId,
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -196,18 +204,20 @@ export const offlinenote = async (
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
           uuid_id: uuid,
-          reference_id: sono,
-          reference_type: 0,
+          reference_id: referenceId,
+          reference_type: referenceType,
           transaction_id: transId,
-          note_id: id,
+          note_id: (id !== 0 && id !== undefined && id !== null) ? id : uuid ,
         },
       ];
+      console.log('habibi',InputNoteitem);
       const res = await insertOrUpdateNotesToDb(
         InputNoteitem,
         identifier,
         customer_id,
       );
       const response = {
+        success: true,
         data: {
           notesResponse:{
             notes: res[0]?.notes,

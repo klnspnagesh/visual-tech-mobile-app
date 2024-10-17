@@ -22,6 +22,7 @@ import {
   DELETE_CONVERSATION,
   Req_Failed_Status,
   BEARER_VALUE,
+  WO_FIREBASE_PUSH_NOTIFICATION,
 } from '../utils/constants';
 import { saveUserInLocalStorageAsync } from './LocalStorage';
 import { getUserFromStorageAsync } from './LocalStorage';
@@ -540,18 +541,13 @@ const getOAuthtoken = async () => {
       .then(resp => {
         return resp;
       })
-      .catch(_err => {
-        console.log(_err, '_err_err_err');
-      });
-    console.log(res, 'resrearafsfewfef');
+      .catch(_err => {});
+
     return res.data;
-  } catch (error) {
-    console.log(error, 'kjadlkfjsdlkfj');
-  }
+  } catch (error) {}
 };
 export const pushnotifcationasync = async inpObj => {
   const FIREBASE_SERVER_KEY = await getOAuthtoken();
-  console.log(FIREBASE_SERVER_KEY, 'jshadfjhsdkjfh');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -576,6 +572,35 @@ export const pushnotifcationasync = async inpObj => {
       });
     return res;
   } catch (error) { }
+};
+
+export const wopushnotifcationasync = async inpObj => {
+  console.log(inpObj, 'jyggyu');
+  const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + WO_FIREBASE_PUSH_NOTIFICATION,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'hghg');
+        return resJson;
+      })
+      .catch(_err => {
+        console.log(_err, 'hghgf');
+      });
+    return res;
+  } catch (error) {}
 };
 
 // const getOAuthtoken = async token => {

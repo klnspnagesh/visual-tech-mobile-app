@@ -125,19 +125,26 @@ function fetchTagDetails(workorderId) {
   });
 }
 
-function fetchTechnicians(techId) {
+function fetchTechnicians(techId, workorder) {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM technician WHERE id=?',
-          [techId],
+          'SELECT * FROM assignment where work_order_id=?',
+          [workorder],
           async (_, res) => {
             const techs = [];
             for (let i = 0; i < res.rows.length; i++) {
               techs.push(res.rows.item(i));
             }
-
+            const uniqueArray = techs.filter(
+              (value, index, self) =>
+                index ===
+                self.findIndex(
+                  t => t.technician_code === value.technician_code,
+                ),
+            );
+            console.log(uniqueArray, 'ksjdhfkjg');
             resolve(techs);
           },
           (_, error) => {
@@ -337,9 +344,9 @@ async function fetchWoListBasedOnTech(techcode, userId) {
       db.transaction(tx => {
         tx.executeSql(
           //remove techId it will work
-          'SELECT * FROM work_order WHERE technician_code =? ORDER BY work_order_id DESC',
+          'SELECT * FROM work_order  ORDER BY work_order_id DESC',
           // 'SELECT * FROM work_order',
-          [techcode],
+          [],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -550,7 +557,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-
+        console.log(workorder, 'akjsgdjkgjhg');
         await selectAllEquipmentTypes();
         await selectAllManufactureTypes();
         workorders.push(workorder);
@@ -628,7 +635,10 @@ console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
 
     let wotechnician = []; // Declare using let instead of const
     if (woDetails.length > 0) {
-      wotechnician = await fetchTechnicians(woDetails[0].technician_code);
+      wotechnician = await fetchTechnicians(
+        woDetails[0].technician_code,
+        workorder,
+      );
     }
     const notesres = await fetchDetailsPageNotes(workorder);
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);

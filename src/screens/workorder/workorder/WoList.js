@@ -31,7 +31,17 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {
+  alignProps,
+  FontsFamily,
+  FontsValues,
+  FontWeight,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+  JustifyContentProps,
+  LettersSpacing,
+} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
@@ -416,9 +426,46 @@ const WoList = ({item, params, navigation}) => {
               )}
 
               <View>
-                <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
+                {/* <View style={statusStyles()}> */}
+                {/* <CustomText txtStyle={statusTxtStyle()} text={item?.status} /> */}
+                <View
+                  style={{
+                    backgroundColor: Colors.todostatusbgColor,
+                    marginLeft: 3,
+                    height: 20,
+                    paddingHorizontal: 10,
+                    justifyContent: JustifyContentProps.CONTENTCENTER,
+                    alignItems: alignProps.ITEMSCENTER,
+                    borderRadius: 5,
+                    // width: 80,
+                  }}>
+                  <CustomText
+                    txtStyle={{
+                      color: Colors.blue7,
+                      fontSize: increaseFontSize(
+                        FontsValues.VERYSMALL,
+                        fontSize,
+                      ),
+                      fontFamily: FontsFamily.SOFIAPROREGULAR,
+                      letterSpacing: LettersSpacing.EMTIGHT,
+                      fontWeight: FontWeight.BOLD,
+                    }}
+                    text={item?.status}
+                  />
                 </View>
+                {/* color: Colors.blue7,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: LettersSpacing.EMTIGHT,
+    fontWeight: FontWeight.BOLD, */}
+                {/* backgroundColor: Colors.todostatusbgColor,
+    marginLeft: 3,
+    height: 20,
+    paddingHorizontal: 10,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 5,
+    width: 80, */}
               </View>
             </View>
 
@@ -457,7 +504,10 @@ const WoList = ({item, params, navigation}) => {
                   />
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={woScheduledDate?.scheduled_time?.split('+')[0]}
+                    // text={woScheduledDate?.scheduled_time?.split('+')[0]}
+                    text={woScheduledDate?.scheduled_time
+                      ?.split('+')[0]
+                      ?.slice(0, -3)}
                     // text={moment(woScheduledDate.scheduled_time).format(
                     //   'h:mm A [on] MM/DD/YY',
                     // )}

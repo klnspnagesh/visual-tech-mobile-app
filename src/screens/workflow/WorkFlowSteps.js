@@ -60,6 +60,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -97,6 +98,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
+import { Uuid } from '../../services/Uuid';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -234,6 +236,8 @@ const WorkFlowSteps = ({
   });
 
   const isFocused = useIsFocused();
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -270,13 +274,13 @@ const WorkFlowSteps = ({
     console.log(item,
       inpObj,'errorerror')
     try {
-      let localAttachFun = await insertattachmentlistFn(
-        item,
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
+      // let localAttachFun = await insertattachmentlistFn(
+      //   item,
+      //   inpObj,
+      //   localfileattachmentscompressed,
+      //   localfileattachmentsoriginal,
+      //   conpanyId,
+      // );
 
       const res = await PostAttachMediaAsync(inpObj);
 
@@ -306,25 +310,24 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-console.log('dlgjlkdfgjlkdfjgkjdfg')
-try{
-  const conpanyId = await getUserFromStorageAsync('companyId');
-  const fileName = data.uri.split('/').pop();
-  const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-  const imageObj = {
-    base64: data.base64,
-    fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-    fileName: fileName,
-  };
-  const inpObj = {
-    file_type: imageObj.fileType,
-    filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
-    content: imageObj.base64,
-    work_order_id: Math.trunc(sono),
-    reference_id: Math.trunc(item?.workorder_step_id),
-    reference_type: notesTagsTypes.work_order_step,
-    uuid: '',
-  };
+
+    const conpanyId = await getUserFromStorageAsync('companyId');
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: item.workorder_step_id + '_' + imageObj.fileName,
+      content: imageObj.base64,
+      work_order_id: sono,
+      reference_id: item?.workorder_step_id,
+      reference_type: notesTagsTypes.work_order_step,
+      uuid: '',
+    };
 
   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
     'original_' + inpObj.filename,
@@ -864,7 +867,6 @@ console.log(attachmentData,'attachmentDataattachmentData')
       item.step_complete = 1;
     }
     await addNoteByIdsInLocal(res);
-    
   };
 
   React.useEffect(() => {

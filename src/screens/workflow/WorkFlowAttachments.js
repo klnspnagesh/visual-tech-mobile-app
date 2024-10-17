@@ -155,7 +155,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                         style={[
                           Workorderstyles.imageStyle(iconSize),
                           {
-                            transform: [{  rotate: it?.filename?.includes('undefined') || it?.filename?.includes('Screenshot') ? '0deg' : '90deg' }], // Rotate the image 90 degrees to the right
+                            transform: [{  rotate: it?.filename?.includes('undefined') || it?.filename?.includes('Screenshot') ? '0deg' : '0deg' }], // Rotate the image 90 degrees to the right
                           },
                         ]}
                       />

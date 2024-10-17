@@ -45,10 +45,10 @@ const EquipmentInfoStyles = StyleSheet.create({
     // width: '100%',
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 43) / 100
+        ? (WINDOWHEIGHT * 87) / 100
         : (WINDOWWIDTH * 93) / 100,
-    marginLeft:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 12) / 100 : 0,
+    // marginLeft:
+    //   orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 12) / 100 : 0,
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   textItem: {

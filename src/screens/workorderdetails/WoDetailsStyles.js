@@ -48,9 +48,12 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
   contactsMainView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // padding: 10,
     marginTop: 7,
+    paddingHorizontal: 10,
+    // backgroundColor: 'red',
   },
   contactsSubView: {
     flex: 1,
@@ -206,6 +209,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.details,
+    marginLeft: 10,
     // padding: 10,
     // width: 90,
   }),
@@ -816,11 +820,12 @@ export const WoDetailsStyles = StyleSheet.create({
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 42,
-    width: 150,
+    width: 'auto',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    padding: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   techImageView: iconSize => ({

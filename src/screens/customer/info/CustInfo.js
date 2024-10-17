@@ -67,7 +67,7 @@ import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
-  console.log(route, 'lahs');
+
   // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);

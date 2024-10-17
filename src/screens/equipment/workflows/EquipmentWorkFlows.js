@@ -36,6 +36,7 @@ import {
   EquipmentWorkFlows_Values,
   Status,
   TOP_TABS_NAVIGATION,
+  Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -62,6 +63,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentWorkFlows = ({
   route,
@@ -103,6 +105,8 @@ const EquipmentWorkFlows = ({
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
+
+  let orientation = HandleModeChange();
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -468,9 +472,9 @@ const EquipmentWorkFlows = ({
                       navigation: navigation,
                     });
                   }}>
-                  <View style={styles.bordertextView}>
+                  <View style={styles.bordertextView(orientation)}>
                     <View style={styles.nameanddate}>
-                      <View>
+                      <View style={{flexDirection: 'row'}}>
                         <CustomText
                           txtStyle={styles.woNameTextmain(fontSize)}
                           numberOfLines={1}
@@ -597,7 +601,7 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    width: (WINDOWWIDTH * 55) / 100,
+    width: (WINDOWWIDTH * 40) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   woCustNameandstatusView: {
@@ -621,16 +625,25 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
   }),
 
-  bordertextView: {
+  bordertextView: orientation => ({
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWWIDTH * 70) / 100
+    //     : (WINDOWHEIGHT * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 88) / 100
+        : (WINDOWWIDTH * 97) / 100,
     height: 'auto',
-    width: (WINDOWWIDTH * 96) / 100,
+    // width: 'auto',
     borderWidth: 1,
     borderColor: 'gray',
     marginTop: 10,
     borderRadius: 4,
     padding: 8,
+    // paddingHorizontal: 10,
     alignSelf: 'center',
-  },
+  }),
   nameanddate: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

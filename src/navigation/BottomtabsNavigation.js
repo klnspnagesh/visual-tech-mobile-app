@@ -1,10 +1,21 @@
 import React, {useCallback, useEffect} from 'react';
-import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
+import {
+  View,
+  StatusBar,
+  StyleSheet,
+  Image,
+  Platform,
+  Alert,
+  Text,
+  ScrollView,
+} from 'react-native';
+import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import JSONTree from 'react-native-json-tree';
 import {
   BottomTabValues,
   CHANNEL_ID,
@@ -15,6 +26,7 @@ import {
   TWILIO_TOKEN,
   VIDEOROOM,
   WORK_ORDER,
+  WORKORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
@@ -39,7 +51,13 @@ import PushNotification, {Importance} from 'react-native-push-notification';
 import DeviceInfo from 'react-native-device-info';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
+import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {insertWorkOrderOfflineDb} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import {SocketChangesFunction} from '../components/SocketChanges';
+import Toast from 'react-native-toast-message';
 
+const deviceId =
+  'dOk4zbjrToOQZ0HumKEiqg:APA91bFuXgNeq5ZbEbxpm3qHJ4k4-mNqUvzyCsIsmpJflBDh54RXWL739m0EK41V30SiH6XYRnUUkvA2csMq8j7pY0i0uBsDRanxPCfWKq7GWkSR7Y6RaNa1OQxwRTlQOnZDRXUON27Q';
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
   let orientation = HandleModeChange();
@@ -87,6 +105,8 @@ const handleBIcon = (focused, tabName, iconSize) => {
 
 const BottomtabsNavigation = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
+  const [workOrderData, setWorkOrderData] = React.useState(null);
+  const [owndeviceId, setowndeviceId] = React.useState('');
 
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
@@ -102,34 +122,52 @@ const BottomtabsNavigation = ({navigation, route}) => {
     getToken();
     PushNotification.configure({    
       onRegister: async function (token) {
-       console.log('counttimes')
         try {
           let fcmToken = '';
-        if(Platform.OS === 'ios')
-        {
-          fcmToken = await firebase.messaging().getToken();
-        }
-        console.log(fcmToken,'ksdjflkjdl;kfjjdh')
-        const deviceName = await DeviceInfo.getDeviceName();
-        const inpObj = {
-          name: deviceName,
-          device_id: Platform.OS === 'ios' ? fcmToken : token.token,
-        };
-        console.log(inpObj,'inpObjinpObj')
-        await addDeviceDetailsfun(inpObj);
-        await saveUserInLocalStorageAsync(
-          Platform.OS === 'ios' ? fcmToken : token.token,
-          BottomTabValues.DeviceId,
-        );
-        } catch (error) {
-          console.log(error,'errorerrorerror')
-        }
-        
+          if (Platform.OS === 'ios') {
+            fcmToken = await firebase.messaging().getToken();
+          }
+
+          const deviceName = await DeviceInfo.getDeviceName();
+          const inpObj = {
+            name: deviceName,
+            device_id: Platform.OS === 'ios' ? fcmToken : token.token,
+          };
+
+          console.log(inpObj, 'line897987');
+          const devicedetails = await addDeviceDetailsfun(inpObj);
+          console.log(devicedetails, 'lineiutyutyt');
+          setowndeviceId(devicedetails?.data.device_id);
+          await saveUserInLocalStorageAsync(
+            Platform.OS === 'ios' ? fcmToken : token.token,
+            BottomTabValues.DeviceId,
+          );
+        } catch (error) {}
       },
 
       onNotification: async function (notification) {
-        console.log(notification,'notificationnotificationnotification')
         if (notification.userInteraction === true) {
+          // if (notification.data.type === VIDEOROOM) {
+          //   const userId = await getUserFromStorageAsync(EMP_NAME);
+          //   const {roomname} = notification.data;
+          //   CheckPermissions(async () => {
+          //     const data = await generateVideoToken(userId, roomname);
+          //     if (data.token) {
+          //       const token = data.token;
+          //       navigation.navigate(notification.data.type, {
+          //         roomname,
+          //         token,
+          //       });
+          //     }
+          //   });
+          // } else {
+          //   SubNavigation({
+          //     to: CHATSCREEN,
+          //     params: {chatId: notification.data.conversationId},
+          //     navigation: navigation,
+          //   });
+          // }
+
           if (notification.data.type === VIDEOROOM) {
             const userId = await getUserFromStorageAsync(EMP_NAME);
             const {roomname} = notification.data;
@@ -141,19 +179,15 @@ const BottomtabsNavigation = ({navigation, route}) => {
                   roomname,
                   token,
                 });
-                // SubNavigation({
-                //   to: VIDEOROOM,
-                //   params: {chatId: notification.data.conversationId},
-                //   navigation: navigation,
-                // });
               }
             });
-          } else {
+          } else if (notification.data.type === CHATSCREEN) {
             SubNavigation({
               to: CHATSCREEN,
               params: {chatId: notification.data.conversationId},
               navigation: navigation,
             });
+          } else {
           }
         }
       },
@@ -167,9 +201,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
 
     firebase.messaging().onMessage(async message => {
-      console.log(message,'messagemessage')
-      if(Platform.OS === 'ios')
-      {
+      if (Platform.OS === 'ios') {
         PushNotificationIOS.presentLocalNotification({
           alertTitle: message.notification.title,
           alertBody: message.notification.body,
@@ -192,31 +224,53 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
 
     firebase.messaging().onNotificationOpenedApp(async message => {
-      console.log(message,'jkadjsflkdsjflk')
-      if(Platform.OS === 'ios')
-        {
-          PushNotificationIOS.presentLocalNotification({
-            alertTitle: message.notification.title,
-            alertBody: message.notification.body,
-            userInfo: message.data,  // Include data if needed
-          });
-        }
-        else{
-          PushNotification.localNotification({
-            channelId: CHANNEL_ID,
-            title: message?.notification?.title,
-            message: message?.notification?.body,
-            data: message?.data,
-            vibrate: true,
-            foreground: true,
-            importance: Importance.HIGH,
-            // actions: ['Accept', 'Reject'],
-            invokeApp: false,
-          });
-        }
-     
+      if (Platform.OS === 'ios') {
+        PushNotificationIOS.presentLocalNotification({
+          alertTitle: message.notification.title,
+          alertBody: message.notification.body,
+          userInfo: message.data, // Include data if needed
+        });
+      } else {
+        PushNotification.localNotification({
+          channelId: CHANNEL_ID,
+          title: message?.notification?.title,
+          message: message?.notification?.body,
+          data: message?.data,
+          vibrate: true,
+          foreground: true,
+          importance: Importance.HIGH,
+          // actions: ['Accept', 'Reject'],
+          invokeApp: false,
+        });
+      }
     });
   }, [getToken, navigation]);
+
+  useEffect(() => {
+    // Establish WebSocket connection
+    const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+
+    socket.on('connect', () => {
+      // Alert.alert('Connected to server');
+      console.log('Connected to server');
+    });
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${owndeviceId}`);
+    console.log(owndeviceId, 'line245');
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      // Alert.alert('clicked');
+      console.log('Received work order update:', data);
+      setWorkOrderData(data);
+      await SocketChangesFunction(data);
+    });
+
+    // Cleanup on component unmount
+    return () => {
+      socket.off('updateEvent');
+      socket.disconnect();
+    };
+  }, [owndeviceId]);
 
   return (
     <View style={styles.bottomTabContainer}>
@@ -311,6 +365,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
         />
       </Tab.Navigator>
     </View>
+
+    // <View style={{marginTop: 10}}>
+    //   {console.log(workOrderData, 'line35777')}
+    //   <Text style={{marginTop: 20}}>Device ID: {deviceId}</Text>
+    //   {workOrderData ? (
+    //     <ScrollView>
+    //       <JSONTree data={workOrderData} />
+    //       {/* Display more fields as needed */}
+    //     </ScrollView>
+    //   ) : (
+    //     <Text>No updates received yet.</Text>
+    //   )}
+    // </View>
   );
 };
 

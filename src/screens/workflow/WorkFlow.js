@@ -780,9 +780,7 @@ const WorkFlow = ({
     }
   };
 
-  const savePushInMemoryBoard = workflowIdToUpdate => { 
-    
-
+  const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (Math.trunc(workflow.work_order_workflow_id) === Math.trunc(workflowIdToUpdate)) {
         SetmemoryBoardObject({

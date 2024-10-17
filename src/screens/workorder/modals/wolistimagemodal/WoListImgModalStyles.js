@@ -104,6 +104,9 @@ export const WoListImgModalStyles = StyleSheet.create({
   }),
   mainImgView: {
     flex: 1,
+    // backgroundColor: 'yellow',
+    // height: WINDOWHEIGHT,
+    // WIDTH: WINDOWWIDTH,
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,

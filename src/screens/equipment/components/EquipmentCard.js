@@ -33,7 +33,6 @@ import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(woId, 'kjhkhkh');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -184,7 +183,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
         // route?.params?.sono?,
       );
 
-      console.log(flag, 'line897398');
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();

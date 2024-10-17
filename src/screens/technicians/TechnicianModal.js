@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   Linking,
+  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
@@ -26,6 +27,7 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
@@ -33,9 +35,20 @@ const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
 
 const TechnicianModal = ({...props}) => {
+  console.log(props, 'line386576');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
+
+  const deleteTechFormDetails = async () => {
+    console.log(props, 'line78787');
+    const removeDetailsTech = deleteWoAssignment(props.selectedId, props.woId);
+    if (removeDetailsTech === true) {
+      console.log(removeDetailsTech, 'delline43');
+      Alert.alert('Delete successfully');
+      props.props;
+    }
+  };
   return (
     <View>
       <Modal
@@ -171,14 +184,15 @@ const TechnicianModal = ({...props}) => {
                         </View>
                       </TouchableOpacity>
                       <TouchableOpacity
-                      // onPress={() => {
-                      //   navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                      //     screen: 'INFO_CUSTOMER',
-                      //     params: {
-                      //       ...props,
-                      //     },
-                      //   });
-                      // }}
+                        onPress={deleteTechFormDetails}
+                        // onPress={() => {
+                        //   navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                        //     screen: 'INFO_CUSTOMER',
+                        //     params: {
+                        //       ...props,
+                        //     },
+                        //   });
+                        // }}
                       >
                         <View
                           style={{

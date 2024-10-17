@@ -37,7 +37,7 @@ export const createWorkOrderasync = async (
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-   await  addTransactionInUUID(
+    await addTransactionInUUID(
       createWorkOrderData,
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
@@ -51,8 +51,6 @@ export const createWorkOrderasync = async (
       reference_type: 100,
       data: createWorkOrderData,
     };
- 
-    console.log(obj, 'linsajgfkh');
 
     await insertTransactionFun(
       'work_order',
@@ -80,7 +78,9 @@ export const createWorkOrderasync = async (
         transId[0].transaction_id,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
+        createWorkOrderData.technician_code,
       );
+      console.log(res, 'line982');
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -96,12 +96,14 @@ export const createWorkOrderasync = async (
       });
  
       const responseData = await response.json();
+
       console.log(responseData, 'line98867897');
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
+          createWorkOrderData.technician_code,
         );
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
@@ -130,20 +132,21 @@ export const createWorkOrderasync = async (
  
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
- 
+  console.log(sponsor_id, 'askjdhkj');
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
           [sponsor_id],
+
           async (_, result) => {
             const sponsorArray = [];
  
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
- 
+            console.log(sponsorArray, 'slkdjfhig');
             const AdditionalFields =
               sponsorArray[0]?.wo_extra_mapping !== 'null'
                 ? sponsorArray[0]?.wo_extra_mapping
@@ -163,7 +166,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
- 
+            console.log(workordersAdditionalField, 'ajshdjkh');
             resolve(workordersAdditionalField);
           },
           error => {

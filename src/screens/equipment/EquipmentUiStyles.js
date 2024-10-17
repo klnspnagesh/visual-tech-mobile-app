@@ -12,7 +12,12 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
 const windowWidth = WINDOWWIDTH;
@@ -309,18 +314,22 @@ const EquipmentUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custnameInputView: (highlightedFields, field, model) => ({
+  custnameInputView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     // paddingVertical: 10,
     paddingLeft: 5,
     height: 'auto',
-    width: (windowWidth * 93) / 100,
+    width: 'auto',
+    // width: (windowWidth * 93) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
-    alignSelf: alignProps.SELFCENTER,
+    // backgroundColor: 'red',
+    // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
@@ -332,7 +341,7 @@ const EquipmentUiStyles = StyleSheet.create({
       borderWidth: 1,
       paddingLeft: 5,
       height: 'auto',
-      width: (windowWidth * 93) / 100,
+      // width: (windowWidth * 93) / 100,
       borderRadius: 7,
       // padding: 10,
       // margin: 5,
@@ -349,7 +358,7 @@ const EquipmentUiStyles = StyleSheet.create({
       borderWidth: 1,
       paddingLeft: 5,
       height: 'auto',
-      width: (windowWidth * 93) / 100,
+      // width: (windowWidth * 93) / 100,
       borderRadius: 7,
       // padding: 10,
       // margin: 5,
@@ -397,8 +406,7 @@ const EquipmentUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 10,
-    paddingTop:8,
-    paddingBottom:8
+    // backgroundColor: 'orange',
   }),
 
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},

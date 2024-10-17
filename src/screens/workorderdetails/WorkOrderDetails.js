@@ -134,11 +134,13 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+  const [WoTechinicians, setWoTechinicians] = React.useState([]);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [TechnicianModalVisible, setTechnicianModalVisible] =
     React.useState(false);
   const [techName, setTechName] = React.useState('');
+  const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
@@ -364,6 +366,39 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(updateTagArr);
   };
 
+  const wolinkedTechs = async res => {
+    const wotechs = await Promise.all(
+      res?.WorkOrderDetails?.Technician.map(async item => {
+        const technicianId = item.technician_code;
+
+        return new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM Technician WHERE id = ?',
+              [technicianId],
+              (tx, results) => {
+                if (results.rows.length > 0) {
+                  const technician = results.rows.item(0);
+                  console.log('Technician:', technician);
+                  resolve(technician);
+                } else {
+                  console.log('No technician found with id:', technicianId);
+                  resolve(null); // Resolve as null if no technician is found
+                }
+              },
+              error => {
+                console.log('Error executing SELECT query:', error);
+                reject(error);
+              },
+            );
+          });
+        });
+      }),
+    );
+
+    return wotechs.filter(tech => tech !== null); // Filter out null results if any
+  };
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -372,7 +407,19 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-    console.log(res, 'ghfjh');
+    console.log(res, 'lineiuhjg');
+    try {
+      const workordertechs = await wolinkedTechs(res);
+      const uniqueArray = workordertechs.filter(
+        (value, index, self) =>
+          index === self.findIndex(t => t.id === value.id),
+      );
+      setWoTechinicians(uniqueArray);
+      console.log(uniqueArray, 'lian404');
+    } catch (error) {
+      console.error('Error fetching work order techs:', error);
+    }
+
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -781,8 +828,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                         )
                       : ''}
                   </Text> */}
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                  {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {woScheduledDate?.scheduled}
+                  </Text> */}
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                    {moment(woScheduledDate?.scheduled).format('MM/DD/YY')}
                   </Text>
                 </View>
               </View>
@@ -1069,28 +1119,31 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
               </View>
 
-              {woDetails !== undefined &&
-                woDetails?.Technician?.map((item, index) => (
-                  <View style={WoDetailsStyles.techsView}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setTechnicianModalVisible(true, item);
-                        setTechName(item?.name);
-                      }}>
-                      <View style={WoDetailsStyles.techsborderView}>
-                        <Image
-                          source={require('../../assets/Images/customerImg.png')}
-                          style={WoDetailsStyles.techImageView(iconSize)}
-                        />
-                        <Text
-                          numberOfLines={1}
-                          style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                ))}
+              {/* {woDetails !== undefined && */}
+              {WoTechinicians.map((item, index) => (
+                <View key={index} style={WoDetailsStyles.techsView}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setTechnicianModalVisible(true, item);
+                      setTechName(item?.name);
+                      setTechId(item.id);
+                    }}>
+                    <View style={WoDetailsStyles.techsborderView}>
+                      <Image
+                        source={require('../../assets/Images/customerImg.png')}
+                        style={WoDetailsStyles.techImageView(iconSize)}
+                      />
+                      <Text
+                        numberOfLines={1}
+                        style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
+                        {item?.name}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+              {/* // )} */}
             </CollapseBody>
           </Collapse>
           <Collapse
@@ -1111,6 +1164,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
+                        {/* {WoData?.WorkOrderDetails?.contactDisplayObj?.length} */}
+                        {/* {Object?.keys(contactDisplayObj)?.length} */}
                       </Text>
                     </View>
                   </View>
@@ -1654,6 +1709,9 @@ const WorkOrderDetails = ({route, navigation}) => {
             props={() => setTechnicianModalVisible(false)}
             props3={TechnicianModalVisible}
             technicianName={techName}
+            // techItem={WoTechinicians}
+            selectedId={techId}
+            woId={sono}
             // customerName={custName}
             // customerdesc={CustDesc}
             // custNo={CustNo}

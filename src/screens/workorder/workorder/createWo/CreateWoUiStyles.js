@@ -540,28 +540,39 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     fontSize: 12,
   },
-  wocreateInputView: custNameErr => ({
+  wocreateInputView: (custNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
-  custTechNameView: TechError => ({
+  custTechNameView: (TechError, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
-    width: (windowWidth * 93) / 100,
+    height: 'auto',
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // paddingVertical: 10,
   }),
   contactInputView: ContactErr => ({
     marginTop: 4,
@@ -574,23 +585,33 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custReasonView: reasonErr => ({
+  custReasonView: (reasonErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custdateInputView: dateErr => ({
+  custdateInputView: (dateErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: dateErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -607,12 +628,17 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custtimeInputView: timeErr => ({
+  custtimeInputView: (timeErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: timeErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -621,29 +647,34 @@ const CreateWoUiStyles = StyleSheet.create({
 
   // custtimeInputView
 
-  custdiscInputView: (discriptionErr, inputHeights) => ({
+  custdiscInputView: (discriptionErr, inputHeights, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     // height: Math.max(40, inputHeights['0000'] || 36),
     height: 'auto',
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
-  custnameInputView: custNameErr => ({
+  custnameInputView: (custNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWHEIGHT * 50) / 100
-    //     : (WINDOWWIDTH * 90) / 100,
+    // width: (windowWidth * 93) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -654,16 +685,18 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: '4%',
   },
 
-  wonameInputView: woNameErr => ({
+  wonameInputView: (woNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 'auto',
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: '100%',
     borderWidth: 1,
     borderColor: woNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor: 'red',
   }),
 
   CcnameInputView: validationErrors => ({
@@ -678,13 +711,17 @@ const CreateWoUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custAdditionalFields: highlightedFields => ({
+  custAdditionalFields: (highlightedFields, orientation) => ({
     marginLeft: 10,
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 60) / 100,
+    // width: (WINDOWWIDTH * 60) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 55) / 100
+        : (WINDOWWIDTH * 60) / 100,
     borderWidth: 1,
     // backgroundColor: 'green',
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
@@ -699,7 +736,7 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  custEquipNbrInput: fontSize => ({
+  custEquipNbrInput: (fontSize, orientation) => ({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -707,8 +744,12 @@ const CreateWoUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 0,
-    paddingTop:8,
-    paddingBottom:8
+    // backgroundColor: 'orange',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 87) / 100
+        : (WINDOWWIDTH * 93) / 100,
+    // backgroundColor: 'orange',
   }),
   descText: {
     flex: 1,
@@ -1318,7 +1359,8 @@ const CreateWoUiStyles = StyleSheet.create({
   custContactBorderView: {
     paddingHorizontal: 5,
     height: 80,
-    width: (WINDOWWIDTH * 93) / 100,
+    // backgroundColor: 'red',
+    width: '93%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,

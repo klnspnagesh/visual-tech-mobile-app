@@ -20,7 +20,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
-  console.log(item, 'lintrethgf');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -49,7 +48,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
             // const descText = preview?.note ? preview?.note : mNote?.note;
             // setDescription(descText);
             setmbeqptnote(mNote);
-            console.log(mNote, 'kasdasajshdkj');
+
             // setmemoryBoardNote(mNote);
           } else {
             // Handle case when there are no results
