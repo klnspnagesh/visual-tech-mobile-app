@@ -1,4 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
+import { updateAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -148,6 +149,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         await UpdateWork_Order_Workflow(data,clientId);
         await updateWorkFlowSpetsDependcyEndPoints(clientId,data?.woworkflowstepId?.workflowStepId);
         break;
+
+      case transactionType.TYPE_ADD_ATTACHMENT:
+          await UpdateTransactionFun(
+            transID,
+            data?.attachment?.attachResponses?.attachment_id,
+            JSON.stringify(data),
+          );
+          await UpdateTransactionInUUID(data?.attachment, transID, clientId);
+          await updateAttachment(data?.attachment?.attachResponses,clientId);
+          break;
 
 
     default:

@@ -18,6 +18,7 @@ import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
 } from './uuidOperations';
+import { insertOrUpdateAttachment, updateAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -93,14 +94,43 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async inpObj => {
+  console.log('added 999t',inpObj);
   try {
+    let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
+
+    const requestUrl = DEV_NINEPACK_URL + '/attachment/AddAttachmentUUID';
+
+    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
+
+    await insertTransactionFun(
+      'attachment',
+      'Add',
+      0, // Zero
+      inpObj?.isConnected,
+      inpObj?.uuid_uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(inpObj),
+      inpObj?.isConnected,
+    );
+
+
+    const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
+
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      inpObj?.uuid_uuid,
+    );
+
+    UpdatedDBStatus = await insertOrUpdateAttachment(inpObj);
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/attachment',
+        requestUrl
+        ,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -112,9 +142,40 @@ export const PostAttachMediaAsync = async inpObj => {
       .then(resJson => {
         return resJson;
       });
+  console.log('added 999t',res,UpdatedDBStatus);
+  if (res?.success){
+
+    await updateAttachment(res?.data?.attachment?.attachResponses,inpObj?.uuid_uuid);
+
+    await UpdateTransactionFun(
+      inpObj?.isConnected,
+      res?.data?.attachment?.attachResponses != null &&
+      res?.data?.attachment?.attachResponses?.attachment_id != null
+        ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
+        : 0, // zero
+        inpObj?.uuid_uuid, // Client-TransactionId
+      res?.data ? JSON.stringify(res?.data) : null,
+    );
+
+    await UpdateTransactionInUUID(
+      res?.data?.attachment,
+      transId[0].transaction_id, // Client-TransactionId
+      inpObj?.uuid_uuid,
+    );
+
+
     return res;
+  } else if (UpdatedDBStatus === 'inserted' || UpdatedDBStatus === 'updated'){
+    return true;
+  } else {
+    return false;
+  }
+
   } catch (error) {}
 };
+
+
+
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
@@ -375,7 +436,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
     const promises = inpObj?.data.map(async (data, index) => {
       console.log(data, '9999999tttt');
       const requestUrl =
-        DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
+      DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
       const token = await getUserFromStorageAsync(TOKEN);
 
       let obj = {

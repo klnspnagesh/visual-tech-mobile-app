@@ -61,6 +61,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -98,6 +99,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
+import { Uuid } from '../../services/Uuid';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -235,6 +237,8 @@ const WorkFlowSteps = ({
   });
 
   const isFocused = useIsFocused();
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -269,13 +273,13 @@ const WorkFlowSteps = ({
     conpanyId,
   ) => {
     try {
-      let localAttachFun = await insertattachmentlistFn(
-        item,
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
+      // let localAttachFun = await insertattachmentlistFn(
+      //   item,
+      //   inpObj,
+      //   localfileattachmentscompressed,
+      //   localfileattachmentsoriginal,
+      //   conpanyId,
+      // );
 
       const res = await PostAttachMediaAsync(inpObj);
 
@@ -320,7 +324,9 @@ const WorkFlowSteps = ({
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
-      uuid: '',
+      uuid_uuid:uuid_id,
+      id:uuid_id,
+      isConnected:isConnected,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -853,7 +859,7 @@ const WorkFlowSteps = ({
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
-    await addNoteByIdsInLocal(res);
+    // await addNoteByIdsInLocal(res);
   };
 
   React.useEffect(() => {

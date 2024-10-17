@@ -164,6 +164,7 @@ const AddEditNote = ({navigation, route}) => {
     }
   }, [flag, isConnected, route, uuid]);
   console.log('doctor', 'called', discription, title);
+  console.log('oooooooo999999tttt',noteId );
 
   const addEditNoteFun = async () => {
     console.log('doctor', 'called');
@@ -565,7 +566,7 @@ const AddEditNote = ({navigation, route}) => {
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
-          id: uuid, //need to add noteId uudi changes
+          id: isConnected ? noteId : uuid, //need to add noteId uudi changes
           owner: user || null,
           step_id: null,
           technician_id: user || null,
