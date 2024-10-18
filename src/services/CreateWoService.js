@@ -33,7 +33,6 @@ export const createWorkOrderasync = async (
   uuid,
   route,
 ) => {
-  console.log(createWorkOrderData, 'linecreate20898');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -80,7 +79,7 @@ export const createWorkOrderasync = async (
         createWorkOrderData?.scheduled_time,
         createWorkOrderData.technician_code,
       );
-      console.log(res, 'line982');
+
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -97,7 +96,6 @@ export const createWorkOrderasync = async (
  
       const responseData = await response.json();
 
-      console.log(responseData, 'line98867897');
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
@@ -132,7 +130,7 @@ export const createWorkOrderasync = async (
  
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'askjdhkj');
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -146,7 +144,7 @@ export const getWoAdditionalFieldsAync = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
-            console.log(sponsorArray, 'slkdjfhig');
+
             const AdditionalFields =
               sponsorArray[0]?.wo_extra_mapping !== 'null'
                 ? sponsorArray[0]?.wo_extra_mapping
@@ -166,7 +164,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-            console.log(workordersAdditionalField, 'ajshdjkh');
+
             resolve(workordersAdditionalField);
           },
           error => {
@@ -437,9 +435,7 @@ export const getWorkOrderWorkFlow = sono => {
     });
   });
 };
- 
 export const getWorkOrderTech = sono => {
-  console.log(sono, 'line438888');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -447,7 +443,6 @@ export const getWorkOrderTech = sono => {
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
- 
           resolve(data);
         },
         (_, error) => {

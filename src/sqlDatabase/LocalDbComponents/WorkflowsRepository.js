@@ -178,7 +178,6 @@ export const updateNoteByIdsInLocal = async (
   reference_type,
   content, // new content to update
 ) => {
-
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
@@ -188,27 +187,22 @@ export const updateNoteByIdsInLocal = async (
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
-              console.log('success in notes update fron editNoteForStepSoftReload');
             } else {
               resolve(false);
-              console.log('error in notes update fron editNoteForStepSoftReload');
             }
           },
           error => {
             reject(error);
-            console.log('error in notes update fron editNoteForStepSoftReload',error);
           },
         );
       });
     } catch (error) {
       reject(error);
-      console.log('error in notes update fron editNoteForStepSoftReload',error);
     }
   });
 };
 
 // export const addNoteByIdsInLocal = async res => {
-//   console.log('notes added from workflowsteps',res)
 //   return new Promise(async (resolve, reject) => {
 //     try {
 //       db.transaction(async txnotes => {
@@ -230,7 +224,7 @@ export const updateNoteByIdsInLocal = async (
 //           ],
 //           async (_txinsert, notesresults) => {
 //             if (notesresults.rowsAffected > 0) {
-//               console.log('notes added from workflowsteps',notesresults)
+
 //               resolve(true);
 //             } else {
 //               resolve(false);
@@ -238,7 +232,7 @@ export const updateNoteByIdsInLocal = async (
 //           },
 //           error => {
 //             reject(error);
-//             console.log('error in notes added from workflowsteps',error)
+
 //           },
 //         );
 //       });
@@ -251,7 +245,6 @@ export const updateNoteByIdsInLocal = async (
 //To find attach content faster
 
 export const addNoteByIdsInLocal = async res => {
-  console.log('notes added from workflowsteps', res);
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
@@ -271,13 +264,14 @@ export const addNoteByIdsInLocal = async res => {
                   res?.reference_type
                     ? res?.reference_type
                     : notesTagsTypes.work_order_work_flow,
-                  res?.reference_id ? res?.reference_id : res?.workorder_step_id,
+                  res?.reference_id
+                    ? res?.reference_id
+                    : res?.workorder_step_id,
                   res?.date_created,
                   res?.id, // note_id to match the record being updated
                 ],
                 (_txupdate, updateresults) => {
                   if (updateresults.rowsAffected > 0) {
-                    console.log('Note updated successfully', updateresults);
                     resolve(true);
                   } else {
                     resolve(false);
@@ -285,8 +279,7 @@ export const addNoteByIdsInLocal = async res => {
                 },
                 error => {
                   reject(error);
-                  console.log('Error updating note', error);
-                }
+                },
               );
             } else {
               // If note_id doesn't exist, insert a new note
@@ -300,12 +293,13 @@ export const addNoteByIdsInLocal = async res => {
                   res?.reference_type
                     ? res?.reference_type
                     : notesTagsTypes.work_order_work_flow,
-                  res?.reference_id ? res?.reference_id : res?.workorder_step_id,
+                  res?.reference_id
+                    ? res?.reference_id
+                    : res?.workorder_step_id,
                   res?.date_created,
                 ],
                 (_txinsert, insertresults) => {
                   if (insertresults.rowsAffected > 0) {
-                    console.log('Note inserted successfully', insertresults);
                     resolve(true);
                   } else {
                     resolve(false);
@@ -313,15 +307,13 @@ export const addNoteByIdsInLocal = async res => {
                 },
                 error => {
                   reject(error);
-                  console.log('Error inserting note', error);
-                }
+                },
               );
             }
           },
           error => {
             reject(error);
-            console.log('Error checking for existing note', error);
-          }
+          },
         );
       });
     } catch (error) {
@@ -329,9 +321,6 @@ export const addNoteByIdsInLocal = async res => {
     }
   });
 };
-
-
-
 
 export const getNoteCountBasedOnWorkOrderWorkflowId =
   async work_order_workflow_id => {
@@ -668,7 +657,6 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
 }
 
 export const insertAttachmentIfNeeded = async attachment => {
-  console.log(attachment, 'line89378');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

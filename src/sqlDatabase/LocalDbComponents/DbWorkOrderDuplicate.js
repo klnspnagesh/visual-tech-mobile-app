@@ -61,17 +61,13 @@ export const DbWorkOrderDuplicate = (data, cID) => {
           ],
           // Success callback for INSERT
           (_, results) => {
-            console.log('Insert results:', results);
-
             // Perform the SELECT operation to retrieve the inserted row
             if (results.rowsAffected > 0) {
-              console.log('WorkorderskjfskdjID:', typeof cID);
               tx.executeSql(
                 'SELECT * FROM assignment WHERE work_order_id=?',
                 [Number(cID)],
                 (_, {rows}) => {
                   const insertedData = rows.raw(); // Get the fetched data
-                  console.log('Last record:', insertedData[0]);
 
                   if (insertedData.length > 0) {
                     const reswo = insertWOinAssignmentTable(
@@ -79,7 +75,6 @@ export const DbWorkOrderDuplicate = (data, cID) => {
                       insertedData[0]?.scheduled,
                       insertedData[0]?.scheduled_time,
                     );
-                    console.log(reswo, 'lineuuuuuu');
                   }
                   resolve(data);
                 },

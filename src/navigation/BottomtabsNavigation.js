@@ -134,9 +134,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
           };
 
-          console.log(inpObj, 'line897987');
           const devicedetails = await addDeviceDetailsfun(inpObj);
-          console.log(devicedetails, 'lineiutyutyt');
           setowndeviceId(devicedetails?.data.device_id);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
@@ -252,20 +250,14 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
     socket.on('connect', () => {
       // Alert.alert('Connected to server');
-      console.log('Connected to server');
     });
     // Join the device-specific room on connection
     socket.emit('join', `device-${owndeviceId}`);
-    console.log(owndeviceId, 'line245');
     // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
-      // Alert.alert('clicked');
-      console.log('Received work order update:', data);
       setWorkOrderData(data);
       await SocketChangesFunction(data);
     });
-
-    // Cleanup on component unmount
     return () => {
       socket.off('updateEvent');
       socket.disconnect();
@@ -365,19 +357,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
         />
       </Tab.Navigator>
     </View>
-
-    // <View style={{marginTop: 10}}>
-    //   {console.log(workOrderData, 'line35777')}
-    //   <Text style={{marginTop: 20}}>Device ID: {deviceId}</Text>
-    //   {workOrderData ? (
-    //     <ScrollView>
-    //       <JSONTree data={workOrderData} />
-    //       {/* Display more fields as needed */}
-    //     </ScrollView>
-    //   ) : (
-    //     <Text>No updates received yet.</Text>
-    //   )}
-    // </View>
   );
 };
 

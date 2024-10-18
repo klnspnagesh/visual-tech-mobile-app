@@ -1,5 +1,5 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
-import { updateAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {updateAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -19,10 +19,10 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbTags';
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
-import { getUserFromStorageAsync } from './LocalStorage';
+import {getUserFromStorageAsync} from './LocalStorage';
 import {uploadTransactions} from './TransactionUploader';
 import {UpdateTransactionInUUID} from './uuidOperations';
-import { UpdateWork_Order_Workflow } from './WorkFlowService';
+import {UpdateWork_Order_Workflow} from './WorkFlowService';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -34,11 +34,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
-  console.log(transID,"chkkkkkkkk")
-  console.log(clientId,"chkkkkkkkk")
-  console.log(data,"chkkkkkkkk")
-  console.log(serverID,"chkkkkkkkk")
-  console.log(type,"chkkkkkkkk")
+
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(
@@ -60,7 +56,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
-      case transactionType.TYPE_EDIT_WORK_ORDER:
+    case transactionType.TYPE_EDIT_WORK_ORDER:
       await UpdateTransactionFun(
         transID,
         data?.workOrderResponse?.data?.work_order_id,
@@ -72,7 +68,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_EQUIPMENT:
-      await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+      await UpdateTransactionFun(
+        transID,
+        data?.equipmentResponse?.equipment_id,
+        JSON.stringify(data),
+        data?.server_id,
+      );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.equipmentResponse, clientId);
       await updateWorkorderEquipment(data?.equipmentResponse, transID);
@@ -81,13 +82,21 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         tableName,
         data?.equipmentResponse?.equipment_id,
       );
-      await updateDependcyEndPointsEquipment(clientId,data?.equipmentResponse?.equipment_id);
+      await updateDependcyEndPointsEquipment(
+        clientId,
+        data?.equipmentResponse?.equipment_id,
+      );
       //TODO: updateworkflowEquipment table with server side equipment id
       break;
 
     case transactionType.TYPE_EDIT_EQUIPMENT:
       await updateEquipmentAfterSyncEdit(data?.equipmentResponse);
-      await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+      await UpdateTransactionFun(
+        transID,
+        data?.equipmentResponse?.equipment_id,
+        JSON.stringify(data),
+        data?.server_id,
+      );
       await updateWorkorderEquipment(data?.equipmentResponse, transID);
       await UpdateTransactionInUUID(data, transID, clientId);
       break;
@@ -128,15 +137,18 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
       break;
 
-      case transactionType.TYPE_ADD_WORK_FLOW:
+    case transactionType.TYPE_ADD_WORK_FLOW:
       await UpdateTransactionFun(
         transID,
         data?.workflow?.workflowId,
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data?.workflow, transID, clientId);
-      await UpdateWork_Order_Workflow(data,clientId);
-      await UpdateWork_Order_WorkflowDependency(clientId,data?.workflow?.workflowId);
+      await UpdateWork_Order_Workflow(data, clientId);
+      await UpdateWork_Order_WorkflowDependency(
+        clientId,
+        data?.workflow?.workflowId,
+      );
       break;
 
       case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
@@ -148,18 +160,18 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
         await UpdateWork_Order_Workflow(data,clientId);
         await updateWorkFlowSpetsDependcyEndPoints(clientId,data?.woworkflowstepId?.workflowStepId);
+        await updateWorkFlowSpetsAttachmentDependcyEndPoints(clientId,data?.woworkflowstepId?.workflowStepId);
         break;
 
-      case transactionType.TYPE_ADD_ATTACHMENT:
-          await UpdateTransactionFun(
-            transID,
-            data?.attachment?.attachResponses?.attachment_id,
-            JSON.stringify(data),
-          );
-          await UpdateTransactionInUUID(data?.attachment, transID, clientId);
-          await updateAttachment(data?.attachment?.attachResponses,clientId);
-          break;
-
+    case transactionType.TYPE_ADD_ATTACHMENT:
+      await UpdateTransactionFun(
+        transID,
+        data?.attachment?.attachResponses?.attachment_id,
+        JSON.stringify(data),
+      );
+      await UpdateTransactionInUUID(data?.attachment, transID, clientId);
+      await updateAttachment(data?.attachment?.attachResponses, clientId);
+      break;
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -181,7 +193,8 @@ export const getTransactions = () => {
             WHEN table_name = 'work_order_workflow' THEN 3
             WHEN table_name = 'work_order_workflow_steps' THEN 4
             WHEN table_name = 'Notes' THEN 5
-            ELSE 6
+            WHEN table_name = 'attachment' THEN 6
+            ELSE 7
           END, 
           priority ASC 
         LIMIT 1;`,
@@ -200,8 +213,6 @@ export const getTransactions = () => {
     });
   });
 };
-
-
 
 export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
   return new Promise((resolve, reject) => {
@@ -227,9 +238,6 @@ export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
     );
   });
 };
-
-
-
 
 export const UpdateDependentTransactionFun = (woID, clientId) => {
   //TODO : fetch edit transaction record of respective add transaction processed
@@ -292,7 +300,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND (client_id = ? OR index_id = ?)`,
-        [tableName,clientId, clientId],
+        [tableName, clientId, clientId],
         async (_, {rows}) => {
           let data = rows.raw();
           const promises = data.map(async dataItem => {
@@ -338,17 +346,14 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
 };
 
 const updateDependcyEndPoints = async (clientUuid, serverId) => {
-  console.log(clientUuid,"enter999t")
-  console.log(serverId,"enter999t")
-
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
-          console.log(data,"enter999t")
+
           const updatePromises = []; // Store promises for updates
           for (let transData of data) {
             let requestUrl;
@@ -356,34 +361,49 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
             let transaction_data;
 
             if (transData?.table_name === 'equipment') {
-              requestUrl = transData?.request_uri?.replace(clientUuid, serverId);
-              await updateWorkorderEquipmentWOID(serverId,clientUuid);
+              requestUrl = transData?.request_uri?.replace(
+                clientUuid,
+                serverId,
+              );
+              await updateWorkorderEquipmentWOID(serverId, clientUuid);
             } else if (transData?.table_name === 'Notes') {
-                // requestUrl = transData?.request_uri
-                // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
-                // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
-                requestUrl = await transData?.request_uri.replace(new RegExp(clientUuid, 'g'), serverId);
+              // requestUrl = transData?.request_uri
+              // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
+              // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+              requestUrl = await transData?.request_uri.replace(
+                new RegExp(clientUuid, 'g'),
+                serverId,
+              );
             } else if (transData?.table_name === 'tags') {
-              let  json = await JSON.parse(transData?.transaction_data);
+              let json = await JSON.parse(transData?.transaction_data);
               requestUrl = transData?.request_uri;
-              if (json?.work_order_id === clientUuid &&  json?.referenceId === clientUuid ){
+              if (
+                json?.work_order_id === clientUuid &&
+                json?.referenceId === clientUuid
+              ) {
                 const UpdataedData = {
                   ...json,
-                  work_order_id:serverId,
-                  referenceId:serverId,
+                  work_order_id: serverId,
+                  referenceId: serverId,
                 };
-                transaction_data =  JSON.stringify(UpdataedData);
+                transaction_data = JSON.stringify(UpdataedData);
               }
 
-              if (json?.work_order_id === clientUuid &&  json?.referenceType === 30 ){
+              if (
+                json?.work_order_id === clientUuid &&
+                json?.referenceType === 30
+              ) {
                 const UpdataedData = {
                   ...json,
-                  work_order_id:serverId,
+                  work_order_id: serverId,
                 };
-                transaction_data =  JSON.stringify(UpdataedData);
+                transaction_data = JSON.stringify(UpdataedData);
               }
 
-              if (json?.work_order_id === clientUuid && json?.referenceType === 10) {
+              if (
+                json?.work_order_id === clientUuid &&
+                json?.referenceType === 10
+              ) {
                 const updatedData = {
                   ...json,
                   work_order_id: serverId,
@@ -391,46 +411,71 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 transaction_data = JSON.stringify(updatedData);
               }
             } else if (transData?.table_name === 'work_order_workflow') {
-              const TransacData =  await JSON.parse(transData?.transaction_data);
+              const TransacData = await JSON.parse(transData?.transaction_data);
               clientId = transData?.client_id;
               requestUrl = transData?.request_uri;
               let UpdatedData;
               let UpDatedTransData;
-              if (TransacData?.data?.work_order_id === clientUuid){
+              if (TransacData?.data?.work_order_id === clientUuid) {
                 UpdatedData = {
-                 ...TransacData?.data,
-                 work_order_id:serverId,
-               };
+                  ...TransacData?.data,
+                  work_order_id: serverId,
+                };
               }
               UpDatedTransData = {
-               ...TransacData,
-               data:UpdatedData,
-             };
-             transaction_data = JSON.stringify(UpDatedTransData);
+                ...TransacData,
+                data: UpdatedData,
+              };
+              transaction_data = JSON.stringify(UpDatedTransData);
             } else if (transData?.table_name === 'work_order_workflow_steps') {
-              const TransacData =  await JSON.parse(transData?.transaction_data);
+              const TransacData = await JSON.parse(transData?.transaction_data);
               clientId = transData?.client_id;
               requestUrl = transData?.request_uri;
               let UpdatedData;
               let UpDatedTransData;
-              if (TransacData?.data?.work_order_id === clientUuid){
+              if (TransacData?.data?.work_order_id === clientUuid) {
                 UpdatedData = {
-                 ...TransacData?.data,
-                 work_order_id:serverId,
-               };
+                  ...TransacData?.data,
+                  work_order_id: serverId,
+                };
               }
               UpDatedTransData = {
                ...TransacData,
                data:UpdatedData,
              };
              transaction_data = JSON.stringify(UpDatedTransData);
-            } else {
+            } else if (transData?.table_name === 'attachment') {
+              const TransacData =  await JSON.parse(transData?.transaction_data);
+              console.log(TransacData,"attachment99999t")
+              clientId = transData?.client_id;
+              requestUrl = transData?.request_uri;
+              let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
+                // Check if the value is a string and replace occurrences of clientUuid
+                if (typeof TransacData[key] === 'string') {
+                  acc[key] = TransacData[key].replace(new RegExp(clientUuid, 'g'), serverId);
+                } else {
+                  // If the value is not a string, keep it unchanged
+                  acc[key] = TransacData[key];
+                }
+                return acc;
+              }, {});
+
+              transaction_data = JSON.stringify(UpdatedData);
+              console.log(transaction_data,"attachment99999t")
+            }
+            else {
               console.log('No URLs are updated for table:', transData?.table_name);
               continue;
             }
 
             if (requestUrl) {
-              updatePromises.push(updatedTransactionListForDependentEndPoint(requestUrl, clientId,transaction_data));
+              updatePromises.push(
+                updatedTransactionListForDependentEndPoint(
+                  requestUrl,
+                  clientId,
+                  transaction_data,
+                ),
+              );
             }
           }
 
@@ -449,7 +494,6 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
     });
   });
 };
-
 
 const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
@@ -457,31 +501,36 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'equipment'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
-          console.log(data,'enter999t111');
+
           const updatePromises = []; // Store promises for updates
           for (let transData of data) {
             let requestUrl;
             let clientId = transData?.client_id;
             let transaction_data;
-              if (transData?.table_name === 'tags') {
-              let  json = await JSON.parse(transData?.transaction_data);
+            if (transData?.table_name === 'tags') {
+              let json = await JSON.parse(transData?.transaction_data);
               requestUrl = transData?.request_uri;
-              if (json?.referenceId === clientUuid ){
+              if (json?.referenceId === clientUuid) {
                 const UpdataedData = {
                   ...json,
-                  referenceId:serverId,
+                  referenceId: serverId,
                 };
-                transaction_data =  JSON.stringify(UpdataedData);
+                transaction_data = JSON.stringify(UpdataedData);
               }
             } else {
-              console.log('No URLs are updated for table:', transData?.table_name);
               continue;
             }
 
             if (requestUrl) {
-              updatePromises.push(updatedTransactionListForDependentEndPoint(requestUrl, clientId,transaction_data));
+              updatePromises.push(
+                updatedTransactionListForDependentEndPoint(
+                  requestUrl,
+                  clientId,
+                  transaction_data,
+                ),
+              );
             }
           }
 
@@ -501,11 +550,10 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
   });
 };
 
-
 export const updatedTransactionListForDependentEndPoint = (
   requestUrl,
   clientId,
-  transaction_data
+  transaction_data,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -527,13 +575,9 @@ export const updatedTransactionListForDependentEndPoint = (
           queryParams,
           (_, results) => {
             resolve(results);
-          console.log(results,"updatedTransactionListForDependentEndPoint")
-
           },
           (_, error) => {
             reject(error);
-           console.log(error,"updatedTransactionListForDependentEndPoint")
-
           },
         );
       },
@@ -545,14 +589,13 @@ export const updatedTransactionListForDependentEndPoint = (
   });
 };
 
-
-export const  UpdateTransactionDataFun = (clientId,transactionData,url) =>{
+export const UpdateTransactionDataFun = (clientId, transactionData, url) => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
-          [transactionData,true,url,clientId],
+          [transactionData, true, url, clientId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -560,87 +603,82 @@ export const  UpdateTransactionDataFun = (clientId,transactionData,url) =>{
           (_, error) => {
             GconsoleError('Transactions Update error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         GconsoleError('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };
 
-export const  UpdateTransactionDataFunFor_Work_Flow = (clientId,transactionData,url) =>{
-  console.log(clientId,"ellkano999t")
-  console.log(transactionData,"ellkano999t")
-  console.log(url,"ellkano999t")
+export const UpdateTransactionDataFunFor_Work_Flow = (
+  clientId,
+  transactionData,
+  url,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
-          [transactionData,true,url,clientId],
+          [transactionData, true, url, clientId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
-           resolve(results);
+            resolve(results);
           },
           (_, error) => {
             GconsoleError('Transactions Update error:', error);
             reject(error);
-          }
+          },
         );
       },
-      (error) => {
+      error => {
         GconsoleError('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };
 
 const UpdateTransactionDataFunFor_Work_Flow_Step = (clientId,transactionData,url) =>{
-  console.log(clientId,"ellkano999t")
-  console.log(transactionData,"ellkano999t")
-  console.log(url,"ellkano999t")
+  console.log(clientId,"ellkano999traaaaaa")
+  console.log(transactionData,"ellkano999traaaaaa")
+  console.log(url,"ellkano999traaaaaa")
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         tx.executeSql(
           `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'Notes'`,
-          [transactionData,true,url,clientId],
+          [transactionData, true, url, clientId],
           (_, results) => {
-            GconsoleLog('Transactions Update Successfull:', results);
+            GconsoleLog('Transactions Update Successfull:UpdateTransactionDataFunFor_Work_Flow_Step', results);
            resolve(results);
           },
           (_, error) => {
-            GconsoleError('Transactions Update error:', error);
+            GconsoleError('Transactions Update error:UpdateTransactionDataFunFor_Work_Flow_Step', error);
             reject(error);
-          }
+          },
         );
       },
       (error) => {
-        GconsoleError('Transaction error:', error);
+        GconsoleError('Transaction error:UpdateTransactionDataFunFor_Work_Flow_Step', error);
         reject(error);
-      }
+      },
     );
   });
-}
+};
 
-
-
-export const updateWorkorderEquipmentWOID = async (WoId,clientId) => {
+export const updateWorkorderEquipmentWOID = async (WoId, clientId) => {
   try {
     db.transaction(tx => {
       tx.executeSql(
-         'UPDATE work_order_equipment SET work_order_id=? WHERE work_order_id =?',
-        [
-          WoId,
-          clientId,
-        ],
+        'UPDATE work_order_equipment SET work_order_id=? WHERE work_order_id =?',
+        [WoId, clientId],
         async (_tx, results) => {
           if (results.rowsAffected > 0) {
-          console.log(results,'updateWorkorderEquipment');
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),
@@ -653,35 +691,38 @@ export const updateWorkorderEquipmentWOID = async (WoId,clientId) => {
   }
 };
 
-const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
-  console.log(client_id,"pressure999t2work_order_workflow",server_id);
+const UpdateWork_Order_WorkflowDependency = (client_id, server_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
-          console.log(data,"pressure999t2work_order_workflow")
-          const result = data.map(async (item,index)=>{
-               const TransacData =  await JSON.parse(item.transaction_data);
-               let clientID = item?.client_id;
-               let url = item?.request_uri;
-               let UpdatedData;
-               let UpDatedTransData;
-               if (TransacData?.data?.workorder_workflow_id === client_id){
-                 UpdatedData = {
-                  ...TransacData?.data,
-                  workorder_workflow_id:server_id,
-                };
-               }
-               UpDatedTransData = {
-                ...TransacData,
-                data:UpdatedData,
+
+          const result = data.map(async (item, index) => {
+            const TransacData = await JSON.parse(item.transaction_data);
+            let clientID = item?.client_id;
+            let url = item?.request_uri;
+            let UpdatedData;
+            let UpDatedTransData;
+            if (TransacData?.data?.workorder_workflow_id === client_id) {
+              UpdatedData = {
+                ...TransacData?.data,
+                workorder_workflow_id: server_id,
               };
-              const TranDataStringify = JSON.stringify(UpDatedTransData);
-              console.log(UpDatedTransData,'pressure999t2work_order_workflow');
-              await UpdateTransactionDataFunFor_Work_Flow(clientID,TranDataStringify,url);
+            }
+            UpDatedTransData = {
+              ...TransacData,
+              data: UpdatedData,
+            };
+            const TranDataStringify = JSON.stringify(UpDatedTransData);
+
+            await UpdateTransactionDataFunFor_Work_Flow(
+              clientID,
+              TranDataStringify,
+              url,
+            );
           });
           try {
             // Wait for all update operations to complete
@@ -699,24 +740,28 @@ const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
   });
 };
 
-
-const updateWorkFlowSpetsDependcyEndPoints = (client_id,server_id) =>{
-  console.log(client_id,"672 NotesNotesNotes")
-  console.log(server_id,"672 NotesNotesNotes")
+const updateWorkFlowSpetsDependcyEndPoints = (client_id, server_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
-          console.log(data,"672 NotesNotesNotes")
-          const result = data.map(async (item,index)=>{
-               const TransacData =  item.transaction_data;
-               let clientID = item?.client_id;
-               let url = item?.request_uri;
-               const updatedURL = await url.replace(new RegExp(client_id, 'g'), server_id);
-               await UpdateTransactionDataFunFor_Work_Flow_Step(clientID,TransacData,updatedURL);
+
+          const result = data.map(async (item, index) => {
+            const TransacData = item.transaction_data;
+            let clientID = item?.client_id;
+            let url = item?.request_uri;
+            const updatedURL = await url.replace(
+              new RegExp(client_id, 'g'),
+              server_id,
+            );
+            await UpdateTransactionDataFunFor_Work_Flow_Step(
+              clientID,
+              TransacData,
+              updatedURL,
+            );
           });
           try {
             // Wait for all update operations to complete
@@ -733,3 +778,92 @@ const updateWorkFlowSpetsDependcyEndPoints = (client_id,server_id) =>{
     });
   });
 };
+
+
+
+const updateWorkFlowSpetsAttachmentDependcyEndPoints = (client_id, server_id) => {
+  console.log(client_id,"not found999t")
+  console.log(server_id,"not found999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'attachment'`,
+        [],
+        async (_, { rows }) => {
+          const data = rows.raw();
+          console.log(data, "attachment999t");
+
+          // Use map and handle each item as a promise
+          const result = data.map(async (item) => {
+            try {
+              const TransacData = JSON.parse(item.transaction_data);
+              const clientID = item?.client_id;
+              const url = item?.request_uri;
+
+              // Create updated data by replacing client_id with server_id in strings
+              const UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
+                if (typeof TransacData[key] === 'string') {
+                  acc[key] = TransacData[key].replace(new RegExp(client_id, 'g'), server_id);
+                } else {
+                  acc[key] = TransacData[key];  // Keep non-string values unchanged
+                }
+                return acc;
+              }, {});
+
+              console.log(UpdatedData, "885 UpdatedData");
+
+              const transaction_data = JSON.stringify(UpdatedData);
+              console.log(transaction_data, "888 transaction_data");
+
+              // Update the transaction and return the promise
+              return await UpdateTransactionDataFunFor_Work_Flow_Step_Attachment(clientID, transaction_data, url);
+            } catch (error) {
+              console.error(`Error processing item with clientID ${item?.client_id}:`, error);
+              throw error;  // Re-throw the error to be caught in Promise.all
+            }
+          });
+
+          try {
+            // Wait for all update operations to complete
+            await Promise.all(result);
+            resolve(data);  // Resolve with the original data
+          } catch (error) {
+            console.error('Error during transaction processing:', error);
+            reject(error);  // Catch any errors that occur during processing
+          }
+        },
+        (_, error) => {
+          console.error('SQL execution error:', error);
+          reject(error);  // Reject if SQL execution fails
+        }
+      );
+    });
+  });
+};
+
+
+
+const UpdateTransactionDataFunFor_Work_Flow_Step_Attachment = (clientId,transactionData,url) =>{
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      (tx) => {
+        tx.executeSql(
+          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'attachment'`,
+          [transactionData,true,url,clientId],
+          (_, results) => {
+            GconsoleLog('Transactions Update Successfull:UpdateTransactionDataFunFor_Work_Flow_Step', results);
+           resolve(results);
+          },
+          (_, error) => {
+            GconsoleError('Transactions Update error:UpdateTransactionDataFunFor_Work_Flow_Step', error);
+            reject(error);
+          }
+        );
+      },
+      (error) => {
+        GconsoleError('Transaction error:UpdateTransactionDataFunFor_Work_Flow_Step', error);
+        reject(error);
+      }
+    );
+  });
+}

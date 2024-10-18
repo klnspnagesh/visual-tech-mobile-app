@@ -68,7 +68,6 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
-  console.log(route, 'lineksjdhfkjsdhjjskhdjhdh');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -304,9 +303,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-      console.log(createWorkOrderData, 'liskjdfh');
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'sdfhhs');
+
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -321,10 +320,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         let allAssignments = [];
         for (let i = 0; i < tes.rows.length; i++) {
           allAssignments.push(tes.rows.item(i));
-          console.log(tes.rows.item(i), 'assignment data');
         }
         setassignmentsarary(allAssignments);
-        console.log(allAssignments, 'All ASDASDAassignments data');
       });
     });
   }
@@ -339,19 +336,19 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // const getWorkorderType = async () => {
   //   // const res = await getWoTypeAync();
   //   const res = await selectAllWorkOrderTypes();
-  //   console.log(res, 'line989');
+
   //   setgetWoType(res);
   // };
   // const getStatusList = async () => {
   //   const res = await selectAllStatus();
-  //   console.log(res, 'line725565565');
+
   //   setstatusType(res);
   //   // setgetWoType(JSON.parse(res[0].browse_data));
   // };
 
   // const getCallTypesList = async () => {
   //   const res = await selectAllCallTypes();
-  //   console.log(res, 'line7237');
+
   //   setwoCallType(res);
   // };
 
@@ -399,7 +396,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // }, []);
 
   const getTechniciansList = React.useCallback(async ids => {
-    console.log(ids, 'akjdfkjsdids');
     let techItems = [];
     try {
       const network = await InternetConnectionCheck();
@@ -414,14 +410,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       // Set technician names as a string of all matched technician names
       const technicianNames = techItems.map(item => item.name).join(', ');
-      console.log(technicianNames, 'leadkhdjkh', techItems, res);
       setTechnicianName(technicianNames);
       const Techids = techItems.map(item => item.id);
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: false,
       }));
-      console.log(techItems.id, 'slkdjflkstechItems');
+
       // Return an array of technician ids
       return Techids;
     } catch (error) {
@@ -454,7 +449,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     // Alert.alert('clicked');
     setLoading(true);
     const res = await getWoAdditionalFieldsAync();
-    console.log(res, 'ksjdfhkjgkjg');
+
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     let resType;
 
@@ -499,7 +494,6 @@ WHERE wo.work_order_id = ?`,
             let technicianIds = [];
             try {
               if (results.rows.length > 0) {
-                console.log(results.rows.item(0), 'line48444');
                 for (let i = 0; i < results.rows.length; i++) {
                   const workOrderDetails = results.rows.item(i);
                   technicianIds.push(workOrderDetails.technician_code);
@@ -519,10 +513,10 @@ WHERE wo.work_order_id = ?`,
                   return {...field, value: updatedValue};
                 });
                 const uniqueArray = [...new Set(technicianIds)];
-                console.log(uniqueArray, 'iwewpoejflskdf');
+
                 const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
-                console.log(technicianId, 'tttterte');
+
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,
                   'HH:mm:ssZ',
@@ -530,7 +524,7 @@ WHERE wo.work_order_id = ?`,
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
-                console.log(workOrderDetails, 'skdjfhksdjgh');
+
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
                   work_order_id: workOrderDetails.work_order_id,
@@ -581,7 +575,7 @@ WHERE wo.work_order_id = ?`,
         );
       });
     }
-    console.log(workOrderData, 'linehgkjgh');
+
     setgetAddFields(res);
     setLoading(false);
   }, [getTechniciansList, route]);
@@ -654,7 +648,7 @@ WHERE wo.work_order_id = ?`,
   //   const techCodes = items.map(item => item.id);
 
   //   const technicianNames = items.map(item => item.name).join(', ');
-  //   console.log(techCodes, technicianNames, 'kjshdfsgdh');
+
   //   setTechnicianName(technicianNames);
 
   //   setvalidationErrors(prevState => ({
@@ -667,7 +661,6 @@ WHERE wo.work_order_id = ?`,
   // };
 
   const getTechFromStorage = items => {
-    console.log(items, 'line646');
     if (items.length === 0) {
       setTechnicianName('');
       setWorkOrderData({...workOrderData, technician_code: []});
@@ -681,7 +674,6 @@ WHERE wo.work_order_id = ?`,
     const techCodes = items.map(item => item.id);
     const technicianNames = items.map(item => item.name).join(', ');
 
-    console.log(techCodes, technicianNames, 'kjshdfsgdh');
     setTechnicianName(technicianNames);
 
     setvalidationErrors(prevState => ({
@@ -691,7 +683,6 @@ WHERE wo.work_order_id = ?`,
 
     // Update the work order data with the multiple technician codes
     setWorkOrderData({...workOrderData, technician_code: techCodes});
-    console.log(techCodes, 'skjdhfjkh');
   };
 
   const handleChangeText = (index, fieldId, value, item) => {
@@ -708,7 +699,6 @@ WHERE wo.work_order_id = ?`,
   };
 
   const ValidationsFun = async () => {
-    console.log(workOrderData, 'alskdjflksjdfl');
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
@@ -750,7 +740,7 @@ WHERE wo.work_order_id = ?`,
       }));
       Errormsg = Errormsg + 1;
     }
-    console.log(Object.keys(WorkOrderTypeObj)?.length, 'gfdf');
+
     if (Object.keys(WorkOrderTypeObj)?.length === 0) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -822,7 +812,7 @@ WHERE wo.work_order_id = ?`,
       return;
     } else {
       const res = await CreateWoFun();
-      console.log(res, 'jhgjh');
+
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -879,25 +869,6 @@ WHERE wo.work_order_id = ?`,
     setContactObj(item);
   };
 
-  // const getStatusList = React.useCallback(async () => {
-  //   setLoading(true);
-  //   try {
-  //     const res = await getCustomersAsync();
-  //     // setCustomerList(res); // Set the customer list
-  //     // setFilteredCustomerList(res); // Initialize filtered list with all customers
-  //   } catch (error) {
-  //     console.error('Error fetching status:', error);
-  //   }
-  //   setLoading(false);
-  // }, []);
-
-  // Effect to fetch customers on component mount
-  // React.useEffect(() => {
-  //   getCustomersList();
-  // }, [getCustomersList]);
-
-  const [assignments, setAssignments] = useState([]);
-
   // const selectAllassignments = () => {
   //   return new Promise((resolve, reject) => {
   //     const selectQuery = 'SELECT * FROM assignment;';
@@ -911,7 +882,6 @@ WHERE wo.work_order_id = ?`,
   //           for (let i = 0; i < len; i++) {
   //             allStatus.push(results.rows.item(i));
   //           }
-  //           console.log(allStatus, 'ksjhdfjhgsd');
 
   //           resolve(allStatus);
   //         },
@@ -946,7 +916,6 @@ WHERE wo.work_order_id = ?`,
 
   return (
     <SafeAreaView>
-      {console.log(workOrderData, 'reakjhkj')}
       <View>
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>
@@ -1294,7 +1263,7 @@ WHERE wo.work_order_id = ?`,
                                 </Text>
                               </View>
                             </View>
-                            {console.log(WorkOrderTypeObj, 'keoaihioh')}
+
                             <Dropdown
                               style={EquipmentInfoStyles.dropdown(
                                 validationErrors.workOrder_TypeErr,

@@ -8,7 +8,6 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const WoListAttachments = ({data}) => {
-  console.log(data?.attachment_name,"ggggggggg99999t")
   const {fontSize, iconSize} = useFontSize();
 
   const showPdfFun = async data => {
@@ -72,20 +71,28 @@ const WoListAttachments = ({data}) => {
                   </TouchableOpacity>
                 ) : (
                   <FastImage
-                  key={data?.id}
-                  source={{
-                    uri: data?.file_path.includes('storage')
-                      ? `file://${data?.file_path}`
-                      : data?.file_path,
-                    priority: FastImage.priority.normal,
-                  }}
-                  style={[
-                    Workorderstyles.imageStyle(iconSize),
-                    {
-                      transform: [{  rotate: data?.attachment_name?.includes('undefined') || data?.attachment_name?.includes('Screenshot') ? '0deg' : '0deg' }], // Rotate the image 90 degrees to the right
-                    },
-                  ]}
-                />
+                    key={data?.id}
+                    source={{
+                      uri: data?.file_path.includes('storage')
+                        ? `file://${data?.file_path}`
+                        : data?.file_path,
+                      priority: FastImage.priority.normal,
+                    }}
+                    style={[
+                      Workorderstyles.imageStyle(iconSize),
+                      {
+                        transform: [
+                          {
+                            rotate:
+                              data?.attachment_name?.includes('undefined') ||
+                              data?.attachment_name?.includes('Screenshot')
+                                ? '0deg'
+                                : '0deg',
+                          },
+                        ], // Rotate the image 90 degrees to the right
+                      },
+                    ]}
+                  />
                 )}
               </View>
             )}
@@ -128,7 +135,7 @@ const styles = StyleSheet.create({
 // import { getExif } from 'react-native-exif';
 
 // const WoListAttachments = ({ data }) => {
-//   console.log(data,'fight999t')
+
 //   const [imageRotation, setImageRotation] = useState('0deg');
 //   const { fontSize, iconSize } = useFontSize();
 
@@ -167,12 +174,10 @@ const styles = StyleSheet.create({
 //         }
 //       }
 //     } catch (error) {
-//       console.log('Error reading EXIF data', error);
+
 //       setImageRotation('0deg'); // Default to no rotation if EXIF data fails
 //     }
 //   };
-
-//   console.log(imageRotation,"99999tttttt")
 
 //   return (
 //     <View>

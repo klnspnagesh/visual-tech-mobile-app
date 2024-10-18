@@ -39,7 +39,6 @@ const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const SAVE = require('../../assets/Images/saveLarge.png');
 
 const AllTechnicians = ({route, navigation}) => {
-  console.log(route, 'linejshd');
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [technicianList, setTechnicianList] = React.useState([]);
@@ -47,28 +46,19 @@ const AllTechnicians = ({route, navigation}) => {
   const [filteredTechnicianList, setFilteredTechnicianList] = React.useState(
     [],
   );
-  const [checked, setChecked] = React.useState(false); // State to track checkbox
+  const [checked, setChecked] = React.useState(false);
   const [selectedTechs, setselectedTechs] = React.useState([]);
   const [unselectedTechs, setunselectedTechs] = React.useState([]);
   const handleCheckboxPress = () => {
-    setChecked(!checked); // Toggle checkbox state
+    setChecked(!checked);
   };
 
-  // const getTechniciansList = React.useCallback(async () => {
-  //   setLoading(true);
-  //   try {
-  //     const network = await InternetConnectionCheck();
-  //     const res = await getTechnicianAync();
-  //     network ? setTechnicianList(res.data) : setTechnicianList(res);
-  //   } catch (error) {}
-  //   setLoading(false);
-  // }, []);
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
-      console.log(res, route, 'lskdjf');
+
       // Extract the data from the response if needed
       if (res.data) {
         res = res.data;
@@ -100,11 +90,6 @@ const AllTechnicians = ({route, navigation}) => {
           ...item,
           checked: false,
         }));
-        console.log(
-          filteredTechnicians1,
-          'technomdlsfbhlskjfbSDKJvfLSKJD',
-          filteredTechnicians2,
-        );
 
         let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
         const sortedTechnicians = totalTechs.sort((a, b) =>
@@ -127,42 +112,33 @@ const AllTechnicians = ({route, navigation}) => {
   }, [getTechniciansList]);
 
   // const handleCustomerPress = async (item, checked) => {
-  //   console.log(item, 'asdasasdas', checked);
+
   //   if (checked === true) {
   //     setselectedTechs(tempArr => [...tempArr, item]);
   //   } else {
-  //     console.log(item.id, 'linejhjkhkh');
+
   //     let uncheckedObject = selectedTechs.find(it => it.id === item.id);
   //     const delassignment = await deleteWoAssignment(item.id);
-  //     console.log(delassignment, 'skdhfksjgd');
-  //     console.log(
-  //       selectedTechs,
-  //       'linedelete',
-  //       uncheckedObject,
-  //       selectedTechs.some(tech => tech.id === uncheckedObject.id),
-  //     );
+
   //     if (selectedTechs.some(tech => tech.id === uncheckedObject.id)) {
   //       unselectedTechs.push(uncheckedObject);
   //     }
 
   //     const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
   //     //  setunselectedTechs(tempArr => [...tempArr, item]);
-  //     console.log(updatedTechs, 'Filtered List', unselectedTechs);
+
   //     setselectedTechs(updatedTechs);
   //   }
-  //   // console.log(item, 'lineijdhjh');
+
   //   // route.params.getTechFromStorage(item);
   //   // navigation.goBack();
   // };
 
   const handleCustomerPress = async (item, checked) => {
-    console.log(item, 'Item pressed', checked);
-
     if (checked) {
       // If checked, add the technician to the selected list
       setselectedTechs(prevTechs => [...prevTechs, item]);
     } else {
-      console.log(item.id, 'Technician unchecked');
       if (route?.params?.workOrderData?.work_order_id !== 0) {
         let uncheckedObject = selectedTechs.find(it => it.id === item.id);
         if (uncheckedObject) {
@@ -173,13 +149,12 @@ const AllTechnicians = ({route, navigation}) => {
         }
       }
       const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
-      console.log(updatedTechs, 'Filtered List after unchecking');
+
       setselectedTechs(updatedTechs);
     }
   };
 
   const delTechnicianFromLocaldb = async uncheckedlist => {
-    console.log(uncheckedlist, 'LINEIU6876');
     try {
       const deletePromises = uncheckedlist.map(item =>
         deleteWoAssignment(
@@ -187,9 +162,7 @@ const AllTechnicians = ({route, navigation}) => {
           route?.params?.workOrderData?.work_order_id,
         ),
       );
-      console.log('LINE202', deletePromises);
       await Promise.all(deletePromises);
-      console.log('All deletions successful');
       return true;
     } catch (error) {
       console.error('Error deleting assignment:', error);
@@ -198,9 +171,8 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   const handleTechSave = async () => {
-    console.log(selectedTechs, 'linedasdasijdhjh', unselectedTechs);
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
-    console.log(removedTech, 'LINE225555');
+
     if (removedTech === true) {
       route.params.getTechFromStorage(selectedTechs);
       navigation.goBack();
@@ -216,105 +188,104 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   return (
-    console.log(selectedTechs, 'newselection'),
-    (
-      <SafeAreaView style={styles.safeView}>
-        <View>
-          <View style={styles.secondView(orientation)}>
-            <View style={styles.iconView}>
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.goBack();
-                }}>
-                <Image
-                  source={EMAIL_ICON}
-                  style={{
-                    height: increaseIconSize(IconSizes.LARGE, iconSize),
-                    width: increaseIconSize(IconSizes.LARGE, iconSize),
-                    marginTop: 3,
-                  }}
-                />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.addcust(orientation)}>
-              <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
-            </View>
+    <SafeAreaView style={styles.safeView}>
+      <View>
+        <View style={styles.secondView(orientation)}>
+          <View style={styles.iconView}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.goBack();
+              }}>
+              <Image
+                source={EMAIL_ICON}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 3,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.addcust(orientation)}>
+            <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
+          </View>
 
-            <View>
-              <TouchableOpacity onPress={handleTechSave}>
-                <Image
-                  source={SAVE}
-                  style={{
-                    height: increaseIconSize(IconSizes.LARGE, iconSize),
-                    width: increaseIconSize(IconSizes.LARGE, iconSize),
-                    marginTop: 3,
-                    // marginRight: 10,
-                  }}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View
-            style={{
-              width: '100%',
-              height: 2,
-              backgroundColor: Colors.blue7,
-              // marginVertical: 5,
-            }}
-          />
-          {/* <View style={styles.borderLine} /> */}
           <View>
-            <Search
-              onChangeText={filterTechnicians}
-              placeholder={Strings.SEARCHCUSTOMER}
-              placeholderTextColor={Colors.detailsSearch}
-              width={'95%'}
-              height={SearchDimensions.HEIGHT}
-              backgroundColor={Colors.searchbgColor}
-              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-              borderBottomWidth={2}
-              borderBottomColor={Colors.shadowColor}
-              isIconVisible={true}
-              iconColor={Colors.iconColor}
-            />
+            <TouchableOpacity onPress={handleTechSave}>
+              <Image
+                source={SAVE}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 3,
+                  // marginRight: 10,
+                }}
+              />
+            </TouchableOpacity>
           </View>
-          <ScrollView style={{marginTop: 10}}>
-            {loading ? (
-              <View>
-                <WorkOrderSkeleton />
-              </View>
-            ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
-              <View style={styles.noResultsContainer}>
-                <Text style={styles.noResultsText(fontSize)}>
-                  No Results Found
-                </Text>
-              </View>
-            ) : (
-              (searchText.length > 0 ? filteredTechnicianList : technicianList)
-                .sort((a, b) => {
-                  return a.checked === b.checked ? 0 : a.checked ? -1 : 1;
-                })
-                .map(
-                  item =>
-                    item.name && (
-                      <View key={item.field_id} style={styles.main}>
-                        <TechsUi
-                          key={item.field_id}
-                          it={item}
-                          // item={it}
-                          handlerClick={handleCustomerPress}
-                          // handlerLongClick={handlerLongClick}
-                          // isEquipmentTag={true}
-                        />
-                      </View>
-                    ),
-                )
-            )}
-            <View style={{marginBottom: 100}}></View>
-          </ScrollView>
         </View>
-      </SafeAreaView>
-    )
+        <View
+          style={{
+            width: '100%',
+            height: 2,
+            backgroundColor: Colors.blue7,
+            // marginVertical: 5,
+          }}
+        />
+        {/* <View style={styles.borderLine} /> */}
+        <View>
+          <Search
+            onChangeText={filterTechnicians}
+            placeholder={Strings.SEARCHCUSTOMER}
+            placeholderTextColor={Colors.detailsSearch}
+            width={'95%'}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.searchbgColor}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={2}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+            iconColor={Colors.iconColor}
+          />
+        </View>
+        <ScrollView style={{marginTop: 10}}>
+          {loading ? (
+            <View>
+              <WorkOrderSkeleton />
+            </View>
+          ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
+            <View style={styles.noResultsContainer}>
+              <Text style={styles.noResultsText(fontSize)}>
+                No Results Found
+              </Text>
+            </View>
+          ) : (
+            // .sort((a, b) => {
+            //   return a.checked === b.checked ? 0 : a.checked ? -1 : 1;
+            // })
+            (searchText.length > 0
+              ? filteredTechnicianList
+              : technicianList
+            ).map(
+              item =>
+                item.name && (
+                  <View key={item.field_id} style={styles.main}>
+                    <TechsUi
+                      key={item.field_id}
+                      it={item}
+                      // item={it}
+                      handlerClick={handleCustomerPress}
+                      // handlerLongClick={handlerLongClick}
+                      // isEquipmentTag={true}
+                    />
+                  </View>
+                ),
+            )
+          )}
+          <View style={{marginBottom: 100}}></View>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 };
 

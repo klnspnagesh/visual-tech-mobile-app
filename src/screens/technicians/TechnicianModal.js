@@ -35,20 +35,24 @@ const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
 
 const TechnicianModal = ({...props}) => {
-  console.log(props, 'line386576');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
 
-  const deleteTechFormDetails = async () => {
-    console.log(props, 'line78787');
-    const removeDetailsTech = deleteWoAssignment(props.selectedId, props.woId);
-    if (removeDetailsTech === true) {
-      console.log(removeDetailsTech, 'delline43');
-      Alert.alert('Delete successfully');
-      // props.props3;
-    }
-  };
+  // const deleteTechFormDetails = async () => {
+  //   if (props.techItem.length > 1) {
+  //     const removeDetailsTech = deleteWoAssignment(
+  //       props.selectedId,
+  //       props.woId,
+  //     );
+  //     if (removeDetailsTech === true) {
+  //       Alert.alert('Deleted successfully');
+  //       // props.props3;
+  //     }
+  //   } else {
+  //     Alert.alert('Atleast one technician is needed');
+  //   }
+  // };
   return (
     <View>
       <Modal
@@ -114,8 +118,16 @@ const TechnicianModal = ({...props}) => {
                             // width: 70,
                             // width:
                             //   orientation === Varaitions.LANDSCAPE ? 60 : 70,
+                            // paddingHorizontal:
+                            //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                              props?.techItem?.length === 1
+                                ? orientation === Varaitions.LANDSCAPE
+                                  ? 20
+                                  : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
+                                : orientation === Varaitions.LANDSCAPE
+                                ? 10
+                                : 10, // Adjust these values as needed
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -152,10 +164,18 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            // paddingHorizontal:
+                            //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             // width:
                             //   orientation === Varaitions.LANDSCAPE ? 130 : 100,
+                            paddingHorizontal:
+                              props?.techItem?.length === 1
+                                ? orientation === Varaitions.LANDSCAPE
+                                  ? 20
+                                  : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
+                                : orientation === Varaitions.LANDSCAPE
+                                ? 10
+                                : 10, // Adjust these values as needed
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -183,50 +203,44 @@ const TechnicianModal = ({...props}) => {
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={deleteTechFormDetails}
-                        // onPress={() => {
-                        //   navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                        //     screen: 'INFO_CUSTOMER',
-                        //     params: {
-                        //       ...props,
-                        //     },
-                        //   });
-                        // }}
-                      >
-                        <View
-                          style={{
-                            height: 30,
-                            paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 8,
-                            // width:
-                            //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
-                            borderWidth: 1,
-                            borderRadius: 6,
-                            borderColor: 'black',
-                            marginBottom: 8,
-                            flexDirection: 'row',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            backgroundColor: '#E9EBEC',
-                          }}>
-                          <Text
+                      {props.techItem.length === 1 ? (
+                        ''
+                      ) : (
+                        <TouchableOpacity onPress={props.deleteTechFormDetails}>
+                          <View
                             style={{
-                              textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              height: 30,
+                              paddingHorizontal:
+                                orientation === Varaitions.LANDSCAPE ? 10 : 8,
+                              // width:
+                              //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
+                              borderWidth: 1,
+                              borderRadius: 6,
+                              borderColor: 'black',
+                              marginBottom: 8,
+                              flexDirection: 'row',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              backgroundColor: '#E9EBEC',
                             }}>
-                            Remove From Wo
-                          </Text>
-                          <Image
-                            source={require(logout)}
-                            style={{marginLeft: 8}}
-                          />
-                        </View>
-                      </TouchableOpacity>
+                            <Text
+                              style={{
+                                textAlign: 'center',
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Remove From Wo
+                            </Text>
+                            <Image
+                              source={require(logout)}
+                              style={{marginLeft: 8}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   </View>
 

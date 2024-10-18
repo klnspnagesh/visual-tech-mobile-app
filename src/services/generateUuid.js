@@ -1,8 +1,7 @@
 import DeviceInfo from 'react-native-device-info';
-import { Platform } from 'react-native';
+import {Platform} from 'react-native';
 
 const generateUuid = async () => {
-  console.log('called times')
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth() + 1;

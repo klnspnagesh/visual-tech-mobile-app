@@ -19,7 +19,7 @@ function fetchWorkOrders(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
             }
-            console.log(woDetails, 'fghfgh');
+
             resolve(woDetails);
           },
           (_, error) => {
@@ -144,7 +144,7 @@ function fetchTechnicians(techId, workorder) {
                   t => t.technician_code === value.technician_code,
                 ),
             );
-            console.log(uniqueArray, 'ksjdhfkjg');
+
             resolve(techs);
           },
           (_, error) => {
@@ -547,7 +547,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
-    console.log(wolist, 'line8976976');
+
     const workorders = [];
 
     for (const wo of wolist) {
@@ -557,7 +557,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-        console.log(workorder, 'akjsgdjkgjhg');
+
         await selectAllEquipmentTypes();
         await selectAllManufactureTypes();
         workorders.push(workorder);
@@ -756,7 +756,7 @@ console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
       //   value: it.value,
       // })),
     }));
-    console.log(serviceOrder[0], 'line987897');
+
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

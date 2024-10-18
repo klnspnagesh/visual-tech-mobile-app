@@ -184,8 +184,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
   };
 
-  console.log(uuidNum, trigger, 'mmmmmm');
-
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
@@ -277,7 +275,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           const data = [];
           for (let i = 0; i < rows.length; i++) {
             data.push(rows.item(i));
-            console.log(data, 'lskldfhskldh');
           }
           setspecificWorkFlow(data);
           setFilteredWorkflows(data);
@@ -295,7 +292,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //       const data = [];
   //       for (let i = 0; i < rows.length; i++) {
   //         data.push(rows.item(i));
-  //         console.log(data, 'lskldfhskldh');
+
   //         setspecificWorkFlow(data);
   //         setFilteredWorkflows(data);
   //       }
@@ -490,7 +487,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //           label: it?.workflow_name,
   //           notes: it?.note || '',
   //         });
-  //         console.log(data,"mmmm9999t")
+
   //           try {
   //             woworkflowres = await InsertWorkorderWorkFlow({   //api call
   //               work_order_id: JSON.parse(wono),
@@ -501,7 +498,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //               uuid_id:uuid_id,
   //               data,
   //             });
-  //             console.log(woworkflowres,'liz9999t');
 
   //             if (woworkflowres.success) {
   //               workorder_workflow_id = woworkflowres.data.woworkflowId;
@@ -510,7 +506,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //         // } else {
   //         //   workorder_workflow_id = await getMaxWoworkflowId();
   //         // }
-  //         console.log(workorder_workflow_id,"imp999t")
+
   //         const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   //         promises.push(
   //           new Promise((resolve, reject) => {
@@ -578,7 +574,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //                               } catch (ex) {
 
   //                               }
-  //                               console.log(workorder_step_id,"imp999t")
+
   //                             const resultwostep = await insertworkorderstep(
   //                               workorder_step_id,
   //                               workflowstepitem,
@@ -665,7 +661,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             });
           }
         }
-        console.log(data, 'nnnnnnnnnnnnnn', offlineData);
+
         // Make API call after the loop, when all data has been accumulated
         try {
           woworkflowres = await InsertWorkorderWorkFlow({
@@ -679,12 +675,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             offlineData,
           });
 
-          console.log('API response', woworkflowres);
-
           if (woworkflowres.length > 0) {
             const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
             for (let data of woworkflowres) {
-              console.log(data, 'prob999t');
               promises.push(
                 new Promise((resolve, reject) => {
                   db.transaction(
@@ -735,7 +728,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                 };
                                 workflowsteparray.push(updatedStepResult);
                               }
-                              console.log(workflowsteparray, 'assssssssssss');
+
                               const stepPromises = workflowsteparray.map(
                                 async workflowstepitem => {
                                   let workorder_step_id = 0;
@@ -752,8 +745,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                       isConnected: isConnected,
                                       uuid_id: workflowstepitem?.uuid_id,
                                     });
-
-                                    console.log(response, 'prob999t');
 
                                     if (response.success) {
                                       workorder_step_id =
@@ -999,7 +990,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const handlePress = item => {
-    console.log(item, 'linejakdh');
     if (existById(item?.workflow_id)) {
       setOptinalSelected(item);
       setWorkflowIsOnWorkOrderModalVisible(!workflowIsOnWorkOrderModalVisible);
@@ -1026,7 +1016,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   EslintIssues && handleDeleteWorkflow;
-  console.log(selectedOptions, 'sat999t');
+
   const handleOptionSelect = async opt => {
     const option = {
       ...opt,
@@ -1070,7 +1060,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   function filterWorkflowById(workflowList, targetId) {
-    console.log(workflowList, targetId, 'line878');
     const filterLock = workflowList.filter(
       workflow => workflow.workflow_id !== targetId,
     );
@@ -1080,7 +1069,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     //     return workflow;
     //   }
     // });
-    console.log(filterLock, 'line10477777');
+
     setselectedWorkFlow(filterLock);
 
     // setFilteredWorkflows(prev => [...prev, ...target]);
@@ -1240,7 +1229,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   const selected = ({item: selectedOption}) => {
-    console.log(selectedOption, 'line987987');
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
