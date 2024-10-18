@@ -16,8 +16,7 @@ export const createandUpdateWoFn = async (
   technicinan_code,
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-  console.log(technicinan_code, 'line89938');
-  console.log(woitem, scheduled, scheduled_time, technicinan_code, 'CREATITEM');
+
   try {
     db.transaction(async tx => {
       tx.executeSql(
@@ -76,7 +75,6 @@ export const createandUpdateWoFn = async (
                 woitem.work_order_id,
               ],
               async (innertx, results) => {
-                console.log(results, 'lineeiuiu');
                 if (results.rowsAffected > 0) {
                   // SELECT query after insertion
                   const selectQuery =
@@ -87,7 +85,6 @@ export const createandUpdateWoFn = async (
                     async (tx, results) => {
                       if (results.rows.length > 0) {
                         const presentWorkOrder = results.rows.item(0);
-                        console.log('updatedwprl', presentWorkOrder);
 
                         // Pass presentWorkOrder to another function
                         const reswo = await insertWOinAssignmentTable(
@@ -96,14 +93,13 @@ export const createandUpdateWoFn = async (
                           scheduled_time,
                           technicinan_code,
                         );
-                        console.log(reswo, 'editedworkorder');
+
                         const updatedWorkOrder = {
                           ...presentWorkOrder,
                           scheduled,
                           scheduled_time,
                         };
 
-                        // console.log(updatedWorkOrder, 'lineajhdsjka');
                         // const body = {
                         //   token:
                         //     'dn159tfISAGgxfIQyXRhgV:APA91bF-wVE8WAKrkc6rgpmAjDAnnIQPY3uSILoSCRNaT4HhFFYOSKBDFddHOs9xbfqXnAGAJXrq-1A8a8KjLBNQcPA9eWCMKFcjsxnPYNR5lvx6WrrwPBsYUoyK6CNWp4hK2uR2DGE1',
@@ -115,7 +111,7 @@ export const createandUpdateWoFn = async (
                         //     woObject: JSON.stringify(updatedWorkOrder),
                         //   },
                         // };
-                        // console.log(body, 'gfs');
+
                         // const body = {
                         //   message: {
                         //     //  token: participantsDeviceIds[0],
@@ -137,14 +133,8 @@ export const createandUpdateWoFn = async (
                         //     },
                         //   },
                         // };
-                        // console.log(body, 'line11565');
                         // const res = await wopushnotifcationasync(body);
-                        // console.log(res, 'line987987');
                       } else {
-                        console.log(
-                          'No data found for work_order_id:',
-                          woitem.work_order_id,
-                        );
                       }
                     },
                     error => {
@@ -218,7 +208,7 @@ export const createandUpdateWoFn = async (
                   async (tx, results) => {
                     if (results.rows.length > 0) {
                       const presentWorkOrder = results.rows.item(0);
-                      console.log('Rows in tempArray:', presentWorkOrder);
+
                       // Pass presentWorkOrder to another function
                       const reswo = await insertWOinAssignmentTable(
                         presentWorkOrder,
@@ -226,12 +216,7 @@ export const createandUpdateWoFn = async (
                         scheduled_time,
                         technicinan_code,
                       );
-                      console.log(reswo, 'justinsertedwo');
                     } else {
-                      console.log(
-                        'No data found for work_order_id:',
-                        woitem.work_order_id,
-                      );
                     }
                   },
                   error => {
@@ -349,7 +334,7 @@ export const insertWorkOrderOfflineDb = (
           [woitem.work_order_id],
           async (_tx, result) => {
             const count = result.rows.item(0).count;
-            console.log(count, 'linsue');
+
             if (count > 0) {
               // Step 2a: If exists, update the work order
               tx.executeSql(
@@ -412,7 +397,7 @@ export const insertWorkOrderOfflineDb = (
                       scheduled,
                       scheduled_time,
                     );
-                    console.log(reswo, 'linejhkjhkj');
+
                     innertx.executeSql(
                       'SELECT * FROM work_order WHERE work_order_id = ?',
                       [woitem.work_order_id],
@@ -425,7 +410,7 @@ export const insertWorkOrderOfflineDb = (
                           },
                           success: true,
                         };
-                        console.log(dataObj, 'line36999');
+
                         resolve(dataObj);
                       },
                     );
@@ -493,16 +478,10 @@ export const insertWorkOrderOfflineDb = (
                 async (innertx, results) => {
                   if (results.rowsAffected > 0) {
                     try {
-                      console.log(
-                        'Executing SQL query to fetch work order:',
-                        woitem.work_order_id,
-                      );
                       innertx.executeSql(
                         'SELECT * FROM work_order WHERE work_order_id = ?',
                         [woitem.work_order_id],
                         async (_tx, tes) => {
-                          // This code runs only on successful execution
-                          console.log(tes, 'line506');
                           const dataObj = {
                             data: {
                               workOrderResponse: {
@@ -511,7 +490,7 @@ export const insertWorkOrderOfflineDb = (
                             },
                             success: true,
                           };
-                          console.log(dataObj, 'insertionwo');
+
                           resolve(dataObj);
                         },
                         error => {
@@ -532,14 +511,6 @@ export const insertWorkOrderOfflineDb = (
                       });
                     }
                     const reswo = await insertWOinAssignmentTable(
-                      woitem,
-                      scheduled,
-                      scheduled_time,
-                      technician_code,
-                    );
-                    console.log(
-                      reswo,
-                      'line501',
                       woitem,
                       scheduled,
                       scheduled_time,

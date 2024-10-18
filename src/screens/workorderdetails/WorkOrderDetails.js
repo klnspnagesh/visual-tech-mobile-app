@@ -76,6 +76,7 @@ import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import {Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
 import TagItems from '../workorder/workorder/tags/TagItems';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -377,15 +378,13 @@ const WorkOrderDetails = ({route, navigation}) => {
               (tx, results) => {
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
-                  console.log('Technician:', technician);
+
                   resolve(technician);
                 } else {
-                  console.log('No technician found with id:', technicianId);
                   resolve(null); // Resolve as null if no technician is found
                 }
               },
               error => {
-                console.log('Error executing SELECT query:', error);
                 reject(error);
               },
             );
@@ -397,6 +396,32 @@ const WorkOrderDetails = ({route, navigation}) => {
     return wotechs.filter(tech => tech !== null); // Filter out null results if any
   };
 
+  // const deleteTechFormDetails = async () => {
+  //   if (props.techItem.length > 1) {
+  //     const removeDetailsTech = deleteWoAssignment(
+  //       props.selectedId,
+  //       props.woId,
+  //     );
+  //     if (removeDetailsTech === true) {
+  //       Alert.alert('Deleted successfully');
+  //       // props.props3;
+  //     }
+  //   } else {
+  //     Alert.alert('Atleast one technician is needed');
+  //   }
+  // };
+
+  const deleteTechFormDetails = async () => {
+    const removeDetailsTech = await deleteWoAssignment(techId, sono);
+    // if (removeDetailsTech > 0) {
+    const deletedTech = WoTechinicians.filter(item => item.id !== techId);
+    setWoTechinicians(deletedTech);
+    // Alert.alert('Delete successfully');
+    setTechnicianModalVisible(false);
+    // props.props3;
+    // }
+  };
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -405,7 +430,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-    console.log(res, 'lineiuhjg');
+
     try {
       const workordertechs = await wolinkedTechs(res);
       const uniqueArray = workordertechs.filter(
@@ -413,7 +438,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           index === self.findIndex(t => t.id === value.id),
       );
       setWoTechinicians(uniqueArray);
-      console.log(uniqueArray, 'lian404');
     } catch (error) {
       console.error('Error fetching work order techs:', error);
     }
@@ -1708,9 +1732,10 @@ const WorkOrderDetails = ({route, navigation}) => {
             props={() => setTechnicianModalVisible(false)}
             props3={TechnicianModalVisible}
             technicianName={techName}
-            // techItem={WoTechinicians}
+            techItem={WoTechinicians}
             selectedId={techId}
             woId={sono}
+            deleteTechFormDetails={deleteTechFormDetails}
             // customerName={custName}
             // customerdesc={CustDesc}
             // custNo={CustNo}

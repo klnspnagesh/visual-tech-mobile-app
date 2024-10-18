@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Image,
   Text,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -65,6 +66,7 @@ const WoStatusUpdateModal = ({
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const WFStatus = WorkOrderUseContext();
   let orientation = HandleModeChange();
@@ -100,7 +102,7 @@ const WoStatusUpdateModal = ({
     // setInProgressStatus(inProgress);
     // setHoldStatus(hold);
     // setCompletedStatus(completed);
-    console.log(status, 'line90898');
+
     // const updatedStatus = allStatus?.find(it => it.status === status);
 
     // if (updatedStatus) {
@@ -120,7 +122,6 @@ const WoStatusUpdateModal = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    console.log(newstatus, 'line108809');
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {
@@ -173,7 +174,8 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     if (action) {
-      if (newstatus === 'Completed') {
+      setLoading(true);
+      if (newstatus === 'COMPL') {
         handleCloseModal();
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
@@ -182,7 +184,7 @@ const WoStatusUpdateModal = ({
           newstatus,
         );
 
-        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false) {
+        if (newstatus === 'COMPL' && WFStatus?.workFlowStatus === false) {
           SubNavigation({
             to: Strings.WORKFLOW,
             navigation: navigation,
@@ -191,7 +193,7 @@ const WoStatusUpdateModal = ({
         }
       }
       let res;
-      if (newstatus !== 'Completed') {
+      if (newstatus !== 'COMPL') {
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {
@@ -203,11 +205,12 @@ const WoStatusUpdateModal = ({
           res = await wostatusasync(sono, newstatus);
           updateOfflineStatus(sono, newstatus);
         }
-        console.log(res, 'line197987');
+
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();
+          setLoading(false);
         }
       }
     }
@@ -234,7 +237,7 @@ const WoStatusUpdateModal = ({
     const fetchAllStatus = async () => {
       try {
         const data = await selectAllStatus();
-        console.log(data, 'line20444');
+
         setallStatus(data);
       } catch (err) {
         console.error('Failed to fetch statuses:', err);
@@ -405,18 +408,27 @@ const WoStatusUpdateModal = ({
                       }>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
-                            Change Status
-                          </Text>
-                          <Image
-                            source={require('../../../assets/Images/update.png')}
-                            style={{
-                              height: 15,
-                              width: 15,
-                              marginTop: 3,
-                              marginLeft: 4,
-                            }}
-                          />
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={styles.changeStatusText}>
+                                Change Status
+                              </Text>
+                              <Image
+                                source={require('../../../assets/Images/update.png')}
+                                style={{
+                                  height: 15,
+                                  width: 15,
+                                  marginTop: 3,
+                                  marginLeft: 4,
+                                }}
+                              />
+                            </View>
+                          )}
                         </View>
                       </View>
                     </TouchableOpacity>

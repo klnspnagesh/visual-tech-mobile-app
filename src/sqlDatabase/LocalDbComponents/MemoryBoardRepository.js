@@ -126,7 +126,6 @@ export const findByRecordeRcentViewExists = async (
   referenceType,
   workorderId,
 ) => {
-  console.log(viewType, referenceId, referenceType, workorderId, 'linehgjhgh');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -204,8 +203,6 @@ export const findByEquipmentRcentViewExists = async (
 };
 
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
-  // console.log(typeof woId, typeofrecentViewId, 'line2857');
-
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -214,7 +211,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
           [Number(woId), recentViewId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
-            console.log(count, 'line18999');
+
             if (count > 0) {
               tx.executeSql(
                 'DELETE FROM recent_view WHERE work_order_id = ? AND  recent_view_id = ?',

@@ -9,13 +9,6 @@ export const insertWOinAssignmentTable = async (
   scheduled_time,
   technician,
 ) => {
-  console.log(
-    presentWorkOrder,
-    scheduled,
-    scheduled_time,
-    technician,
-    'assignmente',
-  );
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
 
   return new Promise((resolve, reject) => {
@@ -23,7 +16,6 @@ export const insertWOinAssignmentTable = async (
     let assignmentsData = []; // Store all the assignment data for all technicians
 
     technician.forEach((techCode, index) => {
-      console.log(techCode, 'techhhhhhh');
       db.transaction(
         tx => {
           // Check if the record already exists for the technician and work order
@@ -32,13 +24,12 @@ export const insertWOinAssignmentTable = async (
             [presentWorkOrder.work_order_id, techCode],
             (innertx, result) => {
               const techCount = result.rows.item(0).count;
-              console.log(techCount, 'techcountt');
+
               if (techCount > 0) {
                 innertx.executeSql(
                   'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
                   [presentWorkOrder.work_order_id, techCode],
                   (updatetx, result) => {
-                    console.log(result.rows.item(0), 'sjdfjskdh');
                     let techassignmentId = result.rows.item(0).assignment_id;
                     updatetx.executeSql(
                       'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE assignment_id =?',
@@ -126,7 +117,7 @@ export const insertWOinAssignmentTable = async (
                       },
                       success: true,
                     };
-                    console.log(dataObj, 'asjdhkj');
+
                     resolve(dataObj); // Resolve the promise when all are done
                   }
                 },
@@ -148,86 +139,30 @@ export const insertWOinAssignmentTable = async (
   });
 };
 
-// export const deleteWoAssignment = async technician => {
-
-//   const {techid} = technician;
-
-//   if (!techid) {
-//     console.error('Technician ID is required to delete the assignment');
-//     return;
-//   }
-
-//   // return new Promise((resolve, reject) => {
-//   db.transaction(tx => {
-//     tx.executeSql(
-//       'DELETE FROM assignment WHERE technician_code = ?',
-//       [techid],
-//       (_, result) => {
-//         console.log('Rows affected:', result.rowsAffected);
-//         resolve(result.rowsAffected); // Returns how many rows were affected
-//       },
-//       txError => {
-//         console.error('Error deleting technician assignment:', txError);
-//         reject(txError);
-//       },
-//     );
-//     // });
-//   });
-// };
-
 export const deleteWoAssignment = async (technician, woId) => {
-  // const {techid} = technician;
-  console.log(technician, 'linetechnidai', woId);
   if (!technician) {
     console.error('Technician ID is required to delete the assignment');
     return;
   }
-  db.transaction(tx => {
-    // Delete the assignment based on technician_id and work_order_id
-    tx.executeSql(
-      'DELETE FROM assignment WHERE technician_code = ? AND work_order_id = ?',
-      [technician, woId], // Correctly pass parameters as an array
-      (_, result) => {
-        console.log('Rows affected:', result.rowsAffected); // Check how many rows were deleted
-        if (result.rowsAffected > 0) {
-          console.log('Assignment deleted successfully.');
-          Alert.alert('deleted successfully');
-          resolve(result.rowsAffected); // Return the number of rows deleted
-        } else {
-          console.log('No assignment found for the technician and work order.');
-          resolve(0); // No assignment found to delete
-        }
-      },
-      txError => {
-        console.error('Error deleting assignment:', txError);
-        reject(txError); // Handle error
-      },
-    );
-  });
 
-  // Start a transaction to first select and then delete the assignment
-  // db.transaction(tx => {
-  //   // First, select the assignment based on technician_id
-  //   tx.executeSql(
-  //     'DELETE FROM assignment WHERE technician_code = ? AND work_order_id = ?'[
-  //       (techid, woId)
-  //     ],
-  //     (_, result) => {
-  //       if (result.rows.length > 0) {
-  //         // Log all matching assignments before deletion
-  //         for (let i = 0; i < result.rows.length; i++) {
-  //           const assignment = result.rows.item(i); // Get each assignment
-  //           console.log('Assignment to be deleted:', assignment); // Log complete assignment data
-  //         }
-  //       } else {
-  //         console.log('No assignment found for the technician');
-  //         resolve(0); // No assignment found
-  //       }
-  //     },
-  //     txError => {
-  //       console.error('Error selecting technician assignment:', txError);
-  //       reject(txError);
-  //     },
-  //   );
-  // });
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // Delete the assignment based on technician_code and work_order_id
+      tx.executeSql(
+        'DELETE FROM assignment WHERE technician_code = ? AND work_order_id = ?',
+        [technician, woId],
+        (_, result) => {
+          if (result.rowsAffected > 0) {
+            resolve(result.rowsAffected); // Return the number of rows deleted
+          } else {
+            resolve(0); // No assignment found to delete
+          }
+        },
+        txError => {
+          console.error('Error deleting assignment:', txError);
+          reject(txError); // Handle error
+        },
+      );
+    });
+  });
 };

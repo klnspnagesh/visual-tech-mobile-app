@@ -156,7 +156,7 @@ export const wostatusasync = async (sono, status) => {
 };
 
 // export const deleteTagAsync = async (tagId,isConnected) => {
-// console.log(tagId,"delete999t",isConnected);
+
 //   try {
 //     const token = await getUserFromStorageAsync(TOKEN);
 //     const headers = {
@@ -174,7 +174,7 @@ export const wostatusasync = async (sono, status) => {
 //         return resJson;
 //       })
 //       .catch(_err => {});
-//       console.log(res,'delete999t');
+
 //     return res;
 //   } catch (error) {}
 // };

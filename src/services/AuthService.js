@@ -563,18 +563,14 @@ export const pushnotifcationasync = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'lksajdfkjsdklfj');
         return resJson;
       })
-      .catch(_err => {
-        console.log(_err, 'lksajdfkjsdklfj');
-      });
+      .catch(_err => {});
     return res;
   } catch (error) {}
 };
 
 export const wopushnotifcationasync = async inpObj => {
-  console.log(inpObj, 'jyggyu');
   const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await RNFetchBlob.config({
@@ -592,12 +588,9 @@ export const wopushnotifcationasync = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'hghg');
         return resJson;
       })
-      .catch(_err => {
-        console.log(_err, 'hghgf');
-      });
+      .catch(_err => {});
     return res;
   } catch (error) {}
 };

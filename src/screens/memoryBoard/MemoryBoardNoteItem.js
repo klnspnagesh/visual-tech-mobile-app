@@ -88,7 +88,6 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
   //             }
   //             let mNote = memoryNoteDataPreview[0];
 
-  //             console.log(mNote, 'asjdhkj');
   //             setSelectedItem(mNote);
   //             // setmemoryBoardNote(mNote);
   //           } else {

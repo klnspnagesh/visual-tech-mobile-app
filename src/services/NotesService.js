@@ -63,7 +63,7 @@ export const addWorkFlowNotesAsync = async (
   item,
   noteId_url,
   refType,
-  refId
+  refId,
 ) => {
   try {
     await addTransactionInUUID(inpObj, uuid);
@@ -82,8 +82,6 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
 
-    console.log(obj,"ddddddddddd999999")
-    console.log(requestUrl,"ddddddddddd999999")
     await insertTransactionFun(
       'Notes',
       flag ? 'Add' : 'Edit',
@@ -113,7 +111,6 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
 
       const resJson = await response.json();
-      console.log(resJson,"ddddddddddd999999")
 
       if (resJson.success && isConnected === true) {
         const InputNoteitem = [
@@ -177,9 +174,7 @@ export const addWorkFlowNotesAsync = async (
       );
       return res;
     }
-  } catch (error) {
-    console.log(error,"Error in notes add or edit")
-  }
+  } catch (error) {}
 };
 
 export const offlinenote = async (
@@ -207,10 +202,10 @@ export const offlinenote = async (
           reference_id: referenceId,
           reference_type: referenceType,
           transaction_id: transId,
-          note_id: (id !== 0 && id !== undefined && id !== null) ? id : uuid ,
+          note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
         },
       ];
-      console.log('habibi',InputNoteitem);
+
       const res = await insertOrUpdateNotesToDb(
         InputNoteitem,
         identifier,
@@ -219,7 +214,7 @@ export const offlinenote = async (
       const response = {
         success: true,
         data: {
-          notesResponse:{
+          notesResponse: {
             notes: res[0]?.notes,
             note_id: res[0]?.note_id,
             created_date: res[0]?.created_date,

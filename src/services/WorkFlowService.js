@@ -18,7 +18,10 @@ import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
 } from './uuidOperations';
-import { insertOrUpdateAttachment, updateAttachment } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {
+  insertOrUpdateAttachment,
+  updateAttachment,
+} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -85,7 +88,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 
     if (response.ok) {
       const resJson = await response.json();
-      console.log(resJson, 'LINE89986');
+
       return resJson;
     } else {
       throw new Error('Request failed with status ' + response.status);
@@ -94,7 +97,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async inpObj => {
-  console.log('added 999t',inpObj);
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -114,7 +116,6 @@ export const PostAttachMediaAsync = async inpObj => {
       inpObj?.isConnected,
     );
 
-
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
 
     await UpdateTransactionIdInUUID(
@@ -129,8 +130,7 @@ export const PostAttachMediaAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        requestUrl
-        ,
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -142,40 +142,40 @@ export const PostAttachMediaAsync = async inpObj => {
       .then(resJson => {
         return resJson;
       });
-  console.log('added 999t',res,UpdatedDBStatus);
-  if (res?.success){
 
-    await updateAttachment(res?.data?.attachment?.attachResponses,inpObj?.uuid_uuid);
+    if (res?.success) {
+      await updateAttachment(
+        res?.data?.attachment?.attachResponses,
+        inpObj?.uuid_uuid,
+      );
 
-    await UpdateTransactionFun(
-      inpObj?.isConnected,
-      res?.data?.attachment?.attachResponses != null &&
-      res?.data?.attachment?.attachResponses?.attachment_id != null
-        ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
-        : 0, // zero
+      await UpdateTransactionFun(
+        inpObj?.isConnected,
+        res?.data?.attachment?.attachResponses != null &&
+          res?.data?.attachment?.attachResponses?.attachment_id != null
+          ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
+          : 0, // zero
         inpObj?.uuid_uuid, // Client-TransactionId
-      res?.data ? JSON.stringify(res?.data) : null,
-    );
+        res?.data ? JSON.stringify(res?.data) : null,
+      );
 
-    await UpdateTransactionInUUID(
-      res?.data?.attachment,
-      transId[0].transaction_id, // Client-TransactionId
-      inpObj?.uuid_uuid,
-    );
+      await UpdateTransactionInUUID(
+        res?.data?.attachment,
+        transId[0].transaction_id, // Client-TransactionId
+        inpObj?.uuid_uuid,
+      );
 
-
-    return res;
-  } else if (UpdatedDBStatus === 'inserted' || UpdatedDBStatus === 'updated'){
-    return true;
-  } else {
-    return false;
-  }
-
+      return res;
+    } else if (
+      UpdatedDBStatus === 'inserted' ||
+      UpdatedDBStatus === 'updated'
+    ) {
+      return true;
+    } else {
+      return false;
+    }
   } catch (error) {}
 };
-
-
-
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
@@ -352,10 +352,10 @@ export const getwoWorkflowStepSummary = async () => {
 };
 
 // export const InsertWorkorderWorkFlow = async inpObj => {
-//   console.log(inpObj?.data, '9999999tttt',inpObj?.offlineData);
+
 //   try {
 //      inpObj?.data.map(async(data,index)=>{
-//       console.log(data,"9999999tttt")
+
 //       const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
 //       const token = await getUserFromStorageAsync(TOKEN);
 
@@ -384,8 +384,6 @@ export const getwoWorkflowStepSummary = async () => {
 //         inpObj?.isConnected,
 //       );
 
-//       console.log(obj,"9999999tttt")
-
 //       if (inpObj?.isConnected === true) {
 //         const res = await RNFetchBlob.config({ trusty: true })
 //           .fetch(
@@ -400,7 +398,7 @@ export const getwoWorkflowStepSummary = async () => {
 //           )
 //           .then(resp => resp.json())
 //           .then(async (resJson) => {
-//             console.log(resJson,"seda999t")
+
 //             if (resJson.success) {
 //               await UpdateTransactionFun(
 //                 !!resJson?.data, // Shorter way to check if data is not null
@@ -417,7 +415,7 @@ export const getwoWorkflowStepSummary = async () => {
 //       } else if (inpObj?.isConnected === false && (inpObj?.data?.length > 0 || inpObj?.offlineData?.length > 0  )) {
 
 //       } else {
-//         console.log('No Input Data ');
+
 //       }
 
 //      });
@@ -429,14 +427,11 @@ export const getwoWorkflowStepSummary = async () => {
 // };
 
 export const InsertWorkorderWorkFlow = async inpObj => {
-  console.log(inpObj?.data, '9999999tttt', inpObj?.offlineData);
-
   try {
     // Create an array of promises using map
     const promises = inpObj?.data.map(async (data, index) => {
-      console.log(data, '9999999tttt');
       const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
+        DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
       const token = await getUserFromStorageAsync(TOKEN);
 
       let obj = {
@@ -468,8 +463,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 
       await addTransactionInUUID(data, data?.uuid_id);
 
-      console.log(obj, '9999999tttt');
-
       if (inpObj?.isConnected === true) {
         const res = await RNFetchBlob.config({trusty: true})
           .fetch(
@@ -484,7 +477,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
           )
           .then(resp => resp.json())
           .then(async resJson => {
-            console.log(resJson, 'seda999t');
             if (resJson.success) {
               await UpdateTransactionFun(
                 !!resJson?.data, // Shorter way to check if data is not null
@@ -530,7 +522,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
           reason: '',
         };
       } else {
-        console.log('No Input Data');
       }
     });
 
@@ -750,7 +741,6 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
 };
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
-  console.log(data, 'UpdateWork_Order_Workflow999t');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -770,10 +760,6 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
             clientId,
           ],
           (_, results) => {
-            console.log(
-              'Transactions work_order_workflow Update Successfull:',
-              results,
-            );
             resolve(results);
           },
           (_, error) => {
@@ -794,8 +780,6 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
 };
 
 export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
-  console.log(data, 'UpdateWork_Order_Workflow999t', clientId);
-
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -828,10 +812,6 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
             clientId, // WHERE condition: work_order_workflow_step_id
           ],
           (_, results) => {
-            console.log(
-              'Transactions work_order_workflow Update Successful:',
-              results,
-            );
             resolve(results);
           },
           (_, error) => {

@@ -22,12 +22,10 @@ const CHAT_USER = require('../../assets/Images/UserCircle.png');
 const TechsUi = ({it, handlerClick}) => {
   const {fontSize, iconSize} = useFontSize();
   const [checked, setChecked] = React.useState(false);
-  // console.log(it, 'skjhfksd');
+
   const orientation = HandleModeChange();
 
   const handleCheckboxPress = async it => {
-    console.log(it, 'linekjdsdshkjh');
-
     handlerClick(it, !checked);
     // setselectedTechs(techArr);
     setChecked(!checked); // Toggle checkbox state
@@ -53,7 +51,7 @@ const TechsUi = ({it, handlerClick}) => {
         </View>
         <View>
           <Icon
-            name={checked ? 'checkbox-outline' : 'square-outline'} // Toggle icon based on checked state
+            name={checked ? 'checkbox-outline' : 'square-outline'} // Toggle icon based
             size={24}
             color={checked ? 'green' : 'grey'}
           />

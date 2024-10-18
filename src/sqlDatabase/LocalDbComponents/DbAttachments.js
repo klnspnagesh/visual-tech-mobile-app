@@ -46,12 +46,12 @@ const insertattachmentlistFn = async (
 };
 
 export const insertOrUpdateAttachment = async attachment => {
-  console.log(attachment,"cvcvcvc9999tt")
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         // First, check if the record exists using the id
-        tx.executeSql(`SELECT * FROM attachment WHERE id = ?`,
+        tx.executeSql(
+          `SELECT * FROM attachment WHERE id = ?`,
           [attachment?.id],
           (_, resultSet) => {
             if (resultSet.rows.length > 0) {
@@ -88,7 +88,7 @@ export const insertOrUpdateAttachment = async attachment => {
                   attachment?.reference_type,
                   attachment?.reference_id,
                   attachment?.uuid_uuid,
-                  attachment?.id,  // Only update where id matches
+                  attachment?.id, // Only update where id matches
                 ],
                 (_, resultSetUpdate) => {
                   if (resultSetUpdate.rowsAffected > 0) {
@@ -143,10 +143,7 @@ export const insertOrUpdateAttachment = async attachment => {
   });
 };
 
-
-export const updateAttachment = async (attachment,uuid_id) => {
-  console.log(attachment, "updateAttachment999t");
-
+export const updateAttachment = async (attachment, uuid_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -187,9 +184,6 @@ export const updateAttachment = async (attachment,uuid_id) => {
     );
   });
 };
-
-
-
 
 export const getAttachmentDetails = async (
   work_order_id,

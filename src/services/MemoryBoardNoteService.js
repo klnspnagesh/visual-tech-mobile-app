@@ -99,24 +99,10 @@ export const addMemoryBoardNoteAsync = async InpObj => {
                           // Loop through each row and display the data
                           for (let i = 0; i < len; i++) {
                             let row = selectResults.rows.item(i);
-                            console.log(`Rodsfhw ${i}: `, row);
-
-                            // You can access individual columns like this
-                            console.log(`Column data: ${row.column_name}`); // Replace 'column_name' with the actual column name from the table
                           }
-                        } catch (error) {
-                          console.error(
-                            'Error processing selectResults: ',
-                            error,
-                          );
-                        }
+                        } catch (error) {}
                       },
-                      (tx, error) => {
-                        console.error(
-                          'Error executing SELECT statement: ',
-                          error,
-                        );
-                      },
+                      (tx, error) => {},
                     );
                   } catch (error) {
                     console.error('Error executing SQL transaction: ', error);

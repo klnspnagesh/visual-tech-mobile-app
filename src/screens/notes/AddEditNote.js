@@ -88,9 +88,6 @@ const AddEditNote = ({navigation, route}) => {
     handleinstantNotePush,
   } = route.params;
 
-  console.log('doctor999t', isEquipmentNotes, isDetailsNotes, isCustomerNotes);
-  console.log('doctosadr999t', route, customerName);
-
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -163,11 +160,8 @@ const AddEditNote = ({navigation, route}) => {
       }
     }
   }, [flag, isConnected, route, uuid]);
-  console.log('doctor', 'called', discription, title);
-  console.log('oooooooo999999tttt',noteId );
 
   const addEditNoteFun = async () => {
-    console.log('doctor', 'called');
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -215,21 +209,9 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
-          console.log(data, 'nine999t');
+
           res = {
             data: {
-              // "id": 5,
-              // "type": "",
-              // "notes": "testing notes",
-              // "title": "samba",
-              // "created_by": 1,
-              // "modified_by": 1,
-              // "created_date": "2024-04-24T12:29:53.718Z",
-              // "modified_date": "2024-04-24T12:29:53.718Z",
-              // "reference_type": 100,
-              // "reference_id": 650,
-              // "transaction_id": 0,
-              // "uuid_id": "",
               note: {
                 id: data?.notesResponse?.note_id,
                 type: '',
@@ -302,7 +284,7 @@ const AddEditNote = ({navigation, route}) => {
             return;
           }
         }
-        console.log('doctor', 'called', res);
+
         if (isEquipmentNotes) {
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
@@ -344,7 +326,6 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isCustomerNotes) {
-          console.log('doctor', 'called', 'customer notes', res);
           if (res?.success) {
             // handleCustomerSelectedNoteId(+res?.data?.note?.id);
             // await saveUserInLocalStorageAsync(
@@ -465,12 +446,14 @@ const AddEditNote = ({navigation, route}) => {
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
         );
 
-          route.params.editNoteForStepSoftReload(
+        route.params.editNoteForStepSoftReload(
           item?.note_id,
-          route?.params?.i?.workorder_step_id ,
+          route?.params?.i?.workorder_step_id,
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,
@@ -506,7 +489,9 @@ const AddEditNote = ({navigation, route}) => {
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
         );
 
         if (res.success) {
@@ -578,7 +563,7 @@ const AddEditNote = ({navigation, route}) => {
           wrk_ord_nbr: sono || null,
         };
         // await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
-        console.log('called9999999999999', responseBody , internetConnection);
+
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -594,17 +579,18 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          true,  //flag is true for Add
+          true, //flag is true for Add
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id , //refID
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
         );
-        console.log('called9999999999999', res);
+
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
-        console.log('called9999999999999');
         // const res = await addWorkFlowNotesAsyncV2(
         //   sono,
         //   0,
@@ -635,16 +621,18 @@ const AddEditNote = ({navigation, route}) => {
           identifier,
           uuid,
           isConnected,
-          true,  //flag is true for Add
+          true, //flag is true for Add
           item,
           noteIdForUrl,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route?.params?.item?.reference_id, //refID
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
         );
-        console.log('called9999999999999', res);
+
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
-          console.log('called9999999999999', target);
+
           // await addNoteByIdsInLocal(target);
           route.params.addNoteForStepSoftReload(target);
           navigation.goBack();

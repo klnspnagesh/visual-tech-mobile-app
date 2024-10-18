@@ -33,7 +33,6 @@ export const createWorkOrderasync = async (
   uuid,
   route,
 ) => {
-  console.log(createWorkOrderData, 'linecreate20898');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -80,7 +79,7 @@ export const createWorkOrderasync = async (
         createWorkOrderData?.scheduled_time,
         createWorkOrderData.technician_code,
       );
-      console.log(res, 'line982');
+
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -97,7 +96,6 @@ export const createWorkOrderasync = async (
 
       const responseData = await response.json();
 
-      console.log(responseData, 'line98867897');
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
@@ -131,7 +129,7 @@ export const createWorkOrderasync = async (
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'askjdhkj');
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -145,7 +143,7 @@ export const getWoAdditionalFieldsAync = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
-            console.log(sponsorArray, 'slkdjfhig');
+
             const AdditionalFields =
               sponsorArray[0]?.wo_extra_mapping !== 'null'
                 ? sponsorArray[0]?.wo_extra_mapping
@@ -165,7 +163,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-            console.log(workordersAdditionalField, 'ajshdjkh');
+
             resolve(workordersAdditionalField);
           },
           error => {
@@ -436,10 +434,7 @@ export const getWorkOrderWorkFlow = sono => {
   });
 };
 
-// "CREATE TABLE IF NOT EXISTS user(user_id INTEGER PRIMARY KEY,technician_code  VARCHAR(20), first_name TEXT,last_name TEXT,email_id TEXT, created_date DATETIME DEFAULT CURRENT_TIMESTAMP,modified_date DATETIME,active TEXT,telephone TEXT,time_zone TEXT,created_by INTEGER,modified_by INTEGER,password TEXT,sponsor_id INTEGER NOT NULL, user_name TEXT,role TEXT,create_work_order bit null)",
-
 export const getWorkOrderTech = sono => {
-  console.log(sono, 'line438888');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -447,7 +442,7 @@ export const getWorkOrderTech = sono => {
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
-          console.log(data, 'line564654');
+
           resolve(data);
         },
         (_, error) => {

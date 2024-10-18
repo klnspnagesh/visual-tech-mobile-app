@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Image,
   Text,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -68,6 +69,7 @@ const WoStatusUpdateModal2 = ({
   const [prvS, setPrvS] = useState(null);
   const [allStatus, setallStatus] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
   let orientation = HandleModeChange();
   React.useEffect(() => {
     setSelectedStatus(prvS);
@@ -110,7 +112,6 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    console.log(newstatus, 'line108809');
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {
@@ -155,7 +156,8 @@ const WoStatusUpdateModal2 = ({
     // setCompletedStatus(completed);
 
     if (action) {
-      if (newstatus === 'Completed') {
+      setLoading(true);
+      if (newstatus === 'COMPL') {
         handleModal(!modalVisible);
         handleCloseModal();
         EventRegister.emit(
@@ -164,7 +166,7 @@ const WoStatusUpdateModal2 = ({
         );
       }
 
-      if (newstatus !== 'Completed') {
+      if (newstatus !== 'COMPL') {
         if (internetConnection) {
           await updateOfflineStatus(params?.sono, newstatus);
           res = {
@@ -176,13 +178,14 @@ const WoStatusUpdateModal2 = ({
           res = await wostatusasync(params?.sono, newstatus);
           updateOfflineStatus(params?.sono, newstatus);
         }
-        console.log(res, 'line17689');
+
         if (res?.success) {
           setPrvS(res?.data?.status);
           handleModal(!modalVisible);
           handleWoStatusFun(res);
           saveUserInLocalStorageAsync(true, 'GOBACKHOME');
           saveUserInLocalStorageAsync(newstatus, 'PrevS');
+          setLoading(false);
         }
       }
     }
@@ -194,7 +197,7 @@ const WoStatusUpdateModal2 = ({
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
         setPrvS(status ? status : params?.jobStatus);
-        if (status === 'Completed') {
+        if (status === 'COMPL') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) {}
@@ -383,18 +386,27 @@ const WoStatusUpdateModal2 = ({
                       onPress={() => handleStatusChange(prvStatus, true)}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
-                            Change Status
-                          </Text>
-                          <Image
-                            source={require('../../../assets/Images/update.png')}
-                            style={{
-                              height: 15,
-                              width: 15,
-                              marginTop: 3,
-                              marginLeft: 4,
-                            }}
-                          />
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={styles.changeStatusText}>
+                                Change Status
+                              </Text>
+                              <Image
+                                source={require('../../../assets/Images/update.png')}
+                                style={{
+                                  height: 15,
+                                  width: 15,
+                                  marginTop: 3,
+                                  marginLeft: 4,
+                                }}
+                              />
+                            </View>
+                          )}
                         </View>
                       </View>
                     </TouchableOpacity>
