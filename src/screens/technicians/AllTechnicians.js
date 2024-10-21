@@ -92,10 +92,13 @@ const AllTechnicians = ({route, navigation}) => {
         }));
 
         let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
+
         const sortedTechnicians = totalTechs.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
-        network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+        network
+          ? setTechnicianList(sortedTechnicians)
+          : setTechnicianList(sortedTechnicians);
       }
     } catch (error) {
       console.error('Error fetching technicians:', error);

@@ -99,7 +99,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -130,6 +130,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'skjdhfjk');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -143,8 +144,9 @@ const WorkFlowSteps = ({
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      item?.content_note &&
-      JSON.parse(item?.content_note),
+      item?.content_note,
+    // &&
+    // JSON.parse(item?.content_note),
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -324,9 +326,9 @@ const WorkFlowSteps = ({
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid:uuid_id,
-      id:uuid_id,
-      isConnected:isConnected,
+      uuid_uuid: uuid_id,
+      id: uuid_id,
+      isConnected: isConnected,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(

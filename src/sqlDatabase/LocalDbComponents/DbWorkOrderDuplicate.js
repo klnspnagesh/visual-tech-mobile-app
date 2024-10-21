@@ -1,6 +1,8 @@
 import React from 'react';
 import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable} from './DbAssignmentTable';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 export const DbWorkOrderDuplicate = (data, cID) => {
   return new Promise((resolve, reject) => {
@@ -8,14 +10,14 @@ export const DbWorkOrderDuplicate = (data, cID) => {
       tx => {
         // Perform the INSERT operation
         tx.executeSql(
-          'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [
             data.work_order_id,
             data.sponsor_id,
             data.name,
             data.status,
             data.description,
-            data.technician_code,
+            // data.technician_code,
             data.call_type_code,
             data.customer_id,
             data.work_order_date,
@@ -66,16 +68,27 @@ export const DbWorkOrderDuplicate = (data, cID) => {
               tx.executeSql(
                 'SELECT * FROM assignment WHERE work_order_id=?',
                 [Number(cID)],
-                (_, {rows}) => {
+                async (_, {rows}) => {
                   const insertedData = rows.raw(); // Get the fetched data
 
                   if (insertedData.length > 0) {
+                    const techId = await getUserFromStorageAsync(
+                      Strings.TECH_ID,
+                    );
+
                     const reswo = insertWOinAssignmentTable(
                       data,
                       insertedData[0]?.scheduled,
                       insertedData[0]?.scheduled_time,
+                      techId,
                     );
                   }
+
+                  // presentWorkOrder,
+                  // scheduled,
+                  // scheduled_time,
+                  // technician,
+
                   resolve(data);
                 },
                 (_, error) => {

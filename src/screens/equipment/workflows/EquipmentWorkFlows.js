@@ -446,6 +446,7 @@ const EquipmentWorkFlows = ({
           />
           {workflows?.length > 0 ? (
             <View style={{marginTop: 5}}>
+              {console.log(workflows, 'line078789')}
               {workflows.map((it, index) => (
                 <TouchableOpacity
                   onPress={() => {
@@ -481,6 +482,7 @@ const EquipmentWorkFlows = ({
                           text={it.name}
                         />
                         <CustomText
+                          numberOfLines={1}
                           txtStyle={styles.woNameText(fontSize)}
                           text={'#' + it?.interface_number}
                         />
@@ -595,6 +597,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: (WINDOWWIDTH * 30) / 100,
   }),
   woNameTextmain: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),

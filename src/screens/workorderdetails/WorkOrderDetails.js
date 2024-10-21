@@ -413,13 +413,13 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
-    // if (removeDetailsTech > 0) {
-    const deletedTech = WoTechinicians.filter(item => item.id !== techId);
-    setWoTechinicians(deletedTech);
-    // Alert.alert('Delete successfully');
-    setTechnicianModalVisible(false);
-    // props.props3;
-    // }
+    if (removeDetailsTech > 0) {
+      const deletedTech = WoTechinicians.filter(item => item.id !== techId);
+      setWoTechinicians(deletedTech);
+      // Alert.alert('Delete successfully');
+      setTechnicianModalVisible(false);
+      // props.props3;
+    }
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {

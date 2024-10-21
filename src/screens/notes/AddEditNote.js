@@ -26,6 +26,7 @@ import {
   WINDOWWIDTH,
   EMP_NAME,
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 import {
   FlexProps,
@@ -931,7 +932,9 @@ const AddEditNote = ({navigation, route}) => {
 
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
-          <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
+          <Text
+            numberOfLines={1}
+            style={styles.headerWoText(fontSize, orientation)}>
             {isCustomerNotes === true
               ? `${customerName} #${route?.params?.custNo}`
               : `${Strings.WORKORDER3}${
@@ -1007,7 +1010,7 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
   }),
-  headerWoText: fontSize => ({
+  headerWoText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,
@@ -1017,6 +1020,12 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
+    // width: (WINDOWWIDTH * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 80) / 100
+        : (WINDOWWIDTH * 80) / 100,
+
     // marginTop: 5,
   }),
   addIconNew: {marginTop: 1},

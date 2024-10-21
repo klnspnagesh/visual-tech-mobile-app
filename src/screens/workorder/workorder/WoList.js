@@ -74,7 +74,6 @@ const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -83,8 +82,6 @@ const WoList = ({item, params, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  // const [custName, setCustName] = React.useState('');
-  // const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -92,9 +89,6 @@ const WoList = ({item, params, navigation}) => {
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
-  // const [custPhone, setcustPhone] = React.useState('');
-  // const [latitude, setLatitude] = React.useState('');
-  // const [longitude, setLongitude] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
