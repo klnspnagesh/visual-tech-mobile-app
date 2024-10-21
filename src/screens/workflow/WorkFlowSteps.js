@@ -522,13 +522,13 @@ const WorkFlowSteps = ({
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    await insertattachmentlistFn(
-      selectedStep,
-      newObj,
-      localinpObj.file_path,
-      localinpObj.compressed_uri,
-      companyId,
-    );
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
     await PostAttachMediaAsync(inpObj);
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
       updateStepComplete(item?.workorder_step_id, false);
