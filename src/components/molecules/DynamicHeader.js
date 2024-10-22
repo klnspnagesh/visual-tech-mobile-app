@@ -137,7 +137,7 @@ const DynamicHeader = ({
   };
 
   return (
-    <View>
+    <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
@@ -449,10 +449,7 @@ const styles = StyleSheet.create({
   headerDetails: {marginTop: 45},
 
   threeViews: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,

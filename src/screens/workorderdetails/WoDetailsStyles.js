@@ -47,7 +47,8 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   contactsMainView: {
-    flex: 1,
+    // flex: 1,
+    width: '100%',
     // justifyContent: 'center',
     // alignItems: 'center',
     // padding: 10,
@@ -61,7 +62,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: 'row',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '100%',
     borderRadius: 3,
   },
   iconView: {marginTop: 2},

@@ -25,6 +25,8 @@ export const EquipmentStyles = StyleSheet.create({
     marginTop: 5,
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
     // paddingHorizontal: 5,
   },
   collapseHeaderIconTxtView: {
@@ -147,7 +149,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainElseView: {paddingHorizontal: 5, marginTop: 10},
+  mainElseView: {paddingHorizontal: 5, marginTop: 5},
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
@@ -158,11 +160,7 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: 'center',
     // alignItems: 'center',
     paddingHorizontal: 5,
-
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 88) / 100
-        : (WINDOWWIDTH * 95) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     // width: (WINDOWWIDTH * 98) / 100,
   }),
   EqHeaderText: fontSize => ({

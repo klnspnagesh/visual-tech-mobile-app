@@ -368,7 +368,8 @@ const EquipementUI = ({
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
-        <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+        <View
+          style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
             <Text>{item?.name} </Text>
             <View>
@@ -915,7 +916,7 @@ const styles = StyleSheet.create({
   }),
   addItemViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '100%',
+    width: '98%',
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 6,
   },
@@ -933,7 +934,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '60%',
+    width: '70%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,

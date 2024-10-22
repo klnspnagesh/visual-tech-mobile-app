@@ -47,8 +47,8 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
-import {configureBackgroundFetch} from '../../services/BackGroundService';
-import BackgroundFetch from 'react-native-background-fetch';
+// import {configureBackgroundFetch} from '../../services/BackGroundService';
+// import BackgroundFetch from 'react-native-background-fetch';
 import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const Workorder = ({navigation, route}) => {
@@ -80,17 +80,17 @@ const Workorder = ({navigation, route}) => {
   };
 
   // Register the headless task
-  const backgroundFetchHeadlessTask = async event => {
-    if (event.taskId) {
-      await uploadTransactions();
-      BackgroundFetch.finish(event.taskId); // Finish the background task
-    }
-  };
+  // const backgroundFetchHeadlessTask = async event => {
+  //   if (event.taskId) {
+  //     await uploadTransactions();
+  //     BackgroundFetch.finish(event.taskId); // Finish the background task
+  //   }
+  // };
 
-  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+  // BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
   // Configure and start background fetch on app startup
-  configureBackgroundFetch();
+  // configureBackgroundFetch();
 
   useEffect(() => {
     selectUUID();
@@ -384,7 +384,7 @@ const Workorder = ({navigation, route}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
-        width={SearchDimensions.WIDTH}
+        width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}

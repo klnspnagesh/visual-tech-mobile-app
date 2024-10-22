@@ -411,7 +411,8 @@ const Login = ({navigation, EsLintIssues}) => {
                 />
               </View> */}
 
-              <View style={LoginStyles.pinforgot}>
+              <View
+                style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
                 {/* {storedPswd && storedCompanyId && storedUser && (<View>
                   {hasPin ? <TouchableOpacity
                     onPress={() => {
