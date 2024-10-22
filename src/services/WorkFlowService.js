@@ -780,6 +780,9 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
 };
 
 export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
+  console.log(data, "called999t");
+  console.log(clientId, "called999t");
+
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -794,39 +797,46 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
                   created_date = ?, 
                   modified_date = ?, 
                   sponsor_id = ?, 
-                  work_order_workflow_id = ?,  
+                  work_order_workflow_id = ?  
               WHERE work_order_workflow_step_id = ?`,
           [
-            data?.woworkflowstepId?.mobileTranslog?.data?.work_order_id, // work_order_id
-            data?.woworkflowstepId?.workflowStepId, // workflow_step_id
+            data?.woworkflowstepId?.mobileTranslog?.data?.work_order_id || null, // work_order_id
+            data?.woworkflowstepId?.workflowStepId || null, // work_order_workflow_step_id
             data?.woworkflowstepId?.mobileTranslog?.content_note || '', // content_note
             JSON.stringify(
-              data?.woworkflowstepId?.mobileTranslog?.attachment_list || [],
+              data?.woworkflowstepId?.mobileTranslog?.attachment_list || []
             ), // attachment_id_list as a stringified array
             data?.woworkflowstepId?.mobileTranslog?.created_by || '', // created_by
             data?.woworkflowstepId?.mobileTranslog?.modified_by || '', // modified_by
             data?.woworkflowstepId?.mobileTranslog?.created_date || '', // created_date
             data?.woworkflowstepId?.mobileTranslog?.modified_date || '', // modified_date
-            data?.woworkflowstepId?.mobileTranslog?.sponsor_id, // sponsor_id
-            data?.woworkflowstepId?.mobileTranslog?.data.work_order_workflow_id, // work_order_workflow_id
+            data?.woworkflowstepId?.mobileTranslog?.sponsor_id || null, // sponsor_id
+            data?.woworkflowstepId?.mobileTranslog?.data?.workorder_workflow_id || null, // work_order_workflow_id
             clientId, // WHERE condition: work_order_workflow_step_id
           ],
           (_, results) => {
-            resolve(results);
+            if (results.rowsAffected > 0) {
+              console.log('Update successful', results);
+              resolve(results);
+            } else {
+              console.log('No rows affected');
+              reject(new Error('No rows affected'));
+            }
           },
           (_, error) => {
-            console.error(
-              'Transactions work_order_workflow Update error:',
-              error,
-            );
+            console.error('Transactions work_order_workflow Update error:', error);
             reject(error);
-          },
+          }
         );
       },
       error => {
         console.error('Transaction error:', error);
         reject(error);
-      },
+      }
     );
   });
 };
+
+
+
+

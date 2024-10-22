@@ -52,6 +52,7 @@ import TextRecognition from '@react-native-ml-kit/text-recognition';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import Strings from '../../utils/Strings';
 
 const EquipementUI = ({
   data,
@@ -106,12 +107,46 @@ const EquipementUI = ({
   const [scandata, setscanData] = React.useState('');
   const [model, setModel] = React.useState('');
   const [serial, setSerial] = React.useState('');
+  const [installDate,setInstallDate] = useState('');
+  const [datePickerModalVisible,setDatePicketModalVisible] = useState(false);
+  const [warrantyDatePickerModalVisible,setWarrantyDatePicketModalVisible] = useState(false);
+  const [warrantyDate,setWarrantyDate] = useState('');
   const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
 
   let orientation = HandleModeChange();
+
+  const handleDateConfirm = (dateVal) =>{
+    console.log('called',dateVal);
+    const date = new Date(dateVal);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
+    const day = String(date.getDate()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}`;
+    setInstallDate(formattedDate);
+
+  }
+
+  const handleDateConfirmWarranty = (dateVal) =>{
+    const date = new Date(dateVal);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
+    const day = String(date.getDate()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}`;
+    setWarrantyDate(formattedDate);
+  }
+
+  
+
+  const handleDatePickerModal = () =>{
+    setDatePicketModalVisible(!datePickerModalVisible);
+  }
+
+  const handleDatePickerModalWarranty = () =>{
+    setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
+  }
 
   // useEffect(()=>{
   //   if (IsConnected === true && params.type === 'Add') {
@@ -248,8 +283,8 @@ const EquipementUI = ({
         note: equipNote,
         sequence_id: 0,
         serial_number: equipSeqNo,
-        installed_date: EWDate,
-        warranty_date: EWDate,
+        install_date: installDate,
+        warranty_date: warrantyDate,
         active: 1,
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
@@ -258,22 +293,7 @@ const EquipementUI = ({
 
       parametersFun(inpObj);
     }
-  }, [
-    EWDate,
-    IsConnected,
-    addtionalFields,
-    equipID,
-    equipLoc,
-    equipModel,
-    equipNote,
-    equipObject?.customer_id,
-    equipObject?.manufacturer_code,
-    equipSeqNo,
-    equipType?.equipment_code,
-    manufactureID?.manufacturer_code,
-    parametersFun,
-    paramsObj,
-  ]);
+  }, [IsConnected, addtionalFields, equipID, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipObject?.manufacturer_code, equipSeqNo, equipType?.equipment_code, installDate, manufactureID?.manufacturer_code, parametersFun, paramsObj, warrantyDate]);
 
   React.useEffect(() => {
     setInputObject();
@@ -841,6 +861,89 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+
+              <View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      Install Date
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+
+                  <View
+                     style={EquipmentUiStyles.custnameInputView(
+                      highlightedFields,
+                      equipementUI_keys.Install_Date,
+                      orientation,
+                    )}
+                   >
+                    <TouchableOpacity 
+                    onPress={()=>{handleDatePickerModal()}}
+                    style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        editable={false}
+                        placeholder={'Please enter Install Date'}
+                        value={String(installDate)}
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Install_Date,
+                          );
+                          console.log(higlitField,"bi999t")
+                          setHighlightedFields(higlitField);
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+              </View>
+
+
+              <View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                    Warranty Date
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+
+                  <View
+                  style={EquipmentUiStyles.custnameInputView(
+                            highlightedFields,
+                            equipementUI_keys.Warranty_Date,
+                            orientation,
+                          )}
+                    >
+                    <TouchableOpacity 
+                    onPress={()=>{handleDatePickerModalWarranty()}}
+                    style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        editable={false}
+                        placeholder={'Please enter Warranty Date'}
+                        value={String(warrantyDate)}
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Warranty_Date,
+                          );
+                          console.log(higlitField,"bi999t")
+                          setHighlightedFields(higlitField);
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
             </View>
           )}
 
@@ -865,6 +968,21 @@ const EquipementUI = ({
           )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
+        <DateTimePickerModal
+          isVisible={datePickerModalVisible}
+          mode={Strings.DATEE}
+          onConfirm={handleDateConfirm}
+          // maximumDate={maxDate}
+          onCancel={() => handleDatePickerModal()}
+        />
+
+         <DateTimePickerModal
+          isVisible={warrantyDatePickerModalVisible}
+          mode={Strings.DATEE}
+          onConfirm={handleDateConfirmWarranty}
+          // maximumDate={maxDate}
+          onCancel={() => handleDatePickerModalWarranty()}
+        />
       </ScrollView>
     </View>
   );
