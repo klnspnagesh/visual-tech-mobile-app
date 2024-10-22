@@ -22,7 +22,7 @@ import {transactionType} from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import {uploadTransactions} from './TransactionUploader';
 import {UpdateTransactionInUUID} from './uuidOperations';
-import {UpdateWork_Order_Workflow} from './WorkFlowService';
+import {UpdateWork_Order_Workflow, UpdateWork_Order_Workflow_Steps} from './WorkFlowService';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -34,6 +34,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
+
+  console.log(transID,"chk9999ttt")
+  console.log(clientId,"chk9999ttt")
+  console.log(data,"chk9999ttt")
+  console.log(type,"chk9999ttt")
+  console.log(tableName,"chk9999ttt")
 
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -158,7 +164,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
-      await UpdateWork_Order_Workflow(data, clientId);
+      await UpdateWork_Order_Workflow_Steps(data, clientId);
       await updateWorkFlowSpetsDependcyEndPoints(
         clientId,
         data?.woworkflowstepId?.workflowStepId,

@@ -180,27 +180,27 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           reload={''}
         />
       )}
+      <View style={{width: '100%'}}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={Strings.SEARCH}
+          value={search}
+          width={'98%'}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.searchbgColor}
+          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          borderBottomWidth={2}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
+
       <EquipmentFilters
         handleWOnumberfilter={handleSnoFilter}
         handleWODatefilter={handleModelfilter}
         handleStatusFilter={handleEqTypeFilter}
       />
       <View style={EquipmentStyles.mainView}>
-        <View>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            width={SearchDimensions.WIDTH}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-
         {loading ? (
           <WorkOrderSkeleton />
         ) : (

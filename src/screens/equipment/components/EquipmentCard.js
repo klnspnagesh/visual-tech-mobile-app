@@ -190,6 +190,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
+        style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
           // Navigate to the specified screen with the updated parameters
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {

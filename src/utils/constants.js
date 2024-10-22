@@ -369,11 +369,11 @@ export const equipementUI_keys = {
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter serial number.',
-  Install_Date: 'Install Date',
+  Install_Date: 'install_date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
-  Warranty_Date: 'Warranty Date',
+  Warranty_Date: 'warranty_date',
   WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
@@ -429,6 +429,8 @@ export const equipRequiredFields = [
   'model_number',
   'serial_number',
   'note',
+  'warranty_date',
+  'install_date',
 ];
 
 export const fieldDisplayNames = {
