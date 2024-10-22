@@ -48,7 +48,7 @@ const CreateEQHeader = ({
   let orientation = HandleModeChange();
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
@@ -109,13 +109,13 @@ export default CreateEQHeader;
 
 const styles = StyleSheet.create({
   rightSideButton: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '2%',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
   leftSideView: {
-    width: (WINDOWWIDTH * 6) / 100,
+    width: '10%',
   },
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   titleView: {
     // marginLeft: 15,
-    width: (WINDOWWIDTH * 75) / 100,
+    width: '80%',
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -171,13 +171,13 @@ const styles = StyleSheet.create({
     // marginRight: 20,
   }),
   headerDetails: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
   }),
   threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
     paddingHorizontal: 10,
@@ -192,9 +192,9 @@ const styles = StyleSheet.create({
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 14) / 100,
+    width: '10%',
     alignSelf: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     marginRight: 99,
   },
 });

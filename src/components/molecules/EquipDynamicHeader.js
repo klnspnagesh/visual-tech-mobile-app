@@ -177,8 +177,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
   return (
-    <SafeAreaView>
-      <View>
+    <SafeAreaView style={{width: '100%'}}>
+      <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
@@ -280,12 +280,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: (WINDOWWIDTH * 85) / 100,
+    width: '85%',
     alignItems: 'center',
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 20) / 100,
+    width: '10%',
+    alignSelf: 'flex-end',
+    justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -317,7 +319,7 @@ const styles = StyleSheet.create({
     //   orientation === Varaitions.LANDSCAPE
     //     ? (WINDOWWIDTH * 70) / 100
     //     : (WINDOWHEIGHT * 80) / 100,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
+    width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // alignItems: 'center',
@@ -343,6 +345,6 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '5%',
   },
 });
