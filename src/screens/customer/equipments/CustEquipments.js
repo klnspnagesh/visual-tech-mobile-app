@@ -8,10 +8,7 @@ const CustEquipments = ({route, navigation, data}) => {
   const [eqptData, seteqptData] = React.useState([]);
 
   const getCustomerEquipmentList = React.useCallback(async () => {
-    // interface_number
-
     db.transaction(tx => {
-      // db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE customer_id=?',
         [route.params.custItem],
@@ -66,7 +63,6 @@ const CustEquipments = ({route, navigation, data}) => {
 
   React.useEffect(() => {
     getCustomerEquipmentList();
-    // getCustomerNotes()
   }, [getCustomerEquipmentList]);
   return (
     <View style={styles.header}>

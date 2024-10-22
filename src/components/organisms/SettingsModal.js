@@ -292,7 +292,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 18.10.2024 final
+                    App Version : Jenners ai apk
                   </Text>
                 </View>
               </View>

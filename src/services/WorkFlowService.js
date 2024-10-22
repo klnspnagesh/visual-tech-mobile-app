@@ -477,6 +477,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
           )
           .then(resp => resp.json())
           .then(async resJson => {
+            console.log(resJson, 'line987878');
             if (resJson.success) {
               await UpdateTransactionFun(
                 !!resJson?.data, // Shorter way to check if data is not null

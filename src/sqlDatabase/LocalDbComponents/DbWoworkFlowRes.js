@@ -17,7 +17,7 @@ export const getWoWorkFlow = sono => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
-
+          console.log(workordworkflowarray, 'linekjhkjhjk');
           resolve(workordworkflowarray); // Resolve the promise with the data
         },
         (_tx, error) => {

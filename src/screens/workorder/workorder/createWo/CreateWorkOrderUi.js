@@ -710,16 +710,22 @@ WHERE wo.work_order_id = ?`,
       responseLabel: responseLabel,
       responseValue: responseValue,
     });
-    console.log('values: ',responseValue)
-    let updatedWorkOrderData = { ...workOrderData };
+    console.log('values: ', responseValue);
+    let updatedWorkOrderData = {...workOrderData};
     for (let index = 0; index < responseLabel.length; index++) {
-      if (responseLabel[index] === "reason" && responseValue[index] !== "") {
+      if (responseLabel[index] === 'reason' && responseValue[index] !== '') {
         updatedWorkOrderData.reason = responseValue[index];
       }
-      if (responseLabel[index] === "description" && responseValue[index] !== "") {
+      if (
+        responseLabel[index] === 'description' &&
+        responseValue[index] !== ''
+      ) {
         updatedWorkOrderData.description = responseValue[index];
       }
-      if (responseLabel[index] === "work order name" && responseValue[index] !== "") {
+      if (
+        responseLabel[index] === 'work order name' &&
+        responseValue[index] !== ''
+      ) {
         updatedWorkOrderData.name = responseValue[index];
       }
     }
@@ -841,7 +847,7 @@ WHERE wo.work_order_id = ?`,
       return;
     } else {
       const res = await CreateWoFun();
-
+      console.log(res, 'line987987987');
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -1958,7 +1964,7 @@ WHERE wo.work_order_id = ?`,
           isVisible={visibleAI}
           workOrderData={workOrderData}
           onClose={() => setVisibleAI(false)}
-          onDiscard={()=>setVisibleAI(false)}
+          onDiscard={() => setVisibleAI(false)}
           onSave={handleModalSave}
           route={route}
           navigation={navigation}

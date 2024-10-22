@@ -518,7 +518,12 @@ const CustInfo = ({route, navigation, data}) => {
               {DetailsExpanded === true && (
                 <View>
                   <View style={WoDetailsStyles.flexAdd}>
-                    <View>
+                    <View
+                      style={{
+                        flex: 1,
+                        width: '100%',
+                        // backgroundColor: 'yellow',
+                      }}>
                       {/* <View>
                         <Text>hi</Text>
                       </View> */}
@@ -566,8 +571,15 @@ const CustInfo = ({route, navigation, data}) => {
                             )}
                           </View>
 
-                          <View style={{flexDirection: 'row'}}>
-                            <View style={{width: (WINDOWWIDTH * 80) / 100}}>
+                          <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              // backgroundColor: 'orange',
+                              width: '100%',
+                              justifyContent: 'space-between',
+                            }}>
+                            <View>
                               {item?.email && (
                                 <View>
                                   <Text style={styles.addressView(fontSize)}>
@@ -728,7 +740,7 @@ const CustInfo = ({route, navigation, data}) => {
                                       // width: (WINDOWWIDTH * 95) / 100,
                                       width:
                                         orientation === Varaitions.LANDSCAPE
-                                          ? (WINDOWHEIGHT * 87) / 100
+                                          ? (WINDOWHEIGHT * 89) / 100
                                           : (WINDOWWIDTH * 95) / 100,
                                       borderWidth: 1,
                                       borderColor: Colors.TXTINPT,

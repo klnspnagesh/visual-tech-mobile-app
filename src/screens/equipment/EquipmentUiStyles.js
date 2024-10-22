@@ -223,6 +223,7 @@ const EquipmentUiStyles = StyleSheet.create({
   EquipView: {
     marginTop: 4,
     alignSelf: 'center',
+    // marginHorizontal: FontsValues.SMALLSEMI,
     width: '97%',
   },
   custDropdown: {
@@ -325,6 +326,7 @@ const EquipmentUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
+    // backgroundColor: 'red',
     // width: (windowWidth * 93) / 100,
     // width:
     //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,

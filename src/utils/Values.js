@@ -170,6 +170,7 @@ export const SearchDimensions = {
   WIDTH2: '90%',
   WIDTH13: '13%',
   WIDTH98: '98%',
+  WIDTH99: '99%',
   WIDTH95: '95%',
   WIDTHORIENTATION: '30%',
   WIDTHAUTO: 'auto',

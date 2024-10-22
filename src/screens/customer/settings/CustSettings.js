@@ -1,4 +1,3 @@
-//customer workorders
 import React, {useState} from 'react';
 import {
   View,
@@ -46,19 +45,24 @@ const CustSettings = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
 
   const searchFilterFunction = text => {
+    console.log(text, 'Search text');
     const lowercaseText = text.toLowerCase();
+
+    // Perform the search based on name, work_order_id, and description
     const searchResults = text
       ? [...woListforFilter].filter(
           item =>
-            item?.id?.toString().toLowerCase().includes(lowercaseText) ||
-            item?.description?.toLowerCase().includes(lowercaseText) ||
-            item?.tags?.some(tag =>
-              tag.name?.toLowerCase().includes(lowercaseText),
-            ),
+            item?.work_order_id
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) || // Search by work_order_id
+            item?.description?.toLowerCase().includes(lowercaseText) || // Search by description
+            item?.name?.toLowerCase().includes(lowercaseText), // Search by name
         )
-      : woListforFilter;
-    setcustomerWorkOrders(searchResults);
-    setSearch(text);
+      : woListforFilter; // Reset to original list if search is empty
+
+    setcustomerWorkOrders(searchResults); // Update filtered results
+    setSearch(text); // Update search text
   };
 
   const getCustomerWoInfo = React.useCallback(() => {
@@ -73,10 +77,12 @@ const CustSettings = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               custWoData.push(results.rows.item(i));
             }
-
+            console.log(custWoData, 'linekgjhg');
             setcustomerWorkOrders(custWoData);
+            setWoListforFilter(custWoData); // Set filter base data
             setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
@@ -96,7 +102,7 @@ const CustSettings = ({route, navigation, data}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={'Search'}
         value={search}
-        width={SearchDimensions.WIDTH}
+        width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -104,86 +110,68 @@ const CustSettings = ({route, navigation, data}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      <ScrollView style={{height: '86%'}}>
-        <View style={{marginTop: 10}}>
+      <ScrollView style={{flex: 1, marginTop: 10}}>
+        <View>
           <View>
-            {/* <Text>testing</Text> */}
-            {customerWorkOrders?.map((item, index) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.centeredView]}
-                onPress={() => {
-                  SubNavigation({
-                    to: TOP_TABS_NAVIGATION,
-                    screen: Strings.DETAILS,
-                    params: {
-                      sono: item?.work_order_id,
-                      interfacenumber: item.interface_number,
-                      custNo: item.customer_id,
-                      customerName: route?.params?.custName,
-                      customerDesc: item.description,
-                      jobStatus: item.status,
-                      // cookies: params?.cookies,
-                      // attachment: route?.params?.custItem?.attachments,
-                      // woObject: route?.params?.custItem,
-                    },
-                    navigation: navigation,
-                  });
-                }}
-                //first is correct
-                // onPress={() => {
-                //   SubNavigation({
-                //     to: TOP_TABS_NAVIGATION,
-                //     screen: Strings.DETAILS,
-                //     params: {
-                //       sono: route?.params?.custItem?.id,
-                //       interfacenumber:
-                //         route?.params?.custItem?.interfacenumber,
-                //       custNo: route?.params?.custItem?.Customer?.id,
-                //       customerName:
-                //         route?.params?.custItem?.Customer?.name,
-                //       customerDesc: route?.params?.custItem?.description,
-                //       jobStatus: route?.params?.custItem?.status,
-                //       cookies: route?.params?.cookies,
-                //       attachment: route?.params?.custItem?.attachments,
-                //       woObject: item,
-                //     },
-                //     navigation: navigation,
-                //   });
-                // }}
-              >
-                <View style={styles.bordertextView(orientation)}>
-                  <View style={styles.nameanddate}>
-                    <View>
-                      <CustomText
-                        numberOfLines={1}
-                        txtStyle={styles.woNameText(fontSize)}
-                        text={item.name + ' #' + item?.interface_number}
-                      />
-                    </View>
+            {loading ? (
+              <WorkOrderSkeleton />
+            ) : customerWorkOrders.length === 0 ? (
+              <Text style={styles.noResultsText(fontSize)}>
+                No results found
+              </Text>
+            ) : (
+              customerWorkOrders?.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.centeredView]}
+                  onPress={() => {
+                    SubNavigation({
+                      to: TOP_TABS_NAVIGATION,
+                      screen: Strings.DETAILS,
+                      params: {
+                        sono: item?.work_order_id,
+                        interfacenumber: item.interface_number,
+                        custNo: item.customer_id,
+                        customerName: route?.params?.custName,
+                        customerDesc: item.description,
+                        jobStatus: item.status,
+                      },
+                      navigation: navigation,
+                    });
+                  }}>
+                  <View style={styles.bordertextView(orientation)}>
+                    <View style={styles.nameanddate}>
+                      <View>
+                        <CustomText
+                          numberOfLines={1}
+                          txtStyle={styles.woNameText(fontSize)}
+                          text={item.name + ' #' + item?.work_order_id}
+                        />
+                      </View>
 
-                    <View>
-                      <Text style={styles.dateView(fontSize)}>
-                        {moment(item.created_date).format(
-                          'h:mm A [on] MM/DD/YY',
-                        )}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.woCustNameandstatusView}>
-                    <View style={styles.wocustNameView}>
-                      <Text style={styles.customerTextHeading(fontSize)}>
-                        Note :
-                        <Text style={styles.customerText(fontSize)}>
-                          {item?.description}
+                      <View>
+                        <Text style={styles.dateView(fontSize)}>
+                          {moment(item.created_date).format(
+                            'h:mm A [on] MM/DD/YY',
+                          )}
                         </Text>
-                      </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text style={styles.customerTextHeading(fontSize)}>
+                          Note :
+                          <Text style={styles.customerText(fontSize)}>
+                            {item?.description}
+                          </Text>
+                        </Text>
+                      </View>
                     </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+                </TouchableOpacity>
+              ))
+            )}
           </View>
         </View>
       </ScrollView>
@@ -198,7 +186,6 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-
   woNameText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
@@ -223,7 +210,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     width: 170,
-    // marginLeft: 5,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPRO,
   }),
@@ -231,20 +217,17 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-
   bordertextView: orientation => ({
     height: 'auto',
-    // width: (WINDOWWIDTH * 96) / 100,
-
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
+        ? (WINDOWHEIGHT * 89) / 100
         : (WINDOWWIDTH * 96) / 100,
     borderWidth: 0.5,
     borderColor: 'gray',
     marginTop: 10,
-    borderRadius: 2,
-    padding: 8,
+    borderRadius: 4,
+    padding: 5,
   }),
   nameanddate: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -255,5 +238,11 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginTop: 2,
+  }),
+  noResultsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    textAlign: 'center',
+    marginTop: 20,
+    color: Colors.black,
   }),
 });
