@@ -50,6 +50,8 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 // import {configureBackgroundFetch} from '../../services/BackGroundService';
 // import BackgroundFetch from 'react-native-background-fetch';
 import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import BackgroundFetch from 'react-native-background-fetch';
+import { configureBackgroundFetch } from '../../services/BackGroundService';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -80,17 +82,18 @@ const Workorder = ({navigation, route}) => {
   };
 
   // Register the headless task
-  // const backgroundFetchHeadlessTask = async event => {
-  //   if (event.taskId) {
-  //     await uploadTransactions();
-  //     BackgroundFetch.finish(event.taskId); // Finish the background task
-  //   }
-  // };
+  const backgroundFetchHeadlessTask = async event => {
+    if (event.taskId) {
+      console.log(event.taskId,"uta999ttttt")
+      await uploadTransactions();
+      BackgroundFetch.finish(event.taskId); // Finish the background task
+    }
+  };
 
-  // BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
   // Configure and start background fetch on app startup
-  // configureBackgroundFetch();
+  configureBackgroundFetch();
 
   useEffect(() => {
     selectUUID();
@@ -104,11 +107,11 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM Transactions',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data,"nane999t")
             resolve(data);
           },
           (_, error) => {
