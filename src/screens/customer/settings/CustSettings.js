@@ -219,8 +219,7 @@ const styles = StyleSheet.create({
   },
   bordertextView: orientation => ({
     height: 'auto',
-    width:
-      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 97) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     borderWidth: 0.5,
     borderColor: 'gray',
     marginTop: 10,

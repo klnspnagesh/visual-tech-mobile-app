@@ -130,7 +130,7 @@ const AllCustomers = ({route, navigation}) => {
             onChangeText={handleSearchChange}
             placeholder={Strings.SEARCHCUSTOMER}
             placeholderTextColor={Colors.detailsSearch}
-            width={'95%'}
+            width={'98%'}
             height={SearchDimensions.HEIGHT}
             backgroundColor={Colors.searchbgColor}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -199,6 +199,7 @@ const styles = StyleSheet.create({
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
+    paddingHorizontal: 5,
   },
   iconView: {
     justifyContent: 'center',
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
 
-    paddingHorizontal: 13,
+    paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 10,

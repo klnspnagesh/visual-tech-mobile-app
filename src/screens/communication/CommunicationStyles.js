@@ -8,7 +8,7 @@ export const CommunicationsStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   headerStyle: {
-    width: '95%',
+    width: '98%',
     height: 45,
     flexDirection: 'row',
     alignSelf: 'center',

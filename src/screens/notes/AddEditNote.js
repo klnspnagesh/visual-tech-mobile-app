@@ -725,16 +725,22 @@ const AddEditNote = ({navigation, route}) => {
         </View>
         <View
           style={{
-            width: '20%',
+            // width: '5%',
+            width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
             alignSelf: 'center',
-            justifyContent: 'center',
+            // justifyContent: 'center',
             alignItems: 'flex-end',
+            // backgroundColor: 'red',
           }}>
           {route?.params?.isdetailsDel ? (
             <View
               style={{
                 flexDirection: FlexProps.DIRECTIONROW,
                 visibility: 'hidden',
+                // width: '10%',
+                // // backgroundColor: 'green',
+                // justifyContent: 'center',
+                // alignItems: 'center',
               }}>
               {route.params.isWorkflows ? (
                 <View style={NotesStyles.saveMargin2} />
@@ -994,7 +1000,7 @@ const AddEditNote = ({navigation, route}) => {
 export default AddEditNote;
 
 const styles = StyleSheet.create({
-  inlineissue: {marginTop: 11, marginRight: 30, visibility: 'hidden'},
+  inlineissue: {marginTop: 11, visibility: 'hidden'},
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -1029,11 +1035,12 @@ const styles = StyleSheet.create({
     // marginTop: 5,
   }),
   addIconNew: {marginTop: 1},
-  bookIcon: {paddingLeft: 15},
+  bookIcon: {paddingLeft: 0},
   trashMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
-    width: '100%',
+    width: '60%',
+    alignSelf: 'flex-end',
   },
   noteEditText: fontSize => ({
     // marginTop: 10,

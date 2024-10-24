@@ -335,7 +335,6 @@ export const getWorkorderPDF = async (woId, stepId) => {
       .fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'linres');
         return resJson;
       })
       .catch(_err => {});

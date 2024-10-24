@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -137,7 +138,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'linestep');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -244,7 +244,7 @@ const WorkFlowSteps = ({
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [error, setError] = React.useState('');
-
+  const [loading, setLoading] = useState(false);
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -1109,169 +1109,12 @@ const WorkFlowSteps = ({
     );
   };
 
-  // const getPdfDoc = async stepId => {
-  //   try {
-  //     let response = await getWorkorderPDF(sono, stepId); //WOID AND WORKFLOWSTEP ID
-  //     console.log(response['data']['field_values'], 'lineijeh');
-
-  //     response.data.map(async item => {
-  //       if (response.success) {
-  //         await setMapping(item['pdf']);
-  //         await setFields(item['field_values']);
-
-  //         const initialFormData = {};
-  //         fields.forEach(field => {
-  //           initialFormData[field.name] = field.default || '';
-  //         });
-  //         setFormData(initialFormData);
-  //       } else {
-  //         console.log('error');
-  //       }
-  //     });
-
-  //     const base64Pdf = mapping;
-  //     if (!base64Pdf) {
-  //       throw new Error('PDF Base64 not found');
-  //     }
-  //     const pdfBytes = Buffer.from(base64Pdf, 'base64');
-  //     const pdfDoc = await PDFDocument.load(pdfBytes);
-
-  //     return pdfDoc;
-  //   } catch (error) {
-  //     console.error('Error loading PDF document online:', error);
-  //     throw error;
-  //   }
-  // };
-  // const getPdfDoc = async stepId => {
-  //   try {
-  //     let response = await getWorkorderPDF(sono, stepId); // WOID AND WORKFLOWSTEP ID
-  //     console.log(response['data']['field_values'], 'lineijeh');
-
-  //     response.data.map(async item => {
-  //       if (response.success) {
-  //         await setMapping(item['pdf']);
-  //         await setFields(item['field_values']);
-
-  //         // Ensure fields is defined and is an array
-  //         const initialFormData = {};
-  //         if (Array.isArray(fields)) {
-  //           fields.forEach(field => {
-  //             initialFormData[field.name] = field.default || '';
-  //           });
-  //           setFormData(initialFormData);
-  //         } else {
-  //           console.log('Fields is not defined or not an array');
-  //         }
-  //       } else {
-  //         console.log('error');
-  //       }
-  //     });
-
-  //     const base64Pdf = mapping;
-  //     if (!base64Pdf) {
-  //       throw new Error('PDF Base64 not found');
-  //     }
-  //     const pdfBytes = Buffer.from(base64Pdf, 'base64');
-  //     const pdfDoc = await PDFDocument.load(pdfBytes);
-
-  //     return pdfDoc;
-  //   } catch (error) {
-  //     console.error('Error loading PDF document online:', error);
-  //     throw error;
-  //   }
-  // };
-  // const getPdfDoc = async stepId => {
-  //   try {
-  //     let response = await getWorkorderPDF(sono, stepId); // WOID AND WORKFLOWSTEP ID
-  //     console.log(response['data'], 'lineijeh'); // logging response to inspect
-
-  //     if (!response.success) {
-  //       console.log('Error in response');
-  //       return null;
-  //     }
-
-  //     // Create a new PDF document to hold the merged result
-  //     const mergedPdf = await PDFDocument.create();
-
-  //     // Initialize objects to hold form data and field values for the merged PDF
-  //     let allFieldValues = [];
-  //     const mergedFormData = {};
-
-  //     // Iterate over the response PDF array and merge them
-  //     for (const item of response.data) {
-  //       const base64Pdf = item['pdf'];
-
-  //       if (!base64Pdf) {
-  //         throw new Error('PDF Base64 not found in response');
-  //       }
-
-  //       // Set mapping based on the current item
-  //       await setMapping(item['pdf']);
-  //       console.log(item['field_values'], 'field_valuesfield_values');
-  //       // Populate field values from the current item
-  //       if (Array.isArray(item['field_values'])) {
-  //         item['field_values'].forEach(field => {
-  //           if (field.name) {
-  //             // Create a new field object to push
-  //             const fieldToPush = {
-  //               ...field,
-  //               value: field.value !== undefined ? field.value : '', // Replace undefined with ""
-  //             };
-  //             allFieldValues.push(fieldToPush);
-  //             console.log(fieldToPush, 'field'); // Log the modified field to check
-  //           } else {
-  //             console.warn('Field name is undefined or invalid', field);
-  //           }
-  //         });
-  //       } else {
-  //         console.log('Field values are not an array or undefined');
-  //       }
-
-  //       // If there are specific form data requirements, populate them here
-  //       if (item['form_data']) {
-  //         Object.keys(item['form_data']).forEach(key => {
-  //           mergedFormData[key] = item['form_data'][key]; // Aggregate form data
-  //         });
-  //       }
-
-  //       // Decode base64 PDF and load it using PDFDocument
-  //       const pdfBytes = Buffer.from(base64Pdf, 'base64');
-  //       const pdfDoc = await PDFDocument.load(pdfBytes);
-
-  //       // Copy all pages from this document into the merged PDF
-  //       const pages = await mergedPdf.copyPages(
-  //         pdfDoc,
-  //         pdfDoc.getPageIndices(),
-  //       );
-  //       pages.forEach(page => mergedPdf.addPage(page));
-  //     }
-
-  //     // Set the combined field values and form data for the merged PDF
-  //     await setFormData(mergedFormData); // Set form data for the merged PDF
-  //     await setFields(allFieldValues); // If you need to set fields separately
-
-  //     // Serialize the merged document and return the PDFDocument
-  //     const mergedPdfBytes = await mergedPdf.save();
-  //     const mergedPdfBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-  //     const mergedpdfDoc = await PDFDocument.load(mergedPdfBase64);
-  //     console.log(mergedPdfBase64, 'merged');
-
-  //     return mergedpdfDoc; // Return the merged PDF as base64 if needed
-  //   } catch (error) {
-  //     console.error('Error loading or merging PDF documents:', error);
-  //     throw error;
-  //   }
-  // };
-
   const getPdfDoc = async stepId => {
     try {
       // Make the API call to get the PDFs and their associated data
       let response = await getWorkorderPDF(sono, stepId); // Fetch PDFs with stepId
 
-      console.log(response['data'], 'lineijeh'); // Inspect the response
-
       if (!response.success) {
-        console.log('Error in response');
         return null;
       }
 
@@ -1285,35 +1128,16 @@ const WorkFlowSteps = ({
       // Iterate over the response data array to process PDFs and fields
       for (const item of response.data) {
         const base64Pdf = item['pdf'];
-
+        const fieldMappingArr = item['field_values'];
         if (!base64Pdf) {
           throw new Error('PDF Base64 not found in response');
         }
 
         // Set mapping (PDF) for each item
         await setMapping(prevMapping => [...prevMapping, base64Pdf]); // Append each base64 PDF to the state
+        await setFields(prevFields => [...prevFields, ...fieldMappingArr]); // Append all field values to the state
+        allFieldValues = [...allFieldValues, ...fieldMappingArr];
 
-        // Log and process field values
-        console.log(item['field_values'], 'field_valuesfield_values');
-        if (Array.isArray(item['field_values'])) {
-          item['field_values'].forEach(field => {
-            if (field.name) {
-              // Modify and push field into allFieldValues
-              const fieldToPush = {
-                ...field,
-                value: field.value !== undefined ? field.value : '', // Replace undefined values with empty strings
-              };
-              allFieldValues.push(fieldToPush); // Store all field values
-              console.log(fieldToPush, 'field'); // Log each field
-            } else {
-              console.warn('Field name is undefined or invalid', field);
-            }
-          });
-        } else {
-          console.log('Field values are not an array or undefined');
-        }
-
-        // Aggregate form data if available in the item
         if (item['form_data']) {
           Object.keys(item['form_data']).forEach(key => {
             mergedFormData[key] = item['form_data'][key]; // Combine form data from different items
@@ -1333,7 +1157,7 @@ const WorkFlowSteps = ({
       }
 
       // Set the combined field values and form data after processing all items
-      await setFields(prevFields => [...prevFields, ...allFieldValues]); // Append all field values to the state
+
       await setFormData(prevFormData => ({...prevFormData, ...mergedFormData})); // Merge form data with previous state
 
       // Serialize the merged PDF into bytes
@@ -1342,10 +1166,9 @@ const WorkFlowSteps = ({
       // Convert merged PDF to base64 format and log it
       const mergedPdfBase64 = Buffer.from(mergedPdfBytes).toString('base64');
       const mergedPdfDoc = await PDFDocument.load(mergedPdfBase64);
-      console.log(mergedPdfBase64, 'merged');
 
       // Return the merged PDF document
-      return mergedPdfDoc;
+      return {mergedPdfDoc, allFieldValues};
     } catch (error) {
       console.error('Error loading or merging PDF documents:', error);
       throw error;
@@ -1409,7 +1232,8 @@ const WorkFlowSteps = ({
   }
 
   const onFormSubmit = async stepId => {
-    console.log(stepId, 'line1190');
+    setLoading(true);
+
     try {
       const pdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
       RNFS.exists(pdfPath)
@@ -1417,46 +1241,37 @@ const WorkFlowSteps = ({
           if (exists) {
             // If the file exists, delete it
             return RNFS.unlink(pdfPath)
-              .then(() => {
-                console.log('File deleted');
-              })
-              .catch(err => {
-                console.log('Error deleting file:', err);
-              });
+              .then(() => {})
+              .catch(err => {});
           }
         })
-        .catch(err => {
-          console.log('Error checking file existence:', err);
-        });
+        .catch(err => {});
       const isConnected = await NetInfo.fetch().then(
         state => state.isConnected,
       );
       let pdfDoc;
       if (isConnected) {
         pdfDoc = await getPdfDoc(stepId);
-        console.log(pdfDoc, 'pdfDoc');
       } else {
         pdfDoc = await getPdfDocOffline();
         const extractedFields = await extractFieldsFromPDF(LOCAL_PDF_PATH);
         await setFields(extractedFields);
-        console.log(fields);
       }
 
-      if (!pdfDoc) {
+      if (!pdfDoc.mergedPdfDoc) {
         throw new Error('Failed to load PDF document.');
       }
 
-      const form = pdfDoc.getForm();
+      const form = pdfDoc.mergedPdfDoc.getForm();
       if (!form) {
         throw new Error('No form found in the PDF document.');
       }
 
-      const pages = pdfDoc.getPages();
+      const pages = await pdfDoc.mergedPdfDoc.getPages();
       const firstPage = pages[0];
 
-      console.log(fields, 'fieldsfields');
-      if (fields.length > 0) {
-        fields.forEach(item => {
+      if (pdfDoc.allFieldValues.length > 0) {
+        pdfDoc.allFieldValues.forEach(item => {
           const {x, y, width, height} = item.coordinates;
           if (typeof item.value === 'number' && !isNaN(item.value)) {
             return item.value.toString();
@@ -1480,15 +1295,15 @@ const WorkFlowSteps = ({
             }
           }
         });
-        const pdfBytes = await pdfDoc.save();
+        const pdfBytes = await pdfDoc.mergedPdfDoc.save();
         const pdfBytesBase64 = pdfBytes.toString('base64');
-        console.log(pdfBytesBase64, 'linepdf');
 
         await RNFS.writeFile(pdfPath, encode(pdfBytes), 'base64');
 
         await FileViewer.open(pdfPath)
           .then(() => {})
           .catch(error => {});
+        setLoading(false);
       } else {
         return;
       }
@@ -1521,6 +1336,7 @@ const WorkFlowSteps = ({
       //   params:{}
       // });
     } catch (error) {
+      setLoading(false);
       console.error('Error filling PDF1:', error);
     }
   };
@@ -3576,31 +3392,35 @@ const WorkFlowSteps = ({
               ''
             )}
 
-            <TouchableOpacity
-              onPress={() => onFormSubmit(item?.workflow_step_id)}>
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginBottom: 6,
-                }}>
+            {loading ? (
+              <ActivityIndicator size="large" color={Colors.blue7} />
+            ) : (
+              <TouchableOpacity
+                onPress={() => onFormSubmit(item?.workflow_step_id)}>
                 <View
                   style={{
                     flex: 1,
-                    height: 30,
-                    width: 100,
-                    backgroundColor: Colors.blue7,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    borderRadius: 6,
+                    marginBottom: 6,
                   }}>
-                  <Text style={{color: 'white', letterSpacing: 0.5}}>
-                    View Form{' '}
-                  </Text>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: Colors.blue7,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                    }}>
+                    <Text style={{color: 'white', letterSpacing: 0.5}}>
+                      View Form
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            )}
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>

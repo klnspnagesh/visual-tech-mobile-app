@@ -231,7 +231,7 @@ const Header = ({
   return (
     <View style={styles.container(orientation)}>
       <View style={headerStyle}>
-        <View style={styles.iconStyle(orientation)}>
+        <View style={styles.backbtnIconStyle}>
           {hideSettings || tracker || iconStatus ? (
             <TouchableOpacity
               onPress={() => {
@@ -283,7 +283,7 @@ const Header = ({
         <View
           style={[
             styles.headerVTStyle,
-            workOder ? {marginLeft: '10%'} : {marginLeft: 0},
+            workOder ? {marginLeft: '0%'} : {marginLeft: 0},
           ]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
@@ -337,8 +337,17 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: 'red',
+    width: '15%',
+    alignItems: 'flex-end',
     // marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
   }),
+  backbtnIconStyle: {
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: 'green',
+    width: '15%',
+    alignItems: 'flex-start',
+  },
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,
     fontSize: textSize,
@@ -351,6 +360,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 50,
     marginTop: 2,
+    width: '70%',
     // marginBottom: 3,
     // backgroundColor: 'green',
   },

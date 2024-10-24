@@ -157,10 +157,7 @@ const CustomerContacts = ({route, navigation}) => {
           borderRadius: 4,
           marginTop: 7,
           // marginBottom: 2,
-          width:
-            orientation === Varaitions.LANDSCAPE
-              ? (WINDOWHEIGHT * 90) / 100
-              : (WINDOWWIDTH * 96) / 100,
+          width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
           // width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
@@ -242,7 +239,7 @@ const CustomerContacts = ({route, navigation}) => {
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
           placeholderTextColor={Colors.detailsSearch}
-          width={'95%'}
+          width={'98%'}
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.searchbgColor}
           inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -300,6 +297,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingVertical: 4,
+    paddingHorizontal: 5,
   },
   iconView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -745,7 +745,7 @@ const CustInfo = ({route, navigation, data}) => {
                                       width:
                                         orientation === Varaitions.LANDSCAPE
                                           ? '98%'
-                                          : (WINDOWWIDTH * 95) / 100,
+                                          : (WINDOWWIDTH * 97) / 100,
                                       borderWidth: 1,
                                       borderColor: Colors.TXTINPT,
                                       borderRadius: 8,

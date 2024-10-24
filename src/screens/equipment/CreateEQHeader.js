@@ -64,7 +64,7 @@ const CreateEQHeader = ({
               {title ? title : route?.equipObj?.equipment_type}
             </Text>
           </View>
-          <View style={styles.rightSideView}>
+          <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
@@ -191,11 +191,12 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
-  rightSideView: {
+  rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '15%',
+    width: '10%',
+    width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
     alignSelf: 'center',
     justifyContent: 'space-around',
-    marginRight: 99,
-  },
+    // marginRight: 99,
+  }),
 });

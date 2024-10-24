@@ -213,17 +213,35 @@ const AllTechnicians = ({route, navigation}) => {
             <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
           </View>
 
-          <View>
+          <View
+            style={{
+              width: '5%',
+              // backgroundColor: 'violet',
+              alignItems: 'flex-end',
+            }}>
             <TouchableOpacity onPress={handleTechSave}>
-              <Image
+              <Icon
+                name={'save'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                color={'black'}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 3,
+
+                  // marginRight: 10,
+                }}
+              />
+              {/* <Image
                 source={SAVE}
                 style={{
                   height: increaseIconSize(IconSizes.LARGE, iconSize),
                   width: increaseIconSize(IconSizes.LARGE, iconSize),
                   marginTop: 3,
+
                   // marginRight: 10,
                 }}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
         </View>
@@ -241,7 +259,7 @@ const AllTechnicians = ({route, navigation}) => {
             onChangeText={filterTechnicians}
             placeholder={Strings.SEARCHCUSTOMER}
             placeholderTextColor={Colors.detailsSearch}
-            width={'95%'}
+            width={'98%'}
             height={SearchDimensions.HEIGHT}
             backgroundColor={Colors.searchbgColor}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -298,19 +316,18 @@ const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
-    paddingHorizontal: 10,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    paddingHorizontal: 5,
     paddingVertical: 4,
+    // backgroundColor: 'red',
   }),
-  iconView: {width: (WINDOWWIDTH * 5) / 100},
+  iconView: {width: '5%'},
   addcust: orientation => ({
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 95) / 100
-        : (WINDOWWIDTH * 85) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'orange',
   }),
   addcustText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
