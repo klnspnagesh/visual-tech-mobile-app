@@ -723,14 +723,18 @@ const CustInfo = ({route, navigation, data}) => {
                           <View
                             style={WoDetailsStyles.flexAdddetails}
                             key={index}>
-                            <View>
+                            <View style={{width: '100%', alignSelf: 'center'}}>
                               <View
                                 style={{
                                   marginTop: 4,
+                                  width: '100%',
+                                  alignSelf: 'center',
                                 }}>
                                 <View
                                   style={{
                                     flex: 1,
+                                    width: '100%',
+                                    alignSelf: 'center',
                                   }}>
                                   <View
                                     style={{
@@ -740,11 +744,12 @@ const CustInfo = ({route, navigation, data}) => {
                                       // width: (WINDOWWIDTH * 95) / 100,
                                       width:
                                         orientation === Varaitions.LANDSCAPE
-                                          ? (WINDOWHEIGHT * 89) / 100
+                                          ? '98%'
                                           : (WINDOWWIDTH * 95) / 100,
                                       borderWidth: 1,
                                       borderColor: Colors.TXTINPT,
                                       borderRadius: 8,
+                                      alignSelf: 'center',
                                     }}>
                                     <View
                                       style={{

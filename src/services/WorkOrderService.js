@@ -315,3 +315,31 @@ export const getDownloadData = async (user, sono) => {
     return res;
   } catch (error) {}
 };
+
+export const getWorkorderPDF = async (woId, stepId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+    const url =
+      // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
+      DEV_NINEPACK_URL +
+      `/pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'linres');
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};

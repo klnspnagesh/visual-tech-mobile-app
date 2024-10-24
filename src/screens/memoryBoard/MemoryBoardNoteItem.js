@@ -499,8 +499,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
         // width: (WINDOWWIDTH * 90) / 100,
         width:
           orientation === Varaitions.LANDSCAPE
-            ? (WINDOWHEIGHT * 90) / 100
-            : (WINDOWWIDTH * 90) / 100,
+            ? (WINDOWHEIGHT * 98) / 100
+            : (WINDOWWIDTH * 95) / 100,
         borderWidth: 1,
         borderColor: '#BDBDBD',
         marginTop: 5,

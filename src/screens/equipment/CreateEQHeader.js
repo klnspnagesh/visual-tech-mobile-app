@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
   },
   leftSideView: {
     width: '10%',
+    paddingLeft: 5,
   },
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   },
   titleView: {
     // marginLeft: 15,
-    width: '80%',
+    width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
   }),
   filterMain: {
     marginTop: 2,
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
+    width: '15%',
     alignSelf: 'center',
     justifyContent: 'space-around',
     marginRight: 99,

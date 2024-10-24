@@ -45,7 +45,6 @@ const CustSettings = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
 
   const searchFilterFunction = text => {
-    console.log(text, 'Search text');
     const lowercaseText = text.toLowerCase();
 
     // Perform the search based on name, work_order_id, and description
@@ -77,7 +76,7 @@ const CustSettings = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               custWoData.push(results.rows.item(i));
             }
-            console.log(custWoData, 'linekgjhg');
+
             setcustomerWorkOrders(custWoData);
             setWoListforFilter(custWoData); // Set filter base data
             setLoading(false);
@@ -216,13 +215,12 @@ const styles = StyleSheet.create({
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    width: '100%',
   },
   bordertextView: orientation => ({
     height: 'auto',
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 89) / 100
-        : (WINDOWWIDTH * 96) / 100,
+      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 97) / 100,
     borderWidth: 0.5,
     borderColor: 'gray',
     marginTop: 10,

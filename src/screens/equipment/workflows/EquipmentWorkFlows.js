@@ -446,7 +446,6 @@ const EquipmentWorkFlows = ({
           />
           {workflows?.length > 0 ? (
             <View style={{marginTop: 5, flex: 1}}>
-              {console.log(workflows, 'line078789')}
               {workflows.map((it, index) => (
                 <TouchableOpacity
                   style={{width: '100%'}}

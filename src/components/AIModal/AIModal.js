@@ -30,7 +30,7 @@ import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
-import { useFontSize } from '../FontSizeContext';
+import {useFontSize} from '../FontSizeContext';
 
 const AIModal = ({
   isVisible,
@@ -55,7 +55,6 @@ const AIModal = ({
 
   useEffect(() => {
     if (!isVisible) return;
-    console.log(workOrderData);
     const matcher = new RegExpMatcher({
       ...englishDataset.build(),
       ...englishRecommendedTransformers,
@@ -163,7 +162,6 @@ const AIModal = ({
   };
 
   const handleDiscardChanges = () => {
-    console.log('Discard Changes');
     onDiscard();
   };
 
@@ -193,19 +191,16 @@ const AIModal = ({
           <View style={styles.modalHeader}>
             <Text style={styles.headerText}>AI Changes: {label[aux]}</Text>
             <TouchableOpacity onPress={onClose}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImgStyle(
-                          iconSize,
-                        )}
-                      />
-                    </TouchableOpacity>
+              <CustomIcon
+                imageUrl={CloseImg}
+                imageStyle={styles.closeImgStyle(iconSize)}
+              />
+            </TouchableOpacity>
           </View>
           <ScrollView style={styles.modalBody}>
             {options ? (
               options.map((option, index) => (
                 <View>
-                
                   <TouchableOpacity
                     style={styles.radioButtonContainer}
                     onPress={() => handleCardClick(index)}>
@@ -217,8 +212,6 @@ const AIModal = ({
                     </Text>
                   </TouchableOpacity>
                   <Text style={styles.optionText}>{option}</Text>
-
-            
                 </View>
               ))
             ) : (
@@ -231,31 +224,25 @@ const AIModal = ({
               onPress={handleDiscardChanges}>
               <Text style={styles.buttonText}>Discard Changes</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={handleSaveAndExit}>
-                 <View style={styles.iconTextContainer}>
-              <Text style={styles.buttonText}>Save and close</Text>
-              <CustomIcon
-                        imageUrl={SaveImg}
-                        imageStyle={styles.closeImgStyle(
-                          iconSize,
-                        )}
-                      />
-                      </View>
+            <TouchableOpacity style={styles.button} onPress={handleSaveAndExit}>
+              <View style={styles.iconTextContainer}>
+                <Text style={styles.buttonText}>Save and close</Text>
+                <CustomIcon
+                  imageUrl={SaveImg}
+                  imageStyle={styles.closeImgStyle(iconSize)}
+                />
+              </View>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.button}
               onPress={handleSaveAndContinue}>
-                   <View style={styles.iconTextContainer}>
-              <Text style={styles.buttonText}>Save and continue</Text>
-              <CustomIcon
-                        imageUrl={SaveImg}
-                        imageStyle={styles.closeImgStyle(
-                          iconSize,
-                        )}
-                      />
-                      </View>
+              <View style={styles.iconTextContainer}>
+                <Text style={styles.buttonText}>Save and continue</Text>
+                <CustomIcon
+                  imageUrl={SaveImg}
+                  imageStyle={styles.closeImgStyle(iconSize)}
+                />
+              </View>
             </TouchableOpacity>
           </View>
         </View>
@@ -267,8 +254,8 @@ const AIModal = ({
 const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap', 
-    justifyContent: 'center', 
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     marginBottom: 20,
   },
   button: {
@@ -276,19 +263,18 @@ const styles = StyleSheet.create({
     padding: 10,
     margin: 5,
     borderRadius: 10,
-    borderWidth:1,
-    borderColor:'#bcbcbc',
-    minWidth: '40%', 
+    borderWidth: 1,
+    borderColor: '#bcbcbc',
+    minWidth: '40%',
     alignItems: 'center',
-  
   },
   buttonText: {
     color: 'black',
     fontSize: 12,
   },
   iconTextContainer: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
+    flexDirection: 'row',
+    alignItems: 'center',
     marginLeft: 8,
   },
   closeImgStyle: iconSize => ({
@@ -331,7 +317,7 @@ const styles = StyleSheet.create({
       height: 2,
     },
   },
-  modalHeader:{
+  modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -350,7 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 1,
     borderColor: '#cfcece',
-    color:'#141414',
+    color: '#141414',
     width: '100%',
   },
 });

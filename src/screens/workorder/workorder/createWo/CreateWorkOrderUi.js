@@ -710,7 +710,7 @@ WHERE wo.work_order_id = ?`,
       responseLabel: responseLabel,
       responseValue: responseValue,
     });
-    console.log('values: ', responseValue);
+
     let updatedWorkOrderData = {...workOrderData};
     for (let index = 0; index < responseLabel.length; index++) {
       if (responseLabel[index] === 'reason' && responseValue[index] !== '') {
@@ -847,7 +847,7 @@ WHERE wo.work_order_id = ?`,
       return;
     } else {
       const res = await CreateWoFun();
-      console.log(res, 'line987987987');
+
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,

@@ -208,8 +208,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 30,
+    // backgroundColor: 'red',
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
   },
   rightSideView: {
     // width: (WINDOWWIDTH * 10) / 100,
-    width: (WINDOWWIDTH * 8) / 100,
+    // width: '100%',
     height: 30,
     alignSelf: 'center',
     justifyContent: 'center',
