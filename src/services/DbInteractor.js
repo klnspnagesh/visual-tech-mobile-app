@@ -628,9 +628,6 @@ export const UpdateTransactionDataFunFor_Work_Flow = (
   transactionData,
   url,
 ) => {
-  console.log(clientId,"kkk999t")
-  console.log(transactionData,"kkk999t")
-  console.log(url,"kkk999t")
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -714,8 +711,6 @@ export const updateWorkorderEquipmentWOID = async (WoId, clientId) => {
 };
 
 const UpdateWork_Order_WorkflowDependency = (client_id, server_id) => {
-  console.log(client_id,"lebassss999t")
-  console.log(server_id,"lebassss999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -726,7 +721,7 @@ const UpdateWork_Order_WorkflowDependency = (client_id, server_id) => {
 
           const result = data.map(async (item, index) => {
             const TransacData = await JSON.parse(item.transaction_data);
-            console.log(TransacData,"lebassss999t")
+
             let clientID = item?.client_id;
             let url = item?.request_uri;
             let UpdatedData;
@@ -737,22 +732,21 @@ const UpdateWork_Order_WorkflowDependency = (client_id, server_id) => {
                 workorder_workflow_id: server_id,
               };
 
-            UpDatedTransData = {
-              ...TransacData,
-              data: UpdatedData,
-            };
-          }
-            console.log(UpDatedTransData,"lebassss999t")
-            const TranDataStringify =  JSON.stringify(UpDatedTransData);
+              UpDatedTransData = {
+                ...TransacData,
+                data: UpdatedData,
+              };
+            }
 
-            if (TranDataStringify !== undefined && TranDataStringify !== null ){
+            const TranDataStringify = JSON.stringify(UpDatedTransData);
+
+            if (TranDataStringify !== undefined && TranDataStringify !== null) {
               await UpdateTransactionDataFunFor_Work_Flow(
                 clientID,
                 TranDataStringify,
                 url,
               );
             }
-
           });
           try {
             // Wait for all update operations to complete

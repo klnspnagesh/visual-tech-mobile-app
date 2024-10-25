@@ -166,7 +166,7 @@ const DuplicateWoCreationModal = ({
       // });
 
       const responseData = await CreateDuplicateAsyn(data);
-console.log(responseData,"999ttt")
+
       if (responseData?.success === true) {
         Alert.alert('entered');
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);

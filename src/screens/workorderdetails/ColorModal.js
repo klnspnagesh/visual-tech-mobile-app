@@ -51,7 +51,6 @@ const ColorModal = ({
   equipmentTag,
   workflowTag,
 }) => {
-  console.log(customertag, custNo, 'kjsdhfkjhds');
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);

@@ -177,14 +177,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     // await EditTransactionFun(client_id,table_name);
-    console.log(transactions[0],"jjj999t")
-    console.log( transactions[0].transaction_data,"jjj999t")
-    console.log( transactions[0].client_id,"jjj999t")
-   
 
     let bodyData;
     let transType;
-    let clientUuid
+    let clientUuid;
     if (transactions[0].table_name === 'Notes') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -195,9 +191,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 0,
         data: jsonData,
       };
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add' ? 'Add Notes' : 'Edit Notes';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Notes'
+            : 'Edit Notes');
     } else if (transactions[0].table_name === 'work_order') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -208,11 +206,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData,
       };
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add WORK ORDER'
-          : 'Edit WORK ORDER';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add WORK ORDER'
+            : 'Edit WORK ORDER');
     } else if (transactions[0].table_name === 'equipment') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -223,11 +221,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData.data,
       };
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add Equipment'
-          : 'Edit Equipment';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Equipment'
+            : 'Edit Equipment');
     } else if (transactions[0].table_name === 'tags') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -238,33 +236,35 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData,
       };
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Tags'
+            : 'Edit Tags');
     } else if (transactions[0].table_name === 'work_order_workflow') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add work_order_workflow'
-          : 'Edit work_order_workflow';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add work_order_workflow'
+            : 'Edit work_order_workflow');
     } else if (transactions[0].table_name === 'work_order_workflow_steps') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add work_order_workflow_steps'
-          : 'Edit work_order_workflow_steps';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add work_order_workflow_steps'
+            : 'Edit work_order_workflow_steps');
     } else if (transactions[0].table_name === 'attachment') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      clientUuid = await transactions[0].client_id,
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add attachment'
-          : 'Edit attachment';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add attachment'
+            : 'Edit attachment');
     } else {
     }
 
@@ -285,7 +285,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
-console.log('main999t',result)
+
     GconsoleLog('Transaction uploaded successfully:', result);
 
     // Mark transaction as processed

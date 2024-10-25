@@ -17,7 +17,7 @@ export const getWoWorkFlow = sono => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
-          console.log(workordworkflowarray, 'sfjhgjhg');
+
           resolve(workordworkflowarray);
         },
         (_tx, error) => {
@@ -139,7 +139,7 @@ export const getworkflows = workflow_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflows.push(res.rows.item(i));
           }
-          console.log(workflows, 'lajdhf');
+
           resolve(workflows); // Resolve the promise with the data
         },
         (innerTx, error) => {
@@ -420,7 +420,7 @@ const woresponse = async sono => {
         return workorderWorkflowResponse;
       }),
     );
-    console.log(results, 'linejghkj');
+
     return results;
   } catch (error) {
     throw error;
