@@ -70,7 +70,7 @@ const DuplicateWoCreationModal = ({
   const [techn, setTech] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
-  // const [workOrderId, setWorkOrderId] = useState(null);
+  const [workOrderId, setWorkOrderId] = useState(null);
   const [woWf, setWoWf] = useState(
     selectedWork.map((item, index) => {
       return item?.work_order_workflow_id;
@@ -149,24 +149,24 @@ const DuplicateWoCreationModal = ({
     const network = await InternetConnectionCheck();
 
     if (network) {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM assignment',
-          [],
-          (_, {rows}) => {
-            const assignedData = rows.raw();
+      // db.transaction(tx => {
+      //   tx.executeSql(
+      //     'SELECT * FROM assignment',
+      //     [],
+      //     (_, {rows}) => {
+      //       const assignedData = rows.raw();
 
-            // setwoScheduledDate(data[0]);
-            // resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
+      //       // setwoScheduledDate(data[0]);
+      //       // resolve(data);
+      //     },
+      //     (_, error) => {
+      //       reject(error);
+      //     },
+      //   );
+      // });
 
       const responseData = await CreateDuplicateAsyn(data);
-
+console.log(responseData,"999ttt")
       if (responseData?.success === true) {
         Alert.alert('entered');
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
