@@ -51,6 +51,7 @@ const ColorModal = ({
   equipmentTag,
   workflowTag,
 }) => {
+  console.log(customertag, custNo, 'kjsdhfkjhds');
   const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
@@ -247,7 +248,12 @@ const ColorModal = ({
               <View>
                 <CustomText
                   txtStyle={styles.headerText(fontSize)}
-                  text={`#${equipmentId ? equipmentId : serviceId}`}
+                  // text={`#${equipmentId ? equipmentId : serviceId}`}
+                  text={`${
+                    customertag
+                      ? `#${custNo}`
+                      : `#${equipmentId ? equipmentId : serviceId}`
+                  }`}
                 />
               </View>
 

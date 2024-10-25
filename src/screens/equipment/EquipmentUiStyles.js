@@ -210,6 +210,7 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    paddingHorizontal: 5,
   }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -224,7 +225,7 @@ const EquipmentUiStyles = StyleSheet.create({
     marginTop: 4,
     alignSelf: 'center',
     // marginHorizontal: FontsValues.SMALLSEMI,
-    width: '97%',
+    width: '99%',
   },
   custDropdown: {
     marginTop: 10,
@@ -412,6 +413,7 @@ const EquipmentUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 10,
+    width: '98%',
     // backgroundColor: 'orange',
   }),
 

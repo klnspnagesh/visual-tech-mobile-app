@@ -114,12 +114,14 @@ const AddEquipment = ({route, navigation}) => {
             </View>
           </View>
         </TouchableOpacity>
-
-        <View style={styles.descView}>
-          <Text style={styles.descTextView(fontSize)}>
+      </View>
+      <View>
+        {/* <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment from below to use on this work order.
-          </Text>
-        </View>
+          </Text> */}
+        <Text style={styles.descTextView(fontSize)}>
+          Select a piece of equipment from below to use on this work order.
+        </Text>
       </View>
       <FlatList
         data={equipList}
@@ -184,7 +186,8 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
     paddingHorizontal: 10,
-    marginTop: 5,
+    // paddingTop: 5,
+    // marginTop: 5,
     textAlign: 'center',
   }),
 });

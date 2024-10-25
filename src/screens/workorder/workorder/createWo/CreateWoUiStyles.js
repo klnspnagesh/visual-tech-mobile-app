@@ -78,6 +78,9 @@ const CreateWoUiStyles = StyleSheet.create({
     // padding: 5,
     // backgroundColor: 'red',
     // paddingVertical: 4,
+    height: 37,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 6,
   },
   required: {

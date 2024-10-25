@@ -728,7 +728,7 @@ const AddEditNote = ({navigation, route}) => {
             // width: '5%',
             width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
             alignSelf: 'center',
-            // justifyContent: 'center',
+            justifyContent: 'center',
             alignItems: 'flex-end',
             // backgroundColor: 'red',
           }}>
@@ -737,8 +737,9 @@ const AddEditNote = ({navigation, route}) => {
               style={{
                 flexDirection: FlexProps.DIRECTIONROW,
                 visibility: 'hidden',
-                // width: '10%',
-                // // backgroundColor: 'green',
+                // width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
+                // // width: '10%',
+                // // // backgroundColor: 'green',
                 // justifyContent: 'center',
                 // alignItems: 'center',
               }}>
@@ -1039,7 +1040,7 @@ const styles = StyleSheet.create({
   trashMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
-    width: '60%',
+    width: '100%',
     alignSelf: 'flex-end',
   },
   noteEditText: fontSize => ({
