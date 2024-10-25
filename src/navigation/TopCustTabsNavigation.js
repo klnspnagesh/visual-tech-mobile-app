@@ -14,7 +14,7 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet, View} from 'react-native';
+import {Dimensions, StyleSheet, View} from 'react-native';
 import {Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
@@ -23,6 +23,7 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {getCustomerInfoAsync} from '../services/WorkOrderService';
 import {Status, Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -135,7 +136,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <SafeAreaView style={{flex:1}}>
+    <View style={styles.MainView}>
       <CustDynamicHeader
         title={_title}
         route={route.params}
@@ -222,6 +224,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
       </Tab.Navigator>
+    </View>
     </SafeAreaView>
   );
 };

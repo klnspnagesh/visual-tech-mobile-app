@@ -2,7 +2,7 @@
  * @format
  */
 
-import {AppRegistry, PermissionsAndroid} from 'react-native';
+import {AppRegistry, PermissionsAndroid,Platform} from 'react-native';
 import App from './App';
 import { AppProvider } from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
@@ -14,7 +14,12 @@ import {
   CHANNEL_SOUND,
 } from './src/utils/constants';
 // PermissionsAndroid.request(PermissionsAndroid.READ_PHONE_STATE);
-PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+Platform.OS === 'ios'?   PushNotification.requestPermissions({
+  alert: true,
+  badge: true,
+  sound: true,
+}):PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+
 PushNotification.createChannel(
   {
     channelId: CHANNEL_ID, // (required)
@@ -26,6 +31,7 @@ PushNotification.createChannel(
   },
   created => {},
 );
+
 
 const AppWithProvider = () => (
   <AppProvider>

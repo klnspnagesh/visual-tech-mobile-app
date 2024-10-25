@@ -9,6 +9,7 @@ import {
   TextInput,
   FlatList,
   Alert,
+  KeyboardAvoidingView,
   ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -478,6 +479,7 @@ const CreateContactModal = ({
             resetFields();
           }}
           style={styles.modalfirst}>
+            <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
@@ -666,6 +668,7 @@ const CreateContactModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
 
@@ -681,6 +684,7 @@ const CreateContactModal = ({
               handleMediaModal();
             }}
             style={styles.modalfirst}>
+              <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
             <View style={styles.centeredView}>
               <View style={styles.mediamodalView}>
                 <View style={styles.headerView}>
@@ -767,6 +771,7 @@ const CreateContactModal = ({
                 </View>
               </View>
             </View>
+            </KeyboardAvoidingView>
           </TouchableOpacity>
         </Modal>
       )}

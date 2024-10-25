@@ -66,8 +66,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
             </View>
           </TouchableWithoutFeedback>
         </TouchableOpacity>
-      </Modal>
-      {url.length > 0 && (
+        {url.length > 0 && (
         <QRGenerateModal
           isVisible={qrModal}
           requestClose={() => setQRModal(false)}
@@ -75,6 +74,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           close={close}
         />
       )}
+      </Modal>
+     
     </View>
   );
 };

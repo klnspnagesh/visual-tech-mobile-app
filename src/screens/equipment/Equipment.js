@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, ScrollView} from 'react-native';
+import {View, Text, ScrollView, SafeAreaView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -171,7 +171,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   };
 
   return (
-    <View style={EquipmentStyles.mainView}>
+    <SafeAreaView style={EquipmentStyles.mainView}>
       {!dynamicHeader && (
         <EquipDynamicHeader
           title={'Equipment Info'}
@@ -307,7 +307,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           SetActiveObject={SetWoImage}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

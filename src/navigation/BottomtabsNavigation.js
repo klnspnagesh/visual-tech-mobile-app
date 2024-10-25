@@ -111,15 +111,16 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
-
+   
     await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
   }, []);
 
   const {handleIconStatusHide} = UseAppContext();
 
+
   useEffect(() => {
     getToken();
-    PushNotification.configure({
+    PushNotification.configure({    
       onRegister: async function (token) {
         try {
           let fcmToken = '';
@@ -202,9 +203,10 @@ const BottomtabsNavigation = ({navigation, route}) => {
         PushNotificationIOS.presentLocalNotification({
           alertTitle: message.notification.title,
           alertBody: message.notification.body,
-          userInfo: message.data, // Include data if needed
+          userInfo: message.data,  // Include data if needed
         });
-      } else {
+      }
+      else{
         PushNotification.localNotification({
           channelId: CHANNEL_ID,
           title: message?.notification?.title,
@@ -216,6 +218,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           invokeApp: false,
         });
       }
+     
     });
 
     firebase.messaging().onNotificationOpenedApp(async message => {
@@ -266,7 +269,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
       <StatusBar
         translucent={true}
         backgroundColor={Colors.transparent}
-        barStyle="default"
+        barStyle='default'
       />
       <Tab.Navigator
         screenOptions={{

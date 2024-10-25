@@ -8,6 +8,7 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {Varaitions, ViewType, referenceType} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -91,7 +92,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: 10,
             reference_type: 11,
-            reference_id: EQUIPMENTID,
+            reference_id: Math.trunc(EQUIPMENTID),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -100,7 +101,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 101,
-            reference_id: mBoardProps.workflowId,
+            reference_id: Math.trunc(mBoardProps.workflowId),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -109,7 +110,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 10,
-            reference_id: mBoardProps.sono, //sono here is customernum
+            reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.workordno,
@@ -118,7 +119,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 100,
-            reference_id: mBoardProps.sono,
+            reference_id: Math.trunc(mBoardProps.sono),
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
@@ -131,9 +132,10 @@ const AddMemoryBoardNote = ({
           InpObj?.reference_type,
           InpObj?.work_order_id,
         );
-
+       
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj);
+          console.log(result,'kjsdlkfjdskf',InpObj);
 
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
@@ -172,6 +174,7 @@ const AddMemoryBoardNote = ({
         visible={handleModal}
         onRequestClose={clearDescription}>
         <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -222,7 +225,7 @@ const AddMemoryBoardNote = ({
                   <View style={styles.btnsView}>
                     <TouchableOpacity
                       style={styles.firstBtn}
-                      onPress={ModalVisible}>
+                      onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={'close'}
@@ -245,7 +248,7 @@ const AddMemoryBoardNote = ({
 
                     <TouchableOpacity
                       style={styles.secondbtn}
-                      onPress={saveMemoryBoardNote}>
+                      onPress={saveMemoryBoardNote} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={IconNames.SAVE}
@@ -270,6 +273,7 @@ const AddMemoryBoardNote = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

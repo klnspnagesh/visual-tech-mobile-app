@@ -131,6 +131,7 @@ const Videoroom = ({route, navigation}) => {
             <View style={VideoroomStyle.optionsContainer}>
               <TouchableOpacity
                 style={VideoroomStyle.optionButton}
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={_onMuteButtonPress}>
                 <Icon
                   name={isAudioEnabled ? VC_MIC : VC_MIC_OFF}
@@ -138,7 +139,7 @@ const Videoroom = ({route, navigation}) => {
                   color={Colors.white}
                 />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 style={VideoroomStyle.optionEndButton}
                 onPress={_onEndButtonPress}>
                 <Icon
@@ -150,6 +151,7 @@ const Videoroom = ({route, navigation}) => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={VideoroomStyle.optionButton}
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={_onFlipButtonPress}>
                 <Icon
                   name={VC_CAMERA_REV}

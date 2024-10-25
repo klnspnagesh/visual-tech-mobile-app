@@ -324,8 +324,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      <CameraModal
+        <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
         // navigation={navigation}
@@ -334,6 +333,8 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
       />
+      </Modal>
+    
     </View>
   );
 };

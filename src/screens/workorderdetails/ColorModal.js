@@ -176,7 +176,9 @@ const ColorModal = ({
         ) {
           await handleSuccessCase(res?.data);
         }
-      } catch (err) {}
+      } catch (err) {
+        console.log(err,'shdoifhsdoifhsd')
+      }
     } else {
       setisvalid(true);
       seterrTxt(error);

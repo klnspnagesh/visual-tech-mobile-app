@@ -15,16 +15,13 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 
 export const addMemoryBoardNoteAsync = async InpObj => {
   const network = await InternetConnectionCheck();
-
   try {
     let response = {};
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const res = await RNFetchBlob.config({
         trusty: true,
-      })
-
-        .fetch(
+      }).fetch(
           'POST',
           DEV_NINEPACK_URL + `/customer/recent/view`,
           {

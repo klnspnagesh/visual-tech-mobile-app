@@ -10,6 +10,7 @@ import {
   Alert,
   Image,
   ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -239,9 +240,8 @@ const MemoryBoardModalPreview = ({
         propagateSwipe={true}
         visible={handleModal}
         onRequestClose={clearDescription}>
-        <TouchableOpacity
-          onPress={ModalVisible}
-          style={styles.modalfirst(orientation)}>
+        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst(orientation)}>
+        <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -476,7 +476,7 @@ const MemoryBoardModalPreview = ({
 
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               {/* onPress={editmbnote(memoryBoardNote)}> */}
 
                               <View style={{flexDirection: 'row'}}>
@@ -632,7 +632,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}
@@ -679,6 +679,7 @@ const MemoryBoardModalPreview = ({
                                     },
                                     navigation: navigation,
                                   });
+                                  ModalVisible();
                                 }}>
                                 <View style={{flexDirection: 'row'}}>
                                   <Image
@@ -930,7 +931,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}
@@ -1131,7 +1132,7 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={ModalVisible} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'close'}
@@ -1422,6 +1423,7 @@ const MemoryBoardModalPreview = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

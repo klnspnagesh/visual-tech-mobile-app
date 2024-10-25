@@ -23,8 +23,8 @@ import {
   getUserFromStorageAsync,
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
-import {useIsFocused} from '@react-navigation/native';
-import {TOKEN} from '../../utils/constants';
+import {StackActions, useIsFocused} from '@react-navigation/native';
+import {LOGIN, TOKEN} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -89,12 +89,22 @@ const EnterPin = ({navigation, route}) => {
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
       );
+      console.log(user,use_passcode,pswd,company_Id,token,timeStampAsync,'enterpinpage')
+      if(user !== undefined)
+        {     
+          console.log(user,'usererwerwe')
       setStoredPswd(pswd);
       setStoredCompanyId(company_Id);
       setStoredUser(user);
       setTimeStamp(timeStampAsync);
       setTokenAsync(token);
       setUsePswLogin(use_passcode);
+        }
+        else {
+          console.log(user,'elseelse')
+          handleClearPassword();
+          navigation.navigate(LOGIN);
+         }
     };
     getUserId();
   }, []);
@@ -124,29 +134,31 @@ const EnterPin = ({navigation, route}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const pswd = await getUserFromStorageAsync(Strings.PSWD);
     const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-    if (user && pswd && company_Id) {
-      const res = await loginAsync(user, pswd, company_Id);
-      if (network) {
-        if (res.success === true) {
-          await insertWorkFlowlistFn();
-          await localdbStepSummary();
-          await localdbStepChoice();
-          await localEquipAndManufactureTypes();
-          await localdbSponsor();
-          await localdbSponsorMaintanance();
-          // Continue with the rest of your code here
+   
+      if (user && pswd && company_Id) {
+        const res = await loginAsync(user, pswd, company_Id);
+        if (network) {
+          if (res.success === true) {
+            await insertWorkFlowlistFn();
+            await localdbStepSummary();
+            await localdbStepChoice();
+            await localEquipAndManufactureTypes();
+            await localdbSponsor();
+            await localdbSponsorMaintanance();
+            // Continue with the rest of your code here
+          }
+        }
+  
+        // } else {
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
         }
       }
-
-      // } else {
-      if (res.user_name === user && res.password === pswd) {
-        SubNavigation({
-          to: Strings.HOMEPAGE,
-          params: user,
-          navigation: navigation,
-        });
-      }
-    }
+  
     // }
   };
 
@@ -167,13 +179,16 @@ const EnterPin = ({navigation, route}) => {
         });
       } else if (storedPswd && storedCompanyId) {
         refreshTokenFunction();
-        SubNavigation({
-          to: 'Homepage',
-          params: storedUser,
-          navigation: navigation,
-        });
+        navigation.dispatch(
+          StackActions.replace('Homepage', storedUser)
+      )
+        // SubNavigation({
+        //   to: 'Homepage',
+        //   params: storedUser,
+        //   navigation: navigation,
+        // });
       } else {
-        navigation.navigate('Login');
+        navigation.navigate(LOGIN);
       }
     }
   };
@@ -181,7 +196,7 @@ const EnterPin = ({navigation, route}) => {
   const clearPin = async () => {
     await deleteUserPinCode();
     await resetPinCodeInternalStates();
-    navigation.navigate('Login');
+    navigation.navigate(LOGIN);
     handleClearPassword();
   };
 
@@ -195,7 +210,7 @@ const EnterPin = ({navigation, route}) => {
       handleClearPassword();
       clearPin();
       SubNavigation({
-        to: 'Login',
+        to: LOGIN,
         params: storedUser,
         navigation: navigation,
       });

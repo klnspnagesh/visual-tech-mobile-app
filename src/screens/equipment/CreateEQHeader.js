@@ -102,7 +102,7 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
-    </SafeAreaView>
+      </SafeAreaView>
   );
 };
 export default CreateEQHeader;

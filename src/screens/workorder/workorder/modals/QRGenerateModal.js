@@ -12,6 +12,7 @@ import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
+import { CameraRoll } from "@react-native-camera-roll/camera-roll";
 
 // Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
@@ -35,30 +36,41 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         format: 'png',
         quality: 1.0,
       });
-
+  
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      await RNFS.moveFile(uri, path);
-
-      // Trigger the media scanner
+      
+      // For Android
       if (Platform.OS === 'android') {
-        RNFetchBlob.fs
-          .scanFile([{path: path, mime: 'image/png'}])
-          .then(() => {
-            Toast.showWithGravity(
-              'File downloaded successfully.',
-              Toast.LONG,
-              Toast.TOP,
-            );
-
-            // Increment count after successful download
-            setQRCodeCount(prevCount => prevCount + 1);
-
-            requestClose();
-            close();
-          })
-          .catch(err => {
-            console.error('File scan error:', err);
-          });
+        await RNFS.moveFile(uri, path);
+  
+        // Trigger the media scanner
+        await RNFetchBlob.fs.scanFile([{ path: path, mime: 'image/png' }]);
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
+  
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+  
+        requestClose();
+        close();
+      }
+      // For iOS
+      else if (Platform.OS === 'ios') {
+        await CameraRoll.save(uri, { type: 'photo' });
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
+  
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+  
+        requestClose();
+        close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);

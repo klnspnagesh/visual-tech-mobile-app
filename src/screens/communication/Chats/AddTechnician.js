@@ -201,7 +201,7 @@ const AddTechnician = ({navigation, route}) => {
               sender: userId,
             },
           },
-        };
+        }}
         try {
           const res = await pushnotifcationasync(body);
 
@@ -226,13 +226,6 @@ const AddTechnician = ({navigation, route}) => {
           navigation: navigation,
         });
         setChatId('');
-      } else {
-        ToastAndroid.showWithGravity(
-          AddTechnician_Values.Email_Fun,
-          ToastAndroid.SHORT,
-          ToastAndroid.CENTER,
-        );
-      }
     } else {
       ToastAndroid.showWithGravity(
         BEGINCHATERROR,

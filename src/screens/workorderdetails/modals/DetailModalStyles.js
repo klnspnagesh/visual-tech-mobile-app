@@ -36,8 +36,8 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadercenteredView: {
     flex: 1,
-    marginTop: 34,
-    marginRight: 10,
+    marginTop: '19%',
+    marginRight: '4%',
   },
   AddworkflowcenteredView: {
     flex: 1,

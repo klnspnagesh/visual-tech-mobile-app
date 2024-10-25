@@ -66,6 +66,9 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
+  console.log(
+    handleWorkflowHeaderCloseModal,
+    title,'DetailHeaderModalzasdasd')
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -98,7 +101,7 @@ const DetailHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
@@ -473,7 +476,7 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
-                    handleWorkFlowHeaderModal();
+                    handleWorkFlowHeaderModal()
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon
@@ -489,8 +492,7 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      {/* <CustomerModal
+         {/* <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}
@@ -498,25 +500,7 @@ const DetailHeaderModal = ({
         custNo={custId}
         navigation={navigation}
       /> */}
-      <WoStatusUpdateModal
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() => setWorkFlowStatusModalVisible(false)}
-        navigation={navigation}
-        status={route?.jobStatus}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-        // status={route?.jobStatus}
-        // sono={route?.sono}
-        // handleNewStatusPush={handleNewStatusPush}
-        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <AttachPickerModal
+       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
@@ -526,6 +510,18 @@ const DetailHeaderModal = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
+      
+      </Modal>
+      <MediaAddModal
+        mediamodalVisible={addMediaModalVisible}
+        handleCloseModal={() => setaddMediaModalVisible(false)}
+        navigation={navigation}
+        // status={route?.jobStatus}
+        // sono={route?.sono}
+        // handleNewStatusPush={handleNewStatusPush}
+        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+    
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
@@ -544,6 +540,15 @@ const DetailHeaderModal = ({
         RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
         cameraFlip={videoSwitch}
+      />
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
     </View>
   );

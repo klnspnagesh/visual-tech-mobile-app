@@ -1,5 +1,6 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
+import { Platform } from 'react-native';
 
 export const storeLocalDeviceAttachments = async (
   fileName,
@@ -8,8 +9,10 @@ export const storeLocalDeviceAttachments = async (
   const folderName = 'ninepack';
 
   // Get the external storage directory (you can change the location as needed)
-  const externalDir = RNFS.ExternalDirectoryPath;
-  const folderPath = `${externalDir}/${folderName}`;
+  const isAndroid = Platform.OS === 'android';
+  const baseDir = isAndroid ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+  // const externalDir = RNFS.ExternalDirectoryPath;
+  const folderPath = `${baseDir}/${folderName}`;
   const filePath = `${folderPath}/${fileName}`;
 
   try {

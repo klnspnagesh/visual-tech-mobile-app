@@ -5,7 +5,7 @@ const insertOrReplaceBulkObjects = async tableData => {
   try {
     // Start a transaction
 
-    await executeSql('BEGIN TRANSACTION');
+    // await executeSql('BEGIN TRANSACTION');
 
     // Loop through each table data object and insert or replace it in the table
     for (let i = 0; i < tableData.length; i++) {

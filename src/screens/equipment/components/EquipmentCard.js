@@ -344,6 +344,37 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                     />
                   </TouchableOpacity>
                 )}
+              </View>
+
+              {tagViewExpanded && tagsArr?.length > 1 && (
+                <View style={Workorderstyles.tagSecondView}>
+                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
+                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
+                      {chunk.map(it => (
+                        <TagItems
+                          key={it.id}
+                          it={it}
+                          item={item}
+                          handlerClick={handlerClick}
+                          handlerLongClick={handlerLongClick}
+                        />
+                      ))}
+                      {rowIndex ===
+                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
+                        <TouchableOpacity
+                          onPress={() => settagViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                          <Icon
+                            name="chevron-up-outline"
+                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                            color={Colors.black2}
+                            style={Workorderstyles.ChevronupIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              )}
               </View> */}
             </View>
           )}
@@ -400,7 +431,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 ),
               )}
               {imageViewExpanded === true && (
-                <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
+                <TouchableOpacity onPress={() => setimageViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <Icon
                     name="chevron-up-outline"
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

@@ -249,8 +249,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
         />
-      </View>
-      <SoStatusModal
+         <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
         status={route?.jobStatus}
@@ -258,7 +257,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-    </SafeAreaView>
+      </View>
+     </SafeAreaView>
   );
 };
 export default EquipDynamicHeader;

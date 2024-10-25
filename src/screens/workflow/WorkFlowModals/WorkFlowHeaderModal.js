@@ -44,6 +44,9 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  console.log(
+    handleWorkflowHeaderCloseModal,
+    title,'DetailHeaderModalzasdasd')
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
@@ -63,7 +66,7 @@ const WorkFlowHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
@@ -166,7 +169,7 @@ const WorkFlowHeaderModal = ({
                   </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity onPress={() => shareFun(item)}>
+                <TouchableOpacity onPress={() => shareFun(item)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}
@@ -201,7 +204,15 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
+       
+      {/* <AddWorkFlowModal
+        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
+        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        navigation={navigation}
+        route={route}
+      /> */}
+      </Modal>  
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
@@ -210,14 +221,7 @@ const WorkFlowHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      {/* <AddWorkFlowModal
-        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
-        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-        navigation={navigation}
-        route={route}
-      /> */}
+      />   
     </View>
   );
 };

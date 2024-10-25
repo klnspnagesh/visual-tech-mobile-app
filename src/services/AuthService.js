@@ -24,16 +24,17 @@ import {
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
 } from '../utils/constants';
-import {saveUserInLocalStorageAsync} from './LocalStorage';
-import {getUserFromStorageAsync} from './LocalStorage';
+import { saveUserInLocalStorageAsync } from './LocalStorage';
+import { getUserFromStorageAsync } from './LocalStorage';
 
-import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
 
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import {Alert} from 'react-native';
+import { Alert } from 'react-native';
+import { google } from 'googleapis';
 
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
@@ -45,7 +46,7 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+          `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
           {
             // https://vtapi-dev.azurewebsites.net/auth/124/124/company/2?ip_address=1&os=1&device=1&app_type=virtual%20tech%20mobile
             'Content-Type': CONTENT_TYPE,
@@ -78,7 +79,7 @@ export const loginAsync = async (username, password, companyId) => {
       const success = await findByUserName(username, password);
       return success;
     }
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const middlewareloginAsync = async (clientCode, integrationCode) => {
@@ -132,10 +133,10 @@ export const loginUserDataAsync = async () => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 //need to conform
@@ -420,7 +421,7 @@ export const getContactsAsync = async () => {
         return technicians;
       }
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -447,9 +448,9 @@ export const readMailsFromCust = async inpObj => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const createConversationAsync = async name => {
@@ -471,7 +472,7 @@ export const createConversationAsync = async name => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -495,7 +496,7 @@ export const addParticipant = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -567,7 +568,7 @@ export const pushnotifcationasync = async inpObj => {
       })
       .catch(_err => {});
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const wopushnotifcationasync = async inpObj => {
@@ -695,26 +696,32 @@ export const getMediaCenterGalleryAsync = async user => {
     .then(resJson => {
       return resJson.data;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
 export const getDeviceDetailsList = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
     })
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.data;
-    })
-    .catch(_err => {});
-  return res;
+      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson.data,'resJson.data')
+        return resJson.data;
+      })
+      .catch(_err => { });
+    return res;
+  } catch (error) {
+    console.log(error,'resJson.data')
+  }
+ 
 };
 
 export const addDeviceDetailsfun = async inpObj => {
@@ -736,11 +743,16 @@ export const addDeviceDetailsfun = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'ajfksdjfkjsd')
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => {
+        console.log(_err, 'ajfksdjfkjsd')
+      });
     return res;
-  } catch (error) {}
+  } catch (error) { 
+    console.log(error,'addDeviceDetailsfun')
+  }
 };
 
 export const removeParticipants = async (token, user) => {
@@ -763,7 +775,7 @@ export const removeParticipants = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 
@@ -786,7 +798,7 @@ export const deleteCoversation = async token => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => {});
+    .catch(_err => { });
   return res;
 };
 

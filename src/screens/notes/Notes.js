@@ -299,7 +299,7 @@ const Notes = ({route, navigation}) => {
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -308,7 +308,7 @@ const Notes = ({route, navigation}) => {
               />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(1)}>
+            <TouchableOpacity onPress={() => navigation.pop(1)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -324,6 +324,7 @@ const Notes = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity
+          hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={() => {
               // SubNavigation({
               //   to: ADDEDITNOTE,

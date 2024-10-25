@@ -265,7 +265,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
         <View style={CreateWoUiStyles.savebtn}>
           {!spinnerSave ? (
-            <TouchableOpacity onPress={onSaveEditFun}>
+            <TouchableOpacity onPress={onSaveEditFun} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <Icon
                 name={'save'}
                 size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -279,7 +279,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       </View>
 
       <View style={styles.headerBottomLine} />
-      <ScrollView>
+      <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View>
           <TouchableOpacity
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}>
@@ -462,7 +462,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                               </Text>
                             </View>
                           </View>
-                          <TouchableOpacity
+                          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                             onPress={() => {
                               setEditContactModal(!editContactModal);
                               handleEditDetails(data);

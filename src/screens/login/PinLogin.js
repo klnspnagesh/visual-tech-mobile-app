@@ -19,7 +19,7 @@ import PINCode, {
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {useIsFocused} from '@react-navigation/native';
+import {StackActions, useIsFocused} from '@react-navigation/native';
 import {
   FontStyle,
   FontsFamily,
@@ -93,11 +93,14 @@ const PinLogin = ({navigation}) => {
   const finishProcess = async () => {
     const hasPinApp = await hasUserSetPinCode();
     if (hasPinApp) {
-      SubNavigation({
-        to: 'Homepage',
-        params: storedUser,
-        navigation: navigation,
-      });
+      navigation.dispatch(
+        StackActions.replace('Homepage', storedUser)
+    )
+      // SubNavigation({
+      //   to: 'Homepage',
+      //   params: storedUser,
+      //   navigation: navigation,
+      // });
       handleSetPassword();
     }
   };

@@ -262,6 +262,7 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
+        console.log(res,'WoresWores')
 
         const item = JSON.parse(res);
 
@@ -291,7 +292,6 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -310,7 +310,10 @@ const Workorder = ({navigation, route}) => {
         // Download attachment
         const attachments = await downloadAttachmentsAsync(input);
         const conpanyId = await getUserFromStorageAsync('companyId');
-
+        console.error(
+          'attachments',
+          attachments
+        );
         for (const attachment of attachments) {
           for (const operation of attachment) {
             // Perform operations on each attachment
@@ -326,7 +329,7 @@ const Workorder = ({navigation, route}) => {
                 'original_' + operation.filename,
                 operation.content,
               );
-
+            
             const attachmentsUpload = await insertAttachment(
               operation,
               localfileattachmentsthumbnail,

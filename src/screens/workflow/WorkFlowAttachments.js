@@ -263,7 +263,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               </View>
             ))}
             {imageViewExpanded === true && (
-              <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
+              <TouchableOpacity onPress={() => setimageViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <Icon
                   name={IconNames.CHEVRONUPOUTLINE}
                   size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

@@ -48,7 +48,6 @@ import {
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -266,7 +265,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipID,
+        equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -462,7 +461,7 @@ const EquipementUI = ({
 
       setImage(true);
       setscanData(dataI.uri);
-      await recognizeText(dataI.uri);
+      // await recognizeText(dataI.uri);
       handleclose();
       // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
@@ -473,40 +472,40 @@ const EquipementUI = ({
     } catch (error) {}
   };
 
-  const recognizeText = async imageUri => {
-    try {
-      const result = await TextRecognition.recognize(imageUri);
+  // const recognizeText = async imageUri => {
+  //   try {
+  //     const result = await TextRecognition.recognize(imageUri);
 
-      const recognizedText = result.blocks.map(block => block.text).join('\n');
-      setText(recognizedText);
-      const modelMatch = result.text.match(
-        /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
-      );
-      if (modelMatch && modelMatch[1]) {
-        const modelValue = modelMatch[1].trim();
+  //     const recognizedText = result.blocks.map(block => block.text).join('\n');
+  //     setText(recognizedText);
+  //     const modelMatch = result.text.match(
+  //       /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
+  //     );
+  //     if (modelMatch && modelMatch[1]) {
+  //       const modelValue = modelMatch[1].trim();
 
-        setModel(modelValue);
-      } else {
-      }
-      const serialMatch = result.text.match(
-        /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
-      );
-      if (serialMatch && serialMatch[1]) {
-        const serialValue = serialMatch[1].trim();
+  //       setModel(modelValue);
+  //     } else {
+  //     }
+  //     const serialMatch = result.text.match(
+  //       /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
+  //     );
+  //     if (serialMatch && serialMatch[1]) {
+  //       const serialValue = serialMatch[1].trim();
 
-        setSerial(serialValue);
-      } else {
-      }
-      // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
-      // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
-    } catch (error) {
-      // ToastAndroid.show('text...', ToastAndroid.SHORT);
-    }
-  };
+  //       setSerial(serialValue);
+  //     } else {
+  //     }
+  //     // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
+  //     // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
+  //   } catch (error) {
+  //     // ToastAndroid.show('text...', ToastAndroid.SHORT);
+  //   }
+  // };
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      <ScrollView>
+      <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
@@ -827,7 +826,7 @@ const EquipementUI = ({
                       {/* <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
+                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
@@ -846,7 +845,7 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
+                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}

@@ -43,7 +43,7 @@ const EquipmentHeaderModal = ({
           <View style={styles.wfHeadercenteredView}>
             <TouchableWithoutFeedback style={styles.wfHeadermodalView}>
               <View style={styles.wfHeadermodalView}>
-                <TouchableOpacity>
+                <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                   <View style={styles.headerModal}>
                     <Icon
                       name={'share-social'}

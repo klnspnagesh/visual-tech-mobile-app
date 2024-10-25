@@ -626,7 +626,7 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-
+console.log(woDetails,'adlfhlfhjdhfjsdhfkjhsd')
     const customers = await fetchCustomerDetails(customer);
 
     const tags = await fetchTagDetails(workorder);
@@ -710,7 +710,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     //     }
 
     let serviceOrder = woDetails.map(details => ({
-      id: details.work_order_id,
+      id: Math.trunc(details.work_order_id),
       interfacenumber: details.interface_number,
       contact_id: details.contact_id,
       description: details.description || '',

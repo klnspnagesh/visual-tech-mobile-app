@@ -54,7 +54,7 @@ const ErrorMsgModal = ({...props}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={props.props}>
+                      <TouchableOpacity style={{}} onPress={props.props} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(

@@ -16,16 +16,14 @@
     "@haskkor/react-native-pincode": "^1.22.6",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^1.18.1",
-    "@react-native-clipboard/clipboard": "^1.11.2",
+    "@react-native-camera-roll/camera-roll": "^7.8.3",
     "@react-native-community/checkbox": "^0.5.17",
     "@react-native-community/cli-platform-android": "^11.3.1",
     "@react-native-community/datetimepicker": "^7.6.2",
     "@react-native-community/netinfo": "^9.4.1",
-    "@react-native-community/progress-bar-android": "^1.0.5",
     "@react-native-community/push-notification-ios": "^1.11.0",
-    "@react-native-firebase/app": "^18.2.0",
-    "@react-native-firebase/messaging": "^18.2.0",
-    "@react-native-ml-kit/text-recognition": "^1.2.1",
+    "@react-native-firebase/app": "^20.4.0",
+    "@react-native-firebase/messaging": "^20.4.0",
     "@react-native-voice/voice": "^3.2.4",
     "@react-navigation/bottom-tabs": "^6.5.7",
     "@react-navigation/material-top-tabs": "^6.6.3",
@@ -46,7 +44,6 @@
     "react-native-action-button": "^2.8.5",
     "react-native-background-fetch": "^4.2.5",
     "react-native-bitmap-color-picker": "^1.0.3",
-    "react-native-blob-util": "^0.19.1",
     "react-native-camera": "^4.2.1",
     "react-native-compressor": "^1.8.17",
     "react-native-datepicker": "^1.7.2",
@@ -73,9 +70,7 @@
     "react-native-network-info": "^5.2.1",
     "react-native-pager-view": "^6.2.0",
     "react-native-paper": "^5.10.4",
-    "react-native-pdf": "^6.7.1",
-    "react-native-permissions": "^3.8.3",
-    "react-native-pin-view": "^3.0.3",
+    "react-native-permissions": "^4.1.5",
     "react-native-push-notification": "^8.1.1",
     "react-native-qrcode-scanner": "^1.5.5",
     "react-native-qrcode-svg": "^6.3.1",
@@ -105,12 +100,11 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@babel/preset-env": "^7.20.0",
-    "@babel/runtime": "^7.20.0",
+    "@babel/runtime": "^7.25.6",
     "@react-native-community/eslint-config": "^3.2.0",
     "@tsconfig/react-native": "^2.0.2",
     "@types/jest": "^29.2.1",
     "@types/react": "^18.0.24",
-    "@types/react-native-push-notification": "^8.1.1",
     "@types/react-native-vector-icons": "^6.4.18",
     "@types/react-test-renderer": "^18.0.0",
     "babel-jest": "^29.2.1",
@@ -123,5 +117,13 @@
   },
   "jest": {
     "preset": "react-native"
-  }
+  },
+  "reactNativePermissionsIOS": [
+    "LocationAccuracy",
+    "LocationAlways",
+    "LocationWhenInUse",
+    "MediaLibrary",
+    "Notifications",
+    "PhotoLibrary"
+  ]
 }

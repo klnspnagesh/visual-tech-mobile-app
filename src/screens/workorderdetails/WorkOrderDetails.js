@@ -8,6 +8,7 @@ import {
   FlatList,
   Linking,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import {
   Collapse,
@@ -40,6 +41,7 @@ import {
   BottomTabValues,
   WINDOWWIDTH,
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 // import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
@@ -1653,7 +1655,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
           <View style={WoDetailsStyles.spacingView} />
-
+{/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
           <CreateContactModal
             handleModalContact={() => {
               setCreateContactModal(false);
@@ -1757,8 +1759,9 @@ const WorkOrderDetails = ({route, navigation}) => {
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
         </View>
+       
       )}
-    </ScrollView>
+    </ScrollView>         
   );
 };
 

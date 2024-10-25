@@ -77,7 +77,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
 
   return (
-    <SafeAreaView>
       <View>
         <View style={styles.subView}>
           <View style={styles.backButtonView}>
@@ -126,7 +125,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   ) : (
                     <View>
                       {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity onPress={handleIconPress}>
+                        <TouchableOpacity onPress={handleIconPress} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                           <Icon
                             name={'pencil'}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -159,7 +158,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         </View>
         <View style={styles.borderLine(orientation)} />
       </View>
-    </SafeAreaView>
   );
 };
 export default CustDynamicHeader;

@@ -85,6 +85,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, [getUserFromStorage]);
 
   const handleLogoutModal = () => {
+    console.log('lsdjflksjdflkj');
+
     handleOpenLogoutModal();
     handleUsePasswordLogin();
   };
@@ -100,6 +102,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handlePinManager = async () => {
     const hasPinApp = await hasUserSetPinCode();
+    ModalVisible();
     if (hasPinApp) {
       SubNavigation({
         to: ENTERPIN,
@@ -299,14 +302,18 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-
-      <ChangePasswordModal
+        {logoutModalStatus && (
+        <LogoutModal
+          navigation={navigation}
+          handlePswdModal={() => setchangePswdModalVisible(false)}
+          ModalVisible = {ModalVisible}
+        />
+      )}   
+       <ChangePasswordModal
         handlePswdModal={() => setchangePswdModalVisible(false)}
         handleModal={changePswdModalVisible}
         navigation={navigation}
       />
-
       <TextManagerModal
         handlePswdModal={() => setTextManagerModal(false)}
         handleModal={textManagerModal}
@@ -322,13 +329,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         onClose={() => setMessageDialogVisible(false)}
         navigation={navigation}
       />
-
-      {logoutModalStatus && (
-        <LogoutModal
-          navigation={navigation}
-          handlePswdModal={() => setchangePswdModalVisible(false)}
-        />
-      )}
+      </Modal>  
+     
     </ScrollView>
   );
 };

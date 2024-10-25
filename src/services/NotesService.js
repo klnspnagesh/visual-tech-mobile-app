@@ -22,6 +22,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { Alert } from 'react-native';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -103,7 +104,6 @@ export const addWorkFlowNotesAsync = async (
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       const url = requestUrl;
 
       const response = await RNFetchBlob.config({

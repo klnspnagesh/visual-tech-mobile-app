@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
+  Platform,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -32,8 +33,10 @@ import {
 } from '../../services/LocalStorage';
 import {ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisible}) => {
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -42,22 +45,37 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     handleHideResetPin,
     usePasswordLogin,
     handleShowResetPin,
+    handleClearPassword
   } = state;
 
+  const clearAsyncStorage = async () => {
+    try {
+      await AsyncStorage.clear();
+    } catch (e) {
+      // handle error
+    }
+  }; 
+  
   const logoutFun = async () => {
+    console.log('lsdjflksjdflkj');
     await removeUserFromStorageAsync('DownloadCount');
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
 
     if (hasPin && usePasswordLogin) {
+      handleCloseLogoutModal();
+      ModalVisible();
+      handleHideResetPin();
+    //   navigation.dispatch(
+    //     StackActions.replace('Authpage', '')
+    // )
       SubNavigation({
         to: ENTERPIN,
         params: '',
         navigation: navigation,
       });
-      handleCloseLogoutModal();
-      handleHideResetPin();
+     
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {

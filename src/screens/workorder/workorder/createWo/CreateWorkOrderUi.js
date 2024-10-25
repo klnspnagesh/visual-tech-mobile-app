@@ -8,6 +8,7 @@ import {
   TextInput,
   TouchableWithoutFeedback,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -985,7 +986,7 @@ WHERE wo.work_order_id = ?`,
 
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
-              <TouchableOpacity
+              <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={() => {
                   ValidationsFun();
                 }}>
@@ -1002,8 +1003,7 @@ WHERE wo.work_order_id = ?`,
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-
-        <ScrollView>
+        <ScrollView automaticallyAdjustKeyboardInsets={true}>
           <TouchableWithoutFeedback>
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>

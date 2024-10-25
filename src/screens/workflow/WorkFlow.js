@@ -782,7 +782,7 @@ const WorkFlow = ({
 
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+      if (Math.trunc(workflow.work_order_workflow_id) === Math.trunc(workflowIdToUpdate)) {
         SetmemoryBoardObject({
           ...workflow,
           isInMemoryBoard: true,
@@ -795,7 +795,7 @@ const WorkFlow = ({
         return workflow;
       }
     });
-
+    console.log(updatedWorkflows,'lkajfkljsdkfjksd')
     setworkflows(updatedWorkflows);
   };
 
@@ -989,7 +989,7 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-
+{console.log(it.isInMemoryBoard,'isInMemoryBoardisInMemoryBoard',isInMemoryBoard)}
                         {it.isInMemoryBoard || isInMemoryBoard ? (
                           <TouchableOpacity
                             onPress={() => {
