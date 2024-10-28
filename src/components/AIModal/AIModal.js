@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import axios from 'axios';
 import {
@@ -166,20 +167,30 @@ const AIModal = ({
   };
 
   const handleSaveAndExit = () => {
-    const selectedOption = options.find((option, index) => checkedState[index]);
-    onSave(responseLabel, responseValue);
-    onClose();
+    try{
+      const selectedOption = options.find((option, index) => checkedState[index]);
+      onSave(responseLabel, responseValue);
+      onClose();
+    }catch(error){
+      setShowError(true);
+    }
+   
   };
 
   const handleSaveAndContinue = () => {
-    if (aux === value.length) {
+    try{
+      if (aux === value.length) {
       onSave(responseLabel, responseValue);
       onClose();
     } else {
       setAux(prevAux => prevAux + 1);
     }
+  }catch(error){
+    setShowError(true);
+  }
   };
   const {fontSize, iconSize} = useFontSize();
+  const [showError, setShowError] = useState(false);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -247,11 +258,72 @@ const AIModal = ({
           </View>
         </View>
       </View>
+      <Modal
+        transparent={true}
+        visible={showError}
+        animationType="slide"
+        onRequestClose={handleClose}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
+            <Text style={styles.title}>Error</Text>
+            <Text style={styles.message}>Error. Please try again later.</Text>
+            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+              <Text style={styles.closeButtonText}>Cerrar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </Modal>
+    
   );
 };
 
 const styles = StyleSheet.create({
+  showButton: {
+    backgroundColor: '#007bff',
+    padding: 10,
+    borderRadius: 5,
+  },
+  showButtonText: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modal: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 8,
+    width: '80%',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'red',
+    marginBottom: 10,
+  },
+  message: {
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  closeButton: {
+    backgroundColor: 'red',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  closeButtonText: {
+    color: '#fff',
+    fontSize: 16,
+  },
   buttonContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
