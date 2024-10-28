@@ -39,20 +39,7 @@ const TechnicianModal = ({...props}) => {
   const navigation = useNavigation();
   let orientation = HandleModeChange();
 
-  // const deleteTechFormDetails = async () => {
-  //   if (props.techItem.length > 1) {
-  //     const removeDetailsTech = deleteWoAssignment(
-  //       props.selectedId,
-  //       props.woId,
-  //     );
-  //     if (removeDetailsTech === true) {
-  //       Alert.alert('Deleted successfully');
-  //       // props.props3;
-  //     }
-  //   } else {
-  //     Alert.alert('Atleast one technician is needed');
-  //   }
-  // };
+  
   return (
     <View>
       <Modal

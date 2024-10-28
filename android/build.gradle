@@ -16,9 +16,9 @@ buildscript {
          maven { url "https://artifactory.img.ly/artifactory/imgly" }
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:7.3.1")
+        classpath('com.android.tools.build:gradle:7.4.2')
         classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.10"
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.21'
         classpath 'ly.img.android.sdk:plugin:10.4.1'
         classpath 'com.google.gms:google-services:4.3.15'
     }

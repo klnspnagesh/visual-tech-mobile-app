@@ -78,7 +78,7 @@ import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import {Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -398,30 +398,16 @@ const WorkOrderDetails = ({route, navigation}) => {
     return wotechs.filter(tech => tech !== null); // Filter out null results if any
   };
 
-  // const deleteTechFormDetails = async () => {
-  //   if (props.techItem.length > 1) {
-  //     const removeDetailsTech = deleteWoAssignment(
-  //       props.selectedId,
-  //       props.woId,
-  //     );
-  //     if (removeDetailsTech === true) {
-  //       Alert.alert('Deleted successfully');
-  //       // props.props3;
-  //     }
-  //   } else {
-  //     Alert.alert('Atleast one technician is needed');
-  //   }
-  // };
 
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
-    // if (removeDetailsTech > 0) {
+    if (removeDetailsTech > 0) {
     const deletedTech = WoTechinicians.filter(item => item.id !== techId);
     setWoTechinicians(deletedTech);
     // Alert.alert('Delete successfully');
     setTechnicianModalVisible(false);
     // props.props3;
-    // }
+    }
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
@@ -661,6 +647,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   setCreateContactModal(!createContactModal);
   //   setContactObj(item);
   // };
+
 
   const contactModalOpen = async item => {
     setContactObj(item);
@@ -1732,12 +1719,12 @@ const WorkOrderDetails = ({route, navigation}) => {
           )}
           <TechnicianModal
             props={() => setTechnicianModalVisible(false)}
+            deleteTechFormDetails={deleteTechFormDetails}
             props3={TechnicianModalVisible}
             technicianName={techName}
             techItem={WoTechinicians}
             selectedId={techId}
             woId={sono}
-            deleteTechFormDetails={deleteTechFormDetails}
             // customerName={custName}
             // customerdesc={CustDesc}
             // custNo={CustNo}

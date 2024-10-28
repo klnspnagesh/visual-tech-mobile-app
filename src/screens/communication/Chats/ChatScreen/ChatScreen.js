@@ -160,10 +160,6 @@ const ChatScreen = ({route, navigation}) => {
         notification: {
           title: userId,
           body: message,
-          // sound: CHANNEL_SOUND,
-          // priority: Importance.HIGH,
-          // show_in_foreground: true,
-          // content_available: true,
         },
         data: {
           type: CHATSCREEN,
@@ -176,7 +172,7 @@ const ChatScreen = ({route, navigation}) => {
           // conversationId.sendMessage(message);
           Alert.alert(res?.error?.message)
           setMessage('');
-          setMsgLoading(false);
+          setMsgLoading(false);           
         }
         else{
           {
