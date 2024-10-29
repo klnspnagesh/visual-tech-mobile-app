@@ -475,20 +475,69 @@ const EquipmentWorkFlows = ({
                   }}>
                   <View style={styles.bordertextView(orientation)}>
                     <View style={styles.nameanddate}>
-                      <View style={{flexDirection: 'row'}}>
-                        <CustomText
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          // backgroundColor: 'red',
+                          width: '60%',
+                          overflow: 'hidden',
+                        }}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            // backgroundColor: 'red',
+                            width: '100%',
+                          }}>
+                          <View style={{width: 'auto', maxWidth: '50%'}}>
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALLMEDIUM,
+                                  fontSize,
+                                ),
+                                color: Colors.black2,
+                                letterSpacing: LettersSpacing.NORMAL,
+                              }}>
+                              {it.name}
+                            </Text>
+                          </View>
+
+                          <View
+                            style={{
+                              width: 'auto',
+                              maxWidth: '50%',
+                              marginLeft: 5,
+                            }}>
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALLMEDIUM,
+                                  fontSize,
+                                ),
+                                color: Colors.black2,
+                                letterSpacing: LettersSpacing.NORMAL,
+                              }}>
+                              {'#' + it?.interface_number}
+                            </Text>
+                          </View>
+                        </View>
+                        {/* <CustomText
                           txtStyle={styles.woNameTextmain(fontSize)}
                           numberOfLines={1}
                           text={it.name}
                         />
                         <CustomText
                           numberOfLines={1}
-                          txtStyle={styles.woNameText(fontSize)}
-                          text={'#' + it?.interface_number}
-                        />
+                          txtStyle={styles.woNameTextsubmain(fontSize)}
+                          text={
+                            '#dssdsdsdssdsdsdsdsdssd' + it?.interface_number
+                          }
+                        /> */}
                       </View>
 
-                      <View>
+                      <View style={{width: '40%', alignItems: 'flex-end'}}>
                         <Text style={styles.dateView(fontSize)}>
                           {moment(it.created_date).format(
                             'h:mm A [on] MM/DD/YY',
@@ -604,8 +653,20 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    width: 'auto',
+    // width: 'auto',
+    width: '100%',
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    backgroundColor: 'orange',
+  }),
+  woNameTextsubmain: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    // width: 'auto',
+    width: '100%',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    backgroundColor: 'orange',
   }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,
@@ -633,8 +694,7 @@ const styles = StyleSheet.create({
     //   orientation === Varaitions.LANDSCAPE
     //     ? (WINDOWWIDTH * 70) / 100
     //     : (WINDOWHEIGHT * 80) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE ? '97%' : (WINDOWWIDTH * 97) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '97%' : '97%',
     height: 'auto',
     // width: 'auto',
     borderWidth: 1,
@@ -649,6 +709,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginRight: 5,
+    // backgroundColor: 'green',
+    width: '100%',
   },
   dateView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

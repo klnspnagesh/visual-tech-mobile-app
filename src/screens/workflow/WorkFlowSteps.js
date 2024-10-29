@@ -1682,7 +1682,7 @@ const WorkFlowSteps = ({
                               ...route.params,
                               item: localdbnotes,
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -1718,7 +1718,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -2012,7 +2012,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -2048,7 +2048,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3412,7 +3412,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3448,7 +3448,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3774,7 +3774,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3810,7 +3810,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4077,7 +4077,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4113,7 +4113,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4430,7 +4430,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4466,7 +4466,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4837,7 +4837,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4873,7 +4873,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:

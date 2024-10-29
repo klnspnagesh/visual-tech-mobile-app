@@ -47,6 +47,7 @@ const WorkflowNoteItem = ({
   EsLintIssue,
   editNoteForStepSoftReload,
 }) => {
+  console.log(item, 'linekjhkh', isDetailsNotes);
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);

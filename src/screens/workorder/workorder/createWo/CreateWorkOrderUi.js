@@ -1750,9 +1750,9 @@ WHERE wo.work_order_id = ?`,
                             {customerContact ? (
                               <View style={CreateWoUiStyles.custContact}>
                                 <View
-                                  style={
-                                    CreateWoUiStyles.custContactBorderView
-                                  }>
+                                  style={CreateWoUiStyles.custContactBorderView(
+                                    orientation,
+                                  )}>
                                   <View>
                                     <View style={CreateWoUiStyles.contactRow}>
                                       <View style={CreateWoUiStyles.rowView}>

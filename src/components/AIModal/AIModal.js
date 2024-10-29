@@ -167,27 +167,28 @@ const AIModal = ({
   };
 
   const handleSaveAndExit = () => {
-    try{
-      const selectedOption = options.find((option, index) => checkedState[index]);
+    try {
+      const selectedOption = options.find(
+        (option, index) => checkedState[index],
+      );
       onSave(responseLabel, responseValue);
       onClose();
-    }catch(error){
+    } catch (error) {
       setShowError(true);
     }
-   
   };
 
   const handleSaveAndContinue = () => {
-    try{
+    try {
       if (aux === value.length) {
-      onSave(responseLabel, responseValue);
-      onClose();
-    } else {
-      setAux(prevAux => prevAux + 1);
+        onSave(responseLabel, responseValue);
+        onClose();
+      } else {
+        setAux(prevAux => prevAux + 1);
+      }
+    } catch (error) {
+      setShowError(true);
     }
-  }catch(error){
-    setShowError(true);
-  }
   };
   const {fontSize, iconSize} = useFontSize();
   const [showError, setShowError] = useState(false);
@@ -262,20 +263,20 @@ const AIModal = ({
         transparent={true}
         visible={showError}
         animationType="slide"
-        onRequestClose={handleClose}
+        // onRequestClose={handleClose}
       >
         <View style={styles.overlay}>
           <View style={styles.modal}>
             <Text style={styles.title}>Error</Text>
             <Text style={styles.message}>Error. Please try again later.</Text>
-            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            {/* <TouchableOpacity onPress={handleClose} style={styles.closeButton}> */}
+            <TouchableOpacity style={styles.closeButton}>
               <Text style={styles.closeButtonText}>Cerrar</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
     </Modal>
-    
   );
 };
 

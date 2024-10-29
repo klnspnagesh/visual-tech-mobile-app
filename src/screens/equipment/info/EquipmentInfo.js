@@ -84,6 +84,7 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const equiObject = CommonEquipObj(data);
+  console.log(equiObject, 'ksjdhkjh');
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -459,7 +460,14 @@ const EquipmentInfo = ({route, navigation}) => {
                           {equiObject?.serial_number}
                         </Text>
                       </Text>
+                      <Text style={styles.headingText(fontSize)}>
+                        Installed date : {equiObject?.warranty_date}
+                      </Text>
+                      <Text style={styles.headingText(fontSize)}>
+                        Warrenty date : {equiObject?.warranty_date}
+                      </Text>
                     </View>
+
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
                         {equiObject?.location}

@@ -949,8 +949,12 @@ const CustInfo = ({route, navigation, data}) => {
                         // selectedNoteId={selectedNoteId2}
                         // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         isCustomerName={true}
+                        isCustomerNotes={true}
+                        sono={route?.params?.wonum}
+                        custNo={route?.params?.custItem}
+                        customerName={route?.params?.custName}
                         // handleCustomerSelectedNoteId={
                         //   handleCustomerSelectedNoteId
                         // }

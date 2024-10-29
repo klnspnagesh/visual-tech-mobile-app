@@ -39,6 +39,7 @@ const NotesItem = ({
   refresh,
   selectedNoteId,
   isCustomerName,
+  isCustomerNotes,
   lock,
   id,
   when,
@@ -47,7 +48,17 @@ const NotesItem = ({
   numberOfLinesTwo,
   EsLintIssue,
   postEditGoBack,
+  custNo,
+  customerName,
 }) => {
+  console.log(
+    isCustomerNotes,
+    'liebh',
+    custNo,
+    customerName,
+    isDetailsNotes,
+    item,
+  );
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -139,6 +150,9 @@ const NotesItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 postEditGoBack: postEditGoBack,
+                isCustomerNotes: isCustomerNotes,
+                custNo: custNo,
+                customerName: customerName,
               },
               navigation: navigation,
             });
