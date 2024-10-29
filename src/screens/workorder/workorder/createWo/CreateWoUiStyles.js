@@ -78,6 +78,9 @@ const CreateWoUiStyles = StyleSheet.create({
     // padding: 5,
     // backgroundColor: 'red',
     // paddingVertical: 4,
+    height: 37,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 6,
   },
   required: {
@@ -103,7 +106,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
   savebtn: {alignItems: 'center', justifyContent: 'center'},
-  emailIcon: {padding: 3},
+  emailIcon: {padding: 3, marginRight: 10},
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontWeight: FontWeight.WEIGHT_600,
@@ -501,6 +504,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   extrafieldText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    marginLeft: 3,
   }),
   addFields: {
     paddingHorizontal: 13,
@@ -518,7 +522,7 @@ const CreateWoUiStyles = StyleSheet.create({
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
     // width: '92%',
-    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 10,
+    // paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 10,
   }),
   InfoView: {
     flexDirection: 'row',
@@ -546,10 +550,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -563,10 +564,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 'auto',
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
@@ -591,10 +589,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -607,10 +602,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: dateErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -634,10 +626,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: timeErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -654,10 +643,7 @@ const CreateWoUiStyles = StyleSheet.create({
     // height: Math.max(40, inputHeights['0000'] || 36),
     height: 'auto',
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
 
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -671,10 +657,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     // width: (windowWidth * 93) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -731,6 +714,7 @@ const CreateWoUiStyles = StyleSheet.create({
   textinputIcon: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    width: '100%',
   },
   edgeiconStyle: {
     justifyContent: 'center',
@@ -745,10 +729,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 0,
     // backgroundColor: 'orange',
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 87) / 100
-        : (WINDOWWIDTH * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     // backgroundColor: 'orange',
   }),
   descText: {
@@ -1360,7 +1341,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingHorizontal: 5,
     height: 80,
     // backgroundColor: 'red',
-    width: '93%',
+    width: '97%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,

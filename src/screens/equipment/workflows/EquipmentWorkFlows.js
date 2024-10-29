@@ -445,9 +445,10 @@ const EquipmentWorkFlows = ({
             isIconVisible={true}
           />
           {workflows?.length > 0 ? (
-            <View style={{marginTop: 5}}>
+            <View style={{marginTop: 5, flex: 1}}>
               {workflows.map((it, index) => (
                 <TouchableOpacity
+                  style={{width: '100%'}}
                   onPress={() => {
                     SubNavigation({
                       to: TOP_TABS_NAVIGATION,
@@ -481,6 +482,7 @@ const EquipmentWorkFlows = ({
                           text={it.name}
                         />
                         <CustomText
+                          numberOfLines={1}
                           txtStyle={styles.woNameText(fontSize)}
                           text={'#' + it?.interface_number}
                         />
@@ -595,13 +597,14 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: (WINDOWWIDTH * 30) / 100,
   }),
   woNameTextmain: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    width: (WINDOWWIDTH * 40) / 100,
+    width: 'auto',
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   woCustNameandstatusView: {
@@ -631,9 +634,7 @@ const styles = StyleSheet.create({
     //     ? (WINDOWWIDTH * 70) / 100
     //     : (WINDOWHEIGHT * 80) / 100,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 88) / 100
-        : (WINDOWWIDTH * 97) / 100,
+      orientation === Varaitions.LANDSCAPE ? '97%' : (WINDOWWIDTH * 97) / 100,
     height: 'auto',
     // width: 'auto',
     borderWidth: 1,

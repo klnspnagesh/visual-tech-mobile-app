@@ -794,11 +794,11 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
                   created_date = ?, 
                   modified_date = ?, 
                   sponsor_id = ?, 
-                  work_order_workflow_id = ?,  
+                  work_order_workflow_id = ?  
               WHERE work_order_workflow_step_id = ?`,
           [
-            data?.woworkflowstepId?.mobileTranslog?.data?.work_order_id, // work_order_id
-            data?.woworkflowstepId?.workflowStepId, // workflow_step_id
+            data?.woworkflowstepId?.mobileTranslog?.data?.work_order_id || null, // work_order_id
+            data?.woworkflowstepId?.workflowStepId || null, // work_order_workflow_step_id
             data?.woworkflowstepId?.mobileTranslog?.content_note || '', // content_note
             JSON.stringify(
               data?.woworkflowstepId?.mobileTranslog?.attachment_list || [],
@@ -807,12 +807,17 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
             data?.woworkflowstepId?.mobileTranslog?.modified_by || '', // modified_by
             data?.woworkflowstepId?.mobileTranslog?.created_date || '', // created_date
             data?.woworkflowstepId?.mobileTranslog?.modified_date || '', // modified_date
-            data?.woworkflowstepId?.mobileTranslog?.sponsor_id, // sponsor_id
-            data?.woworkflowstepId?.mobileTranslog?.data.work_order_workflow_id, // work_order_workflow_id
+            data?.woworkflowstepId?.mobileTranslog?.sponsor_id || null, // sponsor_id
+            data?.woworkflowstepId?.mobileTranslog?.data
+              ?.workorder_workflow_id || null, // work_order_workflow_id
             clientId, // WHERE condition: work_order_workflow_step_id
           ],
           (_, results) => {
-            resolve(results);
+            if (results.rowsAffected > 0) {
+              resolve(results);
+            } else {
+              reject(new Error('No rows affected'));
+            }
           },
           (_, error) => {
             console.error(

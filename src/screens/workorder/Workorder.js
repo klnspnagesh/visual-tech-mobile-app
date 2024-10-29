@@ -47,9 +47,11 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
-import {configureBackgroundFetch} from '../../services/BackGroundService';
-import BackgroundFetch from 'react-native-background-fetch';
+// import {configureBackgroundFetch} from '../../services/BackGroundService';
+// import BackgroundFetch from 'react-native-background-fetch';
 import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import BackgroundFetch from 'react-native-background-fetch';
+import {configureBackgroundFetch} from '../../services/BackGroundService';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -104,7 +106,7 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM Transactions',
           [],
           (_, {rows}) => {
             const data = rows.raw();
@@ -387,7 +389,7 @@ const Workorder = ({navigation, route}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
-        width={SearchDimensions.WIDTH}
+        width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}

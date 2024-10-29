@@ -210,6 +210,7 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    paddingHorizontal: 5,
   }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -220,7 +221,12 @@ const EquipmentUiStyles = StyleSheet.create({
     // marginLeft: 10,
     textAlign: 'center',
   }),
-  EquipView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
+  EquipView: {
+    marginTop: 4,
+    alignSelf: 'center',
+    // marginHorizontal: FontsValues.SMALLSEMI,
+    width: '99%',
+  },
   custDropdown: {
     marginTop: 10,
     // paddingHorizontal: 10,
@@ -321,6 +327,7 @@ const EquipmentUiStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
+    // backgroundColor: 'red',
     // width: (windowWidth * 93) / 100,
     // width:
     //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
@@ -406,6 +413,7 @@ const EquipmentUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 10,
+    width: '98%',
     // backgroundColor: 'orange',
   }),
 

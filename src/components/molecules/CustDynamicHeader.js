@@ -119,7 +119,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 </View>
                 <View style={styles.rightSideView}>
                   {/* required code */}
-                  {route?.custItem?.status === Status.COMPLETED ? (
+                  {/* {route?.custItem?.status === Status.COMPLETED ? ( */}
+                  {route?.status === 'COMPL' ? (
                     ''
                   ) : (
                     <View>
@@ -164,8 +165,7 @@ export default CustDynamicHeader;
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
     // width: (WINDOWWIDTH * 85) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 90) / 100 : '70%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '70%',
     justifyContent: 'center',
     alignItems: 'center',
     // backgroundColor: 'red',
@@ -206,8 +206,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 30,
+    // backgroundColor: 'red',
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -233,16 +234,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 8) / 100,
+    // width: (WINDOWWIDTH * 8) / 100,
     height: 30,
     alignSelf: 'center',
     justifyContent: 'center',
     // backgroundColor: 'green',
     alignItems: 'center',
+    paddingHorizontal: 7,
   },
   rightSideView: {
     // width: (WINDOWWIDTH * 10) / 100,
-    width: (WINDOWWIDTH * 8) / 100,
+    // width: '100%',
     height: 30,
     alignSelf: 'center',
     justifyContent: 'center',
@@ -251,6 +253,6 @@ const styles = StyleSheet.create({
   pencilIcon: orientation => ({
     height: 40,
     width: 40,
-    backgroundColor: 'red',
+    // backgroundColor: 'red',
   }),
 });

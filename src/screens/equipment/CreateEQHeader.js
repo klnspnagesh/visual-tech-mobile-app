@@ -48,6 +48,7 @@ const CreateEQHeader = ({
   let orientation = HandleModeChange();
 
   return (
+    <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
@@ -63,7 +64,7 @@ const CreateEQHeader = ({
               {title ? title : route?.equipObj?.equipment_type}
             </Text>
           </View>
-          <View style={styles.rightSideView}>
+          <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
@@ -101,19 +102,21 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
+      </SafeAreaView>
   );
 };
 export default CreateEQHeader;
 
 const styles = StyleSheet.create({
   rightSideButton: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '2%',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
   leftSideView: {
-    width: (WINDOWWIDTH * 6) / 100,
+    width: '10%',
+    paddingLeft: 5,
   },
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
@@ -135,7 +138,7 @@ const styles = StyleSheet.create({
   },
   titleView: {
     // marginLeft: 15,
-    width: (WINDOWWIDTH * 75) / 100,
+    width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -169,16 +172,16 @@ const styles = StyleSheet.create({
     // marginRight: 20,
   }),
   headerDetails: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
   }),
   threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
   }),
   filterMain: {
     marginTop: 2,
@@ -188,11 +191,12 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
-  rightSideView: {
+  rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 14) / 100,
+    width: '10%',
+    width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
     alignSelf: 'center',
-    justifyContent: 'space-between',
-    marginRight: 99,
-  },
+    justifyContent: 'space-around',
+    // marginRight: 99,
+  }),
 });

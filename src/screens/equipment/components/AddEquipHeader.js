@@ -48,7 +48,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   container: {
-    height: '7%',
+    // height: 37,
+    // backgroundColor: 'red',
   },
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,

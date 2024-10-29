@@ -93,10 +93,10 @@ const CustomerEditScreen = ({route, navigation}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
+          {item?.name}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
-          {item?.name}
         </Text>
         <TextInput
           style={styles.addInputStyle(
@@ -236,14 +236,20 @@ const CustomerEditScreen = ({route, navigation}) => {
           onPress={() => {
             navigation.goBack();
           }}>
-          <View>
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              // backgroundColor: 'red',
+            }}>
             <Image
               source={BACK_ICON}
+              size={10}
               style={{
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: 30,
-                width: 20,
+                height: 25,
+                width: 25,
               }}
             />
           </View>
@@ -286,8 +292,8 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View>
-              <View>
+            <View style={{width: '100%'}}>
+              <View style={{width: '100%'}}>
                 <View style={EquipmentUiStyles.EquipView}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -528,14 +534,15 @@ const styles = StyleSheet.create({
   contactsCard: {
     paddingHorizontal: 5,
     height: 70,
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '98%',
+
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
   },
   contactsView: {justifyContent: 'center', alignItems: 'center'},
   headerBottomLine: {
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
@@ -552,6 +559,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
+    paddingHorizontal: 4,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -578,6 +586,7 @@ const styles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 4,
     width: '35%',
+    paddingHorizontal: 10,
     // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
@@ -613,10 +622,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '99%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor: 'red',
   }),
 });

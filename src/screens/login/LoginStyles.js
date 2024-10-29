@@ -243,10 +243,15 @@ const Loginstyles = StyleSheet.create({
   copyrightView: {
     top: WINDOWHEIGHT / 3.9,
   },
-  pinforgot: (orientation)=>({
+  pinforgot: (orientation, usePasswordLogin) => ({
     marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: orientation === Varaitions.LANDSCAPE ? JustifyContentProps.FLEXEND : JustifyContentProps.CONTENTCENTER,
+    justifyContent:
+      usePasswordLogin === true
+        ? JustifyContentProps.SPACEBETWEEN
+        : orientation === Varaitions.LANDSCAPE
+        ? JustifyContentProps.FLEXEND
+        : JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   }),

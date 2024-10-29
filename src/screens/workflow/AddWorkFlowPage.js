@@ -636,29 +636,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         let offlineData = [];
         let workorder_workflow_id = 0; // Declare outside the loop
         let woworkflowres;
+        const uuidSet = new Set(); // Create a Set to track unique UUIDs
 
         // Accumulate data in one go
         for (const it of selOptions) {
-          if (isConnected === true) {
-            data.push({
-              workflow: it?.workflow_id,
-              label: it?.workflow_name,
-              notes: it?.note || '',
-              uuid_id: it?.uuid_id,
-            });
-          } else if (isConnected === false) {
-            data.push({
-              workflow: it?.workflow_id,
-              label: it?.workflow_name,
-              notes: it?.note || '',
-              uuid_id: it?.uuid_id,
-            });
-            offlineData.push({
-              workflow: it?.workflow_id,
-              label: it?.workflow_name,
-              notes: it?.note || '',
-              uuid_id: it?.uuid_id,
-            });
+          const workflowData = {
+            workflow: it?.workflow_id,
+            label: it?.workflow_name,
+            notes: it?.note || '',
+            uuid_id: it?.uuid_id,
+          };
+          data.push(workflowData);
+
+          if (isConnected === false) {
+            offlineData.push(workflowData);
           }
         }
 
@@ -670,7 +661,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             notes: selOptions[0]?.note || '',
             workflow_id: selOptions[0]?.workflow_id,
             isConnected: isConnected,
-            uuid_id: data?.uuid_id,
+            uuid_id: data[0]?.uuid_id,
             data,
             offlineData,
           });
@@ -698,89 +689,104 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         ],
                         (_tx, woworkflow) => {
                           if (woworkflow.rowsAffected > 0) {
-                            if (internetConnection) {
-                              // insertTransactionFun('work_order_workflow', 'add', workorder_workflow_id, true, workorder_workflow_id);
-                            }
-                          }
-                          tx.executeSql(
-                            'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
-                            [
-                              data?.data?.workflow?.mobileTranslog?.data
-                                ?.workflow_id,
-                            ],
-                            async (_txres, workflowstepresults) => {
-                              const workflowsteparray = [];
-                              const delay = ms =>
-                                new Promise(resolve => setTimeout(resolve, ms));
-                              for (
-                                let i = 0;
-                                i < workflowstepresults.rows.length;
-                                i++
-                              ) {
-                                await delay(1000);
-                                let uuid_workflowstepresults =
-                                  await generateUuid();
-                                let stepResult =
-                                  workflowstepresults.rows.item(i);
-                                const updatedStepResult = {
-                                  ...stepResult, // Spread the original step result object
-                                  uuid_id: uuid_workflowstepresults, // Add the new uuid_id
-                                };
-                                workflowsteparray.push(updatedStepResult);
-                              }
+                            tx.executeSql(
+                              'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
+                              [
+                                data?.data?.workflow?.mobileTranslog?.data
+                                  ?.workflow_id,
+                              ],
+                              async (_txres, workflowstepresults) => {
+                                const workflowsteparray = [];
 
-                              const stepPromises = workflowsteparray.map(
-                                async workflowstepitem => {
-                                  let workorder_step_id = 0;
-                                  try {
-                                    const response = await InsertWorkorderstep({
-                                      work_order_id: sono,
-                                      workflow_id: workflowstepitem.workflow_id,
-                                      step_id:
-                                        workflowstepitem.workflow_step_id,
-                                      attachment_list: 0,
-                                      content_note: '',
-                                      workorder_workflow_id:
-                                        data?.data?.workflow?.workflowId,
-                                      isConnected: isConnected,
-                                      uuid_id: workflowstepitem?.uuid_id,
-                                    });
+                                const delay = ms =>
+                                  new Promise(resolve =>
+                                    setTimeout(resolve, ms),
+                                  );
 
-                                    if (response.success) {
-                                      workorder_step_id =
-                                        response.data.woworkflowstepId
-                                          ?.workflowStepId;
+                                // Process each workflow step
+                                for (
+                                  let i = 0;
+                                  i < workflowstepresults.rows.length;
+                                  i++
+                                ) {
+                                  await delay(1000);
+
+                                  // Generate a unique UUID
+                                  let uuid_workflowstepresults;
+                                  do {
+                                    uuid_workflowstepresults =
+                                      await generateUuid();
+                                  } while (
+                                    uuidSet.has(uuid_workflowstepresults)
+                                  ); // Ensure it's unique
+
+                                  uuidSet.add(uuid_workflowstepresults); // Add to the Set
+
+                                  let stepResult =
+                                    workflowstepresults.rows.item(i);
+                                  const updatedStepResult = {
+                                    ...stepResult, // Spread the original step result object
+                                    uuid_id: uuid_workflowstepresults, // Add the new unique uuid_id
+                                  };
+
+                                  workflowsteparray.push(updatedStepResult);
+                                }
+
+                                const stepPromises = workflowsteparray.map(
+                                  async workflowstepitem => {
+                                    let workorder_step_id = 0;
+                                    try {
+                                      const response =
+                                        await InsertWorkorderstep({
+                                          work_order_id: sono,
+                                          workflow_id:
+                                            workflowstepitem.workflow_id,
+                                          step_id:
+                                            workflowstepitem.workflow_step_id,
+                                          attachment_list: 0,
+                                          content_note: '',
+                                          workorder_workflow_id:
+                                            data?.data?.workflow?.workflowId,
+                                          isConnected: isConnected,
+                                          uuid_id: workflowstepitem?.uuid_id,
+                                        });
+
+                                      if (response.success) {
+                                        workorder_step_id =
+                                          response.data.woworkflowstepId
+                                            ?.workflowStepId;
+                                      }
+                                    } catch (ex) {
+                                      console.error(
+                                        'Error inserting workorder step',
+                                        ex,
+                                      );
                                     }
-                                  } catch (ex) {
-                                    console.error(
-                                      'Error inserting workorder step',
-                                      ex,
-                                    );
-                                  }
 
-                                  const resultwostep =
-                                    await insertworkorderstep(
-                                      workorder_step_id,
-                                      workflowstepitem,
-                                      data?.data?.workflow?.workflowId,
-                                      user,
-                                      Today,
-                                      workflowstepitem.workflow_id,
-                                    );
+                                    const resultwostep =
+                                      await insertworkorderstep(
+                                        workorder_step_id,
+                                        workflowstepitem,
+                                        data?.data?.workflow?.workflowId,
+                                        user,
+                                        Today,
+                                        workflowstepitem.workflow_id,
+                                      );
 
-                                  return resultwostep;
-                                },
-                              );
+                                    return resultwostep;
+                                  },
+                                );
 
-                              Promise.all(stepPromises)
-                                .then(() => {
-                                  resolve();
-                                })
-                                .catch(error => {
-                                  reject(error);
-                                });
-                            },
-                          );
+                                Promise.all(stepPromises)
+                                  .then(() => {
+                                    resolve();
+                                  })
+                                  .catch(error => {
+                                    reject(error);
+                                  });
+                              },
+                            );
+                          }
                         },
                       );
                     },
@@ -795,94 +801,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         } catch (error) {
           console.error('Error in API call InsertWorkorderWorkFlow', error);
         }
-
-        // for (const it of selOptions) {
-        //   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
-        //   // Add database insertion logic here, using the accumulated workorder_workflow_id
-        //   promises.push(
-        //     new Promise((resolve, reject) => {
-        //       db.transaction(
-        //         tx => {
-        //           tx.executeSql(
-        //             'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-        //             [
-        //               it.workflow_id,
-        //               workorder_workflow_id,
-        //               sono,
-        //               sponsor_id,
-        //               it.workflow_name,
-        //               it?.note || null,
-        //               user,
-        //               Today,
-        //             ],
-        //             (_tx, woworkflow) => {
-        //               if (woworkflow.rowsAffected > 0) {
-        //                 if (internetConnection) {
-        //                   // insertTransactionFun('work_order_workflow', 'add', workorder_workflow_id, true, workorder_workflow_id);
-        //                 }
-        //               }
-
-        //               tx.executeSql(
-        //                 'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC',
-        //                 [it.workflow_id],
-        //                 (_txres, workflowstepresults) => {
-        //                   const workflowsteparray = [];
-        //                   for (let i = 0; i < workflowstepresults.rows.length; i++) {
-        //                     workflowsteparray.push(workflowstepresults.rows.item(i));
-        //                   }
-
-        //                   const stepPromises = workflowsteparray.map(async (workflowstepitem) => {
-        //                     let workorder_step_id = 0;
-        //                     try {
-        //                       const response = await InsertWorkorderstep({
-        //                         work_order_id: sono,
-        //                         workflow_id: workflowstepitem.workflow_id,
-        //                         step_id: workflowstepitem.workflow_step_id,
-        //                         attachment_list: 0,
-        //                         content_note: '',
-        //                         workorder_workflow_id: workorder_workflow_id,
-        //                         isConnected: isConnected,
-        //                         uuid_id: uuid_id,
-        //                       });
-
-        //                       if (response.success) {
-        //                         workorder_step_id = response.data.woworkflowstepId;
-        //                       }
-        //                     } catch (ex) {
-        //                       console.error("Error inserting workorder step", ex);
-        //                     }
-
-        //                     const resultwostep = await insertworkorderstep(
-        //                       workorder_step_id,
-        //                       workflowstepitem,
-        //                       workorder_workflow_id,
-        //                       user,
-        //                       Today
-        //                     );
-
-        //                     return resultwostep;
-        //                   });
-
-        //                   Promise.all(stepPromises)
-        //                     .then(() => {
-        //                       resolve();
-        //                     })
-        //                     .catch(error => {
-        //                       reject(error);
-        //                     });
-        //                 },
-        //               );
-        //             },
-        //           );
-        //         },
-        //         error => {
-        //           reject(error);
-        //         }
-        //       );
-        //     })
-        //   );
-        // }
 
         Promise.all(promises)
           .then(() => {
@@ -1018,6 +936,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   EslintIssues && handleDeleteWorkflow;
 
   const handleOptionSelect = async opt => {
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    await delay(1000);
     const option = {
       ...opt,
       uuid_id: await generateUuid(),

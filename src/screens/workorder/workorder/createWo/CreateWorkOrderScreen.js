@@ -101,13 +101,15 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       </View>
       <View
         style={{
-          width: WINDOWHEIGHT,
+          width: '100%',
           height: 2,
           backgroundColor: Colors.blue7,
           marginVertical: 5,
         }}
       />
+
       <TouchableOpacity
+        style={{alignItems: 'center', alignSelf: 'flex-start'}}
         onPress={() => {
           SubNavigation({
             to: 'CreateWorkOrderUi',
@@ -115,16 +117,33 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             navigation: navigation,
           });
         }}>
-        <View style={styles.createView(orientation)}>
-          <View style={styles.innerView}>
-            <Icon
-              name={'add'}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-            />
-            <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+        <View style={{paddingHorizontal: 10}}>
+          <View
+            style={{
+              flexDirection: 'row',
+
+              // width: '30%',
+              width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
+              paddingHorizontal: 10,
+              borderColor: 'gray',
+              borderWidth: 1,
+              borderRadius: 8,
+              // justifyContent: 'center',
+              // alignItems: 'center',
+            }}>
+            <View>
+              <Icon
+                name={'add'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              />
+            </View>
+            <View>
+              <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+            </View>
           </View>
         </View>
       </TouchableOpacity>
+
       <View style={styles.descView}>
         <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
       </View>
@@ -247,22 +266,27 @@ const styles = StyleSheet.create({
   createView: orientation => ({
     marginTop: 8,
     marginLeft: 10,
-    height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '35%' : '56%',
+    // height: 'auto',
+    // width: 'auto',
+    // width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
     borderWidth: 1,
     borderColor: Colors.black,
-    borderRadius: 10,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    // borderRadius: 10,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'red',
   }),
   innerView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // width: 'auto',
+    // backgroundColor: 'red',
   },
   wobtn: fontSize => ({
     marginLeft: 4,
-    marginTop: 1,
+    // marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // backgroundColor: 'violet',
   }),
   descView: {paddingHorizontal: 10, marginTop: 4},
   descTextView: fontSize => ({
@@ -271,7 +295,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   }),
   woViewcreate: orientation => ({
-    width: orientation === Strings.LANDSCAPE ? '95%' : '95%',
+    width: orientation === Strings.LANDSCAPE ? '98%' : '98%',
     paddingVertical: 5,
     marginTop: 3,
     borderWidth: 1,

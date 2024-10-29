@@ -4,6 +4,7 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
 import {EquipmentFilters_values} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
 
@@ -14,6 +15,7 @@ const EquipmentFilters = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [serNobool, setSerNoBool] = React.useState(false);
+  let orientation = HandleModeChange();
   const handleWONfilter = bool => {
     handleWOnumberfilter(!bool);
     setSerNoBool(!bool);
@@ -27,7 +29,7 @@ const EquipmentFilters = ({
     setSerNoBool(!bool);
   };
   return (
-    <View style={EquipmentFilterStyles.container}>
+    <View style={EquipmentFilterStyles.container(orientation)}>
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Equipment_Id}

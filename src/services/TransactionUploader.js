@@ -180,8 +180,9 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     let bodyData;
     let transType;
+    let clientUuid;
     if (transactions[0].table_name === 'Notes') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: 2, //client side transaction id
         device_id: 12,
@@ -190,10 +191,13 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 0,
         data: jsonData,
       };
-      transType =
-        transactions[0].transaction_type === 'Add' ? 'Add Notes' : 'Edit Notes';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Notes'
+            : 'Edit Notes');
     } else if (transactions[0].table_name === 'work_order') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: 2, //client side transaction id
         device_id: 12,
@@ -202,12 +206,13 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData,
       };
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add WORK ORDER'
-          : 'Edit WORK ORDER';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add WORK ORDER'
+            : 'Edit WORK ORDER');
     } else if (transactions[0].table_name === 'equipment') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: 2, // client side transaction id
         device_id: 12,
@@ -216,12 +221,13 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData.data,
       };
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add Equipment'
-          : 'Edit Equipment';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Equipment'
+            : 'Edit Equipment');
     } else if (transactions[0].table_name === 'tags') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: 1,
         device_id: 1,
@@ -230,29 +236,35 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 100,
         data: jsonData,
       };
-      transType =
-        transactions[0].transaction_type === 'Add' ? 'Add Tags' : 'Edit Tags';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add Tags'
+            : 'Edit Tags');
     } else if (transactions[0].table_name === 'work_order_workflow') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add work_order_workflow'
-          : 'Edit work_order_workflow';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add work_order_workflow'
+            : 'Edit work_order_workflow');
     } else if (transactions[0].table_name === 'work_order_workflow_steps') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add work_order_workflow_steps'
-          : 'Edit work_order_workflow_steps';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add work_order_workflow_steps'
+            : 'Edit work_order_workflow_steps');
     } else if (transactions[0].table_name === 'attachment') {
-      const jsonData = JSON.parse(transactions[0].transaction_data);
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add attachment'
-          : 'Edit attachment';
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === 'Add'
+            ? 'Add attachment'
+            : 'Edit attachment');
     } else {
     }
 
@@ -280,9 +292,9 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     processedTransactionIds.add(transactions[0].transaction_id);
     updateMobileClientOnSuccessfulServerRequest(
       transactions[0].transaction_id,
-      transactions[0].client_id,
+      clientUuid,
       result?.data,
-      transactions[0].client_id,
+      clientUuid,
       transType,
       transactions[0].table_name,
     );

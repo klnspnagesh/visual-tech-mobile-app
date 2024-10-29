@@ -18,10 +18,10 @@ export const getWoWorkFlow = sono => {
             workordworkflowarray.push(res.rows.item(i));
           }
 
-          resolve(workordworkflowarray); // Resolve the promise with the data
+          resolve(workordworkflowarray);
         },
         (_tx, error) => {
-          reject(error); // Reject the promise if there's an error
+          reject(error);
         },
       );
     });
@@ -139,6 +139,7 @@ export const getworkflows = workflow_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflows.push(res.rows.item(i));
           }
+
           resolve(workflows); // Resolve the promise with the data
         },
         (innerTx, error) => {

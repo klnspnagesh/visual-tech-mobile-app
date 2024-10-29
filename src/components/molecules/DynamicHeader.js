@@ -138,7 +138,7 @@ const DynamicHeader = ({
   };
 
   return (
-    <View>
+    <View style={{width: '100%'}}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
@@ -164,8 +164,9 @@ const DynamicHeader = ({
           {isWorkflowTitleOpacity ? (
             <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
               <Text
+                numberOfLines={1}
                 style={[
-                  styles.titleColor(fontSize),
+                  styles.titleColor(fontSize, orientation),
                   nam === 'Media Center' ? {marginLeft: 0} : {marginLeft: 0},
                   nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
                 ]}>
@@ -176,8 +177,9 @@ const DynamicHeader = ({
           ) : (
             <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
               <Text
+                numberOfLines={1}
                 style={[
-                  styles.titleColor(fontSize),
+                  styles.titleColor(fontSize, orientation),
                   nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
                 ]}>
                 {Strings.WORKORDER3}
@@ -214,7 +216,12 @@ const DynamicHeader = ({
             </View>
           )}
           {title === Strings.WODETAIL ? (
-            <View style={{flexDirection: 'row', marginRight: 10}}>
+            <View
+              style={{
+                flexDirection: 'row',
+                marginRight: 10,
+                // backgroundColor: 'orange',
+              }}>
               {route?.jobStatus === Status.COMPLETED ? (
                 ''
               ) : (
@@ -417,10 +424,17 @@ const styles = StyleSheet.create({
     // marginTop: 2,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleColor: fontSize => ({
+  titleColor: (fontSize, orientation) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
+
+    // backgroundColor: 'red',
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 70) / 100
+    //     : (WINDOWWIDTH * 70) / 100,
+    // width: (WINDOWWIDTH * 70) / 100,
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
@@ -431,7 +445,7 @@ const styles = StyleSheet.create({
   headerDetails: {marginTop: 45},
 
   threeViews: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : '98%',
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf:'center',

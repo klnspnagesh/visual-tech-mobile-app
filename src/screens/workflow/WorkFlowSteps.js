@@ -9,11 +9,14 @@ import {
   TextInput,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
+import {encode} from 'base64-arraybuffer';
+
 import {
   FlexProps,
   FontWeight,
@@ -42,6 +45,7 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
+  PDFVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -61,6 +65,7 @@ import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import {Buffer} from 'buffer';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -98,7 +103,10 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
+import {PDFDocument} from 'pdf-lib';
+import {getWorkorderPDF} from '../../services/WorkOrderService';
+
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -142,8 +150,9 @@ const WorkFlowSteps = ({
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      item?.content_note &&
-      JSON.parse(item?.content_note),
+      item?.content_note,
+    // &&
+    // JSON.parse(item?.content_note),
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -169,6 +178,10 @@ const WorkFlowSteps = ({
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
   const [selectedDateField, setSelectedDateField] = useState(null);
+  const [formData, setFormData] = useState({});
+  const [fields, setFields] = useState([]);
+  const [mapping, setMapping] = useState('');
+
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
     setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
@@ -230,7 +243,7 @@ const WorkFlowSteps = ({
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [error, setError] = React.useState('');
-
+  const [loading, setLoading] = useState(false);
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -345,28 +358,40 @@ try{
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid:uuid_id,
-      id:uuid_id,
-      isConnected:isConnected,
+      uuid_uuid: uuid_id,
+      id: uuid_id,
+      isConnected: isConnected,
     };
 
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+  const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+    'original_' + inpObj.filename,
+    inpObj.content,
+  );
+  const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    inpObj.filename,
+    data.base64Compressed,
+  );
+  let attachmentData = {
+    ...inpObj,
+    thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+    'thumbnail-name': inpObj.filename,
+    thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    attachment_name: inpObj.filename,
+    file_path: localfileattachmentscompressed,
+    original_file_path: localfileattachmentsoriginal,
+  };
+console.log(attachmentData,'attachmentDataattachmentData')
+  // handlenoteImageFun(
+  //   attachmentData,
+  //   item,
+  //   localfileattachmentscompressed,
+  //   localfileattachmentsoriginal,
+  //   conpanyId,
+  // );
+
+   
+  //   // Execute in background
+  // };
 
     handlenoteImageFun(
       attachmentData,
@@ -545,13 +570,13 @@ try{
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    await insertattachmentlistFn(
-      selectedStep,
-      newObj,
-      localinpObj.file_path,
-      localinpObj.compressed_uri,
-      companyId,
-    );
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
     await PostAttachMediaAsync(inpObj);
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
       updateStepComplete(item?.workorder_step_id, false);
@@ -1123,6 +1148,485 @@ try{
     );
   };
 
+  // const getPdfDoc = async stepId => {
+  //   try {
+  //     // Make the API call to get the PDFs and their associated data
+  //     let response = await getWorkorderPDF(sono, stepId); // Fetch PDFs with stepId
+  //     console.log(response, 'readfjlsdfj');
+  //     if (!response.success) {
+  //       return null;
+  //     }
+
+  //     // Create a new PDF document to hold the merged result
+  //     const mergedPdf = await PDFDocument.create();
+
+  //     // Initialize arrays or objects to store all the form data and field values
+  //     let allFieldValues = [];
+  //     const mergedFormData = {};
+
+  //     // Iterate over the response data array to process PDFs and fields
+  //     for (const item of response.data) {
+  //       const base64Pdf = item['pdf'];
+  //       const fieldMappingArr = item['field_values'];
+  //       if (!base64Pdf) {
+  //         throw new Error('PDF Base64 not found in response');
+  //       }
+
+  //       // Set mapping (PDF) for each item
+  //       await setMapping(prevMapping => [...prevMapping, base64Pdf]); // Append each base64 PDF to the state
+  //       await setFields(prevFields => [...prevFields, ...fieldMappingArr]); // Append all field values to the state
+  //       allFieldValues = [...allFieldValues, ...fieldMappingArr];
+
+  //       if (item['form_data']) {
+  //         Object.keys(item['form_data']).forEach(key => {
+  //           mergedFormData[key] = item['form_data'][key]; // Combine form data from different items
+  //         });
+  //       }
+
+  //       // Decode and load the base64 PDF using pdf-lib
+  //       const pdfBytes = Buffer.from(base64Pdf, 'base64');
+  //       const pdfDoc = await PDFDocument.load(pdfBytes);
+
+  //       // Copy all pages from the current PDF into the merged PDF
+  //       const pages = await mergedPdf.copyPages(
+  //         pdfDoc,
+  //         pdfDoc.getPageIndices(),
+  //       );
+  //       pages.forEach(page => mergedPdf.addPage(page));
+  //     }
+
+  //     // Set the combined field values and form data after processing all items
+
+  //     await setFormData(prevFormData => ({...prevFormData, ...mergedFormData})); // Merge form data with previous state
+
+  //     // Serialize the merged PDF into bytes
+  //     const mergedPdfBytes = await mergedPdf.save();
+
+  //     // Convert merged PDF to base64 format and log it
+  //     const mergedPdfBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+  //     const mergedPdfDoc = await PDFDocument.load(mergedPdfBase64);
+  //     console.log(mergedPdfDoc, allFieldValues, 'allFieldValues');
+  //     // Return the merged PDF document
+  //     return {mergedPdfDoc, allFieldValues};
+  //   } catch (error) {
+  //     console.error('Error loading or merging PDF documents:', error);
+  //     throw error;
+  //   }
+  // };
+  // const getPdfDoc = async stepId => {
+  //   try {
+  //     // Make the API call to get the PDFs and their associated data
+  //     let response = await getWorkorderPDF(sono, stepId);
+  //     console.log(response, 'PDF response');
+
+  //     if (!response.success) {
+  //       return null;
+  //     }
+
+  //     // Create a new PDF document to hold the merged result
+  //     const mergedPdf = await PDFDocument.create();
+  //     let allFieldValues = [];
+  //     const mergedFormData = {};
+
+  //     // Iterate over response data to process PDFs and fields
+  //     for (const item of response.data) {
+  //       const base64Pdf = item['pdf'];
+  //       const fieldMappingArr = item['field_values'];
+  //       if (!base64Pdf) {
+  //         throw new Error('PDF Base64 not found in response');
+  //       }
+
+  //       await setMapping(prevMapping => [...prevMapping, base64Pdf]);
+  //       await setFields(prevFields => [...prevFields, ...fieldMappingArr]);
+  //       allFieldValues = [...allFieldValues, ...fieldMappingArr];
+
+  //       if (item['form_data']) {
+  //         Object.keys(item['form_data']).forEach(key => {
+  //           mergedFormData[key] = item['form_data'][key];
+  //         });
+  //       }
+
+  //       // Decode and load the base64 PDF using pdf-lib
+  //       const pdfBytes = Buffer.from(base64Pdf, 'base64');
+  //       const pdfDoc = await PDFDocument.load(pdfBytes);
+
+  //       // Log fields in the individual PDF before merging
+  //       const form = pdfDoc.getForm();
+  //       if (form) {
+  //         const fieldsInDoc = form.getFields().map(f => f.getName());
+  //         console.log('Fields in individual document:', fieldsInDoc);
+  //       } else {
+  //         console.warn('No form found in individual document.');
+  //       }
+
+  //       // Copy all pages from the current PDF into the merged PDF
+  //       const pages = await mergedPdf.copyPages(
+  //         pdfDoc,
+  //         pdfDoc.getPageIndices(),
+  //       );
+  //       pages.forEach(page => mergedPdf.addPage(page));
+  //     }
+
+  //     await setFormData(prevFormData => ({...prevFormData, ...mergedFormData}));
+
+  //     // Serialize the merged PDF into bytes and load it as a document
+  //     const mergedPdfBytes = await mergedPdf.save();
+  //     const mergedPdfBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+  //     const mergedPdfDoc = await PDFDocument.load(mergedPdfBase64);
+
+  //     // Log form fields in the merged document
+  //     const form = mergedPdfDoc.getForm();
+  //     if (form) {
+  //       const fieldsData = form.getFields();
+  //       console.log(
+  //         'Fields in merged document:',
+  //         fieldsData.map(f => f.getName()),
+  //       );
+  //     } else {
+  //       console.warn('No form found in merged PDF document.');
+  //     }
+
+  //     // Return the merged PDF document and all field values
+  //     return {mergedPdfDoc, allFieldValues};
+  //   } catch (error) {
+  //     console.error('Error loading or merging PDF documents:', error);
+  //     throw error;
+  //   }
+  // };
+  // async function getPdfDocOffline() {
+  //   try {
+  //     const formPdfBytes = await RNFS.readFileAssets(LOCAL_PDF_PATH, 'base64');
+  //     const byteCharacters = Buffer.from(formPdfBytes, 'base64');
+  //     const arrayBuffer = byteCharacters.buffer;
+  //     const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+  //     return pdfDoc;
+  //   } catch (error) {
+  //     console.error('Error loading PDF document offline:', error);
+  //     throw error;
+  //   }
+  // }
+
+  // async function extractFieldsFromPDF(pdfPath) {
+  //   const existingPdfBytes = await RNFS.readFileAssets(pdfPath, 'base64');
+
+  //   const pdfDoc = await PDFDocument.load(existingPdfBytes);
+
+  //   const form = pdfDoc.getForm();
+
+  //   const fields = form.getFields();
+
+  //   const jsonData = [];
+
+  //   for await (const field of fields) {
+  //     const name = field.getName();
+
+  //     const value = (await getWoResponse(name, 1503)) || null;
+
+  //     const type = field.constructor.name;
+
+  //     const widgets = field.acroField.getWidgets();
+  //     if (widgets.length > 0) {
+  //       const {x, y, width, height} = widgets[0].getRectangle();
+
+  //       const fieldData = {
+  //         name,
+  //         value,
+  //         type,
+  //         coordinates: {
+  //           x,
+  //           y,
+  //           width,
+  //           height,
+  //         },
+  //       };
+  //       jsonData.push(fieldData);
+  //     } else {
+  //       console.warn(`Field ${name} doesn't have widgets or coordinates`);
+  //     }
+  //   }
+
+  //   return jsonData;
+  // }
+
+  // // const onFormSubmit = async stepId => {
+  // //   setLoading(true);
+
+  // //   try {
+  // //     const pdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+  // //     RNFS.exists(pdfPath)
+  // //       .then(async exists => {
+  // //         if (exists) {
+  // //           // If the file exists, delete it
+  // //           return RNFS.unlink(pdfPath)
+  // //             .then(() => {})
+  // //             .catch(err => {});
+  // //         }
+  // //       })
+  // //       .catch(err => {});
+  // //     const isConnected = await NetInfo.fetch().then(
+  // //       state => state.isConnected,
+  // //     );
+  // //     let pdfDoc;
+  // //     if (isConnected) {
+  // //       pdfDoc = await getPdfDoc(stepId);
+  // //     } else {
+  // //       pdfDoc = await getPdfDocOffline();
+  // //       const extractedFields = await extractFieldsFromPDF(LOCAL_PDF_PATH);
+  // //       await setFields(extractedFields);
+  // //     }
+
+  // //     if (!pdfDoc.mergedPdfDoc) {
+  // //       throw new Error('Failed to load PDF document.');
+  // //     }
+
+  // //     const form = pdfDoc.getForm();
+  // //     if (!form) {
+  // //       throw new Error('No form found in the PDF document.');
+  // //     }
+  // //     console.log(form, 'ahdfjhsdjhf');
+  // //     try {
+  // //       const fieldsData = form.getFields();
+
+  // //       // Iterate over each field and set the value to "test"
+  // //       fieldsData.forEach(field => {
+  // //         const fieldName = field.getName();
+  // //         field.setText('test');
+  // //         console.log(`Set value for field: ${fieldName}`);
+  // //       });
+
+  // //       // Save the updated PDF as bytes
+  // //       const pdfBytes = await pdfDoc.mergedPdfDoc.save();
+
+  // //       // Convert pdfBytes to base64
+  // //       const pdfBytesBase64 = Buffer.from(pdfBytes).toString('base64');
+
+  // //       // Write the base64-encoded PDF to file
+  // //       await RNFS.writeFile(pdfPath, pdfBytesBase64, 'base64');
+
+  // //       // Open the saved PDF file
+  // //       await FileViewer.open(pdfPath);
+  // //     } catch (error) {
+  // //       console.error('Error processing PDF:', error);
+  // //     } finally {
+  // //       setLoading(false);
+  // //     }
+  // //     // const pages = await pdfDoc.mergedPdfDoc.getPages();
+  // //     // const firstPage = pages[0];
+
+  // //     // if (pdfDoc.allFieldValues.length > 0) {
+  // //     //   pdfDoc.allFieldValues.forEach(item => {
+  // //     //     const {x, y, width, height} = item.coordinates;
+  // //     //     if (typeof item.value === 'number' && !isNaN(item.value)) {
+  // //     //       return item.value.toString();
+  // //     //     }
+  // //     //     if (item.value === null || item.value === undefined) {
+  // //     //       return (item.value = '');
+  // //     //     }
+  // //     //     if (
+  // //     //       item.type === 't' ||
+  // //     //       (item.type === 'PDFTextField' && item.value)
+  // //     //     ) {
+  // //     //       if (x != null && y != null && width != null && height != null) {
+  // //     //         firstPage.drawText(item.value, {
+  // //     //           x,
+  // //     //           y,
+  // //     //           size: height * 0.8,
+  // //     //           maxWidth: width,
+  // //     //         });
+  // //     //       } else {
+  // //     //         console.warn(`Invalid coordinates for the field: ${item.name}`);
+  // //     //       }
+  // //     //     }
+  // //     //   });
+
+  // //     // } else {
+  // //     //   return;
+  // //     // }
+  // //     // SubNavigation({
+  // //     //   to: PDFVIEW,
+  // //     //   params: {
+  // //     //     uri: pdfBytesBase64,
+  // //     //     file_type: 'application/pdf',
+  // //     //   },
+  // //     //   navigation: navigation,
+  // //     // });
+
+  // //     // await Share.open({
+  // //     //   url: `file://${pdfPath}`,
+  // //     //   type: 'application/pdf',
+  // //     // });
+  // //     setFields([]);
+  // //     // SubNavigation({
+  // //     //         to: 'Pdfview',
+  // //     //         params: {
+  // //     //           uri: `file://${pdfPath}`,
+  // //     //           file_type: 'application/pdf',
+  // //     //         },
+  // //     //         navigation:"",
+  // //     //       })
+  // //     // SubNavigation({
+  // //     //   to: 'Pdfview',
+  // //     //   uri: `file://${pdfPath}`,
+  // //     //   file_type: 'application/pdf',
+  // //     //   params:{}
+  // //     // });
+  // //   } catch (error) {
+  // //     setLoading(false);
+  // //     console.error('Error filling PDF1:', error);
+  // //   }
+  // // };
+  // const onFormSubmit = async stepId => {
+  //   setLoading(true);
+  //   try {
+  //     const pdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+  //     // Check if file exists and delete if necessary
+  //     if (await RNFS.exists(pdfPath)) {
+  //       await RNFS.unlink(pdfPath);
+  //     }
+
+  //     // Check internet connection
+  //     const isConnected = await NetInfo.fetch().then(
+  //       state => state.isConnected,
+  //     );
+  //     let pdfDoc;
+
+  //     // Load the PDF document based on connection status
+  //     if (isConnected) {
+  //       pdfDoc = await getPdfDoc(stepId);
+  //     } else {
+  //       pdfDoc = await getPdfDocOffline();
+  //       const extractedFields = await extractFieldsFromPDF(LOCAL_PDF_PATH);
+  //       await setFields(extractedFields);
+  //     }
+
+  //     if (!pdfDoc || !pdfDoc.mergedPdfDoc) {
+  //       throw new Error('Failed to load PDF document.');
+  //     }
+
+  //     // Access the form in the merged PDF document
+  //     const form = pdfDoc.mergedPdfDoc.getForm();
+  //     if (!form) {
+  //       throw new Error('No form found in the PDF document.');
+  //     }
+
+  //     console.log('Form accessed successfully:', form);
+
+  //     // Iterate over each field and set the value to "test"
+  //     const fieldsData = form.getFields();
+  //     console.log(
+  //       'Fields data:',
+  //       fieldsData.map(f => f.getName()),
+  //     );
+  //     fieldsData.forEach(field => {
+  //       const fieldName = field.getName();
+  //       field.setText('test');
+  //       console.log(`Set value for field: ${fieldName}`);
+  //     });
+
+  //     // Save the updated PDF and write to file
+  //     const pdfBytes = await pdfDoc.mergedPdfDoc.save();
+  //     const pdfBytesBase64 = Buffer.from(pdfBytes).toString('base64');
+  //     await RNFS.writeFile(pdfPath, pdfBytesBase64, 'base64');
+
+  //     // Open the saved PDF file
+  //     await FileViewer.open(pdfPath);
+  //   } catch (error) {
+  //     console.error('Error filling PDF:', error);
+  //   } finally {
+  //     setLoading(false);
+  //     setFields([]);
+  //   }
+  // };
+
+  async function convertBlobToBase64(pdfBlob) {
+    // Check if pdfBlob is a valid Blob
+    if (!(pdfBlob instanceof Blob)) {
+      throw new TypeError('Expected pdfBlob to be a Blob');
+    }
+
+    // Create a Promise that resolves with the ArrayBuffer
+    const arrayBuffer = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+      reader.readAsArrayBuffer(pdfBlob);
+    });
+
+    // Convert the ArrayBuffer to base64
+    const base64Data = Buffer.from(arrayBuffer).toString('base64');
+
+    return base64Data;
+  }
+  const HandleUpdateFields = (textObj, textName, field_values) => {
+    if (
+      textObj?.constructor?.name === 't' ||
+      textObj?.constructor?.name === 'PDFTextField'
+    ) {
+      let upDatedText = field_values
+        .find(i => i?.name === textName)
+        ?.value.toString();
+
+      textObj?.setText(upDatedText);
+    }
+  };
+  const onFormSubmit = async stepId => {
+    setLoading(true);
+    let response = await getWorkorderPDF(sono, stepId); // Fetch PDFs with stepId
+
+    if (response?.success) {
+      try {
+        const mergedPdfDoc = await PDFDocument.create();
+
+        for (const item of response?.data || []) {
+          const pdfDoc = await PDFDocument.load(item?.pdf);
+          const form = pdfDoc.getForm();
+          const fields = form.getFields();
+
+          fields.forEach(field => {
+            const fieldName = field.getName();
+            try {
+              const textField = form.getTextField(fieldName);
+              HandleUpdateFields(textField, fieldName, item?.field_values);
+
+              const signatureWidgets = field.acroField.getWidgets();
+              const widget = signatureWidgets[0];
+              // HandleSignatureInput(pdfDoc, widget);
+            } catch (error) {
+              console.error(`Error updating field "${fieldName}":`, error);
+            }
+          });
+
+          const updatedPdfBytes = await pdfDoc.save();
+          const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+          const copiedPages = await mergedPdfDoc.copyPages(
+            updatedPdfDoc,
+            updatedPdfDoc.getPageIndices(),
+          );
+          copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+        }
+        const pdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+        //     // Check if file exists and delete if necessary
+        if (await RNFS.exists(pdfPath)) {
+          await RNFS.unlink(pdfPath);
+        }
+
+        const mergedPdfBytes = await mergedPdfDoc.save();
+        const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+        await RNFS.writeFile(pdfPath, pdfBytesBase64, 'base64');
+
+        //     // Open the saved PDF file
+        await FileViewer.open(pdfPath);
+      } catch (error) {
+        console.error('Error merging PDFs:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
   return (
     <View
       key={item.name}
@@ -3123,6 +3627,7 @@ try{
                 </Text>
               </View>
             )}
+
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -3159,6 +3664,57 @@ try{
               </View>
             ) : (
               ''
+            )}
+
+            {loading ? (
+              <TouchableOpacity>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: Colors.blue7,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                    }}>
+                    <ActivityIndicator size="small" color={Colors.white} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => onFormSubmit(item?.workflow_step_id)}>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: Colors.blue7,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                    }}>
+                    <Text style={{color: 'white', letterSpacing: 0.5}}>
+                      View Form
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
             )}
           </View>
         ) : ContentTypes.TABLE === item.type ? (

@@ -394,6 +394,8 @@ export const WoDetailsStyles = StyleSheet.create({
   flexAdd: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
+    width: '100%',
+    // backgroundColor: 'skyblue',
     // justifyContent: 'center',
     // alignItems: 'center',
   },

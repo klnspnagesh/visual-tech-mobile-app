@@ -231,10 +231,6 @@ const ColorModal = ({
                         : Strings.TEXTTAG
                     }
                   />
-                  <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={`#${equipmentId ? equipmentId : serviceId}`}
-                  />
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
@@ -249,6 +245,17 @@ const ColorModal = ({
                     />
                   </View>
                 </TouchableOpacity>
+              </View>
+              <View>
+                <CustomText
+                  txtStyle={styles.headerText(fontSize)}
+                  // text={`#${equipmentId ? equipmentId : serviceId}`}
+                  text={`${
+                    customertag
+                      ? `#${custNo}`
+                      : `#${equipmentId ? equipmentId : serviceId}`
+                  }`}
+                />
               </View>
 
               <View>
@@ -333,6 +340,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
+    // width: (WINDOWWIDTH * 30) / 100,
   }),
   bodyContainer: {
     flex: 1,

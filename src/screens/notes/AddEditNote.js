@@ -26,6 +26,7 @@ import {
   WINDOWWIDTH,
   EMP_NAME,
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 import {
   FlexProps,
@@ -731,16 +732,23 @@ console.log(offlineData,'offlineDataofflineData')
         </View>
         <View
           style={{
-            width: '20%',
+            // width: '5%',
+            width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
             alignSelf: 'center',
             justifyContent: 'center',
             alignItems: 'flex-end',
+            // backgroundColor: 'red',
           }}>
           {route?.params?.isdetailsDel ? (
             <View
               style={{
                 flexDirection: FlexProps.DIRECTIONROW,
                 visibility: 'hidden',
+                // width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
+                // // width: '10%',
+                // // // backgroundColor: 'green',
+                // justifyContent: 'center',
+                // alignItems: 'center',
               }}>
               {route.params.isWorkflows ? (
                 <View style={NotesStyles.saveMargin2} />
@@ -934,7 +942,9 @@ console.log(offlineData,'offlineDataofflineData')
 
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
-          <Text numberOfLines={1} style={styles.headerWoText(fontSize)}>
+          <Text
+            numberOfLines={1}
+            style={styles.headerWoText(fontSize, orientation)}>
             {isCustomerNotes === true
               ? `${customerName} #${route?.params?.custNo}`
               : `${Strings.WORKORDER3}${
@@ -994,7 +1004,7 @@ console.log(offlineData,'offlineDataofflineData')
 export default AddEditNote;
 
 const styles = StyleSheet.create({
-  inlineissue: {marginTop: 11, marginRight: 30, visibility: 'hidden'},
+  inlineissue: {marginTop: 11, visibility: 'hidden'},
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -1010,7 +1020,7 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
   }),
-  headerWoText: fontSize => ({
+  headerWoText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,
@@ -1020,14 +1030,21 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
+    // width: (WINDOWWIDTH * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 80) / 100
+        : (WINDOWWIDTH * 80) / 100,
+
     // marginTop: 5,
   }),
   addIconNew: {marginTop: 1},
-  bookIcon: {paddingLeft: 15},
+  bookIcon: {paddingLeft: 0},
   trashMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
     width: '100%',
+    alignSelf: 'flex-end',
   },
   noteEditText: fontSize => ({
     // marginTop: 10,
