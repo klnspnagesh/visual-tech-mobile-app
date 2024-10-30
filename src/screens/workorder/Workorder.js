@@ -262,9 +262,11 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
+        console.log(res, 'lienjhkj');
+        const parseData = JSON.parse(res);
 
-        const item = JSON.parse(res);
-
+        const item = parseData;
+        console.log(item, 'lenajh');
         const respr = await insertOrReplaceBulkObjects(item.data);
 
         // res.forEach(async item => {
