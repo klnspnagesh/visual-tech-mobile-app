@@ -1321,6 +1321,7 @@ const CreateWoUiStyles = StyleSheet.create({
   custContact: {
     justifyContent: 'center',
     alignItems: 'center',
+    width: '100%',
   },
   rowView: {flexDirection: 'row'},
   contactRow: {
@@ -1337,15 +1338,15 @@ const CreateWoUiStyles = StyleSheet.create({
     // alignItems: 'center',
   },
   marginView: {marginTop: 4},
-  custContactBorderView: {
+  custContactBorderView: orientation => ({
     paddingHorizontal: 5,
     height: 80,
     // backgroundColor: 'red',
-    width: '97%',
+    width: orientation === Varaitions.LANDSCAPE ? '96%' : '92%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
-  },
+  }),
   customerNameView: {marginLeft: 5},
   mainContactView: {
     flexDirection: 'row',

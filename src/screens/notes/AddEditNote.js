@@ -63,6 +63,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const AddEditNote = ({navigation, route}) => {
+  console.log(route, 'skjhdfksdj');
   const {
     sono,
     item,
@@ -87,8 +88,18 @@ const AddEditNote = ({navigation, route}) => {
     when,
     identifier,
     handleinstantNotePush,
+    params,
   } = route.params;
-
+  console.log(
+    isDetailsNotes,
+    'dd',
+    isCustomerNotes,
+    'lashdkjashdj',
+    item,
+    customerName,
+    custNo,
+    params,
+  );
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -941,17 +952,52 @@ console.log(offlineData,'offlineDataofflineData')
       </View>
 
       <View style={NotesStyles.headerPadding}>
+        {isCustomerNotes === true && (
+          <View style={NotesStyles.headerFlex}>
+            <Text
+              numberOfLines={1}
+              style={styles.headerWoText(fontSize, orientation)}>
+              {customerName} #{route?.params?.custNo}
+              {/* {isCustomerNotes === true
+            ? `${customerName} #${route?.params?.custNo}`
+            : `${Strings.WORKORDER3}${
+                sono || route?.params?.wonum || route?.params?.woObject?.id
+              }`} */}
+            </Text>
+          </View>
+        )}
+
+        {/* // <Text
+          //   numberOfLines={1}
+          //   style={styles.headerWoText(fontSize, orientation)}>
+          //   {isCustomerNotes === true
+          //     ? `${customerName} #${route?.params?.custNo}`
+          //     : `${Strings.WORKORDER3}${
+          //         sono || route?.params?.wonum || route?.params?.woObject?.id
+          //       }`}
+          // </Text> */}
+
         <View style={NotesStyles.headerFlex}>
-          <Text
-            numberOfLines={1}
-            style={styles.headerWoText(fontSize, orientation)}>
-            {isCustomerNotes === true
-              ? `${customerName} #${route?.params?.custNo}`
-              : `${Strings.WORKORDER3}${
-                  sono || route?.params?.wonum || route?.params?.woObject?.id
-                }`}
-          </Text>
+          {isDetailsNotes === true ? (
+            <Text style={styles.headerWoText(fontSize, orientation)}>
+              {Strings.WORKORDER3}{' '}
+              {sono || route?.params?.wonum || route?.params?.woObject?.id}
+            </Text>
+          ) : (
+            ''
+          )}
         </View>
+
+        {/* <View>
+          {isDetailsNotes === isDetailsNotes ? (
+            <Text style={styles.headerWoText(fontSize, orientation)}>
+              {Strings.WORKORDER3}{' '}
+              {sono || route?.params?.wonum || route?.params?.woObject?.id}
+            </Text>
+          ) : (
+            ''
+          )}
+        </View> */}
         <View>
           {/* <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}> */}
           <Text style={[styles.jobStatusStyle(fontSize)]}>{prevStatus}</Text>

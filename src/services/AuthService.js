@@ -245,9 +245,9 @@ export const workorderListAsync = async () => {
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
-  const Middleware_Token = await getUserFromStorageAsync(
-    Strings.MIDDLEWARETOKEN2,
-  );
+  // const Middleware_Token = await getUserFromStorageAsync(
+  //   Strings.MIDDLEWARETOKEN2,
+  // );
 
   // const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
 
@@ -257,11 +257,11 @@ export const workorderListAsync = async () => {
   const integrationCode = 'AND';
   const sponsor_id = 1;
 
-  let middlewaretoken = await middlewareloginAsync(
-    clientCode,
-    integrationCode,
-    sponsor_id,
-  );
+  // let middlewaretoken = await middlewareloginAsync(
+  //   clientCode,
+  //   integrationCode,
+  //   sponsor_id,
+  // );
 
   const date = new Date();
 
@@ -271,9 +271,9 @@ export const workorderListAsync = async () => {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
     CallingType: 'TechCall',
-    WorkOrderNo: '',
+    // WorkOrderNo: '',
     SponsorId: Sponsor,
-    CompanyId: CompanyID,
+    // CompanyId: CompanyID,
   };
 
   try {
@@ -286,7 +286,7 @@ export const workorderListAsync = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${middlewaretoken}`,
+          // Authorization: `Bearer ${middlewaretoken}`,
         },
 
         body: JSON.stringify(inpObj), // Convert input object to JSON string
@@ -298,6 +298,7 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
+    console.log();
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
