@@ -28,6 +28,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
@@ -35,6 +36,7 @@ import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import db from '../../sqlDatabase/SqliteMainDb';
+import Strings from '../../utils/Strings';
 
 const CreateEQHeader = ({
   route,
@@ -53,10 +55,17 @@ const CreateEQHeader = ({
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
-              <Image
+              <Icon
+                name={Strings.ARROWBACK}
+                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                color={Colors.shadow}
+                style={styles.backbutton(iconSize)}
+                // style={NotesStyles.IconLeftMarginnotes}
+              />
+              {/* <Image
                 source={require('../../assets/Images/BackArrow.png')}
                 style={styles.backbutton(iconSize)}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -150,6 +159,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
+    paddingHorizontal: 5,
   }),
   titleColor: fontSize => ({
     color: Colors.black3,

@@ -520,7 +520,7 @@ const EquipementUI = ({
           {InfoViewExpanded === true && (
             <View>
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_ID}
@@ -547,7 +547,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Type}:
@@ -580,7 +580,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Loacation}:
@@ -620,7 +620,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Manufacturer}:
@@ -737,7 +737,7 @@ const EquipementUI = ({
               </TouchableOpacity> */}
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Model_Number}:
@@ -773,7 +773,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Serial_Number}:
@@ -808,7 +808,7 @@ const EquipementUI = ({
                 </View>
               </View>
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Note}:
@@ -876,7 +876,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Install Date
@@ -917,7 +917,7 @@ const EquipementUI = ({
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Warranty Date
@@ -1030,7 +1030,8 @@ const styles = StyleSheet.create({
     width: '42%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
-    marginLeft: 2,
+    // marginLeft: 2,
+    paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

@@ -138,6 +138,7 @@ export const addEquipmentFun = async (
     };
 
     const {equipmentResponse} = res?.data || {};
+
     const {
       uuid_id,
       customer_id,
@@ -149,7 +150,7 @@ export const addEquipmentFun = async (
       note,
       sequence_id,
       serial_number,
-      installed_date,
+      install_date,
       warranty_date,
       active,
       unit_reference,
@@ -171,7 +172,7 @@ export const addEquipmentFun = async (
       note,
       sequence_id: equipmentResponse?.sequence_id || sequence_id,
       serial_number: equipmentResponse?.serial_number || serial_number,
-      installed_date: equipmentResponse?.installed_date || installed_date,
+      installed_date: equipmentResponse?.install_date || install_date,
       warranty_date: equipmentResponse?.warranty_date || warranty_date,
       active: equipmentResponse?.active || active,
       unit_reference: equipmentResponse?.unit_reference || unit_reference,

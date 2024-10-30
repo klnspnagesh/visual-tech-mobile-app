@@ -63,7 +63,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const AddEditNote = ({navigation, route}) => {
-  console.log(route, 'skjhdfksdj');
   const {
     sono,
     item,
@@ -90,16 +89,7 @@ const AddEditNote = ({navigation, route}) => {
     handleinstantNotePush,
     params,
   } = route.params;
-  console.log(
-    isDetailsNotes,
-    'dd',
-    isCustomerNotes,
-    'lashdkjashdj',
-    item,
-    customerName,
-    custNo,
-    params,
-  );
+
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
