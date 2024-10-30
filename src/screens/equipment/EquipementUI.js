@@ -119,12 +119,15 @@ const EquipementUI = ({
   let orientation = HandleModeChange();
 
   const handleDateConfirm = dateVal => {
+   
     const date = new Date(dateVal);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
+    handleDatePickerModal()
+    console.log('handleDateConfirm',formattedDate)
   };
 
   const handleDateConfirmWarranty = dateVal => {
@@ -134,6 +137,7 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
+    handleDatePickerModalWarranty();
   };
 
   const handleDatePickerModal = () => {
@@ -886,17 +890,18 @@ const EquipementUI = ({
                     </Text>
                   </View>
 
-                  <View
+                  <TouchableOpacity
+                      onPress={() => {
+                        console.log('TouchableOpacity pressed');
+                        handleDatePickerModal();
+                      }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Install_Date,
                       orientation,
                     )}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleDatePickerModal();
-                      }}
-                      style={EquipmentUiStyles.textinputIcon}>
+                    <View pointerEvents='none'
+                      style={{ ...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
@@ -910,8 +915,8 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -927,16 +932,16 @@ const EquipementUI = ({
                     </Text>
                   </View>
 
-                  <View
+                  <TouchableOpacity
+                      onPress={() => {
+                        handleDatePickerModalWarranty();
+                      }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Warranty_Date,
                       orientation,
                     )}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleDatePickerModalWarranty();
-                      }}
+                    <View pointerEvents='none'
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
@@ -951,8 +956,8 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>

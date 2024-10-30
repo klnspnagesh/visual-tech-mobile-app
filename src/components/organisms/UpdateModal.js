@@ -25,7 +25,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
 
   return (
     <View>
-      <Modal animationType="slide" transparent={true} visible={handleModal}>
+      <Modal animationType="slide" transparent={true} visible={handleModal} supportedOrientations={['portrait', 'landscape']}>
         <TouchableOpacity onPress={handleUpdateModal} style={styles.mainView}>
           <View>
             <TouchableWithoutFeedback style={styles.AppUpdatemodalView}>

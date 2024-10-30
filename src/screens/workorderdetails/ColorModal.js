@@ -197,6 +197,7 @@ const ColorModal = ({
   return (
     <Modal
       useNativeDriver={true}
+      supportedOrientations={['portrait', 'landscape']}
       animationInTiming={250}
       animationOutTiming={250}
       backdropTransitionOutTiming={0}

@@ -76,6 +76,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     <View>
       <Modal
         animationType={textManagerModalValues.Fade}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>

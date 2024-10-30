@@ -177,7 +177,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -258,7 +257,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         handleNewStatusPush={handleNewStatusPush}
       />
       </View>
-     </SafeAreaView>
   );
 };
 export default EquipDynamicHeader;

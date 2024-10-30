@@ -242,6 +242,7 @@ const AttachPickerModal = ({
     <View>
       <Modal
         visible={handleAttachPickerCloseModal}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

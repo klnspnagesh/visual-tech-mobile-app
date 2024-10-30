@@ -73,7 +73,7 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuid}`;
+      `/notes/addNoteswithuuid?woId=${sono}&id=${Math.trunc(noteID_exit)}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuid}`;
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,

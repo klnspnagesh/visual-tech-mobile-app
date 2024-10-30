@@ -133,6 +133,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
       <Modal
         animationType={Strings.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>

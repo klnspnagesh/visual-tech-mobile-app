@@ -228,6 +228,7 @@ const WoStatusUpdateModal2 = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>

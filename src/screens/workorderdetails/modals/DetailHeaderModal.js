@@ -55,6 +55,7 @@ import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
 import { Uuid } from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -69,6 +70,7 @@ const DetailHeaderModal = ({
   console.log(
     handleWorkflowHeaderCloseModal,
     title,'DetailHeaderModalzasdasd')
+    let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -373,11 +375,12 @@ const DetailHeaderModal = ({
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
+        supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
-          <View style={DetailModalStyles.wfHeadercenteredView}>
+          <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>

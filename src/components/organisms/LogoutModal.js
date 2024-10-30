@@ -102,6 +102,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisibl
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>

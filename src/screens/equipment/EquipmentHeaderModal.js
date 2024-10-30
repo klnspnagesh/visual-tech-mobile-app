@@ -34,6 +34,7 @@ const EquipmentHeaderModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>

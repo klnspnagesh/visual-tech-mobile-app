@@ -20,6 +20,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleWoCloseModal}>

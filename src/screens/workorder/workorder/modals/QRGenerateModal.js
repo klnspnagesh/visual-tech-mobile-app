@@ -90,6 +90,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   return (
     <Modal
       animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>

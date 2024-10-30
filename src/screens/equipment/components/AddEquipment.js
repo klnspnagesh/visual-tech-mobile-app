@@ -105,7 +105,7 @@ const AddEquipment = ({route, navigation}) => {
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{flexDirection: 'row',alignItems:'center'}}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}

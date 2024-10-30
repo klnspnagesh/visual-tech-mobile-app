@@ -322,9 +322,8 @@ const styles = StyleSheet.create({
     width:
       orientation === Varaitions.PORTRAIT
         ? HeaderValues.WIDTH
-        : Dimensions.get(Varaitions.WINDOW).width,
+        : '100%',
     height: HeaderValues.HEIGHT,
-    // backgroundColor: 'orange',
   }),
   borderLine: orientation => ({
     width:

@@ -78,6 +78,7 @@ const StatusOptionModal = ({
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>

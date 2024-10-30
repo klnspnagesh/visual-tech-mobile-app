@@ -204,6 +204,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={mediamodalVisible}>

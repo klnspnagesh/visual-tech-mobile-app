@@ -308,8 +308,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
-    width:WINDOWWIDTH,
-    height:WINDOWHEIGHT-50,
+    width:'100%',
+    height:'100%',
     backgroundColor: Colors.white,
   },
   iconTop: iconSize => ({

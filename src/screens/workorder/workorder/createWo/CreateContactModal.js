@@ -470,6 +470,7 @@ const CreateContactModal = ({
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
@@ -676,6 +677,7 @@ const CreateContactModal = ({
       {mediaStatus && (
         <Modal
           animationType="fade"
+          supportedOrientations={['portrait', 'landscape']}
           transparent={true}
           propagateSwipe={true}
           visible={handleModal}>

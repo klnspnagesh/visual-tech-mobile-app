@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
+        ? '100%'
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
   }),

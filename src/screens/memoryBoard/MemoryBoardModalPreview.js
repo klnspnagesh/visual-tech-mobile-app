@@ -236,6 +236,7 @@ const MemoryBoardModalPreview = ({
     <View>
       <Modal
         animationType={Strings.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}

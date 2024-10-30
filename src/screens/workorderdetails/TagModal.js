@@ -49,6 +49,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={ColorModalVisible}>

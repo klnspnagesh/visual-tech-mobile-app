@@ -47,7 +47,7 @@ const NoteEditDeleteModal = ({
   const actionStyles = action ? styles.modalContent5 : styles.modalContent6;
   return (
     <View>
-      <Modal visible={visible} animationType="fade" transparent>
+      <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}s>
         <TouchableOpacity
           activeOpacity={1}
           style={styles.modalContainer5}

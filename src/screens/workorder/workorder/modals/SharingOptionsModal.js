@@ -29,6 +29,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={visible}

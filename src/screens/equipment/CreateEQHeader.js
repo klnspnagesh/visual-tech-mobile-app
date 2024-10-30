@@ -50,7 +50,6 @@ const CreateEQHeader = ({
   let orientation = HandleModeChange();
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
@@ -111,7 +110,6 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.bottomLine(orientation)} />
       </View>
-      </SafeAreaView>
   );
 };
 export default CreateEQHeader;

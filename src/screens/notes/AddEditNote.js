@@ -280,7 +280,9 @@ console.log(offlineData,'offlineDataofflineData')
             };
 
             if (route.params?.postEditGoBack) {
-              navigation.goBack();
+              SubNavigation({
+              navigation: navigation.goBack(),
+            });
             }
           } else {
             // Show alert
@@ -340,9 +342,9 @@ console.log(offlineData,'offlineDataofflineData')
             // );
             setDiscription('');
             setTitle('');
-            SubNavigation({
-              navigation: navigation.goBack(),
-            });
+            // SubNavigation({
+            //   navigation: navigation.goBack(),
+            // });
             SubNavigation({
               to: NOTES,
               params: {
@@ -355,7 +357,9 @@ console.log(offlineData,'offlineDataofflineData')
                 workorder_step_id: workorder_step_id,
                 selectedNoteId: flag ? res?.data?.note?.id : item?.id,
                 navigateTwoStop: navigateTwoStop,
-                custnotes: true,
+                navFalsey: true,
+                              custnotes: true,
+                              isCustomerNotes: true,
                 // action: action,
               },
 
