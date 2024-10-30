@@ -221,12 +221,14 @@ const EquipmentUiStyles = StyleSheet.create({
     // marginLeft: 10,
     textAlign: 'center',
   }),
-  EquipView: {
+  EquipView: orientation => ({
     marginTop: 4,
     alignSelf: 'center',
     // marginHorizontal: FontsValues.SMALLSEMI,
-    width: '99%',
-  },
+    // width: '95%',
+    width:
+      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+  }),
   custDropdown: {
     marginTop: 10,
     // paddingHorizontal: 10,

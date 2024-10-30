@@ -170,7 +170,7 @@ export const insertEquipment = async (
             transID[0].transaction_id || 0, // client transation id
             item.customer_id || 0, // assuming item object has a customer_id property
             item.equipment_type || 0, // assuming item object has an equipment_type property
-            item.install_date || '', // assuming item object has an install_date property
+            item?.install_date || item?.installed_date || '', // assuming item object has an install_date property
             item.manufacturer_code || 0, // assuming item object has a manufacturer_id property
             item.model_number || '', // assuming item object has a model_number property
             item.serial_number || '', // assuming item object has a serial_number property
@@ -243,6 +243,7 @@ export const insertEquipment = async (
                   // TO DO: Update UUID Table with server UUID info, based on Client-UUID
 
                   // UpdateTransactionInUUID(JSON.stringify(item));
+
                   resolve(dataObj);
                 },
               );
@@ -285,7 +286,7 @@ export const updateEquipment = async (
             item.location,
             item.customer_id || 0,
             item.equipment_type,
-            item.install_date || '', // installed_date
+            item?.install_date || item?.installed_date || '', // installed_date
             item.note,
             item.warranty_date,
             item.manufacturer_code,

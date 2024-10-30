@@ -298,7 +298,7 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'lineaisd');
+
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error

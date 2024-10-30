@@ -84,7 +84,7 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const equiObject = CommonEquipObj(data);
-  console.log(equiObject, 'ksjdhkjh');
+
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -461,7 +461,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         </Text>
                       </Text>
                       <Text style={styles.headingText(fontSize)}>
-                        Installed date : {equiObject?.warranty_date}
+                        Installed date : {equiObject?.installed_date}
                       </Text>
                       <Text style={styles.headingText(fontSize)}>
                         Warrenty date : {equiObject?.warranty_date}
@@ -474,6 +474,33 @@ const EquipmentInfo = ({route, navigation}) => {
                       </Text>
                     </View>
                   </View>
+                </View>
+                <View style={{paddingHorizontal: 10, marginTop: 5}}>
+                  {equiObject?.active === 1 ? (
+                    <View
+                      style={{
+                        height: 20,
+                        backgroundColor: '#def2ed',
+                        width: '23%',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 5,
+                      }}>
+                      <Text style={{color: '#77c7b4'}}>Active</Text>
+                    </View>
+                  ) : (
+                    <View
+                      style={{
+                        height: 20,
+                        backgroundColor: '#e49342',
+                        width: '23%',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 5,
+                      }}>
+                      <Text>In Active</Text>
+                    </View>
+                  )}
                 </View>
                 <View style={{alignItems: 'flex-end', paddingRight: 8}}>
                   <TouchableOpacity

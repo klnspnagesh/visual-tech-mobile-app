@@ -15,7 +15,7 @@ export const CommonEquipObj = EObject => {
     equipment_id: EObject?.equipment_id,
     equipment_type: EObject?.equipment_type,
     name: getEquipType(EObject?.equipment_type),
-    installed_date: EObject?.installed_date || EObject?.installed_date,
+    installed_date: EObject?.installed_date || EObject?.install_date,
     location: EObject?.area_serviced || EObject?.location,
     manufacturer_code: EObject?.manufacturer_no || EObject?.manufacturer_code,
     model_number: EObject?.equipment_model || EObject?.model_number,

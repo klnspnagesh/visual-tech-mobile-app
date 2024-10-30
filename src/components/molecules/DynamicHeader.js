@@ -408,11 +408,11 @@ const styles = StyleSheet.create({
     color: Colors.blue7,
   }),
   custName: (orientation, fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
     // marginTop: 5,
-    marginLeft: 5,
+    // marginLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHAUTO
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
-    marginTop: 5,
+    marginTop: 3,
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
@@ -448,8 +448,7 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignSelf:'center',
-    // paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: 5,
     marginTop: 2,
    
   }),

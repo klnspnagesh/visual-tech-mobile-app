@@ -304,7 +304,7 @@ const Notes = ({route, navigation}) => {
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
-                style={NotesStyles.IconLeftMargin}
+                style={NotesStyles.IconLeftMarginnotes}
               />
             </TouchableOpacity>
           ) : (
@@ -313,7 +313,7 @@ const Notes = ({route, navigation}) => {
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
-                style={NotesStyles.IconLeftMargin}
+                style={NotesStyles.IconLeftMarginnotes}
               />
             </TouchableOpacity>
           )}
