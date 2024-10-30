@@ -277,7 +277,7 @@ export const workorderListAsync = async () => {
   };
 
   try {
-    // const token = await getUserFromStorageAsync(TOKEN);
+    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
@@ -286,7 +286,7 @@ export const workorderListAsync = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          // Authorization: `Bearer ${middlewaretoken}`,
+          Authorization: `Bearer ${token}`,
         },
 
         body: JSON.stringify(inpObj), // Convert input object to JSON string
@@ -298,7 +298,7 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log();
+    console.log(responseData, 'lineaisd');
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
