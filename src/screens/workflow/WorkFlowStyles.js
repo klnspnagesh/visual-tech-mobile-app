@@ -306,7 +306,7 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  labelStyle: {paddingHorizontal: 10},
+  labelStyle: {},
   labelGap: {marginTop: 5},
   customtxtinptView: {marginLeft: 2},
   customTextInput: {

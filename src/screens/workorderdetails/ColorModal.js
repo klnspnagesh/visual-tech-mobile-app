@@ -353,13 +353,13 @@ const styles = StyleSheet.create({
   }),
   textInput: fontSize => ({
     height: 'auto', // Allows height to adjust based on content
-    backgroundColor: Colors.gray4,
+    backgroundColor: '#E9EBEC',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     // paddingHorizontal: 10,
     borderBottomColor: Colors.inptContainerColor,
-    borderRadius: 4,
+    borderRadius: 5,
   }),
   inputStyle: fontSize => ({
     paddingVertical: 0,

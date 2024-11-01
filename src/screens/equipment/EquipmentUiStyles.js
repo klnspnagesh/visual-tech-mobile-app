@@ -341,6 +341,45 @@ const EquipmentUiStyles = StyleSheet.create({
     // alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
+  installDateErrorView: (highlightedFields, field, model, orientation) => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    // paddingVertical: 10,
+    paddingLeft: 5,
+    height: 'auto',
+    width: 'auto',
+    // backgroundColor: 'red',
+    // width: (windowWidth * 93) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+    // backgroundColor: 'red',
+    // alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
+
+  warrentyDateErrorView: (highlightedFields, field, model, orientation) => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    // paddingVertical: 10,
+    paddingLeft: 5,
+    height: 'auto',
+    width: 'auto',
+    // backgroundColor: 'red',
+    // width: (windowWidth * 93) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE ? '87%' : (WINDOWWIDTH * 93) / 100,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+    // backgroundColor: 'red',
+    // alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
 
   custnamescanInputView: (highlightedFields = [], fieldKey, model) => {
     const isHighlighted = highlightedFields.includes(fieldKey) && !model;
