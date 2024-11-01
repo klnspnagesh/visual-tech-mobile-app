@@ -709,7 +709,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                   i < workflowstepresults.rows.length;
                                   i++
                                 ) {
-                                  await delay(1000);
+                                  // await delay(1000);
 
                                   // Generate a unique UUID
                                   let uuid_workflowstepresults;
@@ -722,8 +722,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                                   uuidSet.add(uuid_workflowstepresults); // Add to the Set
 
-                                  let stepResult =
-                                    workflowstepresults.rows.item(i);
+                                  let stepResult = workflowstepresults.rows.item(i);
                                   const updatedStepResult = {
                                     ...stepResult, // Spread the original step result object
                                     uuid_id: uuid_workflowstepresults, // Add the new unique uuid_id
@@ -731,6 +730,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
                                   workflowsteparray.push(updatedStepResult);
                                 }
+
+                                console.log(workflowsteparray,"<<<<pooooo")
 
                                 const stepPromises = workflowsteparray.map(
                                   async workflowstepitem => {

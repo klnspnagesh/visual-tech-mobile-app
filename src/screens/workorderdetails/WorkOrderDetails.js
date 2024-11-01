@@ -904,11 +904,12 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicetagView}>
                   <View>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                        ? `${WoData?.WorkOrderDetails?.Customer?.phone}`
-                        : ''}
-                    </Text>
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                  {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                    ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(/(\d{3})(?=\d)/g, (match) => match + "-")}`
+                    : ''}
+                </Text>
+
                   </View>
                   <View style={WoDetailsStyles.servicedateView}>
                     {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>

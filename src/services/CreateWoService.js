@@ -438,7 +438,7 @@ export const getWorkOrderTech = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT us.first_name, us.user_id, us.last_name FROM work_order wo INNER JOIN user us ON wo.technician_code = us.technician_code WHERE wo.work_order_id = ?',
+        'SELECT us.first_name, us.user_id, us.last_name FROM assignment assign INNER JOIN user us ON assign.technician_code = us.technician_code WHERE assign.work_order_id = ?',
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
@@ -455,13 +455,15 @@ export const getWorkOrderTech = sono => {
 };
 
 export const getWorkOrderEquip = sono => {
+  console.log(sono,"nane999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT equip.equipment_id,equip.equipment_type FROM work_order_equipment woequp inner join equipment equip on woequp.equipment_id=equip.equipment_id where woequp.work_order_id=?',
-        [sono],
+        [String(sono)],
         (_, {rows}) => {
           const data = rows.raw();
+  console.log(data,"nane999t")
           resolve(data);
         },
         (_, error) => {

@@ -1340,7 +1340,7 @@ const CreateWoUiStyles = StyleSheet.create({
   marginView: {marginTop: 4},
   custContactBorderView: orientation => ({
     paddingHorizontal: 5,
-    height: 80,
+    height:'auto',
     // backgroundColor: 'red',
     width: orientation === Varaitions.LANDSCAPE ? '96%' : '92%',
     borderWidth: 1,
