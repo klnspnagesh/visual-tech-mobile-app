@@ -3308,12 +3308,14 @@ const WorkFlowSteps = ({
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: Colors.blue7,
+                      backgroundColor: '#E9EBEC',
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
+                      borderColor: 'black',
+                      borderWidth: 1,
                     }}>
-                    <Text style={{color: 'white', letterSpacing: 0.5}}>
+                    <Text style={{color: 'black', letterSpacing: 0.5}}>
                       View Form
                     </Text>
                   </View>

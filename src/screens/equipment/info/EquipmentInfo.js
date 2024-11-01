@@ -51,6 +51,7 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
+import moment from 'moment';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -461,10 +462,15 @@ const EquipmentInfo = ({route, navigation}) => {
                         </Text>
                       </Text>
                       <Text style={styles.headingText(fontSize)}>
-                        Installed date : {equiObject?.installed_date}
+                        Installed date :{' '}
+                        {moment(equiObject?.installed_date).format(
+                          'DD-MM-YYYY',
+                        )}
+                        ;
                       </Text>
                       <Text style={styles.headingText(fontSize)}>
-                        Warrenty date : {equiObject?.warranty_date}
+                        Warrenty date :{' '}
+                        {moment(equiObject?.warranty_date).format('DD-MM-YYYY')}
                       </Text>
                     </View>
 

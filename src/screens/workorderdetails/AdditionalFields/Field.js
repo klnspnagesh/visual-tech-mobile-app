@@ -46,14 +46,16 @@ const Field = ({field}) => {
             <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
             <View>
               {field.required === true ? (
-                <Text style={{color: 'red', marginLeft: 3}}>*</Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Text style={{color: 'red', marginLeft: 3}}>* </Text>
+                  <Text> : </Text>
+                </View>
               ) : (
                 <Text>{'  '}</Text>
               )}
             </View>
           </View>
           <View style={styles.selfTextField(orientation)}>
-            <Text> : </Text>
             <Text style={styles.keyFieldInput(orientation, fontSize)}>
               {field?.value}
             </Text>
