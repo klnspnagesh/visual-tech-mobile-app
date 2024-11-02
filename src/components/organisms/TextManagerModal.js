@@ -72,6 +72,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateIconSize(0);
   };
 
+
   return (
     <View>
       <Modal

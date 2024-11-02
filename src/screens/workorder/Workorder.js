@@ -106,11 +106,11 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          'SELECT * FROM work_order',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+console.log(data,"999t")
             resolve(data);
           },
           (_, error) => {
@@ -229,12 +229,18 @@ const Workorder = ({navigation, route}) => {
     filterWorkOrdersByDateRange();
   }, [filterWorkOrdersByDateRange]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setSearch('');
-      getWorkOrdersList();
-    }, [getWorkOrdersList]),
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     setSearch('');
+  //     getWorkOrdersList();
+  //   }, [getWorkOrdersList]),
+  // );
+
+  useEffect(() => {
+    setSearch('');
+    getWorkOrdersList();
+  }, [getWorkOrdersList]);
+  
 
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
