@@ -300,7 +300,7 @@ const MemoryBoardModalPreview = ({
                           </Text>
                         </View>
 
-                        <View style={styles.memorycontainer}>
+                        <View style={styles.memorywocontainer}>
                           {/* <ScrollView
                             style={{flex: 1}}
                             contentContainerStyle={{flexGrow: 1}}> */}
@@ -571,7 +571,7 @@ const MemoryBoardModalPreview = ({
                           </Text>
                         </View>
 
-                        <View style={styles.memorycontainer}>
+                        <View style={styles.memorywocontainer}>
                           <View>
                             <TextInput
                               multiline={true}
@@ -834,7 +834,9 @@ const MemoryBoardModalPreview = ({
                             </View>
 
                             <View style={{marginLeft: 5}}>
-                              <Text style={styles.headertextid(fontSize)}>
+                              <Text
+                                style={styles.headertextid(fontSize)}
+                                numberOfLines={1}>
                                 /{' '}
                                 {preview?.manufacturer?.manufacturer_name
                                   ? preview?.manufacturer?.manufacturer_name
@@ -1456,6 +1458,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     paddingHorizontal: 3,
+    maxWidth: 250,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {
@@ -1490,6 +1493,17 @@ const styles = StyleSheet.create({
     height: '58%', // Set the height of the container View
   },
 
+  memorywocontainer: {
+    // flex: 1,
+    borderWidth: 1,
+    borderColor: 'gray',
+    borderRadius: 8,
+    marginTop: 5,
+    backgroundColor: Colors.searchbgColor,
+    // padding: 8,
+    height: '61%', // Set the height of the container View
+  },
+
   memorycontainereqpttt: {
     // flex: 1,
     borderWidth: 1,
@@ -1498,7 +1512,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     // padding: 8,
-    height: '53%', // Set the height of the container View
+    height: '55%', // Set the height of the container View
   },
 
   closeImg: iconSize => ({
@@ -1514,7 +1528,7 @@ const styles = StyleSheet.create({
   removebtnView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
-    marginTop: 6,
+    marginTop: 10,
     // width: WINDOWWIDTH,
   },
   firstBtn: {
@@ -1549,6 +1563,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     backgroundColor: Colors.searchbgColor,
+    // marginTop: 10,
   },
   IconStyle: {marginRight: 3, marginTop: 1},
 });

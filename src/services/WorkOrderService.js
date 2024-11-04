@@ -338,7 +338,7 @@ export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'skjdfhsdkj');
+
     return res;
   } catch (error) {}
 };

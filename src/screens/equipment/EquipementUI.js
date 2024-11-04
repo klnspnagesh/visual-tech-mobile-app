@@ -327,17 +327,10 @@ const EquipementUI = ({
       setEquipNote(equipObject?.note);
       setManfactureID(equipObject?.manufacturer_code);
       setEquipType(equipObject?.name);
+      setWarrantyDate(equipObject?.warranty_date);
+      setInstallDate(equipObject?.installed_date);
     }
-  }, [
-    data?.equipObj,
-    equipObject?.equipment_id,
-    equipObject?.location,
-    equipObject?.manufacturer_code,
-    equipObject?.model_number,
-    equipObject?.name,
-    equipObject?.note,
-    equipObject?.serial_number,
-  ]);
+  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.installed_date, equipObject?.location, equipObject?.manufacturer_code, equipObject?.model_number, equipObject?.name, equipObject?.note, equipObject?.serial_number, equipObject?.warranty_date]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();

@@ -27,7 +27,7 @@ export const EquipmentStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    // paddingHorizontal: 5,
+    paddingHorizontal: 6,
   },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -160,7 +160,7 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: 'center',
     // alignItems: 'center',
     paddingHorizontal: 5,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '95%',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     // width: (WINDOWWIDTH * 98) / 100,
   }),
   EqHeaderText: fontSize => ({

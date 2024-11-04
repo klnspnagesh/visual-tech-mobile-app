@@ -106,6 +106,7 @@ export const CreateDuplicateAsyn = async data => {
       throw new Error('error create Wo');
     }
     const responseData = await response.json();
+    console.log(responseData,"oooooo99999t")
     return responseData;
   } catch (error) {
     throw error;

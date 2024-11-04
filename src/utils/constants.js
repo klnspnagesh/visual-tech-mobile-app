@@ -394,7 +394,7 @@ export const createworkorderUI_keys = {
   Time: 'Time:',
   WorkOrder_Type: 'Work Order Type:',
   WorkOrder_Status: 'Status:',
-  WorkOrder_CallTypes: 'Call Types:',
+  WorkOrder_CallTypes: 'Call Type:',
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description:',
   Name: 'Work Order Name:',
@@ -403,19 +403,19 @@ export const createworkorderUI_keys = {
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
   Contacts: 'Contacts',
-  Address_Placeholder: 'Please enter address.',
-  customer_Placeholder: 'Please select date.',
+  Address_Placeholder: 'Please enter Address.',
+  customer_Placeholder: 'Please select Date.',
   scheduled_date_Placeholder: 'Please select scheduled date.',
-  Select_Placeholder: 'Please select customer.',
+  Select_Placeholder: 'Please select Customer.',
   Select_Contact: 'Please select contact.',
-  Select_WoType: 'Please select Work Order type.',
-  Select_WoStatus: 'Please select workorder status.',
-  Select_WoCallType: 'Please select calltype.',
-  Description_Placeholder: 'Please enter a description.',
-  Name_Placeholder: 'Please enter Work Order name.',
-  Reason_Placeholder: 'Please enter a reason.',
-  Technician_Placeholder: 'Please select technician.',
-  Time_Placeholder: 'Please select time.',
+  Select_WoType: 'Please select Work Order Type.',
+  Select_WoStatus: 'Please select Work Order Status.',
+  Select_WoCallType: 'Please select Call Type.',
+  Description_Placeholder: 'Please enter a Description.',
+  Name_Placeholder: 'Please enter Work Order Name.',
+  Reason_Placeholder: 'Please enter a Reason.',
+  Technician_Placeholder: 'Please select Technician.',
+  Time_Placeholder: 'Please select Time.',
 };
 
 export const equipmentHeader_values = {
@@ -554,7 +554,7 @@ export const fontContext_values = {
 };
 
 export const settingsTechName = techname => {
-  return `Hello (${techname})!`;
+  return `Hello ${techname}!`;
 };
 
 export const textManagerModalValues = {
@@ -724,8 +724,8 @@ export const transactionType = {
   TYPE_EDIT_TAGS: 'Edit Tags',
   TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
-  TYPE_ADD_ATTACHMENT:'Add attachment',
-  TYPE_EDIT_ATTACHMENT:'Edit attachment',
+  TYPE_ADD_ATTACHMENT: 'Add attachment',
+  TYPE_EDIT_ATTACHMENT: 'Edit attachment',
 };
 
 export const transactionTypePriority = {

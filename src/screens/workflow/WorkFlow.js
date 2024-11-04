@@ -1205,7 +1205,7 @@ const WorkFlow = ({
                       </View>
 
                       {it.Workflows_steps.map(item => (
-                        <View key={item?.name}>
+                        <View key={item?.name} style={{paddingHorizontal: 10}}>
                           {!showInstructions ? (
                             <WorkFlowSteps
                               key={item}

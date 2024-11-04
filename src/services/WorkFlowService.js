@@ -535,6 +535,120 @@ export const InsertWorkorderWorkFlow = async inpObj => {
   }
 };
 
+export const workflowApiCall = async (request_body) => {
+  try {
+    const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const res = await RNFetchBlob.config({ trusty: true })
+      .fetch(
+        APIMETHODS.POST,
+        requestUrl,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(request_body),
+      )
+      .then(resp => resp.json())
+      .then(async resJson => {
+        if (resJson.success) {
+          console.log('Success:workflowApiCall', resJson);
+        }
+        return resJson;
+      });
+
+    return res;
+  } catch (error) {
+    // Log the error and return or rethrow it as needed
+    console.error('Error during API call:workflowApiCall', error);
+    throw error; // Re-throw if you want the caller function to handle it
+  }
+};
+
+export const insertWorkflowData = (data,steps) => {
+  console.log(steps,"sudhu999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+        [
+          data?.workflow_id,
+          data?.work_order_workflow_id,
+          data?.work_order_id,
+          data?.sponsor_id,
+          data?.label_workflow,
+          data?.notes || null,
+          data?.created_by,
+          data?.created_date,
+        ],
+        async (_tx, result) => {
+          if (result.rowsAffected > 0) {
+            for (const workflowData of steps) {
+              try {
+                console.log('Insert steps:', workflowData);
+                const addStepsToDb = await insertWorkOrderStepData(workflowData);
+                resolve(addStepsToDb);
+              } catch (err) {
+                console.error('steps insert failed:', err);
+                reject(err);
+              }
+            }
+            resolve(result);
+          } else {
+            reject(new Error('No rows were affected by the insert operation.'));
+          }
+        },
+        (_tx, error) => {
+          reject(error); // Reject if there is an error during the execution
+        }
+      );
+    });
+  });
+};
+
+export const insertWorkOrderStepData = async (data) => {
+  console.log(data,"uuui999t")
+  try {
+    db.transaction(tx => {
+      tx.executeSql(
+        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          data?.work_order_workflow_step_id,
+          data?.work_order_id,
+          data?.workflow_step_id,
+          data?.content_note,
+          data?.attachment_id_list,
+          data?.created_by,
+          data?.modified_by,
+          data?.created_date,
+          data?.modified_date,
+          data?.sponsor_id,
+          data?.work_order_workflow_id,
+          data?.choice_result,
+          data?.step_complete,
+          data?.line_number,
+          data?.workflow_id,
+        ],
+        (_tx, result) => {
+          if (result.rowsAffected > 0) {
+            console.log('Insertion successful:', result);
+          }
+        },
+        error => {
+          console.error('Error during insertion:', error);
+        }
+      );
+    });
+  } catch (error) {
+    console.error('Transaction error:', error);
+  }
+};
+
+
+
+
 export const InsertWorkorderstep = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
