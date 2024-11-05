@@ -131,14 +131,22 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               // justifyContent: 'center',
               // alignItems: 'center',
             }}>
-            <View>
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexDirection: 'row',
+              }}>
               <Icon
                 name={'add'}
                 size={increaseIconSize(IconSizes.SMALL, iconSize)}
               />
-            </View>
-            <View>
-              <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+
+              <View>
+                <Text style={styles.wobtn(fontSize)}>
+                  {Strings.CREATENEWWO}
+                </Text>
+              </View>
             </View>
           </View>
         </View>

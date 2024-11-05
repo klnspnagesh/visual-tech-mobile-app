@@ -310,7 +310,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-
+      console.log(createWorkOrderData, 'linekjhsdh');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
 
       return res;
