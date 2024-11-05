@@ -821,7 +821,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // }
 
   const insertData = async (selOptions, wono, user, Today) => {
-    console.log(selOptions, "pressurerrr9999t");
     return new Promise(async (resolve, reject) => {
       try {
         for (const data of selOptions) {
@@ -830,11 +829,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             label: data?.workflow_name,
             note: data?.note,
           };
-  
+
           let request_body = {
             device_local_db_id: 2,
             device_id: 12,
-            action: "post",
+            action: 'post',
             uuid: data?.uuid_id,
             reference_type: 100,
             data: {
@@ -842,17 +841,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               workflows: [],
             },
           };
-  
+
           request_body.data.workflows.push(workflow_object);
-  
+
           if (isConnected) {
             const response = await workflowApiCall(request_body);
-            console.log(response, "moved999t");
+
             if (response?.success === true) {
               for (const workflowData of response?.data?.workflowData) {
                 try {
-                  const result = await insertWorkflowData( workflowData?.WoWorkflow, workflowData?.Steps);
-                  console.log('Insert result:', result);
+                  const result = await insertWorkflowData(
+                    workflowData?.WoWorkflow,
+                    workflowData?.Steps,
+                  );
                 } catch (err) {
                   console.error('Insert failed:', err);
                   reject(err);
@@ -860,7 +861,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             }
           } else {
-            console.log('offlinefunctions');
           }
         }
         setSpinnerSave(false);
@@ -872,8 +872,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }
     });
   };
-  
-
 
   const forEachRemoveWorkflows = React.useCallback(
     async rec => {

@@ -55,6 +55,8 @@ export default {
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
+  PLEASEFILLYOUREMAILBELOWFORUPDATE:
+    'Please fill details below for updating password.',
   RESETPASSWORD: 'Reset Password',
   HI: 'hi',
   CONTACTS: 'Contacts',

@@ -535,12 +535,13 @@ export const InsertWorkorderWorkFlow = async inpObj => {
   }
 };
 
-export const workflowApiCall = async (request_body) => {
+export const workflowApiCall = async request_body => {
   try {
-    const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
+    const requestUrl =
+      DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const res = await RNFetchBlob.config({ trusty: true })
+    const res = await RNFetchBlob.config({trusty: true})
       .fetch(
         APIMETHODS.POST,
         requestUrl,
@@ -554,7 +555,6 @@ export const workflowApiCall = async (request_body) => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
-          console.log('Success:workflowApiCall', resJson);
         }
         return resJson;
       });
@@ -567,8 +567,7 @@ export const workflowApiCall = async (request_body) => {
   }
 };
 
-export const insertWorkflowData = (data,steps) => {
-  console.log(steps,"sudhu999t")
+export const insertWorkflowData = (data, steps) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -587,8 +586,9 @@ export const insertWorkflowData = (data,steps) => {
           if (result.rowsAffected > 0) {
             for (const workflowData of steps) {
               try {
-                console.log('Insert steps:', workflowData);
-                const addStepsToDb = await insertWorkOrderStepData(workflowData);
+                const addStepsToDb = await insertWorkOrderStepData(
+                  workflowData,
+                );
                 resolve(addStepsToDb);
               } catch (err) {
                 console.error('steps insert failed:', err);
@@ -602,14 +602,13 @@ export const insertWorkflowData = (data,steps) => {
         },
         (_tx, error) => {
           reject(error); // Reject if there is an error during the execution
-        }
+        },
       );
     });
   });
 };
 
-export const insertWorkOrderStepData = async (data) => {
-  console.log(data,"uuui999t")
+export const insertWorkOrderStepData = async data => {
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -633,21 +632,17 @@ export const insertWorkOrderStepData = async (data) => {
         ],
         (_tx, result) => {
           if (result.rowsAffected > 0) {
-            console.log('Insertion successful:', result);
           }
         },
         error => {
           console.error('Error during insertion:', error);
-        }
+        },
       );
     });
   } catch (error) {
     console.error('Transaction error:', error);
   }
 };
-
-
-
 
 export const InsertWorkorderstep = async inpObj => {
   try {

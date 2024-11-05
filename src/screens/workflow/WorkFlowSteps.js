@@ -1134,7 +1134,7 @@ const WorkFlowSteps = ({
       textObj?.constructor?.name === 'PDFTextField'
     ) {
       let upDatedText = field_values
-        .find(i => i?.name === textName)
+        .find(i => i?.uuid === textName)
         ?.value.toString();
 
       textObj?.setText(upDatedText);
@@ -1143,7 +1143,7 @@ const WorkFlowSteps = ({
 
   const HandleUpdateCheckBox = useCallback((exobj, exname, data) => {
     console.log(exobj, exname, data, 'vij');
-    let newfilterOne = data?.filter(i => i?.name === exname);
+    let newfilterOne = data?.filter(i => i?.uuid === exname);
     console.log(newfilterOne, 'vijaa');
     if (newfilterOne?.length >= 0) {
       console.log(newfilterOne[0]?.value !== null, 'vijaa');
@@ -1157,10 +1157,15 @@ const WorkFlowSteps = ({
       }
     }
   }, []);
-  const onFormSubmit = async (stepId, woworkflowId) => {
-    console.log(woworkflowId, 'lslkjdfhkjsdh', stepId);
+  const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+    console.log(woworkflowId, 'lslkjdfhkjsdh', stepId, workFlowId);
     setLoading(true);
-    let response = await getWorkorderPDF(sono, stepId, woworkflowId); // Fetch PDFs with stepId
+    let response = await getWorkorderPDF(
+      sono,
+      stepId,
+      woworkflowId,
+      workFlowId,
+    ); // Fetch PDFs with stepId
 
     if (response?.success) {
       try {
@@ -3279,12 +3284,12 @@ const WorkFlowSteps = ({
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: Colors.blue7,
+                      backgroundColor: '#E9EBEC',
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
                     }}>
-                    <ActivityIndicator size="small" color={Colors.white} />
+                    <ActivityIndicator size="small" color={Colors.blue7} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -3294,6 +3299,7 @@ const WorkFlowSteps = ({
                   onFormSubmit(
                     item?.workflow_step_id,
                     item?.work_order_workflow_id,
+                    item?.workflow_id,
                   )
                 }>
                 <View
@@ -3989,11 +3995,19 @@ const WorkFlowSteps = ({
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
-                    <View>
+                    <View
+                      style={{
+                        paddingHorizontal: 5,
+                        // justifyContent: 'center',
+                        // alignItems: 'center',
+                      }}>
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
+                          // width: '70%',
+                          width: (WINDOWWIDTH * 50) / 100,
+                          // backgroundColor: 'orange',
+                          paddingHorizontal: 4,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}

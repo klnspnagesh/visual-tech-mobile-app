@@ -316,7 +316,12 @@ export const getDownloadData = async (user, sono) => {
   } catch (error) {}
 };
 
-export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
+export const getWorkorderPDF = async (
+  woId,
+  stepId,
+  woWorkflowId,
+  workFlowId,
+) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -327,7 +332,8 @@ export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
     const url =
       // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
       DEV_NINEPACK_URL +
-      `/pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}`;
+      `/pdf/pdfmapping_fields/${woId}/${stepId}/${woWorkflowId}/${workFlowId}`;
+    // /pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -339,6 +345,6 @@ export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
       })
       .catch(_err => {});
 
-    return res;
+    return res.data;
   } catch (error) {}
 };

@@ -157,6 +157,7 @@ export const CustomerProperties = {
 
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
+export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';

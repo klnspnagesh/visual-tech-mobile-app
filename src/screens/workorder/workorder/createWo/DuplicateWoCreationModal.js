@@ -77,8 +77,6 @@ const DuplicateWoCreationModal = ({
     }),
   );
 
-  console.log(cID,"999ttttt")
-  console.log(navigation,"999ttttt")
   const [equipKey, setEquipKey] = useState([
     {value: 'AC Unit', key: 1},
     {value: 'Heaters', key: 2},
@@ -114,18 +112,14 @@ const DuplicateWoCreationModal = ({
     setEqId(EqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
-  console.log(eqId,"ep999t")
-
   useEffect(() => {
-    console.log('called999t')
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-        console.log(res,"sal999t")
+
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
-        console.log(res1,"sal999t")
-        console.log(res2,"sal999t")
+
         if (res || res1 || res2) {
           setTech(res);
           setWork(res1);
@@ -139,15 +133,14 @@ const DuplicateWoCreationModal = ({
           setEquipments(res2);
         }
       } catch (error) {
-        console.log(error,"error in fetching duplicate data")
+        console.log(error, 'error in fetching duplicate data');
       }
     };
 
     fetchData();
   }, [cID, equipKey]);
 
-  console.log(equipments,"sal999t")
-
+  console.log(equipments, 'sal999t');
 
   const handleConform = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -159,7 +152,7 @@ const DuplicateWoCreationModal = ({
       equipments: eqId,
     };
 
-    console.log(data,'oooooo99999t');
+    console.log(data, 'oooooo99999t');
     const network = await InternetConnectionCheck();
 
     if (network) {
@@ -180,17 +173,19 @@ const DuplicateWoCreationModal = ({
       // });
 
       const responseData = await CreateDuplicateAsyn(data);
-    console.log(responseData,"oooooo99999t")
+      console.log(responseData, 'oooooo99999t');
       if (responseData?.success === true) {
         Alert.alert('entered');
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
         setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
 
-    console.log(selectedWork,"oooooo99999t")
-    console.log(responseData?.data?.workorderResponse?.work_order_id,"oooooo99999t")
-    console.log(user,"oooooo99999t")
-    console.log(Today,"oooooo99999t")
-
+        console.log(selectedWork, 'oooooo99999t');
+        console.log(
+          responseData?.data?.workorderResponse?.work_order_id,
+          'oooooo99999t',
+        );
+        console.log(user, 'oooooo99999t');
+        console.log(Today, 'oooooo99999t');
 
         let newdata = await insertData(
           selectedWork,

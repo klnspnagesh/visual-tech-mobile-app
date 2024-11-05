@@ -164,6 +164,8 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(38, iconSize),
     borderRadius: 2,
     marginTop: 6,
+    // backgroundColor: 'red',
+    // padding: 4,
   }),
   titleAttachImgYESView: iconSize => ({
     height: increaseIconSize(36, iconSize),
@@ -254,7 +256,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
     // lineHeight: 20,
-    marginTop: 10,
+    marginTop: 5,
     paddingHorizontal: 2,
     // marginLeft: -6,
   }),
