@@ -426,7 +426,9 @@ const Notes = ({route, navigation}) => {
               item={item}
               params={route.params}
               action={false}
+              custNo={custNo}
               // refresh={isFocused}
+              isCustomerNotes={isCustomerNotes}
               selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}

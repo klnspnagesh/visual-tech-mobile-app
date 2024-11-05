@@ -48,11 +48,11 @@ import {
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
+import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 const EquipementUI = ({
   data,
@@ -99,7 +99,7 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const [inputHeight, setInputHeight] = useState(36); // initial height
+  const [inputHeight, setInputHeight] = useState(0); // initial height
   const IsConnected = useIsConnected();
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [image, setImage] = React.useState(false);
@@ -126,6 +126,13 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
+    handleDatePickerModal();
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Install_Date,
+    );
+
+    setHighlightedFields(higlitField);
+    console.log(higlitField, 'handleDateConfirm', formattedDate);
   };
 
   const handleDateConfirmWarranty = dateVal => {
@@ -135,6 +142,12 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
+    handleDatePickerModalWarranty();
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Warranty_Date,
+    );
+
+    setHighlightedFields(higlitField);
   };
 
   const handleDatePickerModal = () => {
@@ -266,7 +279,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipID,
+        equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -327,7 +340,18 @@ const EquipementUI = ({
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
     }
-  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.installed_date, equipObject?.location, equipObject?.manufacturer_code, equipObject?.model_number, equipObject?.name, equipObject?.note, equipObject?.serial_number, equipObject?.warranty_date]);
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.installed_date,
+    equipObject?.location,
+    equipObject?.manufacturer_code,
+    equipObject?.model_number,
+    equipObject?.name,
+    equipObject?.note,
+    equipObject?.serial_number,
+    equipObject?.warranty_date,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -455,7 +479,7 @@ const EquipementUI = ({
 
       setImage(true);
       setscanData(dataI.uri);
-      await recognizeText(dataI.uri);
+      // await recognizeText(dataI.uri);
       handleclose();
       // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
@@ -466,40 +490,40 @@ const EquipementUI = ({
     } catch (error) {}
   };
 
-  const recognizeText = async imageUri => {
-    try {
-      const result = await TextRecognition.recognize(imageUri);
+  // const recognizeText = async imageUri => {
+  //   try {
+  //     const result = await TextRecognition.recognize(imageUri);
 
-      const recognizedText = result.blocks.map(block => block.text).join('\n');
-      setText(recognizedText);
-      const modelMatch = result.text.match(
-        /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
-      );
-      if (modelMatch && modelMatch[1]) {
-        const modelValue = modelMatch[1].trim();
+  //     const recognizedText = result.blocks.map(block => block.text).join('\n');
+  //     setText(recognizedText);
+  //     const modelMatch = result.text.match(
+  //       /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
+  //     );
+  //     if (modelMatch && modelMatch[1]) {
+  //       const modelValue = modelMatch[1].trim();
 
-        setModel(modelValue);
-      } else {
-      }
-      const serialMatch = result.text.match(
-        /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
-      );
-      if (serialMatch && serialMatch[1]) {
-        const serialValue = serialMatch[1].trim();
+  //       setModel(modelValue);
+  //     } else {
+  //     }
+  //     const serialMatch = result.text.match(
+  //       /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
+  //     );
+  //     if (serialMatch && serialMatch[1]) {
+  //       const serialValue = serialMatch[1].trim();
 
-        setSerial(serialValue);
-      } else {
-      }
-      // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
-      // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
-    } catch (error) {
-      // ToastAndroid.show('text...', ToastAndroid.SHORT);
-    }
-  };
+  //       setSerial(serialValue);
+  //     } else {
+  //     }
+  //     // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
+  //     // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
+  //   } catch (error) {
+  //     // ToastAndroid.show('text...', ToastAndroid.SHORT);
+  //   }
+  // };
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      <ScrollView>
+      <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
@@ -820,7 +844,7 @@ const EquipementUI = ({
                       {/* <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
+                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
@@ -839,7 +863,9 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: inputHeight},
+                          {
+                            height: equipNote.length > 0 ? inputHeight : 36,
+                          },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
@@ -880,21 +906,23 @@ const EquipementUI = ({
                     </Text>
                   </View>
 
-                  <View
+                  <TouchableOpacity
+                    onPress={() => {
+                      console.log('TouchableOpacity pressed');
+                      handleDatePickerModal();
+                    }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Install_Date,
                       orientation,
                     )}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleDatePickerModal();
-                      }}
-                      style={EquipmentUiStyles.textinputIcon}>
+                    <View
+                      pointerEvents="none"
+                      style={{...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
-                        placeholder={'Please enter Install Date'}
+                        placeholder={'Select Install Date'}
                         value={String(installDate)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -904,8 +932,18 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
-                    </TouchableOpacity>
-                  </View>
+                      <View style={CreateWoUiStyles.edgeiconStyle}>
+                        <Icon
+                          name={'calendar'}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
+                          color={'gray'}
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -921,21 +959,22 @@ const EquipementUI = ({
                     </Text>
                   </View>
 
-                  <View
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleDatePickerModalWarranty();
+                    }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Warranty_Date,
                       orientation,
                     )}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleDatePickerModalWarranty();
-                      }}
+                    <View
+                      pointerEvents="none"
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
-                        placeholder={'Please enter Warranty Date'}
+                        placeholder={'Select Warranty Date'}
                         value={String(warrantyDate)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -945,8 +984,18 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
-                    </TouchableOpacity>
-                  </View>
+                      <View style={CreateWoUiStyles.edgeiconStyle}>
+                        <Icon
+                          name={'calendar'}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
+                          color={'gray'}
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
