@@ -52,6 +52,7 @@ export default {
   PLACEHOLDER: 'No value here...',
   CAPS: 'capitalize',
   USERNAMEEMAIL: 'Username/Email',
+  FORGOTEMAIL: 'Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',

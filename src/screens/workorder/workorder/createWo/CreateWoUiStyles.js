@@ -370,7 +370,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // letterSpacing: 0.5,
     color: Colors.black,
-    marginTop: 3,
+    // marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   }),
   headingText: fontSize => ({
@@ -1333,19 +1333,20 @@ const CreateWoUiStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   iconImg: {
-    marginTop: 3,
+    // marginTop: 3,
     // justifyContent: 'center',
     // alignItems: 'center',
   },
   marginView: {marginTop: 4},
   custContactBorderView: orientation => ({
     paddingHorizontal: 5,
-    height:'auto',
+    height: 'auto',
     // backgroundColor: 'red',
     width: orientation === Varaitions.LANDSCAPE ? '96%' : '92%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
+    padding: 5,
   }),
   customerNameView: {marginLeft: 5},
   mainContactView: {

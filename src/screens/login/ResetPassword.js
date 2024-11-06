@@ -108,14 +108,45 @@ const ResetPassword = ({navigation}) => {
           <View />
           <View>
             <View style={LoginStyles.loginInputBox}>
-              {/* <CustomTextInput
+              <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 onChangeText={handleEmailChange}
                 imageurl={require('../../assets/Images/user.png')}
-              /> */}
+              />
+            </View>
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.USERNAMEEMAIL}
+                value={username}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={handleEmailChange}
+                imageurl={require('../../assets/Images/user.png')}
+              />
+            </View>
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.USERNAMEEMAIL}
+                value={username}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={handleEmailChange}
+                imageurl={require('../../assets/Images/user.png')}
+              />
+            </View>
+
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.USERNAMEEMAIL}
+                value={username}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={handleEmailChange}
+                imageurl={require('../../assets/Images/user.png')}
+              />
             </View>
 
             {/* Show error message if email is invalid */}

@@ -566,7 +566,6 @@ export const workflowApiCall = async request_body => {
     throw error; // Re-throw if you want the caller function to handle it
   }
 };
-
 export const insertWorkflowData = (data, steps) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -584,29 +583,110 @@ export const insertWorkflowData = (data, steps) => {
         ],
         async (_tx, result) => {
           if (result.rowsAffected > 0) {
-            for (const workflowData of steps) {
-              try {
-                const addStepsToDb = await insertWorkOrderStepData(
-                  workflowData,
-                );
-                resolve(addStepsToDb);
-              } catch (err) {
-                console.error('steps insert failed:', err);
-                reject(err);
-              }
+            try {
+              // Prepare batch insert query and values for steps
+              const stepValues = steps.flatMap(workflowData => [
+                workflowData.work_order_workflow_step_id,
+                workflowData.work_order_id,
+                workflowData.workflow_step_id,
+                workflowData.content_note,
+                workflowData.attachment_id_list,
+                workflowData.created_by,
+                workflowData.modified_by,
+                workflowData.created_date,
+                workflowData.modified_date,
+                workflowData.sponsor_id,
+                workflowData.work_order_workflow_id,
+                workflowData.choice_result,
+                workflowData.step_complete,
+                workflowData.line_number,
+                workflowData.workflow_id,
+              ]);
+
+              // Generate placeholders for each row in the batch
+              const placeholders = steps
+                .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .join(', ');
+              const insertQuery = `INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id) VALUES ${placeholders}`;
+
+              // Execute the batch insert
+              tx.executeSql(
+                insertQuery,
+                stepValues,
+                (_tx, stepResult) => {
+                  if (stepResult.rowsAffected > 0) {
+                    resolve(stepResult);
+                  } else {
+                    reject(
+                      new Error('No rows were affected in steps batch insert.'),
+                    );
+                  }
+                },
+                (txError, error) => {
+                  console.error('Batch insert error:', error);
+                  reject(error);
+                },
+              );
+            } catch (err) {
+              console.error('Batch insert steps failed:', err);
+              reject(err);
             }
-            resolve(result);
           } else {
-            reject(new Error('No rows were affected by the insert operation.'));
+            reject(
+              new Error(
+                'No rows were affected by the workflow insert operation.',
+              ),
+            );
           }
         },
         (_tx, error) => {
-          reject(error); // Reject if there is an error during the execution
+          reject(error);
         },
       );
     });
   });
 };
+
+// export const insertWorkflowData = (data, steps) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+//         [
+//           data?.workflow_id,
+//           data?.work_order_workflow_id,
+//           data?.work_order_id,
+//           data?.sponsor_id,
+//           data?.label_workflow,
+//           data?.notes || null,
+//           data?.created_by,
+//           data?.created_date,
+//         ],
+//         async (_tx, result) => {
+//           if (result.rowsAffected > 0) {
+//             for (const workflowData of steps) {
+//               try {
+//                 const addStepsToDb = await insertWorkOrderStepData(
+//                   workflowData,
+//                 );
+//                 resolve(addStepsToDb);
+//               } catch (err) {
+//                 console.error('steps insert failed:', err);
+//                 reject(err);
+//               }
+//             }
+//             resolve(result);
+//           } else {
+//             reject(new Error('No rows were affected by the insert operation.'));
+//           }
+//         },
+//         (_tx, error) => {
+//           reject(error); // Reject if there is an error during the execution
+//         },
+//       );
+//     });
+//   });
+// };
 
 export const insertWorkOrderStepData = async data => {
   try {

@@ -138,6 +138,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'skdjfhksjdh');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -2763,11 +2764,14 @@ const WorkFlowSteps = ({
                         <View
                           style={{
                             height: 30,
-                            width: (WINDOWWIDTH * 27) / 100,
+                            // width: (WINDOWWIDTH * 27) / 100,
+                            width: 'auto',
+                            paddingHorizontal: 8,
+                            // padding: 8,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             borderRadius: 8,
-                            marginLeft: 1,
+                            // marginLeft: 1,
                             justifyContent: JustifyContentProps.CONTENTCENTER,
                           }}>
                           <Text
@@ -4004,10 +4008,14 @@ const WorkFlowSteps = ({
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          // width: '70%',
-                          width: (WINDOWWIDTH * 50) / 100,
-                          // backgroundColor: 'orange',
-                          paddingHorizontal: 4,
+                          // width: '75%',
+                          // width: (WINDOWWIDTH * 50) / 100,
+                          width:
+                            orientation === Varaitions.LANDSCAPE
+                              ? '80%'
+                              : '75%',
+                          // maxWidth: '100%',
+                          // paddingHorizontal: 4,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}

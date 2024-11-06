@@ -340,6 +340,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
     willBeRemovedWorkflows.map(workflow => {
+      console.log(workflow, 'fghfgh');
       // Optionally, you can transform the filtered workflows here
       forEachRemoveWorkflows(workflow);
       return workflow; // You can modify the return value as needed
@@ -821,47 +822,48 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // }
 
   const insertData = async (selOptions, wono, user, Today) => {
+    console.log(selOptions, 'lineiyuyty');
     return new Promise(async (resolve, reject) => {
       try {
+        let request_body = {
+          device_local_db_id: 2,
+          device_id: 12,
+          action: 'post',
+          uuid: 'uuiiiodddddddd',
+          reference_type: 100,
+          data: {
+            workorder_id: wono,
+            workflows: [],
+          },
+        };
         for (const data of selOptions) {
           const workflow_object = {
             workflow: data?.workflow_id,
             label: data?.workflow_name,
             note: data?.note,
           };
-
-          let request_body = {
-            device_local_db_id: 2,
-            device_id: 12,
-            action: 'post',
-            uuid: data?.uuid_id,
-            reference_type: 100,
-            data: {
-              workorder_id: wono,
-              workflows: [],
-            },
-          };
-
+          request_body.uuid = data.uuid;
           request_body.data.workflows.push(workflow_object);
+        }
 
-          if (isConnected) {
-            const response = await workflowApiCall(request_body);
-
-            if (response?.success === true) {
-              for (const workflowData of response?.data?.workflowData) {
-                try {
-                  const result = await insertWorkflowData(
-                    workflowData?.WoWorkflow,
-                    workflowData?.Steps,
-                  );
-                } catch (err) {
-                  console.error('Insert failed:', err);
-                  reject(err);
-                }
+        if (isConnected) {
+          console.log(request_body, 'line849');
+          const response = await workflowApiCall(request_body);
+          console.log(response, 'lihfyf');
+          if (response?.success === true) {
+            for (const workflowData of response?.data?.workflowData) {
+              try {
+                const result = await insertWorkflowData(
+                  workflowData?.WoWorkflow,
+                  workflowData?.Steps,
+                );
+              } catch (err) {
+                console.error('Insert failed:', err);
+                reject(err);
               }
             }
-          } else {
           }
+        } else {
         }
         setSpinnerSave(false);
         navigation.goBack();
@@ -872,36 +874,83 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }
     });
   };
-
   const forEachRemoveWorkflows = React.useCallback(
-    async rec => {
+    rec => {
       try {
         const {workflow_id, work_order_workflow_id} = rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
+
         if (internetConnection) {
-          const response = await deleteWorkFlowAsync(
-            workflow_id,
-            work_order_workflow_id,
-            sono,
-          );
+          // Run deleteWorkFlowAsync in the background
+          (async () => {
+            try {
+              await deleteWorkFlowAsync(
+                workflow_id,
+                work_order_workflow_id,
+                sono,
+              );
+            } catch (error) {
+              console.error('Error in deleteWorkFlowAsync:', error);
+            }
+          })();
         }
 
-        deleteAttachmentsBasedOnWorkOrderWorkflowId(
-          work_order_workflow_id,
-          notesTagsTypes.work_order_step,
-        );
-        deleteNotesBasedOnWorkOrderWorkflowId(
-          work_order_workflow_id,
-          notesTagsTypes.work_order_step,
-        );
-        deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(work_order_workflow_id);
-        deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
-      } catch (error) {}
+        // Execute all deletions in parallel
+        Promise.all([
+          deleteAttachmentsBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+            notesTagsTypes.work_order_step,
+          ),
+          deleteNotesBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+            notesTagsTypes.work_order_step,
+          ),
+          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+          ),
+          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
+        ]).catch(error => {
+          console.error('Error in parallel deletions:', error);
+        });
+      } catch (error) {
+        console.error('Error in forEachRemoveWorkflows:', error);
+      }
     },
     [internetConnection, sono],
   );
+
+  // const forEachRemoveWorkflows = React.useCallback(
+  //   async rec => {
+  //     try {
+  //       const {workflow_id, work_order_workflow_id} = rec || {};
+  //       if (!workflow_id || !work_order_workflow_id) {
+  //         return;
+  //       }
+  //       if (internetConnection) {
+  //         // Alert.alert('called delete');
+  //         const response = await deleteWorkFlowAsync(
+  //           workflow_id,
+  //           work_order_workflow_id,
+  //           sono,
+  //         );
+  //       }
+
+  //       deleteAttachmentsBasedOnWorkOrderWorkflowId(
+  //         work_order_workflow_id,
+  //         notesTagsTypes.work_order_step,
+  //       );
+  //       deleteNotesBasedOnWorkOrderWorkflowId(
+  //         work_order_workflow_id,
+  //         notesTagsTypes.work_order_step,
+  //       );
+  //       deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(work_order_workflow_id);
+  //       deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
+  //     } catch (error) {}
+  //   },
+  //   [internetConnection, sono],
+  // );
 
   const handleButtonClick = async () => {
     setSpinnerSave(true);
@@ -923,7 +972,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       if (foundRecords?.length !== 0) {
         performActionIfRecordsFound();
       }
-      if (willBeRemovedWorkflows !== 0) {
+      if (willBeRemovedWorkflows.length > 0) {
+        console.log(willBeRemovedWorkflows, 'lisadkjh');
         await Promise.all(
           willBeRemovedWorkflows.map(async workflow => {
             await forEachRemoveWorkflows(workflow);
