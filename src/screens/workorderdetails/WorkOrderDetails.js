@@ -288,10 +288,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   setServiceId('');
   // };
 
-  useEffect(() => {
-    selectUUID();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
+  // useEffect(() => {
+  //   selectUUID();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [route]);
 
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
@@ -312,10 +312,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  useEffect(() => {
-    selectassignment();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // useEffect(() => {
+  //   selectassignment();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   const selectassignment = () => {
     return new Promise((resolve, reject) => {
@@ -475,7 +475,7 @@ const WorkOrderDetails = ({route, navigation}) => {
         getUserFromStorageAsync(Strings.EMPID),
       ]);
 
-      Alert.alert('details page');
+      // Alert.alert('details page');
       const res = await getWorkorderDetailsasync(sono, user, custNo);
 
       if (res) {
@@ -497,6 +497,10 @@ const WorkOrderDetails = ({route, navigation}) => {
           setWoListforFilter(res?.WorkOrderDetails?.equipments),
           setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
           setWoData(res),
+          getConverstaionList(),
+          getMemoryInfo(),
+          selectUUID(),
+          selectassignment(),
         ]);
 
         const flag = await findByRecordeRcentViewExists(
@@ -602,9 +606,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   }, []);
 
-  React.useEffect(() => {
-    getMemoryInfo();
-  }, [getMemoryInfo]);
+  // React.useEffect(() => {
+  //   getMemoryInfo();
+  // }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -656,18 +660,18 @@ const WorkOrderDetails = ({route, navigation}) => {
       setEquipmentId('');
       setWorkflowId('');
       // setSearch('');
-      getConverstaionList();
+
       getWorkOrdersDetails();
       setSelectedNoteId2(selectedNoteId);
 
       return () => {};
-    }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId]),
+    }, [getWorkOrdersDetails, selectedNoteId]),
   );
 
-  useEffect(() => {
-    getWorkOrdersDetails();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customerAllContactsList]);
+  // useEffect(() => {
+  //   getWorkOrdersDetails();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [customerAllContactsList]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

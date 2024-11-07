@@ -91,12 +91,76 @@ const TopTabsNavigation = ({route, navigation}) => {
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
   const isFocused = useIsFocused();
 
-  const LibraryComponent = () => renderLibrary(route, navigation, _title);
+  const LibraryComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
 
-  const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
 
-  const WorkFlowCompoenent = () =>
-    renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun);
+    return shouldRender ? renderLibrary(route, navigation, _title) : null;
+  };
+
+  const WorkdetailsComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderWoDetails(route, navigation, _title) : null;
+  };
+
+  const WorkFlowCompoenent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender
+      ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
+      : null;
+  };
+
+  // const LibraryComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   return isFocused ? renderLibrary(route, navigation, _title) : null;
+  // };
+
+  // const WorkdetailsComponent = () => {
+  //   const isFocused = useIsFocused();
+  //   return isFocused ? renderWoDetails(route, navigation, _title) : null;
+  // };
+
+  // const WorkFlowCompoenent = () => {
+  //   const isFocused = useIsFocused();
+  //   return isFocused
+  //     ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
+  //     : null;
+  // };
+
+  // const LibraryComponent = () => renderLibrary(route, navigation, _title);
+
+  // const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
+
+  // const WorkFlowCompoenent = () =>
+  //   renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun);
 
   const [orientation, setOrientation] = React.useState(null);
 

@@ -96,6 +96,8 @@ const WoList = ({item, params, navigation}) => {
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
+  const [isNavigating, setIsNavigating] = React.useState(false);
+
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
   //   return flag;
@@ -348,7 +350,7 @@ const WoList = ({item, params, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
-            screen: Strings.DETAILS,
+            // screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
@@ -361,6 +363,7 @@ const WoList = ({item, params, navigation}) => {
               cookies: params?.cookies,
               attachment: item?.attachments,
               woObject: item,
+              screen: Strings.DETAILS,
             },
             navigation: navigation,
           });
@@ -498,12 +501,15 @@ const WoList = ({item, params, navigation}) => {
                   />
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={
-                      woScheduledDate?.scheduled_time
-                        ?.split('+')[0]
-                        ?.slice(0, -3) // Removes seconds part
-                        ?.replace(/:00$/, '') // Removes ":00" if minutes are 00
-                    }
+                    text={moment(woScheduledDate.scheduled_time, 'HH:mm:ss')
+                      .format('h:mm A')
+                      .replace(':00', '')}
+                    // text={
+                    //   woScheduledDate?.scheduled_time
+                    //     ?.split('+')[0]
+                    //     ?.slice(0, -3) // Removes seconds part
+                    //     ?.replace(/:00$/, '') // Removes ":00" if minutes are 00
+                    // }
                     // text={woScheduledDate?.scheduled_time?.split('+')[0]}
                     // text={woScheduledDate?.scheduled_time
                     //   ?.split('+')[0]
