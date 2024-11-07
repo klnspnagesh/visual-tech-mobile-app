@@ -157,8 +157,8 @@ const WorkflowNoteItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}{' '}
+                    - {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 

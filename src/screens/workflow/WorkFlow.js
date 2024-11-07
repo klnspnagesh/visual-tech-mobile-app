@@ -176,6 +176,7 @@ const WorkFlow = ({
   });
 
   useEffect(() => {
+    Alert.alert('workflows');
     if (workFlowModal === true) {
       setCompleteWoFun();
       handleWorkFlowModalClose();

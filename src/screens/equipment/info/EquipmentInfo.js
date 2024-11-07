@@ -466,7 +466,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         {moment(equiObject?.installed_date).format(
                           'DD-MM-YYYY',
                         )}
-                        ;
                       </Text>
                       <Text style={styles.headingText(fontSize)}>
                         Warrenty date :{' '}

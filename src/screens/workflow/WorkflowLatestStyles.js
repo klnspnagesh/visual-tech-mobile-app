@@ -19,6 +19,8 @@ export const WorkflowLatestStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
+    // backgroundColor: 'yellow',
+    width: '100%',
   },
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -32,7 +34,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
-    // backgroundColor: 'orange',
+    // backgroundColor: 'green',
   },
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -40,7 +42,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
+    marginTop: 5,
   }),
   instructionStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

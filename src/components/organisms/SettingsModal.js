@@ -14,6 +14,8 @@ import {
 import {
   EMP_NAME,
   ENTERPIN,
+  FORGET_PASSWORD,
+  RESET_PASSWORD,
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
@@ -180,6 +182,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   }>
                   <TouchableOpacity
                     onPress={() => setchangePswdModalVisible(true)}>
+                    {/* // onPress={() => {
+                    //   SubNavigation({
+                    //     to: RESET_PASSWORD,
+                    //     params: '',
+                    //     navigation: navigation,
+                    //   });
+                    // }}> */}
                     <View style={styles.firstView}>
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
@@ -296,7 +305,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 30-10-2024 pdf
+                    App Version : 06-11-2024 workorder
                   </Text>
                 </View>
               </View>

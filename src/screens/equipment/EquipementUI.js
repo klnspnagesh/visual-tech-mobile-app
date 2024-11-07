@@ -46,8 +46,8 @@ import {
   getManufactorTypesAsync,
 } from './components/EquipDropDownAPI';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { Uuid } from '../../services/Uuid';
-import { RNCamera } from 'react-native-camera';
+import {Uuid} from '../../services/Uuid';
+import {RNCamera} from 'react-native-camera';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
 import { HandleModeChange } from '../../utils/OrientationChange';
@@ -99,7 +99,7 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const [inputHeight, setInputHeight] = useState(36); // initial height
+  const [inputHeight, setInputHeight] = useState(0); // initial height
   const IsConnected = useIsConnected();
   const [cameraVisible, setCameraVisible] = React.useState(false);
   const [image, setImage] = React.useState(false);
@@ -127,13 +127,13 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
-    handleDatePickerModal()
+    handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
     );
 
     setHighlightedFields(higlitField);
-    console.log(higlitField, 'handleDateConfirm', formattedDate)
+    console.log(higlitField, 'handleDateConfirm', formattedDate);
   };
 
   const handleDateConfirmWarranty = dateVal => {
@@ -341,7 +341,18 @@ const EquipementUI = ({
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
     }
-  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.installed_date, equipObject?.location, equipObject?.manufacturer_code, equipObject?.model_number, equipObject?.name, equipObject?.note, equipObject?.serial_number, equipObject?.warranty_date]);
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.installed_date,
+    equipObject?.location,
+    equipObject?.manufacturer_code,
+    equipObject?.model_number,
+    equipObject?.name,
+    equipObject?.note,
+    equipObject?.serial_number,
+    equipObject?.warranty_date,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -853,7 +864,9 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          { height: equipNote.length > 0 ? 18 + inputHeight : 36 },
+                          {
+                            height: equipNote.length > 0 ? inputHeight : 36,
+                          },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
@@ -904,8 +917,9 @@ const EquipementUI = ({
                       equipementUI_keys.Install_Date,
                       orientation,
                     )}>
-                    <View pointerEvents='none'
-                      style={{ ...EquipmentUiStyles.textinputIcon }}>
+                    <View
+                      pointerEvents="none"
+                      style={{...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
@@ -919,7 +933,7 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
-                       <View style={CreateWoUiStyles.edgeiconStyle}>
+                      <View style={CreateWoUiStyles.edgeiconStyle}>
                         <Icon
                           name={'calendar'}
                           size={increaseIconSize(
@@ -955,7 +969,8 @@ const EquipementUI = ({
                       equipementUI_keys.Warranty_Date,
                       orientation,
                     )}>
-                    <View pointerEvents='none'
+                    <View
+                      pointerEvents="none"
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}

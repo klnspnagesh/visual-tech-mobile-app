@@ -431,6 +431,7 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
               action={false}
               custNo={custNo}
               // refresh={isFocused}
+              isCustomerNotes={isCustomerNotes}
               selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}

@@ -137,6 +137,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'skdjfhksjdh');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -1173,7 +1174,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
       textObj?.constructor?.name === 'PDFTextField'
     ) {
       let upDatedText = field_values
-        .find(i => i?.name === textName)
+        .find(i => i?.uuid === textName)
         ?.value.toString();
 
       textObj?.setText(upDatedText);
@@ -1182,7 +1183,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
 
   const HandleUpdateCheckBox = useCallback((exobj, exname, data) => {
     console.log(exobj, exname, data, 'vij');
-    let newfilterOne = data?.filter(i => i?.name === exname);
+    let newfilterOne = data?.filter(i => i?.uuid === exname);
     console.log(newfilterOne, 'vijaa');
     if (newfilterOne?.length >= 0) {
       console.log(newfilterOne[0]?.value !== null, 'vijaa');
@@ -1196,10 +1197,15 @@ console.log(attachmentData,'attachmentDataattachmentData')
       }
     }
   }, []);
-  const onFormSubmit = async (stepId, woworkflowId) => {
-    console.log(woworkflowId, 'lslkjdfhkjsdh', stepId);
+  const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+    console.log(woworkflowId, 'lslkjdfhkjsdh', stepId, workFlowId);
     setLoading(true);
-    let response = await getWorkorderPDF(sono, stepId, woworkflowId); // Fetch PDFs with stepId
+    let response = await getWorkorderPDF(
+      sono,
+      stepId,
+      woworkflowId,
+      workFlowId,
+    ); // Fetch PDFs with stepId
 
     if (response?.success) {
       try {
@@ -2797,11 +2803,14 @@ console.log(attachmentData,'attachmentDataattachmentData')
                         <View
                           style={{
                             height: 30,
-                            width: (WINDOWWIDTH * 27) / 100,
+                            // width: (WINDOWWIDTH * 27) / 100,
+                            width: 'auto',
+                            paddingHorizontal: 8,
+                            // padding: 8,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             borderRadius: 8,
-                            marginLeft: 1,
+                            // marginLeft: 1,
                             justifyContent: JustifyContentProps.CONTENTCENTER,
                           }}>
                           <Text
@@ -3318,12 +3327,12 @@ console.log(attachmentData,'attachmentDataattachmentData')
                       flex: 1,
                       height: 30,
                       width: 100,
-                      backgroundColor: Colors.blue7,
+                      backgroundColor: '#E9EBEC',
                       justifyContent: 'center',
                       alignItems: 'center',
                       borderRadius: 6,
                     }}>
-                    <ActivityIndicator size="small" color={Colors.white} />
+                    <ActivityIndicator size="small" color={Colors.blue7} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -3333,6 +3342,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
                   onFormSubmit(
                     item?.workflow_step_id,
                     item?.work_order_workflow_id,
+                    item?.workflow_id,
                   )
                 }>
                 <View
@@ -4028,11 +4038,23 @@ console.log(attachmentData,'attachmentDataattachmentData')
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
-                    <View>
+                    <View
+                      style={{
+                        paddingHorizontal: 5,
+                        // justifyContent: 'center',
+                        // alignItems: 'center',
+                      }}>
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
+                          // width: '75%',
+                          // width: (WINDOWWIDTH * 50) / 100,
+                          width:
+                            orientation === Varaitions.LANDSCAPE
+                              ? '80%'
+                              : '75%',
+                          // maxWidth: '100%',
+                          // paddingHorizontal: 4,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}

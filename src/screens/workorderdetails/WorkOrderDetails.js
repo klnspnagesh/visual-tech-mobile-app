@@ -9,6 +9,7 @@ import {
   Linking,
   StyleSheet,
   Platform,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -410,60 +411,107 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  // const getWorkOrdersDetails = React.useCallback(async () => {
+  //   setLoading(true);
+  //   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+
+  //   const res =
+  //     // woObject === undefined
+  //     await getWorkorderDetailsasync(sono, user, custNo);
+
+  //   try {
+  //     const workordertechs = await wolinkedTechs(res);
+  //     const uniqueArray = workordertechs.filter(
+  //       (value, index, self) =>
+  //         index === self.findIndex(t => t.id === value.id),
+  //     );
+  //     setWoTechinicians(uniqueArray);
+  //   } catch (error) {
+  //     console.error('Error fetching work order techs:', error);
+  //   }
+
+  //   // : {WorkOrderDetails: woObject};
+  //   // const res = {WorkOrderDetails: woObject};
+
+  //   setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
+  //   setId(user);
+  //   setWorkOrderList(res?.WorkOrderDetails?.equipments);
+  //   // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
+
+  //   setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+
+  //   setServiceOrderNotes(res?.WorkOrderDetails?.notes);
+
+  //   setWoDetails(res?.WorkOrderDetails);
+  //   setPrevStatus(res?.WorkOrderDetails?.status);
+  //   setWoListforFilter(res?.WorkOrderDetails?.equipments);
+
+  //   setcontactDisplayObj(
+  //     res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
+  //   );
+
+  //   setWoData(res);
+  //   //   viewType,
+  //   // referenceId,
+  //   // referenceType,
+  //   // workorderId,
+  //   const flag = await findByRecordeRcentViewExists(
+  //     10,
+  //     sono,
+  //     notesTagsTypes.work_order,
+  //     sono,
+  //   );
+
+  //   setIsInMemoryBoard(flag);
+  //   setLoading(false);
+  // }, [custNo, sono]);
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-
-    const res =
-      // woObject === undefined
-      await getWorkorderDetailsasync(sono, user, custNo);
 
     try {
-      const workordertechs = await wolinkedTechs(res);
-      const uniqueArray = workordertechs.filter(
-        (value, index, self) =>
-          index === self.findIndex(t => t.id === value.id),
-      );
-      setWoTechinicians(uniqueArray);
+      const [isConnected, user] = await Promise.all([
+        NetInfo.fetch().then(state => state.isConnected),
+        getUserFromStorageAsync(Strings.EMPID),
+      ]);
+
+      Alert.alert('details page');
+      const res = await getWorkorderDetailsasync(sono, user, custNo);
+
+      if (res) {
+        const workordertechs = await wolinkedTechs(res);
+        const uniqueArray = Array.from(
+          new Map(workordertechs.map(tech => [tech.id, tech])).values(),
+        );
+        setWoTechinicians(uniqueArray);
+
+        // Use Promise.all to batch setState calls
+        await Promise.all([
+          setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
+          setId(user),
+          setWorkOrderList(res?.WorkOrderDetails?.equipments),
+          setworkodrDetailsTags(res?.WorkOrderDetails?.tags),
+          setServiceOrderNotes(res?.WorkOrderDetails?.notes),
+          setWoDetails(res?.WorkOrderDetails),
+          setPrevStatus(res?.WorkOrderDetails?.status),
+          setWoListforFilter(res?.WorkOrderDetails?.equipments),
+          setcontactDisplayObj(res?.WorkOrderDetails?.contact || {}),
+          setWoData(res),
+        ]);
+
+        const flag = await findByRecordeRcentViewExists(
+          10,
+          sono,
+          notesTagsTypes.work_order,
+          sono,
+        );
+        setIsInMemoryBoard(flag);
+      }
     } catch (error) {
-      console.error('Error fetching work order techs:', error);
+      console.error('Error in getWorkOrdersDetails:', error);
+    } finally {
+      setLoading(false);
     }
-
-    // : {WorkOrderDetails: woObject};
-    // const res = {WorkOrderDetails: woObject};
-
-    setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
-    setId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
-    // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
-
-    setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
-
-    setServiceOrderNotes(res?.WorkOrderDetails?.notes);
-
-    setWoDetails(res?.WorkOrderDetails);
-    setPrevStatus(res?.WorkOrderDetails?.status);
-    setWoListforFilter(res?.WorkOrderDetails?.equipments);
-
-    setcontactDisplayObj(
-      res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
-    );
-
-    setWoData(res);
-    //   viewType,
-    // referenceId,
-    // referenceType,
-    // workorderId,
-    const flag = await findByRecordeRcentViewExists(
-      10,
-      sono,
-      notesTagsTypes.work_order,
-      sono,
-    );
-
-    setIsInMemoryBoard(flag);
-    setLoading(false);
   }, [custNo, sono]);
 
   const handlerLongClick = tag => {
@@ -893,12 +941,14 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicetagView}>
                   <View>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                  {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                    ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(/(\d{3})(?=\d)/g, (match) => match + "-")}`
-                    : ''}
-                </Text>
-
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                        ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
+                            /(\d{3})(?=\d)/g,
+                            match => match + '-',
+                          )}`
+                        : ''}
+                    </Text>
                   </View>
                   <View style={WoDetailsStyles.servicedateView}>
                     {/* <Text style={WoDetailsStyles.servicetypeText(fontSize)}>

@@ -151,7 +151,13 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleSubView: {flexDirection: FlexProps.DIRECTIONROW},
+  titleSubView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+
+    // width: 'auto',
+    // backgroundColor: 'blue',
+    // maxWidth: '80%',
+  },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -164,6 +170,9 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(38, iconSize),
     borderRadius: 2,
     marginTop: 6,
+    // width: '1%',
+    // backgroundColor: 'violet',
+    // padding: 4,
   }),
   titleAttachImgYESView: iconSize => ({
     height: increaseIconSize(36, iconSize),
@@ -254,7 +263,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
     // lineHeight: 20,
-    marginTop: 10,
+    marginTop: 5,
     paddingHorizontal: 2,
     // marginLeft: -6,
   }),
@@ -311,7 +320,9 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 16) / 100,
+    // width: (WINDOWWIDTH * 16) / 100,
+    width: 'auto',
+    padding: 7,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
@@ -397,7 +408,9 @@ export const WorkFlowStyles = StyleSheet.create({
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'flex-end',
     // backgroundColor: 'red',
+    width: '10%',
     // paddingRight: 5,
   },
   starView: {

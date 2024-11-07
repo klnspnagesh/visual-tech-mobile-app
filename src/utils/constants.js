@@ -157,6 +157,7 @@ export const CustomerProperties = {
 
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
+export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
@@ -369,11 +370,13 @@ export const equipementUI_keys = {
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter serial number.',
+  // Install_Date: 'install_date',
   Install_Date: 'Install Date',
+  Warranty_Date: 'Warranty Date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
-  Warranty_Date: 'Warranty Date',
+  // Warranty_Date: 'warranty_date',
   WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
@@ -440,8 +443,8 @@ export const fieldDisplayNames = {
   model_number: 'Model Number',
   serial_number: 'Serial Number',
   install_date: 'Install Date',
+  warranty_date: 'Warranty Date',
   note: 'Note',
-  'warranty_date':'Warranty Date',
 };
 
 export const EquipmentFilters_values = {

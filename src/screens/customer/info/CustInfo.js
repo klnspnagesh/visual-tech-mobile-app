@@ -67,9 +67,6 @@ import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
-  console.log(data,"contact999t")
-  console.log(route,"contact999t")
-  console.log(navigation,"contact999t")
 
   // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
