@@ -301,7 +301,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 06-11-2024 workorder
+                    App Version : 07-11-2024 Tabs issue
                   </Text>
                 </View>
               </View>
