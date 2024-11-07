@@ -832,7 +832,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           uuid: 'uuiiiodddddddd',
           reference_type: 100,
           data: {
-            workorder_id: wono,
+            workorder_id: Math.trunc(wono),
             workflows: [],
           },
         };
