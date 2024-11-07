@@ -350,7 +350,6 @@ const WoList = ({item, params, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
-            // screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
