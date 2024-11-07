@@ -251,6 +251,7 @@ const Notes = ({route, navigation}) => {
 
   const getcustomerpageNotes = React.useCallback(() => {
     // setLoading(true);
+    console.log(custNo,'lkajdflksdjflkjsdlkfj')
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',
@@ -261,7 +262,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+console.log(detailnotes,'kdjfklsdffrtipreu')
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -339,6 +340,7 @@ const Notes = ({route, navigation}) => {
               //   }, // Add flag: true to params
               //   navigation: navigation,
               // });
+              
               SubNavigation({
                 to: ADDEDITNOTE,
                 params: {
@@ -427,11 +429,13 @@ const Notes = ({route, navigation}) => {
               item={item}
               params={route.params}
               action={false}
+              custNo={custNo}
               // refresh={isFocused}
               selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
+              isCustomerNotes={isCustomerNotes}
               // isDetailsNotes={true}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               numberOfLinesTwo={false}

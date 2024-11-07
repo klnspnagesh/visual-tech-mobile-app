@@ -561,24 +561,23 @@ const DuplicateWoCreationModal = ({
                     {/* for workFlows */}
 
                     <View style={styles.checkBoxView1}>
-                      <View>
                         <CheckBox
                           value={selectedWork.length === work.length}
                           onValueChange={value =>
                             setSelectedWork(value ? [...work] : [])
                           }
+                          boxType='square'
+                          onCheckColor='#fff'
+                          onFillColor='#009988'
+                          onTintColor='#009988'
+                          style={{width:20,height:20,marginRight:5}}
                         />
-                      </View>
-
-                      <View>
                         <Text>Workflows</Text>
-                      </View>
                     </View>
 
                     {work.map((item, index) => {
                       return (
                         <View key={index} style={styles.checkBoxView2}>
-                          <View>
                             <CheckBox
                               value={selectedWork.includes(item)}
                               onValueChange={value => {
@@ -588,37 +587,38 @@ const DuplicateWoCreationModal = ({
                                       selected => selected !== item,
                                     );
                                 setSelectedWork(updatedSelection);
+                               
                               }}
+                              boxType='square'
+                              onCheckColor='#fff'
+                              onFillColor='#009988'
+                              onTintColor='#009988'
+                              style={{width:20,height:20,marginRight:5}}
                             />
-                          </View>
-
-                          <View>
                             <Text>{item.workflow_name}</Text>
-                          </View>
                         </View>
                       );
                     })}
                     {/* for Technicians */}
 
                     <View style={styles.checkBoxView1}>
-                      <View>
                         <CheckBox
                           value={selectedTech.length === techn.length}
                           onValueChange={value =>
                             setSelectedTech(value ? [...techn] : [])
                           }
+                          boxType='square'
+                          onCheckColor='#fff'
+                          onFillColor='#009988'
+                          onTintColor='#009988'
+                          style={{width:20,height:20,marginRight:5}}
                         />
-                      </View>
-
-                      <View>
                         <Text>Technicians</Text>
-                      </View>
                     </View>
-
+                    <View style={styles.checkBoxView1}>
                     {techn.map((item, index) => {
                       return (
                         <View key={index} style={styles.checkBoxView2}>
-                          <View>
                             <CheckBox
                               value={selectedTech.includes(item)}
                               onValueChange={value => {
@@ -629,38 +629,38 @@ const DuplicateWoCreationModal = ({
                                     );
                                 setSelectedTech(updatedSelection);
                               }}
+                              boxType='square'
+                              onCheckColor='#fff'
+                              onFillColor='#009988'
+                              onTintColor='#009988'
+                              style={{width:20,height:20,marginRight:5}}
                             />
-                          </View>
-
-                          <View>
                             <Text>{`${item.first_name} ${item.last_name}`}</Text>
-                          </View>
                         </View>
                       );
                     })}
-
+</View>
                     {/* for Equipments */}
 
                     <View style={styles.checkBoxView1}>
-                      <View>
                         <CheckBox
                           disabled={false}
                           value={selectedEquip.length === equipments.length}
                           onValueChange={value =>
                             setSelectedEquip(value ? [...equipments] : [])
                           }
+                          boxType='square'
+                          onCheckColor='#fff'
+                          onFillColor='#009988'
+                          onTintColor='#009988'
+                          style={{width:20,height:20,marginRight:5}}
                         />
-                      </View>
-
-                      <View>
                         <Text>Equipments</Text>
-                      </View>
                     </View>
 
                     {equipments.map((item, index) => {
                       return (
                         <View key={index} style={styles.checkBoxView2}>
-                          <View>
                             <CheckBox
                               disabled={false}
                               value={selectedEquip.includes(item)}
@@ -672,12 +672,13 @@ const DuplicateWoCreationModal = ({
                                     );
                                 setSelectedEquip(updatedSelection);
                               }}
+                              boxType='square'
+                          onCheckColor='#fff'
+                          onFillColor='#009988'
+                          onTintColor='#009988'
+                          style={{width:20,height:20,marginRight:5}}
                             />
-                          </View>
-
-                          <View>
                             <Text>{item.equipment_type}</Text>
-                          </View>
                         </View>
                       );
                     })}
@@ -773,18 +774,22 @@ const styles = StyleSheet.create({
 
   checkBoxView1: {
     display: 'flex',
+    height:25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: -6,
+    marginVertical:2,
+    marginHorizontal:2
   },
 
   checkBoxView2: {
     display: 'flex',
+    height:25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     left: 15,
-    top: -8,
+    marginVertical:2,
+    marginHorizontal:2,
   },
 });

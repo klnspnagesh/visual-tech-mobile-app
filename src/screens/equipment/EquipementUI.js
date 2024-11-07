@@ -10,7 +10,7 @@ import {
   ToastAndroid,
   Alert,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
@@ -23,10 +23,10 @@ import {
   manufacture_type,
 } from '../../utils/constants';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
+import { equipAdditionalFieldFun } from '../../services/EquipmentServices';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Dropdown} from 'react-native-element-dropdown';
+import { Dropdown } from 'react-native-element-dropdown';
 import {
   FlexProps,
   FontsFamily,
@@ -39,19 +39,20 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
-import {useFontSize} from '../../components/FontSizeContext';
+import { useFontSize } from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from './components/EquipDropDownAPI';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import {Uuid} from '../../services/Uuid';
-import {RNCamera} from 'react-native-camera';
+import { Uuid } from '../../services/Uuid';
+import { RNCamera } from 'react-native-camera';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
-import {HandleModeChange} from '../../utils/OrientationChange';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
+import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 const EquipementUI = ({
   data,
@@ -67,7 +68,7 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   // const equipObject = React.useMemo(() => {
@@ -119,7 +120,7 @@ const EquipementUI = ({
   let orientation = HandleModeChange();
 
   const handleDateConfirm = dateVal => {
-   
+
     const date = new Date(dateVal);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
@@ -127,7 +128,12 @@ const EquipementUI = ({
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
     handleDatePickerModal()
-    console.log('handleDateConfirm',formattedDate)
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Install_Date,
+    );
+
+    setHighlightedFields(higlitField);
+    console.log(higlitField, 'handleDateConfirm', formattedDate)
   };
 
   const handleDateConfirmWarranty = dateVal => {
@@ -138,6 +144,11 @@ const EquipementUI = ({
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
     handleDatePickerModalWarranty();
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Warranty_Date,
+    );
+
+    setHighlightedFields(higlitField);
   };
 
   const handleDatePickerModal = () => {
@@ -267,7 +278,7 @@ const EquipementUI = ({
   };
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
-      const {custNo} = paramsObj;
+      const { custNo } = paramsObj;
       const inpObj = {
         equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
@@ -277,8 +288,8 @@ const EquipementUI = ({
         manufacturer_code: manufactureID?.manufacturer_code
           ? manufactureID?.manufacturer_code
           : equipObject?.manufacturer_code
-          ? equipObject?.manufacturer_code
-          : null,
+            ? equipObject?.manufacturer_code
+            : null,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -340,7 +351,7 @@ const EquipementUI = ({
         const filteredRes = res.filter(item => item?.name?.length > 0);
 
         setAdditionalFields(filteredRes);
-      } catch (error) {}
+      } catch (error) { }
     } else {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -394,16 +405,16 @@ const EquipementUI = ({
     );
   };
 
-  const renderItemFun = ({item, index}) => {
+  const renderItemFun = ({ item, index }) => {
     return (
       <View style={styles.addItemViewStyle}>
         <View
-          style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
-          <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
+          style={{ flexDirection: 'row', paddingHorizontal: 10, width: '30%' }}>
+          <View style={{ width: 100, marginLeft: 4, flexDirection: 'row' }}>
             <Text>{item?.name} </Text>
             <View>
               {item?.required ? (
-                <Text style={{color: 'red'}}>*</Text>
+                <Text style={{ color: 'red' }}>*</Text>
               ) : (
                 <Text>{'  '}</Text>
               )}
@@ -453,7 +464,7 @@ const EquipementUI = ({
 
   const takePicture = async camera => {
     try {
-      const options = {quality: 0.5, base64: true};
+      const options = { quality: 0.5, base64: true };
       const dataI = await camera.takePictureAsync(options);
 
       setImage(true);
@@ -463,10 +474,10 @@ const EquipementUI = ({
       // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
-          <Image source={{uri: data.uri}} />
+          <Image source={{ uri: data.uri }} />
         </View>
       );
-    } catch (error) {}
+    } catch (error) { }
   };
 
   // const recognizeText = async imageUri => {
@@ -695,7 +706,7 @@ const EquipementUI = ({
                   style={styles.fullScreenCamera}
                   type={RNCamera.Constants.Type.back}
                   captureAudio={false}>
-                  {({camera, status}) => {
+                  {({ camera, status }) => {
                     if (status !== 'READY') return <View />;
                     return (
                       <View style={styles.cameraButtonContainer}>
@@ -842,7 +853,7 @@ const EquipementUI = ({
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
+                          { height: equipNote.length > 0 ? 18 + inputHeight : 36 },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
@@ -884,21 +895,21 @@ const EquipementUI = ({
                   </View>
 
                   <TouchableOpacity
-                      onPress={() => {
-                        console.log('TouchableOpacity pressed');
-                        handleDatePickerModal();
-                      }}
+                    onPress={() => {
+                      console.log('TouchableOpacity pressed');
+                      handleDatePickerModal();
+                    }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Install_Date,
                       orientation,
                     )}>
                     <View pointerEvents='none'
-                      style={{ ...EquipmentUiStyles.textinputIcon}}>
+                      style={{ ...EquipmentUiStyles.textinputIcon }}>
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
-                        placeholder={'Please enter Install Date'}
+                        placeholder={'Select Install Date'}
                         value={String(installDate)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -908,6 +919,16 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
+                       <View style={CreateWoUiStyles.edgeiconStyle}>
+                        <Icon
+                          name={'calendar'}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
+                          color={'gray'}
+                        />
+                      </View>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -926,9 +947,9 @@ const EquipementUI = ({
                   </View>
 
                   <TouchableOpacity
-                      onPress={() => {
-                        handleDatePickerModalWarranty();
-                      }}
+                    onPress={() => {
+                      handleDatePickerModalWarranty();
+                    }}
                     style={EquipmentUiStyles.custnameInputView(
                       highlightedFields,
                       equipementUI_keys.Warranty_Date,
@@ -939,7 +960,7 @@ const EquipementUI = ({
                       <TextInput
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
-                        placeholder={'Please enter Warranty Date'}
+                        placeholder={'Select Warranty Date'}
                         value={String(warrantyDate)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
@@ -949,6 +970,16 @@ const EquipementUI = ({
                           setHighlightedFields(higlitField);
                         }}
                       />
+                      <View style={CreateWoUiStyles.edgeiconStyle}>
+                        <Icon
+                          name={'calendar'}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
+                          color={'gray'}
+                        />
+                      </View>
                     </View>
                   </TouchableOpacity>
                 </View>

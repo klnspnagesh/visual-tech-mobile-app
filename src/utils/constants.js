@@ -369,11 +369,11 @@ export const equipementUI_keys = {
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter serial number.',
-  Install_Date: 'install_date',
+  Install_Date: 'Install Date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
-  Warranty_Date: 'warranty_date',
+  Warranty_Date: 'Warranty Date',
   WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
@@ -439,8 +439,9 @@ export const fieldDisplayNames = {
   manufacturer_id: 'Manufacturer',
   model_number: 'Model Number',
   serial_number: 'Serial Number',
-  installed_date: 'Install Date',
+  install_date: 'Install Date',
   note: 'Note',
+  'warranty_date':'Warranty Date',
 };
 
 export const EquipmentFilters_values = {

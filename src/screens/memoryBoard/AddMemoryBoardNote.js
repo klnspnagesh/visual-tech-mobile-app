@@ -213,6 +213,7 @@ const AddMemoryBoardNote = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      style={{margin:5}}
                     />
                     {/* {descriptionError && (
                       <Text style={{color: 'red'}}>

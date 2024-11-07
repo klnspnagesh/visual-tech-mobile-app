@@ -340,6 +340,7 @@ console.log(offlineData,'offlineDataofflineData')
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
             // );
+            console.log(custNo,'isCustomerNotes',sono);
             setDiscription('');
             setTitle('');
             // SubNavigation({

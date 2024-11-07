@@ -318,6 +318,7 @@ export const getDownloadData = async (user, sono) => {
 
 export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
   try {
+    console.log(woId, stepId, woWorkflowId,'kasdhflksdhfkl')
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
@@ -327,7 +328,7 @@ export const getWorkorderPDF = async (woId, stepId, woWorkflowId) => {
     const url =
       // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
       DEV_NINEPACK_URL +
-      `/pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}`;
+      `/pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${Math.trunc(woWorkflowId)}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,

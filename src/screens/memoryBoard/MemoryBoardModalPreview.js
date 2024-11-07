@@ -317,7 +317,7 @@ const MemoryBoardModalPreview = ({
                               onChangeText={handleChange}
                               editable={false}
                               style={{
-                                marginTop: -10,
+                                margin:5,
                                 padding: 10,
                                 fontSize: 16,
                                 // minHeight: '60%',
@@ -582,7 +582,7 @@ const MemoryBoardModalPreview = ({
                                   : memoryBoardNote?.note
                               }
                               editable={false}
-                              style={{marginTop: -10}}
+                              style={{  margin:5,}}
                             />
                           </View>
                         </View>
@@ -891,7 +891,7 @@ const MemoryBoardModalPreview = ({
                               placeholder="Please enter description."
                               value={memoryBoardNote?.note}
                               editable={false}
-                              style={{marginTop: -10}}
+                              style={{  margin:5,}}
                             />
                           </View>
 
@@ -1090,7 +1090,7 @@ const MemoryBoardModalPreview = ({
                               placeholder="Please enter description."
                               value={preview?.note}
                               editable={false}
-                              style={{marginTop: -10}}
+                              style={{  margin:5,}}
                             />
                           </View>
 
