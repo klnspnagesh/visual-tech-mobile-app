@@ -346,23 +346,25 @@ try{
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    console.log(data,'conpanyIdconpanyId')
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
+    console.log(imageObj,'kjdflkjsdklfjsdf89798')
     const inpObj = {
       file_type: imageObj.fileType,
       filename: item.workorder_step_id + '_' + imageObj.fileName,
       content: imageObj.base64,
-      work_order_id: sono,
+      work_order_id: Math.trunc(sono),
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid_id,
       id: uuid_id,
       isConnected: isConnected,
     };
-
+console.log(inpObj,'kjdflkjsdklfjsdf89798')
   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
     'original_' + inpObj.filename,
     inpObj.content,

@@ -578,10 +578,11 @@ export async function fetchWoList(techcode, userId) {
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
       wolist.map(async wo => {
+        console.log(wo,'07450945-4840934')
         try {
           const workorder = await fetchDetails(
             techcode,
-            wo.work_order_id,
+            Math.trunc(wo.work_order_id),
             wo.customer_id,
           );
           return workorder; // Return the work order detail object
@@ -734,7 +735,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
     };
-    console.log(serviceOrder, 'sdlkfh');
+console.log(serviceOrder,'skdjf38740238743')
     return serviceOrder;
   } catch (error) {
     console.error('Error in fetchDetails:', error);

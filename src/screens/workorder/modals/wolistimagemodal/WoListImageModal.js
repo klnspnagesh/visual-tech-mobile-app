@@ -8,6 +8,7 @@ import {
   Image,
   StyleSheet,
   Button,
+  Platform,
 } from 'react-native';
 import {
   Status,
@@ -55,6 +56,7 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -323,6 +325,7 @@ export const WoListImageModal = ({
       transparent={true}
       // propagateSwipe={true}
       visible={handleImage}>
+       <SafeAreaView style={{flex: 1, marginTop: Platform.OS === 'ios' ? 40 : 0 }}>
       <View
         style={{
           flex: 1,
@@ -630,13 +633,6 @@ export const WoListImageModal = ({
                             </TouchableOpacity>
                           </View>
                           <View style={styles.progressView}>
-                            <ProgressBar
-                              styleAttr="Horizontal"
-                              indeterminate={false}
-                              progress={progress}
-                              color="#ffffff"
-                              style={styles.progressBar}
-                            />
                             <Text style={styles.time}>
                               {currentPosition}s / {duration}s
                             </Text>
@@ -814,7 +810,9 @@ export const WoListImageModal = ({
           </View>
         </View>
       </View>
+      </SafeAreaView>
     </Modal>
+    
   );
 };
 

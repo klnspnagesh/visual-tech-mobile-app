@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {Varaitions, ViewType, referenceType} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -95,7 +96,7 @@ const AddMemoryBoardNote = ({
             reference_id: Math.trunc(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id:Math.trunc(mBoardProps.sono),
           };
         } else if (workflow) {
           InpObj = {
@@ -104,7 +105,7 @@ const AddMemoryBoardNote = ({
             reference_id: Math.trunc(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id:Math.trunc(mBoardProps.sono),
           };
         } else if (customer) {
           InpObj = {
@@ -122,7 +123,7 @@ const AddMemoryBoardNote = ({
             reference_id: Math.trunc(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id:Math.trunc(mBoardProps.sono),
           };
         }
 

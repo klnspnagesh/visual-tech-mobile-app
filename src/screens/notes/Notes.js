@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -301,14 +302,14 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <TouchableWithoutFeedback onPress={() => navigation.goBack()} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={NotesStyles.IconLeftMarginnotes}
               />
-            </TouchableOpacity>
+            </TouchableWithoutFeedback>
           ) : (
             <TouchableOpacity onPress={() => navigation.pop(1)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <Icon
@@ -349,13 +350,12 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
                   jobStatus: jobStatus,
                   interfacenumber: sono,
                   custNo: custNo,
-
                   customerName: route?.params?.custItem?.Customer?.name
                     ? route?.params?.custItem?.Customer?.name
                     : customerName,
                   // work_order_workflow_id: 0,
                   // workorder_step_id: 0,
-
+                  isDetailsNotes:isDetailsNotes,
                   action: Strings.WORKORDERNOTE,
                   flag: true,
                   isCustomerNotes: isCustomerNotes,
@@ -434,12 +434,15 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
               params={route.params}
               action={false}
               custNo={custNo}
+              customerName= {route?.params?.custItem?.Customer?.name
+                    ? route?.params?.custItem?.Customer?.name
+                    : customerName}
               // refresh={isFocused}
-              isCustomerNotes={isCustomerNotes}
               selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
+              isCustomerNotes={isCustomerNotes}
               isDetailsNotes={isDetailsNotes}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               numberOfLinesTwo={false}

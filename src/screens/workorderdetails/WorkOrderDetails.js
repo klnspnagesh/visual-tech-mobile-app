@@ -502,7 +502,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           selectUUID(),
           selectassignment(),
         ]);
-
         const flag = await findByRecordeRcentViewExists(
           10,
           sono,

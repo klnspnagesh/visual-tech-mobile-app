@@ -63,8 +63,8 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
-
+    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${Math.trunc(workorder)}/${workOrderWorkflowid}`;
+console.log(requestUrl,'sajdw-ewipfjjdsfk')
     await insertTransactionFun(
       'equipment',
       inpObj.type === 'Add' ? 'Add' : 'Edit',

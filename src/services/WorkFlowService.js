@@ -24,6 +24,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const getWorkFlowsAsync = async sono => {
+  console.log(DEV_NINEPACK_URL + `/workorder_workflow/workorder/${Math.trunc(sono)}`,'iouweiour4871123')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -31,7 +32,7 @@ export const getWorkFlowsAsync = async sono => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`,
+        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${Math.trunc(sono)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -206,6 +207,8 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
 ) => {
+  console.log(DEV_NINEPACK_URL +
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(work_order_workflow_id)}/workorder_id/${Math.trunc(sono)}`,'654654iuerioturt')
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -215,7 +218,7 @@ export const deleteWorkFlowAsync = async (
     };
     const url =
       DEV_NINEPACK_URL +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(work_order_workflow_id)}/workorder_id/${Math.trunc(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -441,13 +444,12 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         uuid: data?.uuid_id,
         reference_type: 100,
         data: {
-          work_order_id: inpObj?.work_order_id,
+          work_order_id: Math.trunc(inpObj?.work_order_id),
           label: data?.label,
           note: data?.notes,
           workflow_id: data?.workflow,
         },
       };
-
       await insertTransactionFun(
         'work_order_workflow',
         'Add',
@@ -536,6 +538,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 };
 
 export const workflowApiCall = async request_body => {
+  console.log(request_body,'akjsfsdjf/85545465')
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
@@ -737,12 +740,12 @@ export const InsertWorkorderstep = async inpObj => {
       uuid: inpObj?.uuid_id,
       reference_type: 100,
       data: {
-        work_order_id: inpObj?.work_order_id,
+        work_order_id: Math.trunc(inpObj?.work_order_id),
         workflow_id: inpObj?.workflow_id,
         step_id: inpObj?.step_id,
         attachment_list: 0,
         content_note: inpObj?.content_note,
-        workorder_workflow_id: inpObj?.workorder_workflow_id,
+        workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
       },
     };
 
@@ -838,7 +841,7 @@ export const getworkFlowsAttachments = async (
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-          `/workorder_workflow/getAttachmentsByStepID/${sono}/${workorder_workflow_id}/${work_order_step_id}`,
+          `/workorder_workflow/getAttachmentsByStepID/${Math.trunc(sono)}/${Math.trunc(workorder_workflow_id)}/${work_order_step_id}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -861,7 +864,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder_workflow/equipment/${equipmentId}`,
+        DEV_NINEPACK_URL + `/workorder_workflow/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -886,7 +889,7 @@ export const getEquipmentLibrary = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/attachment/library/equipment/${equipmentId}`,
+        DEV_NINEPACK_URL + `/attachment/library/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

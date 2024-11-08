@@ -89,7 +89,7 @@ const AddEditNote = ({navigation, route}) => {
     handleinstantNotePush,
     params,
   } = route.params;
-
+console.log(route,'kdjfkjsdlkfjsdkf')
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);

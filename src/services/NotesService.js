@@ -66,6 +66,7 @@ export const addWorkFlowNotesAsync = async (
   refType,
   refId,
 ) => {
+
   try {
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
@@ -73,7 +74,7 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${Math.trunc(noteID_exit)}&referenceId=${Math.trunc(referenceId)}&referenceType=${referenceType}&Uuid=${uuid}`;
+      `/notes/addNoteswithuuid?woId=${Math.trunc(sono)}&id=${Math.trunc(noteID_exit)}&referenceId=${Math.trunc(referenceId)}&referenceType=${referenceType}&Uuid=${uuid}`;
       console.log(requestUrl,'kdjflkjsdlfkweuroiuwer')
     const obj = {
       device_local_db_id: 2, //client side transaction id
@@ -313,6 +314,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
+  console.log(noteId,'janoteid')
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -324,7 +326,7 @@ export const deleteNoteAsync = async noteId => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-      const url = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
+      const url = DEV_NINEPACK_URL + `/technician/notes/${Math.trunc(noteId)}`;
       await RNFetchBlob.config({
         trusty: true,
       })
@@ -370,6 +372,8 @@ export const getNotesBasedOnIds = async (
   workordWorkflowId, // Fixed typo in the parameter name
   workordStepId,
 ) => {
+  console.log( DEV_NINEPACK_URL +
+    `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,'8998797fasdf')
   const user = await getUserFromStorageAsync(Strings.EMPID);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
