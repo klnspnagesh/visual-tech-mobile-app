@@ -962,8 +962,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   EslintIssues && handleDeleteWorkflow;
 
   const handleOptionSelect = async opt => {
-    // const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-    // await delay(1000);
     const option = {
       ...opt,
       uuid_id: await generateUuid(),

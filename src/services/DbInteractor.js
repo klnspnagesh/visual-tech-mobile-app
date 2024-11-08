@@ -156,23 +156,23 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
        await UpdateWorkFlowStepsAfterServerDataSync(data?.workflowData);
       break;
 
-    case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
-      await UpdateTransactionFun(
-        transID,
-        data?.woworkflowstepId?.workflowStepId,
-        JSON.stringify(data),
-      );
-      await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
-      await UpdateWork_Order_Workflow_Steps(data, clientId);
-      await updateWorkFlowSpetsDependcyEndPoints(
-        clientId,
-        data?.woworkflowstepId?.workflowStepId,
-      );
-      await updateWorkFlowSpetsAttachmentDependcyEndPoints(
-        clientId,
-        data?.woworkflowstepId?.workflowStepId,
-      );
-      break;
+    // case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
+    //   await UpdateTransactionFun(
+    //     transID,
+    //     data?.woworkflowstepId?.workflowStepId,
+    //     JSON.stringify(data),
+    //   );
+    //   await UpdateTransactionInUUID(data?.woworkflowstepId, transID, clientId);
+    //   await UpdateWork_Order_Workflow_Steps(data, clientId);
+    //   await updateWorkFlowSpetsDependcyEndPoints(
+    //     clientId,
+    //     data?.woworkflowstepId?.workflowStepId,
+    //   );
+    //   await updateWorkFlowSpetsAttachmentDependcyEndPoints(
+    //     clientId,
+    //     data?.woworkflowstepId?.workflowStepId,
+    //   );
+    //   break;
 
     case transactionType.TYPE_ADD_ATTACHMENT:
       await UpdateTransactionFun(
@@ -946,6 +946,60 @@ await UpdateWorkFlowFunction(results);
 };
 
 
+// const UpdateWorkFlowStepsAfterServerDataSync = async (workflowData) => {
+//   console.log(workflowData, "mainsteps999tddddd");
+
+//   // Fetch unsynced data for all workflow steps in parallel
+//   const results = await Promise.all(
+//     workflowData.map(async (data) => {
+//       return Promise.all(
+//         (data?.Steps || []).map(async (stepData) => {
+//           return await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
+//         })
+//       );
+//     })
+//   );
+
+//   console.log(results, "ppp999t");
+
+//   // Flatten the results array to avoid nested arrays
+//   const flattenedResults = results.flat(2);
+//   console.log(flattenedResults, "ppp999t");
+
+//   // Map each result item back to the corresponding workflowData step
+//   flattenedResults.forEach((item) => {
+//     // Find the corresponding step data from workflowData based on workflow_step_id
+//     const matchingStep = workflowData.flatMap(data => data.Steps || []).find(step => 
+//       step.workflow_step_id === item.workflow_step_id
+//     );
+//     console.log(matchingStep,"iiii99999t")
+
+//     if (matchingStep) {
+//       item.work_order_workflow_step_id = matchingStep?.work_order_workflow_step_id;
+//       item.sponsor_id = matchingStep?.sponsor_id;
+//       item.work_order_id = matchingStep?.work_order_id;
+//       item.workflow_step_id = matchingStep?.workflow_step_id;
+//       item.content_note = matchingStep?.content_note;
+//       item.workflow_id = matchingStep?.workflow_id;
+//       item.line_number = matchingStep?.line_number;
+//       item.work_order_workflow_id = matchingStep?.work_order_workflow_id;
+//       item.created_by = matchingStep?.created_by;
+//       item.created_date = matchingStep?.created_date;
+//       item.modified_by = matchingStep?.modified_by;
+//       item.modified_date = matchingStep?.modified_date;
+//       item.step_complete = matchingStep?.step_complete;
+//       item.step_icon_id = matchingStep?.step_icon_id;
+//       item.choice_result = matchingStep?.choice_result;
+//       item.attachment_id_list = matchingStep?.attachment_id_list;
+//       item.exchangeId = true;
+//     }
+//   });
+
+//   await UpdateWorkFlowStepsFunction(flattenedResults);
+//   console.log(flattenedResults, "steps999t");
+// };
+
+
 const UpdateWorkFlowStepsAfterServerDataSync = async (workflowData) => {
   console.log(workflowData, "mainsteps999tddddd");
 
@@ -966,12 +1020,28 @@ const UpdateWorkFlowStepsAfterServerDataSync = async (workflowData) => {
   const flattenedResults = results.flat(2);
   console.log(flattenedResults, "ppp999t");
 
+  // Create a Set to track unique work_order_workflow_step_id values
+  const uniqueIds = new Set();
+
+  // Filter out repeated entries based on work_order_workflow_step_id
+  const filteredResults = flattenedResults.filter((item) => {
+    if (uniqueIds.has(item.work_order_workflow_step_id)) {
+      return false; // Skip this item as it's a duplicate
+    } else {
+      uniqueIds.add(item.work_order_workflow_step_id); // Add to the Set if it's unique
+      return true;
+    }
+  });
+
+  console.log(filteredResults, "filteredSteps999t");
+
   // Map each result item back to the corresponding workflowData step
-  flattenedResults.forEach((item) => {
+  filteredResults.forEach((item) => {
     // Find the corresponding step data from workflowData based on workflow_step_id
     const matchingStep = workflowData.flatMap(data => data.Steps || []).find(step => 
       step.workflow_step_id === item.workflow_step_id
     );
+    console.log(matchingStep,"iiii99999t");
 
     if (matchingStep) {
       item.work_order_workflow_step_id = matchingStep?.work_order_workflow_step_id;
@@ -994,8 +1064,8 @@ const UpdateWorkFlowStepsAfterServerDataSync = async (workflowData) => {
     }
   });
 
-  await UpdateWorkFlowStepsFunction(flattenedResults);
-  console.log(flattenedResults, "steps999t");
+  await UpdateWorkFlowStepsFunction(filteredResults);
+  console.log(filteredResults, "steps999t");
 };
 
 
@@ -1028,7 +1098,7 @@ const getWorkFlowStepsUnsyncData = (workflowStepsId) => {
         [workflowStepsId],
         (_, { rows }) => {
           const data = rows.raw();
-          console.log(data.length ? data : "No data found", "ani999t"); // Log only if data exists
+          console.log(data.length ? data : "No data found", "ani999t");
           resolve(data);
         },
         (_, error) => {
@@ -1103,17 +1173,16 @@ const UpdateWorkFlowFunction = (data) => {
 const UpdateWorkFlowStepsFunction = (data) => {
   console.log(data, "eeee999t");
 
-  return new Promise(async (resolve, reject) => {
-    try {
-      const flattenedData = data;
-      const results = [];
-
-      // Update each workflowData item sequentially
-      for (const workflowData of flattenedData) {
-        const result = await new Promise((res, rej) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              `UPDATE work_order_workflow_step 
+  return new Promise((resolve, reject) => {
+    const flattenedData = data;
+    const results = [];
+    
+    db.transaction(
+      tx => {
+        // Process each item in a single transaction
+        flattenedData.forEach(workflowData => {
+          tx.executeSql(
+            `UPDATE work_order_workflow_step 
                SET work_order_workflow_step_id = ?, 
                    sponsor_id = ?, 
                    work_order_id = ?, 
@@ -1126,46 +1195,53 @@ const UpdateWorkFlowStepsFunction = (data) => {
                    created_date = ?, 
                    modified_by = ?, 
                    modified_date = ?, 
-                   step_complete = ?, 
-                   step_icon_id = ?, 
+                   step_complete = ?,  
                    choice_result = ?, 
                    attachment_id_list = ?, 
                    exchangeId = ?
-               WHERE workflow_step_id = ?`,
-              [
-                 workflowData?.work_order_workflow_step_id,
-                 workflowData?.sponsor_id,
-                 workflowData?.work_order_id,
-                 workflowData?.workflow_step_id,
-                 workflowData?.content_note,
-                 workflowData?.workflow_id,
-                 workflowData?.line_number,
-                 workflowData?.work_order_workflow_id,
-                 workflowData?.created_by,
-                 workflowData?.created_date,
-                 workflowData?.modified_by,
-                 workflowData?.modified_date,
-                 workflowData?.step_complete,
-                 workflowData?.step_icon_id,
-                 workflowData?.choice_result,
-                 workflowData?.attachment_id_list,
-                 true, // Make sure `true` is the intended value for exchangeId
-                 workflowData?.workflow_step_id,
-              ],
-              (_, result) => res(result),
-              (_, error) => rej(error)
-            );
-          });
+               WHERE exchangeId = 0 AND workflow_step_id = ?`,
+            [
+              workflowData?.work_order_workflow_step_id,
+              workflowData?.sponsor_id,
+              workflowData?.work_order_id,
+              workflowData?.workflow_step_id,
+              workflowData?.content_note,
+              workflowData?.workflow_id,
+              workflowData?.line_number,
+              workflowData?.work_order_workflow_id,
+              workflowData?.created_by,
+              workflowData?.created_date,
+              workflowData?.modified_by,
+              workflowData?.modified_date,
+              workflowData?.step_complete,
+              workflowData?.choice_result,
+              workflowData?.attachment_id_list,
+              true,  // Assuming `true` is the intended value for exchangeId
+              workflowData?.workflow_step_id,
+            ],
+            (_, result) => {
+              results.push(result);  // Track each successful update
+            },
+            (_, error) => {
+              console.error(`Error updating workflow_step_id ${workflowData.workflow_step_id}`, error);
+              reject(error); // Reject if any update fails
+              return true;  // Stops further SQL execution on error
+            }
+          );
         });
-
-        results.push(result);  // Collect the result of each successful update
+      },
+      error => {
+        // Transaction error callback
+        console.error("Transaction failed", error);
+        reject(error);
+      },
+      () => {
+        // Transaction success callback
+        resolve(results);
       }
-
-      resolve(results);  // Resolve after all updates are done sequentially
-    } catch (error) {
-      reject(error);  // Reject if any update fails
-    }
+    );
   });
 };
+
 
 
