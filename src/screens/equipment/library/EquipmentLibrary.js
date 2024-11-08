@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  // Alert,
+} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -170,6 +177,7 @@ const EquipmentLibrary = ({route, navigation}) => {
   }, [route.params.equipmentId]);
 
   React.useEffect(() => {
+    // Alert.alert('eqptlibrary');
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
 

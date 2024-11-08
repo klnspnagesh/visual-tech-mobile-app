@@ -321,6 +321,7 @@ const WoStatusUpdateModal2 = ({
                 </View> */}
 
                 <View
+                  pointerEvents={loading ? 'none' : 'auto'}
                   style={{
                     flexDirection: 'row', // Align items horizontally
                     flexWrap: 'wrap',

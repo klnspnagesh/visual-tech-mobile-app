@@ -51,14 +51,6 @@ const NotesItem = ({
   custNo,
   customerName,
 }) => {
-  console.log(
-    isCustomerNotes,
-    'liebh',
-    custNo,
-    customerName,
-    isDetailsNotes,
-    item,
-  );
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);

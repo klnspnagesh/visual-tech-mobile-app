@@ -322,7 +322,7 @@ console.log(offlineData,'offlineDataofflineData')
         } else if (isDetailsNotes) {
           console.log('isDetailsNotes')
           if (res?.success) {
-            handleDetailsSelectedNoteId(+res?.data?.note?.id);
+            // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
               +res?.data?.note?.id,
               'SelectedNoteId',

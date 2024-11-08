@@ -53,6 +53,7 @@ const Notes = ({route, navigation}) => {
     EsLintIssue,
     custnotes,
     isCustomerNotes,
+    isDetailsNotes,
   } = route.params;
 
   const {fontSize, iconSize} = useFontSize();
@@ -363,6 +364,7 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
                   identifier: isCustomerNotes,
+                  isDetailsNotes: isDetailsNotes,
                   // custnotes: true,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
@@ -391,16 +393,18 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
           </View>
           <View>
             <Text
-              style={[
-                NotesStyles.jobStatusStyle(fontSize),
-                {color: getColor()},
-              ]}>
+              style={{
+                alignSelf: alignProps.FLEXEND,
+                marginRight: 1,
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                color: Colors.blue7,
+              }}>
               {prevStatus}
             </Text>
           </View>
         </View>
         <View
-          style={[NotesStyles.bottomLine, {borderBottomColor: getColor()}]}
+          style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
@@ -436,8 +440,7 @@ console.log(detailnotes,'kdjfklsdffrtipreu')
               id={id}
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
-              isCustomerNotes={isCustomerNotes}
-              // isDetailsNotes={true}
+              isDetailsNotes={isDetailsNotes}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               numberOfLinesTwo={false}
             />

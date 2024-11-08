@@ -309,6 +309,7 @@ const NotesStyles = StyleSheet.create({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.blue7,
     // marginTop: 8,
   }),
 

@@ -260,7 +260,13 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                     }}>
                     Model #:
                   </Text>
-                  <Text numberOfLines={1} style={{marginLeft: 5}}>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      marginLeft: 5,
+                      width:
+                        orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+                    }}>
                     {item.model_number}
                   </Text>
                 </View>
@@ -273,7 +279,13 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                     }}>
                     Serial #:
                   </Text>
-                  <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      marginLeft: 5,
+                      width:
+                        orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+                    }}>
                     {item.serial_number}
                   </Text>
                 </View>

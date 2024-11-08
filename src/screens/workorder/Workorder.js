@@ -111,7 +111,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-console.log(data,"999t")
+
             resolve(data);
           },
           (_, error) => {
@@ -241,7 +241,6 @@ console.log(data,"999t")
   //   setSearch('');
   //   getWorkOrdersList();
   // }, [getWorkOrdersList]);
-  
 
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {

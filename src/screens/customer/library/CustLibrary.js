@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-} from 'react-native';
+import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -101,10 +94,10 @@ const CustLibrary = ({route, navigation, data}) => {
 
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * 
-         FROM work_order wo 
-         INNER JOIN attachment at 
-         ON wo.work_order_id = at.work_order_id 
+        `SELECT *
+         FROM work_order wo
+         INNER JOIN attachment at
+         ON wo.work_order_id = at.work_order_id
          WHERE wo.customer_id = ?`,
         [route?.params?.custItem],
         (_, results) => {
@@ -159,14 +152,25 @@ const CustLibrary = ({route, navigation, data}) => {
     return chunkedArr;
   }
 
-  const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith('application/')) {
-      showPdfFun(it);
+  // const NavigateToImage = (it, index) => {
+  //   if (it.file_type?.startsWith('application/')) {
+  //     showPdfFun(it);
+  //   } else {
+  //     setImageModalVisible(true);
+  //     setImageindex(index);
+  //     SetWoImage(it);
+  //     setGalleryAttachments(customerAttachments);
+  //   }
+  // };
+
+  const NavigateToImage = (attachment, fullIndex) => {
+    if (attachment.file_type?.startsWith('application/')) {
+      showPdfFun(attachment);
     } else {
       setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setGalleryAttachments(customerAttachments);
+      setImageindex(fullIndex); // Set the exact index within `customerAttachments`
+      SetWoImage(attachment);
+      setGalleryAttachments(customerAttachments); // Keep the full attachments list
     }
   };
 
@@ -242,6 +246,46 @@ const CustLibrary = ({route, navigation, data}) => {
                           marginBottom: 10,
                           paddingHorizontal: 10,
                         }}>
+                        {row.map((attachment, colIndex) => (
+                          <TouchableOpacity
+                            key={colIndex}
+                            onPress={() =>
+                              NavigateToImage(
+                                attachment,
+                                rowIndex * 6 + colIndex,
+                              )
+                            }>
+                            {!attachment.file_type.startsWith(
+                              APPLICATIONSLASH,
+                            ) && (
+                              <View style={{flex: 1, paddingHorizontal: 3}}>
+                                <Image
+                                  source={{
+                                    uri: attachment?.file_path?.includes(
+                                      'storage',
+                                    )
+                                      ? `file://${attachment?.file_path}`
+                                      : attachment?.file_path,
+                                  }}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
+                                />
+                              </View>
+                            )}
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    ))}
+
+                    {/* {chunkArray(customerAttachments, 6).map((row, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={{
+                          flexDirection: 'row',
+                          marginBottom: 10,
+                          paddingHorizontal: 10,
+                        }}>
                         {row.map((attachment, index) => (
                           <TouchableOpacity
                             key={index}
@@ -267,7 +311,7 @@ const CustLibrary = ({route, navigation, data}) => {
                           </TouchableOpacity>
                         ))}
                       </View>
-                    ))}
+                    ))} */}
                   </ScrollView>
                 </View>
               </View>

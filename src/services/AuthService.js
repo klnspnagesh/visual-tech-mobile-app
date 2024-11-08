@@ -158,7 +158,6 @@ export const UsersDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'linekjhkjh');
         return resJson;
       })
       .catch(_err => {});
