@@ -455,7 +455,6 @@ export const getWorkOrderTech = sono => {
 };
 
 export const getWorkOrderEquip = sono => {
-  console.log(sono,"nane999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -463,7 +462,6 @@ export const getWorkOrderEquip = sono => {
         [String(sono)],
         (_, {rows}) => {
           const data = rows.raw();
-  console.log(data,"nane999t")
           resolve(data);
         },
         (_, error) => {

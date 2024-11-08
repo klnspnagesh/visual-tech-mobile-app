@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.INBLACK,
     letterSpacing: 0.14,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
   }),
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // alignItems: 'center',
     // alignSelf: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     marginTop: 1,
     // backgroundColor: 'red',
   }),

@@ -310,6 +310,12 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
+  callnum: fontSize => ({
+    marginLeft: 7,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   callchatView: {
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,

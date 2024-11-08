@@ -974,7 +974,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                       : ''}
                   </Text> */}
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {woScheduledDate?.scheduled_time?.split('+')[0]}
+                      {/* {woScheduledDate?.scheduled_time?.split('+')[0]} */}
+
+                      {moment(woScheduledDate.scheduled_time, 'HH:mm:ss')
+                        .format('h:mm A')
+                        .replace(':00', '')}
                     </Text>
                   </View>
                 </View>
@@ -1509,6 +1513,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               customerName: customerName,
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
+                              isDetailsNotes: true,
                             },
                             navigation: navigation,
                           });

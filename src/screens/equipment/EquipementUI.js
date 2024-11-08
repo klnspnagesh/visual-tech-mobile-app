@@ -132,7 +132,6 @@ const EquipementUI = ({
     );
 
     setHighlightedFields(higlitField);
-    console.log(higlitField, 'handleDateConfirm', formattedDate);
   };
 
   const handleDateConfirmWarranty = dateVal => {
@@ -908,7 +907,6 @@ const EquipementUI = ({
 
                   <TouchableOpacity
                     onPress={() => {
-                      console.log('TouchableOpacity pressed');
                       handleDatePickerModal();
                     }}
                     style={EquipmentUiStyles.custnameInputView(

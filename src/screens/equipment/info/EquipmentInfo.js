@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
-  Alert,
+  // Alert,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -242,6 +242,7 @@ const EquipmentInfo = ({route, navigation}) => {
   // };
 
   React.useEffect(() => {
+    // Alert.alert('info');
     getAdditionalFieldsFun();
     getEquipmentMemoryBoard();
   }, []);
@@ -286,13 +287,6 @@ const EquipmentInfo = ({route, navigation}) => {
                     <Text>{'  '}</Text>
                   )}
                 </Text>
-                {/* <View>
-                    {item.required === true ? (
-                      <Text style={{color: 'red'}}>*</Text>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
-                  </View> */}
               </View>
               <View style={{flexDirection: 'row'}}>
                 <Text>:</Text>
@@ -410,10 +404,11 @@ const EquipmentInfo = ({route, navigation}) => {
                     <View
                       style={{
                         width: (WINDOWWIDTH * 50) / 100,
+                        // marginTop: 3,
                         // backgroundColor: 'red',
                       }}>
                       <Text style={styles.headingText(fontSize)}>
-                        {'ID: '}
+                        {'ID : '}
                         <Text style={styles.requiredStyles(fontSize)}>
                           {equiObject?.equipment_id}
                         </Text>
@@ -426,6 +421,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         width: (WINDOWWIDTH * 45) / 100,
                         // backgroundColor: 'green',
                         alignItems: 'flex-end',
+                        marginTop: 3,
                       }}>
                       <Text
                         numberOfLines={1}
@@ -439,92 +435,113 @@ const EquipmentInfo = ({route, navigation}) => {
                   <View style={styles.EquipView}>
                     <View>
                       <Text style={styles.headingText(fontSize)}>
-                        {'Model: '}
+                        {'Model : '}
                         <Text style={styles.requiredStyles(fontSize)}>
                           {equiObject?.model_number}
                         </Text>
                       </Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Text style={styles.custnameInputView(fontSize)}>
                         {equiObject?.manufacturer?.manufacturer_name}
                       </Text>
-                    </View>
+                    </View> */}
                   </View>
                 </View>
                 <View>
                   <View style={styles.EquipView}>
                     <View>
-                      <Text style={styles.headingText(fontSize)}>
-                        {'Serial: '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.serial_number}
+                      <View style={{marginTop: 3}}>
+                        <Text style={styles.headingText(fontSize)}>
+                          {'Serial : '}
+                          <Text style={styles.requiredStyles(fontSize)}>
+                            {equiObject?.serial_number}
+                          </Text>
                         </Text>
-                      </Text>
-                      <Text style={styles.headingText(fontSize)}>
-                        Installed date :{' '}
-                        {moment(equiObject?.installed_date).format(
-                          'DD-MM-YYYY',
-                        )}
-                      </Text>
-                      <Text style={styles.headingText(fontSize)}>
-                        Warrenty date :{' '}
-                        {moment(equiObject?.warranty_date).format('DD-MM-YYYY')}
-                      </Text>
-                    </View>
+                      </View>
+                      <View style={{marginTop: 3}}>
+                        <Text style={styles.headingText(fontSize)}>
+                          {'Location : '}
+                          <Text style={styles.requiredStyles(fontSize)}>
+                            {equiObject?.location}
+                          </Text>
+                        </Text>
+                      </View>
+                      <View style={{marginTop: 3}}>
+                        <Text style={styles.headingText(fontSize)}>
+                          Installed date :{' '}
+                          {moment(equiObject?.installed_date).format(
+                            'DD-MM-YYYY',
+                          )}
+                        </Text>
+                      </View>
 
-                    <View>
-                      <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.location}
-                      </Text>
+                      <View style={{marginTop: 3}}>
+                        <Text style={styles.headingText(fontSize)}>
+                          Warrenty date :{' '}
+                          {moment(equiObject?.warranty_date).format(
+                            'DD-MM-YYYY',
+                          )}
+                        </Text>
+                      </View>
                     </View>
                   </View>
                 </View>
-                <View style={{paddingHorizontal: 10, marginTop: 5}}>
-                  {equiObject?.active === 1 ? (
-                    <View
-                      style={{
-                        height: 20,
-                        backgroundColor: '#def2ed',
-                        width: '23%',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 5,
-                      }}>
-                      <Text style={{color: '#77c7b4'}}>Active</Text>
-                    </View>
-                  ) : (
-                    <View
-                      style={{
-                        height: 20,
-                        backgroundColor: '#e49342',
-                        width: '23%',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 5,
-                      }}>
-                      <Text>In Active</Text>
-                    </View>
-                  )}
-                </View>
-                <View style={{alignItems: 'flex-end', paddingRight: 8}}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setColorModalVisible(true);
-                      setServiceId(sono);
+                <View
+                  style={{
+                    paddingHorizontal: 10,
+                    marginTop: 10,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <View
+                    style={{
+                      height: 20,
+                      backgroundColor: '#def2ed',
+                      width: '23%',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 5,
                     }}>
-                    <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text
-                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                        Tag
-                      </Text>
-                      <Image
-                        source={require('../../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
-                      />
-                    </View>
-                  </TouchableOpacity>
+                    {equiObject?.active === 1 ? (
+                      <View>
+                        <Text style={{color: '#77c7b4'}}>Active</Text>
+                      </View>
+                    ) : (
+                      <View
+                        style={{
+                          height: 20,
+                          backgroundColor: '#e49342',
+                          width: '23%',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 5,
+                        }}>
+                        <Text>In Active</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={{alignItems: 'flex-end', paddingRight: 8}}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setColorModalVisible(true);
+                        setServiceId(sono);
+                      }}>
+                      <View style={WoDetailsStyles.DetailsRighttagView}>
+                        <Text
+                          style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                          Tag
+                        </Text>
+                        <Image
+                          source={require('../../../assets/Images/addround.png')}
+                          style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
+
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.map((it, index2) => (
                     <TagItems
@@ -753,8 +770,10 @@ const styles = StyleSheet.create({
   headingText: fontSize => ({
     color: Colors.black2,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
+    // fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
   requiredStyles: fontSize => ({
     color: Colors.black3,

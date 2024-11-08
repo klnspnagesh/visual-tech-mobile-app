@@ -340,7 +340,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
     willBeRemovedWorkflows.map(workflow => {
-      console.log(workflow, 'fghfgh');
       // Optionally, you can transform the filtered workflows here
       forEachRemoveWorkflows(workflow);
       return workflow; // You can modify the return value as needed
@@ -822,7 +821,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // }
 
   const insertData = async (selOptions, wono, user, Today) => {
-    console.log(selOptions, 'lineiyuyty');
     return new Promise(async (resolve, reject) => {
       try {
         let request_body = {
@@ -847,9 +845,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
 
         if (isConnected) {
-          console.log(request_body, 'line849');
           const response = await workflowApiCall(request_body);
-          console.log(response, 'lihfyf');
+
           if (response?.success === true) {
             for (const workflowData of response?.data?.workflowData) {
               try {
@@ -973,7 +970,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         performActionIfRecordsFound();
       }
       if (willBeRemovedWorkflows.length > 0) {
-        console.log(willBeRemovedWorkflows, 'lisadkjh');
         await Promise.all(
           willBeRemovedWorkflows.map(async workflow => {
             await forEachRemoveWorkflows(workflow);

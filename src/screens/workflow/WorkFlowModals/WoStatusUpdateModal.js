@@ -356,7 +356,30 @@ const WoStatusUpdateModal = ({
                     flexWrap: 'wrap',
                   }}>
                   {allStatus?.map(item => (
-                    <View>
+                    // <View>
+                    //   <TouchableOpacity
+                    //     style={{
+                    //       flexDirection: 'row', // Ensure icons and text are in a row
+                    //       alignItems: 'center', // Vertically align icons and text
+                    //       marginHorizontal: 10, // Add spacing between items
+                    //       marginVertical: 5,
+                    //     }}
+                    //     onPress={() => handleStatusChange(item?.status)}>
+                    //     <Icon
+                    //       // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
+                    //       name={
+                    //         selectedStatus === item.status
+                    //           ? 'ellipse'
+                    //           : 'ellipse-outline'
+                    //       }
+                    //       size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    //       color={Colors.black}
+                    //       style={styles.iconStyle}
+                    //     />
+                    //     <Text style={{width: 90}}>{item.status}</Text>
+                    //   </TouchableOpacity>
+                    // </View>
+                    <View pointerEvents={loading ? 'none' : 'auto'}>
                       <TouchableOpacity
                         style={{
                           flexDirection: 'row', // Ensure icons and text are in a row
@@ -366,7 +389,6 @@ const WoStatusUpdateModal = ({
                         }}
                         onPress={() => handleStatusChange(item?.status)}>
                         <Icon
-                          // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                           name={
                             selectedStatus === item.status
                               ? 'ellipse'

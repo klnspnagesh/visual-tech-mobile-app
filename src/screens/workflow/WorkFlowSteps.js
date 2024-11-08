@@ -138,7 +138,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'skdjfhksjdh');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -1143,11 +1142,9 @@ const WorkFlowSteps = ({
   };
 
   const HandleUpdateCheckBox = useCallback((exobj, exname, data) => {
-    console.log(exobj, exname, data, 'vij');
     let newfilterOne = data?.filter(i => i?.uuid === exname);
-    console.log(newfilterOne, 'vijaa');
+
     if (newfilterOne?.length >= 0) {
-      console.log(newfilterOne[0]?.value !== null, 'vijaa');
       if (
         exobj.constructor.name === 'PDFCheckBox' ||
         exobj.constructor.name === 't'
@@ -1159,7 +1156,6 @@ const WorkFlowSteps = ({
     }
   }, []);
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
-    console.log(woworkflowId, 'lslkjdfhkjsdh', stepId, workFlowId);
     setLoading(true);
     let response = await getWorkorderPDF(
       sono,

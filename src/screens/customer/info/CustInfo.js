@@ -436,8 +436,10 @@ const CustInfo = ({route, navigation, data}) => {
                         )}
 
                         <TouchableOpacity
-                          onPress={item => {
-                            Linking.openURL(`tel:${item?.telephone}`);
+                          onPress={() => {
+                            Linking.openURL(
+                              `tel:${customerData[0]?.telephone}`,
+                            );
                           }}>
                           <View style={styles.imageicons}>
                             <Image
@@ -588,6 +590,7 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
+
                             <View>
                               <TouchableOpacity
                                 onPress={() => {
@@ -611,6 +614,13 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               </TouchableOpacity>
                             </View>
+                          </View>
+                          <View>
+                            {/* {item?.zip_code && ( */}
+                            <Text style={styles.addressView(fontSize)}>
+                              {item?.telephone}
+                            </Text>
+                            {/* )} */}
                           </View>
                         </View>
                       ))}

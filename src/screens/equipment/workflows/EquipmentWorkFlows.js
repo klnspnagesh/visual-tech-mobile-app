@@ -173,6 +173,7 @@ const EquipmentWorkFlows = ({
   };
 
   React.useEffect(() => {
+    // Alert.alert('eqptworkorders');
     getcustName();
   }, []);
 

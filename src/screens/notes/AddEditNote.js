@@ -316,7 +316,7 @@ const AddEditNote = ({navigation, route}) => {
           }
         } else if (isDetailsNotes) {
           if (res?.success) {
-            handleDetailsSelectedNoteId(+res?.data?.note?.id);
+            // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
               +res?.data?.note?.id,
               'SelectedNoteId',

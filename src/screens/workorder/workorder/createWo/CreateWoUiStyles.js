@@ -505,6 +505,7 @@ const CreateWoUiStyles = StyleSheet.create({
   extrafieldText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 3,
+    // backgroundColor: 'red',
   }),
   addFields: {
     paddingHorizontal: 13,

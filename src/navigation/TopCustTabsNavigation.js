@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
@@ -23,6 +23,7 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {getCustomerInfoAsync} from '../services/WorkOrderService';
 import {Status, Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
+import {useIsFocused} from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -65,6 +66,74 @@ const renderCustEquipments = (route, navigation, info) => (
   />
 );
 
+// const renderCustInfo = ({route, navigation, info}) => {
+//   const isFocused = useIsFocused();
+//   const [shouldRender, setShouldRender] = React.useState(false);
+
+//   useEffect(() => {
+//     setShouldRender(isFocused);
+//   }, [isFocused]);
+
+//   return shouldRender ? (
+//     <CustInfo
+//       route={route?.params?.params !== undefined ? route?.params : route}
+//       navigation={navigation}
+//       data={info}
+//     />
+//   ) : null;
+// };
+
+// const renderCustLibrary = ({route, navigation, info}) => {
+//   const isFocused = useIsFocused();
+//   const [shouldRender, setShouldRender] = React.useState(false);
+
+//   useEffect(() => {
+//     setShouldRender(isFocused);
+//   }, [isFocused]);
+
+//   return shouldRender ? (
+//     <CustLibrary
+//       route={route?.params?.params !== undefined ? route?.params : route}
+//       navigation={navigation}
+//       data={info}
+//     />
+//   ) : null;
+// };
+
+// const renderSettings = ({route, navigation, info}) => {
+//   const isFocused = useIsFocused();
+//   const [shouldRender, setShouldRender] = React.useState(false);
+
+//   useEffect(() => {
+//     setShouldRender(isFocused);
+//   }, [isFocused]);
+
+//   return shouldRender ? (
+//     <CustSettings
+//       route={route?.params?.params !== undefined ? route?.params : route}
+//       navigation={navigation}
+//       data={info}
+//     />
+//   ) : null;
+// };
+
+// const renderCustEquipments = ({route, navigation, info}) => {
+//   const isFocused = useIsFocused();
+//   const [shouldRender, setShouldRender] = React.useState(false);
+
+//   useEffect(() => {
+//     setShouldRender(isFocused);
+//   }, [isFocused]);
+
+//   return shouldRender ? (
+//     <CustEquipments
+//       route={route?.params?.params !== undefined ? route?.params : route}
+//       navigation={navigation}
+//       data={info}
+//     />
+//   ) : null;
+// };
+
 const CustomTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
 );
@@ -79,20 +148,65 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const [endIndex] = React.useState(3);
   const [info, setInfo] = React.useState('');
 
-  // const getCustomerWorkOrdersList = React.useCallback(async () => {
-  //   const user = await getUserFromStorageAsync(Strings.EMPID);
-  //   const res = await getCustomerInfoAsync(
-  //     route?.params?.params?.custNo,
-  //     user,
-  //     startIndex,
-  //     endIndex,
-  //   );
-  //   setInfo(res?.data ? res?.data : res);
-  // }, [endIndex, route?.params?.params?.custNo, startIndex]);
+  const CustInfoComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
 
-  // React.useEffect(() => {
-  //   getCustomerWorkOrdersList();
-  // }, [getCustomerWorkOrdersList]);
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderCustInfo(route, navigation, info) : null;
+  };
+
+  const CustWorkOrderComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderSettings(route, navigation, info) : null;
+  };
+
+  const CustEquipmentComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderCustEquipments(route, navigation, info) : null;
+  };
+
+  const CustLibraryComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderCustLibrary(route, navigation, info) : null;
+  };
 
   const handleBIcon = (focused, tabName, iconSize) => {
     switch (tabName) {
@@ -147,6 +261,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         initialRouteName={
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
+        lazy={true}
+        unmountOnBlur={true}
         screenOptions={{
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
@@ -172,7 +288,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.TITLECUSTINFO}
-          component={() => renderCustInfo(route, navigation, info)}
+          component={CustInfoComponent}
           options={{
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
@@ -183,10 +299,10 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         />
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
-          component={() => renderSettings(route, navigation, info)}
+          component={CustWorkOrderComponent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
             tabBarLabel: ({focused}) =>
@@ -196,10 +312,10 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         />
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
-          component={() => renderCustEquipments(route, navigation, info)}
+          component={CustEquipmentComponent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
             tabBarLabel: ({focused}) =>
@@ -209,10 +325,10 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         />
         <Tab.Screen
           name={Strings.TITLELIBRARY}
-          component={() => renderCustLibrary(route, navigation, info)}
+          component={CustLibraryComponent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLELIBRARY, iconSize),
