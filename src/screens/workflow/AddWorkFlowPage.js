@@ -84,6 +84,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
 import { addTransactionInUUID, UpdateTransactionIdInUUID } from '../../services/uuidOperations';
+import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -764,6 +765,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   const insertData = async (selOptions, wono, user, Today) => {
     console.log(selOptions, "pressurerrr9999t");
+    const techcode = await getUserFromStorageAsync(Strings.EMPID);
+    // const sponsor = getUserFromStorageAsync
+    console.log(techcode,"lllll999t");
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
@@ -823,8 +827,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
          } else {
            try {
              console.log(selOptions, "999t");
-             const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
-             console.log(result,"hahaha999t")
+            //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
+            const result = await addWorkflowSummaryFromUuid(request_body,{id:techcode,sponsor:1});
+            console.log(result,"999toffline")
            } catch (err) {
              console.error('Insert failed:', err);
              reject(err);
