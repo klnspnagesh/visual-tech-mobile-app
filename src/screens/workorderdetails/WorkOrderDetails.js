@@ -976,7 +976,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {/* {woScheduledDate?.scheduled_time?.split('+')[0]} */}
 
-                      {moment(woScheduledDate.scheduled_time, 'HH:mm:ss')
+                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                         .format('h:mm A')
                         .replace(':00', '')}
                     </Text>

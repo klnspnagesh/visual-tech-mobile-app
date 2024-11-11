@@ -497,7 +497,7 @@ const WoList = ({item, params, navigation}) => {
                   />
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={moment(woScheduledDate.scheduled_time, 'HH:mm:ss')
+                    text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                       .format('h:mm A')
                       .replace(':00', '')}
                     // text={
