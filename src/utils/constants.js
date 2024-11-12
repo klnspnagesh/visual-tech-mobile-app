@@ -360,7 +360,7 @@ export const equipementUI_keys = {
   EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_code',
   Manufacturelabel: 'manufacturer_name',
-  Manufacturevalue: 'manufacturer_code',
+  Manufacturevalue: 'manufacturer_name',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
@@ -439,7 +439,7 @@ export const equipRequiredFields = [
 export const fieldDisplayNames = {
   equipment_type: 'Type',
   location: 'Location',
-  manufacturer_id: 'Manufacturer',
+  manufacturer_code: 'Manufacturer',
   model_number: 'Model Number',
   serial_number: 'Serial Number',
   install_date: 'Install Date',

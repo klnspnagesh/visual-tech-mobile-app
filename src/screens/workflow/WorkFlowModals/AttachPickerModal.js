@@ -39,7 +39,7 @@ import {
 } from '../../../components/organisms/CompressFunction';
 import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
-import { Uuid } from '../../../services/Uuid';
+import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
@@ -191,12 +191,10 @@ const AttachPickerModal = ({
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
-        uuid_uuid:uuid_id,
-        id:uuid_id,
-        isConnected:isConnected,
+        uuid_uuid: uuid_id,
+        id: uuid_id,
+        isConnected: isConnected,
       };
-
-    
 
       let img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
@@ -207,34 +205,28 @@ const AttachPickerModal = ({
         original_file_path: item.fileCopyUri,
         file_type: inpObj?.file_type,
       };
-      if (internet) {
-        const res = await PostAttachMediaAsync(inpObj);
-        if (res.success) {
-          mediapicker === 'true' && handleMediaImg(inpObj);
-          handleimg(
-            img,
-            {...inpObj, ...img},
-            selectedStep,
-            localinpObj,
-            companyId,
-          );
-          setLoading(false);
-          handleAttachPickerModal();
-          closeModal();
-        }
-      } else {
-        mediapicker === 'true' && handleMediaImg(inpObj);
-        handleimg(
-          img,
-          {...inpObj, ...img},
-          selectedStep,
-          localinpObj,
-          companyId,
-        );
-        setLoading(false);
-        handleAttachPickerModal();
-        closeModal();
-      }
+      // if (internet) {
+      //   const res = await PostAttachMediaAsync(inpObj);
+      //   if (res.success) {
+      mediapicker === 'true' && handleMediaImg(inpObj);
+      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
+      setLoading(false);
+      handleAttachPickerModal();
+      closeModal();
+      //   }
+      // } else {
+      //   mediapicker === 'true' && handleMediaImg(inpObj);
+      //   handleimg(
+      //     img,
+      //     {...inpObj, ...img},
+      //     selectedStep,
+      //     localinpObj,
+      //     companyId,
+      //   );
+      //   setLoading(false);
+      //   handleAttachPickerModal();
+      //   closeModal();
+      // }
     } catch (error) {}
   };
 

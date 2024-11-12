@@ -38,7 +38,7 @@ const CustomDropdown = ({
         style={styles.dropdownHeader}
         onPress={() => setIsOpen(!isOpen)}>
         <Text style={value ? selectedTextStyle : placeholderStyle}>
-          {selectedValue}
+          {selectedValue ? selectedValue : 'Please enter Manufacturer'}
         </Text>
         {/* Uncomment if you want to add an icon */}
         <Icon
@@ -94,6 +94,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 5,
     backgroundColor: '#fff',
+    // position: 'absolute',
+    // zIndex: 1,
   },
   searchInput: {
     padding: 10,

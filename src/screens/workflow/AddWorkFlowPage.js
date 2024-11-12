@@ -1496,7 +1496,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 previousSelecetedWorkflows.length > 0 ? (
                   <View style={{padding: 0}} />
                 ) : (
-                  <View style={{paddingBottom: 200}} />
+                  <View />
                 )}
 
                 {specificWorkFlow.length > 0 && (

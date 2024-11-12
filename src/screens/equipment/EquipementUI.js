@@ -335,7 +335,7 @@ const EquipementUI = ({
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
       setEquipNote(equipObject?.note);
-      setManfactureID(equipObject?.manufacturer_code);
+      setManfactureID(equipObject?.manufacturer);
       setEquipType(equipObject?.name);
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
@@ -459,7 +459,7 @@ const EquipementUI = ({
 
   const renderManufactureitem = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownmanufactureItem}>
         <Text
           style={
             isSelected
@@ -648,7 +648,7 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    <Dropdown
+                    {/* <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
                         equipementUI_keys.Equipment_Manufacturer_Code,
@@ -672,10 +672,14 @@ const EquipementUI = ({
                         setManfactureID(item);
                       }}
                       renderItem={renderManufactureitem}
-                    />
+                    /> */}
                     {/* <View>
                       <CustomDropdown
-                        // style={{margin: 20}}
+                        // style={styles.dropdownmanufacturer(
+                        //   highlightedFields,
+                        //   equipementUI_keys.Equipment_Manufacturer,
+                        // )}
+                        // style={{backgroundColor: 'orange'}}
                         placeholderStyle={{fontSize: 16, color: 'gray'}}
                         selectedTextStyle={{fontSize: 16, color: 'black'}}
                         iconStyle={{fontSize: 16, color: 'gray'}}
@@ -685,18 +689,68 @@ const EquipementUI = ({
                         valueField={equipementUI_keys.Manufacturevalue}
                         value={manufactureID}
                         placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                        // onChange={item => {
+                        //   const higlitField = highlightedFields.filter(
+                        //     it =>
+                        //       it !==
+                        //       equipementUI_keys.Equipment_Manufacturer_Code,
+                        //   );
+                        //   setHighlightedFields(higlitField);
+                        //   // setManufactureID(item);
+                        // }}
+
                         onChange={item => {
                           const higlitField = highlightedFields.filter(
                             it =>
-                              it !==
-                              equipementUI_keys.Equipment_Manufacturer_Code,
+                              it !== equipementUI_keys.Equipment_Manufacturer,
                           );
                           setHighlightedFields(higlitField);
-                          // setManufactureID(item);
+                          setManfactureID(item); // Uncomment this line to set the selected value
                         }}
                         renderItem={renderManufactureitem}
                       />
                     </View> */}
+
+                    <Dropdown
+                      style={styles.dropdown(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Manufacturer,
+                      )}
+                      // placeholderStyle={{fontSize: 16, color: 'gray'}}
+                      // selectedTextStyle={{fontSize: 16, color: 'black'}}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
+                      inputSearchStyle={styles.inputSearchStyle}
+                      iconStyle={styles.iconStyle}
+                      data={manfArr}
+                      search
+                      maxHeight={300}
+                      labelField={equipementUI_keys.Manufacturelabel}
+                      valueField={equipementUI_keys.Manufacturevalue}
+                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
+                      // labelField="label"
+                      // valueField="value"
+                      // placeholder="Select item"
+                      searchPlaceholder="Search..."
+                      // value={value}
+                      value={manufactureID}
+                      onChange={item => {
+                        const higlitField = highlightedFields.filter(
+                          it => it !== equipementUI_keys.Equipment_Manufacturer,
+                        );
+                        setHighlightedFields(higlitField);
+                        setManfactureID(item); // Uncomment this line to set the selected value
+                      }}
+                      // renderLeftIcon={() => (
+                      //   <AntDesign
+                      //     style={styles.icon}
+                      //     color="black"
+                      //     name="Safety"
+                      //     size={20}
+                      //   />
+                      // )}
+                      renderItem={renderManufactureitem}
+                    />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1122,6 +1176,20 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
+    // alignSelf: 'center',
+    marginTop: 5,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
+
+  dropdownmanufacturer: (highlightedFields, field) => ({
+    width: '99%',
+    height: 40,
+    // justifyContent: JustifyContentProps.FLEXSTART,
+    borderRadius: 7,
+    // alignItems: alignProps.ITEMSCENTER,
     // alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,

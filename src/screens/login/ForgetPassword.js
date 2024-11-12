@@ -68,8 +68,6 @@ const ForgetPassword = ({navigation}) => {
 
   const handleSendPress = async () => {
     const Usersresponse = await UsersDataAsync();
-    // console.log(username, 'ksjdhfkj');
-    console.log(Usersresponse.data, 'lineakjhdskjg', username);
 
     const userMatch = Usersresponse.data.find(
       user => user.email_id.toLowerCase() === username.toLowerCase(),
