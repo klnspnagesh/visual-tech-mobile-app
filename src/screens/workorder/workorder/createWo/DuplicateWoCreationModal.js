@@ -93,7 +93,7 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(number));
+    const stringArray = workflowIDs.map(number => String(Math.trunc(number)));
     setWoWf(stringArray);
 
     const techIDs = selectedTech.map(item => item.user_id);
@@ -146,13 +146,13 @@ const DuplicateWoCreationModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Today = new Date();
     const data = {
-      workorder_id: `${cID}`,
+      workorder_id: `${Math.trunc(cID)}`,
       workorders_workflow: woWf,
       technician_code: techUserId[0],
       equipments: eqId,
     };
 
-    console.log(data, 'oooooo99999t');
+    console.log(data, 'oooooo99999tdata');
     const network = await InternetConnectionCheck();
 
     if (network) {
@@ -173,7 +173,7 @@ const DuplicateWoCreationModal = ({
       // });
 
       const responseData = await CreateDuplicateAsyn(data);
-      console.log(responseData, 'oooooo99999t');
+      console.log(responseData, 'oooooo99999tresponseData');
       if (responseData?.success === true) {
         // Alert.alert('entered');
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
@@ -229,6 +229,7 @@ const DuplicateWoCreationModal = ({
         //   navigation: navigation,
         // });
       }
+      
     }
   };
 
@@ -699,7 +700,8 @@ const DuplicateWoCreationModal = ({
                           iconStyle={styles.iconSaveStyle}
                           textStyle={styles.buttonText(fontSize)}
                           onClick={() => {
-                            handleConform();
+                            handleDuplicateModal();
+                            // handleConform();
                           }}
                         />
                       </View>

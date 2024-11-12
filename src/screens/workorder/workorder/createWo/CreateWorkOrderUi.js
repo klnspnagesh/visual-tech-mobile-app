@@ -9,6 +9,7 @@ import {
   TouchableWithoutFeedback,
   Alert,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1007,7 +1008,10 @@ WHERE wo.work_order_id = ?`,
         </View>
 
         <View style={CreateWoUiStyles.verticalLine} />
-        <ScrollView automaticallyAdjustKeyboardInsets={true}>
+        <KeyboardAvoidingView
+  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+>
+        <ScrollView automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
           <TouchableWithoutFeedback>
             <View>
               <View style={CreateWoUiStyles.scrollTopView}>
@@ -1121,7 +1125,7 @@ WHERE wo.work_order_id = ?`,
                                       fontSize,
                                       orientation,
                                     ),
-                                    {height: inputnameHeights},
+                                    {height: inputnameHeights,paddingTop:Platform.OS==='ios'?10:0},
                                   ]}
                                   multiline={true}
                                   placeholder={
@@ -1513,7 +1517,7 @@ WHERE wo.work_order_id = ?`,
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    {height: inputHeights},
+                                    {height: inputHeights,paddingTop:Platform.OS==='ios'?10:0},
                                   ]}
                                   maxLength={2000}
                                   multiline={true}
@@ -1579,7 +1583,7 @@ WHERE wo.work_order_id = ?`,
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
-                                    ),
+                                    ),{paddingTop:Platform.OS==='ios'?10:0}
                                   ]}
                                   placeholder={
                                     createworkorderUI_keys.Reason_Placeholder
@@ -1638,7 +1642,7 @@ WHERE wo.work_order_id = ?`,
                                     style={[
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
-                                      ),
+                                      ),{paddingTop:Platform.OS==='ios'?10:0}
                                     ]}
                                     placeholder={
                                       createworkorderUI_keys.Technician_Placeholder
@@ -1911,7 +1915,7 @@ WHERE wo.work_order_id = ?`,
                                         style={[
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
-                                          ),
+                                          ),{paddingTop:Platform.OS==='ios'?10:0}
                                         ]}
                                         placeholder={
                                           item.control_type === 'numeric'
@@ -1964,6 +1968,7 @@ WHERE wo.work_order_id = ?`,
 
           <View style={CreateWoUiStyles.buttonSubView} />
         </ScrollView>
+        </KeyboardAvoidingView>
         <View style={CreateWoUiStyles.marginBottomProp} />
 
         <CreateWoSaveDiscardModal

@@ -98,6 +98,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async inpObj => {
+  console.log(inpObj,'aldkfjlkdsjfpre9uwtu')
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -141,6 +142,7 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson,'kajflksdjflkioutoirwu',inpObj)
         return resJson;
       });
 

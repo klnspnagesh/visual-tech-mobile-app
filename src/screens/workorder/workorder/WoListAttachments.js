@@ -8,6 +8,7 @@ import FileViewer from 'react-native-file-viewer';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const WoListAttachments = ({data}) => {
+  console.log(data,'dfkjdferwe8runvmc')
   const {fontSize, iconSize} = useFontSize();
 
   const showPdfFun = async data => {
@@ -17,6 +18,7 @@ const WoListAttachments = ({data}) => {
   };
   return (
     <View>
+      
       <View style={styles.mainView}>
         {data?.file_type?.includes(PICK_MEDIA.APPLICATION) ? (
           <View>

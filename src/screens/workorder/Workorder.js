@@ -317,7 +317,7 @@ const Workorder = ({navigation, route}) => {
         // Download attachment
         const attachments = await downloadAttachmentsAsync(input);
         const conpanyId = await getUserFromStorageAsync('companyId');
-        console.error(
+        console.log(
           'attachments',
           attachments
         );
