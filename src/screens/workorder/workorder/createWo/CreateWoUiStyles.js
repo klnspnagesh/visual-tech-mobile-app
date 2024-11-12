@@ -379,6 +379,12 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
+  headingcontactText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+  }),
   headingPhoneText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     // letterSpacing: 0.5,

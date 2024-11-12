@@ -95,6 +95,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
+  const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
@@ -574,6 +575,7 @@ WHERE wo.work_order_id = ?`,
                   setcustomerContact(
                     Contactitem.length > 0 ? Contactitem[0] : '',
                   );
+                  setiscontactEmpty(false);
                 }
               }
             } catch (error) {}
@@ -621,6 +623,7 @@ WHERE wo.work_order_id = ?`,
   const getContactFromStorage = React.useCallback(item => {
     setcustomerContact(item);
     setWorkOrderData({...workOrderData, contact_id: item.contact_id});
+    setiscontactEmpty(false);
   });
 
   const getUserFromStorage = item => {
@@ -824,7 +827,8 @@ WHERE wo.work_order_id = ?`,
     }
 
     if (workOrderData.contact_id === 0) {
-      Alert.alert('Please Select Contact');
+      // Alert.alert('Please Select Contact');
+      setiscontactEmpty(true);
       // setvalidationErrors(prevState => ({
       //   ...prevState,
       //   contact_Err: true,
@@ -1728,6 +1732,18 @@ WHERE wo.work_order_id = ?`,
                           </View>
                         </View>
                       </View>
+                      {iscontactEmpty ? (
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <Text
+                            style={CreateWoUiStyles.headingcontactText(
+                              fontSize,
+                            )}>
+                            Atleast one contact is required.
+                          </Text>
+                        </View>
+                      ) : (
+                        ''
+                      )}
                       {ContactsViewExpanded === true && (
                         <View>
                           <View style={CreateWoUiStyles.contactNameView}>

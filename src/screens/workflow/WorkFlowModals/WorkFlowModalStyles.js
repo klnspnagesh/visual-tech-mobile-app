@@ -34,7 +34,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   searchInput: {
     height: 35,
-    // width: '100%',
+    width: '100%',
   },
   wfaddHeadermodalfirst: {
     flex: 1,
@@ -447,12 +447,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
-    width: WINDOWWIDTH,
+    // width: '100%',
+
     // width: (WINDOWWIDTH * 95) / 100,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? WINDOWWIDTH
-        : (WINDOWWIDTH * 95) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
     // backgroundColor: 'red',
   }),
   searchIcon: {marginTop: 3, color: Colors.grey35},

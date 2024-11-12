@@ -20,33 +20,30 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 
-// export const postTagsAsync = async InpObj => {
+export const getTagsAsync = async inputObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        `https://vtapi-dev.azurewebsites.net/workorder/GlobalSearch/{query}?query=${inputObj}`,
 
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
-//         APIMETHODS.GET,
-//         'https://dev-api.9packsoftware.com/tag/name/' + InpObj,
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//       )
-//       .then(resp => resp.json())
-//       .then(resJson => {
-
-//         return resJson;
-//       })
-//       .catch(_err => {
-
-//       });
-//     return res;
-//   } catch (error) {}
-// };
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
 
 export const postTagsAsync = async (inputObj, uuid) => {
   try {

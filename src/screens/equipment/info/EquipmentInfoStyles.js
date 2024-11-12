@@ -782,6 +782,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   container: {flex: 1},
   dropdownItem: {
+    // padding: 10,
+    // borderBottomWidth: 1,
+    borderBottomColor: Colors.TXTINPT,
+  },
+  dropdownmanufactureItem: {
     padding: 10,
     borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,

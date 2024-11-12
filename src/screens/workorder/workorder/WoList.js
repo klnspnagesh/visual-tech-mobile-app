@@ -825,7 +825,12 @@ const WoList = ({item, params, navigation}) => {
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
                                   }>
-                                  {it.file_type.startsWith('image/') ? (
+                                  <WoListAttachments
+                                    key={it}
+                                    data={it}
+                                    navigation={navigation}
+                                  />
+                                  {/* {it.file_type.startsWith('image/') ? (
                                     <Image
                                       source={{
                                         uri: it?.file_path.includes('storage')
@@ -843,7 +848,7 @@ const WoList = ({item, params, navigation}) => {
                                         iconSize,
                                       )}
                                     />
-                                  )}
+                                  )} */}
                                 </TouchableOpacity>
                               </View>
                             ))}
