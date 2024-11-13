@@ -1,4 +1,8 @@
-import {equipement_type, manufacture_type} from '../../utils/constants';
+import {
+  equipement_type,
+  manufacture_type,
+  statusArray,
+} from '../../utils/constants';
 
 export const CommonEquipObj = EObject => {
   const getEquipType = key => {
@@ -9,8 +13,12 @@ export const CommonEquipObj = EObject => {
     return manufacture_type.find(item => item.manufacturer_code === key);
   };
 
+  const getStatusType = key => {
+    return statusArray.find(item => item.statusId === key);
+  };
+
   const equipObject = {
-    active: 1,
+    active: getStatusType(EObject?.active),
     customer_id: EObject?.customer_id,
     equipment_id: EObject?.equipment_id,
     equipment_type: EObject?.equipment_type,
