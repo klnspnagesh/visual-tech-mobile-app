@@ -760,6 +760,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
+    console.log(addInput,'addInputaddInput')
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -767,9 +768,9 @@ console.log(attachmentData,'attachmentDataattachmentData')
       await new Promise(async (resolve, reject) => {
         if (internetConnection) {
           await UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
+            workorder_step_id: Math.trunc(inputitem.workorder_step_id),
+            workorder_id: Math.trunc(sono),
+            workorder_workflow_id: Math.trunc(inputitem.work_order_workflow_id),
             content_note: inputFrom === 'dropdown' ? '' : addInput,
             choice_result: inputFrom === 'dropdown' ? addInput : '',
           });

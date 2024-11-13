@@ -183,10 +183,10 @@ const AttachPickerModal = ({
       // };
       const inpObj = {
         file_type: item?.type,
-        filename: Math.trunc(selectedStep?.workorder_step_id) + '_' + item.name,
+        filename: selectedStep?.workorder_step_id + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono,
-        reference_id: Math.trunc(selectedStep?.workorder_step_id),
+        reference_id: selectedStep?.workorder_step_id,
         reference_type: notesTagsTypes.work_order_step,
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original

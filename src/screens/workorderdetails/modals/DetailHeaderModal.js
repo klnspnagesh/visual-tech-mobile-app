@@ -109,6 +109,7 @@ const DetailHeaderModal = ({
 
   const handleAttachModal = () => {
     // Alert.alert('clicked');
+    // handleWorkFlowHeaderModal();
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
     // item;
   };
@@ -513,19 +514,7 @@ const DetailHeaderModal = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
-      
-      </Modal>
-      <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-        // status={route?.jobStatus}
-        // sono={route?.sono}
-        // handleNewStatusPush={handleNewStatusPush}
-        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-    
-      <CameraModal
+       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
         navigation={navigation}
@@ -533,6 +522,15 @@ const DetailHeaderModal = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+      />
+       <MediaAddModal
+        mediamodalVisible={addMediaModalVisible}
+        handleCloseModal={() => setaddMediaModalVisible(false)}
+        navigation={navigation}
+        // status={route?.jobStatus}
+        // sono={route?.sono}
+        // handleNewStatusPush={handleNewStatusPush}
+        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
@@ -544,6 +542,7 @@ const DetailHeaderModal = ({
         switchCameraFun={switchVideoFun}
         cameraFlip={videoSwitch}
       />
+      </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}

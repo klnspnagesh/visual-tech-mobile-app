@@ -323,7 +323,7 @@ export const getWorkorderPDF = async (
   workFlowId,
 ) => {
   try {
-    console.log(woId, stepId, woWorkflowId,'kasdhflksdhfkl')
+    console.log(woId, stepId, woWorkflowId,workFlowId,'kasdhflksdhfkl')
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,

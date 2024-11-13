@@ -181,6 +181,7 @@ export const PostAttachMediaAsync = async inpObj => {
 };
 
 export const UpdateWorkorderstep = async inpObj => {
+  console.log(inpObj,"UpdateWorkorderstep")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
