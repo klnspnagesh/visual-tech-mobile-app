@@ -53,7 +53,7 @@ const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
-import { Uuid } from '../../../services/Uuid';
+import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const DetailHeaderModal = ({
@@ -274,9 +274,9 @@ const DetailHeaderModal = ({
       work_order_id: route.sono,
       reference_id: route.sono,
       reference_type: 100,
-      uuid_uuid:uuid_id,
-      isConnected:isConnected,
-      id:uuid_id,
+      uuid_uuid: uuid_id,
+      isConnected: isConnected,
+      id: uuid_id,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -351,13 +351,13 @@ const DetailHeaderModal = ({
     EventRegister.emit('EventListener for Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     handleWorkFlowHeaderModal();
-    await insertattachmentlistFn(
-      selectedStep,
-      newObj,
-      localinpObj.file_path,
-      localinpObj.compressed_uri,
-      companyId,
-    );
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
     await PostAttachMediaAsync(inpObj);
   };
   React.useEffect(() => {

@@ -71,7 +71,11 @@ const CreateEquipment = ({route, navigation}) => {
   };
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-    const missingFields = requiredFields.filter(field => !obj[field]);
+    // const missingFields = requiredFields.filter(field => !obj[field]);
+    const missingFields = requiredFields.filter(
+      field =>
+        obj[field] === undefined || obj[field] === null || obj[field] === '', // Exclude 0 from being flagged as missing
+    );
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field => field.required && !field.value,
     );

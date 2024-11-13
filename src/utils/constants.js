@@ -365,7 +365,8 @@ export const equipementUI_keys = {
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
   Equipment_Manufacturer_Code: 'manufacturer_code',
-  Manufacturer_Placeholder: 'Please enter Manufacturer.',
+  Equipment_Status: 'Status',
+  Manufacturer_Placeholder: 'Please select Manufacturer.',
   Model_Number: 'Model Number',
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
@@ -434,6 +435,12 @@ export const equipRequiredFields = [
   'note',
   'warranty_date',
   'install_date',
+  'active',
+];
+
+export const statusArray = [
+  {status: 'Active', statusId: 1},
+  {status: 'InActive', statusId: 0},
 ];
 
 export const fieldDisplayNames = {
@@ -445,6 +452,7 @@ export const fieldDisplayNames = {
   install_date: 'Install Date',
   warranty_date: 'Warranty Date',
   note: 'Note',
+  active: 'Status',
 };
 
 export const EquipmentFilters_values = {
