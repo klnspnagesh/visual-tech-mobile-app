@@ -1,4 +1,5 @@
-import React, {useState} from 'react';
+/* eslint-disable react-native/no-inline-styles */
+import React, {useRef, useState} from 'react';
 import {
   View,
   StatusBar,
@@ -9,93 +10,222 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import {Varaitions} from '../../utils/constants';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomText from '../../components/atoms/CustomText';
-import CustomButton from '../../components/atoms/CustomButton';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
-import Emailinstructions from '../../components/organisms/EmailInstructions';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Loginstyles from './LoginStyles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {LogoutNavigation} from '../../navigation/SubNavigation';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import {resetPasswordApi} from '../../services/AuthService';
 
 const ResetPassword = ({navigation}) => {
+  const state = UseAppContext();
+
+  const {handleClearPassword, handleHideResetPin} = state;
   const {fontSize, iconSize} = useFontSize();
-  const [username, setUsername] = React.useState('');
-  const [changePswdModalVisible, setchangePswdModalVisible] =
-    React.useState(false);
+  const [realName, setRealName] = React.useState('');
+
+  const userVerifyRef = useRef({newName: '', newEmail: ''});
+  const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
+  const [email, setEmail] = React.useState('');
   let orientation = HandleModeChange();
-
   const [emailError, setEmailError] = React.useState('');
-  const [databaseemailError, setdatabaseEmailError] = React.useState(false);
-  const [loading, setLoading] = React.useState(false); // New state for loader
-  const [ErrmodalVisible, setErrmodalVisible] = useState(false);
-  const [EmailInstructionModal, setEmailInstructionModal] = useState(false);
+  const [isValid, setisValid] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [pwdEye, setPwdEye] = React.useState(true);
+  const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
 
-  // Email validation function
-  const validateEmail = email => {
+  const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
 
-  const handleEmailChange = text => {
-    setUsername(text);
-    if (!validateEmail(text)) {
-      setdatabaseEmailError(false);
-      setEmailError('Please enter a valid email address');
-    } else {
-      setEmailError('');
+    if (!newName?.trim()) {
+      return Strings.USERNAME_REQUIRED;
     }
+    if (newName.trim().toLowerCase() !== realName.trim().toLowerCase()) {
+      return Strings.USERNAME_MISMATCH;
+    }
+    if (!newEmail?.trim()) {
+      return Strings.EMAIL_REQUIRED;
+    }
+    if (!emailRegex.test(newEmail.trim())) {
+      return Strings.EMAIL_INVALID;
+    }
+    if (newEmail.trim().toLowerCase() !== email.trim().toLowerCase()) {
+      return Strings.EMAIL_MISMATCH;
+    }
+    if (!newPassword?.trim() || !confirmPassword?.trim()) {
+      return Strings.PASSWORDS_REQUIRED;
+    }
+    if (newPassword !== confirmPassword) {
+      return Strings.PASSWORDS_MISMATCH;
+    }
+
+    return null;
   };
 
   const handleSendPress = async () => {
-    if (!username || !validateEmail(username)) {
-      setEmailError('Please enter a valid email address');
+    const {newName, newEmail} = userVerifyRef.current;
+    const {newPassword, confirmPassword} = newUserPassRef.current;
+
+    if (
+      !newName?.trim() &&
+      !newEmail?.trim() &&
+      !newPassword?.trim() &&
+      !confirmPassword?.trim()
+    ) {
+      setisValid(true);
       return;
     }
+
+    const validationError = validateInputs(
+      newName,
+      newEmail,
+      newPassword,
+      confirmPassword,
+    );
+
+    if (validationError) {
+      setEmailError(validationError);
+      return;
+    }
+
     setLoading(true);
     try {
-      const response = await fetch(
-        'https://vtapi-dev.azurewebsites.net/auth/forgetPassword',
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({user_email: username.toLocaleLowerCase()}),
-        },
-      );
-
-      if (!response.ok) {
-        setdatabaseEmailError(true);
-      } else {
-        const data = await response.json();
-
-        setEmailInstructionModal(true);
-        setUsername(username);
-      }
+      // Call API
+      await resetPasswordApi(newEmail, newName, newPassword);
+      handleClearPassword();
+      AsyncStorage.clear();
+      LogoutNavigation({
+        to: Strings.AUTHPAGE,
+        navigation: navigation,
+      });
+      handleHideResetPin();
     } catch (error) {
-      // Alert.alert('Error', 'Network error, please try again.');
+      Alert.alert('Error', error.message || 'Network error, please try again.');
     } finally {
-      setLoading(false); // Stop loading indicator after request finishes
+      setLoading(false);
     }
   };
 
+  const getUserFromStorage = React.useCallback(async () => {
+    const name = await getUserFromStorageAsync(Strings.USERNAME);
+    setRealName(name);
+
+    const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
+    setEmail(mail);
+  }, []);
+
+  React.useEffect(() => {
+    getUserFromStorage();
+  }, [getUserFromStorage]);
+
+  const handlePwdEyeIcon = () => {
+    setPwdEye(!pwdEye);
+  };
+
+  const handlePwdEyeIconConfirm = () => {
+    setPwdEyeConfirm(!pwdEyeConfirm);
+  };
+
+  const renderStepContent = () => {
+    return (
+      <>
+        <View style={LoginStyles.loginInputBox}>
+          <CustomTextInput
+            style={LoginStyles.customTIResetstyle(fontSize)}
+            placeholder={Strings.ENTERUSERNAME}
+            inputStyle={LoginStyles.inputStyle(fontSize)}
+            onChangeText={text => {
+              userVerifyRef.current.newName = text;
+              setisValid(false);
+            }}
+            imageurl={require('../../assets/Images/user.png')}
+          />
+        </View>
+        <View style={LoginStyles.loginInputBox}>
+          <CustomTextInput
+            style={LoginStyles.customTIResetstyle(fontSize)}
+            placeholder={Strings.ENTEREMAIL}
+            inputStyle={LoginStyles.inputStyle(fontSize)}
+            onChangeText={text => {
+              userVerifyRef.current.newEmail = text;
+              setisValid(false);
+            }}
+            imageurl={require('../../assets/Images/user.png')}
+          />
+        </View>
+
+        <View style={Loginstyles.resetPasswordInput}>
+          <CustomTextInput
+            style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+            placeholder={Strings.ENTERNEWPASSWORD}
+            inputStyle={LoginStyles.inputStyle(fontSize)}
+            onChangeText={text => {
+              newUserPassRef.current.newPassword = text;
+            }}
+            imageurl={require('../../assets/Images/lock1.png')}
+            secureText={pwdEye}
+            pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+            pwdSize={20}
+            handlePwdSecure={handlePwdEyeIcon}
+          />
+        </View>
+
+        <View style={Loginstyles.resetPasswordInput}>
+          <CustomTextInput
+            style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+            placeholder={Strings.CONFIRMNEWPASSWORD}
+            inputStyle={LoginStyles.inputStyle(fontSize)}
+            onChangeText={text => {
+              newUserPassRef.current.confirmPassword = text;
+            }}
+            imageurl={require('../../assets/Images/lock1.png')}
+            secureText={pwdEyeConfirm}
+            pwdIcon={pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF}
+            pwdSize={20}
+            handlePwdSecure={handlePwdEyeIconConfirm}
+          />
+        </View>
+
+        <View>
+          {loading ? (
+            <ActivityIndicator
+              size="large"
+              color={Colors.blue7}
+              style={{marginTop: 4}}
+            />
+          ) : (
+            <TouchableOpacity
+              onPress={handleSendPress}
+              style={LoginStyles.resetPasswordButton}>
+              <Text style={LoginStyles.forgottext(orientation, fontSize)}>
+                Send
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </>
+    );
+  };
+
   return (
-    <ScrollView
-      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-      <KeyboardAvoidingView style={LoginStyles.mainView}>
+    <ScrollView>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
         <StatusBar
           translucent={true}
           backgroundColor={Colors.blue7}
           barStyle={Strings.DARKCONTENT}
         />
-
         <LoginHeader />
-
         <View style={LoginStyles.bodyContainer}>
           <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
@@ -106,98 +236,24 @@ const ResetPassword = ({navigation}) => {
             text={Strings.PLEASEFILLYOUREMAILBELOWFORUPDATE}
           />
           <View />
+          <View style={LoginStyles.errorTextView}>
+            {emailError ? (
+              <CustomText
+                txtStyle={LoginStyles.errorText(fontSize)}
+                text={emailError}
+              />
+            ) : isValid &&
+              userVerifyRef.current.newName.length === 0 &&
+              userVerifyRef.current.newEmail.length === 0 ? (
+              <CustomText
+                txtStyle={LoginStyles.errorText(fontSize)}
+                text={Strings.REQUIRED_FIELDS}
+              />
+            ) : null}
+          </View>
+          {renderStepContent()}
+
           <View>
-            <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.USERNAMEEMAIL}
-                value={username}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={handleEmailChange}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View>
-            <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.USERNAMEEMAIL}
-                value={username}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={handleEmailChange}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View>
-            <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.USERNAMEEMAIL}
-                value={username}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={handleEmailChange}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View>
-
-            <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.USERNAMEEMAIL}
-                value={username}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={handleEmailChange}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View>
-
-            {/* Show error message if email is invalid */}
-            {/* {emailError ? (
-              <Text style={{color: 'red', fontSize: 12, marginTop: 5}}>
-                {emailError}
-              </Text>
-            ) : null} */}
-
-            {/* {databaseemailError ? (
-              <Text style={{color: 'red', fontSize: 12, marginTop: 5}}>
-                Email not found in database. Please enter a registered email.
-              </Text>
-            ) : null} */}
-
-            {/* Show loader or button based on loading state */}
-            {/* {loading ? (
-              <ActivityIndicator size="large" color={Colors.blue7} />
-            ) : ( */}
-            {/* <CustomButton
-              btnStyle={LoginStyles.resetPasswordButton}
-              text={'Send'}
-              textStyle={LoginStyles.text(orientation, fontSize)}
-              onPress={handleSendPress} // Handle button press
-            /> */}
-            {/* )} */}
-            <View>
-              {/* <TouchableOpacity
-                onPress={handleSendPress}
-                style={LoginStyles.resetPasswordButton}>
-                <Text style={LoginStyles.forgottext(orientation, fontSize)}>
-                  send
-                </Text>
-              </TouchableOpacity> */}
-              {loading ? (
-                <ActivityIndicator
-                  size="large"
-                  color={Colors.blue7}
-                  style={{marginTop: 4}}
-                />
-              ) : (
-                <TouchableOpacity
-                  onPress={handleSendPress}
-                  style={LoginStyles.resetPasswordButton}>
-                  <Text style={LoginStyles.forgottext(orientation, fontSize)}>
-                    Send
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomText
                 txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
@@ -210,20 +266,6 @@ const ResetPassword = ({navigation}) => {
             />
           </View>
         </View>
-        <ChangePasswordModal
-          handlePswdModal={() => setchangePswdModalVisible(false)}
-          handleModal={changePswdModalVisible}
-          navigation={navigation}
-          when={Strings.FORGETPASSWORD}
-        />
-
-        <Emailinstructions
-          handleInstructionModal={() => setEmailInstructionModal(false)}
-          handleModal={EmailInstructionModal}
-          navigation={navigation}
-          when={Strings.FORGETPASSWORD}
-          userName={username}
-        />
       </KeyboardAvoidingView>
     </ScrollView>
   );

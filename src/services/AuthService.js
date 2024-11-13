@@ -65,6 +65,10 @@ export const loginAsync = async (username, password, companyId) => {
               'PHONENBR',
             );
             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
+            await saveUserInLocalStorageAsync(
+              resJson?.data?.techcode,
+              'USERNAME',
+            );
           }
 
           return resJson;
@@ -136,6 +140,56 @@ export const loginUserDataAsync = async () => {
 
     return res;
   } catch (error) {}
+};
+
+export const resetPasswordApi = async (email, username, password) => {
+  try {
+    const response = await fetch(
+      'https://vtapi-dev.azurewebsites.net/auth/reset_password',
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_email: email.toLowerCase(),
+          user_name: username.toLowerCase(),
+          new_pass: password,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      throw new Error(errorDetails.message || 'Something went wrong!');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const forgetPasswordAPI = async userEmail => {
+  const url = 'https://vtapi-dev.azurewebsites.net/auth/forgetPassword';
+  const headers = {'Content-Type': 'application/json'};
+  const body = JSON.stringify({user_email: userEmail.toLowerCase()});
+
+  try {
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers,
+      body,
+    });
+
+    if (!response.ok) {
+      throw new Error('Invalid email. User data not found in the database.');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const UsersDataAsync = async () => {
