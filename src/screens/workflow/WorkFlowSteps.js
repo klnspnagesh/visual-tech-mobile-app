@@ -4261,77 +4261,80 @@ console.log(attachmentData,'attachmentDataattachmentData')
               formHorizontal={true}
               animation={true}
               style={WorkFlowStyles.topradio}>
-              {item.step_choice.map((obj, i) => (
-                <TouchableOpacity
-                  key={i}
-                  onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
-                  <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
-                    <RadioButton labelVertical={true} key={i}>
-                      <RadioButtonInput
-                        obj={obj}
-                        index={i}
-                        isSelected={
-                          obj.choice_id === Number(item.choice_result)
-                        }
-                        onPress={() =>
-                          handleRadioYesNoButtonPress(obj.choice_id)
-                        }
-                        borderWidth={1}
-                        buttonInnerColor={Colors.black3}
-                        buttonOuterColor={
-                          obj.choice_id === Number(item.choice_id)
-                            ? Colors.black3
-                            : Colors.black3
-                        }
-                        buttonSize={20}
-                        buttonOuterSize={25}
-                        buttonStyle={WorkFlowStyles.btnstyle}
-                        buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                      />
+              {item.step_choice
+                .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
+                .map((obj, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
+                    <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                      <RadioButton labelVertical={true} key={i}>
+                        <RadioButtonInput
+                          obj={obj}
+                          index={i}
+                          isSelected={
+                            obj.choice_id === Number(item.choice_result)
+                          }
+                          onPress={() =>
+                            handleRadioYesNoButtonPress(obj.choice_id)
+                          }
+                          borderWidth={1}
+                          buttonInnerColor={Colors.black3}
+                          buttonOuterColor={
+                            obj.choice_id === Number(item.choice_id)
+                              ? Colors.black3
+                              : Colors.black3
+                          }
+                          buttonSize={20}
+                          buttonOuterSize={25}
+                          buttonStyle={WorkFlowStyles.btnstyle}
+                          buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
+                        />
 
-                      <RadioButtonLabel
-                        obj={obj}
-                        index={i}
-                        labelStyle={WorkFlowStyles.yesnobtn}
-                        labelWrapStyle={{}}
-                        label="testing"
-                      />
+                        <RadioButtonLabel
+                          obj={obj}
+                          index={i}
+                          labelStyle={WorkFlowStyles.yesnobtn}
+                          labelWrapStyle={{}}
+                          label="testing"
+                        />
 
-                      {i === 0 ? (
-                        orientation === Varaitions.LANDSCAPE ? (
+                        {obj.response === 'Yes' ? (
+                          orientation === Varaitions.LANDSCAPE ? (
+                            <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                              {' '}
+                              Yes the step is selected
+                            </Text>
+                          ) : (
+                            <View style={WorkFlowStyles.selectedView}>
+                              <Text
+                                style={WorkFlowStyles.yesSelected(fontSize)}>
+                                Yes the step is{' '}
+                              </Text>
+                              <Text style={WorkFlowStyles.selected(fontSize)}>
+                                selected
+                              </Text>
+                            </View>
+                          )
+                        ) : orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {' '}
-                            Yes the step is selected
+                            No the step is not selected
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              Yes the step is{' '}
+                              No the step is not
                             </Text>
                             <Text style={WorkFlowStyles.selected(fontSize)}>
                               selected
                             </Text>
                           </View>
-                        )
-                      ) : orientation === Varaitions.LANDSCAPE ? (
-                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                          {' '}
-                          No the step is not selected
-                        </Text>
-                      ) : (
-                        <View style={WorkFlowStyles.selectedView}>
-                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                            No the step is not
-                          </Text>
-                          <Text style={WorkFlowStyles.selected(fontSize)}>
-                            selected
-                          </Text>
-                        </View>
-                      )}
-                    </RadioButton>
-                  </View>
-                </TouchableOpacity>
-              ))}
+                        )}
+                      </RadioButton>
+                    </View>
+                  </TouchableOpacity>
+                ))}
             </RadioForm>
             {localdbnotes?.length > 0 && (
               <View>

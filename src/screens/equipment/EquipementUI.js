@@ -99,6 +99,7 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
+  const [selectedStatus, setselectedStatus] = useState({});
   const [inputHeight, setInputHeight] = useState(0); // initial height
   const IsConnected = useIsConnected();
   const [cameraVisible, setCameraVisible] = React.useState(false);
@@ -116,6 +117,11 @@ const EquipementUI = ({
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
+
+  const statusArray = [
+    {status: 'Active', statusId: 1},
+    {status: 'InActive', statusId: 0},
+  ];
 
   let orientation = HandleModeChange();
 
@@ -281,7 +287,7 @@ const EquipementUI = ({
       const inpObj = {
         equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.equipment_code || 0,
+        equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
         location: equipLoc,
         manufacturer_code: manufactureID?.manufacturer_code
@@ -295,7 +301,7 @@ const EquipementUI = ({
         serial_number: equipSeqNo,
         install_date: installDate,
         warranty_date: warrantyDate,
-        active: 1,
+        active: selectedStatus?.statusId,
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
@@ -319,6 +325,7 @@ const EquipementUI = ({
     parametersFun,
     paramsObj,
     warrantyDate,
+    selectedStatus.statusId,
   ]);
 
   React.useEffect(() => {
@@ -328,6 +335,7 @@ const EquipementUI = ({
   const getEquipTypeandManufacture = React.useCallback(async () => {
     setEquipTypeArr(equipement_type);
     setManfArr(manufacture_type);
+
     if (data?.equipObj) {
       setGetData(data?.equipObj);
       setEquipID(equipObject?.equipment_id);
@@ -339,6 +347,7 @@ const EquipementUI = ({
       setEquipType(equipObject?.name);
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
+      setselectedStatus(equipObject?.active);
     }
   }, [
     data?.equipObj,
@@ -351,6 +360,7 @@ const EquipementUI = ({
     equipObject?.note,
     equipObject?.serial_number,
     equipObject?.warranty_date,
+    equipObject?.active,
   ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
@@ -459,7 +469,7 @@ const EquipementUI = ({
 
   const renderManufactureitem = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownmanufactureItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text
           style={
             isSelected
@@ -467,6 +477,23 @@ const EquipementUI = ({
               : EquipmentInfoStyles.itemText
           }>
           {item.manufacturer_name}
+        </Text>
+      </View>
+    );
+  };
+
+  // renderStatusitem
+
+  const renderStatusitem = (item, index, isSelected) => {
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text
+          style={
+            isSelected
+              ? EquipmentInfoStyles.selectedItemText
+              : EquipmentInfoStyles.itemText
+          }>
+          {item.status}
         </Text>
       </View>
     );
@@ -575,7 +602,7 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    <Dropdown
+                    {/* <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
                         equipementUI_keys.Equipment_Type,
@@ -589,6 +616,27 @@ const EquipementUI = ({
                       value={equipType}
                       maxHeight={180}
                       placeholder={'Please select type'}
+                      onChange={handleDropdownChange}
+                      renderItem={renderItemPartNum}
+                    /> */}
+
+                    <Dropdown
+                      style={styles.dropdown(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Type,
+                      )}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
+                      inputSearchStyle={styles.inputSearchStyle}
+                      iconStyle={styles.iconStyle}
+                      data={equipTypeArr}
+                      value={equipType}
+                      search
+                      maxHeight={300}
+                      labelField={equipementUI_keys.EquipDropdownlabel}
+                      valueField={equipementUI_keys.EquipDropdownvalue}
+                      placeholder={'Please select type'}
+                      searchPlaceholder="Search..."
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}
                     />
@@ -673,51 +721,12 @@ const EquipementUI = ({
                       }}
                       renderItem={renderManufactureitem}
                     /> */}
-                    {/* <View>
-                      <CustomDropdown
-                        // style={styles.dropdownmanufacturer(
-                        //   highlightedFields,
-                        //   equipementUI_keys.Equipment_Manufacturer,
-                        // )}
-                        // style={{backgroundColor: 'orange'}}
-                        placeholderStyle={{fontSize: 16, color: 'gray'}}
-                        selectedTextStyle={{fontSize: 16, color: 'black'}}
-                        iconStyle={{fontSize: 16, color: 'gray'}}
-                        data={manfArr}
-                        maxHeight={180}
-                        labelField={equipementUI_keys.Manufacturelabel}
-                        valueField={equipementUI_keys.Manufacturevalue}
-                        value={manufactureID}
-                        placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                        // onChange={item => {
-                        //   const higlitField = highlightedFields.filter(
-                        //     it =>
-                        //       it !==
-                        //       equipementUI_keys.Equipment_Manufacturer_Code,
-                        //   );
-                        //   setHighlightedFields(higlitField);
-                        //   // setManufactureID(item);
-                        // }}
-
-                        onChange={item => {
-                          const higlitField = highlightedFields.filter(
-                            it =>
-                              it !== equipementUI_keys.Equipment_Manufacturer,
-                          );
-                          setHighlightedFields(higlitField);
-                          setManfactureID(item); // Uncomment this line to set the selected value
-                        }}
-                        renderItem={renderManufactureitem}
-                      />
-                    </View> */}
 
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
-                      // placeholderStyle={{fontSize: 16, color: 'gray'}}
-                      // selectedTextStyle={{fontSize: 16, color: 'black'}}
                       placeholderStyle={styles.placeholderStyle(fontSize)}
                       selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       inputSearchStyle={styles.inputSearchStyle}
@@ -728,27 +737,15 @@ const EquipementUI = ({
                       labelField={equipementUI_keys.Manufacturelabel}
                       valueField={equipementUI_keys.Manufacturevalue}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      // labelField="label"
-                      // valueField="value"
-                      // placeholder="Select item"
                       searchPlaceholder="Search..."
-                      // value={value}
                       value={manufactureID}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
                           it => it !== equipementUI_keys.Equipment_Manufacturer,
                         );
                         setHighlightedFields(higlitField);
-                        setManfactureID(item); // Uncomment this line to set the selected value
+                        setManfactureID(item);
                       }}
-                      // renderLeftIcon={() => (
-                      //   <AntDesign
-                      //     style={styles.icon}
-                      //     color="black"
-                      //     name="Safety"
-                      //     size={20}
-                      //   />
-                      // )}
                       renderItem={renderManufactureitem}
                     />
                   </TouchableOpacity>
@@ -1048,6 +1045,45 @@ const EquipementUI = ({
                         />
                       </View>
                     </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View>
+                <View style={EquipmentUiStyles.EquipView(orientation)}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      Status :
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <TouchableOpacity>
+                    <Dropdown
+                      style={styles.dropdown(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Status,
+                      )}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
+                      iconStyle={styles.iconStyle}
+                      data={statusArray}
+                      maxHeight={180}
+                      labelField={'status'}
+                      valueField={'status'}
+                      value={selectedStatus}
+                      placeholder={'status'}
+                      onChange={item => {
+                        const higlitField = highlightedFields.filter(
+                          it => it !== equipementUI_keys.Equipment_Status,
+                        );
+                        setHighlightedFields(higlitField);
+                        setselectedStatus(item);
+                      }}
+                      renderItem={renderStatusitem}
+                    />
                   </TouchableOpacity>
                 </View>
               </View>

@@ -494,17 +494,17 @@ const EquipmentInfo = ({route, navigation}) => {
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View
-                    style={{
-                      height: 20,
-                      backgroundColor: '#def2ed',
-                      width: '23%',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 5,
-                    }}>
-                    {equiObject?.active === 1 ? (
-                      <View>
+                  <View style={{width: '30%'}}>
+                    {equiObject?.active.statusId === 1 ? (
+                      <View
+                        style={{
+                          height: 20,
+                          backgroundColor: '#def2ed',
+                          // width: '23%',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 5,
+                        }}>
                         <Text style={{color: '#77c7b4'}}>Active</Text>
                       </View>
                     ) : (
@@ -512,7 +512,8 @@ const EquipmentInfo = ({route, navigation}) => {
                         style={{
                           height: 20,
                           backgroundColor: '#e49342',
-                          width: '23%',
+                          // width: '23%',
+                          // padding: 10,
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 5,
