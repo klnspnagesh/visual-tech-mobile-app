@@ -24,6 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {resetPasswordApi} from '../../services/AuthService';
+import CustomButton from '../../components/atoms/CustomButton';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -202,13 +203,14 @@ const ResetPassword = ({navigation}) => {
               style={{marginTop: 4}}
             />
           ) : (
-            <TouchableOpacity
-              onPress={handleSendPress}
-              style={LoginStyles.resetPasswordButton}>
-              <Text style={LoginStyles.forgottext(orientation, fontSize)}>
-                Send
-              </Text>
-            </TouchableOpacity>
+            <View style={LoginStyles.signinbutton}>
+              <CustomButton
+                btnStyle={LoginStyles.customButton}
+                text={Strings.SEND}
+                textStyle={LoginStyles.buttonText(fontSize)}
+                onClick={handleSendPress}
+              />
+            </View>
           )}
         </View>
       </>

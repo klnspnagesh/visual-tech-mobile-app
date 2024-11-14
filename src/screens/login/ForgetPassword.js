@@ -22,6 +22,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {LOGIN} from '../../utils/constants';
+import CustomButton from '../../components/atoms/CustomButton';
 
 const ForgetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -139,7 +140,7 @@ const ForgetPassword = ({navigation}) => {
           <View style={LoginStyles.loginInputBox}>
             <CustomTextInput
               style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.USERNAME}
+              placeholder={Strings.USER_NAME}
               value={username}
               inputStyle={LoginStyles.inputStyle(fontSize)}
               onChangeText={text => handleFieldChange(text, 'username')}
@@ -166,13 +167,14 @@ const ForgetPassword = ({navigation}) => {
                   style={{marginTop: 4}}
                 />
               ) : (
-                <TouchableOpacity
-                  onPress={handleSendPress}
-                  style={LoginStyles.resetPasswordButton}>
-                  <Text style={LoginStyles.forgottext(orientation, fontSize)}>
-                    Send
-                  </Text>
-                </TouchableOpacity>
+                <View style={LoginStyles.signinbutton}>
+                  <CustomButton
+                    btnStyle={LoginStyles.customButton}
+                    text={Strings.SEND}
+                    textStyle={LoginStyles.buttonText(fontSize)}
+                    onClick={handleSendPress}
+                  />
+                </View>
               )}
             </View>
 

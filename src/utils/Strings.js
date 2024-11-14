@@ -52,6 +52,7 @@ export default {
   PLACEHOLDER: 'No value here...',
   CAPS: 'capitalize',
   USERNAMEEMAIL: 'Username/Email',
+  USER_NAME: 'Username',
   USEREMAIL: 'USEREMAIL',
   USERNAME: 'USERNAME',
   ENTERUSERNAME: 'Enter User Name',
@@ -61,6 +62,7 @@ export default {
   FORGOTEMAIL: 'Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
+  SEND: 'Send',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
   PLEASEFILLYOUREMAILBELOWFORUPDATE:
     'Please fill details below for updating password.',
