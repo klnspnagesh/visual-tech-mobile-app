@@ -1160,23 +1160,16 @@ const WorkFlowSteps = ({
   }, []);
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
     setLoading(true);
-    // let response = await getWorkorderPDF(
-    //   sono,
-    //   stepId,
-    //   woworkflowId,
-    //   workFlowId,
-    // );
-    // getPdfmapping_fields
+    try {
+      // Fetch PDF mapping fields
+      let response = await getPdfmapping_fields(
+        sono,
+        stepId,
+        woworkflowId,
+        workFlowId,
+      );
 
-    let response = await getPdfmapping_fields(
-      sono,
-      stepId,
-      woworkflowId,
-      workFlowId,
-    );
-
-    if (response?.success) {
-      try {
+      if (response?.success) {
         const mergedPdfDoc = await PDFDocument.create();
 
         for (const item of response?.data || []) {
@@ -1188,22 +1181,22 @@ const WorkFlowSteps = ({
             const fieldName = field.getName();
             try {
               const fieldType = field.constructor.name;
-              if (fieldType === 'PDFTextField' || fieldType === 't') {
+
+              if (fieldType === 'PDFTextField') {
                 const textField = form.getTextField(fieldName);
                 HandleUpdateFields(textField, fieldName, item?.field_values);
-              } else if (fieldType === 'PDFCheckBox' || fieldType === 't') {
-                const isCheckBox = form.getCheckBox(fieldName);
-                if (isCheckBox) {
-                  HandleUpdateCheckBox(
-                    isCheckBox,
-                    fieldName,
-                    item?.field_values,
-                  );
-                }
+              } else if (fieldType === 'PDFCheckBox') {
+                const checkBoxField = form.getCheckBox(fieldName);
+                HandleUpdateCheckBox(
+                  checkBoxField,
+                  fieldName,
+                  item?.field_values,
+                );
               }
 
-              const signatureWidgets = field.acroField.getWidgets();
-              const widget = signatureWidgets[0];
+              // Handle signatures if required (uncomment and implement if needed)
+              // const signatureWidgets = field.acroField.getWidgets();
+              // const widget = signatureWidgets[0];
               // HandleSignatureInput(pdfDoc, widget);
             } catch (error) {
               console.error(`Error updating field "${fieldName}":`, error);
@@ -1219,24 +1212,30 @@ const WorkFlowSteps = ({
           );
           copiedPages.forEach(page => mergedPdfDoc.addPage(page));
         }
-        const pdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
 
-        //     // Check if file exists and delete if necessary
-        if (await RNFS.exists(pdfPath)) {
-          await RNFS.unlink(pdfPath);
+        const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+        // Check if the file exists, and delete it if necessary
+        if (await RNFS.exists(generatedPdfPath)) {
+          await RNFS.unlink(generatedPdfPath);
         }
 
         const mergedPdfBytes = await mergedPdfDoc.save();
         const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-        await RNFS.writeFile(pdfPath, pdfBytesBase64, 'base64');
+        await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
 
-        //     // Open the saved PDF file
-        await FileViewer.open(pdfPath);
-      } catch (error) {
-        console.error('Error merging PDFs:', error);
-      } finally {
-        setLoading(false);
+        // Open the saved PDF file immediately
+        await FileViewer.open(generatedPdfPath);
+
+        // Set PDF path for rendering as background
+        setPdfPath(generatedPdfPath);
+      } else {
+        console.error('PDF mapping fields fetch failed or no data available.');
       }
+    } catch (error) {
+      console.error('Error processing the PDF:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -1402,14 +1401,14 @@ const WorkFlowSteps = ({
       console.log(customer_data, contact_data, 'contact_data');
       const mappingsFields = [];
 
-      const mappingsQuery = `SELECT pdf_mapping_fields, original_path_url FROM master_form`;
+      const mappingsQuery = `SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?`;
 
       // Iterate over master forms and process fields
       const mappings = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
             mappingsQuery,
-            [], // Dynamically passing the master_form_id
+            [108], // Dynamically passing the master_form_id
             (_, result) => {
               if (result.rows.length > 0) {
                 resolve(result.rows.item(0));
@@ -1476,28 +1475,28 @@ const WorkFlowSteps = ({
       }
       console.log(pdfMappingFields, 'line1369');
       for (const field of pdfMappingFields) {
-        let fieldValue = null;
+        let fieldValue = '';
         console.log(field, 'line1475');
         const fieldName = field?.name || field;
         switch (field?.table_name) {
-          // case 'customer':
-          //   fieldValue = customer_data?.[field.field_name] ?? null;
-          //   break;
-          // case 'work_order':
-          //   fieldValue = work_order?.[field.field_name] ?? null;
-          //   break;
-          // case 'contact':
-          //   fieldValue = contact_data?.[field.field_name] ?? null;
-          //   break;
-          // case 'division':
-          //   fieldValue = divisionresponse?.[field.field_name] ?? null;
-          //   break;
-          // case 'assignment':
-          //   fieldValue = assignmentresponse?.[field.field_name] ?? null;
-          //   break;
-          // case 'sponsor':
-          //   fieldValue = sponsor_response?.[field.field_name] ?? null;
-          //   break;
+          case 'customer':
+            fieldValue = customer_data?.[field.field_name] ?? null;
+            break;
+          case 'work_order':
+            fieldValue = work_order?.[field.field_name] ?? null;
+            break;
+          case 'contact':
+            fieldValue = contact_data?.[field.field_name] ?? null;
+            break;
+          case 'division':
+            fieldValue = divisionresponse?.[field.field_name] ?? null;
+            break;
+          case 'assignment':
+            fieldValue = assignmentresponse?.[field.field_name] ?? null;
+            break;
+          case 'sponsor':
+            fieldValue = sponsor_response?.[field.field_name] ?? null;
+            break;
           // case 'equipment':
           // if (work_order?.work_order_id) {
           //   const Woequipment = await new Promise((resolve, reject) => {
@@ -1544,40 +1543,43 @@ const WorkFlowSteps = ({
             const woStep = work_order_workflow_step.find(
               step => step.workflow_step_id === step_id,
             );
-            console.log(woStep, 'wostepline');
+
             if (field.step_type_field === 'Input Value') {
               if (woStep && woStep.content_note) {
                 fieldValue = woStep.content_note;
               }
               console.log(field, 'line15333');
-            }
-            //  else if (field.step_type_field === 'Comment') {
-            //   const note = await new Promise((resolve, reject) => {
-            //     db.transaction(tx => {
-            //       tx.executeSql(
-            //         'SELECT * FROM note WHERE work_order_id = ? AND reference_id = ?',
-            //         [workorderId, woStep.work_order_workflow_step_id],
-            //         (_, results) => {
-            //           console.log(results, 'line1563');
-            //           if (results.rows.length > 0) {
-            //             resolve(results.rows.item(0));
-            //           } else {
-            //             resolve(null); // No data found
-            //           }
-            //         },
-            //         (_, err) => reject(err),
-            //       );
-            //     });
-            //   });
+            } else if (field.step_type_field === 'Comment') {
+              if (!workorderId || !woStep?.work_order_workflow_step_id) {
+                console.warn(
+                  'Invalid workorderId or workflow_step_id:',
+                  workorderId,
+                  woStep?.work_order_workflow_step_id,
+                );
+                fieldValue = ''; // Assign blank if either value is undefined or null
+              } else {
+                const note = await new Promise((resolve, reject) => {
+                  db.transaction(tx => {
+                    tx.executeSql(
+                      'SELECT * FROM note WHERE work_order_id = ? AND reference_id = ?',
+                      [workorderId, woStep.work_order_workflow_step_id],
+                      (_, results) => {
+                        console.log(results, 'line1563');
+                        if (results.rows.length > 0) {
+                          resolve(results.rows.item(0)); // Return the first row as an object
+                        } else {
+                          resolve(null); // No data found
+                        }
+                      },
+                      (_, err) => reject(err),
+                    );
+                  });
+                });
 
-            //   if (!note) {
-            //     console.warn('No note found for the given criteria.');
-            //   }
-
-            //   console.log(field, 'llinekjasdh');
-            //   fieldValue = note.length > 0 ? note[0].notes : '';
-            // }
-            else if (
+                fieldValue = note?.notes || ''; // Safely access the 'notes' field or assign blank
+                console.log(fieldValue, 'llinekjasdh');
+              }
+            } else if (
               ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
             ) {
               let choices;
@@ -1625,18 +1627,49 @@ const WorkFlowSteps = ({
                 });
               }
               // console.log(choices, 'line1641');
-              console.log(woStep, choices, 'kajshdkjash');
+              console.log(woStep, choices, 'line1730');
 
-              if (woStep && choices) {
-                console.log(woStep, choices, 'line8888');
-                // Alert.alert(inserted);
-                fieldValue =
-                  choices[0].workflow_step_choice_id ==
-                  parseInt(woStep.choice_result, 10)
-                    ? 'Checked'
-                    : '';
+              // if (woStep && choices) {
+              //   console.log(
+              //     choices[0].workflow_step_choice_id,
+              //     woStep.choice_result,
+              //     'line8888',
+              //   );
+              //   // Alert.alert(inserted);
+              //   fieldValue =
+              //     choices[0].workflow_step_choice_id ===
+              //     Number(woStep.choice_result)
+              //       ? 'Checked'
+              //       : '';
+
+              //   console.log(fieldValue, 'line1730');
+              // }
+
+              if (woStep && choices && choices.length > 0) {
+                const choiceId = Number(woStep.choice_result);
+                console.log(
+                  choices[0].workflow_step_choice_id,
+                  choiceId,
+                  'line8888',
+                );
+
+                if (!isNaN(choiceId)) {
+                  fieldValue =
+                    choices[0].workflow_step_choice_id === choiceId
+                      ? 'Checked'
+                      : '';
+                } else {
+                  console.error(
+                    'Invalid woStep.choice_result value:',
+                    woStep.choice_result,
+                  );
+                  fieldValue = ''; // Default to empty string if conversion fails
+                }
 
                 console.log(fieldValue, 'line1730');
+              } else {
+                console.error('Invalid woStep or choices input');
+                fieldValue = ''; // Default to empty string
               }
 
               // if (woStep && woStep.choice_result && choices.length > 0) {
@@ -1651,11 +1684,14 @@ const WorkFlowSteps = ({
           // Handle other cases here
         }
         if (typeof field === 'object') {
+          console.log(fieldValue, 'llinekjasdh');
           field.value = fieldValue;
           console.log(fieldValue, 'line1655');
         }
+        // break;
       }
-
+      console.log('line98989898', pdfMappingFields);
+      // console.log()
       // const localAllPdfs = await ReadFilesFromLocalStorage(
       //   res.rows.item(i).path_url,
       // );
@@ -1682,6 +1718,7 @@ const WorkFlowSteps = ({
       //   'line1679',
       //   mappings.original_path_url,
       // );
+      console.log(mappings.original_path_url, 'lineaksjgdjh', mappings);
       try {
         const pdfContent = mappings.original_path_url
           ? await ReadFilesFromLocalStorage(mappings.original_path_url)
@@ -4743,32 +4780,32 @@ const WorkFlowSteps = ({
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text style={WorkFlowStyles.onelineText(fontSize)}>
                               {' '}
-                              Yes the step is selected
+                              Yes
                             </Text>
                           ) : (
                             <View style={WorkFlowStyles.selectedView}>
                               <Text
                                 style={WorkFlowStyles.yesSelected(fontSize)}>
-                                Yes the step is{' '}
+                                Yes
                               </Text>
-                              <Text style={WorkFlowStyles.selected(fontSize)}>
+                              {/* <Text style={WorkFlowStyles.selected(fontSize)}>
                                 selected
-                              </Text>
+                              </Text> */}
                             </View>
                           )
                         ) : orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {' '}
-                            No the step is not selected
+                            No
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              No the step is not
+                              No
                             </Text>
-                            <Text style={WorkFlowStyles.selected(fontSize)}>
+                            {/* <Text style={WorkFlowStyles.selected(fontSize)}>
                               selected
-                            </Text>
+                            </Text> */}
                           </View>
                         )}
                       </RadioButton>

@@ -129,7 +129,7 @@ export const localdbMultiplePdfs = async () => {
                   ],
                   (_tx, results) => {
                     console.log(results, 'Update successful');
-                    Alert.alert('Update successful');
+                    // Alert.alert('Update successful');
                   },
                   (tx, error) => {
                     console.error('Error updating master_form:', error);
@@ -167,12 +167,12 @@ export const localdbMultiplePdfs = async () => {
                             pdfMappingFields,
                           );
                           console.log('line154s', insertedObject);
-                          Alert.alert(
-                            'Insert successful',
-                            `Inserted Object: ${JSON.stringify(
-                              insertedObject,
-                            )}`,
-                          );
+                          // Alert.alert(
+                          //   'Insert successful',
+                          //   `Inserted Object: ${JSON.stringify(
+                          //     insertedObject,
+                          //   )}`,
+                          // );
                         } else {
                           console.error('Inserted object not found');
                         }
