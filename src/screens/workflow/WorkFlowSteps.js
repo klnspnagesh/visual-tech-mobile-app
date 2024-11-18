@@ -4780,32 +4780,32 @@ const WorkFlowSteps = ({
                           orientation === Varaitions.LANDSCAPE ? (
                             <Text style={WorkFlowStyles.onelineText(fontSize)}>
                               {' '}
-                              Yes the step is selected
+                              Yes
                             </Text>
                           ) : (
                             <View style={WorkFlowStyles.selectedView}>
                               <Text
                                 style={WorkFlowStyles.yesSelected(fontSize)}>
-                                Yes the step is{' '}
+                                Yes
                               </Text>
-                              <Text style={WorkFlowStyles.selected(fontSize)}>
+                              {/* <Text style={WorkFlowStyles.selected(fontSize)}>
                                 selected
-                              </Text>
+                              </Text> */}
                             </View>
                           )
                         ) : orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {' '}
-                            No the step is not selected
+                            No
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              No the step is not
+                              No
                             </Text>
-                            <Text style={WorkFlowStyles.selected(fontSize)}>
+                            {/* <Text style={WorkFlowStyles.selected(fontSize)}>
                               selected
-                            </Text>
+                            </Text> */}
                           </View>
                         )}
                       </RadioButton>
