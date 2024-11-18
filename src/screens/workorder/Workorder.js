@@ -7,6 +7,7 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   downloadAttachmentsAsync,
+  getMultiplePdfs,
   workorderListAsync,
 } from '../../services/AuthService';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
@@ -296,6 +297,15 @@ const Workorder = ({navigation, route}) => {
           // Add more attachment info as needed
         ];
         await processDownLoadAttachments(attachmentsInfo);
+        // const multiplePDFsData = getMultiplePdfs(); // Adjust API call if
+        // console.log(multiplePDFsData, 'ksjdfhlksjdgfksdgf');
+        // If multiple PDF files are returned, process them
+        // if (multiplePDFsData && multiplePDFsData.length > 0) {
+        //     for (let i = 0; i < multiplePDFsData.length; i++) {
+        //         const pdfItem = multiplePDFsData[i];
+        //         await downloadPDF(pdfItem);  // Assuming downloadPDF handles PDF file downloads
+        //     }
+        // }
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);

@@ -14,7 +14,7 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync} from '../../services/AuthService';
+import {getMultiplePdfs, loginUserDataAsync} from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
@@ -57,6 +57,7 @@ import {FontsFamily} from '../../utils/Values';
 import { StackActions } from '@react-navigation/native';
 import {localdbAllStatus} from '../../sqlDatabase/LocalDbComponents/DbAllStatus';
 import {localdbAllCallTypes} from '../../sqlDatabase/LocalDbComponents/DbAllCallTypes';
+import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -177,6 +178,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();
+              setImmediate(localdbMultiplePdfs);
               await localEquipAndManufactureTypes();
               // localdbAllStatus();
 
