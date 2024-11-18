@@ -45,7 +45,7 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=visual tech mobile`,
           {
             // https://vtapi-dev.azurewebsites.net/auth/124/124/company/2?ip_address=1&os=1&device=1&app_type=virtual%20tech%20mobile
             'Content-Type': CONTENT_TYPE,
@@ -907,4 +907,187 @@ export const downloadAttachmentsAsync = async requestData => {
   } catch (error) {
     throw error;
   }
+};
+
+// export const getMultiplePdfs = async user => {
+//   const token = await getUserFromStorageAsync(TOKEN);
+
+//   try {
+//     // Fetch the list of PDFs
+//     const res = await RNFetchBlob.config({trusty: true}).fetch(
+//       APIMETHODS.GET,
+//       `${DEV_NINEPACK_URL}/pdf/masterform_fields`,
+//       {
+//         'Content-Type': CONTENT_TYPE,
+//         Accept: ACCEPT,
+//         Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token
+//       },
+//     );
+
+//     const resJson = await res.json();
+//     const pdfs = resJson.data || [];
+
+//     // Fetch PDF data for each master_form_id in parallel
+//     const pdfDataPromises = pdfs.map(it => {
+//       return RNFetchBlob.config({trusty: true})
+//         .fetch(
+//           APIMETHODS.GET,
+//           `${DEV_NINEPACK_URL}/pdf/field/mapping/${it.master_form_id}`,
+//           {
+//             'Content-Type': CONTENT_TYPE,
+//             Accept: ACCEPT,
+//             Authorization: `${BEARER_VALUE} ${token}`,
+//           },
+//         )
+//         .then(response => response.json())
+//         .catch(err => {
+//           console.error(
+//             `Error fetching PDF data for ${it.master_form_id}:`,
+//             err,
+//           );
+//           return {master_form_id: it.master_form_id, pdfData: null}; // Return null for failed fetch
+//         });
+//     });
+
+//     // Wait for all PDF fetches to complete
+//     const pdfDataResults = await Promise.all(pdfDataPromises);
+//     console.log(pdfDataResults, 'pdfresultsssss');
+//     // Return the data for each PDF, with the master_form_id and corresponding PDF data
+//     return pdfDataResults;
+//   } catch (err) {
+//     console.error('Error fetching PDFs list:', err);
+//     return []; // Return an empty array if the initial fetch fails
+//   }
+// };
+
+// export const getMultiplePdfs = async user => {
+//   const token = await getUserFromStorageAsync(TOKEN);
+//   const res = await RNFetchBlob.config({
+//     trusty: true,
+//   })
+//     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/pdf/masterform_fields`, {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+//     })
+//     .then(resp => resp.json())
+//     .then(resJson => {
+//       console.log(resJson.data, 'skjdf');
+//       return resJson.data;
+//     })
+//     .catch(_err => {});
+//   return res;
+// };
+
+//workoing
+// export const getMultiplePdfs = async user => {
+//   const token = await getUserFromStorageAsync(TOKEN);
+
+//   // Fetch the list of PDFs (as per your original code)
+//   const pdfres = await RNFetchBlob.config({
+//     trusty: true,
+//   })
+//     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/pdf/masterform_fields`, {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+//     })
+//     .then(resp => resp.json())
+//     .then(resJson => {
+//       console.log(resJson, 'firstresponse');
+//       return resJson.data;
+//     })
+//     .catch(_err => {
+//       console.error('Error fetching PDFs:', _err);
+//       return [];
+//     });
+
+//   // Now iterate over the array of PDFs and fetch data for each master_form_id
+//   const pdfDataPromises = pdfres.map(async it => {
+//     try {
+//       const response = await RNFetchBlob.config({
+//         trusty: true,
+//       }).fetch(
+//         APIMETHODS.GET,
+//         DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `${BEARER_VALUE} ${token}`,
+//         },
+//       );
+//       const data = response.json();
+//       console.log(data, 'secondresponse');
+//       // return data;
+//       // return ({
+//       //   master_form_id: pdf.master_form_id,
+//       //   pdfData: data, // Assuming the response contains the PDF data
+//       // });
+//     } catch (err) {
+//       console.error(`Error fetching PDF data for ${pdf.master_form_id}:`, err);
+//       // return {
+//       //   master_form_id: pdf.master_form_id,
+//       //   pdfData: null, // If the fetch fails, return null for that PDF
+//       // };
+//     }
+//   });
+
+//   // Wait for all PDF fetches to complete
+//   const pdfDataResults = await Promise.all(pdfDataPromises);
+
+//   // Return the data for each PDF
+//   return pdfDataResults;
+// };
+
+// newcode
+export const getMultiplePdfs = async user => {
+  const token = await getUserFromStorageAsync(TOKEN);
+
+  // Fetch the list of PDFs
+  const pdfres = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/pdf/masterform_fields`, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+    })
+    .then(resp => resp.json())
+    .then(resJson => {
+      console.log(resJson, 'firstresponse');
+      return resJson.data;
+    })
+    .catch(_err => {
+      console.error('Error fetching PDFs:', _err);
+      return []; // return an empty array in case of error
+    });
+
+  // Now iterate over the array of PDFs and fetch data for each master_form_id
+  const pdfDataPromises = pdfres.map(async it => {
+    try {
+      const response = await RNFetchBlob.config({
+        trusty: true,
+      }).fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      );
+      const data = await response.json(); // Await the json() promise
+      console.log(data, 'secondresponse');
+      return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
+    } catch (err) {
+      console.error(`Error fetching PDF data for ${it.master_form_id}:`, err);
+      return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
+    }
+  });
+
+  // Wait for all PDF fetches to complete
+  const pdfDataResults = await Promise.all(pdfDataPromises);
+
+  // Return the data for each PDF
+  return pdfDataResults;
 };

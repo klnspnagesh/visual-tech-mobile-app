@@ -49,7 +49,7 @@
 
     "CREATE TABLE IF NOT EXISTS manufacturer (sponsor_id INTEGER, manufacturer_id INTEGER PRIMARY KEY, created_date TIMESTAMP, modified_date TIMESTAMP, created_by INTEGER, modified_by INTEGER, manufacturer_code TEXT, manufacturer_description TEXT,manufacturer_name VARCHAR(30));",
 
-    "CREATE TABLE IF NOT EXISTS workflow_step ( id INTEGER PRIMARY KEY AUTOINCREMENT,sponsor_id integer NOT NULL,step_required BOOLEAN, workflow_id integer NOT NULL, workflow_step_id integer NOT NULL, step_name character varying(500) , step_location character varying(50) , step_type character varying(250) , numeric_type  character varying(250) , numeric_unit  character varying(250), equipment_required boolean, step_question character varying(2000) , step_instructions character varying(2000) , step_attachments character varying(2000) , share_customer character varying(2000) , share_knowledge_base character varying(2000) , image_required boolean, note_required boolean, transcript_allowed boolean, read_data_plate character varying(2000) , transcribe_video character varying(2000) , allow_live_recording boolean, category character varying(250) , group_number character varying(250) , group_sub_number character varying(250) , integration_field character varying(250) , notification_contacts character varying(2000) , created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT, created_by integer, modified_by integer, template bit)",
+    "CREATE TABLE IF NOT EXISTS workflow_step ( id INTEGER PRIMARY KEY AUTOINCREMENT,sponsor_id integer NOT NULL,step_required BOOLEAN, workflow_id integer NOT NULL, workflow_step_id integer NOT NULL, step_name character varying(500) , step_location character varying(50) , step_type character varying(250) , numeric_type  character varying(250) , numeric_unit  character varying(250), equipment_required boolean, step_question character varying(2000) , step_instructions character varying(2000) , step_attachments character varying(2000) , share_customer character varying(2000) , share_knowledge_base character varying(2000) , image_required boolean, note_required boolean, transcript_allowed boolean, read_data_plate character varying(2000) , transcribe_video character varying(2000) , allow_live_recording boolean, category character varying(250) , group_number character varying(250) , group_sub_number character varying(250) , integration_field character varying(250) , notification_contacts character varying(2000) , created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT, created_by integer, modified_by integer, template bit,master_form_field character varying(300),master_form_id integer)",
 
     "CREATE TABLE IF NOT EXISTS uuid(sponsor_id INTEGER,uuid_uuid VARCHAR(200), created_date TEXT, modified_date TEXT, created_by INTEGER, modified_by INTEGER,  reference_id INTEGER, reference_type INTEGER,interface_number VARCHAR(50),interface_sub_number VARCHAR(50),transaction_id INT,uuid_id VARCHAR(200))",
 
@@ -59,7 +59,9 @@
 
     "CREATE TABLE IF NOT EXISTS call_type(sponsor_id INTEGER,call_type_code character varying(20),call_type_description character varying(100),call_type_id INTEGER PRIMARY KEY)",
 
-    "CREATE TABLE IF NOT EXISTS work_order_type(sponsor_id INTEGER,work_order_type_code character varying(20),work_order_type_description character varying(100),work_order_type_id INTEGER PRIMARY KEY)"
+    "CREATE TABLE IF NOT EXISTS work_order_type(sponsor_id INTEGER,work_order_type_code character varying(20),work_order_type_description character varying(100),work_order_type_id INTEGER PRIMARY KEY)",
+
+    "CREATE TABLE IF NOT EXISTS master_form(sponsor_id INTEGER,master_form_id INTEGER,name character varying(100),pdf_mapping_fields TEXT,original_path_url VARCHAR(400))"
   ]
 }
 

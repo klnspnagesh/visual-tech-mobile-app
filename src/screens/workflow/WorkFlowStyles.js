@@ -647,7 +647,13 @@ export const WorkFlowStyles = StyleSheet.create({
   btnstyle: {marginTop: 8},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
-  topradio: {marginTop: 8, justifyContent: JustifyContentProps.SPACEEVENLY},
+  topradio: {
+    marginTop: 8,
+    // width: '70%',
+    // backgroundColor: 'red',
+    // justifyContent: 'center',
+    justifyContent: 'space-evenly',
+  },
   btnstyle2: {
     marginTop: 3,
     width: 100,
