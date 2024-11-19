@@ -175,12 +175,13 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   iconTop: {marginTop: 15},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   buttonReturn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 40,
     width: 155,
+    marginRight: 5,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -203,6 +204,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     height: 40,
     width: 155,
+    marginLeft: 5,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,

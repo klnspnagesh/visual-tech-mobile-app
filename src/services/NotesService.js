@@ -47,7 +47,6 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     return res;
   } catch (error) {}
 };
-
 export const addWorkFlowNotesAsync = async (
   id,
   wo,
@@ -82,80 +81,77 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
 
-    await insertTransactionFun(
-      'Notes',
-      flag ? 'Add' : 'Edit',
-      id, // Zero
-      false,
-      uuid, // Client-UUID
-      requestUrl,
-      JSON.stringify(inpObj),
-      0,
-    );
     // Check internet connection
     const network = await InternetConnectionCheck();
-    const transId = await getTransactionIdFun(uuid);
+
     if (network) {
-      // Online mode
       const token = await getUserFromStorageAsync(TOKEN);
+
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       const url = requestUrl;
-
       const response = await RNFetchBlob.config({
         trusty: true,
+        disableCache: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
-
       const resJson = await response.json();
 
+      // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
-        const InputNoteitem = [
-          {
-            id: resJson?.data?.notesResponse?.note_id,
-            type: resJson?.data?.notesResponse?.type,
-            notes: resJson?.data?.notesResponse?.notes,
-            title: resJson?.data?.notesResponse?.title,
-            reference_type: resJson?.data?.notesResponse?.reference_type,
-            reference_id: resJson?.data?.notesResponse?.reference_id,
-            transaction_id: resJson?.data?.notesResponse?.transaction_id,
-            uuid_id: resJson?.data?.notesResponse?.uuid_id,
-            workorder_id: resJson?.data?.notesResponse?.work_order_id,
-            created_by: resJson?.data?.notesResponse?.created_by,
-            created_date: resJson?.data?.notesResponse?.created_date,
-            modified_by: resJson?.data?.notesResponse?.modified_by,
-            modified_date: resJson?.data?.notesResponse?.modified_date,
-            transId: transId[0]?.transaction_id,
-            note_id: resJson?.data?.notesResponse?.note_id,
+        // Execute other methods in background
+        setTimeout(async () => {
+          await insertTransactionFun(
+            'Notes',
+            flag ? 'Add' : 'Edit',
+            id, // Zero
+            false,
+            uuid, // Client-UUID
+            requestUrl,
+            JSON.stringify(inpObj),
+            0,
+          );
+          const transId = await getTransactionIdFun(uuid);
+          const InputNoteitem = [
+            {
+              id: resJson?.data?.notesResponse?.note_id,
+              type: resJson?.data?.notesResponse?.type,
+              notes: resJson?.data?.notesResponse?.notes,
+              title: resJson?.data?.notesResponse?.title,
+              reference_type: resJson?.data?.notesResponse?.reference_type,
+              reference_id: resJson?.data?.notesResponse?.reference_id,
+              transaction_id: resJson?.data?.notesResponse?.transaction_id,
+              uuid_id: resJson?.data?.notesResponse?.uuid_id,
+              workorder_id: resJson?.data?.notesResponse?.work_order_id,
+              created_by: resJson?.data?.notesResponse?.created_by,
+              created_date: resJson?.data?.notesResponse?.created_date,
+              modified_by: resJson?.data?.notesResponse?.modified_by,
+              modified_date: resJson?.data?.notesResponse?.modified_date,
+              transId: transId[0]?.transaction_id,
+              note_id: resJson?.data?.notesResponse?.note_id,
+            },
+          ];
+          await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
+          await UpdateTransactionFun(
+            resJson.data !== null ? true : false,
+            resJson.data !== null &&
+              resJson.data?.notesResponse?.note_id !== null
+              ? Number(resJson.data?.notesResponse?.note_id)
+              : null, // zero
+            uuid, // Client-TransactionId
+            resJson.data?.notesResponse
+              ? JSON.stringify(resJson.data?.notesResponse)
+              : null,
+          );
 
-            // technician_id: user,
-            // notes: inpObj.content,
-            // title: inpObj.title,
-            // workorder_workflow_id: workordworkFlowId,
-            // workorder_step_id: workordStepId,
-            // customer_id: custNo,
-          },
-        ];
-        await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
-        await UpdateTransactionFun(
-          resJson.data !== null ? true : false,
-          resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
-            ? Number(resJson.data?.notesResponse?.note_id)
-            : null, // zero
-          uuid, // Client-TransactionId
-          resJson.data?.notesResponse
-            ? JSON.stringify(resJson.data?.notesResponse)
-            : null,
-        );
-
-        await UpdateTransactionInUUID(
-          resJson?.data,
-          transId[0].transaction_id, // Client-TransactionId
-          uuid,
-        );
+          await UpdateTransactionInUUID(
+            resJson?.data,
+            transId[0].transaction_id, // Client-TransactionId
+            uuid,
+          );
+        }, 0);
       }
 
       return resJson;
@@ -174,7 +170,9 @@ export const addWorkFlowNotesAsync = async (
       );
       return res;
     }
-  } catch (error) {}
+  } catch (error) {
+    console.log(error, 'line179');
+  }
 };
 
 export const offlinenote = async (

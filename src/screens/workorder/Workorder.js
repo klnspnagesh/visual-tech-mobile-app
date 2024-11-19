@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {SafeAreaView, BackHandler, Alert} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
@@ -76,6 +76,7 @@ const Workorder = ({navigation, route}) => {
     moment().subtract(7, DAYS).format(FilterDate),
   );
   const [end, setEnd] = React.useState(moment().format(FilterDate));
+  const isFirstLoad = useRef(true);
 
   const handleSelectedDates = (startDate, endDate) => {
     filterWorkOrdersByDateRange(startDate, endDate);
@@ -318,6 +319,7 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   });
 
@@ -412,7 +414,7 @@ const Workorder = ({navigation, route}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      {!loading ? (
+      {!loading || !isFirstLoad.current ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

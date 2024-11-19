@@ -5,7 +5,6 @@ import {Alert} from 'react-native';
 export const localdbStepSummary = async () => {
   const workOrderStepsSummary = await getStepsSummary();
   workOrderStepsSummary.data.stepsSummary.map(item => {
-    console.log(workOrderStepsSummary, 'stepssummary');
     try {
       db.transaction(_tx => {
         try {

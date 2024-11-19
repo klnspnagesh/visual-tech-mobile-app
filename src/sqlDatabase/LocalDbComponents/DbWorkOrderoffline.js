@@ -126,7 +126,6 @@ function fetchTagDetails(workorderId) {
 }
 
 function fetchTechnicians(techId, workorder) {
-  console.log(workorder, 'ksjdfhkj');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -145,7 +144,7 @@ function fetchTechnicians(techId, workorder) {
                   t => t.technician_code === value.technician_code,
                 ),
             );
-            console.log(techs, 'asdkj');
+
             resolve(techs);
           },
           (_, error) => {
@@ -602,7 +601,6 @@ export async function fetchWoList(techcode, userId) {
 }
 
 export const getadditionalFields = (wono, additionalFields) => {
-  console.log(wono, additionalFields, 'asldkh');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -676,7 +674,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);
-    console.log(woDetails, 'sdjf,asd');
+
     const wotechnician =
       // woDetails.length > 0 && woDetails[0].technician_code
       woDetails.length > 0
@@ -734,7 +732,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
     };
-    console.log(serviceOrder, 'sdlkfh');
+
     return serviceOrder;
   } catch (error) {
     console.error('Error in fetchDetails:', error);
