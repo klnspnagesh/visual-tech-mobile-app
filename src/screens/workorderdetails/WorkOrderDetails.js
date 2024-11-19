@@ -168,7 +168,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    Alert.alert('details');
+    // Alert.alert('details');
     const checkStepCompletion = async workOrderId => {
       try {
         const totalCount = await getCount(workOrderId, false); // Count all steps
