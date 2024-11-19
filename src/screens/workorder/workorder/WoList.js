@@ -70,7 +70,6 @@ import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'lineee');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -98,11 +97,6 @@ const WoList = ({item, params, navigation}) => {
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
   const [isNavigating, setIsNavigating] = React.useState(false);
-
-  // const isInMemoryBoardExist = async wId => {
-  //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
-  //   return flag;
-  // };
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -179,10 +173,6 @@ const WoList = ({item, params, navigation}) => {
               memoryNoteData.push(results.rows.item(i));
             }
 
-            // Filter memoryNoteData to remove items with reference_type equal to 100
-            // const filteredData = memoryNoteData.filter(
-            //   item => item.reference_type !== 100,
-            // );
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
@@ -201,7 +191,6 @@ const WoList = ({item, params, navigation}) => {
   }, []);
 
   React.useEffect(() => {
-    Alert.alert;
     selectassignment();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectassignment]);
@@ -234,9 +223,6 @@ const WoList = ({item, params, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
           note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
@@ -288,8 +274,6 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const showWorkOrdersHandle = React.useCallback(async val => {
-    // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-
     setwoViewExpanded(val);
   }, []);
 
@@ -424,8 +408,6 @@ const WoList = ({item, params, navigation}) => {
               )}
 
               <View>
-                {/* <View style={statusStyles()}> */}
-                {/* <CustomText txtStyle={statusTxtStyle()} text={item?.status} /> */}
                 <View
                   style={{
                     backgroundColor: Colors.todostatusbgColor,
@@ -451,19 +433,6 @@ const WoList = ({item, params, navigation}) => {
                     text={item?.status}
                   />
                 </View>
-                {/* color: Colors.blue7,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: LettersSpacing.EMTIGHT,
-    fontWeight: FontWeight.BOLD, */}
-                {/* backgroundColor: Colors.todostatusbgColor,
-    marginLeft: 3,
-    height: 20,
-    paddingHorizontal: 10,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 5,
-    width: 80, */}
               </View>
             </View>
 
@@ -496,28 +465,12 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={woScheduledDate?.scheduled}
-                    // text={moment(item.request_date).format(
-                    //   'h:mm A [on] MM/DD/YY',
-                    // )}
                   />
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                       .format('h:mm A')
                       .replace(':00', '')}
-                    // text={
-                    //   woScheduledDate?.scheduled_time
-                    //     ?.split('+')[0]
-                    //     ?.slice(0, -3) // Removes seconds part
-                    //     ?.replace(/:00$/, '') // Removes ":00" if minutes are 00
-                    // }
-                    // text={woScheduledDate?.scheduled_time?.split('+')[0]}
-                    // text={woScheduledDate?.scheduled_time
-                    //   ?.split('+')[0]
-                    //   ?.slice(0, -3)}
-                    // text={moment(woScheduledDate.scheduled_time).format(
-                    //   'h:mm A [on] MM/DD/YY',
-                    // )}
                   />
                 </View>
               </View>
@@ -535,11 +488,6 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setCustomerModalVisible(true, item);
-                      // setCustName(item?.Customer?.name);
-                      // setCustDesc(item?.Customer?.description);
-                      // setcustPhone(item?.Customer?.phone);
-                      // setLatitude(item?.Customer?.latitude || '38.8951');
-                      // setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
                     <Image
                       source={UserMainFill}
@@ -550,9 +498,6 @@ const WoList = ({item, params, navigation}) => {
                 {item?.Customer?.latitude && item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
-                      // Linking.openURL(
-                      //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                      // )
                       Linking.openURL(
                         `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
                       )
@@ -603,60 +548,6 @@ const WoList = ({item, params, navigation}) => {
                     ))}
                   </View>
                 </ScrollView>
-                {/* <View style={Workorderstyles.tagView}>
-                  {tagsArr?.slice(0, 5).map((it, index) => (
-                    <TagItems
-                      key={it.id}
-                      it={it}
-                      item={item}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                    />
-                  ))}
-                  {tagsArr?.length > 5 && !tagViewExpanded && (
-                    <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                      <Image
-                        source={EllipseHorizontal}
-                        style={Workorderstyles.threedots(iconSize)}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {tagViewExpanded && tagsArr?.length > 1 && (
-                  <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr?.slice(5), 5).map((chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.threeIconsRow}>
-                        {chunk.map(it => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            item={item}
-                            handlerClick={handlerClick}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-                        {rowIndex ===
-                          chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                          <TouchableOpacity
-                            onPress={() => settagViewExpanded(false)}>
-                            <Icon
-                              name={Strings.UPARROW}
-                              size={increaseIconSize(
-                                IconSizes.MEDIUM,
-                                iconSize,
-                              )}
-                              color={Colors.black2}
-                              style={Workorderstyles.ChevronupIcon}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                    ))}
-                  </View>
-                )} */}
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
@@ -835,25 +726,6 @@ const WoList = ({item, params, navigation}) => {
                                     data={it}
                                     navigation={navigation}
                                   />
-                                  {/* {it.file_type.startsWith('image/') ? (
-                                    <Image
-                                      source={{
-                                        uri: it?.file_path.includes('storage')
-                                          ? `file://${it?.file_path}`
-                                          : it?.file_path,
-                                      }}
-                                      style={Workorderstyles.imageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  ) : (
-                                    <Image
-                                      source={require('../../../assets/Images/videoimage.png')}
-                                      style={Workorderstyles.imageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  )} */}
                                 </TouchableOpacity>
                               </View>
                             ))}
@@ -901,28 +773,11 @@ const WoList = ({item, params, navigation}) => {
         }}
         navigation={navigation}
       />
-      {/* <CustomerModal
-        props={() => setCustomerModalVisible(false)}
-        props3={CustomerModalVisible}
-        custItem={item}
-        customerName={custName}
-        customerdesc={CustDesc}
-        custNo={CustNo}
-        Phone={custPhone}
-        latitude={latitude}
-        longitude={longitude}
-      /> */}
+
       <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
-        // customerName={custName}
-        // customerdesc={CustDesc}
-        // custNo={CustNo}
-        // Phone={custPhone}
-        // latitude={latitude}
-        // longitude={longitude}
         customerItem={item}
-        // params={DYNAMICHEADER}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

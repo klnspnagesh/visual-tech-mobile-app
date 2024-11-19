@@ -140,8 +140,6 @@ const DuplicateWoCreationModal = ({
     fetchData();
   }, [cID, equipKey]);
 
-  console.log(equipments, 'sal999t');
-
   const handleConform = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Today = new Date();
@@ -152,40 +150,14 @@ const DuplicateWoCreationModal = ({
       equipments: eqId,
     };
 
-    console.log(data, 'oooooo99999tdata');
     const network = await InternetConnectionCheck();
 
     if (network) {
-      // db.transaction(tx => {
-      //   tx.executeSql(
-      //     'SELECT * FROM assignment',
-      //     [],
-      //     (_, {rows}) => {
-      //       const assignedData = rows.raw();
-
-      //       // setwoScheduledDate(data[0]);
-      //       // resolve(data);
-      //     },
-      //     (_, error) => {
-      //       reject(error);
-      //     },
-      //   );
-      // });
-
       const responseData = await CreateDuplicateAsyn(data);
-      console.log(responseData, 'oooooo99999tresponseData');
       if (responseData?.success === true) {
         // Alert.alert('entered');
         DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
         setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
-
-        console.log(selectedWork, 'oooooo99999t');
-        console.log(
-          responseData?.data?.workorderResponse?.work_order_id,
-          'oooooo99999t',
-        );
-        console.log(user, 'oooooo99999t');
-        console.log(Today, 'oooooo99999t');
 
         let newdata = await insertData(
           selectedWork,
@@ -213,21 +185,6 @@ const DuplicateWoCreationModal = ({
           },
           navigation: navigation,
         });
-        // SubNavigation({
-        //   to: TOP_TABS_NAVIGATION,
-        //   screen: Strings.DETAILS,
-        //   params: {
-        //     sono: responseData?.data?.workorderResponse?.work_order_id,
-        //     interfacenumber:
-        //       responseData?.data?.workorderResponse?.interface_number,
-        //     custNo: responseData?.data?.workorderResponse?.customer_id,
-        //     customerName: responseData?.data?.workorderResponse?.name,
-        //     customerDesc: responseData?.data?.workorderResponse?.status,
-        //     jobStatus: responseData?.data?.workorderResponse?.status,
-        //     woObject: responseData?.data?.workorderResponse,
-        //   },
-        //   navigation: navigation,
-        // });
       }
       
     }

@@ -181,7 +181,7 @@ const Notes = ({route, navigation}) => {
 
     const source =
       responseWorkFlows?.data?.workorder_workflow
-        .find(
+        ?.find(
           workflow =>
             workflow?.work_order_workflow_id ===
             route?.params?.work_order_workflow_id,
