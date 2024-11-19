@@ -260,7 +260,7 @@ const WorkFlowSteps = ({
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     const source =
       responseWorkFlows?.data?.workorder_workflow
-        .find(
+        ?.find(
           workflow =>
             workflow?.work_order_workflow_id === item?.work_order_workflow_id,
         )
@@ -811,10 +811,11 @@ const WorkFlowSteps = ({
     addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
   };
 
-  React.useEffect(() => {
-    handleGetData();
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails, handleGetData]);
+  // React.useEffect(() => {
+  //   Alert.alert('Note');
+  //   handleGetData();
+  //   getWorkOrdersDetails();
+  // }, [getWorkOrdersDetails, handleGetData]);
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {
@@ -1132,283 +1133,273 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (
-      textObj?.constructor?.name === 't' ||
-      textObj?.constructor?.name === 'PDFTextField'
-    ) {
-      let upDatedText = field_values
-        .find(i => i?.uuid === textName)
-        ?.value.toString();
+    if (!textObj || !field_values) return;
 
-      textObj?.setText(upDatedText);
+    const isValidField =
+      textObj?.constructor?.name === 't' ||
+      textObj?.constructor?.name === 'PDFTextField';
+
+    if (!isValidField) return;
+
+    const updatedText = field_values
+      ?.find(item => item?.uuid === textName)
+      ?.value?.toString();
+
+    if (updatedText) {
+      textObj.setText(updatedText);
     }
   };
 
-  const HandleUpdateCheckBox = useCallback((exobj, exname, data) => {
-    let newfilterOne = data?.filter(i => i?.uuid === exname);
+  const HandleUpdateCheckBox = useCallback((exObj, exName, data) => {
+    if (!exObj || !data) return;
 
-    if (newfilterOne?.length >= 0) {
-      if (
-        exobj.constructor.name === 'PDFCheckBox' ||
-        exobj.constructor.name === 't'
-      ) {
-        newfilterOne[0]?.value !== null &&
-          newfilterOne[0]?.value === 'Checked' &&
-          exobj.check();
-      }
+    const isValidCheckBox =
+      exObj.constructor?.name === 'PDFCheckBox' ||
+      exObj.constructor?.name === 't';
+
+    if (!isValidCheckBox) return;
+
+    const matchedItem = data?.find(item => item?.uuid === exName);
+
+    if (matchedItem?.value === 'Checked') {
+      exObj.check();
     }
   }, []);
+
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
     setLoading(true);
+
     try {
       // Fetch PDF mapping fields
-      let response = await getPdfmapping_fields(
+      const response = await getPdfmapping_fields(
         sono,
         stepId,
         woworkflowId,
         workFlowId,
       );
+      console.log(response, 'lineaskjhd');
 
-      if (response?.success) {
-        const mergedPdfDoc = await PDFDocument.create();
-
-        for (const item of response?.data || []) {
-          const pdfDoc = await PDFDocument.load(item?.pdf);
-          const form = pdfDoc.getForm();
-          const fields = form.getFields();
-
-          fields.forEach(field => {
-            const fieldName = field.getName();
-            try {
-              const fieldType = field.constructor.name;
-
-              if (fieldType === 'PDFTextField') {
-                const textField = form.getTextField(fieldName);
-                HandleUpdateFields(textField, fieldName, item?.field_values);
-              } else if (fieldType === 'PDFCheckBox') {
-                const checkBoxField = form.getCheckBox(fieldName);
-                HandleUpdateCheckBox(
-                  checkBoxField,
-                  fieldName,
-                  item?.field_values,
-                );
-              }
-
-              // Handle signatures if required (uncomment and implement if needed)
-              // const signatureWidgets = field.acroField.getWidgets();
-              // const widget = signatureWidgets[0];
-              // HandleSignatureInput(pdfDoc, widget);
-            } catch (error) {
-              console.error(`Error updating field "${fieldName}":`, error);
-            }
-          });
-
-          const updatedPdfBytes = await pdfDoc.save();
-          const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
-
-          const copiedPages = await mergedPdfDoc.copyPages(
-            updatedPdfDoc,
-            updatedPdfDoc.getPageIndices(),
-          );
-          copiedPages.forEach(page => mergedPdfDoc.addPage(page));
-        }
-
-        const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
-
-        // Check if the file exists, and delete it if necessary
-        if (await RNFS.exists(generatedPdfPath)) {
-          await RNFS.unlink(generatedPdfPath);
-        }
-
-        const mergedPdfBytes = await mergedPdfDoc.save();
-        const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-        await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
-
-        // Open the saved PDF file immediately
-        await FileViewer.open(generatedPdfPath);
-
-        // Set PDF path for rendering as background
-        setPdfPath(generatedPdfPath);
-      } else {
+      if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
+        return;
       }
+
+      // Create a new merged PDF document
+      const mergedPdfDoc = await PDFDocument.create();
+
+      for (const item of response.data) {
+        const pdfDoc = await PDFDocument.load(item?.pdf);
+        const form = pdfDoc.getForm();
+
+        form.getFields().forEach(field => {
+          const fieldName = field.getName();
+          const fieldType = field.constructor.name;
+
+          try {
+            if (fieldType === 'PDFTextField') {
+              HandleUpdateFields(
+                form.getTextField(fieldName),
+                fieldName,
+                item?.field_values,
+              );
+            } else if (fieldType === 'PDFCheckBox') {
+              HandleUpdateCheckBox(
+                form.getCheckBox(fieldName),
+                fieldName,
+                item?.field_values,
+              );
+            }
+          } catch (error) {
+            console.error(`Error updating field "${fieldName}":`, error);
+          }
+        });
+
+        // Merge the updated PDF into the final document
+        const updatedPdfBytes = await pdfDoc.save();
+        const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+        const copiedPages = await mergedPdfDoc.copyPages(
+          updatedPdfDoc,
+          updatedPdfDoc.getPageIndices(),
+        );
+        copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+      }
+
+      // Define the generated PDF file path
+      const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+      // Delete existing file if it exists
+      if (await RNFS.exists(generatedPdfPath)) {
+        await RNFS.unlink(generatedPdfPath);
+      }
+
+      // Save the merged PDF document
+      const mergedPdfBytes = await mergedPdfDoc.save();
+      const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+      await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
+
+      // Open the saved PDF file and set the PDF path
+      await FileViewer.open(generatedPdfPath);
+      setPdfPath(generatedPdfPath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
       setLoading(false);
     }
   };
-
   async function getPdfmapping_fields(
     workorderId,
     step,
     workorder_workflow_id,
     workflow_id,
-    // token,
   ) {
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-    console.log(sponsor_id, techCode, 'line1241');
+
     try {
       // Execute main database fetches in parallel
-      const workOrder = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM work_order WHERE work_order_id = ?',
-            [workorderId],
-            (_, results) => resolve(results.rows.item(0)),
-            (_, err) => reject(err),
-          );
-        });
-      });
+      const [
+        workOrder,
+        workflowSteps,
+        workOrderWorkflowStep,
+        workflowStepDetails,
+        assignmentData,
+        sponsorData,
+      ] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+              [workorderId, workorder_workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+              [step],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE technician_code = ?',
+              [techCode],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM sponsor WHERE sponsor_id = ?',
+              [sponsor_id],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
 
-      // Query 2: Workflow Steps
-      const workflowSteps = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM workflow_step WHERE workflow_id = ?',
-            [workflow_id],
-            (_, results) => resolve(results.rows.raw()),
-            (_, err) => reject(err),
-          );
-        });
-      });
+      // Fetch customer and contact data in parallel
+      const [customerData, contactData] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM customer WHERE customer_id = ?',
+              [workOrder.customer_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No customer found'),
+              error => reject(error),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No contact found'),
+              error => reject(error),
+            );
+          });
+        }),
+      ]);
 
-      // Query 3: Work Order Workflow Step
-      const workOrderWorkflowStep = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-            [workorderId, workorder_workflow_id],
-            (_, results) => resolve(results.rows.raw()),
-            (_, err) => reject(err),
-          );
-        });
-      });
+      // Fetch choices and notes data in parallel
+      const [choicesRes, noteSummary] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step_choice WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM note WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
 
-      // Query 4: Workflow Step (by Step ID)
-      const workflowStepDetails = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
-            [step],
-            (_, results) => resolve(results.rows.item(0)),
-            (_, err) => reject(err),
-          );
-        });
-      });
-
-      // Query 5: Assignment (by Technician Code)
-      const assignmentData = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM assignment WHERE technician_code = ?',
-            [techCode],
-            (_, results) => resolve(results.rows.item(0)),
-            (_, err) => reject(err),
-          );
-        });
-      });
-
-      // Query 6: Sponsor (by Sponsor ID)
-      const sponsorData = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM sponsor WHERE sponsor_id = ?',
-            [sponsor_id],
-            (_, results) => resolve(results.rows.item(0)),
-            (_, err) => reject(err),
-          );
-        });
-      });
-      // workflow_steps,
-      // work_order_workflow_step,
-      // workFlowModelResponse,
-      // assignmentresponse,
-      // sponsor_response,
-      const work_order = workOrder;
-      const workflow_steps = workflowSteps;
-      const work_order_workflow_step = workOrderWorkflowStep;
-      const workFlowModelResponse = workflowStepDetails;
-      const assignmentresponse = assignmentData;
-      const sponsor_response = sponsorData;
-
-      console.log(
-        work_order,
-        workflow_steps,
-        work_order_workflow_step,
-        workFlowModelResponse,
-        assignmentresponse,
-        sponsor_response,
-        'allresponses',
-      );
-      // const {
-      //   workOrder,
-      //   workflowSteps,
-      //   workOrderWorkflowStep,
-      //   workflowStepDetails,
-      //   assignmentData,
-      //   sponsorData
-      // } = {
-      //   workOrder,
-      //   workflowSteps,
-      //   workOrderWorkflowStep,
-      //   workflowStepDetails,
-      //   assignmentData,
-      //   sponsorData
-      // };
-      // console.log(results, 'line1294');
-      // if (!work_order || !workflow_steps || !workFlowModelResponse) {
-      //   return {success: false, data: {}, reason: 'Required data not found.'};
-      // }
-
-      // Fetch related customer and contact data
-      console.log(work_order, 'work_orderdatass');
-      const customer_data = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            `SELECT * FROM customer WHERE customer_id = ?`,
-            [work_order.customer_id],
-            (_, result) => {
-              if (result.rows.length > 0) {
-                resolve(result.rows.item(0)); // Return the first row if available
-              } else {
-                reject('No customer found');
-              }
-            },
-            error => reject(error), // Error handler
-          );
-        });
-      });
-
-      const contact_data = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            `SELECT * FROM contact WHERE contact_id = ?`,
-            [work_order.contact_id],
-            (_, result) => {
-              if (result.rows.length > 0) {
-                resolve(result.rows.item(0)); // Return the first row if available
-              } else {
-                reject('No contact found');
-              }
-            },
-            error => reject(error), // Error handler
-          );
-        });
-      });
-
-      console.log(customer_data, contact_data, 'contact_data');
-      const mappingsFields = [];
-
-      const mappingsQuery = `SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?`;
-
-      // Iterate over master forms and process fields
+      // Fetch mapping fields data
       const mappings = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            mappingsQuery,
-            [108], // Dynamically passing the master_form_id
+            'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
+            [108],
             (_, result) => {
               if (result.rows.length > 0) {
                 resolve(result.rows.item(0));
@@ -1421,29 +1412,6 @@ const WorkFlowSteps = ({
         });
       });
 
-      console.log(mappings, 'line1425pdf');
-
-      // const mappingsQuery = `SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?`;
-      // // Iterate over master forms and process fields
-      // // for (const master_form_id of workFlowModelResponse.master_form) {
-      // const mappings = await new Promise((resolve, reject) => {
-      //   db.transaction(tx => {
-      //     tx.executeSql(
-      //       mappingsQuery,
-      //       [], // Dynamically passing the master_form_id
-      //       (_, result) => {
-      //         if (result.rows.length > 0) {
-      //           resolve(result.rows.item(0));
-      //         } else {
-      //           reject('No mapping found for the provided master_form_id');
-      //         }
-      //       },
-      //       error => reject(error),
-      //     );
-      //   });
-      // });
-      // console.log(mappings, 'mappings');
-
       if (!mappings) {
         return {
           success: false,
@@ -1451,13 +1419,13 @@ const WorkFlowSteps = ({
           reason: `Mapping for sponsor ${sponsor_id} not found`,
         };
       }
-      console.log(mappings, 'linemappings');
-      let pdfMappingFields = mappings.pdf_mapping_fields;
+
+      let pdfMappingFields;
       try {
         pdfMappingFields =
-          typeof pdfMappingFields === 'string'
-            ? JSON.parse(pdfMappingFields)
-            : pdfMappingFields;
+          typeof mappings.pdf_mapping_fields === 'string'
+            ? JSON.parse(mappings.pdf_mapping_fields)
+            : mappings.pdf_mapping_fields;
       } catch (error) {
         return {
           success: false,
@@ -1473,259 +1441,103 @@ const WorkFlowSteps = ({
           reason: 'pdf_mapping_fields must be an array.',
         };
       }
-      console.log(pdfMappingFields, 'line1369');
+
+      const mappingsFields = [];
       for (const field of pdfMappingFields) {
         let fieldValue = '';
-        console.log(field, 'line1475');
         const fieldName = field?.name || field;
+
         switch (field?.table_name) {
           case 'customer':
-            fieldValue = customer_data?.[field.field_name] ?? null;
+            fieldValue = customerData?.[field.field_name] ?? null;
             break;
           case 'work_order':
-            fieldValue = work_order?.[field.field_name] ?? null;
+            fieldValue = workOrder?.[field.field_name] ?? null;
             break;
           case 'contact':
-            fieldValue = contact_data?.[field.field_name] ?? null;
-            break;
-          case 'division':
-            fieldValue = divisionresponse?.[field.field_name] ?? null;
+            fieldValue = contactData?.[field.field_name] ?? null;
             break;
           case 'assignment':
-            fieldValue = assignmentresponse?.[field.field_name] ?? null;
+            fieldValue = assignmentData?.[field.field_name] ?? null;
             break;
           case 'sponsor':
-            fieldValue = sponsor_response?.[field.field_name] ?? null;
+            fieldValue = sponsorData?.[field.field_name] ?? null;
             break;
-          // case 'equipment':
-          // if (work_order?.work_order_id) {
-          //   const Woequipment = await new Promise((resolve, reject) => {
-          //     db.transaction(tx => {
-          //       tx.executeSql(
-          //         'SELECT * FROM work_order_equipment WHERE work_order_id = ?',
-          //         [work_order.work_order_id],
-          //         (_, results) => resolve(results.rows.item(0)),
-          //         (_, err) => reject(err),
-          //       );
-          //     });
-          //   });
-          //   if (Woequipment) {
-          //     const equipment = await new Promise((resolve, reject) => {
-          //       db.transaction(tx => {
-          //         tx.executeSql(
-          //           'SELECT * FROM equipment WHERE equipment_id = ?',
-          //           [Woequipment.equipment_id],
-          //           (_, results) => resolve(results.rows.item(0)),
-          //           (_, err) => reject(err),
-          //         );
-          //       });
-          //     });
-          //     fieldValue = equipment?.[field.field_name] ?? null;
-          //   }
-          // }
-          // break;
           case 'workflow':
-            let master_field_name;
+            let masterFieldName =
+              field.step_type_field !== 'Input Value'
+                ? field.name.replace(/_[^_]*$/, '')
+                : field.name;
 
-            // master_field_name = field.name;
-            if (field.step_type_field !== 'Input Value') {
-              master_field_name = field.name.replace(/_[^_]*$/, '');
-            } else {
-              master_field_name = field.name;
-            }
-            console.log(master_field_name, 'line1512');
-            const matchedStep = workflow_steps.find(
-              step => step.master_form_field === master_field_name,
+            const matchedStep = workflowSteps.find(
+              step => step.master_form_field === masterFieldName,
             );
-            console.log(matchedStep, 'matshedstep');
-            const step_id = matchedStep ? matchedStep.workflow_step_id : null;
+            const stepId = matchedStep ? matchedStep.workflow_step_id : null;
 
-            const woStep = work_order_workflow_step.find(
-              step => step.workflow_step_id === step_id,
+            const woStep = workOrderWorkflowStep.find(
+              step => step.workflow_step_id === stepId,
             );
-
-            if (field.step_type_field === 'Input Value') {
-              if (woStep && woStep.content_note) {
-                fieldValue = woStep.content_note;
-              }
-              console.log(field, 'line15333');
+            if (
+              field.step_type_field === 'Input Value' &&
+              woStep?.content_note
+            ) {
+              fieldValue = woStep.content_note;
             } else if (field.step_type_field === 'Comment') {
-              if (!workorderId || !woStep?.work_order_workflow_step_id) {
-                console.warn(
-                  'Invalid workorderId or workflow_step_id:',
-                  workorderId,
-                  woStep?.work_order_workflow_step_id,
+              let note;
+              if (woStep) {
+                note = noteSummary?.find(
+                  note =>
+                    String(note.reference_id) ===
+                    String(woStep?.work_order_workflow_step_id),
                 );
-                fieldValue = ''; // Assign blank if either value is undefined or null
-              } else {
-                const note = await new Promise((resolve, reject) => {
-                  db.transaction(tx => {
-                    tx.executeSql(
-                      'SELECT * FROM note WHERE work_order_id = ? AND reference_id = ?',
-                      [workorderId, woStep.work_order_workflow_step_id],
-                      (_, results) => {
-                        console.log(results, 'line1563');
-                        if (results.rows.length > 0) {
-                          resolve(results.rows.item(0)); // Return the first row as an object
-                        } else {
-                          resolve(null); // No data found
-                        }
-                      },
-                      (_, err) => reject(err),
-                    );
-                  });
-                });
 
-                fieldValue = note?.notes || ''; // Safely access the 'notes' field or assign blank
-                console.log(fieldValue, 'llinekjasdh');
+                console.log(
+                  woStep?.work_order_workflow_step_id,
+                  note,
+                  noteSummary,
+                  'notessstest',
+                );
               }
+              fieldValue = note?.notes;
             } else if (
               ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
             ) {
               let choices;
-              console.log(field.step_type_field, step_id, field, 'skdjfhksdj');
-              // }
               if (['Yes', 'No'].includes(field?.step_type_field)) {
-                // choices = await new Promise((resolve, reject) => {
-                choices = await new Promise((resolve, reject) => {
-                  db.transaction(tx => {
-                    tx.executeSql(
-                      'SELECT * FROM workflow_step_choice WHERE workflow_step_id = ? AND response = ?',
-                      [step_id, field?.step_type_field], // Pass the parameters here
-                      (_, results) => {
-                        const rows = [];
-                        for (let i = 0; i < results.rows.length; i++) {
-                          rows.push(results.rows.item(i)); // Collect the rows into an array
-                        }
-                        console.log(rows, 'line1766');
-                        resolve(rows); // Resolve the promise with the array of rows
-                      },
-                      (_, err) => reject(err), // Reject the promise if there’s an error
-                    );
-                  });
-                });
+                choices = choicesRes.find(
+                  choic =>
+                    choic.workflow_step_id === stepId &&
+                    choic.response === field?.step_type_field,
+                );
               } else {
                 const parts = field.name.split('_');
                 const optionPart = parts.pop();
-
-                choices = await new Promise((resolve, reject) => {
-                  db.transaction(tx => {
-                    tx.executeSql(
-                      'SELECT * FROM workflow_step_choice WHERE workflow_step_id = ? AND response = ?',
-                      [step_id, optionPart], // Pass the parameters here
-                      (_, results) => {
-                        const rows = [];
-                        for (let i = 0; i < results.rows.length; i++) {
-                          rows.push(results.rows.item(i)); // Collect the rows into an array
-                        }
-                        console.log(rows, 'line17sidfi');
-                        resolve(rows); // Resolve the promise with the array of rows
-                      },
-                      (_, err) => reject(err), // Reject the promise if there’s an error
-                    );
-                  });
-                });
-              }
-              // console.log(choices, 'line1641');
-              console.log(woStep, choices, 'line1730');
-
-              // if (woStep && choices) {
-              //   console.log(
-              //     choices[0].workflow_step_choice_id,
-              //     woStep.choice_result,
-              //     'line8888',
-              //   );
-              //   // Alert.alert(inserted);
-              //   fieldValue =
-              //     choices[0].workflow_step_choice_id ===
-              //     Number(woStep.choice_result)
-              //       ? 'Checked'
-              //       : '';
-
-              //   console.log(fieldValue, 'line1730');
-              // }
-
-              if (woStep && choices && choices.length > 0) {
-                const choiceId = Number(woStep.choice_result);
-                console.log(
-                  choices[0].workflow_step_choice_id,
-                  choiceId,
-                  'line8888',
+                choices = choicesRes.find(
+                  choic =>
+                    choic.workflow_step_id === stepId &&
+                    choic.response === optionPart,
                 );
-
-                if (!isNaN(choiceId)) {
-                  fieldValue =
-                    choices[0].workflow_step_choice_id === choiceId
-                      ? 'Checked'
-                      : '';
-                } else {
-                  console.error(
-                    'Invalid woStep.choice_result value:',
-                    woStep.choice_result,
-                  );
-                  fieldValue = ''; // Default to empty string if conversion fails
-                }
-
-                console.log(fieldValue, 'line1730');
-              } else {
-                console.error('Invalid woStep or choices input');
-                fieldValue = ''; // Default to empty string
               }
 
-              // if (woStep && woStep.choice_result && choices.length > 0) {
-              //   fieldValue =
-              //     choices[0].workflow_step_choice_id ==
-              //     parseInt(woStep.choice_result, 10)
-              //       ? 'Checked'
-              //       : '';
-              // }
+              if (woStep && choices) {
+                const choiceId = Number(woStep.choice_result);
+                fieldValue =
+                  choices.workflow_step_choice_id === choiceId ? 'Checked' : '';
+              }
             }
-          // break;
-          // Handle other cases here
+            break;
         }
-        if (typeof field === 'object') {
-          console.log(fieldValue, 'llinekjasdh');
-          field.value = fieldValue;
-          console.log(fieldValue, 'line1655');
-        }
-        // break;
+
+        field.value = fieldValue;
       }
-      console.log('line98989898', pdfMappingFields);
-      // console.log()
-      // const localAllPdfs = await ReadFilesFromLocalStorage(
-      //   res.rows.item(i).path_url,
-      // );
-      // console.log(localAllPdfs, 'line1468');
-      // console.log(
-      //   pdfMappingFields,
-      //   workFlowModelResponse,
-      //   mappings,
-      //   'line1739',
-      // );
-      // console.log()
-      // mappingsFields.push({
-      //   workflows: workFlowModelResponse,
-      //   name: 'ranson',
-      //   // pdf: mappings.pdf ? mappings.pdf.toString() : null,
-      //   pdf: await ReadFilesFromLocalStorage(mappings.original_path_url),
-      //   // Original_path_url
-      //   field_values: pdfMappingFields,
-      // });
-      // }
-      // console.log(
-      //   workFlowModelResponse,
-      //   pdfMappingFields,
-      //   'line1679',
-      //   mappings.original_path_url,
-      // );
-      console.log(mappings.original_path_url, 'lineaksjgdjh', mappings);
+
       try {
         const pdfContent = mappings.original_path_url
           ? await ReadFilesFromLocalStorage(mappings.original_path_url)
           : null;
-        console.log(pdfContent, 'line878787');
+
         mappingsFields.push({
-          workflows: workFlowModelResponse,
+          workflows: workflowStepDetails,
           name: 'ranson',
           pdf: pdfContent
             ? pdfContent.toString()
@@ -1736,15 +1548,421 @@ const WorkFlowSteps = ({
         });
       } catch (error) {
         console.error('Error reading file from local storage:', error);
-        // Handle error as needed
       }
 
-      console.log(mappingsFields, 'line1482');
       return {success: true, data: mappingsFields};
     } catch (error) {
       return {success: false, data: {}, reason: error.message};
     }
   }
+
+  // async function getPdfmapping_fields(
+  //   workorderId,
+  //   step,
+  //   workorder_workflow_id,
+  //   workflow_id,
+  //   // token,
+  // ) {
+  //   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+
+  //   try {
+  //     // Execute main database fetches in parallel
+  //     const workOrder = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM work_order WHERE work_order_id = ?',
+  //           [workorderId],
+  //           (_, results) => resolve(results.rows.item(0)),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     // Query 2: Workflow Steps
+  //     const workflowSteps = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM workflow_step WHERE workflow_id = ?',
+  //           [workflow_id],
+  //           (_, results) => resolve(results.rows.raw()),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     // Query 3: Work Order Workflow Step
+  //     const workOrderWorkflowStep = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+  //           [workorderId, workorder_workflow_id],
+  //           (_, results) => resolve(results.rows.raw()),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     // Query 4: Workflow Step (by Step ID)
+  //     const workflowStepDetails = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+  //           [step],
+  //           (_, results) => resolve(results.rows.item(0)),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     // Query 5: Assignment (by Technician Code)
+  //     const assignmentData = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM assignment WHERE technician_code = ?',
+  //           [techCode],
+  //           (_, results) => resolve(results.rows.item(0)),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     // Query 6: Sponsor (by Sponsor ID)
+  //     const sponsorData = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM sponsor WHERE sponsor_id = ?',
+  //           [sponsor_id],
+  //           (_, results) => resolve(results.rows.item(0)),
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+  //     // workflow_steps,
+  //     // work_order_workflow_step,
+  //     // workFlowModelResponse,
+  //     // assignmentresponse,
+  //     // sponsor_response,
+  //     const work_order = workOrder;
+  //     const workflow_steps = workflowSteps;
+  //     const work_order_workflow_step = workOrderWorkflowStep;
+  //     const workFlowModelResponse = workflowStepDetails;
+  //     const assignmentresponse = assignmentData;
+  //     const sponsor_response = sponsorData;
+
+  //     const customer_data = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           `SELECT * FROM customer WHERE customer_id = ?`,
+  //           [work_order.customer_id],
+  //           (_, result) => {
+  //             if (result.rows.length > 0) {
+  //               resolve(result.rows.item(0)); // Return the first row if available
+  //             } else {
+  //               reject('No customer found');
+  //             }
+  //           },
+  //           error => reject(error), // Error handler
+  //         );
+  //       });
+  //     });
+
+  //     const contact_data = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           `SELECT * FROM contact WHERE contact_id = ?`,
+  //           [work_order.contact_id],
+  //           (_, result) => {
+  //             if (result.rows.length > 0) {
+  //               resolve(result.rows.item(0)); // Return the first row if available
+  //             } else {
+  //               reject('No contact found');
+  //             }
+  //           },
+  //           error => reject(error), // Error handler
+  //         );
+  //       });
+  //     });
+
+  //     const choicesres = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM workflow_step_choice WHERE workflow_id = ?',
+  //           [workflow_id], // Pass the parameters here
+  //           (_, results) => {
+  //             const rows = [];
+  //             for (let i = 0; i < results.rows.length; i++) {
+  //               rows.push(results.rows.item(i)); // Collect the rows into an array
+  //             }
+
+  //             resolve(rows); // Resolve the promise with the array of rows
+  //           },
+  //           (_, err) => reject(err), // Reject the promise if there’s an error
+  //         );
+  //       });
+  //     });
+
+  //     const noteSummary = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'SELECT * FROM note WHERE work_order_id = ?',
+  //           [workorderId],
+  //           (_, results) => {
+  //             const rows = [];
+  //             for (let i = 0; i < results.rows.length; i++) {
+  //               rows.push(results.rows.item(i)); // Collect the rows into an array
+  //             }
+
+  //             resolve(rows); // Resolve the promise with the array of rows
+  //           },
+  //           (_, err) => reject(err),
+  //         );
+  //       });
+  //     });
+
+  //     const mappingsFields = [];
+
+  //     const mappingsQuery = `SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?`;
+
+  //     // Iterate over master forms and process fields
+  //     const mappings = await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           mappingsQuery,
+  //           [108], // Dynamically passing the master_form_id
+  //           (_, result) => {
+  //             if (result.rows.length > 0) {
+  //               resolve(result.rows.item(0));
+  //             } else {
+  //               reject('No mapping found for the provided master_form_id');
+  //             }
+  //           },
+  //           error => reject(error),
+  //         );
+  //       });
+  //     });
+  //     if (!mappings) {
+  //       return {
+  //         success: false,
+  //         data: {},
+  //         reason: `Mapping for sponsor ${sponsor_id} not found`,
+  //       };
+  //     }
+
+  //     let pdfMappingFields = mappings.pdf_mapping_fields;
+  //     try {
+  //       pdfMappingFields =
+  //         typeof pdfMappingFields === 'string'
+  //           ? JSON.parse(pdfMappingFields)
+  //           : pdfMappingFields;
+  //     } catch (error) {
+  //       return {
+  //         success: false,
+  //         data: {},
+  //         reason: 'Invalid JSON format in pdf_mapping_fields.',
+  //       };
+  //     }
+
+  //     if (!Array.isArray(pdfMappingFields)) {
+  //       return {
+  //         success: false,
+  //         data: {},
+  //         reason: 'pdf_mapping_fields must be an array.',
+  //       };
+  //     }
+
+  //     for (const field of pdfMappingFields) {
+  //       let fieldValue = '';
+
+  //       const fieldName = field?.name || field;
+  //       switch (field?.table_name) {
+  //         case 'customer':
+  //           fieldValue = customer_data?.[field.field_name] ?? null;
+  //           break;
+  //         case 'work_order':
+  //           fieldValue = work_order?.[field.field_name] ?? null;
+  //           break;
+  //         case 'contact':
+  //           fieldValue = contact_data?.[field.field_name] ?? null;
+  //           break;
+  //         case 'division':
+  //           fieldValue = divisionresponse?.[field.field_name] ?? null;
+  //           break;
+  //         case 'assignment':
+  //           fieldValue = assignmentresponse?.[field.field_name] ?? null;
+  //           break;
+  //         case 'sponsor':
+  //           fieldValue = sponsor_response?.[field.field_name] ?? null;
+  //           break;
+  //         // case 'equipment':
+  //         // if (work_order?.work_order_id) {
+  //         //   const Woequipment = await new Promise((resolve, reject) => {
+  //         //     db.transaction(tx => {
+  //         //       tx.executeSql(
+  //         //         'SELECT * FROM work_order_equipment WHERE work_order_id = ?',
+  //         //         [work_order.work_order_id],
+  //         //         (_, results) => resolve(results.rows.item(0)),
+  //         //         (_, err) => reject(err),
+  //         //       );
+  //         //     });
+  //         //   });
+  //         //   if (Woequipment) {
+  //         //     const equipment = await new Promise((resolve, reject) => {
+  //         //       db.transaction(tx => {
+  //         //         tx.executeSql(
+  //         //           'SELECT * FROM equipment WHERE equipment_id = ?',
+  //         //           [Woequipment.equipment_id],
+  //         //           (_, results) => resolve(results.rows.item(0)),
+  //         //           (_, err) => reject(err),
+  //         //         );
+  //         //       });
+  //         //     });
+  //         //     fieldValue = equipment?.[field.field_name] ?? null;
+  //         //   }
+  //         // }
+  //         // break;
+  //         case 'workflow':
+  //           let master_field_name;
+
+  //           // master_field_name = field.name;
+  //           if (field.step_type_field !== 'Input Value') {
+  //             master_field_name = field.name.replace(/_[^_]*$/, '');
+  //           } else {
+  //             master_field_name = field.name;
+  //           }
+
+  //           const matchedStep = workflow_steps.find(
+  //             step => step.master_form_field === master_field_name,
+  //           );
+
+  //           const step_id = matchedStep ? matchedStep.workflow_step_id : null;
+
+  //           const woStep = work_order_workflow_step.find(
+  //             step => step.workflow_step_id === step_id,
+  //           );
+
+  //           if (field.step_type_field === 'Input Value') {
+  //             if (woStep && woStep.content_note) {
+  //               fieldValue = woStep.content_note;
+  //             }
+  //           } else if (field.step_type_field === 'Comment') {
+  //             if (!workorderId || !woStep?.work_order_workflow_step_id) {
+  //               fieldValue = ''; // Assign blank if either value is undefined or null
+  //             } else {
+  //               const note = noteSummary.find(
+  //                 note =>
+  //                   note.reference_id === woStep.work_order_workflow_step_id,
+  //               );
+
+  //               fieldValue = note?.notes || ''; // Safely access the 'notes' field or assign blank
+  //             }
+  //           } else if (
+  //             ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+  //           ) {
+  //             let choices;
+
+  //             // }
+  //             if (['Yes', 'No'].includes(field?.step_type_field)) {
+  //               choices = choicesres.find(
+  //                 choic =>
+  //                   choic.workflow_step_id === step_id &&
+  //                   choic.response === field?.step_type_field,
+  //               );
+  //             } else {
+  //               const parts = field.name.split('_');
+  //               const optionPart = parts.pop();
+  //               choices = choicesres.find(
+  //                 choic =>
+  //                   choic.workflow_step_id === step_id &&
+  //                   choic.response === optionPart,
+  //               );
+  //             }
+
+  //             if (woStep && choices) {
+  //               const choiceId = Number(woStep.choice_result);
+
+  //               if (!isNaN(choiceId)) {
+  //                 fieldValue =
+  //                   choices.workflow_step_choice_id === choiceId
+  //                     ? 'Checked'
+  //                     : '';
+  //               } else {
+  //                 fieldValue = ''; // Default to empty string if conversion fails
+  //               }
+  //             } else {
+  //               fieldValue = ''; // Default to empty string
+  //             }
+
+  //             // if (woStep && woStep.choice_result && choices.length > 0) {
+  //             //   fieldValue =
+  //             //     choices[0].workflow_step_choice_id ==
+  //             //     parseInt(woStep.choice_result, 10)
+  //             //       ? 'Checked'
+  //             //       : '';
+  //             // }
+  //           }
+  //         // break;
+  //         // Handle other cases here
+  //       }
+  //       if (typeof field === 'object') {
+  //         field.value = fieldValue;
+  //       }
+  //       // break;
+  //     }
+
+  //     // console.log()
+  //     // const localAllPdfs = await ReadFilesFromLocalStorage(
+  //     //   res.rows.item(i).path_url,
+  //     // );
+  //     // console.log(localAllPdfs, 'line1468');
+  //     // console.log(
+  //     //   pdfMappingFields,
+  //     //   workFlowModelResponse,
+  //     //   mappings,
+  //     //   'line1739',
+  //     // );
+  //     // console.log()
+  //     // mappingsFields.push({
+  //     //   workflows: workFlowModelResponse,
+  //     //   name: 'ranson',
+  //     //   // pdf: mappings.pdf ? mappings.pdf.toString() : null,
+  //     //   pdf: await ReadFilesFromLocalStorage(mappings.original_path_url),
+  //     //   // Original_path_url
+  //     //   field_values: pdfMappingFields,
+  //     // });
+  //     // }
+  //     // console.log(
+  //     //   workFlowModelResponse,
+  //     //   pdfMappingFields,
+  //     //   'line1679',
+  //     //   mappings.original_path_url,
+  //     // );
+
+  //     try {
+  //       const pdfContent = mappings.original_path_url
+  //         ? await ReadFilesFromLocalStorage(mappings.original_path_url)
+  //         : null;
+
+  //       mappingsFields.push({
+  //         workflows: workFlowModelResponse,
+  //         name: 'ranson',
+  //         pdf: pdfContent
+  //           ? pdfContent.toString()
+  //           : mappings.pdf
+  //           ? mappings.pdf.toString()
+  //           : null,
+  //         field_values: pdfMappingFields,
+  //       });
+  //     } catch (error) {
+  //       console.error('Error reading file from local storage:', error);
+  //       // Handle error as needed
+  //     }
+
+  //     return {success: true, data: mappingsFields};
+  //   } catch (error) {
+  //     return {success: false, data: {}, reason: error.message};
+  //   }
+  // }
 
   return (
     <View

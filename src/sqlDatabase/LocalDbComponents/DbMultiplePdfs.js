@@ -10,87 +10,11 @@ import db from '../SqliteMainDb';
 import {insertAttachment} from './DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 
-// export const localdbMultiplePdfs = async () => {
-//   try {
-//     const allPdfs = await getMultiplePdfs();
-//     console.log(allPdfs, 'linettttt');
-//     // const allCustomers = await getCustomersOnlineAsync();
-//     // const totalCustomers = allCustomers?.data[0].objects;
-
-//     allPdfs?.forEach(item => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           `INSERT INTO master_form (sponsor_id INTEGER,master_form_id INTEGER,name character varying(30),pdf_mapping_fields json)
-//            VALUES (?, ?, ?, ?)
-//            ON CONFLICT(customer_id) DO UPDATE SET
-//              sponsor_id = excluded.sponsor_id,
-//              name = excluded.name,
-//              pdf_mapping_fields = excluded.pdf_mapping_fields,
-//            `,
-//           [1, item.name, item.country, item.pdf_mapping_fields],
-//           (_tx, results) => {
-//             console.log(results, 'lisdfh');
-//           },
-//           (tx, error) => {
-//             // Handle error
-//             console.error('Error inserting or updating customer:', error);
-//             return false; // Rollback the current transaction only
-//           },
-//         );
-//       });
-//     });
-//   } catch (error) {
-//     // Handle errors from getCustomersOnlineAsync
-//     console.error('Error fetching customers:', error);
-//   }
-// };
-// export const localdbMultiplePdfs = async () => {
-//   try {
-//     const allPdfs = await getMultiplePdfs();
-//     console.log(allPdfs, 'linettttt');
-
-//     allPdfs?.forEach(item => {
-//       console.log(item, 'lineItem');
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           `INSERT INTO master_form (sponsor_id, master_form_id, name, pdf_mapping_fields)
-//              VALUES (?, ?, ?, ?)
-//              ON CONFLICT(master_form_id) DO UPDATE SET
-//                sponsor_id = excluded.sponsor_id,
-//                name = excluded.name,
-//                pdf_mapping_fields = excluded.pdf_mapping_fields;`,
-//           [
-//             1,
-//             item.pdfData.master_form_id,
-//             item.pdfData.data.name,
-//             item.pdfData.data.pdf_mapping_fields,
-//           ], // Ensure you're passing the correct values
-//           (_tx, results) => {
-//             console.log(results, 'Insert or update successful');
-//             Alert.alert('insert success');
-//           },
-//           (tx, error) => {
-//             // Handle error
-//             console.error('Error inserting or updating master_form:', error);
-//             return false; // Rollback the current transaction only
-//           },
-//         );
-//       });
-//     });
-//   } catch (error) {
-//     // Handle errors from getMultiplePdfs
-//     console.error('Error fetching PDFs:', error);
-//   }
-// };
-
 export const localdbMultiplePdfs = async () => {
   try {
     const allPdfs = await getMultiplePdfs();
-    console.log(allPdfs, 'linettttt');
 
     allPdfs?.forEach(async item => {
-      console.log(item, 'lineItem');
-
       // Destructure and check values to ensure they exist
       const masterFormId = item?.master_form_id;
       const pdfName = item?.pdfData?.data?.name;
@@ -99,12 +23,12 @@ export const localdbMultiplePdfs = async () => {
       );
       const pdf = item?.pdfData?.data?.pdf;
       const Original_path_url = await processmultiplePdfs(pdfName, pdf);
-      console.log(Original_path_url, 'line1097');
+
       // dataArray = pdfMappingFields.map(obj => {
       //   const {coordinates, ...rest} = obj; // Destructure and exclude 'coordinates'
       //   return rest; // Return the object without 'coordinates'
       // });
-      // console.log(dataArray, 'hgfgf');
+
       if (masterFormId) {
         db.transaction(tx => {
           // Check if record already exists
@@ -128,7 +52,6 @@ export const localdbMultiplePdfs = async () => {
                     masterFormId,
                   ],
                   (_tx, results) => {
-                    console.log(results, 'Update successful');
                     // Alert.alert('Update successful');
                   },
                   (tx, error) => {
@@ -150,7 +73,6 @@ export const localdbMultiplePdfs = async () => {
                   ],
                   (_tx, results) => {
                     const insertedId = results.insertId; // Get the inserted row's ID
-                    console.log('Insert successful with ID:', insertedId);
 
                     // Retrieve the full inserted row by querying the database
                     _tx.executeSql(
@@ -162,17 +84,6 @@ export const localdbMultiplePdfs = async () => {
                           const pdfMappingFields = JSON.parse(
                             insertedObject.pdf_mapping_fields,
                           );
-                          console.log(
-                            'Parsed pdf_mapping_fields:',
-                            pdfMappingFields,
-                          );
-                          console.log('line154s', insertedObject);
-                          // Alert.alert(
-                          //   'Insert successful',
-                          //   `Inserted Object: ${JSON.stringify(
-                          //     insertedObject,
-                          //   )}`,
-                          // );
                         } else {
                           console.error('Inserted object not found');
                         }
@@ -184,7 +95,7 @@ export const localdbMultiplePdfs = async () => {
                   },
                   (tx, error) => {
                     console.error('Error inserting into master_form:', error);
-                    return false; // Rollback the current transaction only
+                    return false;
                   },
                 );
               }
@@ -209,16 +120,12 @@ export const localdbMultiplePdfs = async () => {
 };
 
 const processmultiplePdfs = async (filename, content) => {
-  // Example usage: Add tasks to the global queue
-  console.log(filename, content, 'filenamesdkhcontent');
   try {
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
       'original_' + filename,
       content,
     );
-    console.log(localfileattachmentsoriginal, 'localdevice');
     return localfileattachmentsoriginal;
-    // Write the file to external storage, if not already exists
   } catch (error) {
     console.error(
       'downloadAttachmentsAsync::res',

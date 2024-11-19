@@ -167,12 +167,13 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
   iconTop: {marginTop: 8},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   buttonReturn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: 140,
+    marginRight: 5,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -195,6 +196,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: 140,
+    marginLeft: 5,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
