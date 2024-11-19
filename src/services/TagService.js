@@ -66,7 +66,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
         color: inputObj?.color,
       },
     };
-console.log(obj,'jsaldkfjlsdk')
+
     await insertTransactionFun(
       'tags',
       'Add',

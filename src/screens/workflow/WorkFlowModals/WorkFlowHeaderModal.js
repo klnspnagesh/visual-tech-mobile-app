@@ -46,7 +46,7 @@ const WorkFlowHeaderModal = ({
 }) => {
   console.log(
     handleWorkflowHeaderCloseModal,
-    title,'DetailHeaderModalzasdasd')
+    title,'DetailHeaderModalzasdasd');
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {

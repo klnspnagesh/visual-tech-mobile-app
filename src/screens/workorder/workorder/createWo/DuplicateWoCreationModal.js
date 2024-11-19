@@ -133,7 +133,7 @@ const DuplicateWoCreationModal = ({
           setEquipments(res2);
         }
       } catch (error) {
-        console.log(error, 'error in fetching duplicate data');
+        
       }
     };
 

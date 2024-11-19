@@ -24,7 +24,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const getWorkFlowsAsync = async sono => {
-  console.log(DEV_NINEPACK_URL + `/workorder_workflow/workorder/${Math.trunc(sono)}`,'iouweiour4871123')
+  
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -98,7 +98,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async inpObj => {
-  console.log(inpObj,'aldkfjlkdsjfpre9uwtu')
+  
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -142,7 +142,7 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson,'kajflksdjflkioutoirwu',inpObj)
+        
         return resJson;
       });
 
@@ -181,7 +181,7 @@ export const PostAttachMediaAsync = async inpObj => {
 };
 
 export const UpdateWorkorderstep = async inpObj => {
-  console.log(inpObj,"UpdateWorkorderstep")
+  
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -210,8 +210,7 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
 ) => {
-  console.log(DEV_NINEPACK_URL +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(work_order_workflow_id)}/workorder_id/${Math.trunc(sono)}`,'654654iuerioturt')
+  
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -541,7 +540,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 };
 
 export const workflowApiCall = async request_body => {
-  console.log(request_body,'akjsfsdjf/85545465')
+  
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';

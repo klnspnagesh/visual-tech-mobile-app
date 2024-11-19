@@ -14,7 +14,7 @@ import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addMemoryBoardNoteAsync = async InpObj => {
-  console.log(InpObj,'adkjflkdsjfoieucm;lkl;k')
+  
   const network = await InternetConnectionCheck();
   try {
     let response = {};
@@ -131,7 +131,7 @@ export const addMemoryBoardNoteAsync = async InpObj => {
 };
 
 export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
-  console.log(woId, recViewId,'6715476874646545')
+  
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

@@ -796,7 +796,7 @@ const WorkFlow = ({
         return workflow;
       }
     });
-    console.log(updatedWorkflows,'lkajfkljsdkfjksd')
+    console.log(updatedWorkflows,'lkajfkljsdkfjksd');
     setworkflows(updatedWorkflows);
   };
 
@@ -990,7 +990,6 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-{console.log(it.isInMemoryBoard,'isInMemoryBoardisInMemoryBoard',isInMemoryBoard)}
                         {it.isInMemoryBoard || isInMemoryBoard ? (
                           <TouchableOpacity
                             onPress={() => {

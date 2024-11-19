@@ -288,7 +288,7 @@ const WorkFlowSteps = ({
     conpanyId,
   ) => {
     console.log(item,
-      inpObj,'errorerror')
+      inpObj,'errorerror');
     try {
       // let localAttachFun = await insertattachmentlistFn(
       //   item,
@@ -319,14 +319,14 @@ const WorkFlowSteps = ({
         return false;
       }
     } catch (error) {
-      console.log(error,'errorerror')
+      console.log(error,'errorerror');
       return false;
     }
   };
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-console.log('dlgjlkdfgjlkdfjgkjdfg')
+console.log('dlgjlkdfgjlkdfjgkjdfg');
 try{
   // const conpanyId = await getUserFromStorageAsync('companyId');
   // const fileName = data.uri.split('/').pop();
@@ -349,13 +349,13 @@ try{
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    console.log(data,'conpanyIdconpanyId')
+    console.log(data,'conpanyIdconpanyId');
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-    console.log(imageObj,'kjdflkjsdklfjsdf89798')
+    console.log(imageObj,'kjdflkjsdklfjsdf89798');
     const inpObj = {
       file_type: imageObj.fileType,
       filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
@@ -367,7 +367,7 @@ try{
       id: uuid_id,
       isConnected: isConnected,
     };
-console.log(inpObj,'kjdflkjsdklfjsdf89798')
+console.log(inpObj,'kjdflkjsdklfjsdf89798');
   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
     'original_' + inpObj.filename,
     inpObj.content,
@@ -385,7 +385,7 @@ console.log(inpObj,'kjdflkjsdklfjsdf89798')
     file_path: localfileattachmentscompressed,
     original_file_path: localfileattachmentsoriginal,
   };
-console.log(attachmentData,'attachmentDataattachmentData')
+console.log(attachmentData,'attachmentDataattachmentData');
   // handlenoteImageFun(
   //   attachmentData,
   //   item,
@@ -407,12 +407,12 @@ console.log(attachmentData,'attachmentDataattachmentData')
     );
     // Execute in background
   }catch (e) {
-    console.log(e,'sdfjlksdjflsdjfl')
+    console.log(e,'sdfjlksdjflsdjfl');
   }
   };
   
   const takePicture = async (camera)=> {
-    console.log(camera,'takePicture')
+    console.log(camera,'takePicture');
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
@@ -621,7 +621,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
     conpanyId,
   ) => {
     console.log(img,
-      item,'handlenoteImageFun')
+      item,'handlenoteImageFun');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
@@ -763,7 +763,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(addInput,'addInputaddInput')
+    console.log(addInput,'addInputaddInput');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1282,7 +1282,7 @@ console.log(attachmentData,'attachmentDataattachmentData')
 
       // Open the saved PDF file and set the PDF path
       await FileViewer.open(generatedPdfPath);
-      setPdfPath(generatedPdfPath);
+      // setPdfPath(generatedPdfPath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {

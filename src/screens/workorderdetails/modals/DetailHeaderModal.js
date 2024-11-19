@@ -67,9 +67,7 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  console.log(
-    handleWorkflowHeaderCloseModal,
-    title,'DetailHeaderModalzasdasd')
+  
     let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);

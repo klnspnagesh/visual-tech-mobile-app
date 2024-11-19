@@ -120,7 +120,7 @@ export const createWorkOrderasync = async (
         );
       } else {
       }
-      console.log(responseData, 'dataaaaadskhf',obj);
+      
       return responseData;
     }
   } catch (error) {
@@ -353,7 +353,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 // };
  
 export const getContactList = async cusID => {
-  console.log(cusID, 'linekshgdjhgjhg');
+  
   // const network = await InternetConnectionCheck();
   try {
     // if (network) {
@@ -382,7 +382,7 @@ export const getContactList = async cusID => {
           [sponsor_id, cusID],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'finalresult');
+            
             resolve(data);
           },
           (_, error) => {

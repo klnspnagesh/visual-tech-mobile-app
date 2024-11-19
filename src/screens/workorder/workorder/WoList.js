@@ -318,12 +318,12 @@ const WoList = ({item, params, navigation}) => {
       const Url =
         AZURE_SHAREURL +
         `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
-        console.log(Url,'ajfjsdklfjslkdfjklsdf')
+        console.log(Url,'ajfjsdklfjslkdfjklsdf');
 
       setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.log(error,'ajfjsdklfjslkdfjklsdf')
+      console.log(error,'ajfjsdklfjslkdfjklsdf');
     }
    
   };

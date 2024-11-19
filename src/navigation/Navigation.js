@@ -84,7 +84,7 @@ const Stack = createNativeStackNavigator();
 const AuthStack = () => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
-console.log(hasPin, usePasswordLogin,'AuthStackAuthStack')
+console.log(hasPin, usePasswordLogin,'AuthStackAuthStack');
   return (
     <Stack.Navigator>
       

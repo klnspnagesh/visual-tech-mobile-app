@@ -89,7 +89,7 @@ const AddEditNote = ({navigation, route}) => {
     handleinstantNotePush,
     params,
   } = route.params;
-console.log(route,'kdjfkjsdlkfjsdkf')
+console.log(route,'kdjfkjsdlkfjsdkf');
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -182,11 +182,11 @@ console.log(route,'kdjfkjsdlkfjsdkf')
     }
 
     if (!error) {
-      console.log('not error')
+      console.log('not error');
       try {
         let res;
         if (flag) {
-          console.log('If Part')
+          console.log('If Part');
           const requestBody = {
             content: discription,
             title: '',
@@ -233,7 +233,7 @@ console.log(response,'noteIdForUrlnoteIdForUrl');
             success: true,
           };
         } else {
-          console.log('else Part')
+          console.log('else Part');
           if (discription !== item.content) {
             const requestBody = {
               content: discription,
@@ -260,7 +260,7 @@ console.log(response,'noteIdForUrlnoteIdForUrl');
               item,
               noteIdForUrl,
             );
-console.log(offlineData,'offlineDataofflineData')
+console.log(offlineData,'offlineDataofflineData');
             res = {
               data: {
                 note: {
@@ -292,7 +292,7 @@ console.log(offlineData,'offlineDataofflineData')
           }
         }
         if (isEquipmentNotes) {
-          console.log("isEquipmentNotes")
+          console.log("isEquipmentNotes");
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
 
@@ -320,7 +320,7 @@ console.log(offlineData,'offlineDataofflineData')
             });
           }
         } else if (isDetailsNotes) {
-          console.log('isDetailsNotes')
+          console.log('isDetailsNotes');
           if (res?.success) {
             // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
@@ -368,7 +368,7 @@ console.log(offlineData,'offlineDataofflineData')
             });
           }
         } else {
-          console.log('iselserNotes')
+          console.log('iselserNotes');
           if (res?.success) {
             setDiscription('');
             setTitle('');
@@ -397,7 +397,7 @@ console.log(offlineData,'offlineDataofflineData')
           }
         }
       } catch (err) {
-        console.log(err,'noteerrrrr')
+        console.log(err,'noteerrrrr');
       }
     } else {
       setNoteCannotBeSavedModal(true);

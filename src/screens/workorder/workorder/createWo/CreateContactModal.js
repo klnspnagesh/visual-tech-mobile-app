@@ -417,7 +417,7 @@ const CreateContactModal = ({
       cropping: true,
     })
       .then(res => {})
-      .catch(e => console.log('error in camera', e));
+      .catch(e => 
   };
 
   const handleGalary = () => {

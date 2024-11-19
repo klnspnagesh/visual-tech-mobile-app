@@ -64,7 +64,7 @@ export const addEquipmentFun = async (
     };
 
     const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${Math.trunc(workorder)}/${workOrderWorkflowid}`;
-console.log(requestUrl,'sajdw-ewipfjjdsfk')
+
     await insertTransactionFun(
       'equipment',
       inpObj.type === 'Add' ? 'Add' : 'Edit',
@@ -96,7 +96,7 @@ console.log(requestUrl,'sajdw-ewipfjjdsfk')
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson,'editEquipmentUI')
+          
           const isSuccess = resJson != null && resJson?.success;
           if (isSuccess) {
             // Update Transaction if Success

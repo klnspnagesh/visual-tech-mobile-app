@@ -554,13 +554,13 @@ export const getDeviceDetailsList = async () => {
       })
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson.data,'resJson.data')
+        
         return resJson.data;
       })
       .catch(_err => { });
     return res;
   } catch (error) {
-    console.log(error,'resJson.data')
+    
   }
  
 };
@@ -584,15 +584,15 @@ export const addDeviceDetailsfun = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'ajfksdjfkjsd')
+        
         return resJson;
       })
       .catch(_err => {
-        console.log(_err, 'ajfksdjfkjsd')
+        
       });
     return res;
   } catch (error) { 
-    console.log(error,'addDeviceDetailsfun')
+    
   }
 };
 

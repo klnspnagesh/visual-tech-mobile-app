@@ -81,10 +81,7 @@ export const UpdateTransactionFun = (
   clientId,
   transData,
 ) => {
-  console.log(serversync,
-    severId,
-    clientId,
-    transData,'UpdateTransactionFunUpdateTransactionFun')
+  
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

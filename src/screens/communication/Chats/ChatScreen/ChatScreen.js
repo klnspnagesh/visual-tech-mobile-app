@@ -1,4 +1,4 @@
-import {FlatList, View, ToastAndroid, Alert, KeyboardAvoidingView} from 'react-native';
+import {FlatList, View, ToastAndroid, Alert, KeyboardAvoidingView, Platform} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -110,7 +110,7 @@ const ChatScreen = ({route, navigation}) => {
 
     } catch (error) {
       setLoading(false)
-      console.log(error,'errroororo')
+      console.log(error,'errroororo');
     }
     
   }, [route.params]);

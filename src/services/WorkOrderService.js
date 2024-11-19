@@ -72,7 +72,7 @@ export const getWorkorderAttachments = async (
     const url =
       DEV_NINEPACK_URL +
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
-console.log(url,'23134bnmnmvvvbhjhghj')
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -323,7 +323,7 @@ export const getWorkorderPDF = async (
   workFlowId,
 ) => {
   try {
-    console.log(woId, stepId, woWorkflowId,workFlowId,'kasdhflksdhfkl')
+    
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
