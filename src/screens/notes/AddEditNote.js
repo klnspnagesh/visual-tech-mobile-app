@@ -430,7 +430,7 @@ console.log(offlineData,'offlineDataofflineData');
         title: name,
         technician: user,
       };
-
+      setNoteLoading(true);
       if (isConnected) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
@@ -526,6 +526,7 @@ console.log(offlineData,'offlineDataofflineData');
           navigation.goBack();
         }
       }
+      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }

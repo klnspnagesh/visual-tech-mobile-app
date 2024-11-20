@@ -299,7 +299,7 @@ const Workorder = ({navigation, route}) => {
         ];
         await processDownLoadAttachments(attachmentsInfo);
         // const multiplePDFsData = getMultiplePdfs(); // Adjust API call if
-        // console.log(multiplePDFsData, 'ksjdfhlksjdgfksdgf');
+
         // If multiple PDF files are returned, process them
         // if (multiplePDFsData && multiplePDFsData.length > 0) {
         //     for (let i = 0; i < multiplePDFsData.length; i++) {

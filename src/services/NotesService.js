@@ -174,9 +174,7 @@ export const addWorkFlowNotesAsync = async (
       );
       return res;
     }
-  } catch (error) {
-    
-  }
+  } catch (error) {}
 };
 
 export const offlinenote = async (

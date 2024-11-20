@@ -132,9 +132,7 @@ const DuplicateWoCreationModal = ({
           // );
           setEquipments(res2);
         }
-      } catch (error) {
-        
-      }
+      } catch (error) {}
     };
 
     fetchData();
