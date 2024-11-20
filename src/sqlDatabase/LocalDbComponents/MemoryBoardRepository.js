@@ -1,11 +1,12 @@
+import {Alert} from 'react-native';
 import {equipement_type} from '../../utils/constants';
 import db from '../SqliteMainDb';
 const fetchSingeResultSet = request => {
   const refType = [
     {id: 10, return: 'CUSTOMER'}, //customer
-    {id: 20, return: 'WORKORDER'}, //workorder
-    {id: 30, return: 'EQUIPMENT'}, //eqpt
-    {id: 40, return: 'WORKFLOW'}, //workflow
+    {id: 100, return: 'WORKORDER'}, //workorder
+    {id: 11, return: 'EQUIPMENT'}, //eqpt
+    {id: 101, return: 'WORKFLOW'}, //workflow
   ];
   const getEquipType = value => {
     return equipement_type.find(item => item.equipment_type_id === value);
@@ -147,19 +148,74 @@ export const findByRecordeRcentViewExists = async (
   }
 };
 
+export const findByCustomerRcentViewExists = async (
+  viewType,
+  referenceId,
+  referenceType,
+) => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+          [viewType, referenceId, referenceType],
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+
+            resolve(count > 0);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const findByEquipmentRcentViewExists = async (
+  viewType,
+  referenceId,
+  referenceType,
+) => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+          [viewType, referenceId, referenceType],
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+
+            resolve(count > 0);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE work_order_id = ? AND recent_view_id=?',
-          [woId, recentViewId],
+          [Number(woId), recentViewId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
+
             if (count > 0) {
               tx.executeSql(
                 'DELETE FROM recent_view WHERE work_order_id = ? AND  recent_view_id = ?',
-                [woId, recentViewId],
+                [Number(woId), recentViewId],
                 () => {
                   resolve(true);
                 },

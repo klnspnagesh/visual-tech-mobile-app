@@ -101,8 +101,8 @@ function fetchTagDetails(workorderId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM tag WHERE reference_type=? and reference_id=?',
-          [100, workorderId],
+          'SELECT * FROM tag WHERE reference_type = 100 and reference_id=?',
+          [workorderId],
           async (_, res) => {
             const tags = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -125,18 +125,25 @@ function fetchTagDetails(workorderId) {
   });
 }
 
-function fetchTechnicians(techId) {
+function fetchTechnicians(techId, workorder) {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM technician WHERE id=?',
-          [techId],
+          'SELECT * FROM assignment where work_order_id=?',
+          [workorder],
           async (_, res) => {
             const techs = [];
             for (let i = 0; i < res.rows.length; i++) {
               techs.push(res.rows.item(i));
             }
+            const uniqueArray = techs.filter(
+              (value, index, self) =>
+                index ===
+                self.findIndex(
+                  t => t.technician_code === value.technician_code,
+                ),
+            );
 
             resolve(techs);
           },
@@ -337,9 +344,9 @@ async function fetchWoListBasedOnTech(techcode, userId) {
       db.transaction(tx => {
         tx.executeSql(
           //remove techId it will work
-          'SELECT * FROM work_order WHERE technician_code =? ORDER BY work_order_id DESC',
+          'SELECT * FROM work_order  ORDER BY work_order_id DESC',
           // 'SELECT * FROM work_order',
-          [techcode],
+          [],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -537,26 +544,57 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 
 //   }
 // }
+// export async function fetchWoList(techcode, userId) {
+//   try {
+//     const wolist = await fetchWoListBasedOnTech(techcode, userId);
+
+//     const workorders = [];
+
+//     for (const wo of wolist) {
+//       try {
+//         const workorder = await fetchDetails(
+//           techcode,
+//           wo.work_order_id,
+//           wo.customer_id,
+//         );
+
+//         await selectAllEquipmentTypes();
+//         await selectAllManufactureTypes();
+//         workorders.push(workorder);
+//       } catch (error) {}
+//     }
+
+//     return {WorkOrderList: workorders};
+//   } catch (error) {
+//     throw error;
+//   }
+// }
+
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
-    const workorders = [];
 
-    for (const wo of wolist) {
-      try {
-        const workorder = await fetchDetails(
-          techcode,
-          wo.work_order_id,
-          wo.customer_id,
-        );
+    // Run all work order fetches in parallel
+    const workorders = await Promise.all(
+      wolist.map(async wo => {
+        try {
+          const workorder = await fetchDetails(
+            techcode,
+            wo.work_order_id,
+            wo.customer_id,
+          );
+          return workorder; // Return the work order detail object
+        } catch (error) {
+          return null; // Skip failed work order details
+        }
+      }),
+    );
 
-        await selectAllEquipmentTypes();
-        await selectAllManufactureTypes();
-        workorders.push(workorder);
-      } catch (error) {}
-    }
+    // Run selectAll functions concurrently
+    await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
-    return {WorkOrderList: workorders};
+    // Filter out null work orders in case of any fetch failures
+    return {WorkOrderList: workorders.filter(Boolean)};
   } catch (error) {
     throw error;
   }
@@ -617,108 +655,62 @@ const customerContactDetail = contactId => {
 
 export async function fetchDetails(techcode, workorder, customer) {
   try {
-    const woDetails = await fetchWorkOrders(workorder);
+    const [
+      woDetails,
+      customers,
+      tags,
+      equipments,
+      notesres,
+      woWorkflowResponse,
+      attachmentsResponse,
+      resAddFields,
+    ] = await Promise.all([
+      fetchWorkOrders(workorder),
+      fetchCustomerDetails(customer),
+      fetchTagDetails(workorder),
+      fetchEquipmentDetails(workorder),
+      fetchDetailsPageNotes(workorder),
+      fetchWorkOrderWorkflowDetails(workorder),
+      getwoAttachmentDetails(workorder),
+      getWoAdditionalFieldsAync(workorder),
+    ]);
 
-    const customers = await fetchCustomerDetails(customer);
+    const wotechnician =
+      // woDetails.length > 0 && woDetails[0].technician_code
+      woDetails.length > 0
+        ? await fetchTechnicians(woDetails[0].technician_code, workorder)
+        : [];
 
-    const tags = await fetchTagDetails(workorder);
-    let equipments = [];
-    equipments = await fetchEquipmentDetails(workorder);
+    const contactDetailItem =
+      woDetails[0].contact_id > 0
+        ? await customerContactDetail(woDetails[0].contact_id)
+            .then(Contactitem => [Contactitem[0]])
+            .catch(() => [])
+        : [];
 
-    let wotechnician = []; // Declare using let instead of const
-    if (woDetails.length > 0) {
-      wotechnician = await fetchTechnicians(woDetails[0].technician_code);
-    }
-    const notesres = await fetchDetailsPageNotes(workorder);
-    const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
-    const attachmentsResponse = await getwoAttachmentDetails(workorder);
-
-    //need to get from select
-    // const additionalFields = await getadditionalFields(workorder);
-    const resAddFields = await getWoAdditionalFieldsAync(workorder);
-    // const res = await getWoAdditionalFieldsAync();
     const resAdditional = await getadditionalFields(workorder, resAddFields);
-    let equipments_no = equipments.length || 0;
-    let library_no = attachmentsResponse.length || 0;
-    let workoflow_no = woWorkflowResponse.length || 0;
-    let contactDetailItem = []; // Change from "contactDetailItem" to "contactDetailItem"
-    if (woDetails[0].contact_id > 0) {
-      await customerContactDetail(woDetails[0].contact_id)
-        .then(Contactitem => {
-          contactDetailItem.push(Contactitem[0]); // Change "Push" to "push"
-        })
-        .catch(error => {});
-    }
 
-    // let attachmentContent = [];
-
-    // if (attachmentsResponse) {
-    //   for (const attach of attachmentsResponse) {
-    //     let folder_name;
-    //     let assigned = 0;
-
-    //     if (attach.type === 'WorkOrder') {
-    //       folder_name = `./files/${customer}/workorder/`;
-    //       assigned = parseInt(workorder);
-    //     }
-
-    //     if (attach.type === 'Workflow') {
-    //       assigned = attach.workorder_workflow_id;
-    //       folder_name = `./files/${customer}/workflow/${attach.workorder_workflow_id}/`;
-    //     }
-
-    //     let attachment = await getEachAttachment(
-    //       folder_name,
-    //       attach.id,
-    //       attach.filename,
-    //       attach.type,
-    //       attach.file_type,
-    //       assigned,
-    //       attach.created_date,
-    //       attach.thumbnail,
-    //       attach,
-    //     );
-    //     attachmentContent.push(attachment);
-    //   }
-    // }
-
-    // let ids = [];
-
-    // This we can do later !important
-    // for (const equip of equipments) {
-
-    //         let equipmentAttachment = await this.getEquipAttachments(equip['equipment_id'], customer, parseInt(workorder)).then()
-    //         if (equipmentAttachment.length > 0) {
-    //             if (equipmentAttachment[0]['id'] != ids.find(element => element == equipmentAttachment[0]['id'])) {
-    //                 ids.push(equipmentAttachment[0]['id'])
-    //                 equipmentAttachment.forEach(element => {
-    //                     attachmentContent.push(element)
-    //                 });
-    //             }
-    //         }
-    //     }
-
-    let serviceOrder = woDetails.map(details => ({
-      id: details.work_order_id,
-      interfacenumber: details.interface_number,
-      contact_id: details.contact_id,
-      description: details.description || '',
-      reason: details.reason || '',
-      name: details.name || '',
-      request_date: details.work_order_date || '',
-      problem_code: details.reason || '',
-      status: `${details.status.replace('Open', 'In Progress')}` || '',
-      branch: details?.customers?.city || '',
-      equipment_count: equipments_no || 0,
-      library_count: library_no || 0,
-      workflow_count: workoflow_no || 0,
+    const serviceOrder = {
+      id: woDetails[0]?.work_order_id || '',
+      interfacenumber: woDetails[0]?.interface_number || '',
+      contact_id: woDetails[0]?.contact_id || '',
+      description: woDetails[0]?.description || '',
+      reason: woDetails[0]?.reason || '',
+      name: woDetails[0]?.name || '',
+      request_date: woDetails[0]?.work_order_date || '',
+      problem_code: woDetails[0]?.reason || '',
+      status: woDetails[0]?.status?.replace('Open', 'In Progress') || '',
+      branch: woDetails[0]?.customers?.city || '',
+      equipment_count: equipments.length,
+      library_count: attachmentsResponse.length,
+      workflow_count: woWorkflowResponse.length,
       Customer: {
-        id: details.customer_id || '',
+        id: woDetails[0]?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
-        longitude: details?.customers?.longitude || '',
-        latitude: details?.customers?.latitude || '',
+        longitude: customers?.longitude || '',
+        latitude: customers?.latitude || '',
         address: {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
@@ -728,30 +720,167 @@ export async function fetchDetails(techcode, workorder, customer) {
         },
       },
       attachments: attachmentsResponse,
-
       tags: tags?.map(tagdetail => ({
         id: tagdetail.tag_id,
         name: tagdetail.tag_data,
         color: tagdetail.color,
       })),
-      equipments: equipments,
+      equipments,
       notes: notesres,
       Technician: wotechnician,
       additional_fields: resAdditional,
-      contact: contactDetailItem.length > 0 ? contactDetailItem[0] : [],
-      // additional_fields: woDetails.additional_fields?.map(it => ({
-      //   name: it.name,
-      //   value: it.value,
-      // })),
-    }));
+      contact: contactDetailItem[0] || [],
+      work_order_type: woDetails[0]?.work_order_type || '',
+    };
 
-    return serviceOrder[0];
+    return serviceOrder;
   } catch (error) {
     console.error('Error in fetchDetails:', error);
     throw error;
-  } finally {
   }
 }
+
+// export async function fetchDetails(techcode, workorder, customer) {
+//   try {
+//     const woDetails = await fetchWorkOrders(workorder);
+
+//     const customers = await fetchCustomerDetails(customer);
+
+//     const tags = await fetchTagDetails(workorder);
+//     let equipments = [];
+//     equipments = await fetchEquipmentDetails(workorder);
+
+//     let wotechnician = []; // Declare using let instead of const
+//     if (woDetails.length > 0) {
+//       wotechnician = await fetchTechnicians(
+//         woDetails[0].technician_code,
+//         workorder,
+//       );
+//     }
+//     const notesres = await fetchDetailsPageNotes(workorder);
+//     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
+//     const attachmentsResponse = await getwoAttachmentDetails(workorder);
+
+//     //need to get from select
+//     // const additionalFields = await getadditionalFields(workorder);
+//     const resAddFields = await getWoAdditionalFieldsAync(workorder);
+//     // const res = await getWoAdditionalFieldsAync();
+//     const resAdditional = await getadditionalFields(workorder, resAddFields);
+//     let equipments_no = equipments.length || 0;
+//     let library_no = attachmentsResponse.length || 0;
+//     let workoflow_no = woWorkflowResponse.length || 0;
+//     let contactDetailItem = []; // Change from "contactDetailItem" to "contactDetailItem"
+//     if (woDetails[0].contact_id > 0) {
+//       await customerContactDetail(woDetails[0].contact_id)
+//         .then(Contactitem => {
+//           contactDetailItem.push(Contactitem[0]); // Change "Push" to "push"
+//         })
+//         .catch(error => {});
+//     }
+
+//     // let attachmentContent = [];
+
+//     // if (attachmentsResponse) {
+//     //   for (const attach of attachmentsResponse) {
+//     //     let folder_name;
+//     //     let assigned = 0;
+
+//     //     if (attach.type === 'WorkOrder') {
+//     //       folder_name = `./files/${customer}/workorder/`;
+//     //       assigned = parseInt(workorder);
+//     //     }
+
+//     //     if (attach.type === 'Workflow') {
+//     //       assigned = attach.workorder_workflow_id;
+//     //       folder_name = `./files/${customer}/workflow/${attach.workorder_workflow_id}/`;
+//     //     }
+
+//     //     let attachment = await getEachAttachment(
+//     //       folder_name,
+//     //       attach.id,
+//     //       attach.filename,
+//     //       attach.type,
+//     //       attach.file_type,
+//     //       assigned,
+//     //       attach.created_date,
+//     //       attach.thumbnail,
+//     //       attach,
+//     //     );
+//     //     attachmentContent.push(attachment);
+//     //   }
+//     // }
+
+//     // let ids = [];
+
+//     // This we can do later !important
+//     // for (const equip of equipments) {
+
+//     //         let equipmentAttachment = await this.getEquipAttachments(equip['equipment_id'], customer, parseInt(workorder)).then()
+//     //         if (equipmentAttachment.length > 0) {
+//     //             if (equipmentAttachment[0]['id'] != ids.find(element => element == equipmentAttachment[0]['id'])) {
+//     //                 ids.push(equipmentAttachment[0]['id'])
+//     //                 equipmentAttachment.forEach(element => {
+//     //                     attachmentContent.push(element)
+//     //                 });
+//     //             }
+//     //         }
+//     //     }
+
+//     let serviceOrder = woDetails.map(details => ({
+//       id: details.work_order_id,
+//       interfacenumber: details.interface_number,
+//       contact_id: details.contact_id,
+//       description: details.description || '',
+//       reason: details.reason || '',
+//       name: details.name || '',
+//       request_date: details.work_order_date || '',
+//       problem_code: details.reason || '',
+//       status: `${details.status.replace('Open', 'In Progress')}` || '',
+//       branch: details?.customers?.city || '',
+//       equipment_count: equipments_no || 0,
+//       library_count: library_no || 0,
+//       workflow_count: workoflow_no || 0,
+//       Customer: {
+//         id: details.customer_id || '',
+//         name: customers?.name || '',
+//         phone: customers?.telephone || '',
+//         email: customers?.email || '',
+//         longitude: customers?.longitude || '',
+//         latitude: customers?.latitude || '',
+//         address: {
+//           street_1: customers?.address || '',
+//           street_2: customers?.address2 || '',
+//           city: customers?.city || '',
+//           state: customers?.country || '',
+//           zip: customers?.postal_code || '',
+//         },
+//       },
+//       attachments: attachmentsResponse,
+
+//       tags: tags?.map(tagdetail => ({
+//         id: tagdetail.tag_id,
+//         name: tagdetail.tag_data,
+//         color: tagdetail.color,
+//       })),
+//       equipments: equipments,
+//       notes: notesres,
+//       Technician: wotechnician,
+//       additional_fields: resAdditional,
+//       contact: contactDetailItem.length > 0 ? contactDetailItem[0] : [],
+//       work_order_type: details.work_order_type,
+//       // additional_fields: woDetails.additional_fields?.map(it => ({
+//       //   name: it.name,
+//       //   value: it.value,
+//       // })),
+//     }));
+
+//     return serviceOrder[0];
+//   } catch (error) {
+//     console.error('Error in fetchDetails:', error);
+//     throw error;
+//   } finally {
+//   }
+// }
 
 // export async function fetchDetails(techcode, workorder, customer) {
 

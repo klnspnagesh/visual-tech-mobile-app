@@ -286,18 +286,69 @@ const Library = ({route, navigation}) => {
                                       uri: `data:${data.file_type};base64,${data.thumbnail}`,
                                     }
                               }
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
+                              style={[
+                                Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                {
+                                  transform: [
+                                    {
+                                      rotate:
+                                        data?.attachment_name?.includes(
+                                          'undefined',
+                                        ) ||
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
+                                          ? '0deg'
+                                          : '0deg',
+                                    },
+                                  ],
+                                },
+                              ]}
                             />
                           ) : data.file_type.startsWith('audio/') ? (
                             <Image
                               key={data.id}
                               source={require('../../assets/Images/audio.png')}
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
+                              style={[
+                                Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                {
+                                  transform: [
+                                    {
+                                      rotate:
+                                        data?.attachment_name?.includes(
+                                          'undefined',
+                                        ) ||
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
+                                          ? '0deg'
+                                          : '0deg',
+                                    },
+                                  ],
+                                },
+                              ]}
                             />
                           ) : (
                             <Image
                               source={require('../../assets/Images/videoimage.png')}
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
+                              style={[
+                                Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                {
+                                  transform: [
+                                    {
+                                      rotate:
+                                        data?.attachment_name?.includes(
+                                          'undefined',
+                                        ) ||
+                                        data?.attachment_name?.includes(
+                                          'Screenshot',
+                                        )
+                                          ? '0deg'
+                                          : '0deg',
+                                    },
+                                  ],
+                                },
+                              ]}
                             />
                           )}
                         </TouchableOpacity>
@@ -316,7 +367,6 @@ const Library = ({route, navigation}) => {
                     )} */}
                   </View>
                 )}
-
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
@@ -349,11 +399,6 @@ const Library = ({route, navigation}) => {
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
                                       )}
-                                    />
-                                  ) : it?.file_type?.startsWith('audio/') ? (
-                                    <Image
-                                      source={require('../../assets/Images/audio.png')}
-                                      style={styles.audioImg(iconSize)}
                                     />
                                   ) : (
                                     <Image
@@ -501,8 +546,4 @@ export default Library;
 
 const styles = StyleSheet.create({
   funLnline: {flexDirection: FlexProps.DIRECTIONROW},
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
-  }),
 });

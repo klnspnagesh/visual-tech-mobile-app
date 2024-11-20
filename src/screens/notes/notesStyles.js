@@ -224,7 +224,7 @@ const NotesStyles = StyleSheet.create({
     // marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -309,6 +309,7 @@ const NotesStyles = StyleSheet.create({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.blue7,
     // marginTop: 8,
   }),
 
@@ -332,10 +333,12 @@ const NotesStyles = StyleSheet.create({
   iconMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
+    // backgroundColor: 'red',
   },
   IconLeftMargin: {marginLeft: 15, marginTop: 4},
+  IconLeftMarginnotes: {paddingHorizontal: 5, marginTop: 4},
   headerMainView: {flex: 1, marginTop: 4, alignItems: alignProps.ITEMSCENTER},
-  iconViewTopMargin: {marginRight: 10, marginTop: 4},
+  iconViewTopMargin: {marginTop: 4},
 
   searchTop2: {marginTop: 15},
   headerText: fontSize => ({

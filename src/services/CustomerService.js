@@ -51,6 +51,7 @@ export const getCustomersOnlineAsync = async () => {
     if (!response.ok) {
       throw new Error('Failed to fetch contacts');
     }
+
     const resJson = await response.json();
 
     return resJson;
@@ -94,7 +95,7 @@ export const CreateDuplicateAsyn = async data => {
       Authorization: `Bearer ${token}`,
     };
     const url =
-      'https://dev-api.9packsoftware.com/workorder/duplicate/workorder';
+      'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
@@ -105,7 +106,6 @@ export const CreateDuplicateAsyn = async data => {
       throw new Error('error create Wo');
     }
     const responseData = await response.json();
-
     return responseData;
   } catch (error) {
     throw error;

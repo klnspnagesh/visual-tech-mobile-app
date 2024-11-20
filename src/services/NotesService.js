@@ -9,14 +9,19 @@ import {
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
-import NetInfo from '@react-native-community/netinfo';
 import {
   insertnotestoDb,
+  insertOrUpdateNotesToDb,
   upDateNotes,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
-import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import {addTransactionInUUID, UpdateTransactionInUUID} from './uuidOperations';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+  UpdateTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -42,7 +47,6 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     return res;
   } catch (error) {}
 };
-
 export const addWorkFlowNotesAsync = async (
   id,
   wo,
@@ -52,129 +56,180 @@ export const addWorkFlowNotesAsync = async (
   cutomerFlag,
   customerId,
   identifier,
+  uuid,
+  isConnected,
+  flag,
+  item,
+  noteId_url,
+  refType,
+  refId,
 ) => {
   try {
+    await addTransactionInUUID(inpObj, uuid);
+    const referenceType = refType ? refType : type;
+    const noteID_exit = noteId_url ? noteId_url : 0;
+    const referenceId = refId ? refId : wo;
+    const requestUrl =
+      DEV_NINEPACK_URL +
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuid}`;
+    const obj = {
+      device_local_db_id: 2, //client side transaction id
+      device_id: 12,
+      action: 'post',
+      uuid: uuid,
+      reference_type: refType ? refType : type,
+      data: inpObj,
+    };
+
+    // Check internet connection
     const network = await InternetConnectionCheck();
 
     if (network) {
-      // Online mode
       const token = await getUserFromStorageAsync(TOKEN);
+
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
-      const url =
-        DEV_NINEPACK_URL +
-        `/notes?woId=${sono}&id=${id}&referenceId=${
-          identifier ? customerId : wo
-        }&referenceType=${identifier ? 10 : type}&Uuid=test`;
-
+      const url = requestUrl;
       const response = await RNFetchBlob.config({
         trusty: true,
-      }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
-
+        disableCache: true,
+      }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
       const resJson = await response.json();
 
-      if (resJson.success) {
-        const InputNoteitem = [
-          {
-            note_id: resJson.data.note_id,
-            type: resJson?.data?.type,
-            notes: resJson?.data?.notes,
-            title: resJson?.data?.title,
-            reference_type: resJson?.data?.reference_type,
-            reference_id: cutomerFlag ? customerId : sono,
-            transaction_id: resJson?.data?.transaction_id,
-            uuid_id: resJson?.data?.uuid_id,
-            workorder_id: resJson?.data?.work_order_id,
-            created_date: resJson.data.created_date,
+      // Return the response immediately after a successful API call
+      if (resJson.success && isConnected === true) {
+        // Execute other methods in background
+        setTimeout(async () => {
+          await insertTransactionFun(
+            'Notes',
+            flag ? 'Add' : 'Edit',
+            id, // Zero
+            false,
+            uuid, // Client-UUID
+            requestUrl,
+            JSON.stringify(inpObj),
+            0,
+          );
+          const transId = await getTransactionIdFun(uuid);
+          const InputNoteitem = [
+            {
+              id: resJson?.data?.notesResponse?.note_id,
+              type: resJson?.data?.notesResponse?.type,
+              notes: resJson?.data?.notesResponse?.notes,
+              title: resJson?.data?.notesResponse?.title,
+              reference_type: resJson?.data?.notesResponse?.reference_type,
+              reference_id: resJson?.data?.notesResponse?.reference_id,
+              transaction_id: resJson?.data?.notesResponse?.transaction_id,
+              uuid_id: resJson?.data?.notesResponse?.uuid_id,
+              workorder_id: resJson?.data?.notesResponse?.work_order_id,
+              created_by: resJson?.data?.notesResponse?.created_by,
+              created_date: resJson?.data?.notesResponse?.created_date,
+              modified_by: resJson?.data?.notesResponse?.modified_by,
+              modified_date: resJson?.data?.notesResponse?.modified_date,
+              transId: transId[0]?.transaction_id,
+              note_id: resJson?.data?.notesResponse?.note_id,
+            },
+          ];
+          await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
+          await UpdateTransactionFun(
+            resJson.data !== null ? true : false,
+            resJson.data !== null &&
+              resJson.data?.notesResponse?.note_id !== null
+              ? Number(resJson.data?.notesResponse?.note_id)
+              : null, // zero
+            uuid, // Client-TransactionId
+            resJson.data?.notesResponse
+              ? JSON.stringify(resJson.data?.notesResponse)
+              : null,
+          );
 
-            // technician_id: user,
-            // notes: inpObj.content,
-            // title: inpObj.title,
-            // workorder_workflow_id: workordworkFlowId,
-            // workorder_step_id: workordStepId,
-            // customer_id: custNo,
-          },
-        ];
-
-        await insertnotestoDb(InputNoteitem, identifier, customerId);
+          await UpdateTransactionInUUID(
+            resJson?.data,
+            transId[0].transaction_id, // Client-TransactionId
+            uuid,
+          );
+        }, 0);
       }
 
       return resJson;
     } else {
       // Offline mode
-      const res = await offlinenote(id, wo, sono, type, inpObj);
+      const res = await offlinenote(
+        sono,
+        inpObj,
+        transId[0].transaction_id,
+        identifier,
+        customerId,
+        uuid,
+        id,
+        referenceType,
+        referenceId,
+      );
       return res;
     }
-  } catch (error) {
-    throw error;
-  }
+  } catch (error) {}
 };
 
-export const offlinenote = async (id, wo, sono, type, inpObj) => {
-  return new Promise((resolve, reject) => {
-    let maxNoteId = 0;
-
-    db.transaction(tx => {
-      // Fetch max note_id
-      tx.executeSql(
-        'SELECT MAX(note_id) AS maxId FROM note',
-        [],
-        async (_tx, result) => {
-          // maxNoteId++; // Increment maxNoteId
-
-          try {
-            maxNoteId = result?.rows?.item(0)?.maxId || 0;
-            maxNoteId++; // Increment maxNoteId
-
-            // Prepare new note object
-            const currentDate = new Date().toISOString();
-            const InputNoteitem = {
-              note_id: maxNoteId,
-              type: type,
-              notes: inpObj.content,
-              title: inpObj.title,
-              reference_type: type,
-              reference_id: wo,
-              transaction_id: 0,
-              uuid_id: 'test',
-              work_order_id: wo,
-              created_date: currentDate,
-              technician_id: 124,
-            };
-
-            // Insert new note into database
-            const res = await insertnotestoDb([InputNoteitem]);
-
-            // Prepare response object
-            const response = {
-              data: {
-                notes: res[0]?.notes,
-                modified_date: res[0]?.created_date,
-                note_id: res[0]?.note_id,
-                created_by: '',
-                title: res[0]?.title,
-                owner_avatar: '',
-                workorder_id: res[0]?.work_order_id,
-              },
-            };
-
-            // Resolve the promise with the response object
-            resolve(response);
-          } catch (error) {
-            console.error('Error in transaction:', error);
-            reject(error);
-          }
+export const offlinenote = async (
+  sono,
+  inpObj,
+  transId,
+  identifier,
+  customer_id,
+  uuid,
+  id,
+  referenceType,
+  referenceId,
+) => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const InputNoteitem = [
+        {
+          id: uuid,
+          workorder_id: sono,
+          created_date: new Date().toDateString(),
+          notes: inpObj.content,
+          title: inpObj.title,
+          transId: transId[0]?.transaction_id,
+          uuid_id: uuid,
+          reference_id: referenceId,
+          reference_type: referenceType,
+          transaction_id: transId,
+          note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
         },
-        error => {
-          console.error('SQL Error:', error);
-          reject(error);
-        },
+      ];
+
+      const res = await insertOrUpdateNotesToDb(
+        InputNoteitem,
+        identifier,
+        customer_id,
       );
-    });
+      const response = {
+        success: true,
+        data: {
+          notesResponse: {
+            notes: res[0]?.notes,
+            note_id: res[0]?.note_id,
+            created_date: res[0]?.created_date,
+            title: res[0]?.title,
+            uuid_id: res[0]?.uuid_id,
+            workorder_id: res[0]?.workorder_id,
+            reference_type: res[0]?.reference_type,
+            reference_id: res[0]?.reference_id,
+            transaction_id: res[0]?.transaction_id,
+            id: res[0]?.id,
+          },
+        },
+      };
+      // You may implement local storage or other offline handling logic here
+      resolve(response);
+      return response;
+    } catch (error) {
+      reject(error);
+    }
   });
 };
 
@@ -282,20 +337,25 @@ export const deleteNoteAsync = async noteId => {
           [noteId],
 
           async (innertx, results) => {
+            // Check if results is defined and contains rowsAffected
             if (results && results.rowsAffected > 0) {
+              // If at least one row was affected, resolve with true
               resolve(true);
+              // Perform actions after successful deletion, if needed
             } else {
+              // If no rows were affected, resolve with false
               resolve(false);
             }
           },
           error => {
+            // Reject with the error
             reject(error);
           },
         );
       });
     });
   } catch (error) {
-    throw error;
+    throw error; // Re-throw any caught errors for the caller to handle
   }
 };
 

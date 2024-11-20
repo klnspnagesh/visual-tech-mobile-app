@@ -9,11 +9,14 @@ import {
   TextInput,
   Alert,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
+import {encode} from 'base64-arraybuffer';
+
 import {
   FlexProps,
   FontWeight,
@@ -42,6 +45,7 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
+  PDFVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -61,6 +65,8 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import {Buffer} from 'buffer';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -79,7 +85,10 @@ import RadioForm, {
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  ReadFilesFromLocalStorage,
+  storeLocalDeviceAttachments,
+} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
@@ -95,8 +104,13 @@ import {
   updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
+import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
+import {Uuid} from '../../services/Uuid';
+import {PDFDocument} from 'pdf-lib';
+import {getWorkorderPDF} from '../../services/WorkOrderService';
+
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -105,35 +119,6 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
-
-const extractDateOrTime = item => {
-  if (
-    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-    item?.numeric_unit !== 'Day of the week selection' &&
-    item?.numeric_unit !== 'Month' &&
-    item?.numeric_unit !== 'Day' &&
-    item?.content_note
-  ) {
-    const parsedContentNote = JSON.parse(item?.content_note);
-    return parsedContentNote;
-  } else if (
-    item?.numeric_unit === 'Timeframe' &&
-    item?.numeric_type === 'Time' &&
-    item?.content_note
-  ) {
-    const parsedContentNote = JSON.parse(item?.content_note);
-    return parsedContentNote;
-  } else if (
-    item.numeric_unit === 'Timeframe' &&
-    item.numeric_type === 'Date' &&
-    item?.content_note
-  ) {
-    const parsedContentNote = JSON.parse(item?.content_note);
-    return parsedContentNote;
-  } else {
-    return null; // or a default value
-  }
-};
 
 const WorkFlowSteps = ({
   item,
@@ -165,9 +150,14 @@ const WorkFlowSteps = ({
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    extractDateOrTime(item),
+    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      item?.numeric_unit !== 'Day of the week selection' &&
+      item?.numeric_unit !== 'Month' &&
+      item?.numeric_unit !== 'Day' &&
+      item?.content_note,
+    // &&
+    // JSON.parse(item?.content_note),
   );
-
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day of the week selection' &&
@@ -192,6 +182,10 @@ const WorkFlowSteps = ({
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
   const [selectedDateField, setSelectedDateField] = useState(null);
+  const [formData, setFormData] = useState({});
+  const [fields, setFields] = useState([]);
+  const [mapping, setMapping] = useState('');
+
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
     setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
@@ -253,18 +247,20 @@ const WorkFlowSteps = ({
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [error, setError] = React.useState('');
-
+  const [loading, setLoading] = useState(false);
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
 
   const isFocused = useIsFocused();
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     const source =
       responseWorkFlows?.data?.workorder_workflow
-        .find(
+        ?.find(
           workflow =>
             workflow?.work_order_workflow_id === item?.work_order_workflow_id,
         )
@@ -293,13 +289,13 @@ const WorkFlowSteps = ({
     conpanyId,
   ) => {
     try {
-      let localAttachFun = await insertattachmentlistFn(
-        item,
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
+      // let localAttachFun = await insertattachmentlistFn(
+      //   item,
+      //   inpObj,
+      //   localfileattachmentscompressed,
+      //   localfileattachmentsoriginal,
+      //   conpanyId,
+      // );
 
       const res = await PostAttachMediaAsync(inpObj);
 
@@ -344,7 +340,9 @@ const WorkFlowSteps = ({
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
-      uuid: '',
+      uuid_uuid: uuid_id,
+      id: uuid_id,
+      isConnected: isConnected,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -377,7 +375,7 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    const options = {quality: 0.1, base64: true, fixOrientation: true};
+    const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
@@ -538,13 +536,13 @@ const WorkFlowSteps = ({
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    await insertattachmentlistFn(
-      selectedStep,
-      newObj,
-      localinpObj.file_path,
-      localinpObj.compressed_uri,
-      companyId,
-    );
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
     await PostAttachMediaAsync(inpObj);
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
       updateStepComplete(item?.workorder_step_id, false);
@@ -620,15 +618,17 @@ const WorkFlowSteps = ({
   const handleTextChange = (inpttext, newitem, inputType) => {
     newitem.content_note = inpttext;
     setText(inpttext);
-    if (inputType === 'email') {
+
+    if (inputType === 'Enter Email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
       if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
         setError('Please enter a valid email address');
       } else {
         setError('');
       }
     }
-    if (inputType === 'tel') {
+    if (inputType === 'Enter Phone') {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
 
@@ -763,12 +763,10 @@ const WorkFlowSteps = ({
           updateStepComplete(item?.workorder_step_id, false);
           item.step_complete = 1;
           setSoftRelaodCheck(!softRelaodCheck);
-          forwardworkflowfun(it);
         } else {
           updateStepComplete(item?.workorder_step_id, true);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
-          forwardworkflowfun(it);
         }
       });
     } catch (error) {}
@@ -813,10 +811,11 @@ const WorkFlowSteps = ({
     addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
   };
 
-  React.useEffect(() => {
-    handleGetData();
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails, handleGetData]);
+  // React.useEffect(() => {
+  //   Alert.alert('Note');
+  //   handleGetData();
+  //   getWorkOrdersDetails();
+  // }, [getWorkOrdersDetails, handleGetData]);
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {
@@ -877,9 +876,7 @@ const WorkFlowSteps = ({
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
-    await addNoteByIdsInLocal(res);
-    forwardworkflowfun(it);
-    // setIsNoteDeleteState(false);
+    // await addNoteByIdsInLocal(res);
   };
 
   React.useEffect(() => {
@@ -1008,9 +1005,9 @@ const WorkFlowSteps = ({
   };
   function formatDateUnit(numeric_unit) {
     if (numeric_unit === 'Month/Day/Year') {
-      return 'MMMM Do, YYYY';
+      return 'MM/DD/YYYY';
     } else if (numeric_unit === 'Day/Month/Year') {
-      return 'Do, MMMM YYYY';
+      return 'DD/MM/YYYY';
     }
   }
   function formatDateUnit2(numeric_unit) {
@@ -1021,7 +1018,7 @@ const WorkFlowSteps = ({
     } else if (numeric_unit === 'Year') {
       return 'YYYY';
     } else if (numeric_unit === 'Month/Year') {
-      return 'MMMM, YYYY';
+      return 'MMMM/YYYY';
     }
   }
 
@@ -1115,6 +1112,441 @@ const WorkFlowSteps = ({
       </View>
     );
   };
+
+  async function convertBlobToBase64(pdfBlob) {
+    // Check if pdfBlob is a valid Blob
+    if (!(pdfBlob instanceof Blob)) {
+      throw new TypeError('Expected pdfBlob to be a Blob');
+    }
+
+    // Create a Promise that resolves with the ArrayBuffer
+    const arrayBuffer = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+      reader.readAsArrayBuffer(pdfBlob);
+    });
+
+    // Convert the ArrayBuffer to base64
+    const base64Data = Buffer.from(arrayBuffer).toString('base64');
+
+    return base64Data;
+  }
+  const HandleUpdateFields = (textObj, textName, field_values) => {
+    if (!textObj || !field_values) return;
+
+    const isValidField =
+      textObj?.constructor?.name === 't' ||
+      textObj?.constructor?.name === 'PDFTextField';
+
+    if (!isValidField) return;
+
+    const updatedText = field_values
+      ?.find(item => item?.uuid === textName)
+      ?.value?.toString();
+
+    if (updatedText) {
+      textObj.setText(updatedText);
+    }
+  };
+
+  const HandleUpdateCheckBox = useCallback((exObj, exName, data) => {
+    if (!exObj || !data) return;
+
+    const isValidCheckBox =
+      exObj.constructor?.name === 'PDFCheckBox' ||
+      exObj.constructor?.name === 't';
+
+    if (!isValidCheckBox) return;
+
+    const matchedItem = data?.find(item => item?.uuid === exName);
+
+    if (matchedItem?.value === 'Checked') {
+      exObj.check();
+    }
+  }, []);
+
+  const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+    setLoading(true);
+
+    try {
+      // Fetch PDF mapping fields
+      const response = await getPdfmapping_fields(
+        sono,
+        stepId,
+        woworkflowId,
+        workFlowId,
+      );
+
+      if (!response?.success || !response?.data?.length) {
+        console.error('PDF mapping fields fetch failed or no data available.');
+        return;
+      }
+
+      // Create a new merged PDF document
+      const mergedPdfDoc = await PDFDocument.create();
+
+      for (const item of response.data) {
+        const pdfDoc = await PDFDocument.load(item?.pdf);
+        const form = pdfDoc.getForm();
+
+        form.getFields().forEach(field => {
+          const fieldName = field.getName();
+          const fieldType = field.constructor.name;
+
+          try {
+            if (fieldType === 'PDFTextField') {
+              HandleUpdateFields(
+                form.getTextField(fieldName),
+                fieldName,
+                item?.field_values,
+              );
+            } else if (fieldType === 'PDFCheckBox') {
+              HandleUpdateCheckBox(
+                form.getCheckBox(fieldName),
+                fieldName,
+                item?.field_values,
+              );
+            }
+          } catch (error) {
+            console.error(`Error updating field "${fieldName}":`, error);
+          }
+        });
+
+        // Merge the updated PDF into the final document
+        const updatedPdfBytes = await pdfDoc.save();
+        const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+        const copiedPages = await mergedPdfDoc.copyPages(
+          updatedPdfDoc,
+          updatedPdfDoc.getPageIndices(),
+        );
+        copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+      }
+
+      // Define the generated PDF file path
+      const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+      // Delete existing file if it exists
+      if (await RNFS.exists(generatedPdfPath)) {
+        await RNFS.unlink(generatedPdfPath);
+      }
+
+      // Save the merged PDF document
+      const mergedPdfBytes = await mergedPdfDoc.save();
+      const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+      await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
+
+      // Open the saved PDF file and set the PDF path
+      await FileViewer.open(generatedPdfPath);
+      setPdfPath(generatedPdfPath);
+    } catch (error) {
+      console.error('Error processing the PDF:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  async function getPdfmapping_fields(
+    workorderId,
+    step,
+    workorder_workflow_id,
+    workflow_id,
+  ) {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+
+    try {
+      // Execute main database fetches in parallel
+      const [
+        workOrder,
+        workflowSteps,
+        workOrderWorkflowStep,
+        workflowStepDetails,
+        assignmentData,
+        sponsorData,
+      ] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+              [workorderId, workorder_workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+              [step],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE technician_code = ?',
+              [techCode],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM sponsor WHERE sponsor_id = ?',
+              [sponsor_id],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch customer and contact data in parallel
+      const [customerData, contactData] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM customer WHERE customer_id = ?',
+              [workOrder.customer_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No customer found'),
+              error => reject(error),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No contact found'),
+              error => reject(error),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch choices and notes data in parallel
+      const [choicesRes, noteSummary] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step_choice WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM note WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch mapping fields data
+      const mappings = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
+            [108],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0));
+              } else {
+                reject('No mapping found for the provided master_form_id');
+              }
+            },
+            error => reject(error),
+          );
+        });
+      });
+
+      if (!mappings) {
+        return {
+          success: false,
+          data: {},
+          reason: `Mapping for sponsor ${sponsor_id} not found`,
+        };
+      }
+
+      let pdfMappingFields;
+      try {
+        pdfMappingFields =
+          typeof mappings.pdf_mapping_fields === 'string'
+            ? JSON.parse(mappings.pdf_mapping_fields)
+            : mappings.pdf_mapping_fields;
+      } catch (error) {
+        return {
+          success: false,
+          data: {},
+          reason: 'Invalid JSON format in pdf_mapping_fields.',
+        };
+      }
+
+      if (!Array.isArray(pdfMappingFields)) {
+        return {
+          success: false,
+          data: {},
+          reason: 'pdf_mapping_fields must be an array.',
+        };
+      }
+
+      const mappingsFields = [];
+      for (const field of pdfMappingFields) {
+        let fieldValue = '';
+        const fieldName = field?.name || field;
+
+        switch (field?.table_name) {
+          case 'customer':
+            fieldValue = customerData?.[field.field_name] ?? null;
+            break;
+          case 'work_order':
+            fieldValue = workOrder?.[field.field_name] ?? null;
+            break;
+          case 'contact':
+            fieldValue = contactData?.[field.field_name] ?? null;
+            break;
+          case 'assignment':
+            fieldValue = assignmentData?.[field.field_name] ?? null;
+            break;
+          case 'sponsor':
+            fieldValue = sponsorData?.[field.field_name] ?? null;
+            break;
+          case 'workflow':
+            let masterFieldName =
+              field.step_type_field !== 'Input Value'
+                ? field.name.replace(/_[^_]*$/, '')
+                : field.name;
+
+            const matchedStep = workflowSteps.find(
+              step => step.master_form_field === masterFieldName,
+            );
+            const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+
+            const woStep = workOrderWorkflowStep.find(
+              step => step.workflow_step_id === stepId,
+            );
+            if (
+              field.step_type_field === 'Input Value' &&
+              woStep?.content_note
+            ) {
+              fieldValue = woStep.content_note;
+            } else if (field.step_type_field === 'Comment') {
+              let note;
+              if (woStep) {
+                note = noteSummary?.find(
+                  note =>
+                    String(note.reference_id) ===
+                    String(woStep?.work_order_workflow_step_id),
+                );
+              }
+              fieldValue = note?.notes;
+            } else if (
+              ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+            ) {
+              let choices;
+              if (['Yes', 'No'].includes(field?.step_type_field)) {
+                choices = choicesRes.find(
+                  choic =>
+                    choic.workflow_step_id === stepId &&
+                    choic.response === field?.step_type_field,
+                );
+              } else {
+                const parts = field.name.split('_');
+                const optionPart = parts.pop();
+                choices = choicesRes.find(
+                  choic =>
+                    choic.workflow_step_id === stepId &&
+                    choic.response === optionPart,
+                );
+              }
+
+              if (woStep && choices) {
+                const choiceId = Number(woStep.choice_result);
+                fieldValue =
+                  choices.workflow_step_choice_id === choiceId ? 'Checked' : '';
+              }
+            }
+            break;
+        }
+
+        field.value = fieldValue;
+      }
+
+      try {
+        const pdfContent = mappings.original_path_url
+          ? await ReadFilesFromLocalStorage(mappings.original_path_url)
+          : null;
+
+        mappingsFields.push({
+          workflows: workflowStepDetails,
+          name: 'ranson',
+          pdf: pdfContent
+            ? pdfContent.toString()
+            : mappings.pdf
+            ? mappings.pdf.toString()
+            : null,
+          field_values: pdfMappingFields,
+        });
+      } catch (error) {
+        console.error('Error reading file from local storage:', error);
+      }
+
+      return {success: true, data: mappingsFields};
+    } catch (error) {
+      return {success: false, data: {}, reason: error.message};
+    }
+  }
 
   return (
     <View
@@ -1210,7 +1642,7 @@ const WorkFlowSteps = ({
                               ...route.params,
                               item: localdbnotes,
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -1246,7 +1678,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -1338,7 +1770,7 @@ const WorkFlowSteps = ({
                     </Text>
 
                     <Image
-                      source={require('../../assets/Images/AddMain.png')}
+                      source={require('../../assets/Images/new-plus.png')}
                       style={styles.newplusImg(iconSize)}
                     />
                   </View>
@@ -1540,7 +1972,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -1576,7 +2008,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -2072,113 +2504,6 @@ const WorkFlowSteps = ({
                     </View>
                   </View>
                 )}
-
-              {item.numeric_type === 'Date' &&
-                item.numeric_unit === 'Timeframe' && (
-                  <View>
-                    <View>
-                      {/* Second Line */}
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginTop: 8,
-                        }}>
-                        <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
-                          <View
-                            style={{
-                              height: 45,
-                              width: 155,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 10,
-                              borderColor: Colors.bgColor,
-                            }}>
-                            {localDateAndTime?.selectedStartDate ? (
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                {localDateAndTime?.selectedStartDate}
-                              </Text>
-                            ) : (
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                Input Date (M/D/Y)
-                              </Text>
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                        <View
-                          style={{
-                            marginLeft: 10,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            // borderRadius: 8,
-                          }}>
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            And
-                          </Text>
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => setEndDateModalIsVisible(true)}>
-                          <View
-                            style={{
-                              marginLeft: 10,
-                              height: 45,
-                              width: 155,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 10,
-                              borderColor: Colors.bgColor,
-                            }}>
-                            {localDateAndTime?.selectedEndDate ? (
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                {localDateAndTime?.selectedEndDate}
-                              </Text>
-                            ) : (
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                Input Date (M/D/Y)
-                              </Text>
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      </View>
-                      {/* Third Line */}
-                    </View>
-                  </View>
-                )}
               {item?.numeric_type === 'Date/Time' &&
                 item?.numeric_unit === 'Select multiple Dates' && (
                   <View>
@@ -2401,7 +2726,6 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 8,
-                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -2427,16 +2751,14 @@ const WorkFlowSteps = ({
                       </TouchableOpacity>
                       <View
                         style={{
-                          // marginLeft: 10,
+                          marginLeft: 10,
                           height: 45,
                           width: 90,
                           borderWidth: 1,
-
                           backgroundColor: 'white',
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
-                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedStartTime &&
                         localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -2491,7 +2813,6 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
                           localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -2534,7 +2855,6 @@ const WorkFlowSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
-                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedEndTime &&
                         localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -2591,7 +2911,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2656,7 +2976,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -2698,20 +3018,12 @@ const WorkFlowSteps = ({
                         ? 'none'
                         : 'flex',
                   },
-                  ,
                 ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
-                  <View
-                    style={{
-                      display:
-                        item.numeric_unit === 'Timeframe' &&
-                        item.numeric_type === 'Time'
-                          ? 'none'
-                          : 'flex',
-                    }}>
+                  <View>
                     <TextInput
                       style={WorkFlowStyles.txtInptStyle3(
-                        item?.numeric_type === 'General Fields',
+                        item?.numeric_type === 'Text Field',
                       )}
                       editable={true}
                       onChangeText={Inpttext =>
@@ -2728,13 +3040,6 @@ const WorkFlowSteps = ({
                       onBlur={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
-                      keyboardType={
-                        item?.numeric_type === 'Date' ||
-                        item?.numeric_type === 'Time' ||
-                        item?.numeric_type !== 'General Fields'
-                          ? 'numeric'
-                          : 'default'
-                      }
                     />
                   </View>
                   {/* <View style={WorkFlowStyles.customtxtinptView}> */}
@@ -2765,7 +3070,7 @@ const WorkFlowSteps = ({
                     </View>
                   )}
 
-                  <View>
+                  <View style={WorkFlowStyles.customtxtinptView}>
                     <TouchableOpacity
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
@@ -2775,230 +3080,19 @@ const WorkFlowSteps = ({
                         <View
                           style={{
                             height: 30,
-                            width: (WINDOWWIDTH * 27) / 100,
+                            // width: (WINDOWWIDTH * 27) / 100,
+                            width: 'auto',
+                            paddingHorizontal: 8,
+                            // padding: 8,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             borderRadius: 8,
-                            marginLeft: 1,
+                            // marginLeft: 1,
                             justifyContent: JustifyContentProps.CONTENTCENTER,
                           }}>
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL,
-                                fontSize,
-                              ),
-                            }}>
-                            {item.numeric_unit}
-                          </Text>
-                        </View>
-                      ) : item.numeric_unit === 'Timeframe' &&
-                        item.numeric_type === 'Time' ? (
-                        // <View style={WorkFlowStyles.customTextInputsecsound}>
-                        //   <Text
-                        //     style={{
-                        //       textAlign: 'center',
-                        //       letterSpacing: 0.5,
-                        //       fontSize: increaseFontSize(
-                        //         FontsValues.SEMISMALL,
-                        //         fontSize,
-                        //       ),
-                        //     }}>
-                        //     This is timeframe
-                        //   </Text>
-                        // </View>
-
-                        <View>
-                          <View
-                            style={{
-                              flex: 1,
-                              width: (WINDOWWIDTH * 95) / 100,
-                              flexDirection: 'row',
-                              // justifyContent: 'space-around',
-                              // alignItems: 'center',
-                              // backgroundColor: 'red',
-                              marginTop: 3,
-                            }}>
-                            <TouchableOpacity
-                              onPress={() => setStartTimeModalIsVisible(true)}>
-                              <View
-                                style={{
-                                  height: 40,
-                                  width: (WINDOWWIDTH * 22) / 100,
-
-                                  borderWidth: 1,
-                                  backgroundColor: 'white',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  borderColor: Colors.bgColor,
-
-                                  borderRadius: 8,
-                                }}>
-                                {localDateAndTime?.selectedStartTime &&
-                                localDateAndTime?.selectedStartTime.length ===
-                                  2 ? (
-                                  <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      // paddingHorizontal: 5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    }}>
-                                    {localDateAndTime?.selectedStartTime[0]}
-                                  </Text>
-                                ) : (
-                                  <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    }}>
-                                    Input Time
-                                  </Text>
-                                )}
-                              </View>
-                            </TouchableOpacity>
-                            <View
-                              style={{
-                                marginLeft: 8,
-                                height: 40,
-                                // paddingHorizontal: 15,
-                                width: (WINDOWWIDTH * 16) / 100,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderColor: Colors.bgColor,
-                                borderRadius: 10,
-                              }}>
-                              {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length ===
-                                2 ? (
-                                <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
-                                  {localDateAndTime?.selectedStartTime[1]}
-                                </Text>
-                              ) : (
-                                <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
-                                  AM/PM
-                                </Text>
-                              )}
-                            </View>
-                            <View
-                              style={{
-                                marginLeft: 8,
-                                // height: 36,
-                                // width: 80,
-                                // borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-
-                                // borderRadius: 8,
-                              }}>
-                              <Text
-                                style={{
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                To
-                              </Text>
-                            </View>
-                            <TouchableOpacity
-                              onPress={() => setEndTimeModalIsVisible(true)}>
-                              <View
-                                style={{
-                                  height: 40,
-                                  marginLeft: 8,
-                                  // paddingHorizontal: 20,
-                                  width: (WINDOWWIDTH * 22) / 100,
-                                  borderWidth: 1,
-                                  backgroundColor: 'white',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  borderRadius: 10,
-                                  borderColor: Colors.bgColor,
-                                }}>
-                                {localDateAndTime?.selectedEndTime &&
-                                localDateAndTime?.selectedEndTime.length ===
-                                  2 ? (
-                                  <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    }}>
-                                    {localDateAndTime?.selectedEndTime[0]}
-                                  </Text>
-                                ) : (
-                                  <Text
-                                    style={{
-                                      fontSize: 15,
-                                      letterSpacing: 0.5,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                    }}>
-                                    Input Time
-                                  </Text>
-                                )}
-                              </View>
-                            </TouchableOpacity>
-                            <View
-                              style={{
-                                marginLeft: 10,
-                                height: 40,
-                                // paddingHorizontal: 15,
-                                width: (WINDOWWIDTH * 17) / 100,
-                                borderWidth: 1,
-                                backgroundColor: 'white',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                borderColor: Colors.bgColor,
-                                borderRadius: 10,
-                              }}>
-                              {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
-                                <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
-                                  {localDateAndTime?.selectedEndTime[1]}
-                                </Text>
-                              ) : (
-                                <Text
-                                  style={{
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
-                                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                  }}>
-                                  AM/PM
-                                </Text>
-                              )}
-                            </View>
-                          </View>
-                          {/* Second Line */}
-
-                          {/* Third Line */}
-                        </View>
-                      ) : item.numeric_unit !== 'Timeframe' &&
-                        item.numeric_type === 'Time' ? (
-                        <View style={WorkFlowStyles.customTextInputsecsound}>
-                          <Text
-                            style={{
-                              textAlign: 'center',
-                              letterSpacing: 0.5,
                               fontSize: increaseFontSize(
                                 FontsValues.SEMISMALL,
                                 fontSize,
@@ -3028,62 +3122,6 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {/* {contentState && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-                <ScrollView>
-                  <View style={WorkFlowStyles.attachmentView}>
-                    <View key={item.attachment_list}>
-                      <WorkFlowAttachments
-                        key={item.attachment_list}
-                        media={item.attachment_list}
-                        route={route}
-                        // data={imageget}
-                        showPdfFun={showPdfFun}
-                      />
-                    </View>
-                  </View>
-                  {imageViewExpanded && item.attachment_list.length > 1 && (
-                    <View style={Workorderstyles.mainexpandimagetagView}>
-                      {chunkArray(item.attachment_list.slice(5), 5).map(
-                        (chunk, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map(it => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it.ID}>
-                                <TouchableOpacity
-                                  onPress={() => NavigateToImage(it)}>
-                                  <Image
-                                    source={{uri: it.thumbnail}}
-                                    style={Workorderstyles.imageStyle(iconSize)}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        ),
-                      )}
-                      {imageViewExpanded === true && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(false)}>
-                          <Icon
-                            name={IconNames.CHEVRONUPOUTLINE}
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                            color={Colors.black2}
-                            style={Workorderstyles.imgLstIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </ScrollView>
-              </View>
-            )} */}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -3281,7 +3319,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3317,7 +3355,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3457,6 +3495,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -3493,6 +3532,65 @@ const WorkFlowSteps = ({
               </View>
             ) : (
               ''
+            )}
+
+            {loading ? (
+              <TouchableOpacity>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: '#E9EBEC',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                    }}>
+                    <ActivityIndicator size="small" color={Colors.blue7} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() =>
+                  onFormSubmit(
+                    item?.workflow_step_id,
+                    item?.work_order_workflow_id,
+                    item?.workflow_id,
+                  )
+                }>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: '#E9EBEC',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                      borderColor: 'black',
+                      borderWidth: 1,
+                    }}>
+                    <Text style={{color: 'black', letterSpacing: 0.5}}>
+                      View Form
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
             )}
           </View>
         ) : ContentTypes.TABLE === item.type ? (
@@ -3591,7 +3689,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3627,7 +3725,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3810,7 +3908,7 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/statusList.png')}
+                    source={require('../../assets/Images/statusimg.png')}
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
@@ -3894,7 +3992,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -3930,7 +4028,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4157,15 +4255,27 @@ const WorkFlowSteps = ({
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/No_Step.png')}
+                    source={require('../../assets/Images/yesnoimg.png')}
                     style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
-                    <View>
+                    <View
+                      style={{
+                        paddingHorizontal: 5,
+                        // justifyContent: 'center',
+                        // alignItems: 'center',
+                      }}>
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
+                          // width: '75%',
+                          // width: (WINDOWWIDTH * 50) / 100,
+                          width:
+                            orientation === Varaitions.LANDSCAPE
+                              ? '80%'
+                              : '75%',
+                          // maxWidth: '100%',
+                          // paddingHorizontal: 4,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
@@ -4247,7 +4357,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4283,7 +4393,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4374,77 +4484,80 @@ const WorkFlowSteps = ({
               formHorizontal={true}
               animation={true}
               style={WorkFlowStyles.topradio}>
-              {item.step_choice.map((obj, i) => (
-                <TouchableOpacity
-                  key={i}
-                  onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
-                  <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
-                    <RadioButton labelVertical={true} key={i}>
-                      <RadioButtonInput
-                        obj={obj}
-                        index={i}
-                        isSelected={
-                          obj.choice_id === Number(item.choice_result)
-                        }
-                        onPress={() =>
-                          handleRadioYesNoButtonPress(obj.choice_id)
-                        }
-                        borderWidth={1}
-                        buttonInnerColor={Colors.black3}
-                        buttonOuterColor={
-                          obj.choice_id === Number(item.choice_id)
-                            ? Colors.black3
-                            : Colors.black3
-                        }
-                        buttonSize={20}
-                        buttonOuterSize={25}
-                        buttonStyle={WorkFlowStyles.btnstyle}
-                        buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                      />
+              {item.step_choice
+                .sort((a, b) => (a.response === 'Yes' ? -1 : 1))
+                .map((obj, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
+                    <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                      <RadioButton labelVertical={true} key={i}>
+                        <RadioButtonInput
+                          obj={obj}
+                          index={i}
+                          isSelected={
+                            obj.choice_id === Number(item.choice_result)
+                          }
+                          onPress={() =>
+                            handleRadioYesNoButtonPress(obj.choice_id)
+                          }
+                          borderWidth={1}
+                          buttonInnerColor={Colors.black3}
+                          buttonOuterColor={
+                            obj.choice_id === Number(item.choice_id)
+                              ? Colors.black3
+                              : Colors.black3
+                          }
+                          buttonSize={20}
+                          buttonOuterSize={25}
+                          buttonStyle={WorkFlowStyles.btnstyle}
+                          buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
+                        />
 
-                      <RadioButtonLabel
-                        obj={obj}
-                        index={i}
-                        labelStyle={WorkFlowStyles.yesnobtn}
-                        labelWrapStyle={{}}
-                        label="testing"
-                      />
+                        <RadioButtonLabel
+                          obj={obj}
+                          index={i}
+                          labelStyle={WorkFlowStyles.yesnobtn}
+                          labelWrapStyle={{}}
+                          label="testing"
+                        />
 
-                      {i === 0 ? (
-                        orientation === Varaitions.LANDSCAPE ? (
+                        {obj.response === 'Yes' ? (
+                          orientation === Varaitions.LANDSCAPE ? (
+                            <Text style={WorkFlowStyles.onelineText(fontSize)}>
+                              {' '}
+                              Yes
+                            </Text>
+                          ) : (
+                            <View style={WorkFlowStyles.selectedView}>
+                              <Text
+                                style={WorkFlowStyles.yesSelected(fontSize)}>
+                                Yes
+                              </Text>
+                              {/* <Text style={WorkFlowStyles.selected(fontSize)}>
+                                selected
+                              </Text> */}
+                            </View>
+                          )
+                        ) : orientation === Varaitions.LANDSCAPE ? (
                           <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {' '}
-                            Yes the step is selected
+                            No
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                              Yes the step is{' '}
+                              No
                             </Text>
-                            <Text style={WorkFlowStyles.selected(fontSize)}>
+                            {/* <Text style={WorkFlowStyles.selected(fontSize)}>
                               selected
-                            </Text>
+                            </Text> */}
                           </View>
-                        )
-                      ) : orientation === Varaitions.LANDSCAPE ? (
-                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
-                          {' '}
-                          No the step is not selected
-                        </Text>
-                      ) : (
-                        <View style={WorkFlowStyles.selectedView}>
-                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
-                            No the step is not
-                          </Text>
-                          <Text style={WorkFlowStyles.selected(fontSize)}>
-                            selected
-                          </Text>
-                        </View>
-                      )}
-                    </RadioButton>
-                  </View>
-                </TouchableOpacity>
-              ))}
+                        )}
+                      </RadioButton>
+                    </View>
+                  </TouchableOpacity>
+                ))}
             </RadioForm>
             {localdbnotes?.length > 0 && (
               <View>
@@ -4654,7 +4767,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -4690,7 +4803,7 @@ const WorkFlowSteps = ({
                               item: item?.notes
                                 ?.workorder_workflow_step_notes[0],
                               flag: false, // Add flag: true to params
-                              isDetailsNotes: false,
+                              isDetailsNotes: true,
                               navigateTwoStop: true,
                               handleDetailsSelectedNoteId: null,
                               newFigmaScreens:
@@ -5302,20 +5415,9 @@ const styles = StyleSheet.create({
   newplusImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 2.5,
-    marginLeft: 8,
-    resizeMode: 'contain',
-  }),
-  newplusImgADD: iconSize => ({
-    height: increaseIconSize(15, iconSize),
-    width: increaseIconSize(15, iconSize),
-    justifyContent: 'center',
-    // marginBottom: 10,
     marginTop: 2,
-    // marginLeft: 12,
-    // resizeMode: 'contain',
+    marginLeft: 12,
+    resizeMode: 'contain',
   }),
   attachContentFlex: {flexDirection: 'row'},
   attachContentSub: {

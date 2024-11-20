@@ -9,6 +9,7 @@ import {
   TextInput,
   FlatList,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -49,8 +50,12 @@ const CreateContactModal = ({
   cidNo,
   setNewContact,
   contactObj,
+  editContactModal,
+  editData,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phNum, setPhNum] = useState('');
@@ -249,19 +254,33 @@ const CreateContactModal = ({
     setLastName('');
   };
 
+  // useEffect(() => {
+  //   if (contactObj !== undefined && Object?.keys(contactObj).length > 0) {
+  //     setFirstName(contactObj.name ?? '');
+  //     setLastName(contactObj.name ?? '');
+  //     setPhNum(contactObj.telephone ?? '');
+  //     setEmail(contactObj.email ?? '');
+  //   } else {
+  //     setFirstName('');
+  //     setLastName('');
+  //     setPhNum('');
+  //     setEmail('');
+  //   }
+  // }, [contactObj]);
+
   useEffect(() => {
-    if (contactObj !== undefined && Object?.keys(contactObj).length > 0) {
-      setFirstName(contactObj.name ?? '');
-      setLastName(contactObj.name ?? '');
-      setPhNum(contactObj.telephone ?? '');
-      setEmail(contactObj.email ?? '');
+    if (editData !== undefined && Object?.keys(editData).length > 0) {
+      setFirstName(editData.name ?? '');
+      setLastName(editData.name ?? '');
+      setPhNum(editData.telephone ?? '');
+      setEmail(editData.email ?? '');
     } else {
       setFirstName('');
       setLastName('');
       setPhNum('');
       setEmail('');
     }
-  }, [contactObj]);
+  }, [editData]);
 
   // useEffect(() => {
 
@@ -279,10 +298,8 @@ const CreateContactModal = ({
     if (validate) {
       const custdata = {
         // customer_id: `${cidNo}`,
-        customer_id: contactObj?.customer_id
-          ? contactObj?.customer_id
-          : `${cidNo}`,
-        contact_id: contactObj?.contact_id ? contactObj?.contact_id : 0,
+        customer_id: editData?.customer_id ? editData?.customer_id : `${cidNo}`,
+        contact_id: editData?.contact_id ? editData?.contact_id : 0,
         name: `${firstName}`,
         address: '',
         address_2: '',
@@ -296,6 +313,7 @@ const CreateContactModal = ({
         country: '',
         contacts_additional_fields: {},
       };
+
       const network = await InternetConnectionCheck();
       let responseData = {};
       let Type;
@@ -304,37 +322,81 @@ const CreateContactModal = ({
       } else {
         Type = 'Edit';
       }
-      if (network) {
-        responseData = await CustomerContactAsyn(custdata);
+      // if (network) {
+      //   setLoading(true);
+      //   responseData = await CustomerContactAsyn(custdata);
 
-        custdata.contact_id = responseData?.data?.contact_id;
+      //   custdata.contact_id = responseData?.data?.contact_id;
 
-        const resContactSave = await DbContactSave(
-          custdata,
-          responseData?.data?.contact_id, //needmax contact id +1
-          Type,
-        );
-        // setcustContacts(responseData?.data);
-        // if (responseData.success) {
-      } else {
-        const getmaxContactId = await getContactId();
+      //   const resContactSave = await DbContactSave(
+      //     custdata,
+      //     responseData?.data?.contact_id, //needmax contact id +1
+      //     Type,
+      //   );
+      //   // setcustContacts(responseData?.data);
+      //   // if (responseData.success) {
+      // } else {
+      //   const getmaxContactId = await getContactId();
 
-        custdata.contact_id = getmaxContactId?.data;
+      //   custdata.contact_id = getmaxContactId?.data;
 
-        const resContactSave = await DbContactSave(
-          custdata,
-          custdata.contact_id, //needmax contact id +1
-          Type,
-        );
+      //   const resContactSave = await DbContactSave(
+      //     custdata,
+      //     custdata.contact_id, //needmax contact id +1
+      //     Type,
+      //   );
+      // }
+
+      try {
+        setLoading(true); // Show loader before making the API call
+
+        if (network) {
+          const responseData = await CustomerContactAsyn(custdata);
+
+          custdata.contact_id = responseData?.data?.contact_id;
+
+          const resContactSave = await DbContactSave(
+            custdata,
+            responseData?.data?.contact_id, // need max contact id +1
+            Type,
+          );
+        } else {
+          const getmaxContactId = await getContactId();
+
+          custdata.contact_id = getmaxContactId?.data;
+
+          const resContactSave = await DbContactSave(
+            custdata,
+            custdata.contact_id, // need max contact id +1
+            Type,
+          );
+        }
+
+        // Show success spinner after saving
+        setSuccess(true);
+
+        // Hide success spinner after a delay (optional)
+        setTimeout(() => setSuccess(false), 1000); // spinner shows for 3 seconds
+        setNewContact(custdata);
+        // // }
+        setFirstName('');
+        setLastName('');
+        setPhNum('');
+        setEmail('');
+        closeModalAndNavigateBack();
+      } catch (error) {
+        console.error('Error during API call:', error);
+      } finally {
+        setLoading(false); // Hide initial loading spinner after API call is completed
       }
 
-      setNewContact(custdata);
-      // // }
-      setFirstName('');
-      setLastName('');
-      setPhNum('');
-      setEmail('');
-      closeModalAndNavigateBack();
+      // setNewContact(custdata);
+      // // // }
+      // setFirstName('');
+      // setLastName('');
+      // setPhNum('');
+      // setEmail('');
+      // closeModalAndNavigateBack();
       // handleReset();
     }
   };
@@ -366,6 +428,28 @@ const CreateContactModal = ({
       .catch(error => {});
   };
 
+  useEffect(() => {
+    if (editContactModal === true) {
+      setFirstName(editData.name);
+      setLastName('LastName');
+      setPhNum(editData.telephone);
+      setEmail(editData.email);
+    }
+  }, [
+    editContactModal,
+    editData,
+    editData?.email,
+    editData?.name,
+    editData?.telephone,
+  ]);
+
+  const resetFields = () => {
+    setFirstName('');
+    setLastName('');
+    setPhNum('');
+    setEmail('');
+  };
+
   // const handleDocument = async () =>{
   //   try {
   //     const res = await DocumentPicker.pick({
@@ -389,19 +473,26 @@ const CreateContactModal = ({
         propagateSwipe={true}
         visible={handleModal}>
         <TouchableOpacity
-          onPress={closeModalAndNavigateBack}
+          onPress={() => {
+            closeModalAndNavigateBack();
+            resetFields();
+          }}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText(fontSize)}>
-                      Create Contact
+                    <Text style={styles.headerText}>
+                      {editContactModal ? 'Edit Contact' : 'Create Contact'}
                     </Text>
                   </View>
 
-                  <TouchableOpacity onPress={closeModalAndNavigateBack}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      closeModalAndNavigateBack();
+                      resetFields();
+                    }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
@@ -545,15 +636,27 @@ const CreateContactModal = ({
                       IconUrl={CancelIcon}
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={closeModalAndNavigateBack}
+                      textStyle={styles.buttonText}
+                      onClick={() => {
+                        closeModalAndNavigateBack();
+                        resetFields();
+                      }}
                     />
                   </View>
                   <View>
                     <CustomButton
                       btnStyle={styles.customBtn}
-                      IconUrl={SaveIcon}
-                      text={Strings.SAVE}
+                      IconUrl={loading ? '' : SaveIcon}
+                      text={
+                        loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          Strings.SAVE
+                        )
+                      }
                       iconStyle={styles.iconSaveStyle}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={() => handleSaveData()}

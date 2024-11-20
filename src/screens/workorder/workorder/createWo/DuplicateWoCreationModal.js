@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -47,6 +48,10 @@ import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/Co
 import {insertAndStepForWorkflow} from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+
+import Icon from 'react-native-vector-icons/Ionicons';
+import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -65,12 +70,13 @@ const DuplicateWoCreationModal = ({
   const [techn, setTech] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
-  // const [workOrderId, setWorkOrderId] = useState(null);
+  const [workOrderId, setWorkOrderId] = useState(null);
   const [woWf, setWoWf] = useState(
     selectedWork.map((item, index) => {
       return item?.work_order_workflow_id;
     }),
   );
+
   const [equipKey, setEquipKey] = useState([
     {value: 'AC Unit', key: 1},
     {value: 'Heaters', key: 2},
@@ -83,6 +89,8 @@ const DuplicateWoCreationModal = ({
   const [selectedEquip, setSelectedEquip] = useState([]);
   const [eqId, setEqId] = useState([]);
 
+  let orientation = HandleModeChange();
+
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
     const stringArray = workflowIDs.map(number => String(number));
@@ -90,10 +98,11 @@ const DuplicateWoCreationModal = ({
 
     const techIDs = selectedTech.map(item => item.user_id);
     const tech = techIDs.map(number => Number(number));
+
     setTectUserId(tech);
 
     const SelectedEqKey = selectedEquip.map((item, index) => {
-      return item.key;
+      return item.equipment_type;
     });
 
     const selectedEquipmentIds = eqData
@@ -107,19 +116,21 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
+
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
+
         if (res || res1 || res2) {
           setTech(res);
           setWork(res1);
           setEqData(res2);
-          const EquipKeyData = res2.map((item, index) => {
-            return item.equipment_type;
-          });
-          const UpdatedEquip = equipKey.filter(item =>
-            EquipKeyData.includes(item.key),
-          );
-          setEquipments(UpdatedEquip);
+          // const EquipKeyData = res2.map((item, index) => {
+          //   return item.equipment_type;
+          // });
+          // const UpdatedEquip = equipKey.filter(item =>
+          //   EquipKeyData.includes(item.key),
+          // );
+          setEquipments(res2);
         }
       } catch (error) {}
     };
@@ -133,24 +144,29 @@ const DuplicateWoCreationModal = ({
     const data = {
       workorder_id: `${cID}`,
       workorders_workflow: woWf,
-      technician_id: techUserId[0],
+      technician_code: techUserId[0],
       equipments: eqId,
     };
 
     const network = await InternetConnectionCheck();
+
     if (network) {
       const responseData = await CreateDuplicateAsyn(data);
 
-      if (responseData.success === true) {
-        DbWorkOrderDuplicate(responseData?.data?.workorderResponse);
-        // setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
-        await insertData(
+      if (responseData?.success === true) {
+        // Alert.alert('entered');
+        DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
+        setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
+
+        let newdata = await insertData(
           selectedWork,
           responseData?.data?.workorderResponse?.work_order_id,
           user,
           Today,
         );
+
         handleDuplicateModal();
+
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -160,8 +176,11 @@ const DuplicateWoCreationModal = ({
               responseData?.data?.workorderResponse?.interface_number,
             custNo: responseData?.data?.workorderResponse?.customer_id,
             customerName: responseData?.data?.workorderResponse?.name,
-            customerDesc: responseData?.data?.workorderResponse?.note,
+            customerDesc: '',
             jobStatus: responseData?.data?.workorderResponse?.status,
+            // cookies: params?.cookies,
+            // attachment: item?.attachments,
+            woObject: responseData?.data?.workorderResponse,
           },
           navigation: navigation,
         });
@@ -300,6 +319,7 @@ const DuplicateWoCreationModal = ({
                 notes: it?.workflow_name || '',
                 workflow_id: it?.workflow_id,
               });
+
               if (woworkflowres.success) {
                 workorder_workflow_id = woworkflowres.data.woworkflowId;
               }
@@ -445,9 +465,9 @@ const DuplicateWoCreationModal = ({
           }}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
+              <View style={CustomerModalStyles.viewAlign1(orientation)}>
                 <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
+                  <View style={CustomerModalStyles.viewAlign33(orientation)}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <CustomText
                         txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
@@ -455,16 +475,28 @@ const DuplicateWoCreationModal = ({
                       />
                     </View>
 
-                    <View>
+                    <View style={{}}>
                       <TouchableOpacity
                         onPress={() => {
                           handleDuplicateModal();
+                        }}
+                        style={{
+                          // backgroundColor: 'orange',
+                          height: 40,
+                          width: 40,
+                          justifyContent: 'center',
+                          alignItems: 'center',
                         }}>
-                        <Image
+                        <Icon
+                          name={'close'}
+                          size={20}
+                          style={{height: 20, width: 20, marginBottom: 10}}
+                        />
+                        {/* <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={CustomerModalStyles.closeIcon(iconSize)}
-                        />
+                        /> */}
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -594,7 +626,7 @@ const DuplicateWoCreationModal = ({
                           </View>
 
                           <View>
-                            <Text>{item.value}</Text>
+                            <Text>{item.equipment_type}</Text>
                           </View>
                         </View>
                       );
@@ -674,7 +706,7 @@ const styles = StyleSheet.create({
 
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '80%',
+    width: '77%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,

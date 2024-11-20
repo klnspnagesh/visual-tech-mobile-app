@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   Linking,
+  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
@@ -19,8 +20,14 @@ import {
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION} from '../../utils/constants';
+import {
+  BOTTOM_TAB_NAVIGATION,
+  Varaitions,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
@@ -30,6 +37,22 @@ const logout = '../../assets/Images/logout.png';
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
+  let orientation = HandleModeChange();
+
+  // const deleteTechFormDetails = async () => {
+  //   if (props.techItem.length > 1) {
+  //     const removeDetailsTech = deleteWoAssignment(
+  //       props.selectedId,
+  //       props.woId,
+  //     );
+  //     if (removeDetailsTech === true) {
+  //       Alert.alert('Deleted successfully');
+  //       // props.props3;
+  //     }
+  //   } else {
+  //     Alert.alert('Atleast one technician is needed');
+  //   }
+  // };
   return (
     <View>
       <Modal
@@ -42,9 +65,9 @@ const TechnicianModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
+              <View style={CustomerModalStyles.viewAlign1(orientation)}>
                 <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
+                  <View style={CustomerModalStyles.viewAlign3(orientation)}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <Image
                         source={CustomerImg}
@@ -92,7 +115,19 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 70,
+                            // width: 70,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 60 : 70,
+                            // paddingHorizontal:
+                            //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            paddingHorizontal:
+                              props?.techItem?.length === 1
+                                ? orientation === Varaitions.LANDSCAPE
+                                  ? 20
+                                  : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
+                                : orientation === Varaitions.LANDSCAPE
+                                ? 10
+                                : 10, // Adjust these values as needed
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -129,7 +164,18 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 100,
+                            // paddingHorizontal:
+                            //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 130 : 100,
+                            paddingHorizontal:
+                              props?.techItem?.length === 1
+                                ? orientation === Varaitions.LANDSCAPE
+                                  ? 20
+                                  : (WINDOWWIDTH * 10) / 100 // Adjust these values as needed
+                                : orientation === Varaitions.LANDSCAPE
+                                ? 10
+                                : 10, // Adjust these values as needed
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -153,50 +199,48 @@ const TechnicianModal = ({...props}) => {
                           </Text>
                           <Image
                             source={require(ChatImg)}
-                            style={{marginLeft: 8}}
+                            style={{marginLeft: 4, resizeMode: 'contain'}}
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                      // onPress={() => {
-                      //   navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                      //     screen: 'INFO_CUSTOMER',
-                      //     params: {
-                      //       ...props,
-                      //     },
-                      //   });
-                      // }}
-                      >
-                        <View
-                          style={{
-                            height: 30,
-                            width: 155,
-                            borderWidth: 1,
-                            borderRadius: 6,
-                            borderColor: 'black',
-                            marginBottom: 8,
-                            flexDirection: 'row',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            backgroundColor: '#E9EBEC',
-                          }}>
-                          <Text
+                      {props.techItem.length === 1 ? (
+                        ''
+                      ) : (
+                        <TouchableOpacity onPress={props.deleteTechFormDetails}>
+                          <View
                             style={{
-                              textAlign: 'center',
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              height: 30,
+                              paddingHorizontal:
+                                orientation === Varaitions.LANDSCAPE ? 10 : 8,
+                              // width:
+                              //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
+                              borderWidth: 1,
+                              borderRadius: 6,
+                              borderColor: 'black',
+                              marginBottom: 8,
+                              flexDirection: 'row',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              backgroundColor: '#E9EBEC',
                             }}>
-                            Remove From Wo
-                          </Text>
-                          <Image
-                            source={require(logout)}
-                            style={{marginLeft: 8}}
-                          />
-                        </View>
-                      </TouchableOpacity>
+                            <Text
+                              style={{
+                                textAlign: 'center',
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALL,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Remove From Wo
+                            </Text>
+                            <Image
+                              source={require(logout)}
+                              style={{marginLeft: 8}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   </View>
 

@@ -48,6 +48,7 @@ const Search = ({
           borderColor,
           borderBottomColor,
           borderBottomWidth,
+          top:9
         },
         containerStyle,
       ]}>

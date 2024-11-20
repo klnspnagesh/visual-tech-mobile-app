@@ -15,7 +15,7 @@ export const localdbStepSummary = async () => {
               (tx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO workflow_step(sponsor_id,step_required,workflow_id, workflow_step_id, step_name , step_location , step_type , numeric_type , numeric_unit, equipment_required, step_question, step_instructions , step_attachments , share_customer , share_knowledge_base, image_required, note_required, transcript_allowed, read_data_plate, transcribe_video , allow_live_recording, category , group_number , group_sub_number , integration_field , notification_contacts,template) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO workflow_step(sponsor_id,step_required,workflow_id, workflow_step_id, step_name , step_location , step_type , numeric_type , numeric_unit, equipment_required, step_question, step_instructions , step_attachments , share_customer , share_knowledge_base, image_required, note_required, transcript_allowed, read_data_plate, transcribe_video , allow_live_recording, category , group_number , group_sub_number , integration_field , notification_contacts,template,master_form_field) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     [
                       item.sponsor_id ? item.sponsor_id : 0,
                       item.step_required ? item.step_required : false,
@@ -44,6 +44,7 @@ export const localdbStepSummary = async () => {
                       item.integration_field,
                       item.notification_contacts,
                       item.template,
+                      item.master_form_field,
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {
@@ -52,7 +53,7 @@ export const localdbStepSummary = async () => {
                   );
                 } else {
                   tx.executeSql(
-                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?   WHERE sponsor_id=? AND workflow_id=? AND workflow_step_id=?',
+                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?,master_form_field=?   WHERE sponsor_id=? AND workflow_id=? AND workflow_step_id=?',
                     [
                       item.step_name,
                       item.step_location,
@@ -77,6 +78,7 @@ export const localdbStepSummary = async () => {
                       item.integration_field,
                       item.notification_contacts,
                       item.template,
+                      item.master_form_field,
                       item.sponsor_id ? item.sponsor_id : 0,
                       item.workflow_id ? item.workflow_id : 0,
                       item.workflow_step_id ? item.workflow_step_id : 0,

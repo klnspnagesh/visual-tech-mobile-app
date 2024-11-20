@@ -14,7 +14,12 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -52,6 +57,9 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: 'black',
+    width: (WINDOWWIDTH * 70) / 100,
+
+    textAlign: 'center',
   }),
   woNumView: {
     flex: 1,
@@ -67,8 +75,12 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEditmainView: {
     flexDirection: 'row',
-
+    // padding: 5,
+    // backgroundColor: 'red',
     // paddingVertical: 4,
+    height: 37,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 6,
   },
   required: {
@@ -94,7 +106,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
   savebtn: {alignItems: 'center', justifyContent: 'center'},
-  emailIcon: {padding: 3},
+  emailIcon: {padding: 3, marginRight: 10},
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontWeight: FontWeight.WEIGHT_600,
@@ -232,7 +244,7 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     // color: Colors.black,
     letterSpacing: 0.5,
@@ -260,14 +272,15 @@ const CreateWoUiStyles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
-  starfields: {
-    color: 'red',
-    marginLeft: 2,
-  },
 
   StarMandateaddfields: {
     color: 'red',
     marginTop: 3,
+  },
+  starfields: {
+    color: 'red',
+    marginLeft: 2,
+    // marginTop: 3,
   },
   item: {
     borderColor: Colors.black,
@@ -366,6 +379,12 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
+  headingcontactText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+  }),
   headingPhoneText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     // letterSpacing: 0.5,
@@ -377,6 +396,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'gray',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    width: (WINDOWWIDTH * 60) / 100,
   }),
 
   headingTextCc: fontSize => ({
@@ -490,6 +510,8 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   extrafieldText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    marginLeft: 3,
+    // backgroundColor: 'red',
   }),
   addFields: {
     paddingHorizontal: 13,
@@ -502,12 +524,13 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEquipNbrView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
 
-  custDropdown: {
+  custDropdown: orientation => ({
     marginTop: 10,
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
     // width: '92%',
-  },
+    // paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 10,
+  }),
   InfoView: {
     flexDirection: 'row',
     marginTop: 4,
@@ -528,28 +551,33 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     fontSize: 12,
   },
-  wocreateInputView: custNameErr => ({
+  wocreateInputView: (custNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
-  custTechNameView: TechError => ({
+  custTechNameView: (TechError, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
-    width: (windowWidth * 93) / 100,
+    height: 'auto',
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // paddingVertical: 10,
   }),
   contactInputView: ContactErr => ({
     marginTop: 4,
@@ -562,34 +590,51 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custReasonView: reasonErr => ({
+  custReasonView: (reasonErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custdateInputView: dateErr => ({
+  custdateInputView: (dateErr, orientation) => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    height: 36,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
+    borderWidth: 1,
+    borderColor: dateErr ? Colors.requiredRed : Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
+  custscheduleddateInputView: scheduledDate_Err => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
-    borderColor: dateErr ? Colors.requiredRed : Colors.TXTINPT,
+    borderColor: scheduledDate_Err ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custtimeInputView: timeErr => ({
+  custtimeInputView: (timeErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
     borderWidth: 1,
     borderColor: timeErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -598,25 +643,28 @@ const CreateWoUiStyles = StyleSheet.create({
 
   // custtimeInputView
 
-  custdiscInputView: (discriptionErr, inputHeights) => ({
+  custdiscInputView: (discriptionErr, inputHeights, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     // height: Math.max(40, inputHeights['0000'] || 36),
     height: 'auto',
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
 
-  custnameInputView: custNameErr => ({
+  custnameInputView: (custNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 93) / 100,
+    // width: (windowWidth * 93) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -627,16 +675,18 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: '4%',
   },
 
-  wonameInputView: woNameErr => ({
+  wonameInputView: (woNameErr, orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
-    width: (windowWidth * 93) / 100,
+    height: 'auto',
+    // width: (windowWidth * 93) / 100,
+    width: '100%',
     borderWidth: 1,
     borderColor: woNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor: 'red',
   }),
 
   CcnameInputView: validationErrors => ({
@@ -651,13 +701,17 @@ const CreateWoUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custAdditionalFields: highlightedFields => ({
+  custAdditionalFields: (highlightedFields, orientation) => ({
     marginLeft: 10,
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (windowWidth * 60) / 100,
+    // width: (WINDOWWIDTH * 60) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 55) / 100
+        : (WINDOWWIDTH * 60) / 100,
     borderWidth: 1,
     // backgroundColor: 'green',
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
@@ -667,19 +721,23 @@ const CreateWoUiStyles = StyleSheet.create({
   textinputIcon: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    width: '100%',
   },
   edgeiconStyle: {
     justifyContent: 'center',
     alignItems: 'center',
   },
-  custEquipNbrInput: fontSize => ({
+  custEquipNbrInput: (fontSize, orientation) => ({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 4,
+    paddingVertical: 0,
+    // backgroundColor: 'orange',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    // backgroundColor: 'orange',
   }),
   descText: {
     flex: 1,
@@ -1270,6 +1328,7 @@ const CreateWoUiStyles = StyleSheet.create({
   custContact: {
     justifyContent: 'center',
     alignItems: 'center',
+    width: '100%',
   },
   rowView: {flexDirection: 'row'},
   contactRow: {
@@ -1281,21 +1340,21 @@ const CreateWoUiStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
   iconImg: {
-    marginTop: 3,
+    // marginTop: 3,
     // justifyContent: 'center',
     // alignItems: 'center',
   },
   marginView: {marginTop: 4},
-  custContactBorderView: {
+  custContactBorderView: orientation => ({
     paddingHorizontal: 5,
-    height: 80,
-    width: (WINDOWWIDTH * 93) / 100,
+    height: 'auto',
+    // backgroundColor: 'red',
+    width: orientation === Varaitions.LANDSCAPE ? '96%' : '92%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
-    justifyContent: 'center',
-    // alignItems: 'center',
-  },
+    padding: 5,
+  }),
   customerNameView: {marginLeft: 5},
   mainContactView: {
     flexDirection: 'row',
@@ -1319,7 +1378,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: '100%',
+    width: windowHeight,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,
@@ -1429,7 +1488,7 @@ const CreateWoUiStyles = StyleSheet.create({
   contactSubText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    lineHeight: 11,
+    // lineHeight: 11,
   }),
 });
 export default CreateWoUiStyles;

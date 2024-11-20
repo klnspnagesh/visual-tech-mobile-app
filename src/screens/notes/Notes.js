@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -52,6 +53,7 @@ const Notes = ({route, navigation}) => {
     EsLintIssue,
     custnotes,
     isCustomerNotes,
+    isDetailsNotes,
   } = route.params;
 
   const {fontSize, iconSize} = useFontSize();
@@ -99,15 +101,10 @@ const Notes = ({route, navigation}) => {
           return note; // Keep the note unchanged
         }
       });
-      setNoteListforFilter(updatedNoteList);
       setallNoteList(updatedNoteList);
     } else {
       setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -183,7 +180,7 @@ const Notes = ({route, navigation}) => {
 
     const source =
       responseWorkFlows?.data?.workorder_workflow
-        .find(
+        ?.find(
           workflow =>
             workflow?.work_order_workflow_id ===
             route?.params?.work_order_workflow_id,
@@ -224,7 +221,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setallNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -247,7 +244,7 @@ const Notes = ({route, navigation}) => {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
@@ -265,23 +262,38 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            setNoteListforFilter(detailnotes);
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
   }, [custNo]);
 
-  React.useEffect(() => {
-    custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
-    // getdetailspageNotes();
-  }, [getcustomerpageNotes, getdetailspageNotes]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (custnotes === true) {
+        // Alert.alert('called');
+        getcustomerpageNotes();
+      } else {
+        getdetailspageNotes();
+      }
+      // Optional cleanup if needed
+      return () => {
+        // Cleanup code if necessary
+      };
+    }, [custnotes, getcustomerpageNotes, getdetailspageNotes]),
+  );
+
+  // React.useEffect(() => {
+  //   custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
+  //   // getdetailspageNotes();
+  // }, [custnotes, getcustomerpageNotes, getdetailspageNotes]);
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
@@ -293,7 +305,7 @@ const Notes = ({route, navigation}) => {
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
-                style={NotesStyles.IconLeftMargin}
+                style={NotesStyles.IconLeftMarginnotes}
               />
             </TouchableOpacity>
           ) : (
@@ -302,7 +314,7 @@ const Notes = ({route, navigation}) => {
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
-                style={NotesStyles.IconLeftMargin}
+                style={NotesStyles.IconLeftMarginnotes}
               />
             </TouchableOpacity>
           )}
@@ -335,19 +347,22 @@ const Notes = ({route, navigation}) => {
                   interfacenumber: sono,
                   custNo: custNo,
 
-                  // customerName:
-                  //   route?.params?.custItem?.Customer?.name,
+                  customerName: route?.params?.custItem?.Customer?.name
+                    ? route?.params?.custItem?.Customer?.name
+                    : customerName,
                   // work_order_workflow_id: 0,
                   // workorder_step_id: 0,
 
                   action: Strings.WORKORDERNOTE,
                   flag: true,
-                  isCustomerNotes: false,
+                  isCustomerNotes: isCustomerNotes,
                   isWorkflowsAdd: true,
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
                   identifier: isCustomerNotes,
+                  isDetailsNotes: isDetailsNotes,
+                  // custnotes: true,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
                 navigation: navigation,
@@ -366,21 +381,27 @@ const Notes = ({route, navigation}) => {
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
             <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
-              {`${Strings.WORKORDER3}${sono}`}
+              {/* {`${Strings.WORKORDER3}${sono}`} */}
+
+              {isCustomerNotes === true
+                ? `${customerName} #${route?.params?.custNo}`
+                : `${Strings.WORKORDER3}${sono}`}
             </Text>
           </View>
           <View>
             <Text
-              style={[
-                NotesStyles.jobStatusStyle(fontSize),
-                {color: getColor()},
-              ]}>
+              style={{
+                alignSelf: alignProps.FLEXEND,
+                marginRight: 1,
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                color: Colors.blue7,
+              }}>
               {prevStatus}
             </Text>
           </View>
         </View>
         <View
-          style={[NotesStyles.bottomLine, {borderBottomColor: getColor()}]}
+          style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
@@ -409,20 +430,22 @@ const Notes = ({route, navigation}) => {
               item={item}
               params={route.params}
               action={false}
+              custNo={custNo}
               // refresh={isFocused}
+              isCustomerNotes={isCustomerNotes}
               selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
-              // isDetailsNotes={true}
+              isDetailsNotes={isDetailsNotes}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-              numberOfLinesTwo={true}
+              numberOfLinesTwo={false}
             />
           )}
         />
         {/* ) : (
           // Display Loader when WoData is null
- 
+
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

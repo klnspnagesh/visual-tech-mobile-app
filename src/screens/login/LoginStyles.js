@@ -19,6 +19,7 @@ import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 const Loginstyles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor: Colors.white,
     height: WINDOWHEIGHT,
   },
   checkboxStyle: {
@@ -45,6 +46,17 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     borderBottomWidth: 1,
+    paddingHorizontal: 5,
+    marginTop: 5,
+    borderBottomColor: Colors.shadowColor,
+  }),
+  customTIResetstyle: fontSize => ({
+    height: 40,
+    backgroundColor: Colors.customTxInpt,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    // borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
@@ -231,13 +243,18 @@ const Loginstyles = StyleSheet.create({
   copyrightView: {
     top: WINDOWHEIGHT / 3.9,
   },
-  pinforgot: {
+  pinforgot: (orientation, usePasswordLogin) => ({
     marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent:
+      usePasswordLogin === true
+        ? JustifyContentProps.SPACEBETWEEN
+        : orientation === Varaitions.LANDSCAPE
+        ? JustifyContentProps.FLEXEND
+        : JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
-  },
+  }),
   copyright: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -293,6 +310,19 @@ const Loginstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.white,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP2
+        : UpdateAppModal.MARGNTOP3,
+  }),
+
+  forgottext: (orientation, fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    textAlign: alignProps.ITEMSCENTER,
+    color: Colors.white,
+    letterSpacing: 1,
     marginTop:
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGNTOP2

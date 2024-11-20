@@ -18,6 +18,7 @@ import {
   BOTTOM_TAB_NAVIGATION,
   Status,
   Varaitions,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -28,12 +29,14 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {EventRegister} from 'react-native-event-listeners';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = React.useState([]);
+  const [collapsableValue, setcollapsableValue] = React.useState(false);
 
   let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
@@ -67,6 +70,12 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   React.useEffect(() => {
     custData();
   }, []);
+
+  const expandAllCustomersHandle = async () => {
+    setcollapsableValue(!collapsableValue);
+    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
+  };
+
   return (
     <SafeAreaView>
       <View>
@@ -94,12 +103,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 style={{
                   flex: 1,
                   flexDirection: FlexProps.DIRECTIONROW,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  // justifyContent: 'space-between',
+                  justifyContent: 'space-between',
                 }}>
-                <View style={styles.custTitleView}>
-                  <TouchableOpacity>
+                <View style={styles.custTitleView(orientation)}>
+                  <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
                     <View style={{flexDirection: 'row'}}>
                       <Text numberOfLines={1} style={styles.title1(fontSize)}>
                         {item.name}
@@ -111,35 +118,30 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     </View>
                   </TouchableOpacity>
                 </View>
+                <View style={styles.rightSideView}>
+                  {/* required code */}
+                  {/* {route?.custItem?.status === Status.COMPLETED ? ( */}
+                  {route?.status === 'COMPL' ? (
+                    ''
+                  ) : (
+                    <View>
+                      {title === Strings.TITLECUSTINFO ? (
+                        <TouchableOpacity onPress={handleIconPress}>
+                          <Icon
+                            name={'pencil'}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.shadow}
+                            style={{height: 24, width: 24}}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        ''
+                      )}
+                    </View>
+                  )}
+                </View>
               </View>
             ))}
-          </View>
-          <View
-            style={{
-              // flex: 1,
-              // alignSelf: 'flex-end',
-              width: '5%',
-              alignItems: 'center',
-            }}>
-            {/* required code */}
-            {route?.custItem?.status === Status.COMPLETED ? (
-              ''
-            ) : (
-              <View>
-                {title === Strings.TITLECUSTINFO ? (
-                  <TouchableOpacity onPress={handleIconPress}>
-                    <Icon
-                      name={'pencil'}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      color={Colors.shadow}
-                      style={{height: 24, width: 24}}
-                    />
-                  </TouchableOpacity>
-                ) : (
-                  ''
-                )}
-              </View>
-            )}
           </View>
           {/* <View style={styles.flexDir}>
             {title === Strings.TITLELIBRARY && (
@@ -163,11 +165,13 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
-  custTitleView: {
-    width: '85%',
+  custTitleView: orientation => ({
+    // width: (WINDOWWIDTH * 85) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '70%',
     justifyContent: 'center',
     alignItems: 'center',
-  },
+    // backgroundColor: 'red',
+  }),
   line: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
@@ -190,7 +194,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 4,
+    marginTop: 5,
     marginLeft: 3,
   }),
   title1: fontSize => ({
@@ -198,15 +202,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.4,
-    justifyContent: 'center',
   }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: paddingValues.PADDING_10,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
-    // width: WINDOWWIDTH,
-    height: 36,
+    width: '100%',
+    height: 30,
+    // backgroundColor: 'red',
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -216,7 +220,7 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    // marginVertical: 5,
+    marginVertical: 5,
   }),
   mainView: {marginTop: 20},
   pencilIconView: iconSize => ({
@@ -228,18 +232,29 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
-    // paddingHorizontal: 10,
-    // width: (WINDOWWIDTH * 95) / 100,
-    width: '90%',
-    // justifyContent: 'space-between',
+    // width: WINDOWWIDTH,
+    justifyContent: 'space-between',
   },
   backButtonView: {
-    width: '5%',
+    // width: (WINDOWWIDTH * 8) / 100,
+    height: 30,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    // backgroundColor: 'green',
     alignItems: 'center',
+    paddingHorizontal: 7,
   },
   rightSideView: {
     // width: (WINDOWWIDTH * 10) / 100,
-    // justifyContent: 'center',
-    // alignItems: 'center',
+    // width: '100%',
+    height: 30,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    // backgroundColor: 'violet',
   },
+  pencilIcon: orientation => ({
+    height: 40,
+    width: 40,
+    // backgroundColor: 'red',
+  }),
 });

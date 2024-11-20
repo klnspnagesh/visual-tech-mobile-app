@@ -7,63 +7,129 @@ import {
   DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
+import {
+  addTransactionInUUID,
+  UpdateTransactionIdInUUID,
+  UpdateTransactionInUUID,
+} from './uuidOperations';
+import NetInfo from '@react-native-community/netinfo';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+  UpdateTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 
-// export const postTagsAsync = async InpObj => {
-
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
-//         APIMETHODS.GET,
-//         'https://dev-api.9packsoftware.com/tag/name/' + InpObj,
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//       )
-//       .then(resp => resp.json())
-//       .then(resJson => {
-
-//         return resJson;
-//       })
-//       .catch(_err => {
-
-//       });
-//     return res;
-//   } catch (error) {}
-// };
-export const postTagsAsync = async InpObj => {
+export const getTagsAsync = async inputObj => {
   try {
-    // Get user token from storage
     const token = await getUserFromStorageAsync(TOKEN);
-
-    // Fetch data from API
-    const response = await RNFetchBlob.config({
+    const res = await RNFetchBlob.config({
       trusty: true,
-    }).fetch(
-      APIMETHODS.GET,
-      `https://dev-api.9packsoftware.com/tag/name/${InpObj}`, // Using template literals for URL
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        `https://vtapi-dev.azurewebsites.net/workorder/GlobalSearch/{query}?query=${inputObj}`,
+
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
+
+export const postTagsAsync = async (inputObj, uuid) => {
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    await addTransactionInUUID(inputObj, uuid);
+
+    const requestUrl = DEV_NINEPACK_URL + '/tag/addTagUuid';
+    const obj = {
+      device_local_db_id: 1,
+      device_id: 1,
+      action: 'post',
+      uuid: uuid,
+      reference_type: inputObj?.referenceType,
+      data: {
+        work_order_id: inputObj?.work_order_id,
+        referenceType: inputObj?.referenceType,
+        referenceId: inputObj?.referenceId,
+        name: inputObj?.name,
+        color: inputObj?.color,
       },
+    };
+
+    await insertTransactionFun(
+      'tags',
+      'Add',
+      0, // Zero
+      isConnected,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(inputObj),
+      isConnected,
     );
 
-    // Check if response status is OK
-    if (response.info().status === 200) {
-      // Parse response JSON
+    const transId = await getTransactionIdFun(uuid);
+
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuid,
+    );
+
+    if (!isConnected) {
+      const res = await createandUpdateTagFn(inputObj, uuid);
+      return res;
+    } else {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
+      const response = await fetch(requestUrl, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(obj),
+      });
+
       const responseData = await response.json();
 
-      return responseData; // Return response data
-    } else {
-      // Handle other HTTP status codes if needed
-      return null; // Return null or throw an error
+      if (responseData?.success === true) {
+        const res = await createandUpdateTagFn(
+          responseData?.data?.tag?.tagsResponse,
+          uuid,
+        );
+
+        await UpdateTransactionFun(
+          isConnected ? true : false,
+          responseData?.data?.tag?.tagsResponse != null &&
+            responseData?.data?.tag?.tagsResponse?.tag_id != null
+            ? Number(responseData?.data?.tag?.tagsResponse?.tag_id)
+            : 0, // zero
+          uuid, // Client-TransactionId
+          responseData?.data ? JSON.stringify(responseData?.data) : null,
+        );
+
+        await UpdateTransactionInUUID(
+          responseData?.data?.tag,
+          transId[0].transaction_id, // Client-TransactionId
+          uuid,
+        );
+
+        return res;
+      } else {
+      }
     }
   } catch (error) {
-    return null; // Return null or throw an error
+    throw error;
   }
 };

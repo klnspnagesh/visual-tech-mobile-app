@@ -6,6 +6,8 @@ import {
   TouchableHighlight,
   Text,
   Alert,
+  FlatList,
+  ScrollView,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -29,7 +31,17 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {
+  alignProps,
+  FontsFamily,
+  FontsValues,
+  FontWeight,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+  JustifyContentProps,
+  LettersSpacing,
+} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
@@ -47,18 +59,21 @@ import NavButton from '../../../assets/Images/Navigation-Button.png';
 import LocationImage from '../../../assets/Images/location_main.png';
 import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -67,8 +82,6 @@ const WoList = ({item, params, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  // const [custName, setCustName] = React.useState('');
-  // const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -76,18 +89,14 @@ const WoList = ({item, params, navigation}) => {
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
-  // const [custPhone, setcustPhone] = React.useState('');
-  // const [latitude, setLatitude] = React.useState('');
-  // const [longitude, setLongitude] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
-  // const isInMemoryBoardExist = async wId => {
-  //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
-  //   return flag;
-  // };
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
+  const [isNavigating, setIsNavigating] = React.useState(false);
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -152,6 +161,74 @@ const WoList = ({item, params, navigation}) => {
     // }
   };
 
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+
+            const filteredData = memoryNoteData;
+
+            let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    selectassignment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectassignment]);
+
+  const selectassignment = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM assignment where work_order_id=?',
+          [item.id],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            setwoScheduledDate(data[0]);
+            // resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
+  };
+
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
@@ -197,8 +274,6 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const showWorkOrdersHandle = React.useCallback(async val => {
-    // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-
     setwoViewExpanded(val);
   }, []);
 
@@ -217,9 +292,9 @@ const WoList = ({item, params, navigation}) => {
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
       const flag = await findByRecordeRcentViewExists(
-        10,
+        10, //viewType
         item?.id,
-        20,
+        100,
         item.id,
       );
 
@@ -255,7 +330,7 @@ const WoList = ({item, params, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
-            screen: Strings.DETAILS,
+            // screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
@@ -268,6 +343,7 @@ const WoList = ({item, params, navigation}) => {
               cookies: params?.cookies,
               attachment: item?.attachments,
               woObject: item,
+              screen: Strings.DETAILS,
             },
             navigation: navigation,
           });
@@ -283,8 +359,11 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameText2(fontSize)}>
                   {item?.name}
                 </Text>
-                <Text style={Workorderstyles.woNameTextname(fontSize)}>
-                  #{item?.interfacenumber}
+                <Text
+                  style={Workorderstyles.woNameTextname(fontSize)}
+                  numberOfLines={1}>
+                  #{item?.id}
+                  {/* #{item?.interfacenumber} */}
                 </Text>
               </View>
 
@@ -293,7 +372,7 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
+                      setSelectedItem({...item, type: 'WORKORDER'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -325,8 +404,30 @@ const WoList = ({item, params, navigation}) => {
               )}
 
               <View>
-                <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
+                <View
+                  style={{
+                    backgroundColor: Colors.todostatusbgColor,
+                    marginLeft: 3,
+                    height: 20,
+                    paddingHorizontal: 10,
+                    justifyContent: JustifyContentProps.CONTENTCENTER,
+                    alignItems: alignProps.ITEMSCENTER,
+                    borderRadius: 5,
+                    // width: 80,
+                  }}>
+                  <CustomText
+                    txtStyle={{
+                      color: Colors.blue7,
+                      fontSize: increaseFontSize(
+                        FontsValues.VERYSMALL,
+                        fontSize,
+                      ),
+                      fontFamily: FontsFamily.SOFIAPROREGULAR,
+                      letterSpacing: LettersSpacing.EMTIGHT,
+                      fontWeight: FontWeight.BOLD,
+                    }}
+                    text={item?.status}
+                  />
                 </View>
               </View>
             </View>
@@ -356,12 +457,18 @@ const WoList = ({item, params, navigation}) => {
 
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
-                <CustomText
-                  txtStyle={Workorderstyles.reqDate(fontSize)}
-                  text={moment(item.request_date).format(
-                    'h:mm A [on] MM/DD/YY',
-                  )}
-                />
+                <View style={{flexDirection: 'row'}}>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={woScheduledDate?.scheduled}
+                  />
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                      .format('h:mm A')
+                      .replace(':00', '')}
+                  />
+                </View>
               </View>
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.Customer?.id === undefined ||
@@ -377,11 +484,6 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setCustomerModalVisible(true, item);
-                      // setCustName(item?.Customer?.name);
-                      // setCustDesc(item?.Customer?.description);
-                      // setcustPhone(item?.Customer?.phone);
-                      // setLatitude(item?.Customer?.latitude || '38.8951');
-                      // setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
                     <Image
                       source={UserMainFill}
@@ -393,7 +495,7 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
-                        `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                        `https://www.google.com/maps?q=${item.Customer.latitude},${item.Customer.longitude}`,
                       )
                     }>
                     <Image
@@ -420,60 +522,28 @@ const WoList = ({item, params, navigation}) => {
 
             {woViewExpanded === true && (
               <View>
-                <View style={Workorderstyles.tagView}>
-                  {tagsArr?.slice(0, 5).map((it, index) => (
-                    <TagItems
-                      key={it.id}
-                      it={it}
-                      item={item}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                    />
-                  ))}
-                  {tagsArr?.length > 5 && !tagViewExpanded && (
-                    <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                      <Image
-                        source={EllipseHorizontal}
-                        style={Workorderstyles.threedots(iconSize)}
+                <ScrollView
+                  contentContainerStyle={{flexGrow: 1}}
+                  horizontal={false} // Allows vertical scrolling
+                  showsVerticalScrollIndicator={false} // Hide the scroll indicator
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      padding: 3,
+                    }}>
+                    {tagsArr.map(it => (
+                      <TagItems
+                        key={it.id}
+                        it={it}
+                        item={item}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
                       />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {tagViewExpanded && tagsArr?.length > 1 && (
-                  <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr?.slice(5), 5).map((chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.threeIconsRow}>
-                        {chunk.map(it => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            item={item}
-                            handlerClick={handlerClick}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-                        {rowIndex ===
-                          chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                          <TouchableOpacity
-                            onPress={() => settagViewExpanded(false)}>
-                            <Icon
-                              name={Strings.UPARROW}
-                              size={increaseIconSize(
-                                IconSizes.MEDIUM,
-                                iconSize,
-                              )}
-                              color={Colors.black2}
-                              style={Workorderstyles.ChevronupIcon}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
                     ))}
                   </View>
-                )}
+                </ScrollView>
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
@@ -503,12 +573,13 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.wrenchIconstyle(iconSize)}
                       />
                       <CustomText
+                        // numberOfLines={2}
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
                             : ''
-                        } (${item?.workflow_count})`}
+                        }  (${item?.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -646,25 +717,11 @@ const WoList = ({item, params, navigation}) => {
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
                                   }>
-                                  {it.file_type.startsWith('image/') ? (
-                                    <Image
-                                      source={{
-                                        uri: it?.file_path.includes('storage')
-                                          ? `file://${it?.file_path}`
-                                          : it?.file_path,
-                                      }}
-                                      style={Workorderstyles.imageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  ) : (
-                                    <Image
-                                      source={require('../../../assets/Images/videoimage.png')}
-                                      style={Workorderstyles.imageStyle(
-                                        iconSize,
-                                      )}
-                                    />
-                                  )}
+                                  <WoListAttachments
+                                    key={it}
+                                    data={it}
+                                    navigation={navigation}
+                                  />
                                 </TouchableOpacity>
                               </View>
                             ))}
@@ -712,28 +769,11 @@ const WoList = ({item, params, navigation}) => {
         }}
         navigation={navigation}
       />
-      {/* <CustomerModal
-        props={() => setCustomerModalVisible(false)}
-        props3={CustomerModalVisible}
-        custItem={item}
-        customerName={custName}
-        customerdesc={CustDesc}
-        custNo={CustNo}
-        Phone={custPhone}
-        latitude={latitude}
-        longitude={longitude}
-      /> */}
+
       <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
-        // customerName={custName}
-        // customerdesc={CustDesc}
-        // custNo={CustNo}
-        // Phone={custPhone}
-        // latitude={latitude}
-        // longitude={longitude}
         customerItem={item}
-        // params={DYNAMICHEADER}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
@@ -761,7 +801,8 @@ const WoList = ({item, params, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // removeItem={removeItem}
+          // wolisttype={true}
+          removeItem={removeItem}
           mBoardProps={{
             sono: item.id,
             custNo: item?.Customer?.id,

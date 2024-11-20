@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,8 @@ import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
 import {getcustomerWoAdditionalFieldsAync} from '../../../services/CreateWoService';
-import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
+import {getContactList} from '../../../services/CreateWoService';
+import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -51,9 +52,12 @@ const CustomerEditScreen = ({route, navigation}) => {
     address: false,
   });
   const [custAdditionalFields, setcustAdditionalFields] = React.useState([]);
+  const [editContactModal, setEditContactModal] = useState(false);
+  const [editData, setEditData] = useState();
+  const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
 
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
-  const BACK_ICON = require('../../../assets/Images/BackArrow.png');
+  const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
 
   const funExpand = item => {
     switch (item) {
@@ -89,10 +93,10 @@ const CustomerEditScreen = ({route, navigation}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
+          {item?.name}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
-          {item?.name}
         </Text>
         <TextInput
           style={styles.addInputStyle(
@@ -207,6 +211,24 @@ const CustomerEditScreen = ({route, navigation}) => {
     getCustomerDetailsById();
   }, [getCustomerDetailsById]);
 
+  useEffect(() => {
+    const getContactData = async () => {
+      try {
+        const res = await getContactList(custNo);
+        setcustomerAllContactsList(res);
+      } catch (error) {}
+    };
+    getContactData();
+  }, [custNo]);
+
+  const setNewContact = item => {
+    setcustomerAllContactsList(contactList => [item, ...contactList]);
+  };
+
+  const handleEditDetails = data => {
+    setEditData(data);
+  };
+
   return (
     <SafeAreaView>
       <View style={CreateWoUiStyles.custEditmainView}>
@@ -214,14 +236,28 @@ const CustomerEditScreen = ({route, navigation}) => {
           onPress={() => {
             navigation.goBack();
           }}>
-          <View style={CreateWoUiStyles.emailIcon}>
-            <Image source={BACK_ICON} />
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              // backgroundColor: 'red',
+            }}>
+            <Image
+              source={BACK_ICON}
+              size={10}
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: 25,
+                width: 25,
+              }}
+            />
           </View>
         </TouchableOpacity>
 
         <View style={CreateWoUiStyles.woNumView}>
           <TouchableOpacity>
-            <Text style={CreateWoUiStyles.woText(fontSize)}>
+            <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>
               {editCustName}
             </Text>
           </TouchableOpacity>
@@ -256,8 +292,8 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           {InfoViewExpanded === true && (
-            <View>
-              <View>
+            <View style={{width: '100%'}}>
+              <View style={{width: '100%'}}>
                 <View style={EquipmentUiStyles.EquipView}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -389,48 +425,63 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </TouchableOpacity>
           </View>
-          {ContactsViewExpanded === true && (
-            <View>
-              <View style={styles.contactsView}>
-                <View style={styles.contactsCard}>
-                  <View>
-                    <View style={styles.cardInnerView}>
-                      <View style={styles.cardFlexRow}>
-                        <View style={styles.UserIconView}>
-                          <Image
-                            source={require('../../../assets/Images/ChatUser.png')}
-                            style={WoDetailsStyles.contactImgView(iconSize)}
-                          />
-                        </View>
-                        <View style={styles.textsView}>
-                          <Text
-                            style={CreateWoUiStyles.headingTextNAME(fontSize)}>
-                            sudheer
-                          </Text>
-                          <Text
-                            style={CreateWoUiStyles.headingPhoneText(fontSize)}>
-                            9834754848
-                          </Text>
-                          <Text
-                            style={CreateWoUiStyles.headingEmailText(fontSize)}>
-                            sudheer80sdf@gmail.com
-                          </Text>
+
+          {ContactsViewExpanded === true &&
+            customerAllContactsList.slice(0, 1).map((data, index) => {
+              return (
+                <View>
+                  <View style={styles.contactsView}>
+                    <View style={styles.contactsCard}>
+                      <View>
+                        <View style={styles.cardInnerView}>
+                          <View style={styles.cardFlexRow}>
+                            <View style={styles.UserIconView}>
+                              <Image
+                                source={require('../../../assets/Images/ChatUser.png')}
+                                style={WoDetailsStyles.contactImgView}
+                              />
+                            </View>
+                            <View style={styles.textsView}>
+                              <Text
+                                style={CreateWoUiStyles.headingTextNAME(
+                                  fontSize,
+                                )}>
+                                {data?.name}
+                              </Text>
+                              <Text
+                                style={CreateWoUiStyles.headingPhoneText(
+                                  fontSize,
+                                )}>
+                                {data?.telephone}
+                              </Text>
+                              <Text
+                                style={CreateWoUiStyles.headingEmailText(
+                                  fontSize,
+                                )}>
+                                {data?.email}
+                              </Text>
+                            </View>
+                          </View>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setEditContactModal(!editContactModal);
+                              handleEditDetails(data);
+                            }}>
+                            <Icon
+                              name={'pencil'}
+                              size={IconSizes.SMALL}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.pencilIconView}
+                            />
+                          </TouchableOpacity>
                         </View>
                       </View>
-                      <TouchableOpacity>
-                        <Icon
-                          name={'pencil'}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.shadow}
-                          style={WoDetailsStyles.pencilIconView}
-                        />
-                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
-              </View>
-            </View>
-          )}
+              );
+            })}
+
           <TouchableOpacity>
             <View style={styles.addViewStyle}>
               <Image
@@ -458,6 +509,17 @@ const CustomerEditScreen = ({route, navigation}) => {
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
+
+      <CreateContactModal
+        handleModalContact={() => {
+          setEditContactModal(false);
+        }}
+        handleModal={editContactModal}
+        cidNo={custNo}
+        setNewContact={setNewContact}
+        editContactModal={editContactModal}
+        editData={editData}
+      />
     </SafeAreaView>
   );
 };
@@ -472,14 +534,15 @@ const styles = StyleSheet.create({
   contactsCard: {
     paddingHorizontal: 5,
     height: 70,
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '98%',
+
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
   },
   contactsView: {justifyContent: 'center', alignItems: 'center'},
   headerBottomLine: {
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
@@ -496,6 +559,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
+    paddingHorizontal: 4,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -522,6 +586,7 @@ const styles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 4,
     width: '35%',
+    paddingHorizontal: 10,
     // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
@@ -557,10 +622,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '99%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
+    // backgroundColor: 'red',
   }),
 });

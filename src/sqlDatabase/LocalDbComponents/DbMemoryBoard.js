@@ -20,7 +20,7 @@ export const localdbAllMemoryBoardData = async result => {
                 created_by = ?,
                 modified_by = ?,
                 sponsor_id = ?,
-                user_id = ?,
+                technician_code = ?,
                 view_type = ?,
                 reference_type = ?,
                 reference_id = ?,
@@ -33,7 +33,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.created_by,
                 item.modified_by,
                 item.sponsor_id,
-                item.user_id,
+                item.technician_code,
                 item.view_type,
                 item.reference_type,
                 item.reference_id,
@@ -51,7 +51,7 @@ export const localdbAllMemoryBoardData = async result => {
           } else {
             // If record doesn't exist, perform insert
             tx.executeSql(
-              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, technician_code, view_type, reference_type, reference_id, resolve, note,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
               [
                 item.recent_view_id,
                 item.created_date,
@@ -59,7 +59,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.created_by,
                 item.modified_by,
                 item.sponsor_id,
-                item.user_id,
+                item.technician_code,
                 item.view_type,
                 item.reference_type,
                 item.reference_id,

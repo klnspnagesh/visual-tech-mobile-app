@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import {
   Collapse,
@@ -14,7 +15,8 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MediacenterStyles from './MediacenterStyles';
-import {useIsFocused} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -56,6 +58,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -65,6 +68,7 @@ const Mediacenter = ({route, navigation}) => {
   const [wExpanded, setwExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
+
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
@@ -132,14 +136,18 @@ const Mediacenter = ({route, navigation}) => {
             }
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
-            const filteredData = memoryNoteData.filter(
-              item => item.reference_type !== 100,
-            );
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
+            setLoading(true);
+            const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
 
             // setSingeEntity(res);
+
             setmemoryBoardNote(res);
+            setLoading(false);
           } else {
             // Handle case when there are no results
           }
@@ -151,9 +159,15 @@ const Mediacenter = ({route, navigation}) => {
     });
   }, []);
 
-  React.useEffect(() => {
-    getMemoryInfo();
-  }, [getMemoryInfo]);
+  useFocusEffect(
+    React.useCallback(() => {
+      getMemoryInfo();
+    }, [getMemoryInfo]),
+  );
+
+  // React.useEffect(() => {
+  //   getMemoryInfo();
+  // }, [getMemoryInfo]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -208,6 +222,7 @@ const Mediacenter = ({route, navigation}) => {
       />
       {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
+
       <ScrollView>
         <Collapse
           isExpanded={GalleryExpanded}
@@ -222,23 +237,76 @@ const Mediacenter = ({route, navigation}) => {
                     style={MediacenterStyles.forwardIcon(iconSize)}
                   />
                   <Text style={MediacenterStyles.typeText(fontSize)}>
-                    Memory Board ({memoryBoardNote?.length})
+                    Memory Board
                   </Text>
                 </View>
               </View>
             </TouchableOpacity>
           </CollapseHeader>
+
           <CollapseBody>
-            <View style={{flex: 1, alignItems: 'center'}}>
-              {memoryBoardNote?.map((item, index) => (
-                <MemoryBoardNoteItem
-                  key={index}
-                  item={item}
-                  removeItem={removeItem}
-                />
-              ))}
-            </View>
+            {loading ? (
+              <View>
+                <WorkOrderSkeleton />
+              </View>
+            ) : memoryBoardNote.length > 0 ? (
+              <View style={{flex: 1, alignItems: 'center'}}>
+                {memoryBoardNote?.map((item, index) => (
+                  <MemoryBoardNoteItem
+                    key={index}
+                    item={item}
+                    removeItem={removeItem}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: (WINDOWWIDTH * 80) / 100,
+                }}>
+                <Text>No Memory Board data</Text>
+              </View>
+            )}
           </CollapseBody>
+
+          {/* <CollapseBody>
+            {loading === false ? (
+              memoryBoardNote.length > 0 ? (
+                <View style={{flex: 1, alignItems: 'center'}}>
+                  {memoryBoardNote?.map((item, index) => (
+                    <MemoryBoardNoteItem
+                      key={index}
+                      item={item}
+                      removeItem={removeItem}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginTop: (WINDOWWIDTH * 80) / 100,
+                  }}>
+                  <Text>No Memory Board data</Text>
+                </View>
+              )
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: (WINDOWWIDTH * 80) / 100,
+                }}>
+                <Text>No Memory Board data</Text>
+              </View>
+            )}
+          </CollapseBody> */}
         </Collapse>
         {/*
           <Collapse

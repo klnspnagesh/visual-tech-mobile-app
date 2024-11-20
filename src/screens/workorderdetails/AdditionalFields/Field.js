@@ -34,7 +34,7 @@ const Field = ({field}) => {
             paddingHorizontal:
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 2) / 100
-                : (WINDOWWIDTH * 2) / 100,
+                : (WINDOWWIDTH * 4) / 100,
             // backgroundColor: 'red',
             width:
               orientation === Varaitions.LANDSCAPE
@@ -46,14 +46,16 @@ const Field = ({field}) => {
             <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
             <View>
               {field.required === true ? (
-                <Text style={{color: 'red', marginLeft: 3}}>*</Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Text style={{color: 'red', marginLeft: 3}}>* </Text>
+                  <Text> : </Text>
+                </View>
               ) : (
                 <Text>{'  '}</Text>
               )}
             </View>
           </View>
           <View style={styles.selfTextField(orientation)}>
-            <Text> : </Text>
             <Text style={styles.keyFieldInput(orientation, fontSize)}>
               {field?.value}
             </Text>
@@ -103,10 +105,10 @@ const styles = StyleSheet.create({
   }),
   selfTextField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 25) / 100
-        : (WINDOWWIDTH * 50) / 100,
+    // width:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 25) / 100
+    //     : (WINDOWWIDTH * 50) / 100,
     // gap: 10,
     // height: 33,
     // backgroundColor: Colors.AddFields,
@@ -123,8 +125,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.01,
 
     // paddingLeft: 12,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',
+    width:
+      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '65%',
     // height: 33,
     // textAlign: UpdateAppModal.LEFT,
   }),
@@ -132,7 +134,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
-    paddingHorizontal: 5,
   }),
 });
 

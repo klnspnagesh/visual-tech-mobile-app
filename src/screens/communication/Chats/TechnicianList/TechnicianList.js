@@ -22,7 +22,7 @@ const TechnicianList = ({
         <Text
           style={TechnicianListStyles.cantactTextStyle(cantacts, fontSize)}
           onPress={onClickCantacts}>
-          Cantacts
+          Contacts
         </Text>
         <Text
           style={TechnicianListStyles.groupsTextStyle(groups, fontSize)}

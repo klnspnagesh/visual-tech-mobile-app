@@ -107,23 +107,51 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           marginVertical: 5,
         }}
       />
+
       <TouchableOpacity
+        style={{alignItems: 'center', alignSelf: 'flex-start'}}
         onPress={() => {
           SubNavigation({
             to: 'CreateWorkOrderUi',
+            params: {type: 'Add'},
             navigation: navigation,
           });
         }}>
-        <View style={styles.createView(orientation)}>
-          <View style={styles.innerView}>
-            <Icon
-              name={'add'}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-            />
-            <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+        <View style={{paddingHorizontal: 10}}>
+          <View
+            style={{
+              flexDirection: 'row',
+
+              // width: '30%',
+              width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
+              paddingHorizontal: 10,
+              borderColor: 'gray',
+              borderWidth: 1,
+              borderRadius: 8,
+              // justifyContent: 'center',
+              // alignItems: 'center',
+            }}>
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexDirection: 'row',
+              }}>
+              <Icon
+                name={'add'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              />
+
+              <View>
+                <Text style={styles.wobtn(fontSize)}>
+                  {Strings.CREATENEWWO}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
       </TouchableOpacity>
+
       <View style={styles.descView}>
         <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
       </View>
@@ -136,56 +164,54 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           </View>
         ) : (
           <View>
-            {data
-              ?.sort((a, b) => b.work_order_id - a.work_order_id)
-              .map((item, index) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[styles.centeredView]}
-                  onPress={() => {
-                    handleDuplicateModal();
-                    setCID(item?.work_order_id);
-                  }}>
-                  <View style={styles.woViewcreate(orientation)}>
+            {data?.map((item, index) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.centeredView]}
+                onPress={() => {
+                  handleDuplicateModal();
+                  setCID(item?.work_order_id);
+                }}>
+                <View style={styles.woViewcreate(orientation)}>
+                  <View>
                     <View>
-                      <View>
-                        <CustomText
-                          txtStyle={styles.woNameText(fontSize)}
-                          text={Strings.WORKORDERNAME + item?.work_order_id}
-                        />
-                      </View>
-                    </View>
-
-                    <View style={styles.woCustNameandstatusView}>
-                      <View style={styles.wocustNameView}>
-                        <Text
-                          numberOfLines={1}
-                          style={styles.customerTextHeading(fontSize)}>
-                          Customer Name :
-                        </Text>
-                        <Text
-                          numberOfLines={1}
-                          style={styles.customerText(fontSize)}>
-                          {''}
-                          {item?.name}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={styles.woCustNameandstatusView}>
-                      <View style={styles.wocustNameView}>
-                        <Text style={styles.customerTextHeading(fontSize)}>
-                          Note :
-                          <Text
-                            style={styles.customerText(fontSize)}
-                            numberOfLines={2}>
-                            {item?.description}
-                          </Text>
-                        </Text>
-                      </View>
+                      <CustomText
+                        txtStyle={styles.woNameText(fontSize)}
+                        text={Strings.WORKORDERNAME + item?.work_order_id}
+                      />
                     </View>
                   </View>
-                </TouchableOpacity>
-              ))}
+
+                  <View style={styles.woCustNameandstatusView}>
+                    <View style={styles.wocustNameView}>
+                      <Text
+                        numberOfLines={1}
+                        style={styles.customerTextHeading(fontSize)}>
+                        Customer Name :
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        style={styles.customerText(fontSize)}>
+                        {''}
+                        {item?.name}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.woCustNameandstatusView}>
+                    <View style={styles.wocustNameView}>
+                      <Text style={styles.customerTextHeading(fontSize)}>
+                        Note :
+                        <Text
+                          style={styles.customerText(fontSize)}
+                          numberOfLines={2}>
+                          {item?.description}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
           </View>
         )}
       </ScrollView>
@@ -229,12 +255,13 @@ const styles = StyleSheet.create({
     // flex: 1,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 95) / 100
+        ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
     // marginTop: 1,
     // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'red',
   }),
   backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({
@@ -247,22 +274,27 @@ const styles = StyleSheet.create({
   createView: orientation => ({
     marginTop: 8,
     marginLeft: 10,
-    height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '25%' : '50%',
+    // height: 'auto',
+    // width: 'auto',
+    // width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
     borderWidth: 1,
     borderColor: Colors.black,
-    borderRadius: 10,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    // borderRadius: 10,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'red',
   }),
   innerView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // width: 'auto',
+    // backgroundColor: 'red',
   },
   wobtn: fontSize => ({
     marginLeft: 4,
-    marginTop: 1,
+    // marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // backgroundColor: 'violet',
   }),
   descView: {paddingHorizontal: 10, marginTop: 4},
   descTextView: fontSize => ({
@@ -271,7 +303,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   }),
   woViewcreate: orientation => ({
-    width: orientation === Strings.LANDSCAPE ? '95%' : '95%',
+    width: orientation === Strings.LANDSCAPE ? '98%' : '98%',
     paddingVertical: 5,
     marginTop: 3,
     borderWidth: 1,

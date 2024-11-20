@@ -21,7 +21,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-import moment from 'moment';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const {fontSize, iconSize} = useFontSize();
   const woId = route?.params?.custId
@@ -85,14 +84,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
 
-    const data = dynamicHeader ? eqptData : res?.WorkOrderDetails?.equipments;
-    const sortedWList = [...data].sort(function (a, b) {
-      const dateA = new Date(a.created_date);
-      const dateB = new Date(b.created_date);
-      return dateB - dateA;
-    });
-    setWorkOrderList(sortedWList);
-    setWoListforFilter(sortedWList);
+    dynamicHeader
+      ? setWorkOrderList(eqptData)
+      : setWorkOrderList(res?.WorkOrderDetails?.equipments);
+
+    dynamicHeader
+      ? setWoListforFilter(eqptData)
+      : setWoListforFilter(res?.WorkOrderDetails?.equipments);
 
     setWoData(res);
 
@@ -133,8 +131,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const sortSerialNo = typeofSort => {
     const sortedWList = [...woListforFilter].sort(function (a, b) {
       return typeofSort === 'asc'
-        ? a.serial_number - b.serial_number
-        : b.serial_number - a.serial_number;
+        ? a.equipment_id - b.equipment_id
+        : b.equipment_id - a.equipment_id;
     });
 
     setWorkOrderList(sortedWList);
@@ -142,30 +140,34 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const handleSnoFilter = bool => {
     bool === true ? sortSerialNo('asc') : sortSerialNo('desc');
   };
+
   const modelSort = typeofSort => {
-    const sortedWList = [...woListforFilter].sort(function (a, b) {
+    // Sorting for types
+    const sortedWList = [...woListforFilter].sort((a, b) => {
       return typeofSort === 'asc'
-        ? a.model_number - b.model_number
-        : b.model_number - a.model_number;
+        ? a.equipment_type.localeCompare(b.equipment_type)
+        : b.equipment_type.localeCompare(a.equipment_type);
     });
 
     setWorkOrderList(sortedWList);
   };
+
   const handleModelfilter = bool => {
+    // Sorting by type
     bool === true ? modelSort('asc') : modelSort('desc');
   };
-  const etypeSort = typeofSort => {
-    const sortedWList = [...woListforFilter].sort(function (a, b) {
-      const typeA = a.equipment_type.toUpperCase(); // Convert to uppercase for case-insensitive sorting
-      const typeB = b.equipment_type.toUpperCase();
 
+  const etypeSort = typeofSort => {
+    //sorting for modal number
+    const sortedWList = [...woListforFilter].sort(function (a, b) {
+      const typeA = a.model_number.toUpperCase(); // Convert to uppercase for case-insensitive sorting
+      const typeB = b.model_number.toUpperCase();
       if (typeofSort === 'asc') {
         return typeA.localeCompare(typeB);
       } else {
         return typeB.localeCompare(typeA);
       }
     });
-
     setWorkOrderList(sortedWList);
   };
   const handleEqTypeFilter = bool => {
@@ -182,27 +184,27 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           reload={''}
         />
       )}
+      <View style={{width: '100%'}}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={Strings.SEARCH}
+          value={search}
+          width={'98%'}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.searchbgColor}
+          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          borderBottomWidth={2}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
+
       <EquipmentFilters
-        handleWOnumberfilter={handleSnoFilter}
-        handleWODatefilter={handleModelfilter}
-        handleStatusFilter={handleEqTypeFilter}
+        handleWOnumberfilter={handleSnoFilter} //for filtering ids
+        handleWODatefilter={handleModelfilter} //for filtering types
+        handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
       />
       <View style={EquipmentStyles.mainView}>
-        <View style={NotesStyles.searchTop}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            width={SearchDimensions.WIDTH}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-
         {loading ? (
           <WorkOrderSkeleton />
         ) : (
@@ -240,7 +242,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView>
+                  <ScrollView style={{marginTop: 5}}>
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

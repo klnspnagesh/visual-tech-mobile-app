@@ -45,7 +45,7 @@ export const TagSearchStyles = StyleSheet.create({
   imgView2: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 4},
   img2: iconSize => ({
     marginTop: 2,
-    marginRight: 10,
+    marginRight: 3,
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -62,10 +62,11 @@ export const TagSearchStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+    marginTop: 10,
   }),
   searchHeaderView: {
     backgroundColor: Colors.white,
-    // marginTop: 36,
+    // marginTop: 40,
   },
   searchIsEmptyView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

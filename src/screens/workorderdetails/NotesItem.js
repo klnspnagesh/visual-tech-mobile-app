@@ -39,6 +39,7 @@ const NotesItem = ({
   refresh,
   selectedNoteId,
   isCustomerName,
+  isCustomerNotes,
   lock,
   id,
   when,
@@ -47,7 +48,8 @@ const NotesItem = ({
   numberOfLinesTwo,
   EsLintIssue,
   postEditGoBack,
-  handleinstantNotePush,
+  custNo,
+  customerName,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -140,7 +142,9 @@ const NotesItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 postEditGoBack: postEditGoBack,
-                handleinstantNotePush: handleinstantNotePush,
+                isCustomerNotes: isCustomerNotes,
+                custNo: custNo,
+                customerName: customerName,
               },
               navigation: navigation,
             });
@@ -151,8 +155,8 @@ const NotesItem = ({
                 <Image
                   source={
                     notesViewExpanded
-                      ? require('../../assets/Images/UserCircle.png')
-                      : require('../../assets/Images/UserCircle.png')
+                      ? require('../../assets/Images/ChatUser.png')
+                      : require('../../assets/Images/ChatUser.png')
                   }
                   // size={10}
                   style={styles.chatUserImage(iconSize)}
@@ -178,8 +182,8 @@ const NotesItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
+                    - {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 
@@ -201,23 +205,30 @@ const NotesItem = ({
             <View style={styles.custContentView}>
               <View style={WoDetailsStyles.NotesDetailMainView}>
                 {item?.content ? (
-                  numberOfLinesTwo ? (
+                  numberOfLinesTwo === true ? (
                     <Text
                       style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text
-                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
-                      numberOfLines={2}>
+                    <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                       {item?.content}
                     </Text>
                   )
-                ) : (
+                ) : // <Text
+                //   numberOfLines={2}
+                //   style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
+                //   {item?.notes}
+                // </Text>
+                numberOfLinesTwo === true ? (
                   <Text
                     style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                     numberOfLines={2}>
+                    {item?.notes}
+                  </Text>
+                ) : (
+                  <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                     {item?.notes}
                   </Text>
                 )}

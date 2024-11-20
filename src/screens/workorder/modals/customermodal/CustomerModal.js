@@ -21,8 +21,14 @@ import {
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION} from '../../../../utils/constants';
+import {
+  BOTTOM_TAB_NAVIGATION,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -48,6 +54,8 @@ const CustomerModal = ({
   const status = customerItem?.status;
   const custName = customerItem?.Customer.name;
 
+  let orientation = HandleModeChange();
+
   return (
     <View>
       <Modal
@@ -60,9 +68,9 @@ const CustomerModal = ({
           onPress={closeCustomerModal}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
+              <View style={CustomerModalStyles.viewAlign1(orientation)}>
                 <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
+                  <View style={CustomerModalStyles.viewAlign3(orientation)}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <Image
                         source={require(CustomerImg)}
@@ -70,14 +78,22 @@ const CustomerModal = ({
                         style={CustomerModalStyles.custImage(iconSize)}
                       />
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(
+                          fontSize,
+                          orientation,
+                        )}
                         text={customerItem?.Customer?.name}
                       />
                     </View>
 
-                    <View
-                      style={{alignItems: 'center', justifyContent: 'center'}}>
-                      <TouchableOpacity onPress={closeCustomerModal}>
+                    <View>
+                      <TouchableOpacity
+                        onPress={closeCustomerModal}
+                        style={{
+                          // backgroundColor: 'orange',
+                          height: 40,
+                          width: 40,
+                        }}>
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -101,8 +117,8 @@ const CustomerModal = ({
                     <View
                       style={{
                         flexDirection: 'row',
-                        justifyContent: 'space-evenly',
-                        marginTop: 10,
+                        justifyContent: 'center',
+                        marginTop: 4,
                       }}>
                       <TouchableOpacity
                         onPress={() => {
@@ -112,7 +128,10 @@ const CustomerModal = ({
                           style={{
                             height: 30,
                             // width: 70,
-                            paddingHorizontal: 10,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 70 : 70,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -160,8 +179,10 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            // width: 100,
-                            paddingHorizontal: 10,
+                            // width:
+                            //   orientation === Varaitions.LANDSCAPE ? 140 : 100,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -202,11 +223,11 @@ const CustomerModal = ({
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => {
-                          closeCustomerModal;
+                          closeCustomerModal();
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
-                            closeCustomerModal,
-                            custModalVisible,
+                            // closeCustomerModal,
+                            // custModalVisible,
                             custItem,
                             wonum,
                             status,
@@ -225,8 +246,9 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            // width: 130,
-                            paddingHorizontal: 10,
+                            // width: 134,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -273,7 +295,7 @@ const CustomerModal = ({
                           text={Strings.CALL}
                         />
                       </TouchableOpacity>
- 
+
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {

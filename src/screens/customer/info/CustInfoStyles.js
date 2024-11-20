@@ -310,6 +310,12 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
+  callnum: fontSize => ({
+    marginLeft: 7,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   callchatView: {
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
@@ -394,6 +400,8 @@ export const WoDetailsStyles = StyleSheet.create({
   flexAdd: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
+    width: '100%',
+    // backgroundColor: 'skyblue',
     // justifyContent: 'center',
     // alignItems: 'center',
   },
@@ -401,8 +409,6 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
-    width: '96%',
   },
   text9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   textView9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},

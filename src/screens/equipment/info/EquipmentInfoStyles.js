@@ -12,7 +12,12 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../../utils/Values';
-import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -27,16 +32,21 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginVertical: 10,
     color: Colors.black,
   },
-  dropdown: dropdownError => ({
+  dropdown: (dropdownError, orientation) => ({
     height: 36,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    flex: 1,
+    justifyContent: 'center',
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    width: (windowWidth * 93) / 100,
-    borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
+    // backgroundColor: 'red',
     alignSelf: alignProps.SELFCENTER,
+    // width: '100%',
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    // marginLeft:
+    //   orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 12) / 100 : 0,
+    borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   textItem: {
     fontSize: 14,
@@ -772,6 +782,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   container: {flex: 1},
   dropdownItem: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.TXTINPT,
+  },
+  dropdownmanufactureItem: {
     padding: 10,
     borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,

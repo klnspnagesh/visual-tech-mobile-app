@@ -3,7 +3,6 @@ export let FontsValues = {
   VERYSMALL: 10,
   MINISMALL: 11,
   SEMISMALL: 12,
-  MEDIUMSMALL: 12.9,
   FONTSIZE13: 13,
   SMALL: 14,
   SMALLSEMI: 15,
@@ -171,6 +170,7 @@ export const SearchDimensions = {
   WIDTH2: '90%',
   WIDTH13: '13%',
   WIDTH98: '98%',
+  WIDTH99: '99%',
   WIDTH95: '95%',
   WIDTHORIENTATION: '30%',
   WIDTHAUTO: 'auto',
@@ -257,7 +257,7 @@ export const CustModal = {
   CALLCHATLOCWIDTH: '33.33%',
 };
 export const HeaderValues = {
-  HEIGHT: 50,
+  HEIGHT: 45,
   WIDTH: WINDOWWIDTH,
 };
 

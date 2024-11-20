@@ -8,7 +8,7 @@ export const CommunicationsStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   headerStyle: {
-    width: '95%',
+    width: '98%',
     height: 45,
     flexDirection: 'row',
     alignSelf: 'center',
@@ -23,9 +23,10 @@ export const CommunicationsStyles = StyleSheet.create({
   }),
   listStyle: {
     flex: 1,
+    marginTop: 5,
   },
   actionButtonIcon: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     gap: 10,
     color: Colors.white,

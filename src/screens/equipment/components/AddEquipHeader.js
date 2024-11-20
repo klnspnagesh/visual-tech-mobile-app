@@ -9,9 +9,12 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
+import Icon from 'react-native-vector-icons/Ionicons';
 import {Status, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import Strings from '../../../utils/Strings';
+import NotesStyles from '../../notes/notesStyles';
 
 const AddEquipHeader = ({uiBackHandler, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -19,9 +22,12 @@ const AddEquipHeader = ({uiBackHandler, route}) => {
     <View style={styles.container}>
       <View style={styles.threeViews}>
         <TouchableOpacity onPress={uiBackHandler}>
-          <Image
-            source={require('../../../assets/Images/BackArrow.png')}
+          <Icon
+            name={Strings.ARROWBACK}
+            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+            color={Colors.shadow}
             style={styles.backbutton(iconSize)}
+            // style={NotesStyles.IconLeftMarginnotes}
           />
         </TouchableOpacity>
         <View style={styles.titleView}>
@@ -29,7 +35,7 @@ const AddEquipHeader = ({uiBackHandler, route}) => {
         </View>
       </View>
       <View style={styles.subTitleView}>
-        <Text style={styles.subtitleColor(fontSize)}>
+        <Text numberOfLines={1} style={styles.subtitleColor(fontSize)}>
           {route?.params?.customerName}
         </Text>
       </View>
@@ -48,12 +54,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   container: {
-    height: '7%',
+    // height: 37,
+    // backgroundColor: 'red',
   },
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     marginTop: 1,
   },
   titleView: {
@@ -78,9 +85,10 @@ const styles = StyleSheet.create({
   subtitleColor: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
-    marginLeft: 10,
+    paddingHorizontal: 5,
+    // marginLeft: 10,
   }),
   subTitleView: {
     marginLeft: 5,

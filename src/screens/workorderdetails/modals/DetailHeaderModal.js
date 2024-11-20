@@ -53,6 +53,8 @@ const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
+import {Uuid} from '../../../services/Uuid';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -85,6 +87,10 @@ const DetailHeaderModal = ({
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
   );
+
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
+
   // Convert route into item
   const item = {
     id: route?.sono,
@@ -151,9 +157,7 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -187,7 +191,6 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     // const res = await getWorkOrderAttachments(route.sono);
-
     // // item?.attachment_list?.push(img);
     // setWorkOrderAttachments(item?.attachment_list);
     // item.resallowAttachment = true;
@@ -216,13 +219,13 @@ const DetailHeaderModal = ({
       setvideoModalVisible(false);
       handleWorkFlowHeaderModal();
       EventRegister.emit('EventListener for Library add', inpObj);
-      let localAttachFun = await insertattachmentlistFn(
-        {},
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
+      // let localAttachFun = await insertattachmentlistFn(
+      //   {},
+      //   inpObj,
+      //   localfileattachmentscompressed,
+      //   localfileattachmentsoriginal,
+      //   conpanyId,
+      // );
 
       const res = await PostAttachMediaAsync(inpObj);
 
@@ -271,7 +274,9 @@ const DetailHeaderModal = ({
       work_order_id: route.sono,
       reference_id: route.sono,
       reference_type: 100,
-      uuid: '',
+      uuid_uuid: uuid_id,
+      isConnected: isConnected,
+      id: uuid_id,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -304,6 +309,7 @@ const DetailHeaderModal = ({
   const takePicture = async function (camera) {
     // setLoading(true);
 
+    // const options = {quality: 0.1, base64: true};
     const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
 
@@ -319,7 +325,6 @@ const DetailHeaderModal = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-
     setcameraModalVisible(false);
   };
 
@@ -346,13 +351,13 @@ const DetailHeaderModal = ({
     EventRegister.emit('EventListener for Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     handleWorkFlowHeaderModal();
-    await insertattachmentlistFn(
-      selectedStep,
-      newObj,
-      localinpObj.file_path,
-      localinpObj.compressed_uri,
-      companyId,
-    );
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
     await PostAttachMediaAsync(inpObj);
   };
   React.useEffect(() => {
@@ -443,31 +448,7 @@ const DetailHeaderModal = ({
                 </View>
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
-                    {route?.jobStatus === Status.COMPLETED ? (
-                      <View style={DetailModalStyles.headerModal}>
-                        <Image
-                          source={require('../../../assets/Images/AddMain.png')}
-                          style={styles.updateImagecomplete(iconSize)}
-                        />
-                        <Text
-                          style={DetailModalStyles.sharetxtcomplete(fontSize)}>
-                          Add Media
-                        </Text>
-                      </View>
-                    ) : (
-                      <TouchableOpacity onPress={handleAttachModal}>
-                        <View style={DetailModalStyles.headerModal}>
-                          <Image
-                            source={require('../../../assets/Images/AddMain.png')}
-                            style={styles.updateImage(iconSize)}
-                          />
-                          <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                            Add Media
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                    {/* <TouchableOpacity
+                    <TouchableOpacity
                       // onPress={() => shareFun(item)}
                       // onPress={handleAddMediaModal}
                       onPress={handleAttachModal}
@@ -477,11 +458,10 @@ const DetailHeaderModal = ({
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         style={DetailModalStyles.addIcon}
                       />
-
                       <Text style={DetailModalStyles.sharetxt(fontSize)}>
                         Add Media
                       </Text>
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                   </View>
                 ) : (
                   ''

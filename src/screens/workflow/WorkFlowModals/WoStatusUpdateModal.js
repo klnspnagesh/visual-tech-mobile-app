@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Image,
   Text,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -27,14 +28,22 @@ import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
-const FilterMain = '../../../assets/Images/Overlay_Close.png';
+const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
+import {
+  TOP_TABS_NAVIGATION,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
+import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -52,43 +61,59 @@ const WoStatusUpdateModal = ({
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
   const [prvStatus, setPrvStatus] = useState(status);
+  const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
+
   const WFStatus = WorkOrderUseContext();
-
+  let orientation = HandleModeChange();
   useEffect(() => {
-    setPrvStatus(status);
-    let open = false;
-    let inProgress = false;
-    let hold = false;
-    let completed = false;
+    // setPrvStatus(status);
+    // let open = false;
+    // let inProgress = false;
+    // let hold = false;
+    // let completed = false;
 
-    switch (status) {
-      case 'To Do':
-        setPrvStatus('To Do');
-        open = !open;
-        break;
-      case 'In Progress':
-        setPrvStatus('In Progress');
-        inProgress = !inProgress;
-        break;
-      case 'Hold':
-        setPrvStatus('Hold');
-        hold = !hold;
-        break;
-      case 'Completed':
-        setPrvStatus('Completed');
-        completed = !completed;
-        break;
-      default:
-        break;
-    }
+    // switch (status) {
+    //   case 'To Do':
+    //     setPrvStatus('To Do');
+    //     open = !open;
+    //     break;
+    //   case 'In Progress':
+    //     setPrvStatus('In Progress');
+    //     inProgress = !inProgress;
+    //     break;
+    //   case 'Hold':
+    //     setPrvStatus('Hold');
+    //     hold = !hold;
+    //     break;
+    //   case 'Completed':
+    //     setPrvStatus('Completed');
+    //     completed = !completed;
+    //     break;
+    //   default:
+    //     break;
+    // }
 
-    setOpenStatus(open);
-    setInProgressStatus(inProgress);
-    setHoldStatus(hold);
-    setCompletedStatus(completed);
+    // setOpenStatus(open);
+    // setInProgressStatus(inProgress);
+    // setHoldStatus(hold);
+    // setCompletedStatus(completed);
+
+    // const updatedStatus = allStatus?.find(it => it.status === status);
+
+    // if (updatedStatus) {
+    // Set the new status based on the selection
+    setSelectedStatus(status);
+
+    // setStatusUpdagte(updatedStatus.status);
+    // setStatusUpdate(updatedStatus.status);
+    // } else {
+    //   console.error('Status not found!');
+    // }
   }, [status]);
 
   NetInfo.fetch().then(state => {
@@ -97,47 +122,60 @@ const WoStatusUpdateModal = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    let res = null;
-    let open = false;
-    let inProgress = false;
-    let hold = false;
-    let completed = false;
-    let statusUpdate = '';
-    switch (newstatus) {
-      case 'To Do':
-        statusUpdate = 'To Do';
-        // setPrvStatus('To Do');
-        open = !open;
-        break;
-      case 'In Progress':
-        statusUpdate = 'In Progress';
-        // setPrvStatus('In Progress');
-        inProgress = !inProgress;
-        break;
-      case 'Hold':
-        statusUpdate = 'Hold';
-        // setPrvStatus('Hold');
-        hold = !hold;
-        break;
-      case 'Completed':
-        statusUpdate = 'Completed';
-        // setPrvStatus('Completed');
-        completed = !completed;
-        break;
-      default:
-        break;
-    }
+    const updatedStatus = allStatus.find(it => it.status === newstatus);
 
-    setOpenStatus(open);
-    setInProgressStatus(inProgress);
-    setHoldStatus(hold);
-    setCompletedStatus(completed);
-    setStatusUpdagte(statusUpdate);
+    if (updatedStatus) {
+      // Set the new status based on the selection
+      setSelectedStatus(updatedStatus.status);
+
+      setStatusUpdagte(updatedStatus.status);
+      // setStatusUpdate(updatedStatus.status);
+    } else {
+      console.error('Status not found!');
+    }
+    // setSelectedStatus(newstatus);
+    // let res = null;
+    // let open = false;
+    // let inProgress = false;
+    // let hold = false;
+    // let completed = false;
+    // let statusUpdate = '';
+    // switch (newstatus) {
+    //   case 'To Do':
+    //     statusUpdate = 'To Do';
+    //     // setPrvStatus('To Do');
+    //     open = !open;
+    //     break;
+    //   case 'In Progress':
+    //     statusUpdate = 'In Progress';
+    //     // setPrvStatus('In Progress');
+    //     inProgress = !inProgress;
+    //     break;
+    //   case 'Hold':
+    //     statusUpdate = 'Hold';
+    //     // setPrvStatus('Hold');
+    //     hold = !hold;
+    //     break;
+    //   case 'Completed':
+    //     statusUpdate = 'Completed';
+    //     // setPrvStatus('Completed');
+    //     completed = !completed;
+    //     break;
+    //   default:
+    //     break;
+    // }
+
+    // setOpenStatus(open);
+    // setInProgressStatus(inProgress);
+    // setHoldStatus(hold);
+    // setCompletedStatus(completed);
+    // setStatusUpdagte(newstatus);
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
     if (action) {
-      if (newstatus === 'Completed') {
+      setLoading(true);
+      if (newstatus === 'COMPL') {
         handleCloseModal();
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
@@ -146,7 +184,7 @@ const WoStatusUpdateModal = ({
           newstatus,
         );
 
-        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false) {
+        if (newstatus === 'COMPL' && WFStatus?.workFlowStatus === false) {
           SubNavigation({
             to: Strings.WORKFLOW,
             navigation: navigation,
@@ -155,7 +193,7 @@ const WoStatusUpdateModal = ({
         }
       }
       let res;
-      if (newstatus !== 'Completed') {
+      if (newstatus !== 'COMPL') {
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {
@@ -172,6 +210,7 @@ const WoStatusUpdateModal = ({
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();
+          setLoading(false);
         }
       }
     }
@@ -194,6 +233,21 @@ const WoStatusUpdateModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WFStatus?.workFlowStatus]);
 
+  useEffect(() => {
+    const fetchAllStatus = async () => {
+      try {
+        const data = await selectAllStatus();
+
+        setallStatus(data);
+      } catch (err) {
+        console.error('Failed to fetch statuses:', err);
+        // setError(err);
+      }
+    };
+
+    fetchAllStatus();
+  }, []);
+
   const handleCloseModal = () => {
     handleStatusChange(status);
     handleModal();
@@ -208,7 +262,7 @@ const WoStatusUpdateModal = ({
         <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
-              <View style={styles.statusupdatemodalView}>
+              <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
                     {/* <View>
@@ -224,14 +278,15 @@ const WoStatusUpdateModal = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View>
+                    <View style={styles.handleModalstyle}>
                       <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Image
-                          style={{
-                            height: increaseIconSize(IconSizes.SMALL, iconSize),
-                            width: increaseIconSize(IconSizes.SMALL, iconSize),
-                          }}
-                          source={require(FilterMain)}
+                        <Icon
+                          name={IconNames.CLOSE}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
+                          style={styles.closeIcon}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
@@ -245,7 +300,7 @@ const WoStatusUpdateModal = ({
                   /> */}
                 </View>
 
-                <View style={styles.statusView}>
+                {/* <View style={styles.statusView}>
                   <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
                     <View style={styles.rowStyle}>
                       <Icon
@@ -254,7 +309,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text style={styles.textStyle(fontSize)}>To Do</Text>
+                      <Text>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -266,9 +321,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text style={styles.textStyle(fontSize)}>
-                        In Progress
-                      </Text>
+                      <Text>In Progress</Text>
                     </View>
                   </TouchableOpacity>
 
@@ -280,7 +333,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text style={styles.textStyle(fontSize)}>Hold</Text>
+                      <Text>Hold</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -292,9 +345,63 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text style={styles.textStyle(fontSize)}>Completed</Text>
+                      <Text>Completed</Text>
                     </View>
                   </TouchableOpacity>
+                </View> */}
+
+                <View
+                  style={{
+                    flexDirection: 'row', // Align items horizontally
+                    flexWrap: 'wrap',
+                  }}>
+                  {allStatus?.map(item => (
+                    // <View>
+                    //   <TouchableOpacity
+                    //     style={{
+                    //       flexDirection: 'row', // Ensure icons and text are in a row
+                    //       alignItems: 'center', // Vertically align icons and text
+                    //       marginHorizontal: 10, // Add spacing between items
+                    //       marginVertical: 5,
+                    //     }}
+                    //     onPress={() => handleStatusChange(item?.status)}>
+                    //     <Icon
+                    //       // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
+                    //       name={
+                    //         selectedStatus === item.status
+                    //           ? 'ellipse'
+                    //           : 'ellipse-outline'
+                    //       }
+                    //       size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    //       color={Colors.black}
+                    //       style={styles.iconStyle}
+                    //     />
+                    //     <Text style={{width: 90}}>{item.status}</Text>
+                    //   </TouchableOpacity>
+                    // </View>
+                    <View pointerEvents={loading ? 'none' : 'auto'}>
+                      <TouchableOpacity
+                        style={{
+                          flexDirection: 'row', // Ensure icons and text are in a row
+                          alignItems: 'center', // Vertically align icons and text
+                          marginHorizontal: 10, // Add spacing between items
+                          marginVertical: 5,
+                        }}
+                        onPress={() => handleStatusChange(item?.status)}>
+                        <Icon
+                          name={
+                            selectedStatus === item.status
+                              ? 'ellipse'
+                              : 'ellipse-outline'
+                          }
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          color={Colors.black}
+                          style={styles.iconStyle}
+                        />
+                        <Text style={{width: 90}}>{item.status}</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
                 </View>
 
                 <View style={styles.changeStautsTopView}>
@@ -303,25 +410,8 @@ const WoStatusUpdateModal = ({
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt(fontSize)}>
-                              Cancel
-                            </Text>
-                            <View
-                              style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}>
-                              <Icon
-                                name={IconNames.CLOSE}
-                                size={increaseIconSize(
-                                  IconSizes.SEMISMALL,
-                                  iconSize,
-                                )}
-                                style={styles.closebtn}
-                                // color={Colors.gray4}
-                              />
-                            </View>
-                            {/* <Icon
+                            <Text style={styles.cancelTxt}>Cancel</Text>
+                            <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
                                 IconSizes.LITTLESMALL,
@@ -329,7 +419,7 @@ const WoStatusUpdateModal = ({
                               )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
-                            /> */}
+                            />
                           </View>
                         </View>
                       </View>
@@ -340,24 +430,27 @@ const WoStatusUpdateModal = ({
                       }>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText(fontSize)}>
-                            Change Status
-                          </Text>
-                          <Image
-                            source={require('../../../assets/Images/update.png')}
-                            style={{
-                              height: increaseIconSize(
-                                IconSizes.SMALL,
-                                iconSize,
-                              ),
-                              width: increaseIconSize(
-                                IconSizes.SMALL,
-                                iconSize,
-                              ),
-                              marginTop: 2,
-                              marginLeft: 4,
-                            }}
-                          />
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
+                            <View style={{flexDirection: 'row'}}>
+                              <Text style={styles.changeStatusText}>
+                                Change Status
+                              </Text>
+                              <Image
+                                source={require('../../../assets/Images/update.png')}
+                                style={{
+                                  height: 15,
+                                  width: 15,
+                                  marginTop: 3,
+                                  marginLeft: 4,
+                                }}
+                              />
+                            </View>
+                          )}
                         </View>
                       </View>
                     </TouchableOpacity>
@@ -379,7 +472,6 @@ const styles = StyleSheet.create({
     // alignItems: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginLeft: (WINDOWWIDTH * 10) / 100,
-
     // alignItems: alignProps.ITEMSCENTER,
     // marginRight: 60,
   },
@@ -388,7 +480,7 @@ const styles = StyleSheet.create({
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
     // marginRight: 40,
-    // backgroundColor: '#d2d6d3',
+    backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
     height: 22,
@@ -423,32 +515,27 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: fontSize => ({
-    fontWeight: 'bold',
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    color: Colors.grey35,
-  }),
-  statusupdatemodalView: {
+  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingBottom: 10,
-    width: 280,
+    // width: (WINDOWWIDTH * 90) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : (WINDOWWIDTH * 90) / 100,
     // margin: 25,
     borderRadius: 5,
-  },
+  }),
   closebtn: {
     borderRadius: 5,
-    paddingHorizontal: 4,
-    // marginLeft: 8,
-    marginTop: 3,
+    marginLeft: 8,
+    marginTop: 2,
   },
 
-  changeStatusText: fontSize => ({
-    fontWeight: 'bold',
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    color: Colors.grey35,
-  }),
+  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -488,8 +575,8 @@ const styles = StyleSheet.create({
   },
   changeStautsTopView: {
     marginTop: 10,
-    // justifyContent: 'center',
-    // alignItems: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -498,15 +585,12 @@ const styles = StyleSheet.create({
   changestatussubview: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 153,
+    width: 138,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    marginLeft: 18,
     borderWidth: 1,
     borderColor: Colors.black,
   },
-  textStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-  }),
 });

@@ -11,7 +11,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const WorkFlowModalStyles = StyleSheet.create({
   modalfirst: {
@@ -34,6 +34,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   searchInput: {
     height: 35,
+    width: '100%',
   },
   wfaddHeadermodalfirst: {
     flex: 1,
@@ -438,16 +439,20 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderColor: Colors.searchbgColor,
     width: (WINDOWWIDTH * 90) / 100,
   },
-  searchworkflownameView2: {
+  searchworkflownameView2: orientation => ({
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 10,
+    // marginTop: 10,
     height: 34,
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
-    width: (WINDOWWIDTH * 95) / 100,
-  },
+    // width: '100%',
+
+    // width: (WINDOWWIDTH * 95) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    // backgroundColor: 'red',
+  }),
   searchIcon: {marginTop: 3, color: Colors.grey35},
   searchTxt: {marginLeft: 10, marginTop: 5},
   noMatchesFoundText: fontSize => ({

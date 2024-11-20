@@ -45,6 +45,146 @@ const insertattachmentlistFn = async (
   }
 };
 
+export const insertOrUpdateAttachment = async attachment => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        // First, check if the record exists using the id
+        tx.executeSql(
+          `SELECT * FROM attachment WHERE id = ?`,
+          [attachment?.id],
+          (_, resultSet) => {
+            if (resultSet.rows.length > 0) {
+              // If the record exists, update it
+              tx.executeSql(
+                `
+                  UPDATE attachment
+                  SET work_order_id = ?, 
+                      path_url = ?, 
+                      original_path_url = ?, 
+                      type = ?, 
+                      filename = ?, 
+                      file_type = ?, 
+                      created_by = ?, 
+                      modified_by = ?, 
+                      created_date = ?, 
+                      modified_date = ?, 
+                      reference_type = ?, 
+                      reference_id = ?, 
+                      uuid_id = ?
+                  WHERE id = ?
+                `,
+                [
+                  attachment?.work_order_id,
+                  attachment?.file_path,
+                  attachment?.original_file_path,
+                  attachment?.file_type,
+                  attachment?.filename,
+                  attachment?.file_type,
+                  attachment?.created_by,
+                  attachment?.modified_by,
+                  attachment?.created_date,
+                  attachment?.modified_date,
+                  attachment?.reference_type,
+                  attachment?.reference_id,
+                  attachment?.uuid_uuid,
+                  attachment?.id, // Only update where id matches
+                ],
+                (_, resultSetUpdate) => {
+                  if (resultSetUpdate.rowsAffected > 0) {
+                    resolve('updated');
+                  } else {
+                    resolve(false);
+                  }
+                },
+                (_, errorUpdate) => reject(errorUpdate),
+              );
+            } else {
+              // If the record doesn't exist, insert it
+              tx.executeSql(
+                `
+                  INSERT INTO attachment 
+                  (id,work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `,
+                [
+                  attachment?.uuid_uuid,
+                  attachment?.work_order_id,
+                  attachment?.file_path,
+                  attachment?.original_file_path,
+                  attachment?.file_type,
+                  attachment?.filename,
+                  attachment?.file_type,
+                  attachment?.created_by,
+                  attachment?.modified_by,
+                  attachment?.created_date,
+                  attachment?.modified_date,
+                  attachment?.reference_type,
+                  attachment?.reference_id,
+                  attachment?.uuid_uuid,
+                ],
+                (_, resultSetInsert) => {
+                  if (resultSetInsert.rowsAffected > 0) {
+                    resolve('inserted');
+                  } else {
+                    resolve(false);
+                  }
+                },
+                (_, errorInsert) => reject(errorInsert),
+              );
+            }
+          },
+          (_, errorSelect) => reject(errorSelect),
+        );
+      },
+      error => reject(error),
+      () => {},
+    );
+  });
+};
+
+export const updateAttachment = async (attachment, uuid_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        // Update the record where id matches
+        tx.executeSql(
+          `
+            UPDATE attachment
+            SET work_order_id = ?,   
+                filename = ?, 
+                file_type = ?, 
+                reference_type = ?, 
+                reference_id = ?, 
+                id = ?
+            WHERE id = ?
+          `,
+          [
+            attachment?.work_order_id,
+            attachment?.filename,
+            attachment?.file_type,
+            attachment?.reference_type,
+            attachment?.reference_id,
+            attachment?.attachment_id,
+            uuid_id,
+            // Only update where id matches
+          ],
+          (_, resultSetUpdate) => {
+            if (resultSetUpdate.rowsAffected > 0) {
+              resolve('updated');
+            } else {
+              resolve('no record updated');
+            }
+          },
+          (_, errorUpdate) => reject(errorUpdate),
+        );
+      },
+      error => reject(error),
+      () => {},
+    );
+  });
+};
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,

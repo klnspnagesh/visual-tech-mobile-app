@@ -22,6 +22,7 @@ import Strings from '../utils/Strings';
 import {CREATEEQUIPMENT, Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {SubNavigation} from './SubNavigation';
 import {useFontSize} from '../components/FontSizeContext';
+import {useIsFocused} from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -35,7 +36,7 @@ const UnFilledNotes = '../assets/Images/UnFilledNotes.png';
 const Tab = createMaterialTopTabNavigator();
 const renderEquipmentInfo = (route, navigation) => (
   <EquipmentInfo
-    route={route.params.params !== undefined ? route.params : route}
+    route={route?.params?.params !== undefined ? route?.params : route}
     navigation={navigation}
   />
 );
@@ -59,6 +60,51 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       : route?.params?.params?.equipmentName;
   const [scrName, setScrName] = React.useState(false);
   const [orientation, setOrientation] = React.useState(null);
+
+  const EquipmentInfoComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    React.useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderEquipmentInfo(route, navigation) : null;
+  };
+
+  const EquipmentWorkOrdersComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    React.useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderEquipmentWorkFlows(route, navigation) : null;
+  };
+
+  const EquipmentLibraryComponent = () => {
+    const isFocused = useIsFocused();
+    const [shouldRender, setShouldRender] = React.useState(false);
+
+    React.useEffect(() => {
+      if (isFocused) {
+        setShouldRender(true);
+      } else {
+        setShouldRender(false);
+      }
+    }, [isFocused]);
+
+    return shouldRender ? renderEquipmentLibrary(route, navigation) : null;
+  };
 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
@@ -165,9 +211,9 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={'Details'}
-          component={() => renderEquipmentInfo(route, navigation)}
+          component={EquipmentInfoComponent}
           options={{
-            unmountOnBlur: true,
+            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_INFO),
@@ -177,9 +223,9 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={'Work Orders'}
-          component={() => renderEquipmentWorkFlows(route, navigation)}
+          component={EquipmentWorkOrdersComponent}
           options={{
-            unmountOnBlur: true,
+            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_WORKFLOWS),
@@ -189,9 +235,9 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={'Library'}
-          component={() => renderEquipmentLibrary(route, navigation)}
+          component={() => EquipmentLibraryComponent(route, navigation)}
           options={{
-            unmountOnBlur: true,
+            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_LIBRARY),

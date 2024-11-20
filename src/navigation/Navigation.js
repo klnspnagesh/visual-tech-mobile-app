@@ -38,6 +38,7 @@ import {
   ENTERPIN,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
+  RESET_PASSWORD,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -77,6 +78,7 @@ import AddWorkFlowPage from '../screens/workflow/AddWorkFlowPage';
 import CurrentMembers from '../screens/workorder/workorder/createWo/CurrentMembers';
 import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerContacts';
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
+import ResetPassword from '../screens/login/ResetPassword';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => {
@@ -132,6 +134,13 @@ const AuthStack = () => {
       <Stack.Screen
         name={FORGET_PASSWORD}
         component={ForgetPassword}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name={RESET_PASSWORD}
+        component={ResetPassword}
         options={{
           headerShown: false,
         }}

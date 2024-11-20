@@ -137,6 +137,7 @@ const WorkflowNoteItem = ({
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
                 />
+
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
@@ -156,8 +157,8 @@ const WorkflowNoteItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}{' '}
+                    - {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 

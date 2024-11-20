@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 
 import {
   View,
@@ -23,18 +23,20 @@ import {
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {
-  SCREENWIDTH,
   Status,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import db from '../../sqlDatabase/SqliteMainDb';
+import Strings from '../../utils/Strings';
 
 const CreateEQHeader = ({
   route,
@@ -42,33 +44,45 @@ const CreateEQHeader = ({
   handleBackFun,
   handleSaveFun,
   spinnerSave,
+  handleScanDataFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
+
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
-              <Image
+              <Icon
+                name={Strings.ARROWBACK}
+                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                color={Colors.shadow}
+                style={styles.backbutton(iconSize)}
+                // style={NotesStyles.IconLeftMarginnotes}
+              />
+              {/* <Image
                 source={require('../../assets/Images/BackArrow.png')}
                 style={styles.backbutton(iconSize)}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>{title}</Text>
+            <Text style={styles.titleColor(fontSize)}>
+              {title ? title : route?.equipObj?.equipment_type}
+            </Text>
           </View>
-          <View style={styles.rightSideView}>
+          <View style={styles.rightSideView(orientation)}>
             <View style={styles.rightSideButton}>
               <TouchableOpacity
-                onPress={() => {
-                  ToastAndroid.show(
-                    'This feature will be available in a future update.',
-                    ToastAndroid.SHORT,
-                  );
-                }}
+                onPress={handleScanDataFun}
+                // onPress={() => {
+                //   ToastAndroid.show(
+                //     'This feature will be available in a future update.',
+                //     ToastAndroid.SHORT,
+                //   );
+                // }}
                 style={styles.rightSideViewStyle}>
                 <Image
                   source={require('../../assets/Images/Cameraimg.png')}
@@ -104,18 +118,19 @@ export default CreateEQHeader;
 
 const styles = StyleSheet.create({
   rightSideButton: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '2%',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
   leftSideView: {
-    width: (WINDOWWIDTH * 6) / 100,
+    width: '10%',
+    paddingLeft: 5,
   },
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? SCREENWIDTH : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),
@@ -132,7 +147,7 @@ const styles = StyleSheet.create({
   },
   titleView: {
     // marginLeft: 15,
-    width: (WINDOWWIDTH * 75) / 100,
+    width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -144,6 +159,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
+    paddingHorizontal: 5,
   }),
   titleColor: fontSize => ({
     color: Colors.black3,
@@ -166,16 +182,16 @@ const styles = StyleSheet.create({
     // marginRight: 20,
   }),
   headerDetails: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
   }),
   threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+    width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
   }),
   filterMain: {
     marginTop: 2,
@@ -185,10 +201,12 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
-  rightSideView: {
+  rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 14) / 100,
+    width: '10%',
+    width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
     alignSelf: 'center',
-    justifyContent: 'space-between',
-  },
+    justifyContent: 'space-around',
+    // marginRight: 99,
+  }),
 });

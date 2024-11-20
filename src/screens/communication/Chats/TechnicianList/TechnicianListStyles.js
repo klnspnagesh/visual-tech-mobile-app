@@ -10,7 +10,7 @@ import {
 export const TechnicianListStyles = StyleSheet.create({
   container: {
     flex: 1,
-    marginTop: 5,
+    marginTop: 15,
   },
   headerStyle: {
     backgroundColor: Colors.searchbgColor,

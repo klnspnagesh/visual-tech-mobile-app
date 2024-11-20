@@ -150,7 +150,20 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                                 uri: it?.file_path,
                               }
                         }
-                        style={WorkFlowStyles.stepattachment(iconSize)}
+                        style={[
+                          Workorderstyles.imageStyle(iconSize),
+                          {
+                            transform: [
+                              {
+                                rotate:
+                                  it?.filename?.includes('undefined') ||
+                                  it?.filename?.includes('Screenshot')
+                                    ? '0deg'
+                                    : '0deg',
+                              },
+                            ], // Rotate the image 90 degrees to the right
+                          },
+                        ]}
                       />
                     </TouchableOpacity>
                   )}
@@ -289,7 +302,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
 
 export default WorkFlowAttachments;
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  mainView: {flexDirection: FlexProps.DIRECTIONROW, padding: 3},
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
     height: increaseIconSize(IconSizes.SIZE50, iconSize),

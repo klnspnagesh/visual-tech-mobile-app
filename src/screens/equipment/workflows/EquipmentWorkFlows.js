@@ -36,6 +36,7 @@ import {
   EquipmentWorkFlows_Values,
   Status,
   TOP_TABS_NAVIGATION,
+  Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -61,6 +62,8 @@ import Search from '../../workorder/search/Search';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentWorkFlows = ({
   route,
@@ -101,6 +104,9 @@ const EquipmentWorkFlows = ({
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+
+  let orientation = HandleModeChange();
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -157,6 +163,19 @@ const EquipmentWorkFlows = ({
 
     setErrorMsg(AttachContentRules);
   };
+
+  const getcustName = async () => {
+    const customerNameFromDb = await getCustomerDataFromDb(
+      route?.params?.equipObj?.customer_id,
+    );
+
+    setcustNameFromdb(customerNameFromDb);
+  };
+
+  React.useEffect(() => {
+    // Alert.alert('eqptworkorders');
+    getcustName();
+  }, []);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -427,9 +446,10 @@ const EquipmentWorkFlows = ({
             isIconVisible={true}
           />
           {workflows?.length > 0 ? (
-            <View style={{marginTop: 5}}>
+            <View style={{marginTop: 5, flex: 1}}>
               {workflows.map((it, index) => (
                 <TouchableOpacity
+                  style={{width: '100%'}}
                   onPress={() => {
                     SubNavigation({
                       to: TOP_TABS_NAVIGATION,
@@ -438,9 +458,13 @@ const EquipmentWorkFlows = ({
                         sono: it.work_order_id,
                         interfacenumber: it.interface_number,
                         custNo: it.customer_id,
-                        customerName: route?.params?.route?.customerName
-                          ? route?.params?.route?.customerName
-                          : route?.params.custName,
+                        customerName:
+                          route?.params?.route?.customerName ||
+                          route?.params?.custName ||
+                          custNameFromdb?.name,
+                        // customerName: route?.params?.route?.customerName
+                        //   ? route?.params?.route?.customerName
+                        //   : route?.params.custName,
                         // customerDesc: item?.note,
                         jobStatus: it.status,
                         // cookies: params?.cookies,
@@ -450,21 +474,71 @@ const EquipmentWorkFlows = ({
                       navigation: navigation,
                     });
                   }}>
-                  <View style={styles.bordertextView}>
+                  <View style={styles.bordertextView(orientation)}>
                     <View style={styles.nameanddate}>
-                      <View>
-                        <CustomText
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          // backgroundColor: 'red',
+                          width: '60%',
+                          overflow: 'hidden',
+                        }}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            // backgroundColor: 'red',
+                            width: '100%',
+                          }}>
+                          <View style={{width: 'auto', maxWidth: '50%'}}>
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALLMEDIUM,
+                                  fontSize,
+                                ),
+                                color: Colors.black2,
+                                letterSpacing: LettersSpacing.NORMAL,
+                              }}>
+                              {it.name}
+                            </Text>
+                          </View>
+
+                          <View
+                            style={{
+                              width: 'auto',
+                              maxWidth: '50%',
+                              marginLeft: 5,
+                            }}>
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SMALLMEDIUM,
+                                  fontSize,
+                                ),
+                                color: Colors.black2,
+                                letterSpacing: LettersSpacing.NORMAL,
+                              }}>
+                              {'#' + it?.interface_number}
+                            </Text>
+                          </View>
+                        </View>
+                        {/* <CustomText
                           txtStyle={styles.woNameTextmain(fontSize)}
                           numberOfLines={1}
                           text={it.name}
                         />
                         <CustomText
-                          txtStyle={styles.woNameText(fontSize)}
-                          text={'#' + it?.interface_number}
-                        />
+                          numberOfLines={1}
+                          txtStyle={styles.woNameTextsubmain(fontSize)}
+                          text={
+                            '#dssdsdsdssdsdsdsdsdssd' + it?.interface_number
+                          }
+                        /> */}
                       </View>
 
-                      <View>
+                      <View style={{width: '40%', alignItems: 'flex-end'}}>
                         <Text style={styles.dateView(fontSize)}>
                           {moment(it.created_date).format(
                             'h:mm A [on] MM/DD/YY',
@@ -573,14 +647,27 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: (WINDOWWIDTH * 30) / 100,
   }),
   woNameTextmain: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    width: (WINDOWWIDTH * 55) / 100,
+    // width: 'auto',
+    width: '100%',
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    backgroundColor: 'orange',
+  }),
+  woNameTextsubmain: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    // width: 'auto',
+    width: '100%',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    backgroundColor: 'orange',
   }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,
@@ -603,20 +690,28 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
   }),
 
-  bordertextView: {
+  bordertextView: orientation => ({
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWWIDTH * 70) / 100
+    //     : (WINDOWHEIGHT * 80) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? '97%' : '97%',
     height: 'auto',
-    width: (WINDOWWIDTH * 96) / 100,
+    // width: 'auto',
     borderWidth: 1,
     borderColor: 'gray',
     marginTop: 10,
     borderRadius: 4,
     padding: 8,
+    // paddingHorizontal: 10,
     alignSelf: 'center',
-  },
+  }),
   nameanddate: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginRight: 5,
+    // backgroundColor: 'green',
+    width: '100%',
   },
   dateView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

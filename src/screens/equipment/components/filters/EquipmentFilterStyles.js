@@ -11,20 +11,24 @@ import {
   IconSizes,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import {Status} from '../../../../utils/constants';
+import {Status, Varaitions} from '../../../../utils/constants';
 
 export const EquipmentFilterStyles = StyleSheet.create({
-  container: {
+  container: orientation => ({
     width: '95%',
     height: 50,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    justifyContent:
+      orientation === Varaitions.LANDSCAPE
+        ? JustifyContentProps.CONTENTCENTER
+        : JustifyContentProps.SPACEEVENLY,
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  },
+    marginTop: 10,
+  }),
   txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 3,
 
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -79,5 +83,6 @@ export const EquipmentFilterStyles = StyleSheet.create({
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 5,
+    marginHorizontal: 2,
   },
 });

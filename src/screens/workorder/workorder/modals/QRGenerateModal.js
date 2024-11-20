@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -18,11 +18,14 @@ import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 
 // Define your static URL for QR code generation
+// const Url =
+// AZURE_SHAREURL +
+// `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
-const QRGenerateModal = ({isVisible, requestClose, close}) => {
+const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   const qrRef = useRef(null);
-  const [qrCodeValue, setQRCodeValue] = useState(staticURL);
+  const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
   const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
 
@@ -69,6 +72,9 @@ const QRGenerateModal = ({isVisible, requestClose, close}) => {
     close();
   };
 
+  React.useEffect(() => {
+    setQRCodeValue(url);
+  }, []);
   return (
     <Modal
       animationType="fade"

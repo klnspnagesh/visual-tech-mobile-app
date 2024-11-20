@@ -53,6 +53,7 @@ const AddEquipment = ({route, navigation}) => {
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        equipment_id: 0,
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
@@ -99,20 +100,25 @@ const AddEquipment = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <AddEquipHeader uiBackHandler={uiBackHandler} route={route} />
-      <TouchableOpacity
-        onPress={handleCreateButton}
-        style={{flexDirection: 'row'}}>
-        <View style={styles.createView(orientation)}>
-          <View style={{flexDirection: 'row'}}>
-            <Icon
-              name={'add'}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-            />
-            <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
+      <View style={{height: 37, marginTop: 10}}>
+        <TouchableOpacity
+          onPress={handleCreateButton}
+          style={{flexDirection: 'row'}}>
+          <View style={styles.createView(orientation)}>
+            <View style={{flexDirection: 'row'}}>
+              <Icon
+                name={'add'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              />
+              <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
+            </View>
           </View>
-        </View>
-      </TouchableOpacity>
-      <View style={styles.descView}>
+        </TouchableOpacity>
+      </View>
+      <View>
+        {/* <Text style={styles.descTextView(fontSize)}>
+            Select a piece of equipment from below to use on this work order.
+          </Text> */}
         <Text style={styles.descTextView(fontSize)}>
           Select a piece of equipment from below to use on this work order.
         </Text>
@@ -147,7 +153,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     marginTop: 5,
   },
-  container: {flex: 1},
+  container: {height: '100%', width: '100%'},
   bodyTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -155,15 +161,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   createView: orientation => ({
-    marginTop: orientation === Varaitions.LANDSCAPE ? 35 : 15,
+    // marginTop: orientation === Varaitions.LANDSCAPE ? '4%' : 10,
     marginLeft: 10,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '25%' : '55%',
+    width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
     borderWidth: 1,
     borderColor: Colors.black,
+    paddingHorizontal: 10,
     borderRadius: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor: 'orange',
   }),
 
   wobtn: fontSize => ({
@@ -178,7 +186,8 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
     paddingHorizontal: 10,
-    marginTop: 5,
+    // paddingTop: 5,
+    // marginTop: 5,
     textAlign: 'center',
   }),
 });

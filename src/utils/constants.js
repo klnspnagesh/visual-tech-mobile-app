@@ -12,7 +12,10 @@ export const DEV_AZUREMIDDLEWARENINEPACK_URL =
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
 export const AZURE_SHAREURL =
   'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
-export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+// export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+export const FIREBASE_PUSH_NOTIFICATION =
+  'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
+export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
@@ -34,8 +37,7 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('window').height;
-export const SCREENWIDTH = Dimensions.get('screen').height;
+export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -155,6 +157,7 @@ export const CustomerProperties = {
 
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
+export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
@@ -175,6 +178,7 @@ export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
 export const VIDEOROOM = 'VideoRoom';
+export const WORKORDER = 'WORKORDER';
 export const ADDEMAIL = 'AddEmail';
 export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
@@ -246,7 +250,9 @@ export const DELETE_CONVERSATION = '/communication/delete';
 export const INPUT_EMPTY = 'Input should not be empty';
 export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
 export const FIREBASE_SERVER_KEY =
-  'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
+  'Bearer ya29.a0AcM612xGVs_Jrjl03ENbgktmNJLEXw1S33IZFJh0CVaha0HcPb4lpGDtbDn_NBwITL9d4fdo6pnLwpRNw3EnLZe11ezIaw6xVQdOK5RorH1tMjsfB9Uu26I_rGKLBo0Grz1bk98fvvEJFkyFcS_RiQs1uIddilbjWEWwCgw1aCgYKAZsSARISFQHGX2MiLO9Un5riLT1-kWw0gDmmfg0175';
+// export const FIREBASE_SERVER_KEY =
+//   'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
@@ -262,10 +268,10 @@ export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 3;
-export const FONTDECREASERANGE = -3;
+export const FONTINCREASERANGE = 2;
+export const FONTDECREASERANGE = -2;
 export const CustomTextInput_Values = {
-  width80: '82%',
+  width80: '80%',
   width90: '90%',
   imagestyle_heigth: 20,
   imagestyle_width: 20,
@@ -328,6 +334,17 @@ export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
   manufacture_type = [...data];
 };
+export const allStatusAssignArr = async data => {
+  all_status = [...data];
+};
+
+export const allCallTypesAssignArr = async data => {
+  all_calltypes = [...data];
+};
+
+export const allWorkOrderTypesAssignArr = async data => {
+  all_WorkOrdertypes = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
@@ -343,20 +360,24 @@ export const equipementUI_keys = {
   EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_code',
   Manufacturelabel: 'manufacturer_name',
-  Manufacturevalue: 'manufacturer_code',
+  Manufacturevalue: 'manufacturer_name',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
-  Manufacturer_Placeholder: 'Please enter Manufacturer.',
+  Equipment_Manufacturer_Code: 'manufacturer_code',
+  Equipment_Status: 'Status',
+  Manufacturer_Placeholder: 'Please select Manufacturer.',
   Model_Number: 'Model Number',
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter serial number.',
+  // Install_Date: 'install_date',
   Install_Date: 'Install Date',
+  Warranty_Date: 'Warranty Date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
-  Warranty_Date: 'Warranty Date',
+  // Warranty_Date: 'warranty_date',
   WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
@@ -373,8 +394,11 @@ export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name:',
   Address: 'Address:',
   Date: 'Date:',
+  Scheduled_Date: 'Scheduled Date:',
   Time: 'Time:',
   WorkOrder_Type: 'Work Order Type:',
+  WorkOrder_Status: 'Status:',
+  WorkOrder_CallTypes: 'Call Type:',
   Work_Order_Contact: 'Work Order Contact:',
   Description: 'Description:',
   Name: 'Work Order Name:',
@@ -383,16 +407,19 @@ export const createworkorderUI_keys = {
   Info: 'Info',
   Additional_Fields: 'Additional Fields',
   Contacts: 'Contacts',
-  Address_Placeholder: 'Please enter address.',
-  customer_Placeholder: 'Please select date.',
-  Select_Placeholder: 'Please select customer.',
+  Address_Placeholder: 'Please enter Address.',
+  customer_Placeholder: 'Please select Date.',
+  scheduled_date_Placeholder: 'Please select scheduled date.',
+  Select_Placeholder: 'Please select Customer.',
   Select_Contact: 'Please select contact.',
-  Select_WoType: 'Please select workorder type.',
-  Description_Placeholder: 'Please enter a description.',
-  Name_Placeholder: 'Please enter Work Order name.',
-  Reason_Placeholder: 'Please enter a reason.',
-  Technician_Placeholder: 'Please select technician.',
-  Time_Placeholder: 'Please select time.',
+  Select_WoType: 'Please select Work Order Type.',
+  Select_WoStatus: 'Please select Work Order Status.',
+  Select_WoCallType: 'Please select Call Type.',
+  Description_Placeholder: 'Please enter a Description.',
+  Name_Placeholder: 'Please enter Work Order Name.',
+  Reason_Placeholder: 'Please enter a Reason.',
+  Technician_Placeholder: 'Please select Technician.',
+  Time_Placeholder: 'Please select Time.',
 };
 
 export const equipmentHeader_values = {
@@ -406,16 +433,26 @@ export const equipRequiredFields = [
   'model_number',
   'serial_number',
   'note',
+  'warranty_date',
+  'install_date',
+  'active',
+];
+
+export const statusArray = [
+  {status: 'Active', statusId: 1},
+  {status: 'InActive', statusId: 0},
 ];
 
 export const fieldDisplayNames = {
   equipment_type: 'Type',
   location: 'Location',
-  manufacturer_id: 'Manufacturer',
+  manufacturer_code: 'Manufacturer',
   model_number: 'Model Number',
   serial_number: 'Serial Number',
-  installed_date: 'Install Date',
+  install_date: 'Install Date',
+  warranty_date: 'Warranty Date',
   note: 'Note',
+  active: 'Status',
 };
 
 export const EquipmentFilters_values = {
@@ -484,6 +521,7 @@ export const TransactionTable_Values = {
   Id: 'Id : ',
   Date: 'Date : ',
   Title: 'Title : ',
+  uuid: 'uuid :',
   Content: 'Content : ',
   Work_Order_Id: 'Work Order Id : ',
   Created_By: 'Created By : ',
@@ -513,6 +551,8 @@ export const TransactionTable_Values = {
   SELECT_Sponsor: 'SELECT * from sponsor',
   SELECT_Workflow_step: 'SELECT * from workflow_step',
   SELECT_Contact: 'SELECT * from Contact',
+  SELECT_Work_order_equipment: 'SELECT * from work_order_equipment ',
+  SELECT_UUID: 'SELECT * from uuid',
 };
 
 export const dropdownOptions = [
@@ -526,7 +566,7 @@ export const fontContext_values = {
 };
 
 export const settingsTechName = techname => {
-  return `Hello (${techname})!`;
+  return `Hello ${techname}!`;
 };
 
 export const textManagerModalValues = {
@@ -552,15 +592,6 @@ export const referenceType = {
   EQUIPMENT: 30,
   WORK_FLOW: 40,
 };
-
-// export const viewLimitType = {
-//   Todayand Future: 1,
-//   Today: 0,
-//   'Today and Tomorrow': 2,
-//   'Current and Next Call': 3,
-//   'Current and Next Two Upcoming Calls': 4,
-//   'Current and Next Three Upcoming Calls': 5,
-// };
 
 export const notesTagsTypes = {
   company: 1,
@@ -678,10 +709,39 @@ export const mappingsMeasurement = {
     Month: 'MM',
     Year: 'YYYY',
   },
-  'General Fields': {
+  'Text Field': {
     'Text Input': 'text',
     'Numeric Input': 'number',
     'Email input': 'email',
     'Phone number input': 'tel',
   },
+};
+
+// export const transactionType = {
+//   TYPE_ADD_EQUIPMENT: 'Add Equipment',
+//   TYPE_ADD_NOTES: 'Add Notes',
+//   TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
+//   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
+//   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+// };
+
+export const transactionType = {
+  TYPE_ADD_EQUIPMENT: 'Add Equipment',
+  TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
+  TYPE_ADD_NOTES: 'Add Notes',
+  TYPE_EDIT_NOTES: 'Edit Notes',
+  TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
+  TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
+  TYPE_ADD_TAGS: 'Add Tags',
+  TYPE_EDIT_TAGS: 'Edit Tags',
+  TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
+  TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
+  TYPE_ADD_ATTACHMENT: 'Add attachment',
+  TYPE_EDIT_ATTACHMENT: 'Edit attachment',
+};
+
+export const transactionTypePriority = {
+  Add: 1,
+  Edit: 2,
+  Delete: 3,
 };

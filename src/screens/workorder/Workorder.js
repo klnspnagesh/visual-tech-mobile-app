@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {SafeAreaView, BackHandler, Alert} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
@@ -7,6 +7,7 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   downloadAttachmentsAsync,
+  getMultiplePdfs,
   workorderListAsync,
 } from '../../services/AuthService';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
@@ -34,6 +35,7 @@ import {
   CreateEquipPage_values,
   DAYS,
   FilterDate,
+  TransactionTable_Values,
   equipement_type,
   manufacture_type,
 } from '../../utils/constants';
@@ -44,10 +46,13 @@ import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from '../equipment/components/EquipDropDownAPI';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {uploadTransactions} from '../../services/TransactionUploader';
+// import {configureBackgroundFetch} from '../../services/BackGroundService';
+// import BackgroundFetch from 'react-native-background-fetch';
+import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import BackgroundFetch from 'react-native-background-fetch';
+import {configureBackgroundFetch} from '../../services/BackGroundService';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -64,27 +69,141 @@ const Workorder = ({navigation, route}) => {
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
-
+  const workOrderState = WorkOrderUseContext();
+  const {handleSyncComplete, handleSyncInProgress} = workOrderState;
+  const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
   );
   const [end, setEnd] = React.useState(moment().format(FilterDate));
+  const isFirstLoad = useRef(true);
 
   const handleSelectedDates = (startDate, endDate) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
 
-  // React.useEffect(() => {
-  //   const backAction = () => {
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener(
-  //     CreateEquipPage_values.hardwareBackPress,
-  //     backAction,
-  //   );
-  //   return () => backHandler.remove();
-  // }, []);
+  // Register the headless task
+  const backgroundFetchHeadlessTask = async event => {
+    if (event.taskId) {
+      await uploadTransactions();
+      BackgroundFetch.finish(event.taskId); // Finish the background task
+    }
+  };
+
+  BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+
+  // Configure and start background fetch on app startup
+  configureBackgroundFetch();
+
+  useEffect(() => {
+    selectUUID();
+    // selectUUID2();
+    // selectUUID3();
+    // UpdateWork_Order_WorkflowDependency(client_id,server_id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
+  const selectUUID = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          // 'SELECT * FROM work_order_workflow',
+          'SELECT * FROM work_order_workflow_step',
+          [],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  //  const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
+  //     return new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
+  //           [],
+  //           async (_, { rows }) => {
+  //             const data = await rows.raw();
+
+  //             const result = data.map(async (item,index)=>{
+  //                  const TransacData =  await JSON.parse(item.transaction_data);
+  //                  let clientID = TransacData?.client_id;
+  //                  let url = TransacData?.request_uri;
+  //                  let UpdatedData;
+  //                  let UpDatedTransData;
+  //                  if (TransacData?.data?.workorder_workflow_id === client_id){
+  //                    UpdatedData = {
+  //                     ...TransacData?.data,
+  //                     workorder_workflow_id:server_id,
+  //                   };
+  //                  }
+  //                  UpDatedTransData = {
+  //                   ...TransacData,
+  //                   data:UpdatedData,
+  //                 };
+
+  //             });
+  //             try {
+  //               // Wait for all update operations to complete
+  //               await Promise.all(result);
+  //               resolve(data);
+  //             } catch (error) {
+  //               reject(error);
+  //             }
+  //           },
+  //           (_, error) => {
+  //             reject(error);
+  //           },
+  //         );
+  //       });
+  //     });
+  //   }
+
+  // const selectUUID2 = () => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM work_order_workflow ',
+  //         [],
+  //         (_, {rows}) => {
+  //           const data = rows.raw();
+
+  //           resolve(data);
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
+
+  // const selectUUID3 = () => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM work_order_workflow_step',
+  //         [],
+  //         (_, {rows}) => {
+  //           const data = rows.raw();
+
+  //           resolve(data);
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -120,6 +239,11 @@ const Workorder = ({navigation, route}) => {
     }, [getWorkOrdersList]),
   );
 
+  // useEffect(() => {
+  //   setSearch('');
+  //   getWorkOrdersList();
+  // }, [getWorkOrdersList]);
+
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(!woNumFilter);
@@ -140,14 +264,19 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
 
-        const item = JSON.parse(res);
-        await insertOrReplaceBulkObjects(item.data);
+        const parseData = JSON.parse(res);
+
+        const item = parseData;
+
+        const respr = await insertOrReplaceBulkObjects(item.data);
+
         // res.forEach(async item => {
         //   await insertOrReplaceBulkObjects(item.data);
         // });
@@ -169,6 +298,15 @@ const Workorder = ({navigation, route}) => {
           // Add more attachment info as needed
         ];
         await processDownLoadAttachments(attachmentsInfo);
+        // const multiplePDFsData = getMultiplePdfs(); // Adjust API call if
+
+        // If multiple PDF files are returned, process them
+        // if (multiplePDFsData && multiplePDFsData.length > 0) {
+        //     for (let i = 0; i < multiplePDFsData.length; i++) {
+        //         const pdfItem = multiplePDFsData[i];
+        //         await downloadPDF(pdfItem);  // Assuming downloadPDF handles PDF file downloads
+        //     }
+        // }
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
@@ -181,6 +319,7 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   });
 
@@ -256,6 +395,7 @@ const Workorder = ({navigation, route}) => {
         navigation={navigation}
         loading={loading}
         workOder={true}
+        isFocused={isFocused}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -266,7 +406,7 @@ const Workorder = ({navigation, route}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
-        width={SearchDimensions.WIDTH}
+        width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -274,7 +414,7 @@ const Workorder = ({navigation, route}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      {loading === false ? (
+      {!loading || !isFirstLoad.current ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

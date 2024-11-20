@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, StyleSheet, FlatList} from 'react-native';
+import {View, Text, StyleSheet, FlatList, ScrollView} from 'react-native';
 import {
   TransactionTable_Values,
   WINDOWWIDTH,
@@ -218,7 +218,36 @@ const DbTransaction = ({navigation}) => {
           }));
         },
       );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_order_equipment,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{Work_order_equipment: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_UUID,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{UUID: temp},
+          }));
+        },
+      );
     });
+    
   }, [SetTransactionData]);
 
   const handleDropdownChange = async value => {
@@ -238,11 +267,31 @@ const DbTransaction = ({navigation}) => {
       />
       {selectedOption.key === dropdownOptions[1].key ? (
         TransactionData.length > 0 ? (
-          <FlatList
-            data={TransactionData}
-            keyExtractor={(item, index) => index.toString()}
-            renderItem={({item}) => <TransactionList item={item} />}
-          />
+          <ScrollView horizontal={true}>
+            <View style={styles.container}>
+              <View style={[styles.row, styles.header]}>
+                <Text style={[styles.cell, styles.headerCell]}>
+                  Transaction Id
+                </Text>
+                <Text style={[styles.cell, styles.headerCell]}>Table_name</Text>
+                <Text style={[styles.cell, styles.headerCell]}>Index Id</Text>
+                <Text style={[styles.cell, styles.headerCell]}>
+                  Transaction Type
+                </Text>
+                <Text style={[styles.cell, styles.headerCell]}>Server Id </Text>
+                <Text style={[styles.cell, styles.headerCell]}>
+                  Transaction Data
+                </Text>
+                {/* <Text style={[styles.cell, styles.headerCell]}>Header 7</Text> */}
+              </View>
+
+              <FlatList
+                data={TransactionData}
+                keyExtractor={(item, index) => index.toString()}
+                renderItem={({item}) => <TransactionList item={item} />}
+              />
+            </View>
+          </ScrollView>
         ) : (
           <View style={styles.noData}>
             <Text>No Data</Text>
@@ -283,12 +332,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     backgroundColor: Colors.gray_2,
     padding: 10,
-    borderBottomWidth: 1,
+    // borderBottomWidth: 1,
     borderBottomColor: Colors.gray1,
   },
   headerCell: {
     flex: 1,
-    borderRightWidth: 1, // Add vertical border between columns
+    // borderRightWidth: 1, // Add vertical border between columns
     borderColor: Colors.gray1, // Border color
   },
   headerText: {
@@ -298,7 +347,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: FlexProps.DIRECTIONROW,
     padding: 10,
-    borderBottomWidth: 1,
+    // borderBottomWidth: 1,
     borderBottomColor: Colors.gray_2,
   },
   cell: {
@@ -327,6 +376,30 @@ const styles = StyleSheet.create({
   },
   collapseHeaderStyle: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  container: {
+    flex: 1,
+    padding: 10,
+    backgroundColor: '#fff',
+  },
+  row: {
+    flexDirection: 'row',
+    // borderBottomWidth: 1,
+    // borderColor: '#000',
+  },
+  cell: {
+    flex: 1,
+    textAlign: 'center',
+    width: 120,
+    borderWidth: 1,
+    // borderColor: '#000',
+  },
+  header: {
+    backgroundColor: '#f0f0f0',
+    // borderTopWidth: 1,
+  },
+  headerCell: {
+    // fontWeight: 'bold',
   },
 });
 

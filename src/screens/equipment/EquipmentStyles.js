@@ -14,13 +14,21 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
-  equipView: {paddingHorizontal: 10, marginTop: 5},
+  equipView: {
+    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: 6,
+  },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -134,14 +142,15 @@ export const EquipmentStyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginTop: 10,
   }),
   eqptMainView: {
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainElseView: {paddingHorizontal: 5, marginTop: 4},
-  eqCardStyles: {
+  mainElseView: {paddingHorizontal: 5, marginTop: 5},
+  eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
     // borderColor: 'gray',
@@ -149,24 +158,24 @@ export const EquipmentStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',
+    // alignItems: 'center',
     paddingHorizontal: 5,
-  },
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    // width: (WINDOWWIDTH * 98) / 100,
+  }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: 170,
   }),
   eqCardRowView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 4,
   },
-  eqSnoView: {
-    flexDirection: 'row',
-    width: '29%',
-    justifyContent: 'flex-end',
-  },
+  eqSnoView: {flexDirection: 'row'},
   serNoText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -177,12 +186,9 @@ export const EquipmentStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
-    // width: 60,
+    width: 60,
   }),
-  modelView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '29%',
-  },
+  modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
   modelText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -194,7 +200,7 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
-    // width: 60,
+    width: 60,
   }),
   tagsBottomMargin: {marginTop: 7},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -314,7 +320,7 @@ export const EquipmentStyles = StyleSheet.create({
   },
   equipImgView: {paddingLeft: 7},
   iconView: {marginTop: 28, marginLeft: 5},
-  bottomStyle: {marginBottom: 100},
+  bottomStyle: {marginBottom: 300},
 });
 
 export default EquipmentStyles;

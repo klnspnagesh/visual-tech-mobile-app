@@ -19,7 +19,7 @@ const insertTechnician = (technicianData, onSuccess, onError) => {
 
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO technician (id, name, email, phone, password, company_id, avatar, status, created_by, modified_by, created_date, modified_date, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO technician (id, name, email, phone, password, company_id, avatar, status, created_by, modified_by, created_date, modified_date, description,division_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
       [
         id,
         name,
@@ -34,6 +34,7 @@ const insertTechnician = (technicianData, onSuccess, onError) => {
         created_date,
         modified_date,
         description,
+        division_id,
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {

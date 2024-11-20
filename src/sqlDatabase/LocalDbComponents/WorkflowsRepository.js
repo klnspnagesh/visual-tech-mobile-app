@@ -202,31 +202,113 @@ export const updateNoteByIdsInLocal = async (
   });
 };
 
+// export const addNoteByIdsInLocal = async res => {
+//   return new Promise(async (resolve, reject) => {
+//     try {
+//       db.transaction(async txnotes => {
+//         txnotes.executeSql(
+//           'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
+//           [
+//             res?.id,
+//             res?.wrk_ord_nbr,
+//             '',
+//             res?.content,
+//             res?.title,
+//             res?.reference_type
+//               ? res?.reference_type
+//               : notesTagsTypes.work_order_work_flow,
+//             res?.reference_id ? res?.reference_id : res?.workorder_step_id,
+//             res?.date_created,
+//             '',
+//             '',
+//           ],
+//           async (_txinsert, notesresults) => {
+//             if (notesresults.rowsAffected > 0) {
+
+//               resolve(true);
+//             } else {
+//               resolve(false);
+//             }
+//           },
+//           error => {
+//             reject(error);
+
+//           },
+//         );
+//       });
+//     } catch (error) {
+//       reject(error);
+//     }
+//   });
+// };
+
+//To find attach content faster
+
 export const addNoteByIdsInLocal = async res => {
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
+        // First check if the note_id already exists
         txnotes.executeSql(
-          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
-          [
-            res?.id,
-            res?.wrk_ord_nbr,
-            '',
-            res?.content,
-            res?.title,
-            res?.reference_type
-              ? res?.reference_type
-              : notesTagsTypes.work_flow,
-            res?.reference_id ? res?.reference_id : res?.workorder_step_id,
-            res?.date_created,
-            '',
-            '',
-          ],
-          async (_txinsert, notesresults) => {
-            if (notesresults.rowsAffected > 0) {
-              resolve(true);
+          'SELECT * FROM note WHERE note_id = ?',
+          [res?.id],
+          (_tx, result) => {
+            if (result.rows.length > 0) {
+              // If note_id exists, update the existing note
+              txnotes.executeSql(
+                'UPDATE note SET work_order_id = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_date = ? WHERE note_id = ?',
+                [
+                  res?.wrk_ord_nbr,
+                  res?.content,
+                  res?.title,
+                  res?.reference_type
+                    ? res?.reference_type
+                    : notesTagsTypes.work_order_work_flow,
+                  res?.reference_id
+                    ? res?.reference_id
+                    : res?.workorder_step_id,
+                  res?.date_created,
+                  res?.id, // note_id to match the record being updated
+                ],
+                (_txupdate, updateresults) => {
+                  if (updateresults.rowsAffected > 0) {
+                    resolve(true);
+                  } else {
+                    resolve(false);
+                  }
+                },
+                error => {
+                  reject(error);
+                },
+              );
             } else {
-              resolve(false);
+              // If note_id doesn't exist, insert a new note
+              txnotes.executeSql(
+                'INSERT INTO note(note_id,work_order_id,notes,title,reference_type,reference_id,created_date) VALUES (?,?,?,?,?,?,?)',
+                [
+                  res?.id,
+                  res?.wrk_ord_nbr,
+                  res?.content,
+                  res?.title,
+                  res?.reference_type
+                    ? res?.reference_type
+                    : notesTagsTypes.work_order_work_flow,
+                  res?.reference_id
+                    ? res?.reference_id
+                    : res?.workorder_step_id,
+                  res?.date_created,
+                ],
+                (_txinsert, insertresults) => {
+                  if (insertresults.rowsAffected > 0) {
+                    resolve(true);
+                  } else {
+                    resolve(false);
+                  }
+                },
+                error => {
+                  reject(error);
+                },
+              );
             }
           },
           error => {
@@ -240,7 +322,6 @@ export const addNoteByIdsInLocal = async res => {
   });
 };
 
-//To find attach content faster
 export const getNoteCountBasedOnWorkOrderWorkflowId =
   async work_order_workflow_id => {
     try {
