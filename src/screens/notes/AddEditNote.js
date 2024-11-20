@@ -418,7 +418,7 @@ const AddEditNote = ({navigation, route}) => {
         title: name,
         technician: user,
       };
-
+      setNoteLoading(true);
       if (isConnected) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
@@ -514,6 +514,7 @@ const AddEditNote = ({navigation, route}) => {
           navigation.goBack();
         }
       }
+      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }

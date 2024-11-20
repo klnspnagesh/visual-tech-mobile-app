@@ -125,6 +125,7 @@ const NotesItem = ({
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
+          delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;

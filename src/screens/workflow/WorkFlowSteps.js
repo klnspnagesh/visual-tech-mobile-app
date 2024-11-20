@@ -141,6 +141,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  // console.timeLog(item, 'line14444');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -1177,7 +1178,7 @@ const WorkFlowSteps = ({
         woworkflowId,
         workFlowId,
       );
-
+      console.log(response, 'line1181');
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1239,7 +1240,7 @@ const WorkFlowSteps = ({
 
       // Open the saved PDF file and set the PDF path
       await FileViewer.open(generatedPdfPath);
-      setPdfPath(generatedPdfPath);
+      // setPdfPath(generatedPdfPath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -1326,6 +1327,7 @@ const WorkFlowSteps = ({
           });
         }),
       ]);
+      console.log(workflowSteps, 'line1329');
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -1392,156 +1394,170 @@ const WorkFlowSteps = ({
           });
         }),
       ]);
-
-      // Fetch mapping fields data
-      const mappings = await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
-            [108],
-            (_, result) => {
-              if (result.rows.length > 0) {
-                resolve(result.rows.item(0));
-              } else {
-                reject('No mapping found for the provided master_form_id');
-              }
-            },
-            error => reject(error),
-          );
-        });
-      });
-
-      if (!mappings) {
-        return {
-          success: false,
-          data: {},
-          reason: `Mapping for sponsor ${sponsor_id} not found`,
-        };
-      }
-
-      let pdfMappingFields;
-      try {
-        pdfMappingFields =
-          typeof mappings.pdf_mapping_fields === 'string'
-            ? JSON.parse(mappings.pdf_mapping_fields)
-            : mappings.pdf_mapping_fields;
-      } catch (error) {
-        return {
-          success: false,
-          data: {},
-          reason: 'Invalid JSON format in pdf_mapping_fields.',
-        };
-      }
-
-      if (!Array.isArray(pdfMappingFields)) {
-        return {
-          success: false,
-          data: {},
-          reason: 'pdf_mapping_fields must be an array.',
-        };
-      }
-
+      let stepp = workflowSteps.find(item => item.workflow_step_id === step);
+      let master_form = stepp['master_form'];
+      console.log(master_form, 'line66666');
+      let masterformArr = JSON.parse(master_form);
       const mappingsFields = [];
-      for (const field of pdfMappingFields) {
-        let fieldValue = '';
-        const fieldName = field?.name || field;
-
-        switch (field?.table_name) {
-          case 'customer':
-            fieldValue = customerData?.[field.field_name] ?? null;
-            break;
-          case 'work_order':
-            fieldValue = workOrder?.[field.field_name] ?? null;
-            break;
-          case 'contact':
-            fieldValue = contactData?.[field.field_name] ?? null;
-            break;
-          case 'assignment':
-            fieldValue = assignmentData?.[field.field_name] ?? null;
-            break;
-          case 'sponsor':
-            fieldValue = sponsorData?.[field.field_name] ?? null;
-            break;
-          case 'workflow':
-            let masterFieldName =
-              field.step_type_field !== 'Input Value'
-                ? field.name.replace(/_[^_]*$/, '')
-                : field.name;
-
-            const matchedStep = workflowSteps.find(
-              step => step.master_form_field === masterFieldName,
+      for (let master_form_id of masterformArr) {
+        console.log(master_form_id, 'lineasad');
+        //   const mappings = await this.masterFormModel.findOne({
+        //     where: {
+        //       master_form_id: master_form_id['master_form_id'],
+        //       sponsor_id: token['sponsor'],
+        //     },
+        //     attributes: ['pdf_mapping_fields', 'pdf'],
+        //   });
+        // Fetch mapping fields data
+        const mappings = await new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
+              [master_form_id.master_form_id],
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0));
+                } else {
+                  reject('No mapping found for the provided master_form_id');
+                }
+              },
+              error => reject(error),
             );
-            const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+          });
+        });
 
-            const woStep = workOrderWorkflowStep.find(
-              step => step.workflow_step_id === stepId,
-            );
-            if (
-              field.step_type_field === 'Input Value' &&
-              woStep?.content_note
-            ) {
-              fieldValue = woStep.content_note;
-            } else if (field.step_type_field === 'Comment') {
-              let note;
-              if (woStep) {
-                note = noteSummary?.find(
-                  note =>
-                    String(note.reference_id) ===
-                    String(woStep?.work_order_workflow_step_id),
-                );
-              }
-              fieldValue = note?.notes;
-            } else if (
-              ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
-            ) {
-              let choices;
-              if (['Yes', 'No'].includes(field?.step_type_field)) {
-                choices = choicesRes.find(
-                  choic =>
-                    choic.workflow_step_id === stepId &&
-                    choic.response === field?.step_type_field,
-                );
-              } else {
-                const parts = field.name.split('_');
-                const optionPart = parts.pop();
-                choices = choicesRes.find(
-                  choic =>
-                    choic.workflow_step_id === stepId &&
-                    choic.response === optionPart,
-                );
-              }
-
-              if (woStep && choices) {
-                const choiceId = Number(woStep.choice_result);
-                fieldValue =
-                  choices.workflow_step_choice_id === choiceId ? 'Checked' : '';
-              }
-            }
-            break;
+        if (!mappings) {
+          return {
+            success: false,
+            data: {},
+            reason: `Mapping for sponsor ${sponsor_id} not found`,
+          };
         }
 
-        field.value = fieldValue;
+        let pdfMappingFields;
+        try {
+          pdfMappingFields =
+            typeof mappings.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings.pdf_mapping_fields)
+              : mappings.pdf_mapping_fields;
+        } catch (error) {
+          return {
+            success: false,
+            data: {},
+            reason: 'Invalid JSON format in pdf_mapping_fields.',
+          };
+        }
+
+        if (!Array.isArray(pdfMappingFields)) {
+          return {
+            success: false,
+            data: {},
+            reason: 'pdf_mapping_fields must be an array.',
+          };
+        }
+
+        for (const field of pdfMappingFields) {
+          let fieldValue = '';
+          const fieldName = field?.name || field;
+
+          switch (field?.table_name) {
+            case 'customer':
+              fieldValue = customerData?.[field.field_name] ?? null;
+              break;
+            case 'work_order':
+              fieldValue = workOrder?.[field.field_name] ?? null;
+              break;
+            case 'contact':
+              fieldValue = contactData?.[field.field_name] ?? null;
+              break;
+            case 'assignment':
+              fieldValue = assignmentData?.[field.field_name] ?? null;
+              break;
+            case 'sponsor':
+              fieldValue = sponsorData?.[field.field_name] ?? null;
+              break;
+            case 'workflow':
+              let masterFieldName =
+                field.step_type_field !== 'Input Value'
+                  ? field.name.replace(/_[^_]*$/, '')
+                  : field.name;
+
+              const matchedStep = workflowSteps.find(
+                step => step.master_form_field === masterFieldName,
+              );
+              const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+
+              const woStep = workOrderWorkflowStep.find(
+                step => step.workflow_step_id === stepId,
+              );
+              if (
+                field.step_type_field === 'Input Value' &&
+                woStep?.content_note
+              ) {
+                fieldValue = woStep.content_note;
+              } else if (field.step_type_field === 'Comment') {
+                let note;
+                if (woStep) {
+                  note = noteSummary?.find(
+                    note =>
+                      String(note.reference_id) ===
+                      String(woStep?.work_order_workflow_step_id),
+                  );
+                }
+                fieldValue = note?.notes;
+              } else if (
+                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+              ) {
+                let choices;
+                if (['Yes', 'No'].includes(field?.step_type_field)) {
+                  choices = choicesRes.find(
+                    choic =>
+                      choic.workflow_step_id === stepId &&
+                      choic.response === field?.step_type_field,
+                  );
+                } else {
+                  const parts = field.name.split('_');
+                  const optionPart = parts.pop();
+                  choices = choicesRes.find(
+                    choic =>
+                      choic.workflow_step_id === stepId &&
+                      choic.response === optionPart,
+                  );
+                }
+
+                if (woStep && choices) {
+                  const choiceId = Number(woStep.choice_result);
+                  fieldValue =
+                    choices.workflow_step_choice_id === choiceId
+                      ? 'Checked'
+                      : '';
+                }
+              }
+              break;
+          }
+
+          field.value = fieldValue;
+        }
+
+        try {
+          const pdfContent = mappings.original_path_url
+            ? await ReadFilesFromLocalStorage(mappings.original_path_url)
+            : null;
+
+          mappingsFields.push({
+            workflows: workflowStepDetails,
+            name: 'ranson',
+            pdf: pdfContent
+              ? pdfContent.toString()
+              : mappings.pdf
+              ? mappings.pdf.toString()
+              : null,
+            field_values: pdfMappingFields,
+          });
+        } catch (error) {
+          console.error('Error reading file from local storage:', error);
+        }
       }
-
-      try {
-        const pdfContent = mappings.original_path_url
-          ? await ReadFilesFromLocalStorage(mappings.original_path_url)
-          : null;
-
-        mappingsFields.push({
-          workflows: workflowStepDetails,
-          name: 'ranson',
-          pdf: pdfContent
-            ? pdfContent.toString()
-            : mappings.pdf
-            ? mappings.pdf.toString()
-            : null,
-          field_values: pdfMappingFields,
-        });
-      } catch (error) {
-        console.error('Error reading file from local storage:', error);
-      }
-
       return {success: true, data: mappingsFields};
     } catch (error) {
       return {success: false, data: {}, reason: error.message};

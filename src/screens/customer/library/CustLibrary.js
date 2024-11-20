@@ -24,12 +24,14 @@ import {
   SMALLVIDEO,
   TEXTPLAIN,
   notesTagsTypes,
+  PDF,
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../../components/FontSizeContext';
+import PdfIcon from '../../../assets/Images/pdfimg.jpg';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -82,9 +84,16 @@ const CustLibrary = ({route, navigation, data}) => {
     //       navigation: navigation,
     //     });
     //   } else {
-    FileViewer.open(dataObj?.path_url)
-      .then(() => {})
-      .catch(error => {});
+    if (dataObj.file_type.includes(PDF)) {
+      FileViewer.open(dataObj?.original_file_path)
+        .then(() => {})
+        .catch(error => {});
+      //   }
+      // }
+    }
+    // FileViewer.open(dataObj?.path_url)
+    //   .then(() => {})
+    //   .catch(error => {});
     //   }
     // }
   };
@@ -440,7 +449,7 @@ const CustLibrary = ({route, navigation, data}) => {
                             }>
                             <Image
                               key={docAttachItem.id}
-                              source={require('../../../assets/Images/pdfIcon.png')}
+                              source={PdfIcon}
                               style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
                           </TouchableOpacity>
