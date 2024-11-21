@@ -17,7 +17,7 @@ export const getWoWorkFlow = sono => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
-
+          console.log(workordworkflowarray, 'line98279872');
           resolve(workordworkflowarray);
         },
         (_tx, error) => {
@@ -62,7 +62,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-
+          console.log(workordersteparray, 'lineakjsd');
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -275,14 +275,14 @@ const woresponse = async sono => {
             created_date: choice.created_date,
             modified_date: choice.modified_date,
           }));
-
+          console.log(workflow_steps, 'line278');
           // Push data to work_order_step and workflow_steps arrays
           work_order_step.push({
             work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
-
+          console.log(workflowstepsres, 'linejasdg');
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -321,6 +321,8 @@ const woresponse = async sono => {
             resallowAttachment: attachmentDetails.length > 0,
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
+            series_number: workflowstepsres[0].series_number, //added newly
+            line_number: workflowstepsres[0].line_number, //added newly
           });
         });
 
@@ -336,6 +338,51 @@ const woresponse = async sono => {
             sono,
           ),
         ]);
+
+        const HandleSeriesSubArr = data => {
+          const groupedData = data.reduce(
+            (acc, item) => {
+              if (item.series_number === null) {
+                acc.nullSeries.push(item);
+              } else {
+                if (!acc.grouped[item.series_number]) {
+                  acc.grouped[item.series_number] = [];
+                }
+                acc.grouped[item.series_number].push(item);
+              }
+              return acc;
+            },
+            {grouped: {}, nullSeries: []},
+          );
+
+          console.log(groupedData, 'groupedData');
+
+          const groupedResult = Object.values(groupedData.grouped).map(
+            group => {
+              const parent = group.find(item => item.line_number === 1);
+              const children = group.filter(item => item.line_number !== 1);
+
+              if (parent) {
+                return {
+                  ...parent,
+                  children,
+                };
+              }
+
+              return group;
+            },
+          );
+
+          const nullSeriesResult = groupedData.nullSeries.map(item => ({
+            ...item,
+            children: [],
+          }));
+
+          const result = [...groupedResult, ...nullSeriesResult];
+          return result;
+          // console.log(result, "result");
+          // setIsStepdata(result);
+        };
 
         // Push to response
         workorderWorkflowResponse.push({
@@ -359,14 +406,14 @@ const woresponse = async sono => {
             color: tagdetail.color || '',
           })),
           work_order_steps: work_order_step,
-          Workflows_steps: workflow_steps,
+          Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
         });
-
+        console.log(workorderWorkflowResponse, 'liasjhaskjdh');
         return workorderWorkflowResponse;
       }),
     );
-
+    console.log(results, 'resultsresults');
     return results;
   } catch (error) {
     throw error;

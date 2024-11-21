@@ -22,6 +22,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     // backgroundColor: 'yellow',
     width: '100%',
   },
+
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     // paddingHorizontal: ,

@@ -84,6 +84,7 @@ import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {Uuid} from '../../services/Uuid';
+import ChildrenSerisSteps from './ChildrenSerisSteps';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -374,7 +375,7 @@ const WorkFlow = ({
         .catch(error => {});
     }
   }, [sono]);
-
+  console.log(workflows, 'lineakjsd');
   // const getWorkFlows = React.useCallback(async () => {
   //   getWorkFlowsAsync(sono)
   //     .then(woresult => {
@@ -874,6 +875,7 @@ const WorkFlow = ({
         </View>
       ) : (
         <View>
+          {console.log(workflows, 'line8786876')}
           {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
@@ -1204,59 +1206,76 @@ const WorkFlow = ({
                           />
                         ))}
                       </View>
+                      <View style={{backgroundColor: 'red'}}>
+                        {it?.Workflows_steps?.map(item => (
+                          <>
+                            <View
+                              key={item?.name}
+                              style={{
+                                paddingHorizontal: 10,
+                                backgroundColor: 'orange',
+                              }}>
+                              <WorkFlowSteps
+                                key={item}
+                                item={item}
+                                route={route}
+                                forwardworkflowfun={forwardworkflowfun}
+                                customerNum={customerNum}
+                                onChange={handleWorkflowData}
+                                handleCheckbox={handleCheckbox}
+                                navigation={navigation}
+                                workorder_workflow_step_notes={
+                                  item?.notes?.workorder_workflow_step_notes
+                                }
+                                itemEquipmets={it?.Equipments}
+                                sono={sono}
+                                jobStatus={jobStatus}
+                                it={it}
+                                replaceWorkflowStep={replaceWorkflowStep}
+                                forciblyCompletesFalse={forciblyCompletesFalse}
+                                wWfId={it?.work_order_workflow_id}
+                              />
 
-                      {it.Workflows_steps.map(item => (
-                        <View key={item?.name} style={{paddingHorizontal: 10}}>
-                          {!showInstructions ? (
-                            <WorkFlowSteps
-                              key={item}
-                              item={item}
-                              route={route}
-                              forwardworkflowfun={forwardworkflowfun}
-                              customerNum={customerNum}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          ) : (
-                            <WorkFlowSteps
-                              key={item}
-                              item={{
-                                ...item,
-                                step_instructions: undefined, // Remove step_instructions
-                              }}
-                              route={route}
-                              customerNum={customerNum}
-                              forwardworkflowfun={forwardworkflowfun}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          )}
+                              <View style={WorkFlowStyles.labelGap} />
+                            </View>
 
-                          <View style={WorkFlowStyles.labelGap} />
-                        </View>
-                      ))}
+                            {item?.children?.length > 0 &&
+                              item?.children?.map(item => (
+                                <View
+                                  key={item?.name}
+                                  style={{
+                                    paddingHorizontal: 10,
+                                    backgroundColor: 'red',
+                                  }}>
+                                  <ChildrenSerisSteps
+                                    key={item}
+                                    item={item}
+                                    route={route}
+                                    forwardworkflowfun={forwardworkflowfun}
+                                    customerNum={customerNum}
+                                    onChange={handleWorkflowData}
+                                    handleCheckbox={handleCheckbox}
+                                    navigation={navigation}
+                                    workorder_workflow_step_notes={
+                                      item?.notes?.workorder_workflow_step_notes
+                                    }
+                                    itemEquipmets={it?.Equipments}
+                                    sono={sono}
+                                    jobStatus={jobStatus}
+                                    it={it}
+                                    replaceWorkflowStep={replaceWorkflowStep}
+                                    forciblyCompletesFalse={
+                                      forciblyCompletesFalse
+                                    }
+                                    wWfId={it?.work_order_workflow_id}
+                                  />
+
+                                  <View style={WorkFlowStyles.labelGap} />
+                                </View>
+                              ))}
+                          </>
+                        ))}
+                      </View>
                     </View>
                   )}
                 </View>

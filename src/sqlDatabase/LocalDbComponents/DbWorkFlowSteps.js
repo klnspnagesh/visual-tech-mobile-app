@@ -4,8 +4,10 @@ import {Alert} from 'react-native';
 
 export const localdbStepSummary = async () => {
   const workOrderStepsSummary = await getStepsSummary();
+  // console.log(workOrderStepsSummary, 'total item');
 
   workOrderStepsSummary.data.stepsSummary.map(item => {
+    console.log(workOrderStepsSummary, 'line199999');
     try {
       db.transaction(_tx => {
         try {
@@ -16,7 +18,7 @@ export const localdbStepSummary = async () => {
               (tx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO workflow_step(sponsor_id,step_required,workflow_id, workflow_step_id, step_name , step_location , step_type , numeric_type , numeric_unit, equipment_required, step_question, step_instructions , step_attachments , share_customer , share_knowledge_base, image_required, note_required, transcript_allowed, read_data_plate, transcribe_video , allow_live_recording, category , group_number , group_sub_number , integration_field , notification_contacts,template,master_form_field,master_form) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO workflow_step(sponsor_id,step_required,workflow_id, workflow_step_id, step_name , step_location , step_type , numeric_type , numeric_unit, equipment_required, step_question, step_instructions , step_attachments , share_customer , share_knowledge_base, image_required, note_required, transcript_allowed, read_data_plate, transcribe_video , allow_live_recording, category , group_number , group_sub_number , integration_field , notification_contacts,template,master_form_field,master_form,line_number,series_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     [
                       item.sponsor_id ? item.sponsor_id : 0,
                       item.step_required ? item.step_required : false,
@@ -49,15 +51,19 @@ export const localdbStepSummary = async () => {
                       Array.isArray(item.master_form)
                         ? JSON.stringify(item?.master_form)
                         : '',
+                      item.line_number,
+                      item.series_number,
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {
+                        console.log('Data inserted successfully.');
+                        verifyData(item.workflow_step_id); // Verify after insertion
                       }
                     },
                   );
                 } else {
                   tx.executeSql(
-                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?,master_form_field=?,master_form =?   WHERE sponsor_id=? AND workflow_id=? AND workflow_step_id=?',
+                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?,master_form_field=?,master_form =?,line_number=?,series_number=?  WHERE sponsor_id=? AND workflow_id=? AND workflow_step_id=?',
                     [
                       item.step_name,
                       item.step_location,
@@ -86,7 +92,8 @@ export const localdbStepSummary = async () => {
                       Array.isArray(item.master_form)
                         ? JSON.stringify(item?.master_form)
                         : '',
-
+                      item.line_number,
+                      item.series_number,
                       item.sponsor_id ? item.sponsor_id : 0,
                       item.workflow_id ? item.workflow_id : 0,
                       item.workflow_step_id ? item.workflow_step_id : 0,
@@ -108,6 +115,25 @@ export const localdbStepSummary = async () => {
         } catch (error) {}
       });
     } catch (error) {}
+  });
+};
+
+const verifyData = workflowStepId => {
+  db.transaction(tx => {
+    tx.executeSql(
+      'SELECT * FROM workflow_step WHERE workflow_step_id=?',
+      [workflowStepId],
+      (_tx, results) => {
+        if (results.rows.length > 0) {
+          console.log('lineeuyuy', results.rows.item(0)); // Logs the first row of the result
+        } else {
+          console.log('No data found for workflow_step_id:', workflowStepId);
+        }
+      },
+      (_tx, error) => {
+        console.error('Error verifying data:', error);
+      },
+    );
   });
 };
 export const getWoWorkFlowsCount = async () => {
