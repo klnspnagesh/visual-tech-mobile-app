@@ -4,10 +4,8 @@ import {Alert} from 'react-native';
 
 export const localdbStepSummary = async () => {
   const workOrderStepsSummary = await getStepsSummary();
-  // console.log(workOrderStepsSummary, 'total item');
 
   workOrderStepsSummary.data.stepsSummary.map(item => {
-    console.log(workOrderStepsSummary, 'line199999');
     try {
       db.transaction(_tx => {
         try {
@@ -56,7 +54,6 @@ export const localdbStepSummary = async () => {
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {
-                        console.log('Data inserted successfully.');
                         verifyData(item.workflow_step_id); // Verify after insertion
                       }
                     },

@@ -359,8 +359,12 @@ const woresponse = async sono => {
 
           const groupedResult = Object.values(groupedData.grouped).map(
             group => {
-              const parent = group.find(item => item.line_number === 1);
-              const children = group.filter(item => item.line_number !== 1);
+              const parent = group.find(item => item?.type === 'Create Series');
+              const children = group.filter(
+                item =>
+                  item?.type !== 'Create Series' &&
+                  item.series_number === parent?.series_number,
+              );
 
               if (parent) {
                 return {

@@ -60,6 +60,7 @@ import {
   selectAllWorkOrderTypes,
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -76,6 +77,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [isVisible, setVisible] = React.useState(false);
   // const [isModalVisible, setModalVisible] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
+  const [selectedDate, setSelectedDate] = useState(null);
   const [getWoType, setgetWoType] = React.useState([]);
   const [statusType, setstatusType] = React.useState([]);
   const [woCallType, setwoCallType] = React.useState([]);
@@ -453,6 +455,34 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     });
   };
 
+  // const showDatePicker = item => {
+  //   DateTimePickerAndroid.open({
+  //     value: new Date(),
+  //     onChange: (event, date) => {
+  //       if (date) {
+  //         setSelectedDate(date.toLocaleDateString());
+  //       }
+  //     },
+  //     mode: 'date',
+  //   });
+  // };
+
+  const showDatePicker = () => {
+    DateTimePickerAndroid.open({
+      value: new Date(),
+      onChange: (event, date) => {
+        if (event.type === 'set' && date) {
+          // 'set' indicates the user selected a date
+          const formattedDate = date.toLocaleDateString(); // Format the date if needed
+          setSelectedDate(formattedDate);
+          console.log('Selected Date:', formattedDate); // Debugging log
+        } else if (event.type === 'dismissed') {
+          console.log('Date Picker dismissed'); // Handle dismissed case if needed
+        }
+      },
+      mode: 'date',
+    });
+  };
   const getAdditionalFields = React.useCallback(async () => {
     // Alert.alert('clicked');
     setLoading(true);
@@ -707,6 +737,19 @@ WHERE wo.work_order_id = ?`,
 
     setgetAddFields(updatedFields);
   };
+
+  // const handleChangeText = (index, fieldId, value, item, selectedDate) => {
+  //   const updatedFields = getAddFields?.map((field, i) => {
+  //     return i === index ? {...field, value: value, selectedDate} : field;
+  //   });
+
+  //   setDynamicFieldErrors(prevState => ({
+  //     ...prevState,
+  //     [fieldId]: false,
+  //   }));
+
+  //   setgetAddFields(updatedFields);
+  // };
 
   const handleModalSave = (responseLabel, responseValue) => {
     setSavedData({
@@ -1900,11 +1943,14 @@ WHERE wo.work_order_id = ?`,
                                 {item?.name && (
                                   <View
                                     style={CreateWoUiStyles.custAdditionalFields(
-                                      dynamicFieldErrors[item.field_id],
+                                      dynamicFieldErrors[
+                                        (item.field_id, selectedDate)
+                                      ],
                                       orientation,
                                     )}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
+                                      {/* {item.control_type !== 'date' ? ( */}
                                       <TextInput
                                         multiline={true}
                                         maxLength={50}
@@ -1933,6 +1979,24 @@ WHERE wo.work_order_id = ?`,
                                           )
                                         }
                                       />
+                                      {/* ) : (
+                                        <TouchableOpacity
+                                          onPress={() => showDatePicker(item)}>
+                                          <View
+                                            style={{
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                            }}>
+                                            <Text style={{textAlign: 'center'}}>
+                                              {selectedDate
+                                                ? selectedDate
+                                                : ' Please Enter Date:'}
+                                            </Text>
+
+                                            {/* <Text>Please Enter Date</Text> */}
+                                      {/* </View>
+                                        </TouchableOpacity>
+                                      )} */}
                                     </View>
                                   </View>
                                 )}
