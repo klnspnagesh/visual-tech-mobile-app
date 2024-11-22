@@ -122,7 +122,6 @@ const verifyData = workflowStepId => {
       [workflowStepId],
       (_tx, results) => {
         if (results.rows.length > 0) {
-          console.log('lineeuyuy', results.rows.item(0)); // Logs the first row of the result
         } else {
           console.log('No data found for workflow_step_id:', workflowStepId);
         }
