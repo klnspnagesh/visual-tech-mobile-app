@@ -651,11 +651,13 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   topradio: {
     marginTop: 8,
     // width: '70%',
-    // marginLeft: 8,
+    // margin: 8,
     // backgroundColor: 'red',
-    // justifyContent: 'center',
+    //justifyContent: 'center',
     justifyContent: 'center',
+    // alignSelf: 'center',
     padding: 5,
+    // marginHorizontal: -50,
   },
   btnstyle2: {
     marginTop: 3,

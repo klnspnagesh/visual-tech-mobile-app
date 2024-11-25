@@ -477,7 +477,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           setSelectedDate(formattedDate);
           console.log('Selected Date:', formattedDate); // Debugging log
         } else if (event.type === 'dismissed') {
-          console.log('Date Picker dismissed'); // Handle dismissed case if needed
         }
       },
       mode: 'date',

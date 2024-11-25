@@ -17,7 +17,7 @@ export const getWoWorkFlow = sono => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
-          console.log(workordworkflowarray, 'line98279872');
+
           resolve(workordworkflowarray);
         },
         (_tx, error) => {
@@ -62,7 +62,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log(workordersteparray, 'lineakjsd');
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -275,14 +275,14 @@ const woresponse = async sono => {
             created_date: choice.created_date,
             modified_date: choice.modified_date,
           }));
-          console.log(workflow_steps, 'line278');
+
           // Push data to work_order_step and workflow_steps arrays
           work_order_step.push({
             work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
-          console.log(workflowstepsres, 'linejasdg');
+
           workflow_steps.push({
             workflow_step_id: workflowstepsres[0].workflow_step_id,
             workflow_id: workflowstepsres[0].workflow_id,
@@ -355,8 +355,6 @@ const woresponse = async sono => {
             {grouped: {}, nullSeries: []},
           );
 
-          console.log(groupedData, 'groupedData');
-
           const groupedResult = Object.values(groupedData.grouped).map(
             group => {
               const parent = group.find(item => item?.type === 'Create Series');
@@ -384,7 +382,7 @@ const woresponse = async sono => {
 
           const result = [...groupedResult, ...nullSeriesResult];
           return result;
-          // console.log(result, "result");
+
           // setIsStepdata(result);
         };
 
@@ -413,11 +411,11 @@ const woresponse = async sono => {
           Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
         });
-        console.log(workorderWorkflowResponse, 'liasjhaskjdh');
+
         return workorderWorkflowResponse;
       }),
     );
-    console.log(results, 'resultsresults');
+
     return results;
   } catch (error) {
     throw error;

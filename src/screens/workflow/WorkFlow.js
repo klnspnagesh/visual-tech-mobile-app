@@ -177,6 +177,17 @@ const WorkFlow = ({
     setinternetConnection(!state.isConnected);
   });
 
+  const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
+
+  const toggleStep = (stepName, hasChildren) => {
+    if (hasChildren) {
+      setExpandedSteps(prevState => ({
+        ...prevState,
+        [stepName]: !prevState[stepName], // Toggle the state only if there are children
+      }));
+    }
+  };
+
   useEffect(() => {
     // Alert.alert('workflows');
     if (workFlowModal === true) {
@@ -1213,28 +1224,32 @@ const WorkFlow = ({
                           width: '100%',
                           paddingHorizontal: 5,
                         }}>
-                        {it?.Workflows_steps?.map(item => (
-                          <>
+                        {it?.Workflows_steps?.map(item => {
+                          const hasChildren = item?.children?.length > 0; // Check if there are children
+
+                          return (
                             <View
                               key={item?.name}
                               style={{
                                 paddingHorizontal: 5,
                                 width: '100%',
-                                // justifyContent: 'center',
-                                // backgroundColor: 'orange',
-                                borderWidth: item?.children?.length > 0 ? 3 : 0,
-                                // borderWidth: 3,
-                                marginBottom: 5,
-                                // borderColor: '#d9d9d9',
-                                borderColor:
-                                  item?.children?.length > 0 ? '#d9d9d9' : '',
+                                borderWidth: hasChildren ? 3 : 0,
+                                borderColor: hasChildren ? '#d9d9d9' : '',
                                 borderRadius: 10,
+                                marginBottom: 5,
                               }}>
-                              {/* '#d9d9d9' */}
-                              <View style={{width: '100%'}}>
+                              {/* Parent Workflow Step */}
+                              <TouchableOpacity
+                                onPress={() =>
+                                  toggleStep(item?.name, hasChildren)
+                                }>
                                 <WorkFlowSteps
-                                  key={item}
-                                  item={item}
+                                  // item={item}
+                                  item={
+                                    showInstructions
+                                      ? {...item, step_instructions: undefined}
+                                      : item
+                                  }
                                   route={route}
                                   forwardworkflowfun={forwardworkflowfun}
                                   customerNum={customerNum}
@@ -1254,22 +1269,29 @@ const WorkFlow = ({
                                   }
                                   wWfId={it?.work_order_workflow_id}
                                 />
-                              </View>
-                              <View>
-                                {item?.children?.length > 0 &&
-                                  item?.children?.map(item => (
+                              </TouchableOpacity>
+
+                              {/* Children Series Steps (Expanded/Collapsed) */}
+                              {hasChildren && expandedSteps[item?.name] && (
+                                <View>
+                                  {item?.children.map(childItem => (
                                     <View
-                                      key={item?.name}
+                                      key={childItem?.name}
                                       style={{
                                         width: '100%',
                                         alignItems: 'flex-end',
-                                        // paddingHorizontal: 10,
                                         alignSelf: 'flex-end',
-                                        // backgroundColor: 'orange',
                                       }}>
                                       <ChildrenSerisSteps
-                                        key={item}
-                                        item={item}
+                                        // item={childItem}
+                                        item={
+                                          showInstructions
+                                            ? {
+                                                ...childItem,
+                                                step_instructions: undefined,
+                                              }
+                                            : childItem
+                                        }
                                         route={route}
                                         forwardworkflowfun={forwardworkflowfun}
                                         customerNum={customerNum}
@@ -1277,7 +1299,7 @@ const WorkFlow = ({
                                         handleCheckbox={handleCheckbox}
                                         navigation={navigation}
                                         workorder_workflow_step_notes={
-                                          item?.notes
+                                          childItem?.notes
                                             ?.workorder_workflow_step_notes
                                         }
                                         itemEquipmets={it?.Equipments}
@@ -1292,15 +1314,15 @@ const WorkFlow = ({
                                         }
                                         wWfId={it?.work_order_workflow_id}
                                       />
-
                                       <View style={WorkFlowStyles.labelGap} />
                                     </View>
                                   ))}
-                              </View>
+                                </View>
+                              )}
                               <View style={WorkFlowStyles.labelGap} />
                             </View>
-                          </>
-                        ))}
+                          );
+                        })}
                       </View>
                     </View>
                   )}

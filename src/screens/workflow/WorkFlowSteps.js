@@ -115,6 +115,7 @@ import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -1138,8 +1139,8 @@ const WorkFlowSteps = ({
     if (!textObj || !field_values) return;
 
     const isValidField =
-      textObj?.constructor?.name === 't' ||
-      textObj?.constructor?.name === 'PDFTextField';
+      textObj?.constructor?.name === 'PDFTextField' ||
+      textObj?.constructor?.name === 't';
 
     if (!isValidField) return;
 
@@ -1148,25 +1149,43 @@ const WorkFlowSteps = ({
       ?.value?.toString();
 
     if (updatedText) {
-      textObj.setText(updatedText);
+      textObj.setText(updatedText); // Update the text field value
+
+      // Ensure the text field remains editable
+      // textObj.enableEditing();
+      // textObj.acroField.setFlag(1, false);
+      // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
   };
 
-  const HandleUpdateCheckBox = useCallback((exObj, exName, data) => {
-    if (!exObj || !data) return;
+  const HandleUpdateCheckBox = useCallback(
+    (checkBoxObj, checkBoxName, field_values) => {
+      if (!checkBoxObj || !field_values) return;
 
-    const isValidCheckBox =
-      exObj.constructor?.name === 'PDFCheckBox' ||
-      exObj.constructor?.name === 't';
+      const isValidCheckBox =
+        checkBoxObj.constructor?.name === 'PDFCheckBox' ||
+        checkBoxObj.constructor?.name === 't';
 
-    if (!isValidCheckBox) return;
+      if (!isValidCheckBox) return;
 
-    const matchedItem = data?.find(item => item?.uuid === exName);
+      const matchedItem = field_values?.find(
+        item => item?.uuid === checkBoxName,
+      );
 
-    if (matchedItem?.value === 'Checked') {
-      exObj.check();
-    }
-  }, []);
+      if (matchedItem?.value === 'Checked') {
+        checkBoxObj.check(); // Check the checkbox
+      } else {
+        checkBoxObj.uncheck(); // Uncheck if not checked
+      }
+
+      // Ensure the checkbox remains editable
+      // checkBoxObj.enableEditing();
+      // checkBoxObj.acroField.setFlag(1, false);
+      // checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+    },
+    [],
+  );
+
   const [pdfPath, setPdfPath] = useState(null);
 
   // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
@@ -1234,29 +1253,132 @@ const WorkFlowSteps = ({
   //   }
   // };
 
+  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+  //   setLoading(true);
+
+  //   try {
+  //     const response = await getPdfmapping_fields(
+  //       sono,
+  //       stepId,
+  //       woworkflowId,
+  //       workFlowId,
+  //     );
+
+  //     if (!response?.success || !response?.data?.length) {
+  //       console.error('PDF mapping fields fetch failed or no data available.');
+  //       return;
+  //     }
+
+  //     const mergedPdfDoc = await PDFDocument.create();
+
+  //     for (const item of response.data) {
+  //       const pdfDoc = await PDFDocument.load(item?.pdf);
+  //       const form = pdfDoc.getForm();
+
+  //       form.getFields().forEach(field => {
+  //         const fieldName = field.getName();
+  //         const fieldType = field.constructor.name;
+
+  //         try {
+  //           if (fieldType === 'PDFTextField') {
+  //             HandleUpdateFields(
+  //               form.getTextField(fieldName),
+  //               fieldName,
+  //               item?.field_values,
+  //             );
+  //           } else if (fieldType === 'PDFCheckBox') {
+  //             HandleUpdateCheckBox(
+  //               form.getCheckBox(fieldName),
+  //               fieldName,
+  //               item?.field_values,
+  //             );
+  //           }
+  //           const acroField = field.getAcroField();
+  //           acroField.setFlag('ReadOnly', false);
+  //           console.log('fielddata', field.isReadOnly());
+  //         } catch (error) {
+  //           console.error(`Error updating field "${fieldName}":`, error);
+  //         }
+  //       });
+
+  //       const updatedPdfBytes = await pdfDoc.save({
+  //         useObjectStreams: false,
+  //         defaultUpdateAppearances: true,
+  //       });
+  //       const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+  //       const copiedPages = await mergedPdfDoc.copyPages(
+  //         updatedPdfDoc,
+  //         updatedPdfDoc.getPageIndices(),
+  //       );
+  //       copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+  //     }
+
+  //     const mergedPdfBytes = await mergedPdfDoc.save({
+  //       useObjectStreams: false,
+  //       defaultUpdateAppearances: true,
+  //     });
+  //     const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+
+  //     const folderName = 'ninepack';
+  //     const fileName = `${sono}_${stepId}_pdfFile.pdf`;
+  //     const externalDir = RNFS.ExternalDirectoryPath;
+  //     const folderPath = `${externalDir}/${folderName}`;
+  //     const filePath = `${folderPath}/${fileName}`;
+
+  //     if (!(await RNFS.exists(folderPath))) {
+  //       await RNFS.mkdir(folderPath);
+  //     }
+
+  //     await RNFetchBlob.fs.writeFile(filePath, pdfBytesBase64, 'base64');
+  //     const file = 'original_Ranson.pdf';
+  //     await FileViewer.open(`${folderPath}/${file}`, {
+  //       showOpenWithDialog: true,
+  //     });
+  //   } catch (error) {
+  //     console.error('Error processing the PDF:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
     setLoading(true);
 
     try {
-      // Fetch PDF mapping fields
       const response = await getPdfmapping_fields(
         sono,
         stepId,
         woworkflowId,
         workFlowId,
       );
+
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
       }
 
-      // Create a new merged PDF document
-      const mergedPdfDoc = await PDFDocument.create();
+      const folderName = 'ninepack';
+      const fileName = 'original_' + response.data[0].name;
 
+      const externalDir = RNFS.ExternalDirectoryPath;
+      const folderPath = `${externalDir}/${folderName}`;
+      const filePath = `${folderPath}/${fileName}`;
+
+      // Check if the file exists
+      const fileExists = await RNFS.exists(filePath);
+      if (!fileExists) {
+        console.error('File not found at path:', filePath);
+        return;
+      }
+
+      // Load the existing PDF from file system
+      const existingPdfDoc = await PDFDocument.load(
+        await RNFS.readFile(filePath, 'base64'),
+      );
+      const form = existingPdfDoc.getForm();
+
+      // Loop through the fields and update them with the new values
       for (const item of response.data) {
-        const pdfDoc = await PDFDocument.load(item?.pdf);
-        const form = pdfDoc.getForm();
-
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
@@ -1268,54 +1390,42 @@ const WorkFlowSteps = ({
                 fieldName,
                 item?.field_values,
               );
-
-              form.getTextField.enableEditing();
             } else if (fieldType === 'PDFCheckBox') {
               HandleUpdateCheckBox(
                 form.getCheckBox(fieldName),
                 fieldName,
                 item?.field_values,
               );
-              form.getCheckBox(fieldName).enableEditing();
             }
+            const acroField = field.getAcroField();
+            acroField.setFlag('ReadOnly', false); // Make sure it's editable
           } catch (error) {
             console.error(`Error updating field "${fieldName}":`, error);
           }
         });
-
-        // Merge the updated PDF into the final document
-        const updatedPdfBytes = await pdfDoc.save();
-        const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
-
-        const copiedPages = await mergedPdfDoc.copyPages(
-          updatedPdfDoc,
-          updatedPdfDoc.getPageIndices(),
-        );
-        copiedPages.forEach(page => mergedPdfDoc.addPage(page));
       }
 
-      // Define the generated PDF file path
-      const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+      // Save the modified PDF
+      const updatedPdfBytes = await existingPdfDoc.save({
+        useObjectStreams: false,
+        defaultUpdateAppearances: true,
+      });
 
-      // Delete existing file if it exists
-      if (await RNFS.exists(generatedPdfPath)) {
-        await RNFS.unlink(generatedPdfPath);
-      }
+      // Convert the updated PDF bytes to base64
+      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
 
-      // Save the merged PDF document
-      const mergedPdfBytes = await mergedPdfDoc.save();
-      const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-      await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
-      // await FileViewer.open(generatedPdfPath, {showOpenWithDialog: true});
-      // Open the saved PDF file and set the PDF path
-      await FileViewer.open(generatedPdfPath);
-      // setPdfPath(generatedPdfPath);
+      // Save the updated PDF back to the same path
+      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
+
+      // Open the updated PDF with the "Open with" dialog
+      await FileViewer.open(filePath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
       setLoading(false);
     }
   };
+
   async function getPdfmapping_fields(
     workorderId,
     step,
@@ -1479,7 +1589,7 @@ const WorkFlowSteps = ({
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
-              'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
+              'SELECT pdf_mapping_fields, original_path_url,name FROM master_form WHERE master_form_id = ?',
               [master_form_id.master_form_id],
               (_, result) => {
                 if (result.rows.length > 0) {
@@ -1613,7 +1723,7 @@ const WorkFlowSteps = ({
 
           mappingsFields.push({
             workflows: workflowStepDetails,
-            name: 'ranson',
+            name: mappings.name,
             pdf: pdfContent
               ? pdfContent.toString()
               : mappings.pdf
@@ -1625,6 +1735,7 @@ const WorkFlowSteps = ({
           console.error('Error reading file from local storage:', error);
         }
       }
+
       return {success: true, data: mappingsFields};
     } catch (error) {
       return {success: false, data: {}, reason: error.message};
@@ -1638,7 +1749,12 @@ const WorkFlowSteps = ({
       <View key={item.name}>
         {ContentTypes.CONTENT_TYPE === item.type ||
         ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
