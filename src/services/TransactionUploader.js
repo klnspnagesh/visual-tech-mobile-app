@@ -244,7 +244,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'work_order_workflow') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      (clientUuid = await transactions[0].client_id),
+      (clientUuid = await transactions[0].client_id);
         (transType =
           transactions[0].transaction_type === 'Add'
             ? 'Add work_order_workflow'
@@ -285,6 +285,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    console.log(result,"trans999t")
 
     GconsoleLog('Transaction uploaded successfully:', result);
 

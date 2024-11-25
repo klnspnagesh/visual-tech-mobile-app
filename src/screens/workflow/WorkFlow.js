@@ -375,6 +375,8 @@ const WorkFlow = ({
     }
   }, [sono]);
 
+  console.log(workflows,"fff999t")
+
   // const getWorkFlows = React.useCallback(async () => {
   //   getWorkFlowsAsync(sono)
   //     .then(woresult => {

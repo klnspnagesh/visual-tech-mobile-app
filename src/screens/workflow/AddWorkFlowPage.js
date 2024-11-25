@@ -30,13 +30,15 @@ import {
   InsertWorkorderstep,
   deleteWorkFlowAsync,
   insertWorkflowData,
+  insertWorkflowDataOffline,
   workflowApiCall,
 } from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {getTransactionIdFun, insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {
   ComStatus,
+  DEV_NINEPACK_URL,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   notesTagsTypes,
@@ -81,6 +83,8 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
+import { addTransactionInUUID, UpdateTransactionIdInUUID } from '../../services/uuidOperations';
+import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -368,68 +372,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     ]);
   };
 
-  const insertworkorderstep = async (
-    workorder_step_id,
-    workflowstepitem,
-    workorder_workflow_id,
-    user,
-    Today,
-    workflow_id,
-  ) => {
-    // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number,workflow_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,? , ?)',
-          [
-            workorder_step_id,
-            sono,
-            workflowstepitem.workflow_step_id,
-            '',
-            [],
-            user,
-            user,
-            Today,
-            Today,
-            sponsor_id,
-            workorder_workflow_id,
-            '',
-            0,
-            0,
-            workflow_id,
-          ],
-          (_tx, wostep) => {
-            tx.executeSql(
-              'SELECT * FROM work_order_workflow_step',
-              [],
-              (_txwos, wostepsselection) => {
-                const woflowsteparray = [];
 
-                for (let i = 0; i < wostepsselection.rows.length; i++) {
-                  woflowsteparray.push(wostepsselection.rows.item(i));
-                }
-              },
-            );
-
-            if (wostep.rowsAffected > 0) {
-              return wostep.rows.item();
-              // if (internetConnection) {
-              //   // insertTransactionFun(
-              //   //   'work_order_workflow_step',
-              //   //   'add',
-              //   //   workorder_step_id,
-              //   //   true,
-              //   //   workorder_step_id,
-              //   // );
-              // }
-            }
-          },
-          error => {},
-        );
-      });
-    } catch (error) {}
-  };
 
   const getMaxWoworkflowId = async () => {
     let maxWoId = 0;
@@ -477,17 +420,22 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const insertData = async (selOptions, wono, user, Today) => {
+    console.log(selOptions, "pressurerrr9999t");
+    const techcode = await getUserFromStorageAsync(Strings.EMPID);
+    // const sponsor = getUserFromStorageAsync
+    console.log(techcode,"lllll999t");
     return new Promise(async (resolve, reject) => {
       try {
+        const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
         let request_body = {
           device_local_db_id: 2,
           device_id: 12,
-          action: 'post',
-          uuid: 'uuiiiodddddddd',
+          action: "post",
+          uuid: await generateUuid(), // or data?.uuid_id if you need different UUIDs for each
           reference_type: 100,
           data: {
             workorder_id: wono,
-            workflows: [],
+            workflows: [], // Initialize once outside the loop
           },
         };
         for (const data of selOptions) {
@@ -496,27 +444,53 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             label: data?.workflow_name,
             note: data?.note,
           };
-          request_body.uuid = data.uuid;
           request_body.data.workflows.push(workflow_object);
         }
 
-        if (isConnected) {
-          const response = await workflowApiCall(request_body);
+        if (request_body?.data?.workflows.length > 0){
+          await addTransactionInUUID(request_body, request_body?.uuid);
+          await insertTransactionFun(
+           'work_order_workflow',
+           'Add',
+           0,
+           false,
+           request_body?.uuid,
+           requestUrl,
+           JSON.stringify(request_body),
+           isConnected,
+                                   );
 
-          if (response?.success === true) {
-            for (const workflowData of response?.data?.workflowData) {
-              try {
-                const result = await insertWorkflowData(
-                  workflowData?.WoWorkflow,
-                  workflowData?.Steps,
-                );
-              } catch (err) {
-                console.error('Insert failed:', err);
-                reject(err);
-              }
-            }
-          }
-        } else {
+          const transId = await getTransactionIdFun(request_body?.uuid);
+
+          await UpdateTransactionIdInUUID(
+           transId[0].transaction_id, // Client-TransactionId
+           request_body?.uuid,
+          );
+
+         if (isConnected) {
+           const response = await workflowApiCall(request_body,request_body?.uuid,isConnected,transId);
+           console.log(response, "moved999t");
+           if (response?.success === true) {
+               try {
+                 const result = await insertWorkflowData( response?.data?.workflowData, response?.data?.workflowData);
+                 resolve(result);
+                 console.log('Insert result:', result);
+               } catch (err) {
+                 console.error('Insert failed:', err);
+                 reject(err);
+               }
+           }
+         } else {
+           try {
+             console.log(selOptions, "999t");
+            //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
+            const result = await addWorkflowSummaryFromUuid(request_body,{id:techcode,sponsor:1},sono,selOptions);
+            console.log(result,"999toffline");
+           } catch (err) {
+             console.error('Insert failed:', err);
+             reject(err);
+           }
+         }
         }
         setSpinnerSave(false);
         navigation.goBack();
@@ -527,6 +501,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }
     });
   };
+
+
+
   const forEachRemoveWorkflows = React.useCallback(
     rec => {
       try {
@@ -536,18 +513,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
 
         if (internetConnection) {
-          // Run deleteWorkFlowAsync in the background
-          (async () => {
-            try {
-              await deleteWorkFlowAsync(
-                workflow_id,
-                work_order_workflow_id,
-                sono,
-              );
-            } catch (error) {
-              console.error('Error in deleteWorkFlowAsync:', error);
-            }
-          })();
+          const response = await deleteWorkFlowAsync(
+                                    workflow_id,
+                                    work_order_workflow_id,
+                                    sono,
+                                  );
         }
 
         // Execute all deletions in parallel
@@ -663,8 +633,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   EslintIssues && handleDeleteWorkflow;
 
   const handleOptionSelect = async opt => {
-    // const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-    // await delay(1000);
     const option = {
       ...opt,
       uuid_id: await generateUuid(),
