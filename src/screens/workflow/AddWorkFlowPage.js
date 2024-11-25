@@ -828,8 +828,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
            try {
              console.log(selOptions, "999t");
             //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
-            const result = await addWorkflowSummaryFromUuid(request_body,{id:techcode,sponsor:1});
-            console.log(result,"999toffline")
+            const result = await addWorkflowSummaryFromUuid(request_body,{id:techcode,sponsor:1},sono,selOptions);
+            console.log(result,"999toffline");
            } catch (err) {
              console.error('Insert failed:', err);
              reject(err);
@@ -857,10 +857,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
         if (internetConnection) {
           const response = await deleteWorkFlowAsync(
-            workflow_id,
-            work_order_workflow_id,
-            sono,
-          );
+                                    workflow_id,
+                                    work_order_workflow_id,
+                                    sono,
+                                  );
         }
 
         deleteAttachmentsBasedOnWorkOrderWorkflowId(
