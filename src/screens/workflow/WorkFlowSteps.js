@@ -3425,7 +3425,12 @@ const WorkFlowSteps = ({
           </View>
         ) : ContentTypes.COMPLETEFORM === item.type ||
           ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -3803,7 +3808,12 @@ const WorkFlowSteps = ({
           </View>
         ) : ContentTypes.TABLE === item.type ||
           ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -4115,7 +4125,12 @@ const WorkFlowSteps = ({
           </View>
         ) : ContentTypes.MULTIPLECHOICE === item.type ||
           ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -4465,7 +4480,12 @@ const WorkFlowSteps = ({
           </View>
         ) : ContentTypes.YESNO === item.type ||
           ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -4870,7 +4890,12 @@ const WorkFlowSteps = ({
           </View>
         ) : ContentTypes.CREATEEQUIPMENT === item.type ||
           ContentTypes.CREATESERIES === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>

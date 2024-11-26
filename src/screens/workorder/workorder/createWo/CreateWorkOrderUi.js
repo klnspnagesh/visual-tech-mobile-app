@@ -467,7 +467,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   //   });
   // };
 
-  const showDatePicker = () => {
+  const showDatePicker = (index, field_id, item) => {
     DateTimePickerAndroid.open({
       value: new Date(),
       onChange: (event, date) => {
@@ -475,7 +475,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           // 'set' indicates the user selected a date
           const formattedDate = date.toLocaleDateString(); // Format the date if needed
           setSelectedDate(formattedDate);
-          console.log('Selected Date:', formattedDate); // Debugging log
+          const updatedFields = getAddFields?.map((field, i) => {
+            return i === index ? {...field, value: formattedDate} : field;
+          });
+
+          setDynamicFieldErrors(prevState => ({
+            ...prevState,
+            [field_id]: false,
+          }));
+
+          setgetAddFields(updatedFields);
         } else if (event.type === 'dismissed') {
         }
       },
@@ -1942,60 +1951,66 @@ WHERE wo.work_order_id = ?`,
                                 {item?.name && (
                                   <View
                                     style={CreateWoUiStyles.custAdditionalFields(
-                                      dynamicFieldErrors[
-                                        (item.field_id, selectedDate)
-                                      ],
+                                      dynamicFieldErrors[item.field_id],
                                       orientation,
                                     )}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
-                                      {/* {item.control_type !== 'date' ? ( */}
-                                      <TextInput
-                                        multiline={true}
-                                        maxLength={50}
-                                        style={[
-                                          CreateWoUiStyles.custEquipNbrInput(
-                                            fontSize,
-                                          ),
-                                        ]}
-                                        placeholder={
-                                          item.control_type === 'numeric'
-                                            ? 'Please enter number'
-                                            : 'Please enter text'
-                                        }
-                                        keyboardType={
-                                          item.control_type === 'numeric'
-                                            ? 'numeric'
-                                            : 'default'
-                                        }
-                                        value={item.value}
-                                        onChangeText={text =>
-                                          handleChangeText(
-                                            index,
-                                            item.field_id,
-                                            text,
-                                            item,
-                                          )
-                                        }
-                                      />
-                                      {/* ) : (
+                                      {item.control_type !== 'date' ? (
+                                        <TextInput
+                                          multiline={true}
+                                          maxLength={50}
+                                          style={[
+                                            CreateWoUiStyles.custEquipNbrInput(
+                                              fontSize,
+                                            ),
+                                          ]}
+                                          placeholder={
+                                            item.control_type === 'numeric'
+                                              ? 'Please enter number'
+                                              : 'Please enter text'
+                                          }
+                                          keyboardType={
+                                            item.control_type === 'numeric' ||
+                                            'integer'
+                                              ? 'numeric'
+                                              : 'default'
+                                          }
+                                          value={item.value}
+                                          onChangeText={text =>
+                                            handleChangeText(
+                                              index,
+                                              item.field_id,
+                                              text,
+                                              item,
+                                            )
+                                          }
+                                        />
+                                      ) : (
                                         <TouchableOpacity
-                                          onPress={() => showDatePicker(item)}>
+                                          onPress={() =>
+                                            showDatePicker(
+                                              index,
+                                              item.field_id,
+                                              // text,
+                                              item,
+                                            )
+                                          }>
                                           <View
                                             style={{
                                               justifyContent: 'center',
                                               alignItems: 'center',
                                             }}>
-                                            <Text style={{textAlign: 'center'}}>
-                                              {selectedDate
-                                                ? selectedDate
+                                            <Text>
+                                              {item?.value
+                                                ? item.value
                                                 : ' Please Enter Date:'}
                                             </Text>
 
                                             {/* <Text>Please Enter Date</Text> */}
-                                      {/* </View>
+                                          </View>
                                         </TouchableOpacity>
-                                      )} */}
+                                      )}
                                     </View>
                                   </View>
                                 )}
