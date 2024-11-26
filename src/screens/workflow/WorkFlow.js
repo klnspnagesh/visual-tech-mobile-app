@@ -35,6 +35,7 @@ import {
   notesTagsTypes,
   Status,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
@@ -84,6 +85,7 @@ import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {Uuid} from '../../services/Uuid';
+import ChildrenSerisSteps from './ChildrenSerisSteps';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -174,6 +176,17 @@ const WorkFlow = ({
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
+
+  const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
+
+  const toggleStep = (stepName, hasChildren) => {
+    if (hasChildren) {
+      setExpandedSteps(prevState => ({
+        ...prevState,
+        [stepName]: !prevState[stepName], // Toggle the state only if there are children
+      }));
+    }
+  };
 
   useEffect(() => {
     // Alert.alert('workflows');
@@ -1203,59 +1216,113 @@ const WorkFlow = ({
                           />
                         ))}
                       </View>
+                      <View
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          width: '100%',
+                          paddingHorizontal: 5,
+                        }}>
+                        {it?.Workflows_steps?.map(item => {
+                          const hasChildren = item?.children?.length > 0; // Check if there are children
 
-                      {it.Workflows_steps.map(item => (
-                        <View key={item?.name} style={{paddingHorizontal: 10}}>
-                          {!showInstructions ? (
-                            <WorkFlowSteps
-                              key={item}
-                              item={item}
-                              route={route}
-                              forwardworkflowfun={forwardworkflowfun}
-                              customerNum={customerNum}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          ) : (
-                            <WorkFlowSteps
-                              key={item}
-                              item={{
-                                ...item,
-                                step_instructions: undefined, // Remove step_instructions
-                              }}
-                              route={route}
-                              customerNum={customerNum}
-                              forwardworkflowfun={forwardworkflowfun}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          )}
+                          return (
+                            <View
+                              key={item?.name}
+                              style={{
+                                paddingHorizontal: 5,
+                                width: '100%',
+                                borderWidth: hasChildren ? 3 : 0,
+                                borderColor: hasChildren ? '#d9d9d9' : '',
+                                borderRadius: 10,
+                                marginBottom: 5,
+                              }}>
+                              {/* Parent Workflow Step */}
+                              <TouchableOpacity
+                                onPress={() =>
+                                  toggleStep(item?.name, hasChildren)
+                                }>
+                                <WorkFlowSteps
+                                  // item={item}
+                                  item={
+                                    showInstructions
+                                      ? {...item, step_instructions: undefined}
+                                      : item
+                                  }
+                                  route={route}
+                                  forwardworkflowfun={forwardworkflowfun}
+                                  customerNum={customerNum}
+                                  onChange={handleWorkflowData}
+                                  handleCheckbox={handleCheckbox}
+                                  navigation={navigation}
+                                  workorder_workflow_step_notes={
+                                    item?.notes?.workorder_workflow_step_notes
+                                  }
+                                  itemEquipmets={it?.Equipments}
+                                  sono={sono}
+                                  jobStatus={jobStatus}
+                                  it={it}
+                                  replaceWorkflowStep={replaceWorkflowStep}
+                                  forciblyCompletesFalse={
+                                    forciblyCompletesFalse
+                                  }
+                                  wWfId={it?.work_order_workflow_id}
+                                />
+                              </TouchableOpacity>
 
-                          <View style={WorkFlowStyles.labelGap} />
-                        </View>
-                      ))}
+                              {/* Children Series Steps (Expanded/Collapsed) */}
+                              {hasChildren && expandedSteps[item?.name] && (
+                                <View>
+                                  {item?.children.map(childItem => (
+                                    <View
+                                      key={childItem?.name}
+                                      style={{
+                                        width: '100%',
+                                        alignItems: 'flex-end',
+                                        alignSelf: 'flex-end',
+                                      }}>
+                                      <ChildrenSerisSteps
+                                        // item={childItem}
+                                        item={
+                                          showInstructions
+                                            ? {
+                                                ...childItem,
+                                                step_instructions: undefined,
+                                              }
+                                            : childItem
+                                        }
+                                        route={route}
+                                        forwardworkflowfun={forwardworkflowfun}
+                                        customerNum={customerNum}
+                                        onChange={handleWorkflowData}
+                                        handleCheckbox={handleCheckbox}
+                                        navigation={navigation}
+                                        workorder_workflow_step_notes={
+                                          childItem?.notes
+                                            ?.workorder_workflow_step_notes
+                                        }
+                                        itemEquipmets={it?.Equipments}
+                                        sono={sono}
+                                        jobStatus={jobStatus}
+                                        it={it}
+                                        replaceWorkflowStep={
+                                          replaceWorkflowStep
+                                        }
+                                        forciblyCompletesFalse={
+                                          forciblyCompletesFalse
+                                        }
+                                        wWfId={it?.work_order_workflow_id}
+                                      />
+                                      <View style={WorkFlowStyles.labelGap} />
+                                    </View>
+                                  ))}
+                                </View>
+                              )}
+                              <View style={WorkFlowStyles.labelGap} />
+                            </View>
+                          );
+                        })}
+                      </View>
                     </View>
                   )}
                 </View>

@@ -321,6 +321,8 @@ const woresponse = async sono => {
             resallowAttachment: attachmentDetails.length > 0,
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete || 0,
+            series_number: workflowstepsres[0].series_number, //added newly
+            line_number: workflowstepsres[0].line_number, //added newly
           });
         });
 
@@ -336,6 +338,53 @@ const woresponse = async sono => {
             sono,
           ),
         ]);
+
+        const HandleSeriesSubArr = data => {
+          const groupedData = data.reduce(
+            (acc, item) => {
+              if (item.series_number === null) {
+                acc.nullSeries.push(item);
+              } else {
+                if (!acc.grouped[item.series_number]) {
+                  acc.grouped[item.series_number] = [];
+                }
+                acc.grouped[item.series_number].push(item);
+              }
+              return acc;
+            },
+            {grouped: {}, nullSeries: []},
+          );
+
+          const groupedResult = Object.values(groupedData.grouped).map(
+            group => {
+              const parent = group.find(item => item?.type === 'Create Series');
+              const children = group.filter(
+                item =>
+                  item?.type !== 'Create Series' &&
+                  item.series_number === parent?.series_number,
+              );
+
+              if (parent) {
+                return {
+                  ...parent,
+                  children,
+                };
+              }
+
+              return group;
+            },
+          );
+
+          const nullSeriesResult = groupedData.nullSeries.map(item => ({
+            ...item,
+            children: [],
+          }));
+
+          const result = [...groupedResult, ...nullSeriesResult];
+          return result;
+
+          // setIsStepdata(result);
+        };
 
         // Push to response
         workorderWorkflowResponse.push({
@@ -359,7 +408,7 @@ const woresponse = async sono => {
             color: tagdetail.color || '',
           })),
           work_order_steps: work_order_step,
-          Workflows_steps: workflow_steps,
+          Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
         });
 

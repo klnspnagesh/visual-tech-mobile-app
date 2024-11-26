@@ -680,7 +680,7 @@ export const downloadAttachmentsAsync = async requestData => {
   }
 };
 
-export const getMultiplePdfs = async user => {
+export const getMultiplePdfs = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
@@ -715,6 +715,7 @@ export const getMultiplePdfs = async user => {
           Authorization: `${BEARER_VALUE} ${token}`,
         },
       );
+
       const data = await response.json(); // Await the json() promise
       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
     } catch (err) {

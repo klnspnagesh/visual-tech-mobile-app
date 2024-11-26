@@ -16,6 +16,11 @@ import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
 import {encode} from 'base64-arraybuffer';
+import {
+  Collapse,
+  CollapseHeader,
+  CollapseBody,
+} from 'accordion-collapse-react-native';
 
 import {
   FlexProps,
@@ -109,6 +114,7 @@ import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -149,6 +155,8 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
+
+  const [serisStepsToggle, setserisStepsToggle] = React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
@@ -195,7 +203,7 @@ const WorkFlowSteps = ({
     item?.notes?.workorder_workflow_step_notes,
   );
   const [localdbnotes, setlocaldbnotes] = React.useState(
-    item.notes.workorder_workflow_step_notes,
+    item?.notes?.workorder_workflow_step_notes,
   );
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
@@ -854,12 +862,6 @@ console.log(attachmentData,'attachmentDataattachmentData');
     addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
   };
 
-  // React.useEffect(() => {
-  //   Alert.alert('Note');
-  //   handleGetData();
-  //   getWorkOrdersDetails();
-  // }, [getWorkOrdersDetails, handleGetData]);
-
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {
       const condition = !(
@@ -1179,8 +1181,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
     if (!textObj || !field_values) return;
 
     const isValidField =
-      textObj?.constructor?.name === 't' ||
-      textObj?.constructor?.name === 'PDFTextField';
+      textObj?.constructor?.name === 'PDFTextField' ||
+      textObj?.constructor?.name === 't';
 
     if (!isValidField) return;
 
@@ -1189,50 +1191,236 @@ console.log(attachmentData,'attachmentDataattachmentData');
       ?.value?.toString();
 
     if (updatedText) {
-      textObj.setText(updatedText);
+      textObj.setText(updatedText); // Update the text field value
+
+      // Ensure the text field remains editable
+      // textObj.enableEditing();
+      // textObj.acroField.setFlag(1, false);
+      // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
   };
 
-  const HandleUpdateCheckBox = useCallback((exObj, exName, data) => {
-    if (!exObj || !data) return;
+  const HandleUpdateCheckBox = useCallback(
+    (checkBoxObj, checkBoxName, field_values) => {
+      if (!checkBoxObj || !field_values) return;
 
-    const isValidCheckBox =
-      exObj.constructor?.name === 'PDFCheckBox' ||
-      exObj.constructor?.name === 't';
+      const isValidCheckBox =
+        checkBoxObj.constructor?.name === 'PDFCheckBox' ||
+        checkBoxObj.constructor?.name === 't';
 
-    if (!isValidCheckBox) return;
+      if (!isValidCheckBox) return;
 
-    const matchedItem = data?.find(item => item?.uuid === exName);
+      const matchedItem = field_values?.find(
+        item => item?.uuid === checkBoxName,
+      );
 
-    if (matchedItem?.value === 'Checked') {
-      exObj.check();
-    }
-  }, []);
+      if (matchedItem?.value === 'Checked') {
+        checkBoxObj.check(); // Check the checkbox
+      } else {
+        checkBoxObj.uncheck(); // Uncheck if not checked
+      }
 
+      // Ensure the checkbox remains editable
+      // checkBoxObj.enableEditing();
+      // checkBoxObj.acroField.setFlag(1, false);
+      // checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+    },
+    [],
+  );
+
+  const [pdfPath, setPdfPath] = useState(null);
+
+  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+  //   setLoading(true);
+  //   try {
+  //     const response = await getPdfmapping_fields(
+  //       sono,
+  //       stepId,
+  //       woworkflowId,
+  //       workFlowId,
+  //     );
+  //     if (!response?.success || !response?.data?.length) {
+  //       console.error('PDF mapping fields fetch failed or no data available.');
+  //       return;
+  //     }
+
+  //     const mergedPdfDoc = await PDFDocument.create();
+
+  //     for (const item of response.data) {
+  //       const pdfDoc = await PDFDocument.load(item?.pdf);
+  //       const form = pdfDoc.getForm();
+
+  //       form.getFields().forEach(field => {
+  //         const fieldName = field.getName();
+  //         const fieldType = field.constructor.name;
+
+  //         try {
+  //           if (fieldType === 'PDFTextField') {
+  //             const textField = form.getTextField(fieldName);
+  //             HandleUpdateFields(textField, fieldName, item?.field_values);
+  //           } else if (fieldType === 'PDFCheckBox') {
+  //             const checkBox = form.getCheckBox(fieldName);
+  //             HandleUpdateCheckBox(checkBox, fieldName, item?.field_values);
+  //           }
+  //         } catch (error) {
+  //           console.error(`Error updating field "${fieldName}":`, error);
+  //         }
+  //       });
+
+  //       const updatedPdfBytes = await pdfDoc.save();
+  //       const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+  //       const copiedPages = await mergedPdfDoc.copyPages(
+  //         updatedPdfDoc,
+  //         updatedPdfDoc.getPageIndices(),
+  //       );
+  //       copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+  //     }
+
+  //     const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+
+  //     if (await RNFS.exists(generatedPdfPath)) {
+  //       await RNFS.unlink(generatedPdfPath);
+  //     }
+
+  //     const mergedPdfBytes = await mergedPdfDoc.save();
+  //     const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+  //     await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
+
+  //     setPdfPath(generatedPdfPath); // Set the path to display the PDF
+  //   } catch (error) {
+  //     console.error('Error processing the PDF:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
+  //   setLoading(true);
+
+  //   try {
+  //     const response = await getPdfmapping_fields(
+  //       sono,
+  //       stepId,
+  //       woworkflowId,
+  //       workFlowId,
+  //     );
+
+  //     if (!response?.success || !response?.data?.length) {
+  //       console.error('PDF mapping fields fetch failed or no data available.');
+  //       return;
+  //     }
+
+  //     const mergedPdfDoc = await PDFDocument.create();
+
+  //     for (const item of response.data) {
+  //       const pdfDoc = await PDFDocument.load(item?.pdf);
+  //       const form = pdfDoc.getForm();
+
+  //       form.getFields().forEach(field => {
+  //         const fieldName = field.getName();
+  //         const fieldType = field.constructor.name;
+
+  //         try {
+  //           if (fieldType === 'PDFTextField') {
+  //             HandleUpdateFields(
+  //               form.getTextField(fieldName),
+  //               fieldName,
+  //               item?.field_values,
+  //             );
+  //           } else if (fieldType === 'PDFCheckBox') {
+  //             HandleUpdateCheckBox(
+  //               form.getCheckBox(fieldName),
+  //               fieldName,
+  //               item?.field_values,
+  //             );
+  //           }
+  //           const acroField = field.getAcroField();
+  //           acroField.setFlag('ReadOnly', false);
+  //           console.log('fielddata', field.isReadOnly());
+  //         } catch (error) {
+  //           console.error(`Error updating field "${fieldName}":`, error);
+  //         }
+  //       });
+
+  //       const updatedPdfBytes = await pdfDoc.save({
+  //         useObjectStreams: false,
+  //         defaultUpdateAppearances: true,
+  //       });
+  //       const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
+
+  //       const copiedPages = await mergedPdfDoc.copyPages(
+  //         updatedPdfDoc,
+  //         updatedPdfDoc.getPageIndices(),
+  //       );
+  //       copiedPages.forEach(page => mergedPdfDoc.addPage(page));
+  //     }
+
+  //     const mergedPdfBytes = await mergedPdfDoc.save({
+  //       useObjectStreams: false,
+  //       defaultUpdateAppearances: true,
+  //     });
+  //     const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
+
+  //     const folderName = 'ninepack';
+  //     const fileName = `${sono}_${stepId}_pdfFile.pdf`;
+  //     const externalDir = RNFS.ExternalDirectoryPath;
+  //     const folderPath = `${externalDir}/${folderName}`;
+  //     const filePath = `${folderPath}/${fileName}`;
+
+  //     if (!(await RNFS.exists(folderPath))) {
+  //       await RNFS.mkdir(folderPath);
+  //     }
+
+  //     await RNFetchBlob.fs.writeFile(filePath, pdfBytesBase64, 'base64');
+  //     const file = 'original_Ranson.pdf';
+  //     await FileViewer.open(`${folderPath}/${file}`, {
+  //       showOpenWithDialog: true,
+  //     });
+  //   } catch (error) {
+  //     console.error('Error processing the PDF:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
     setLoading(true);
 
     try {
-      // Fetch PDF mapping fields
       const response = await getPdfmapping_fields(
         sono,
         stepId,
         woworkflowId,
         workFlowId,
       );
-      console.log(response, 'line1181');
+
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
       }
 
-      // Create a new merged PDF document
-      const mergedPdfDoc = await PDFDocument.create();
+      const folderName = 'ninepack';
+      const fileName = 'original_' + response.data[0].name;
 
+      const externalDir = RNFS.ExternalDirectoryPath;
+      const folderPath = `${externalDir}/${folderName}`;
+      const filePath = `${folderPath}/${fileName}`;
+
+      // Check if the file exists
+      const fileExists = await RNFS.exists(filePath);
+      if (!fileExists) {
+        console.error('File not found at path:', filePath);
+        return;
+      }
+
+      // Load the existing PDF from file system
+      const existingPdfDoc = await PDFDocument.load(
+        await RNFS.readFile(filePath, 'base64'),
+      );
+      const form = existingPdfDoc.getForm();
+
+      // Loop through the fields and update them with the new values
       for (const item of response.data) {
-        const pdfDoc = await PDFDocument.load(item?.pdf);
-        const form = pdfDoc.getForm();
-
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
@@ -1251,44 +1439,35 @@ console.log(attachmentData,'attachmentDataattachmentData');
                 item?.field_values,
               );
             }
+            const acroField = field.getAcroField();
+            acroField.setFlag('ReadOnly', false); // Make sure it's editable
           } catch (error) {
             console.error(`Error updating field "${fieldName}":`, error);
           }
         });
-
-        // Merge the updated PDF into the final document
-        const updatedPdfBytes = await pdfDoc.save();
-        const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
-
-        const copiedPages = await mergedPdfDoc.copyPages(
-          updatedPdfDoc,
-          updatedPdfDoc.getPageIndices(),
-        );
-        copiedPages.forEach(page => mergedPdfDoc.addPage(page));
       }
 
-      // Define the generated PDF file path
-      const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
+      // Save the modified PDF
+      const updatedPdfBytes = await existingPdfDoc.save({
+        useObjectStreams: false,
+        defaultUpdateAppearances: true,
+      });
 
-      // Delete existing file if it exists
-      if (await RNFS.exists(generatedPdfPath)) {
-        await RNFS.unlink(generatedPdfPath);
-      }
+      // Convert the updated PDF bytes to base64
+      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
 
-      // Save the merged PDF document
-      const mergedPdfBytes = await mergedPdfDoc.save();
-      const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-      await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
+      // Save the updated PDF back to the same path
+      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
-      // Open the saved PDF file and set the PDF path
-      await FileViewer.open(generatedPdfPath);
-      // setPdfPath(generatedPdfPath);
+      // Open the updated PDF with the "Open with" dialog
+      await FileViewer.open(filePath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
       setLoading(false);
     }
   };
+
   async function getPdfmapping_fields(
     workorderId,
     step,
@@ -1369,7 +1548,6 @@ console.log(attachmentData,'attachmentDataattachmentData');
           });
         }),
       ]);
-      console.log(workflowSteps, 'line1329');
 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
@@ -1436,13 +1614,12 @@ console.log(attachmentData,'attachmentDataattachmentData');
           });
         }),
       ]);
+
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
-      console.log(master_form, 'line66666');
       let masterformArr = JSON.parse(master_form);
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        console.log(master_form_id, 'lineasad');
         //   const mappings = await this.masterFormModel.findOne({
         //     where: {
         //       master_form_id: master_form_id['master_form_id'],
@@ -1454,7 +1631,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
-              'SELECT pdf_mapping_fields, original_path_url FROM master_form WHERE master_form_id = ?',
+              'SELECT pdf_mapping_fields, original_path_url,name FROM master_form WHERE master_form_id = ?',
               [master_form_id.master_form_id],
               (_, result) => {
                 if (result.rows.length > 0) {
@@ -1588,7 +1765,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
 
           mappingsFields.push({
             workflows: workflowStepDetails,
-            name: 'ranson',
+            name: mappings.name,
             pdf: pdfContent
               ? pdfContent.toString()
               : mappings.pdf
@@ -1600,6 +1777,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
           console.error('Error reading file from local storage:', error);
         }
       }
+
       return {success: true, data: mappingsFields};
     } catch (error) {
       return {success: false, data: {}, reason: error.message};
@@ -1611,8 +1789,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
       key={item.name}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
       <View key={item.name}>
-        {ContentTypes.CONTENT_TYPE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        {ContentTypes.CONTENT_TYPE === item.type ||
+        ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -1629,6 +1813,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {/* {item?.children?.length > 0 &&
+                              `(${item.children.length})`} */}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -1936,7 +2122,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
               )}
             </ScrollView>
           </View>
-        ) : ContentTypes.NUMERIC === item.type ? (
+        ) : ContentTypes.NUMERIC === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
           <View style={WorkFlowStyles.addInpt}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -1955,6 +2142,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {item?.children?.length > 0 &&
+                            `(${item.children.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3276,8 +3465,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               </ScrollView>
             </View>
           </View>
-        ) : ContentTypes.COMPLETEFORM === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        ) : ContentTypes.COMPLETEFORM === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -3296,6 +3491,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {item?.children?.length > 0 &&
+                            `(${item.children.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3651,8 +3848,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               </TouchableOpacity>
             )}
           </View>
-        ) : ContentTypes.TABLE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        ) : ContentTypes.TABLE === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -3669,6 +3872,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {item?.children?.length > 0 &&
+                            `(${item.children.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3960,8 +4165,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               ''
             )}
           </View>
-        ) : ContentTypes.MULTIPLECHOICE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        ) : ContentTypes.MULTIPLECHOICE === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -3978,6 +4189,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {item?.children?.length > 0 &&
+                            `(${item.children.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4307,8 +4520,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               </ScrollView>
             </View>
           </View>
-        ) : ContentTypes.YESNO === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        ) : ContentTypes.YESNO === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -4337,6 +4556,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
+                          {item?.children?.length > 0 &&
+                            `(${item.children.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4709,8 +4930,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               )}
             </ScrollView>
           </View>
-        ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
+        ) : ContentTypes.CREATEEQUIPMENT === item.type ||
+          ContentTypes.CREATESERIES === item.type ? (
+          <View
+            style={
+              item.children.length > 0
+                ? WorkflowLatestStyles.SubmainBorderView
+                : WorkflowLatestStyles.mainBorderView
+            }>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
@@ -4746,6 +4973,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                         <View style={{marginLeft: 4}}>
                           <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                             {item.name}
+                            {item?.children?.length > 0 &&
+                              `(${item.children.length})`}
                           </Text>
                         </View>
                         {item?.step_required && (
@@ -5046,7 +5275,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
                   </Text>
                 </View>
               ) : (
-                <View>
+                <View style={{marginBottom: 10}}>
                   <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                     Content :
                   </Text>
@@ -5098,259 +5327,18 @@ console.log(attachmentData,'attachmentDataattachmentData');
                   </View>
                 </View>
               )}
-              {item.content_note ? (
-                <View>
-                  <Text style={WorkFlowStyles.recognizedData(fontSize)}>
-                    {Strings.RECOGNIZDATA}
-                  </Text>
-                  <Text style={WorkFlowStyles.emptyText(fontSize)}>
-                    {item.content_note}
-                  </Text>
-                </View>
-              ) : (
-                ''
-              )}
-            </View>
-          </View>
-        ) : ContentTypes.NOTEONLY === item.type ? (
-          <View>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View>
-                <TouchableOpacity
-                  onPress={() => {
-                    sethandleAddNoteModalVisible(true, item);
-                  }}>
-                  <View style={WorkFlowStyles.titleSubView}>
-                    <Icon
-                      name={IconNames.PENCIL}
-                      style={WorkFlowStyles.editIconView}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    />
-                    <View>
-                      <Text
-                        style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
-                        {item.name}
-                      </Text>
-                    </View>
-                    <View style={WorkFlowStyles.starView}>
-                      {/* <Text style={WorkFlowStyles.required}>*</Text> */}
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              <View style={WorkFlowStyles.nameStyle}>
-                <TouchableOpacity activeOpacity={0.8}>
-                  <View style={WorkFlowStyles.checkmarkView}>
-                    {checked ? (
-                      <Icon
-                        name={IconNames.CHECKMARK}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        style={WorkFlowStyles.stepcheckMark}
-                      />
-                    ) : (
-                      <Icon
-                        name={IconNames.STOP}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        color={Colors.white}
-                        style={WorkFlowStyles.stepcheckMark}
-                      />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <View>
-              <View style={WorkFlowStyles.noteonlyView}>
-                <TouchableOpacity
-                  onPress={() =>
-                    setstepNotesViewExpanded(!StepnotesViewExpanded)
-                  }>
-                  <View style={WorkFlowStyles.iconViews}>
-                    {StepnotesViewExpanded === true ? (
-                      <Icon
-                        name={Strings.CHEVRONDOWNOUTLINE}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black2}
-                        style={WoDetailsStyles.itemExpandingView}
-                      />
-                    ) : (
-                      <Icon
-                        name={Strings.CHEVRONFORWARDOUTLINE}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black2}
-                        style={WoDetailsStyles.itemExpandingView}
-                      />
-                    )}
-                    <Text style={WorkFlowStyles.NOTESTEXT(fontSize)}>
-                      Notes ({workflownotes?.length})
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: NOTES,
-                      params: {
-                        sono: route.params.sono,
-                        jobStatus: route.params.jobStatus,
-                        custNo: route.params.custNo,
-                        customerName: route.params.customerName,
-                        work_order_workflow_id: item.work_order_workflow_id,
-                        workorder_step_id: item.workorder_step_id,
-                        action: Strings.WORKFLOWSTEPSNOTE,
-                        isFocused: isFocused,
-                      },
-                      navigation: navigation,
-                    });
-                  }}>
-                  <Image
-                    source={require('../../assets/Images/ForwardArrow.png')}
-                    style={WorkFlowStyles.NotesForwardArrow(iconSize)}
-                  />
-                </TouchableOpacity>
-              </View>
-              {StepnotesViewExpanded === true ? (
-                <View>
-                  {workflownotes && workflownotes.length > 0 ? (
-                    <View>
-                      <View style={WorkFlowStyles.NotesFlatListView}>
-                        <FlatList
-                          data={workflownotes
-                            ?.sort((a, b) => b.id - a.id)
-                            .slice(0, 3)}
-                          extraData={workflownotes}
-                          keyExtractor={workflownotes.id}
-                          initialNumToRender={workflownotes.noteslength}
-                          renderItem={({obj}) => (
-                            // <StepNotes
-                            //   item={obj}
-                            //   params={route.params}
-                            //   action={false}
-                            //   // selectedNoteId={selectedNoteId2}
-                            // />
-                            <WorkflowNoteItem
-                              item={obj}
-                              // params={route.params}
-                              action={false}
-                              refresh={isFocused}
-                              selectedNoteId={selectedNoteId2}
-                              id={userId}
-                              when={del => {}}
-                              isDetailsNotes={true}
-                              handleDetailsSelectedNoteId={() => {}}
-                              numberOfLinesTwo={true}
-                              removeNoteForStep={removeNoteForStep}
-                              editNoteForStepSoftReload={
-                                editNoteForStepSoftReload
-                              }
-                            />
-                          )}
-                        />
-                      </View>
-                    </View>
-                  ) : (
-                    ''
-                  )}
-                </View>
-              ) : (
-                ''
-              )}
-            </View>
-
-            <View style={WorkFlowStyles.titleMargin}>
-              <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <View style={WorkFlowStyles.titleSubView3}>
-                    <View style={WorkFlowStyles.titleFlexView}>
-                      <Icon
-                        name={IconNames.MICOUTLINE}
-                        style={WorkFlowStyles.editIconView}
-                        size={increaseIconSize(IconSizes.EXTRAL, iconSize)}
-                      />
-                      <View style={WorkFlowStyles.speechView}>
-                        <Text
-                          style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
-                          {Strings.SPEECHTOTEXT}
-                        </Text>
-                      </View>
-                      <View style={WorkFlowStyles.starView}>
-                        {/* <Text style={WorkFlowStyles.required}>*</Text> */}
-                      </View>
-                    </View>
-                    <View>
-                      <View style={WorkFlowStyles.nameStyle}>
-                        <TouchableOpacity activeOpacity={0.8}>
-                          <View style={WorkFlowStyles.checkmarkView}>
-                            {checked ? (
-                              <Icon
-                                name={IconNames.CHECKMARK}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                style={WorkFlowStyles.stepcheckMark}
-                              />
-                            ) : (
-                              <Icon
-                                name={IconNames.STOP}
-                                size={increaseIconSize(
-                                  IconSizes.LARGE,
-                                  iconSize,
-                                )}
-                                color={Colors.white}
-                                style={WorkFlowStyles.stepcheckMark}
-                              />
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  onPress={startListening}
-                  style={WorkFlowStyles.speechSelf}>
-                  <View style={WorkFlowStyles.listionView}>
-                    <Text style={WorkFlowStyles.listionText(fontSize)}>
-                      {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                {recognizedText ? (
+              {/* {item.content_note ? (
                   <View>
-                    <Text style={WorkFlowStyles.reconiseText(fontSize)}>
-                      {Strings.RECOGNIZEDOFTEXT}
+                    <Text style={WorkFlowStyles.recognizedData(fontSize)}>
+                      {Strings.RECOGNIZDATA}
                     </Text>
-                    <Text style={WorkFlowStyles.reconiseText2(fontSize)}>
-                      {recognizedText}
+                    <Text style={WorkFlowStyles.emptyText(fontSize)}>
+                      {item.content_note}
                     </Text>
                   </View>
                 ) : (
                   ''
-                )}
-              </View>
-            </View>
-
-            <View style={WorkFlowStyles.scanView}>
-              <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Icon
-                    name={IconNames.SCANOUTLINE}
-                    style={WorkFlowStyles.editIconView}
-                    size={increaseIconSize(IconSizes.EXTRAL, iconSize)}
-                  />
-                  <View style={WorkFlowStyles.scanSubView}>
-                    <Text style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
-                      {Strings.SCANDATAFROMIMG}
-                    </Text>
-                  </View>
-                  <View style={WorkFlowStyles.starView}>
-                    {/* <Text style={WorkFlowStyles.required}>*</Text> */}
-                  </View>
-                </View>
-              </View>
+                )} */}
             </View>
           </View>
         ) : (
