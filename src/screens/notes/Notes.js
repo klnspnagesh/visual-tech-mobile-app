@@ -55,11 +55,12 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
     isDetailsNotes,
+    handleCustomerSelectedNoteId
   } = route.params;
-
+console.log(isCustomerNotes,'isCustomerNotesasdasd',custnotes)
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
-
+const [loading, setLoading] = useState(false);
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -92,7 +93,33 @@ const Notes = ({route, navigation}) => {
     );
   };
 
+  const handleCustSelectedNoteId = noteObj => {
+    setLoading(true);
+    console.log(noteObj,'aklsjflksdpieruwepru')
+      const targetObj = {
+        work_order_id: noteObj?.workorder_id,
+        reference_id: noteObj?.reference_id,
+        reference_type: noteObj?.reference_type,
+        uuid_id: noteObj?.uuid_id,
+        created_date: noteObj?.created_date,
+        title: noteObj?.title,
+        modified_date: noteObj?.modified_date,
+        modified_by: noteObj?.modified_by,
+        transaction_id: noteObj?.transaction_id,
+        created_by: noteObj?.created_by,
+        notes: noteObj?.notes,
+        type: noteObj?.type,
+        note_id: noteObj?.id,
+      };
+    setSelectedNoteId2(noteObj?.note_id);
+    setallNoteList(prevNotes => [mapSourceToTarget({data:targetObj}), ...prevNotes]);
+    setLoading(false);
+
+    // setSelectedNoteId2(noteId);
+  };
+
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
+    console.log(instantnote,'instantnoteinstantnote')
     if (isEdited) {
       setSelectedNoteId2(instantnote?.data?.note_id);
       const updatedNoteList = allnoteList.map(note => {
@@ -226,7 +253,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const getdetailspageNotes = React.useCallback(() => {
-    // setLoading(true);
+    setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',
@@ -237,22 +264,22 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
             setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
-            // setLoading(false);
+            setLoading(false);
           } else {
           }
         },
         (_, error) => {
-          // setLoading(false);
+          setLoading(false);
         },
       );
     });
   }, [sono]);
 
   const getcustomerpageNotes = React.useCallback(() => {
-    // setLoading(true);
+     setLoading(true);
     console.log(custNo,'lkajdflksdjflkjsdlkfj');
     db.transaction(tx => {
       tx.executeSql(
@@ -264,14 +291,14 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-console.log(detailnotes,'kdjfklsdffrtipreu');
+console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
             setallNoteList(detailnotes);
-            // setLoading(false);
+            setLoading(false);
           } else {
           }
         },
         (_, error) => {
-          // setLoading(false);
+          setLoading(false);
         },
       );
     });
@@ -299,6 +326,7 @@ console.log(detailnotes,'kdjfklsdffrtipreu');
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
+      {console.log(allnoteList,'allnoteList')}
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
@@ -365,7 +393,7 @@ console.log(detailnotes,'kdjfklsdffrtipreu');
                   handleinstantNotePush: handleinstantNotePush,
                   identifier: isCustomerNotes,
                   // custnotes: true,
-                  // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
+                  handleCustomerSelectedNoteId: handleCustSelectedNoteId,
                 },
                 navigation: navigation,
               });
@@ -421,7 +449,8 @@ console.log(detailnotes,'kdjfklsdffrtipreu');
         />
       </View>
       <View style={NotesStyles.flaListView}>
-        {/* {allnoteList ? ( */}
+        {console.log(allnoteList,'akjflksjdf')}
+        {!loading ? (
         <FlatList
           data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}
           extraData={allnoteList}
@@ -448,13 +477,13 @@ console.log(detailnotes,'kdjfklsdffrtipreu');
             />
           )}
         />
-        {/* ) : (
+        ) : (
           // Display Loader when WoData is null
 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
-        )} */}
+        )} 
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

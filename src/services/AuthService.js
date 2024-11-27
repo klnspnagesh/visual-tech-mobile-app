@@ -24,17 +24,17 @@ import {
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
 } from '../utils/constants';
-import { saveUserInLocalStorageAsync } from './LocalStorage';
-import { getUserFromStorageAsync } from './LocalStorage';
+import {saveUserInLocalStorageAsync} from './LocalStorage';
+import {getUserFromStorageAsync} from './LocalStorage';
 
-import { fetchWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
 
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import { Alert } from 'react-native';
-import { google } from 'googleapis';
+import {Alert} from 'react-native';
+import {google} from 'googleapis';
 
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
@@ -79,7 +79,7 @@ export const loginAsync = async (username, password, companyId) => {
       const success = await findByUserName(username, password);
       return success;
     }
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const middlewareloginAsync = async (clientCode, integrationCode) => {
@@ -133,10 +133,10 @@ export const loginUserDataAsync = async () => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => { });
+      .catch(_err => {});
 
     return res;
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const UsersDataAsync = async () => {
@@ -344,7 +344,7 @@ export const getContactsAsync = async () => {
         return technicians;
       }
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -371,9 +371,9 @@ export const readMailsFromCust = async inpObj => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => { });
+      .catch(_err => {});
     return res;
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const createConversationAsync = async name => {
@@ -395,7 +395,7 @@ export const createConversationAsync = async name => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -419,7 +419,7 @@ export const addParticipant = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -491,7 +491,7 @@ export const pushnotifcationasync = async inpObj => {
       })
       .catch(_err => {});
     return res;
-  } catch (error) { }
+  } catch (error) {}
 };
 
 export const wopushnotifcationasync = async inpObj => {
@@ -537,7 +537,7 @@ export const getMediaCenterGalleryAsync = async user => {
     .then(resJson => {
       return resJson.data;
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -554,15 +554,11 @@ export const getDeviceDetailsList = async () => {
       })
       .then(resp => resp.json())
       .then(resJson => {
-        
         return resJson.data;
       })
-      .catch(_err => { });
+      .catch(_err => {});
     return res;
-  } catch (error) {
-    
-  }
- 
+  } catch (error) {}
 };
 
 export const addDeviceDetailsfun = async inpObj => {
@@ -584,16 +580,11 @@ export const addDeviceDetailsfun = async inpObj => {
 
       .then(resp => resp.json())
       .then(resJson => {
-        
         return resJson;
       })
-      .catch(_err => {
-        
-      });
+      .catch(_err => {});
     return res;
-  } catch (error) { 
-    
-  }
+  } catch (error) {}
 };
 
 export const removeParticipants = async (token, user) => {
@@ -616,7 +607,7 @@ export const removeParticipants = async (token, user) => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -639,7 +630,7 @@ export const deleteCoversation = async token => {
     .then(resJson => {
       return resJson.content;
     })
-    .catch(_err => { });
+    .catch(_err => {});
   return res;
 };
 
@@ -682,7 +673,7 @@ export const downloadAttachmentsAsync = async requestData => {
 
 export const getMultiplePdfs = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
-
+ 
   // Fetch the list of PDFs
   const pdfres = await RNFetchBlob.config({
     trusty: true,
@@ -700,7 +691,7 @@ export const getMultiplePdfs = async () => {
       console.error('Error fetching PDFs:', _err);
       return []; // return an empty array in case of error
     });
-
+ 
   // Now iterate over the array of PDFs and fetch data for each master_form_id
   const pdfDataPromises = pdfres.map(async it => {
     try {
@@ -715,7 +706,7 @@ export const getMultiplePdfs = async () => {
           Authorization: `${BEARER_VALUE} ${token}`,
         },
       );
-
+ 
       const data = await response.json(); // Await the json() promise
       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
     } catch (err) {
@@ -723,10 +714,123 @@ export const getMultiplePdfs = async () => {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
   });
-
+ 
   // Wait for all PDF fetches to complete
   const pdfDataResults = await Promise.all(pdfDataPromises);
-
+ 
   // Return the data for each PDF
   return pdfDataResults;
 };
+
+// export const getMultiplePdfs = async () => {
+//   const token = await getUserFromStorageAsync(TOKEN);
+
+//   // Fetch the list of PDFs
+//   const pdfres = await RNFetchBlob.config({
+//     trusty: true,
+//   })
+//     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/pdf/masterform_fields`, {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+//     })
+//     .then(resp => resp.json())
+//     .then(resJson => {
+//       return resJson.data;
+//     })
+//     .catch(_err => {
+//       console.error('Error fetching PDFs:', _err);
+//       return []; // return an empty array in case of error
+//     });
+
+//   console.log(pdfres, 'pdfrespdfres');
+//   // Now iterate over the array of PDFs and fetch data for each master_form_id
+//   // const pdfDataPromises = pdfres.map(async it => {
+//   //   try {
+//   //     console.log(it, 'Processing item');
+//   //     const response = await RNFetchBlob.config({
+//   //       trusty: true,
+//   //     })
+//   //       .fetch(
+//   //         APIMETHODS.GET,
+//   //         DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+//   //         {
+//   //           'Content-Type': CONTENT_TYPE,
+//   //           Accept: ACCEPT,
+//   //           Authorization: `${BEARER_VALUE} ${token}`,
+//   //         },
+//   //       )
+//   //       .then(resp => resp.json())
+//   //       .then(resJson => {
+//   //         console.log(resJson, `Fetched data for ${it.master_form_id}`);
+//   //         return {master_form_id: it.master_form_id, pdfData: resJson};
+//   //       });
+
+//   //     console.log(response, 'Fetched and processed response');
+//   //     return response;
+//   //   } catch (err) {
+//   //     console.error(`Error processing item ${it.master_form_id}:`, err);
+//   //     return {master_form_id: it.master_form_id, pdfData: null};
+//   //   }
+//   // });
+
+//   // // Wait for all promises to complete
+//   // const pdfDataResults = await Promise.all(pdfDataPromises);
+
+//   // // Logging final results
+//   // console.log(pdfDataResults, 'All fetched PDF data');
+//   const pdfDataResults = [];
+//   for (const it of pdfres) {
+//     try {
+//       console.log(it, 'Processing item');
+//       const response = await RNFetchBlob.config({
+//         trusty: true,
+// <<<<<<< Updated upstream
+//       }).fetch(
+//         APIMETHODS.GET,
+//         DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `${BEARER_VALUE} ${token}`,
+//         },
+//       );
+
+//       const data = await response.json(); // Await the json() promise
+//       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
+//     } catch (err) {
+//       console.error(`Error fetching PDF data for ${it.master_form_id}:`, err);
+//       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
+//     }
+//   });
+// =======
+//       })
+//         .fetch(
+//           APIMETHODS.GET,
+//           DEV_NINEPACK_URL + `/pdf/field/mapping/${it.master_form_id}`,
+//           {
+//             'Content-Type': CONTENT_TYPE,
+//             Accept: ACCEPT,
+//             Authorization: `${BEARER_VALUE} ${token}`,
+//           },
+//         )
+//         .then(resp => resp.json())
+//         .then(resJson => {
+//           console.log(resJson, `Fetched data for ${it.master_form_id}`);
+//           return {master_form_id: it.master_form_id, pdfData: resJson};
+//         });
+// >>>>>>> Stashed changes
+
+//       console.log(response, 'Fetched and processed response');
+//       pdfDataResults.push(response);
+//     } catch (err) {
+//       console.error(`Error processing item ${it.master_form_id}:`, err);
+//       pdfDataResults.push({master_form_id: it.master_form_id, pdfData: null});
+//     }
+//   }
+
+//   console.log(pdfDataResults, 'All fetched PDF data');
+
+//   // Return the data for each PDF
+//   return pdfDataResults;
+// };

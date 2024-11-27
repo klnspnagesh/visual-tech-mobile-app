@@ -335,7 +335,7 @@ console.log(offlineData,'offlineDataofflineData');
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            // handleCustomerSelectedNoteId(+res?.data?.note?.id);
+            handleCustomerSelectedNoteId(res?.data?.note);
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
@@ -343,29 +343,29 @@ console.log(offlineData,'offlineDataofflineData');
             console.log(custNo,'isCustomerNotes',sono);
             setDiscription('');
             setTitle('');
-            // SubNavigation({
-            //   navigation: navigation.goBack(),
-            // });
             SubNavigation({
-              to: NOTES,
-              params: {
-                sono: sono,
-                jobStatus: prevStatus,
-                custNo: custNo,
-                customerName: customerName,
-                action: Strings.WORKORDERNOTE,
-                work_order_workflow_id: work_order_workflow_id,
-                workorder_step_id: workorder_step_id,
-                selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                navigateTwoStop: navigateTwoStop,
-                navFalsey: true,
-                              custnotes: true,
-                              isCustomerNotes: true,
-                // action: action,
-              },
-
-              navigation: navigation,
+              navigation: navigation.goBack(),
             });
+            // SubNavigation({
+            //   to: NOTES,
+            //   params: {
+            //     sono: sono,
+            //     jobStatus: prevStatus,
+            //     custNo: custNo,
+            //     customerName: customerName,
+            //     action: Strings.WORKORDERNOTE,
+            //     work_order_workflow_id: work_order_workflow_id,
+            //     workorder_step_id: workorder_step_id,
+            //     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+            //     navigateTwoStop: navigateTwoStop,
+            //     navFalsey: true,
+            //     custnotes: true,
+            //     isCustomerNotes: true,
+            //     // action: action,
+            //   },
+
+            //   navigation: navigation,
+            // });
           }
         } else {
           console.log('iselserNotes');

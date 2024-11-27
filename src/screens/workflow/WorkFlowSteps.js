@@ -1,4 +1,4 @@
-import React, {useCallback, useState, useEffect} from 'react';
+import React, {useCallback, useState} from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Alert,
   StyleSheet,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -50,7 +51,6 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
-  PDFVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -61,8 +61,6 @@ import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
-import ImagePicker from 'react-native-image-crop-picker';
-// import DocumentPicker from 'react-native-document-picker';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -94,27 +92,23 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-// import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
-// import NotesItem from '../workorderdetails/NotesItem';
 import WorkflowNoteItem from './WorkflowNoteItem';
 import {
-  addNoteByIdsInLocal,
   updateNoteByIdsInLocal,
   updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
-import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
+import { JsonData } from './JsonData';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -189,10 +183,6 @@ const WorkFlowSteps = ({
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
-  const [selectedDateField, setSelectedDateField] = useState(null);
-  const [formData, setFormData] = useState({});
-  const [fields, setFields] = useState([]);
-  const [mapping, setMapping] = useState('');
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -238,13 +228,10 @@ const WorkFlowSteps = ({
     React.useState(true);
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
-  const [imgSrc, setImgSrc] = React.useState(null);
-  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
-  const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
@@ -296,8 +283,6 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(item,
-      inpObj,'errorerror');
     try {
       // let localAttachFun = await insertattachmentlistFn(
       //   item,
@@ -328,84 +313,50 @@ const WorkFlowSteps = ({
         return false;
       }
     } catch (error) {
-      console.log(error,'errorerror');
       return false;
     }
   };
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-console.log('dlgjlkdfgjlkdfjgkjdfg');
-try{
-  // const conpanyId = await getUserFromStorageAsync('companyId');
-  // const fileName = data.uri.split('/').pop();
-  // const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-  // const imageObj = {
-  //   base64: data.base64,
-  //   fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-  //   fileName: fileName,
-  // };
-  // const inpObj = {
-  //   file_type: imageObj.fileType,
-  //   filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
-  //   content: imageObj.base64,
-  //   work_order_id: Math.trunc(sono),
-  //   reference_id: Math.trunc(item?.workorder_step_id),
-  //   reference_type: notesTagsTypes.work_order_step,
-  //   uuid: '',
-  // };
 
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    console.log(data,'conpanyIdconpanyId');
     const imageObj = {
       base64: data.base64,
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-    console.log(imageObj,'kjdflkjsdklfjsdf89798');
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: Math.trunc(item.workorder_step_id) + '_' + imageObj.fileName,
+      filename: item.workorder_step_id + '_' + imageObj.fileName,
       content: imageObj.base64,
-      work_order_id: Math.trunc(sono),
-      reference_id: Math.trunc(item?.workorder_step_id),
+      work_order_id: sono,
+      reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid_id,
       id: uuid_id,
       isConnected: isConnected,
     };
-console.log(inpObj,'kjdflkjsdklfjsdf89798');
-  const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-    'original_' + inpObj.filename,
-    inpObj.content,
-  );
-  const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-    inpObj.filename,
-    data.base64Compressed,
-  );
-  let attachmentData = {
-    ...inpObj,
-    thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-    'thumbnail-name': inpObj.filename,
-    thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-    attachment_name: inpObj.filename,
-    file_path: localfileattachmentscompressed,
-    original_file_path: localfileattachmentsoriginal,
-  };
-console.log(attachmentData,'attachmentDataattachmentData');
-  // handlenoteImageFun(
-  //   attachmentData,
-  //   item,
-  //   localfileattachmentscompressed,
-  //   localfileattachmentsoriginal,
-  //   conpanyId,
-  // );
 
-   
-  //   // Execute in background
-  // };
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
+    );
+    let attachmentData = {
+      ...inpObj,
+      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+      'thumbnail-name': inpObj.filename,
+      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+      attachment_name: inpObj.filename,
+      file_path: localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
 
     handlenoteImageFun(
       attachmentData,
@@ -415,20 +366,16 @@ console.log(attachmentData,'attachmentDataattachmentData');
       conpanyId,
     );
     // Execute in background
-  }catch (e) {
-    console.log(e,'sdfjlksdjflsdjfl');
-  }
   };
-  
-  const takePicture = async (camera)=> {
-    console.log(camera,'takePicture');
+
+  const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
+
     const base64Compressed = await compressImagefun(data.uri);
-    
 
     const reqBody = {
       ...data,
@@ -629,8 +576,6 @@ console.log(attachmentData,'attachmentDataattachmentData');
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(img,
-      item,'handlenoteImageFun');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
@@ -728,30 +673,30 @@ console.log(attachmentData,'attachmentDataattachmentData');
     } catch (e) {}
   };
 
-  const recognizeTextFromImage = async (path, item2) => {
-    try {
-      // const recognizedText2 = await TextRecognition.recognize(path);
-      setText(path);
-      item2.content_note = path;
-      addinputFunction(item2, item2.content_note, '');
-    } catch (err) {
-      setText('');
-    }
-    setProgress(0);
-    progress;
-  };
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
 
-  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
-      imgSrc;
-    } catch (err) {
-      if (err.message !== Strings.USERCALLEDIMGSECTION) {
-      }
-    }
-  };
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
 
   // const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
@@ -772,7 +717,6 @@ console.log(attachmentData,'attachmentDataattachmentData');
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(addInput,'addInputaddInput');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1178,30 +1122,34 @@ console.log(attachmentData,'attachmentDataattachmentData');
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (!textObj || !field_values) return;
+    console.log(textObj?.constructor?.name,'textObj?.constructor?.name');
+    if (!textObj || !field_values) {return;}
 
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
       textObj?.constructor?.name === 't';
 
-    if (!isValidField) return;
+    if (!isValidField) {return;}
 
     const updatedText = field_values
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
 
     if (updatedText) {
+      textObj.acroField.setFlag(1, false);
       textObj.setText(updatedText); // Update the text field value
+      
 
       // Ensure the text field remains editable
-      // textObj.enableEditing();
-      // textObj.acroField.setFlag(1, false);
-      // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+      textObj.enableEditing();
+      
+      textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
   };
 
   const HandleUpdateCheckBox = useCallback(
     (checkBoxObj, checkBoxName, field_values) => {
+      console.log(checkBoxObj.constructor?.name,'textObj?.constructor?.name');
       if (!checkBoxObj || !field_values) return;
 
       const isValidCheckBox =
@@ -1221,9 +1169,9 @@ console.log(attachmentData,'attachmentDataattachmentData');
       }
 
       // Ensure the checkbox remains editable
-      // checkBoxObj.enableEditing();
+      checkBoxObj.enableEditing();
       // checkBoxObj.acroField.setFlag(1, false);
-      // checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+      checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     },
     [],
   );
@@ -1393,7 +1341,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
         woworkflowId,
         workFlowId,
       );
-
+      console.log(response,'reaoinkvjsdfhpefuwe')
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1402,10 +1350,12 @@ console.log(attachmentData,'attachmentDataattachmentData');
       const folderName = 'ninepack';
       const fileName = 'original_' + response.data[0].name;
 
-      const externalDir = RNFS.ExternalDirectoryPath;
+      const externalDir = Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath // For Android
+      : RNFS.DocumentDirectoryPath; // For iOS
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
-
+console.log(filePath,'DocumentDirectoryPath')
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
@@ -1424,6 +1374,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
+          console.log(field.constructor.name,'fieldTypefieldType')
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -1439,8 +1390,8 @@ console.log(attachmentData,'attachmentDataattachmentData');
                 item?.field_values,
               );
             }
-            const acroField = field.getAcroField();
-            acroField.setFlag('ReadOnly', false); // Make sure it's editable
+            // const acroField = field.getAcroField();
+            // acroField.setFlag('ReadOnly', false); // Make sure it's editable
           } catch (error) {
             console.error(`Error updating field "${fieldName}":`, error);
           }
@@ -1455,7 +1406,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
 
       // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-
+console.log(updatedPdfBase64,'updatedPdfBase64')
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
@@ -1659,6 +1610,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
             typeof mappings.pdf_mapping_fields === 'string'
               ? JSON.parse(mappings.pdf_mapping_fields)
               : mappings.pdf_mapping_fields;
+             
         } catch (error) {
           return {
             success: false,
@@ -1676,6 +1628,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
         }
 
         for (const field of pdfMappingFields) {
+          console.log(field,'filedsfads')
           let fieldValue = '';
           const fieldName = field?.name || field;
 
@@ -1717,12 +1670,14 @@ console.log(attachmentData,'attachmentDataattachmentData');
               } else if (field.step_type_field === 'Comment') {
                 let note;
                 if (woStep) {
+                  console.log(noteSummary,'note.reference_id',woStep?.work_order_workflow_step_id);
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
+                      String(Math.trunc(woStep?.work_order_workflow_step_id)),
                   );
                 }
+                console.log(note?.notes,'note?.notes')
                 fieldValue = note?.notes;
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
@@ -1752,12 +1707,10 @@ console.log(attachmentData,'attachmentDataattachmentData');
                       : '';
                 }
               }
-              break;
           }
-
-          field.value = fieldValue;
+console.log(fieldValue,'afjjdfkjfieldValue')
+          field.value = fieldValue === undefined ? '' : fieldValue;
         }
-
         try {
           const pdfContent = mappings.original_path_url
             ? await ReadFilesFromLocalStorage(mappings.original_path_url)
@@ -1774,7 +1727,7 @@ console.log(attachmentData,'attachmentDataattachmentData');
             field_values: pdfMappingFields,
           });
         } catch (error) {
-          console.error('Error reading file from local storage:', error);
+          console.error("Error processing the PDF:", error);
         }
       }
 
@@ -5310,9 +5263,10 @@ console.log(attachmentData,'attachmentDataattachmentData');
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
+                    // onPress={() => {
+                    //   recognizeFromCamera(item);
+                    // }}
+                    >
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}

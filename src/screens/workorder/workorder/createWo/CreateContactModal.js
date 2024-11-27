@@ -11,6 +11,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -417,8 +418,7 @@ const CreateContactModal = ({
       cropping: true,
     })
       .then(res => {})
-      .catch(e => 
-  };
+      .catch(e =>{})};
 
   const handleGalary = () => {
     ImagePicker.openPicker({
