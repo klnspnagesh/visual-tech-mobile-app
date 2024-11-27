@@ -47,8 +47,10 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
@@ -137,6 +139,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
+        saveFlagForTabRender(true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -154,6 +157,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           navigation: navigation,
         });
       } else if (route?.params?.pageName === 'workflows') {
+        saveFlagForTabRender(true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           params: {

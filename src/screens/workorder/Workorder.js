@@ -53,8 +53,10 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const Workorder = ({navigation, route}) => {
+  const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -236,6 +238,7 @@ const Workorder = ({navigation, route}) => {
     React.useCallback(() => {
       setSearch('');
       getWorkOrdersList();
+      resetState();
     }, [getWorkOrdersList]),
   );
 

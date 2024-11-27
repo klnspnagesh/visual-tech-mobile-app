@@ -1,0 +1,166 @@
+// import React, {createContext, useContext, useState} from 'react';
+
+// const TabDataContext = createContext();
+
+// export const TabDataProvider = ({children}) => {
+//   const [workflows, setworkflows] = React.useState([]);
+//   const [expandedLabel, setExpandedLabel] = React.useState([]);
+//   const [loading, setLoading] = useState(false);
+//   const [initialLoading, setInitialLoading] = useState(false);
+
+//   const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
+//   const [woDetails, setWoDetails] = React.useState({});
+//   const [WoData, setWoData] = useState(null);
+//   const [WoTechinicians, setWoTechinicians] = React.useState([]);
+//   const [workOrderList, setWorkOrderList] = React.useState([]);
+//   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+//   const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
+//   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+
+//   const [fetchFlag, setFetchFlag] = useState(false);
+//   const saveFlagForTabRender = value => setFetchFlag(value);
+//   const getFlagForTabRender = () => fetchFlag;
+//   const resetFlagForTabRender = () => setFetchFlag(false);
+
+//   const [fetchOdrFlag, setFetchOdrFlag] = useState(false);
+//   const saveFlagForOdrRender = value => setFetchOdrFlag(value);
+//   const getFlagForOdrRender = () => fetchOdrFlag;
+//   const resetFlagForOdrRender = () => setFetchFlag(false);
+
+//   return (
+//     <TabDataContext.Provider
+//       value={{
+//         workflows,
+//         setworkflows,
+//         expandedLabel,
+//         setExpandedLabel,
+//         serviceOrderNotes,
+//         setServiceOrderNotes,
+//         WoData,
+//         setWoData,
+//         memoryBoardNote,
+//         setmemoryBoardNote,
+//         loading,
+//         setLoading,
+//         initialLoading,
+//         setInitialLoading,
+//         WoTechinicians,
+//         setWoTechinicians,
+//         saveFlagForTabRender,
+//         getFlagForTabRender,
+//         resetFlagForTabRender,
+//         woDetails,
+//         setWoDetails,
+//         workOrderList,
+//         setWorkOrderList,
+//         saveFlagForOdrRender,
+//         getFlagForOdrRender,
+//         resetFlagForOdrRender,
+//         additionalFieldsRes,
+//         setAdditionalFieldsRes,
+//         contactDisplayObj,
+//         setcontactDisplayObj,
+//       }}>
+//       {children}
+//     </TabDataContext.Provider>
+//   );
+// };
+
+// export const useTabData = () => useContext(TabDataContext);
+
+import React, {createContext, useContext, useReducer} from 'react';
+import {tabDataReducer, initialState} from './TabDataReducer';
+
+const TabDataContext = createContext();
+
+export const TabDataProvider = ({children}) => {
+  const [state, dispatch] = useReducer(tabDataReducer, initialState);
+
+  const setworkflows = workflows => {
+    dispatch({type: 'SET_WORKFLOWS', payload: workflows});
+  };
+
+  const setExpandedLabel = expandedLabel => {
+    dispatch({type: 'SET_EXPANDED_LABEL', payload: expandedLabel});
+  };
+
+  const setServiceOrderNotes = serviceOrderNotes => {
+    dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
+  };
+
+  const setWoDetails = woDetails => {
+    dispatch({type: 'SET_WO_DETAILS', payload: woDetails});
+  };
+
+  const setWoData = WoData => {
+    dispatch({type: 'SET_WO_DATA', payload: WoData});
+  };
+
+  const setWoTechinicians = WoTechinicians => {
+    dispatch({type: 'SET_WO_TECHNICIANS', payload: WoTechinicians});
+  };
+
+  const setWorkOrderList = workOrderList => {
+    dispatch({type: 'SET_WORK_ORDER_LIST', payload: workOrderList});
+  };
+
+  const setAdditionalFieldsRes = additionalFieldsRes => {
+    dispatch({type: 'SET_ADDITIONAL_FIELDS_RES', payload: additionalFieldsRes});
+  };
+
+  const setcontactDisplayObj = contactDisplayObj => {
+    dispatch({type: 'SET_CONTACT_DISPLAY_OBJ', payload: contactDisplayObj});
+  };
+
+  const setmemoryBoardNote = memoryBoardNote => {
+    dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
+  };
+
+  const setLoading = loading => {
+    dispatch({type: 'SET_LOADING', payload: loading});
+  };
+
+  const setInitialLoading = initialLoading => {
+    dispatch({type: 'SET_INITIAL_LOADING', payload: initialLoading});
+  };
+
+  const saveFlagForTabRender = value => {
+    dispatch({type: 'SET_FETCH_FLAG', payload: value});
+  };
+
+  const getFlagForTabRender = () => state.fetchFlag;
+
+  const resetFlagForTabRender = () => {
+    dispatch({type: 'SET_FETCH_FLAG', payload: false});
+  };
+  const resetState = () => {
+    dispatch({type: 'RESET_STATE'});
+  };
+
+  return (
+    <TabDataContext.Provider
+      value={{
+        ...state,
+        setworkflows,
+        setExpandedLabel,
+        setServiceOrderNotes,
+        setWoDetails,
+        setWoData,
+        setWoTechinicians,
+        setWorkOrderList,
+        setAdditionalFieldsRes,
+        setcontactDisplayObj,
+        setmemoryBoardNote,
+        setLoading,
+        setInitialLoading,
+        saveFlagForTabRender,
+        getFlagForTabRender,
+        resetFlagForTabRender,
+        resetState, // Include the resetState function
+      }}>
+      {children}
+    </TabDataContext.Provider>
+  );
+};
+
+export const useTabData = () => useContext(TabDataContext);
