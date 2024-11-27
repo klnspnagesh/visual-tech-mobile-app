@@ -78,6 +78,10 @@ import {Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import Loader from '../../utils/Loader';
+import OverlayLoader from '../../utils/OverlayLoader';
+import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -95,11 +99,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   } = route?.params;
 
   const uuid = Uuid();
-
   const {fontSize, iconSize} = useFontSize();
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
-  const [WoData, setWoData] = useState(null);
+  //const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [ContactsExpanded, setContactsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -109,14 +112,15 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [workOrderList, setWorkOrderList] = React.useState([]);
+  //const [workOrderList, setWorkOrderList] = React.useState([]);
 
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
 
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -129,12 +133,30 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
-  const [woDetails, setWoDetails] = React.useState({});
+  // const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
+  const {
+    serviceOrderNotes,
+    setServiceOrderNotes,
+    woDetails,
+    setWoDetails,
+    WoData,
+    setWoData,
+    WoTechinicians,
+    setWoTechinicians,
+    workOrderList,
+    setWorkOrderList,
+    getFlagForTabRender,
+    resetFlagForTabRender,
+    additionalFieldsRes,
+    setAdditionalFieldsRes,
+    contactDisplayObj,
+    setcontactDisplayObj,
+  } = useTabData();
+  // const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
-  const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
-  const [WoTechinicians, setWoTechinicians] = React.useState([]);
+  // const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+  //const [WoTechinicians, setWoTechinicians] = React.useState([]);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [TechnicianModalVisible, setTechnicianModalVisible] =
@@ -143,7 +165,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-  const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
+  // const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
@@ -445,6 +467,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       console.error('Error in getWorkOrdersDetails:', error);
     } finally {
       setLoading(false);
+      setInitialLoading(false);
     }
   }, [custNo, sono]);
 
@@ -561,19 +584,42 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
+  const checkAndUpdateData = useCallback(async () => {
+    const parsedReturnFlag = await getFlagForTabRender();
+    if (!WoData || parsedReturnFlag) {
+      if (!WoData) {
+        setInitialLoading(true);
+      } else {
+        setInitialLoading(false);
+      }
+      triggerApiIfNeeded();
+    }
+    if (parsedReturnFlag) {
+      setLoading(true);
+    }
+    resetFlagForTabRender();
+  }, [WoData, triggerApiIfNeeded]);
+
   useFocusEffect(
-    React.useCallback(() => {
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-      // setSearch('');
-
-      getWorkOrdersDetails();
-      setSelectedNoteId2(selectedNoteId);
-
-      return () => {};
+    useCallback(() => {
+      checkAndUpdateData();
     }, [getWorkOrdersDetails, selectedNoteId]),
   );
+
+  useEffect(() => {
+    const isInitialLoading = loading && !WoData;
+    setInitialLoading(isInitialLoading);
+  }, [loading]);
+
+  const triggerApiIfNeeded = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+    // setSearch('');
+
+    getWorkOrdersDetails();
+    setSelectedNoteId2(selectedNoteId);
+  };
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -586,15 +632,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
 
     return chunkedArr;
-  }
-
-  if (!WoData) {
-    return (
-      <View style={WoDetailsStyles.loaderView}>
-        {/* <Loader /> */}
-        <WorkOrderSkeleton />
-      </View>
-    );
   }
 
   const contactModalOpen = async item => {
@@ -610,19 +647,18 @@ const WorkOrderDetails = ({route, navigation}) => {
     setcontactDisplayObj(item);
     // setcontactDisplayObj();
   };
-
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
-      {loading ? (
-        <View>
-          {/* <Loader /> */}
-          <WorkOrderSkeleton />
+      {initialLoading ? (
+        <View style={WorkFlowStyles.loaderStyle}>
+          <Loader />
         </View>
       ) : (
         <View
           pointerEvents={
             jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
           }>
+          {loading && <OverlayLoader visible={true} />}
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>

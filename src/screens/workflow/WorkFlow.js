@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -86,6 +86,8 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
+import OverlayLoader from '../../utils/OverlayLoader';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -107,13 +109,25 @@ const WorkFlow = ({
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-  const [workflows, setworkflows] = React.useState([]);
+  //const [workflows, setworkflows] = React.useState([]);
+  const {
+    setExpandedLabel,
+    expandedLabel,
+    workflows,
+    setworkflows,
+    loading,
+    setLoading,
+    initialLoading,
+    setInitialLoading,
+    getFlagForTabRender,
+    resetFlagForTabRender,
+  } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
-  const [expandedLabel, setExpandedLabel] = React.useState([]);
+  //const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-
-  const [loading, setLoading] = React.useState(true);
+  // const [loading, setLoading] = React.useState(true);
+  //const [initialLoading, setInitialLoading] = useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -368,51 +382,70 @@ const WorkFlow = ({
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   const getWoResponse = React.useCallback(async () => {
-    const ifExist = await countByServiceOrderId(sono);
-    if (ifExist > 0) {
-      await woresponse(sono)
-        .then(woresult => {
-          setworkflows(woresult[0]);
-          setWWflowsMain(woresult[0]);
-          setLoading(false);
-        })
-        .catch(error => {});
-    } else {
-      await woresponse(sono)
-        .then(woresult => {
-          setworkflows([]);
-          setWWflowsMain([]);
-          setLoading(false);
-        })
-        .catch(error => {});
+    try {
+      const ifExist = await countByServiceOrderId(sono);
+
+      const response = await woresponse(sono);
+
+      if (ifExist > 0) {
+        setworkflows(response[0]);
+        setWWflowsMain(response[0]);
+      } else {
+        setworkflows([]);
+        setWWflowsMain([]);
+      }
+
+      setLoading(false);
+      setInitialLoading(false);
+    } catch (error) {
+      console.error('Error in getWoResponse:', error);
+      setLoading(false);
+      setInitialLoading(false);
     }
   }, [sono]);
 
-  // const getWorkFlows = React.useCallback(async () => {
-  //   getWorkFlowsAsync(sono)
-  //     .then(woresult => {
-  //       setworkflows(woresult?.data?.workorder_workflow);
-  //       setLoading(false);
-  //     })
-  //     .catch(error => {});
-  // }, [sono]);
+  const triggerApiIfNeeded = useCallback(() => {
+    checkMemoryBoard();
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
 
-  //route?.params?.isRefresh
+    if (softRefersh) {
+      getWoResponse();
+    }
+  }, [softRefersh, getWoResponse]);
+
+  const checkAndUpdateData = useCallback(async () => {
+    if (loading || initialLoading) return;
+
+    const parsedReturnFlag = await getFlagForTabRender();
+
+    if (
+      (workflows?.length === 0 || parsedReturnFlag) &&
+      !loading &&
+      !initialLoading
+    ) {
+      setInitialLoading(true);
+      triggerApiIfNeeded();
+    }
+
+    if (parsedReturnFlag) {
+      setLoading(true);
+    }
+
+    resetFlagForTabRender();
+  }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
   useFocusEffect(
-    React.useCallback(() => {
-      checkMemoryBoard();
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-
-      softRefersh && getWoResponse();
-      return () => {};
-      // getWorkFlows();
-      // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getWoResponse, softRefersh]),
+    useCallback(() => {
+      checkAndUpdateData();
+    }, [workflows]),
   );
+
+  useEffect(() => {
+    const isInitialLoading = loading && workflows.length === 0;
+    setInitialLoading(isInitialLoading);
+  }, [loading, workflows.length]);
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
@@ -881,7 +914,7 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {loading ? (
+      {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
@@ -889,6 +922,7 @@ const WorkFlow = ({
         <View>
           {workflows?.length > 0 ? (
             <View>
+              {loading && <OverlayLoader visible={true} />}
               {workflows.map((it, index) => (
                 <View
                   key={it.workflow_id}
