@@ -64,6 +64,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipmentWorkFlows = ({
   route,
@@ -71,6 +72,7 @@ const EquipmentWorkFlows = ({
   handleWoStatusFun,
   jobStatus,
 }) => {
+  const {saveFlagForTabRender} = useTabData();
   const {fontSize} = useFontSize();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const customerNum = EquipmentWorkFlows_Values.Static_custNo;
@@ -451,6 +453,7 @@ const EquipmentWorkFlows = ({
                 <TouchableOpacity
                   style={{width: '100%'}}
                   onPress={() => {
+                    saveFlagForTabRender(true);
                     SubNavigation({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,

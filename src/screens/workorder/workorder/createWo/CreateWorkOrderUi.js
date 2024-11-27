@@ -63,6 +63,7 @@ import {
 } from '../../../equipment/components/EquipDropDownAPI';
 import AIModal from '../../../../components/AIModal/AIModal';
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
+import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -110,6 +111,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
+  const {saveFlagForTabRender} = useTabData();
 
   let orientation = HandleModeChange();
 
@@ -904,7 +906,7 @@ WHERE wo.work_order_id = ?`,
       return;
     } else {
       const res = await CreateWoFun();
-
+      saveFlagForTabRender(true);
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
@@ -1008,7 +1010,7 @@ WHERE wo.work_order_id = ?`,
 
   return (
     <SafeAreaView>
-      <View>
+      <View style={{backgroundColor: 'white'}}>
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>
             <View style={CreateWoUiStyles.emailIcon}>

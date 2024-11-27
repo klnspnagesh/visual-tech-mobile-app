@@ -60,6 +60,7 @@ import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoa
 import {useFontSize} from '../../components/FontSizeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -69,7 +70,7 @@ const Mediacenter = ({route, navigation}) => {
   const [wExpanded, setwExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-
+  const {memoryBoardNote, setmemoryBoardNote} = useTabData();
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
@@ -78,7 +79,7 @@ const Mediacenter = ({route, navigation}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [docViewExpanded, setdocViewExpanded] = React.useState(false);
   const [singeEntity, setSingeEntity] = React.useState([]);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  // const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -162,7 +163,9 @@ const Mediacenter = ({route, navigation}) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      getMemoryInfo();
+      if (memoryBoardNote?.length === 0) {
+        getMemoryInfo();
+      }
     }, [getMemoryInfo]),
   );
 
@@ -246,7 +249,7 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {loading ? (
+            {loading && memoryBoardNote?.length === 0 ? (
               <View>
                 <WorkOrderSkeleton />
               </View>

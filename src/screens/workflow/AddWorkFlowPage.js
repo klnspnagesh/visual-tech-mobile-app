@@ -81,8 +81,10 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
+  const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -519,6 +521,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         } else {
         }
         setSpinnerSave(false);
+        saveFlagForTabRender(true);
         navigation.goBack();
         resolve('All operations completed successfully.');
       } catch (error) {

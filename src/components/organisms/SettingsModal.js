@@ -181,14 +181,14 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     orientation === Varaitions.LANDSCAPE ? true : false
                   }>
                   <TouchableOpacity
-                    onPress={() => setchangePswdModalVisible(true)}>
-                    {/* // onPress={() => {
-                    //   SubNavigation({
-                    //     to: RESET_PASSWORD,
-                    //     params: '',
-                    //     navigation: navigation,
-                    //   });
-                    // }}> */}
+                    // onPress={() => setchangePswdModalVisible(true)}>
+                    onPress={() => {
+                      SubNavigation({
+                        to: RESET_PASSWORD,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
                     <View style={styles.firstView}>
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}

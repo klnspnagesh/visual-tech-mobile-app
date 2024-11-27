@@ -495,7 +495,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     justifyContent: 'space-between',
                   }}>
                   <View style={{width: '30%'}}>
-                    {equiObject?.active.statusId === 1 ? (
+                    {equiObject?.active?.statusId === 1 ? (
                       <View
                         style={{
                           height: 20,

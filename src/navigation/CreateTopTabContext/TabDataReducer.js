@@ -1,0 +1,54 @@
+export const initialState = {
+  workflows: [],
+  expandedLabel: [],
+  serviceOrderNotes: [],
+  woDetails: {},
+  WoData: null,
+  WoTechinicians: [],
+  workOrderList: [],
+  additionalFieldsRes: [],
+  contactDisplayObj: {},
+  memoryBoardNote: [],
+  loading: false,
+  initialLoading: false,
+  fetchFlag: false,
+  fetchOdrFlag: false,
+};
+
+export const tabDataReducer = (state, action) => {
+  switch (action.type) {
+    case 'SET_WORKFLOWS':
+      return {...state, workflows: action.payload};
+    case 'SET_EXPANDED_LABEL':
+      return {...state, expandedLabel: action.payload};
+    case 'SET_SERVICE_ORDER_NOTES':
+      return {...state, serviceOrderNotes: action.payload};
+    case 'SET_WO_DETAILS':
+      return {...state, woDetails: action.payload};
+    case 'SET_WO_DATA':
+      return {...state, WoData: action.payload};
+    case 'SET_WO_TECHNICIANS':
+      return {...state, WoTechinicians: action.payload};
+    case 'SET_WORK_ORDER_LIST':
+      return {...state, workOrderList: action.payload};
+    case 'SET_ADDITIONAL_FIELDS_RES':
+      return {...state, additionalFieldsRes: action.payload};
+    case 'SET_CONTACT_DISPLAY_OBJ':
+      return {...state, contactDisplayObj: action.payload};
+    case 'SET_MEMORY_BOARD_NOTE':
+      return {...state, memoryBoardNote: action.payload};
+    case 'SET_LOADING':
+      return {...state, loading: action.payload};
+    case 'SET_INITIAL_LOADING':
+      return {...state, initialLoading: action.payload};
+    case 'SET_FETCH_FLAG':
+      return {...state, fetchFlag: action.payload};
+    case 'RESET_STATE':
+      return initialState; // Reset state to initial state
+    default:
+      console.log('state state', state);
+      return state;
+  }
+};
+
+export default tabDataReducer;

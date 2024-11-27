@@ -287,6 +287,11 @@ const Loginstyles = StyleSheet.create({
     flexGrow: 0,
   },
 
+  resetPasswordInput: {
+    marginTop: 10,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+  },
   inputContainerShadow: {
     borderBottomColor: '#D6D6D6',
     borderBottomWidth: 4,

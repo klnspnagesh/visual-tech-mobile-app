@@ -61,6 +61,7 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -89,7 +90,7 @@ const AddEditNote = ({navigation, route}) => {
     handleinstantNotePush,
     params,
   } = route.params;
-console.log(route,'kdjfkjsdlkfjsdkf');
+  const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -329,6 +330,7 @@ console.log(offlineData,'offlineDataofflineData');
             );
             setDiscription('');
             setTitle('');
+            saveFlagForTabRender(true);
             SubNavigation({
               navigation: navigation.goBack(),
             });
