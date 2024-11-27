@@ -513,7 +513,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
 
         if (internetConnection) {
-          const response = await deleteWorkFlowAsync(
+          const response =  deleteWorkFlowAsync(
                                     workflow_id,
                                     work_order_workflow_id,
                                     sono,

@@ -413,7 +413,7 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
 
               if (
                 json?.work_order_id === clientUuid &&
-                json?.referenceType === 10
+                json?.referenceType === 11
               ) {
                 const updatedData = {
                   ...json,
@@ -427,10 +427,10 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
               requestUrl = transData?.request_uri;
               let UpdatedData;
               let UpDatedTransData;
-              if (TransacData?.data?.work_order_id === clientUuid) {
+              if (TransacData?.data?.workorder_id === clientUuid) {
                 UpdatedData = {
                   ...TransacData?.data,
-                  work_order_id: serverId,
+                  workorder_id: serverId,
                 };
               }
               UpDatedTransData = {
