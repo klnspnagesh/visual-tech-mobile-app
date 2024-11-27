@@ -1751,7 +1751,7 @@ const WorkFlowSteps = ({
         ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -1772,7 +1772,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {/* {item?.children?.length > 0 &&
-                              `(${item.children.length})`} */}
+                              `(${item?.children?.length})`} */}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -2101,7 +2101,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3427,7 +3427,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3450,7 +3450,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3810,7 +3810,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3831,7 +3831,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -4127,7 +4127,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4148,7 +4148,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4482,7 +4482,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4515,7 +4515,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4892,7 +4892,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4932,7 +4932,7 @@ const WorkFlowSteps = ({
                           <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                             {item.name}
                             {item?.children?.length > 0 &&
-                              `(${item.children.length})`}
+                              `(${item?.children?.length})`}
                           </Text>
                         </View>
                         {item?.step_required && (

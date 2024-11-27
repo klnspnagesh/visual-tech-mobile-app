@@ -117,7 +117,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
+  // const [woScheduledDate, setwoScheduledDate] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -151,6 +151,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
+    woScheduledDate,
+    setwoScheduledDate,
   } = useTabData();
   // const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);

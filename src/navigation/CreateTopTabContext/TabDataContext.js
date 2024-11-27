@@ -107,6 +107,9 @@ export const TabDataProvider = ({children}) => {
   const setAdditionalFieldsRes = additionalFieldsRes => {
     dispatch({type: 'SET_ADDITIONAL_FIELDS_RES', payload: additionalFieldsRes});
   };
+  const setwoScheduledDate = woScheduledDate => {
+    dispatch({type: 'SET_SCHEDULE_DATE', payload: woScheduledDate});
+  };
 
   const setcontactDisplayObj = contactDisplayObj => {
     dispatch({type: 'SET_CONTACT_DISPLAY_OBJ', payload: contactDisplayObj});
@@ -151,6 +154,7 @@ export const TabDataProvider = ({children}) => {
         setAdditionalFieldsRes,
         setcontactDisplayObj,
         setmemoryBoardNote,
+        setwoScheduledDate,
         setLoading,
         setInitialLoading,
         saveFlagForTabRender,
