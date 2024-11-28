@@ -34,7 +34,7 @@ import {
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import {CreateDuplicateAsyn} from '../../../../services/CustomerService';
-import {DbWorkOrderDuplicate} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
+import {DbWorkOrderDuplicate, insertEquipmentDuplicateWoCreate} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
 import {
   TOP_TABS_NAVIGATION,
   fontContext_values,
@@ -52,6 +52,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 import Icon from 'react-native-vector-icons/Ionicons';
 import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -136,7 +137,9 @@ const DuplicateWoCreationModal = ({
     };
 
     fetchData();
+    console.log()
   }, [cID, equipKey]);
+  
 
   const handleConform = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -148,6 +151,14 @@ const DuplicateWoCreationModal = ({
       equipments: eqId,
     };
 
+    console.log(data,"wings999t")
+    // {
+    //   "workorder_id": "2546",
+    //   "workorders_workflow": ["4372"],
+    //   "technician_id": "124",
+    //    "equipments": ["17705"]
+    // }
+
     const network = await InternetConnectionCheck();
 
     if (network) {
@@ -155,15 +166,30 @@ const DuplicateWoCreationModal = ({
 
       if (responseData?.success === true) {
         // Alert.alert('entered');
-        DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
-        setWorkOrderId(responseData?.data?.workorderResponse?.work_order_id);
+      //  await DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
+       await DbWorkOrderDuplicate(responseData?.data?.WorkOrderData?.data, cID);
+       await insertEquipmentDuplicateWoCreate(
+        responseData?.data?.equipmentsResponse,
+        0,
+        '',
+        responseData?.data?.WorkOrderData?.data?.work_order_id,
+        null,
+       );
 
-        let newdata = await insertData(
-          selectedWork,
-          responseData?.data?.workorderResponse?.work_order_id,
-          user,
-          Today,
-        );
+      //  export const insertEquipment = async (
+      //   item,
+      //   transID,
+      //   technician,
+      //   workorder,
+      //   workOrderWorkflowid,
+      // )
+
+        // let newdata = await insertData(
+        //   selectedWork,
+        //   responseData?.data?.workorderResponse?.work_order_id,
+        //   user,
+        //   Today,
+        // );
 
         handleDuplicateModal();
 
@@ -171,16 +197,15 @@ const DuplicateWoCreationModal = ({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
           params: {
-            sono: responseData?.data?.workorderResponse?.work_order_id,
-            interfacenumber:
-              responseData?.data?.workorderResponse?.interface_number,
-            custNo: responseData?.data?.workorderResponse?.customer_id,
-            customerName: responseData?.data?.workorderResponse?.name,
+            sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
+            interfacenumber:responseData?.data?.WorkOrderData?.data?.interface_number,
+            custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
+            customerName: responseData?.data?.WorkOrderData?.data?.name,
             customerDesc: '',
-            jobStatus: responseData?.data?.workorderResponse?.status,
+            jobStatus: responseData?.data?.WorkOrderData?.data?.status,
             // cookies: params?.cookies,
             // attachment: item?.attachments,
-            woObject: responseData?.data?.workorderResponse,
+            woObject: responseData?.data?.WorkOrderData?.data,
           },
           navigation: navigation,
         });

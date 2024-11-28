@@ -87,6 +87,7 @@ export const CustomerContactAsyn = async data => {
 };
 
 export const CreateDuplicateAsyn = async data => {
+  console.log(data,"strong wind999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -106,6 +107,7 @@ export const CreateDuplicateAsyn = async data => {
       throw new Error('error create Wo');
     }
     const responseData = await response.json();
+  console.log(responseData,"strong wind999t")
     return responseData;
   } catch (error) {
     throw error;
