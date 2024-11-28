@@ -21,6 +21,7 @@ import {
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
 import {
   createWorkOrderasync,
+  getDbContactdata,
   getWoAdditionalFieldsAync,
 } from '../../../../services/CreateWoService';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
@@ -97,9 +98,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [CallTypeObj, setCallTypeObj] = React.useState({});
   const [CustomerId, setCustomerId] = React.useState(0);
   const [cidNo, setCIdNo] = React.useState(null);
+  const [contactidNo, setcontactidNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
+  const [contactAllData, setContactAllData] = useState({});
+  const [storedcontData, setstoredContData] = useState({});
+  const [storedcontactId, setstoredContactId] = useState(0);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [selectedTechnicians, setSelectedTechnicians] = useState([]);
@@ -666,13 +671,22 @@ WHERE wo.work_order_id = ?`,
     setiscontactEmpty(false);
   });
 
-  const getUserFromStorage = item => {
+  const getUserFromStorage = async item => {
+    {
+      console.log(item, 'line67333');
+    }
+    const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
+    setcontactidNo(contactstoredId);
+    const res = await getDbContactdata(contactstoredId);
+    console.log(res, 'lineiuyh');
+    // setContactAllData(res[0]);
+    setcustomerContact(res[0]);
     setcustomerName(item.name);
     setcustomerEmail(item?.email);
     setcustomerPhNum(item?.telephone);
     setWorkOrderData({...workOrderData, address: item?.address, contact_id: 0});
     setCustomerId(item.customer_id);
-    setcustomerContact('');
+    // setcustomerContact('');
     setvalidationErrors(prevState => ({
       ...prevState,
       customer_NameErr: false,
@@ -681,7 +695,7 @@ WHERE wo.work_order_id = ?`,
       ...prevState,
       address_Err: false,
     }));
-    setcustomerContact('');
+    // setcustomerContact('');
     // setWorkOrderData({...workOrderData, contact_id: 0});
   };
 
@@ -961,37 +975,14 @@ WHERE wo.work_order_id = ?`,
     setContactObj(item);
   };
 
-  // const selectAllassignments = () => {
-  //   return new Promise((resolve, reject) => {
-  //     const selectQuery = 'SELECT * FROM assignment;';
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         selectQuery,
-  //         [],
-  //         async (tx, results) => {
-  //           const len = results.rows.length;
-  //           const allStatus = [];
-  //           for (let i = 0; i < len; i++) {
-  //             allStatus.push(results.rows.item(i));
-  //           }
-
-  //           resolve(allStatus);
-  //         },
-  //         error => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  // };
-
-  // React.useEffect(() => {
-  //   selectAllassignments();
-  // }, [selectAllassignments]);
   React.useEffect(() => {
     const fetchData = async () => {
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
+
+        // console.log(contactId, 'LINE0980');
+        // // setstoredContData(contactId);
+        // console.log(cusID, contactId, 'relatedId');
         if (cusID) {
           const contactData = await getContactList(cusID);
           setContData(contactData);
@@ -1001,6 +992,71 @@ WHERE wo.work_order_id = ?`,
     };
     fetchData();
   }, []);
+
+  const convertTo12HourFormat = time24 => {
+    // Ensure the input is a valid time string in HH:mm format
+    if (!time24 || typeof time24 !== 'string' || !time24.includes(':')) {
+      return '';
+    }
+
+    const [hours, minutes] = time24.split(':');
+    const hoursInt = parseInt(hours, 10);
+
+    if (isNaN(hoursInt) || isNaN(parseInt(minutes, 10))) {
+      return '';
+    }
+
+    const hours12 = hoursInt % 12 || 12; // Converts 0 to 12 for midnight, and 12 remains 12
+    return `${hours12}:${minutes}`; // Return time without AM/PM
+  };
+
+  // Example usage:
+  // const time24 = "15:19";
+  // const time12 = convertTo12HourFormat(time24);
+  // console.log(time12); // Output: "3:19 PM"
+
+  // React.useEffect(() => {
+  //   const fetchcontactData = async () => {
+  //     try {
+  //       const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
+
+  //       console.log(contactstoredId, 'LINE0980');
+  //       // setstoredContData(contactId);
+  //       // console.log(cusID, contactId, 'relatedId');
+  //       if (contactstoredId) {
+  //         const contactFullData = await getDbContactdata(contactstoredId);
+  //         setContactAllData(contactFullData);
+  //         // setCIdNo(cusID);
+  //         setcontactidNo(contactstoredId);
+  //       }
+  //     } catch (error) {}
+  //   };
+  //   fetchcontactData();
+  // }, []);
+
+  // React.useEffect(()=>{
+
+  // }[])
+
+  // React.useEffect(() => {
+  //   const fetchContactData = async () => {
+  //     try {
+  //       // Fetch contactId from storage
+  //       const contactId = await getUserFromStorageAsync('CONTACT_ID');
+  //       setstoredContactId(contactId); // Set contactId in state
+
+  //       if (contactId) {
+  //         const contactFullData = await getDbContactdata(contactId);
+  //         console.log(contactFullData, 'Fetched Contact Data');
+  //         setContactAllData(contactFullData); // Set the contact data in state
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching contact data:', error);
+  //     }
+  //   };
+
+  //   fetchContactData();
+  // }, [storedcontactId]);
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
@@ -1253,6 +1309,11 @@ WHERE wo.work_order_id = ?`,
                           </View>
 
                           {/* //Date View  */}
+                          {console.log(
+                            workOrderData.scheduled,
+                            workOrderData.scheduled_time,
+                            'line767676',
+                          )}
                           <View style={CreateWoUiStyles.custEquipNbrView}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -1336,7 +1397,9 @@ WHERE wo.work_order_id = ?`,
                                     placeholder={
                                       createworkorderUI_keys.Time_Placeholder
                                     }
-                                    value={workOrderData.scheduled_time}
+                                    value={convertTo12HourFormat(
+                                      workOrderData.scheduled_time,
+                                    )}
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
@@ -1785,6 +1848,14 @@ WHERE wo.work_order_id = ?`,
                           </View>
                         </View>
                       </View>
+                      <View>
+                        {/* {contactAllData.map((item, index) => ( */}
+                        {/* <View>
+                          <Text>{contactAllData.name}</Text>
+                        </View> */}
+                        {/* ))} */}
+                      </View>
+
                       {iscontactEmpty ? (
                         <View style={CreateWoUiStyles.custEquipNbrView}>
                           <Text
@@ -1967,16 +2038,28 @@ WHERE wo.work_order_id = ?`,
                                               fontSize,
                                             ),
                                           ]}
+                                          // placeholder={
+                                          //   item.control_type === 'numeric'
+                                          //     ? 'Please enter number'
+                                          //     : 'Please enter text'
+                                          // }
                                           placeholder={
                                             item.control_type === 'numeric'
-                                              ? 'Please enter number'
-                                              : 'Please enter text'
+                                              ? 'Enter Numeric Value'
+                                              : item.control_type === 'integer'
+                                              ? 'Enter Numbers'
+                                              : item.control_type === 'string'
+                                              ? 'Enter Text'
+                                              : item.control_type === 'date'
+                                              ? 'Select Date'
+                                              : 'Enter Value'
                                           }
                                           keyboardType={
-                                            item.control_type === 'numeric' ||
-                                            'integer'
-                                              ? 'numeric'
-                                              : 'default'
+                                            item.control_type === 'numeric'
+                                              ? 'numeric' // Use 'numeric' keyboard for numeric control type
+                                              : item.control_type === 'integer'
+                                              ? 'phone-pad' // Use 'phone-pad' keyboard for integer control type
+                                              : 'default' // Use default keyboard for other cases
                                           }
                                           value={item.value}
                                           onChangeText={text =>
@@ -2000,17 +2083,38 @@ WHERE wo.work_order_id = ?`,
                                           }>
                                           <View
                                             style={{
+                                              flexDirection: 'row', // Align items horizontally
                                               justifyContent: 'center',
                                               alignItems: 'center',
+                                              height: 36,
+                                            }}>
+                                            <Icon
+                                              name="calendar"
+                                              size={18}
+                                              color="gray"
+                                            />
+                                            <Text style={{marginRight: 8}}>
+                                              {' '}
+                                              {/* Add margin for spacing */}
+                                              {item?.value
+                                                ? item.value
+                                                : 'Select Date'}
+                                            </Text>
+
+                                            {/* Adjust icon size and color */}
+                                          </View>
+                                          {/* <View
+                                            style={{
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                              height: 36,
                                             }}>
                                             <Text>
                                               {item?.value
                                                 ? item.value
-                                                : ' Please Enter Date:'}
+                                                : 'Select Date'}
                                             </Text>
-
-                                            {/* <Text>Please Enter Date</Text> */}
-                                          </View>
+                                          </View> */}
                                         </TouchableOpacity>
                                       )}
                                     </View>

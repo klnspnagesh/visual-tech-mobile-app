@@ -53,6 +53,7 @@ import CustomDropdown from './CustomDropDown';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 
 const EquipementUI = ({
   data,
@@ -424,6 +425,31 @@ const EquipementUI = ({
     );
   };
 
+  const showDatePicker = (index, field_id, item) => {
+    DateTimePickerAndroid.open({
+      value: new Date(),
+      onChange: (event, date) => {
+        if (event.type === 'set' && date) {
+          // 'set' indicates the user selected a date
+          const formattedDate = date.toLocaleDateString(); // Format the date if needed
+          // setSelectedDate(formattedDate);
+          // const updatedFields = getAddFields?.map((field, i) => {
+          //   return i === index ? {...field, value: formattedDate} : field;
+          // });
+
+          // setDynamicFieldErrors(prevState => ({
+          //   ...prevState,
+          //   [field_id]: false,
+          // }));
+
+          // setgetAddFields(updatedFields);
+        } else if (event.type === 'dismissed') {
+        }
+      },
+      mode: 'date',
+    });
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
@@ -444,12 +470,7 @@ const EquipementUI = ({
             <Text style={{textAlign: 'center'}}>:</Text>
           </View> */}
         </View>
-        {/* <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.required && (
-            <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-          )}
-          {item?.name} :
-        </Text> */}
+
         <TextInput
           style={styles.addInputStyle(
             emptyRequiredFields,
@@ -458,7 +479,11 @@ const EquipementUI = ({
           )}
           // placeholder={equipementUI_keys.AdditionalField_Placeholder}
           placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
+          keyboardType={
+            item.control_type === 'numeric' || item.control_type === 'integer'
+              ? 'numeric'
+              : 'default'
+          }
           value={item?.value}
           onChangeText={text => onChangeTextHandler(text, item)}
         />

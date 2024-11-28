@@ -451,13 +451,26 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View>
                   <View style={styles.EquipView}>
                     <View>
-                      <View style={{marginTop: 3}}>
-                        <Text style={styles.headingText(fontSize)}>
-                          {'Serial : '}
-                          <Text style={styles.requiredStyles(fontSize)}>
-                            {equiObject?.serial_number}
+                      <View
+                        style={{
+                          marginTop: 3,
+                        }}>
+                        <View>
+                          <Text style={styles.headingText(fontSize)}>
+                            {'Serial : '}
+                            <Text style={styles.requiredStyles(fontSize)}>
+                              {equiObject?.serial_number}
+                            </Text>
                           </Text>
-                        </Text>
+                        </View>
+                        <View>
+                          <Text style={styles.headingText(fontSize)}>
+                            {'manufacturer : '}
+                            <Text style={styles.requiredStyles(fontSize)}>
+                              {equiObject?.manufacturer_code}
+                            </Text>
+                          </Text>
+                        </View>
                       </View>
                       <View style={{marginTop: 3}}>
                         <Text style={styles.headingText(fontSize)}>
