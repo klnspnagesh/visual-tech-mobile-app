@@ -460,13 +460,20 @@ const WoList = ({item, params, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={woScheduledDate?.scheduled}
-                  />
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                       .format('h:mm A')
                       .replace(':00', '')}
+                  />
+                  <View>
+                    <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                  </View>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    // text={woScheduledDate?.scheduled}
+                    text={moment(
+                      woScheduledDate?.scheduled,
+                      'YYYY-MM-DD',
+                    ).format('MM/DD/YYYY')}
                   />
                 </View>
               </View>

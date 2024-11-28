@@ -104,7 +104,6 @@ const EnterPin = ({navigation, route}) => {
     setAttempts(0);
   }, [isFocused]);
 
-
   useEffect(() => {
     const handleOrientationChange = () => {
       setIsLandscape(
@@ -117,7 +116,6 @@ const EnterPin = ({navigation, route}) => {
       Dimensions.removeEventListener('change', handleOrientationChange);
     };
   }, []);
-
 
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();
@@ -259,13 +257,24 @@ const EnterPin = ({navigation, route}) => {
           status="enter"
           touchIDDisabled={true}
           finishProcess={finishProcess}
-          buttonDeleteComponent={(eraseCharacter) => ( 
-          <TouchableOpacity style={[{ position: 'absolute', zIndex: 100, top: 60}, styles.LeftComponentText(fontSize)]} onPress={() => {eraseCharacter()}}>  
-          <Text style={[
-            styles.PinCodeColumnDeleteButton,
-            isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
-          ]}>Delete</Text> 
-          </TouchableOpacity> )}
+          buttonDeleteComponent={eraseCharacter => (
+            <TouchableOpacity
+              style={[
+                {position: 'absolute', zIndex: 100, top: 60},
+                styles.LeftComponentText(fontSize),
+              ]}
+              onPress={() => {
+                eraseCharacter();
+              }}>
+              <Text
+                style={[
+                  styles.PinCodeColumnDeleteButton,
+                  isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+                ]}>
+                Delete
+              </Text>
+            </TouchableOpacity>
+          )}
           stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
           styleMainContainer={
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer

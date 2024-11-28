@@ -7,6 +7,8 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -20,7 +22,10 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../../utils/Values';
-import {getCustomersAsync} from '../../../services/CustomerService';
+import {
+  getCustomerPrimaryContactbyId,
+  getCustomersAsync,
+} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
@@ -89,9 +94,29 @@ const AllCustomers = ({route, navigation}) => {
 
   // Handle customer press
   const handleCustomerPress = async item => {
-    saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
-    route.params.getUserFromStorage(item);
-    navigation.goBack();
+    console.log(item, 'line87876');
+    const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
+    console.log(primaryById, 'linefinal');
+    console.log(primaryById.data[0].contact_id, 'line9888');
+    console.log(primaryById.data[0].contact, 'line98787');
+
+    const contactIdToMatch = primaryById.data[0].contact_id;
+    const contactsArray = primaryById.data[0].contact;
+
+    if (contactIdToMatch !== null && contactsArray.length > 0) {
+      const isMatch = contactsArray.find(
+        contact => contact.contact_id === contactIdToMatch && contact,
+      );
+      console.log(isMatch, 'line1111');
+      saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
+      saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID');
+      console.log(route.params, 'line123');
+      route.params.getUserFromStorage(item);
+      console.log(route.params, 'line124');
+      navigation.goBack();
+    } else {
+      Alert.alert('Prensently no contacts available for this customer.');
+    }
   };
 
   // Render component
@@ -142,6 +167,11 @@ const AllCustomers = ({route, navigation}) => {
         </View>
         {/* Customer list */}
         <ScrollView style={{marginTop: 10}}>
+          {loading && (
+            <View>
+              <ActivityIndicator size="large" color="#0000ff" />
+            </View>
+          )}
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>

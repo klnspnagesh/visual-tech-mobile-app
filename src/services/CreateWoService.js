@@ -395,6 +395,33 @@ export const getContactList = async cusID => {
   }
 };
 
+export const getDbContactdata = async contactId => {
+  // const network = await InternetConnectionCheck();
+  try {
+    return new Promise(async (resolve, reject) => {
+      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM contact where sponsor_id = ? and contact_id = ?',
+          [sponsor_id, contactId],
+          (_, {rows}) => {
+            const data = rows.raw();
+
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+    // }
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const getWODuplicateList = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 

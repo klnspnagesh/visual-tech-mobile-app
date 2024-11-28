@@ -1351,7 +1351,7 @@ const WorkFlowSteps = ({
         woworkflowId,
         workFlowId,
       );
-
+      console.log(response, 'lineakhg');
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1382,6 +1382,7 @@ const WorkFlowSteps = ({
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
+          console.log(field, 'line1386');
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -1751,7 +1752,7 @@ const WorkFlowSteps = ({
         ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3427,7 +3428,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3810,7 +3811,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4482,7 +4483,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4892,7 +4893,7 @@ const WorkFlowSteps = ({
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -5086,6 +5087,18 @@ const WorkFlowSteps = ({
                     disabled={checkStepRules(item) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
+                      {console.log(
+                        checkStepRules(
+                          item,
+                          true,
+                          replaceWorkflowStep,
+                          it,
+                          forciblyCompletesFalse,
+                          wWfId,
+                          softRelaodCheck,
+                        ),
+                        'linehgjhgfjh',
+                      )}
                       {checkStepRules(
                         item,
                         true,

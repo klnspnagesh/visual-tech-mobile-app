@@ -212,6 +212,13 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   }),
+  reqONDate: fontSize => ({
+    marginRight: 8,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.Icon_black,
+  }),
   addresstext: fontSize => ({
     paddingHorizontal: 15,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
