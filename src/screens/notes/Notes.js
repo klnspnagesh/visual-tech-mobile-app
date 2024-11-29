@@ -278,6 +278,31 @@ console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
     });
   }, [sono]);
 
+  const handleCustSelectedNoteId = noteObj => {
+    // setLoading(true);
+    console.log(noteObj, 'aklsjflksdpieruwepru');
+    const targetObj = {
+      work_order_id: noteObj?.workorder_id,
+      reference_id: noteObj?.reference_id,
+      reference_type: noteObj?.reference_type,
+      uuid_id: noteObj?.uuid_id,
+      created_date: noteObj?.created_date,
+      title: noteObj?.title,
+      modified_date: noteObj?.modified_date,
+      modified_by: noteObj?.modified_by,
+      transaction_id: noteObj?.transaction_id,
+      created_by: noteObj?.created_by,
+      notes: noteObj?.notes,
+      type: noteObj?.type,
+      note_id: noteObj?.id,
+    };
+    setSelectedNoteId2(noteObj?.id);
+    setallNoteList(prevNotes => [targetObj, ...prevNotes]);
+    // setLoading(false);
+
+    // setSelectedNoteId2(noteId);
+  };
+
   const getcustomerpageNotes = React.useCallback(() => {
      setLoading(true);
     console.log(custNo,'lkajdflksdjflkjsdlkfj');
@@ -306,18 +331,30 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
 
   useFocusEffect(
     React.useCallback(() => {
-      if (custnotes === true) {
-        // Alert.alert('called');
-        getcustomerpageNotes();
-      } else {
-        getdetailspageNotes();
+      if (!allnoteList.length) {
+        if (custnotes) {
+          getcustomerpageNotes();
+        } else {
+          getdetailspageNotes();
+        }
       }
-      // Optional cleanup if needed
-      return () => {
-        // Cleanup code if necessary
-      };
-    }, [custnotes, getcustomerpageNotes, getdetailspageNotes]),
+    }, [custnotes, getcustomerpageNotes, getdetailspageNotes, allnoteList]),
   );
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (custnotes === true) {
+  //       // Alert.alert('called');
+  //       getcustomerpageNotes();
+  //     } else {
+  //       getdetailspageNotes();
+  //     }
+  //     // Optional cleanup if needed
+  //     return () => {
+  //       // Cleanup code if necessary
+  //     };
+  //   }, [custnotes, getcustomerpageNotes, getdetailspageNotes]),
+  // );
 
   // React.useEffect(() => {
   //   custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();

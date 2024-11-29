@@ -22,7 +22,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { Alert } from 'react-native';
+import {Alert} from 'react-native';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -65,7 +65,6 @@ export const addWorkFlowNotesAsync = async (
   refType,
   refId,
 ) => {
-
   try {
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
@@ -73,8 +72,12 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${Math.trunc(sono)}&id=${Math.trunc(noteID_exit)}&referenceId=${Math.trunc(referenceId)}&referenceType=${referenceType}&Uuid=${uuid}`;
-      
+      `/notes/addNoteswithuuid?woId=${Math.trunc(sono)}&id=${Math.trunc(
+        noteID_exit,
+      )}&referenceId=${Math.trunc(
+        referenceId,
+      )}&referenceType=${referenceType}&Uuid=${uuid}`;
+
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
@@ -312,7 +315,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
-  
+  console.log(noteId, 'liaebsdkjg');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -331,11 +334,13 @@ export const deleteNoteAsync = async noteId => {
         .fetch(APIMETHODS.DELETE, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
+          console.log(resJson, 'linek');
           return resJson;
         })
         .catch(_err => {});
     }
     return new Promise((resolve, reject) => {
+      console.log(noteId, 'keaohd');
       db.transaction(tx => {
         tx.executeSql(
           'DELETE FROM note WHERE note_id = ?',
@@ -370,7 +375,6 @@ export const getNotesBasedOnIds = async (
   workordWorkflowId, // Fixed typo in the parameter name
   workordStepId,
 ) => {
-  
   const user = await getUserFromStorageAsync(Strings.EMPID);
   try {
     const token = await getUserFromStorageAsync(TOKEN);

@@ -212,7 +212,7 @@ const AddEditNote = ({navigation, route}) => {
             item,
             noteIdForUrl,
           );
-console.log(response,'noteIdForUrlnoteIdForUrl');
+          console.log(response, 'noteIdForUrlnoteIdForUrl');
           const {data} = response;
 
           res = {
@@ -261,7 +261,7 @@ console.log(response,'noteIdForUrlnoteIdForUrl');
               item,
               noteIdForUrl,
             );
-console.log(offlineData,'offlineDataofflineData');
+            console.log(offlineData, 'offlineDataofflineData');
             res = {
               data: {
                 note: {
@@ -282,8 +282,8 @@ console.log(offlineData,'offlineDataofflineData');
 
             if (route.params?.postEditGoBack) {
               SubNavigation({
-              navigation: navigation.goBack(),
-            });
+                navigation: navigation.goBack(),
+              });
             }
           } else {
             // Show alert
@@ -293,7 +293,7 @@ console.log(offlineData,'offlineDataofflineData');
           }
         }
         if (isEquipmentNotes) {
-          console.log("isEquipmentNotes");
+          console.log('isEquipmentNotes');
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
 
@@ -336,13 +336,14 @@ console.log(offlineData,'offlineDataofflineData');
             });
           }
         } else if (isCustomerNotes) {
+          console.log(res, 'skjdhf');
           if (res?.success) {
             handleCustomerSelectedNoteId(res?.data?.note);
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
             // );
-            console.log(custNo,'isCustomerNotes',sono);
+            console.log(custNo, 'isCustomerNotes', sono);
             setDiscription('');
             setTitle('');
             SubNavigation({
@@ -399,7 +400,7 @@ console.log(offlineData,'offlineDataofflineData');
           }
         }
       } catch (err) {
-        console.log(err,'noteerrrrr');
+        console.log(err, 'noteerrrrr');
       }
     } else {
       setNoteCannotBeSavedModal(true);
@@ -473,7 +474,8 @@ console.log(offlineData,'offlineDataofflineData');
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,
-          discription,
+          // discription,
+          res?.data?.notesResponse,
         );
         navigation.goBack();
       } else {
@@ -604,8 +606,8 @@ console.log(offlineData,'offlineDataofflineData');
             ? route?.params?.i?.workorder_step_id
             : route?.params?.item?.reference_id, //refID
         );
-
-        route.params.addNoteForStepSoftReload(responseBody);
+        console.log(res, 'skdjasdhfksdjh');
+        route.params.addNoteForStepSoftReload(res?.data?.notesResponse);
         navigation.goBack();
       } else {
         // const res = await addWorkFlowNotesAsyncV2(
@@ -683,7 +685,9 @@ console.log(offlineData,'offlineDataofflineData');
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
-          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 50, bottom: 50, left: 50, right: 50 }}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -768,7 +772,9 @@ console.log(offlineData,'offlineDataofflineData');
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -780,7 +786,9 @@ console.log(offlineData,'offlineDataofflineData');
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -795,30 +803,36 @@ console.log(offlineData,'offlineDataofflineData');
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity onPress={forWorkflowAddNote} hitSlop={{ top: 50, bottom: 50, left: 50, right: 50 }}>
-                        <Icon
-                          name={Strings.ADD}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                          color={flag ? Colors.shadow : Colors.gray1}
-                        />
-                    </TouchableOpacity>
-                  ) : (
-                    <NoteSaveLoader />
-                  )
-                ) : !noteLoading ? (
-                  <TouchableOpacity onPress={addEditNoteFun} hitSlop={{ top: 50, bottom: 50, left: 50, right: 50 }}>
+                    <TouchableOpacity
+                      onPress={forWorkflowAddNote}
+                      hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
+                    </TouchableOpacity>
+                  ) : (
+                    <NoteSaveLoader />
+                  )
+                ) : !noteLoading ? (
+                  <TouchableOpacity
+                    onPress={addEditNoteFun}
+                    hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
                   </TouchableOpacity>
                 ) : (
                   <NoteSaveLoader />
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowEditNote} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={forWorkflowEditNote}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -831,7 +845,9 @@ console.log(offlineData,'offlineDataofflineData');
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity onPress={addEditNoteFun} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <TouchableOpacity
+                  onPress={addEditNoteFun}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
                     <Icon
                       name={Strings.ADD}
@@ -865,7 +881,9 @@ console.log(offlineData,'offlineDataofflineData');
                 <View style={styles.inlineissue} />
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -877,7 +895,9 @@ console.log(offlineData,'offlineDataofflineData');
                 )
               ) : (
                 newFigmaScreens && (
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={() => setNoteshistoryModal(true)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
@@ -892,7 +912,9 @@ console.log(offlineData,'offlineDataofflineData');
               {route.params.isWorkflowsAdd ? (
                 route.params.isWorkflows ? (
                   !noteLoading ? (
-                    <TouchableOpacity onPress={forWorkflowAddNote} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                    <TouchableOpacity
+                      onPress={forWorkflowAddNote}
+                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View>
                         <Icon
                           name={Strings.ADD}
@@ -905,7 +927,9 @@ console.log(offlineData,'offlineDataofflineData');
                     <NoteSaveLoader />
                   )
                 ) : !noteLoading ? (
-                  <TouchableOpacity onPress={addEditNoteFun} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={addEditNoteFun}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -919,7 +943,9 @@ console.log(offlineData,'offlineDataofflineData');
                 )
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowEditNote} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                  <TouchableOpacity
+                    onPress={forWorkflowEditNote}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
                       <Icon
                         name={Strings.ADD}
@@ -932,7 +958,9 @@ console.log(offlineData,'offlineDataofflineData');
                   <NoteSaveLoader />
                 )
               ) : !noteLoading ? (
-                <TouchableOpacity onPress={addEditNoteFun} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <TouchableOpacity
+                  onPress={addEditNoteFun}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
                     <Icon
                       name={Strings.ADD}

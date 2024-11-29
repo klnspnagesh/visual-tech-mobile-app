@@ -49,6 +49,7 @@ import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
+import db from '../../sqlDatabase/SqliteMainDb';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -74,12 +75,41 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
-    const id = await getUserFromStorageAsync(Strings.EMPID);
+    const id = await getUserFromStorageAsync(Strings.TECH_ID);
+    console.log(id, 'linekjh');
     settechid(id);
+    getSpecificUserDetails(id); // Pass `id` to the function
     const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
     setPhone(phonenbr);
     const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
     setEmail(mail);
+  }, []);
+
+  const getSpecificUserDetails = React.useCallback(id => {
+    console.log(id, 'lineajds');
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM technician where id=?',
+        [id],
+        (_, results) => {
+          console.log(results, 'line8787');
+          if (results.rows.length > 0) {
+            let techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+            console.log(techDetails, 'linsdfsdeaksjdh');
+            // Handle the retrieved data here
+            // Example: setTechDetails(techDetails);
+          } else {
+            console.log('No technician found with the given ID.');
+          }
+        },
+        (_, error) => {
+          console.error('SQL Error:', error);
+        },
+      );
+    });
   }, []);
 
   React.useEffect(() => {
@@ -305,7 +335,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 25-11-2024 pdf editable
+                    App Version : 28-11-2024 Fixed
                   </Text>
                 </View>
               </View>

@@ -456,7 +456,7 @@ const EquipementUI = ({
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.name} </Text>
+            <Text>{item?.name}: </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -540,7 +540,20 @@ const EquipementUI = ({
       );
     } catch (error) {}
   };
+  const convertToDateFormat = date => {
+    console.log('Input date:', date); // Debug input
+    if (!date) return ''; // Handle null/undefined
 
+    // Adjust parsing based on the actual format
+    const parsedDate = moment(
+      date,
+      ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
+      true,
+    ); // Try multiple formats
+    console.log('Is valid date:', parsedDate.isValid()); // Debug validity
+
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
+  };
   // const recognizeText = async imageUri => {
   //   try {
   //     const result = await TextRecognition.recognize(imageUri);
@@ -973,7 +986,7 @@ const EquipementUI = ({
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Install Date
+                      Install Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -997,7 +1010,8 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
-                        value={String(installDate)}
+                        // value={String(installDate)}
+                        value={convertToDateFormat(String(installDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
@@ -1025,7 +1039,7 @@ const EquipementUI = ({
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Warranty Date
+                      Warranty Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -1049,7 +1063,8 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}
-                        value={String(warrantyDate)}
+                        // value={String(warrantyDate)}
+                        value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,

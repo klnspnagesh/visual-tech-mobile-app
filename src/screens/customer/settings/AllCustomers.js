@@ -36,6 +36,7 @@ import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {StatusOptionModalStyle} from '../../workorder/modals/statusoptionmodal/StatusOptionModalStyle';
+import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -91,15 +92,46 @@ const AllCustomers = ({route, navigation}) => {
   const handleSearchChange = text => {
     setSearchTerm(text);
   };
+  // const handleCustomerPress = async item => {
+  //   if (loading) return; // Prevent multiple executions
+  //   setLoading(true);
+  //   try {
+  //     const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
+
+  //     const contactIdToMatch = primaryById?.data?.[0]?.contact_id;
+  //     const contactsArray = primaryById?.data?.[0]?.contact;
+
+  //     if (contactIdToMatch !== null && contactsArray?.length > 0) {
+  //       const isMatch = contactsArray.find(
+  //         contact => contact.contact_id === contactIdToMatch,
+  //       );
+
+  //       await Promise.all([
+  //         saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+  //         saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID'),
+  //       ]);
+
+  //       route.params.getUserFromStorage(item);
+  //       navigation.goBack();
+  //     } else {
+  //       navigation.goBack();
+  //       setTimeout(() => {
+  //         Alert.alert('Currently no contacts available for this customer.');
+  //       }, 500);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching customer contact:', error);
+  //     Alert.alert('An error occurred while processing. Please try again.');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   // Handle customer press
   const handleCustomerPress = async item => {
-    console.log(item, 'line87876');
+    console.time('entered');
     const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
-    console.log(primaryById, 'linefinal');
-    console.log(primaryById.data[0].contact_id, 'line9888');
-    console.log(primaryById.data[0].contact, 'line98787');
-
+    console.timeEnd('entered');
     const contactIdToMatch = primaryById.data[0].contact_id;
     const contactsArray = primaryById.data[0].contact;
 
@@ -107,12 +139,11 @@ const AllCustomers = ({route, navigation}) => {
       const isMatch = contactsArray.find(
         contact => contact.contact_id === contactIdToMatch && contact,
       );
-      console.log(isMatch, 'line1111');
-      saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
-      saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID');
-      console.log(route.params, 'line123');
+      await Promise.all([
+        saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+        saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID'),
+      ]);
       route.params.getUserFromStorage(item);
-      console.log(route.params, 'line124');
       navigation.goBack();
     } else {
       Alert.alert('Prensently no contacts available for this customer.');
@@ -169,7 +200,7 @@ const AllCustomers = ({route, navigation}) => {
         <ScrollView style={{marginTop: 10}}>
           {loading && (
             <View>
-              <ActivityIndicator size="large" color="#0000ff" />
+              <WorkOrderSkeleton />
             </View>
           )}
           {!loading && filteredCustomerList?.length === 0 && (

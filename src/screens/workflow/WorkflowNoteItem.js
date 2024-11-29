@@ -48,6 +48,7 @@ const WorkflowNoteItem = ({
   EsLintIssue,
   editNoteForStepSoftReload,
 }) => {
+  console.log(item, 'skjdfg');
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -156,7 +157,8 @@ const WorkflowNoteItem = ({
                     {item?.title ? item.title : techname}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}>
-                    {+item?.owner === +id && <Text>(You)</Text>}
+                    {/* {+item?.owner === +id && <Text>(You)</Text>} */}
+                    {+item?.owner === +id}
                   </Text>
                 </View>
                 {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
@@ -175,7 +177,8 @@ const WorkflowNoteItem = ({
 
                 {showDeleteIcon && (
                   <TouchableOpacity
-                    onPress={() => handleDeletenote(item.note_id)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                    onPress={() => handleDeletenote(item.note_id)}
+                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}

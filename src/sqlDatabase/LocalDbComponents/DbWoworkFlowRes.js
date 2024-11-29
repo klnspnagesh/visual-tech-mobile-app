@@ -115,7 +115,10 @@ export const getRequiredNonCompletedWorkflowSteps = (
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-
+          console.log(
+            workordersteparray,
+            'workordersteparrayworkordersteparray',
+          );
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -219,6 +222,51 @@ export const fetchWOEquipmentDetails = workorderworkflow => {
       },
     );
   });
+};
+
+export const HandleSeriesSubArr = data => {
+  const groupedData = data.reduce(
+    (acc, item) => {
+      if (item.series_number === null) {
+        acc.nullSeries.push(item);
+      } else {
+        if (!acc.grouped[item.series_number]) {
+          acc.grouped[item.series_number] = [];
+        }
+        acc.grouped[item.series_number].push(item);
+      }
+      return acc;
+    },
+    {grouped: {}, nullSeries: []},
+  );
+
+  const groupedResult = Object.values(groupedData.grouped).map(group => {
+    const parent = group.find(item => item?.type === 'Create Series');
+    const children = group.filter(
+      item =>
+        item?.type !== 'Create Series' &&
+        item.series_number === parent?.series_number,
+    );
+
+    if (parent) {
+      return {
+        ...parent,
+        children,
+      };
+    }
+
+    return group;
+  });
+
+  const nullSeriesResult = groupedData.nullSeries.map(item => ({
+    ...item,
+    children: [],
+  }));
+
+  const result = [...groupedResult, ...nullSeriesResult];
+  return result;
+
+  // setIsStepdata(result);
 };
 
 const woresponse = async sono => {
@@ -339,53 +387,6 @@ const woresponse = async sono => {
           ),
         ]);
 
-        const HandleSeriesSubArr = data => {
-          const groupedData = data.reduce(
-            (acc, item) => {
-              if (item.series_number === null) {
-                acc.nullSeries.push(item);
-              } else {
-                if (!acc.grouped[item.series_number]) {
-                  acc.grouped[item.series_number] = [];
-                }
-                acc.grouped[item.series_number].push(item);
-              }
-              return acc;
-            },
-            {grouped: {}, nullSeries: []},
-          );
-
-          const groupedResult = Object.values(groupedData.grouped).map(
-            group => {
-              const parent = group.find(item => item?.type === 'Create Series');
-              const children = group.filter(
-                item =>
-                  item?.type !== 'Create Series' &&
-                  item.series_number === parent?.series_number,
-              );
-
-              if (parent) {
-                return {
-                  ...parent,
-                  children,
-                };
-              }
-
-              return group;
-            },
-          );
-
-          const nullSeriesResult = groupedData.nullSeries.map(item => ({
-            ...item,
-            children: [],
-          }));
-
-          const result = [...groupedResult, ...nullSeriesResult];
-          return result;
-
-          // setIsStepdata(result);
-        };
-
         // Push to response
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
@@ -410,6 +411,7 @@ const woresponse = async sono => {
           work_order_steps: work_order_step,
           Workflows_steps: HandleSeriesSubArr(workflow_steps),
           Equipments: woEquipment,
+          intial_Workflows_steps: workflow_steps,
         });
 
         return workorderWorkflowResponse;
@@ -845,7 +847,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         workordworkflowarray = result;
       })
       .catch(error => {});
-
+    console.log(workordworkflowarray, 'line847');
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
@@ -990,6 +992,8 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               step_complete: wostepitem?.step_complete
                 ? wostepitem?.step_complete
                 : 0,
+              series_number: wostepitem?.series_number, //added newly
+              line_number: wostepitem?.line_number, //added newly
             });
           });
 
@@ -1028,11 +1032,15 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               color: tagdetail.color || '',
             })),
             work_order_steps: work_order_step,
-            Workflows_steps: workflow_steps,
+            intial_Workflows_steps: workflow_steps,
+            Workflows_steps: HandleSeriesSubArr(workflow_steps),
             Equipments: woEquipment,
           });
         }
-
+        console.log(
+          workorderWorkflowResponse,
+          'workorderWorkflowResponseworkorderWorkflowResponse',
+        );
         return workorderWorkflowResponse;
       }),
     );

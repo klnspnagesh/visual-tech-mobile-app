@@ -674,20 +674,22 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
-    {
-      console.log(item, 'line67333');
-    }
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
     const res = await getDbContactdata(contactstoredId);
-    console.log(res, 'lineiuyh');
+
     // setContactAllData(res[0]);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
     setcustomerEmail(item?.email);
     setcustomerPhNum(item?.telephone);
-    setWorkOrderData({...workOrderData, address: item?.address, contact_id: 0});
+    setWorkOrderData({
+      ...workOrderData,
+      address: item?.address,
+      contact_id: res[0].contact_id,
+    });
     setCustomerId(item.customer_id);
+    setiscontactEmpty(false);
     // setcustomerContact('');
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -887,7 +889,10 @@ WHERE wo.work_order_id = ?`,
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.technician_code) {
+    if (
+      workOrderData.technician_code.length === 0 ||
+      workOrderData.technician_code.length === undefined
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: true,
@@ -982,9 +987,8 @@ WHERE wo.work_order_id = ?`,
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
 
-        // console.log(contactId, 'LINE0980');
         // // setstoredContData(contactId);
-        // console.log(cusID, contactId, 'relatedId');
+
         if (cusID) {
           const contactData = await getContactList(cusID);
           setContData(contactData);
@@ -994,6 +998,21 @@ WHERE wo.work_order_id = ?`,
     };
     fetchData();
   }, []);
+
+  const convertToDateFormat = date => {
+    console.log('Input date:', date); // Debug input
+    if (!date) return ''; // Handle null/undefined
+
+    // Adjust parsing based on the actual format
+    const parsedDate = moment(
+      date,
+      ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
+      true,
+    ); // Try multiple formats
+    console.log('Is valid date:', parsedDate.isValid()); // Debug validity
+
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
+  };
 
   const convertTo12HourFormat = time24 => {
     // Ensure the input is a valid time string in HH:mm format
@@ -1313,11 +1332,7 @@ WHERE wo.work_order_id = ?`,
                           </View>
 
                           {/* //Date View  */}
-                          {console.log(
-                            workOrderData.scheduled,
-                            workOrderData.scheduled_time,
-                            'line767676',
-                          )}
+
                           <View style={CreateWoUiStyles.custEquipNbrView}>
                             <View style={{flexDirection: 'row'}}>
                               <Text
@@ -1350,7 +1365,14 @@ WHERE wo.work_order_id = ?`,
                                     placeholder={
                                       createworkorderUI_keys.customer_Placeholder
                                     }
-                                    value={workOrderData.scheduled}
+                                    value={convertToDateFormat(
+                                      workOrderData.scheduled,
+                                    )}
+                                    // value={workOrderData.scheduled}
+                                    // value={moment(
+                                    //   workOrderData.scheduled,
+                                    //   'YYYY-MM-DD',
+                                    // ).format('MM-DD-YYYY')}
                                   />
                                   <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon

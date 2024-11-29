@@ -301,7 +301,9 @@ const WoList = ({item, params, navigation}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, [item?.id]);
+    // }, [item?.id]);
+    setTagsArr(item?.tags);
+  }, [item?.id, item?.tags]);
 
   const shareOptionModalFun = async item => {
     try {
@@ -313,19 +315,18 @@ const WoList = ({item, params, navigation}) => {
         Password,
         secretKeyforPin,
       ).toString();
-    
+
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
       const Url =
         AZURE_SHAREURL +
-        `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
-        console.log(Url,'ajfjsdklfjslkdfjklsdf');
+        `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
 
       setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.log(error,'ajfjsdklfjslkdfjklsdf');
+      console.log(error, 'ajfjsdklfjslkdfjklsdf');
     }
-   
   };
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -744,7 +745,8 @@ const WoList = ({item, params, navigation}) => {
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                        style={Workorderstyles.newView}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

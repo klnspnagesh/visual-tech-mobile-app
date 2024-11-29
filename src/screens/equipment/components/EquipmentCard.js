@@ -202,7 +202,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               route: newBuildRoute,
               equipObj: item,
               editable: false,
-              sono: woId,
+              // sono: woId,
+              sono: woId ? woId : route?.params?.sono,
               mBoardProps,
               status: route?.params?.jobStatus
                 ? route?.params?.jobStatus
@@ -265,7 +266,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <TouchableOpacity
                 onPress={() => {
                   setColorModalVisible(true);
-                  setServiceId(woId);
+                  // setServiceId(woId);
+                  setServiceId(woId ? woId : route?.params?.sono);
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
@@ -314,7 +316,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                     flexWrap: 'wrap',
                     padding: 3,
                   }}>
-                  {tagsArr.map(it => (
+                  {tagsArr?.map(it => (
                     <TagItems
                       key={it.id}
                       it={it}

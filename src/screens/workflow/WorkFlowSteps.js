@@ -195,6 +195,7 @@ const WorkFlowSteps = ({
   const [localdbnotes, setlocaldbnotes] = React.useState(
     item?.notes?.workorder_workflow_step_notes,
   );
+  console.log(localdbnotes, 'sldkjfhskdjh');
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -641,6 +642,13 @@ const WorkFlowSteps = ({
     Voice.onSpeechResults = onSpeechResultsHandler;
     Voice.onSpeechError = onSpeechErrorHandler;
 
+    const fetchData = async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      setUserId(user);
+    };
+
+    fetchData();
+
     return () => {
       Voice.destroy().then(Voice.removeAllListeners);
     };
@@ -807,7 +815,7 @@ const WorkFlowSteps = ({
   };
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
-    const afterDeleteNote = localdbnotes.filter(note => {
+    const afterDeleteNote = localdbnotes?.filter(note => {
       const condition = !(
         note.workorder_workflow_id === WorkOrderWorkflowId &&
         note.workorder_step_id === workOrderStepId
@@ -837,14 +845,14 @@ const WorkFlowSteps = ({
     reference_type,
     newContent,
   ) => {
-    item.notes.workorder_workflow_step_notes =
-      item.notes.workorder_workflow_step_notes[0].notes = newContent;
+    // item.notes.workorder_workflow_step_notes =
+    item.notes.workorder_workflow_step_notes[0] = newContent;
 
     await updateNoteByIdsInLocal(
       noteId,
       reference_id,
       reference_type,
-      newContent,
+      newContent?.notes,
     );
     setSelectedNoteId2(noteId);
   };
@@ -858,7 +866,7 @@ const WorkFlowSteps = ({
     // Replace the first element of workorder_workflow_step_notes with res
     item.notes.workorder_workflow_step_notes[0] = res;
     // Set localdbnotes to the updated value
-
+    console.log(item.notes.workorder_workflow_step_notes, 'skdjfgsdhg');
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
@@ -1344,7 +1352,7 @@ const WorkFlowSteps = ({
         woworkflowId,
         workFlowId,
       );
-      console.log(response, 'lineakhg');
+
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1378,7 +1386,6 @@ const WorkFlowSteps = ({
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
-          console.log(field, 'line1386');
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -1990,6 +1997,7 @@ const WorkFlowSteps = ({
             )}
             {localdbnotes?.length > 0 ? (
               <View>
+                {console.log(localdbnotes, item, 'testinggg')}
                 <View>
                   <FlatList
                     data={localdbnotes}
@@ -3713,6 +3721,7 @@ const WorkFlowSteps = ({
 
             {localdbnotes?.length > 0 ? (
               <View>
+                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
                 <View>
                   <FlatList
                     data={localdbnotes}
@@ -5088,18 +5097,6 @@ const WorkFlowSteps = ({
                     disabled={checkStepRules(item) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {console.log(
-                        checkStepRules(
-                          item,
-                          true,
-                          replaceWorkflowStep,
-                          it,
-                          forciblyCompletesFalse,
-                          wWfId,
-                          softRelaodCheck,
-                        ),
-                        'linehgjhgfjh',
-                      )}
                       {checkStepRules(
                         item,
                         true,
