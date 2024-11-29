@@ -121,6 +121,7 @@ const WorkFlow = ({
     setInitialLoading,
     getFlagForTabRender,
     resetFlagForTabRender,
+    frwdworkflowfun,
   } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
   //const [expandedLabel, setExpandedLabel] = React.useState([]);
@@ -609,7 +610,7 @@ const WorkFlow = ({
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
       setLoading(true);
-
+      console.log(val, id, type, 'skdgfjghdsfjhgsdf');
       try {
         if (type === 'single') {
           const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
@@ -618,12 +619,15 @@ const WorkFlow = ({
             false,
             val,
           );
+          console.log(workflowRes, 'line621');
           setWorkflowIds(extractIds(workflowRes));
+
           setworkflows(workflowRes[0]);
           setSoftRefersh(false);
         } else if (type === 'all') {
           const WwflowsRes = [];
           const woresult = await woresponse(sono);
+          console.log(woresult, 'line6629');
           for (const workflow of woresult[0]) {
             let workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
               sono,
@@ -631,7 +635,7 @@ const WorkFlow = ({
               false,
               val,
             );
-
+            console.log(workflowRes, 'line63666');
             WwflowsRes.push(workflowRes[0]);
           }
 
@@ -701,25 +705,33 @@ const WorkFlow = ({
   // }, [sono]);
 
   function areAllRequiredStepsCompleted(workflow) {
-    workflow.Workflows_steps.map(step => {});
+    // workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
       step => !step.step_required || checkStepRules(step),
     );
   }
 
-  const forwardworkflowfun = workflow => {
-    setworkflows(prevWorkflows => {
-      const updatedWorkflows = prevWorkflows.map(item => {
-        if (item.workflow_id === workflow.workflow_id) {
-          return workflow;
-        }
-        return item;
-      });
-      return updatedWorkflows;
-    });
-  };
+  // const forwardworkflowfun = workflow => {
+  //   console.log(workflow, 'ksdjfhjsdgf');
 
+  //   setworkflows(prevWorkflows => {
+  //     console.log(prevWorkflows, 'asdljahskdjga');
+  //     const updatedWorkflows = prevWorkflows?.map(item => {
+  //       if (item?.workflow_id === workflow?.workflow_id) {
+  //         return workflow;
+  //       }
+  //       console.log(item, 'aksjdgahasdasksg');
+  //       return item;
+  //     });
+  //     console.log(updatedWorkflows, 'askdgajshgdjasfdajsg');
+  //     return updatedWorkflows;
+  //   });
+  // };
+
+  const forwardworkflowfun = workflow => {
+    frwdworkflowfun(workflow);
+  };
   function areAllCompeted(workflow) {
     if (softRefersh) {
       return (
@@ -923,11 +935,12 @@ const WorkFlow = ({
           {workflows?.length > 0 ? (
             <View>
               {loading && <OverlayLoader visible={true} />}
-              {workflows.map((it, index) => (
+              {console.log(workflows, 'skjdhfskjdhsjdg')}
+              {workflows?.map((it, index) => (
                 <View
-                  key={it.workflow_id}
+                  key={it?.workflow_id}
                   style={
-                    workflows.length - 1 === index ? Colors.INWHITE : null
+                    workflows?.length - 1 === index ? Colors.INWHITE : null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
@@ -1099,7 +1112,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGS}
+                              Tag
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}

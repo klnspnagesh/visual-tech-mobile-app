@@ -301,7 +301,9 @@ const WoList = ({item, params, navigation}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, [item?.id]);
+    // }, [item?.id]);
+    setTagsArr(item?.tags);
+  }, [item?.id, item?.tags]);
 
   const shareOptionModalFun = async item => {
     const User = await getUserFromStorageAsync('EmpID');
@@ -317,9 +319,9 @@ const WoList = ({item, params, navigation}) => {
 
     const Url =
       AZURE_SHAREURL +
-      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
 
-    setShareURL(Url);
+    http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
   return (

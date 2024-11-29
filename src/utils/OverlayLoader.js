@@ -18,9 +18,7 @@ const OverlayLoader = ({visible}) => {
       transparent={true}
       animationType="none"
       visible={visible}
-      onRequestClose={() => {
-        console.log('Modal has been closed.');
-      }}>
+      onRequestClose={() => {}}>
       <View style={styles.modalBackground}>
         <View style={styles.activityIndicatorWrapper}>
           <ActivityIndicator

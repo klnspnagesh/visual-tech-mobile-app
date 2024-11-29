@@ -10,7 +10,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 const WoListAttachments = ({data}) => {
   const {fontSize, iconSize} = useFontSize();
 
-  console.log(data, 'line23232');
   const showPdfFun = async data => {
     FileViewer.open(data.original_file_path)
       .then(() => {})

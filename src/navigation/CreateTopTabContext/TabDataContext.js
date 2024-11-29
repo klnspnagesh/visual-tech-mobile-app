@@ -68,7 +68,7 @@
 
 // export const useTabData = () => useContext(TabDataContext);
 
-import React, {createContext, useContext, useReducer} from 'react';
+import React, {createContext, useContext, useReducer, useMemo} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
 
 const TabDataContext = createContext();
@@ -82,6 +82,16 @@ export const TabDataProvider = ({children}) => {
 
   const setExpandedLabel = expandedLabel => {
     dispatch({type: 'SET_EXPANDED_LABEL', payload: expandedLabel});
+  };
+
+  const frwdworkflowfun = workflow => {
+    const updatedWorkflows = state.workflows.map(item => {
+      if (item.workflow_id === workflow.workflow_id) {
+        return workflow;
+      }
+      return item;
+    });
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
   };
 
   const setServiceOrderNotes = serviceOrderNotes => {
@@ -158,32 +168,37 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'RESET_STATE'});
   };
 
+  const contextValue = useMemo(
+    () => ({
+      ...state,
+      setworkflows,
+      setExpandedLabel,
+      setServiceOrderNotes,
+      frwdworkflowfun,
+      setWoDetails,
+      setWoData,
+      setWoTechinicians,
+      setWorkOrderList,
+      setAdditionalFieldsRes,
+      setcontactDisplayObj,
+      setmemoryBoardNote,
+      setwoScheduledDate,
+      setworkodrDetailsTags,
+      addTagToWorkodrDetailsTags,
+      updateTagInWorkodrDetailsTags,
+      setSelectedItem,
+      setLoading,
+      setInitialLoading,
+      saveFlagForTabRender,
+      getFlagForTabRender,
+      resetFlagForTabRender,
+      resetState, // Include the resetState function
+    }),
+    [state],
+  );
+
   return (
-    <TabDataContext.Provider
-      value={{
-        ...state,
-        setworkflows,
-        setExpandedLabel,
-        setServiceOrderNotes,
-        setWoDetails,
-        setWoData,
-        setWoTechinicians,
-        setWorkOrderList,
-        setAdditionalFieldsRes,
-        setcontactDisplayObj,
-        setmemoryBoardNote,
-        setwoScheduledDate,
-        setworkodrDetailsTags,
-        addTagToWorkodrDetailsTags,
-        updateTagInWorkodrDetailsTags,
-        setSelectedItem,
-        setLoading,
-        setInitialLoading,
-        saveFlagForTabRender,
-        getFlagForTabRender,
-        resetFlagForTabRender,
-        resetState, // Include the resetState function
-      }}>
+    <TabDataContext.Provider value={contextValue}>
       {children}
     </TabDataContext.Provider>
   );

@@ -654,6 +654,12 @@ const ChildrenSerisSteps = ({
     Voice.onSpeechResults = onSpeechResultsHandler;
     Voice.onSpeechError = onSpeechErrorHandler;
 
+    const fetchData = async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      setUserId(user);
+    };
+
+    fetchData();
     return () => {
       Voice.destroy().then(Voice.removeAllListeners);
     };
@@ -850,14 +856,14 @@ const ChildrenSerisSteps = ({
     reference_type,
     newContent,
   ) => {
-    item.notes.workorder_workflow_step_notes =
-      item.notes.workorder_workflow_step_notes[0].notes = newContent;
+    // item.notes.workorder_workflow_step_notes =
+    item.notes.workorder_workflow_step_notes[0] = newContent;
 
     await updateNoteByIdsInLocal(
       noteId,
       reference_id,
       reference_type,
-      newContent,
+      newContent?.notes,
     );
     setSelectedNoteId2(noteId);
   };
@@ -881,14 +887,14 @@ const ChildrenSerisSteps = ({
     // await addNoteByIdsInLocal(res);
   };
 
-  React.useEffect(() => {
-    const fetchData = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      setUserId(user);
-    };
+  // React.useEffect(() => {
+  //   const fetchData = async () => {
+  //     const user = await getUserFromStorageAsync(Strings.EMPID);
+  //     setUserId(user);
+  //   };
 
-    fetchData();
-  }, []);
+  //   fetchData();
+  // }, []);
 
   function getShorterForm(inputField, unit) {
     if (

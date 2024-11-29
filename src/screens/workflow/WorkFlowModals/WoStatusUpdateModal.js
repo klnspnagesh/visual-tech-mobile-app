@@ -71,53 +71,11 @@ const WoStatusUpdateModal = ({
   const WFStatus = WorkOrderUseContext();
   let orientation = HandleModeChange();
   useEffect(() => {
-    // setPrvStatus(status);
-    // let open = false;
-    // let inProgress = false;
-    // let hold = false;
-    // let completed = false;
-
-    // switch (status) {
-    //   case 'To Do':
-    //     setPrvStatus('To Do');
-    //     open = !open;
-    //     break;
-    //   case 'In Progress':
-    //     setPrvStatus('In Progress');
-    //     inProgress = !inProgress;
-    //     break;
-    //   case 'Hold':
-    //     setPrvStatus('Hold');
-    //     hold = !hold;
-    //     break;
-    //   case 'Completed':
-    //     setPrvStatus('Completed');
-    //     completed = !completed;
-    //     break;
-    //   default:
-    //     break;
-    // }
-
-    // setOpenStatus(open);
-    // setInProgressStatus(inProgress);
-    // setHoldStatus(hold);
-    // setCompletedStatus(completed);
-
-    // const updatedStatus = allStatus?.find(it => it.status === status);
-
-    // if (updatedStatus) {
-    // Set the new status based on the selection
     setSelectedStatus(status);
-
-    // setStatusUpdagte(updatedStatus.status);
-    // setStatusUpdate(updatedStatus.status);
-    // } else {
-    //   console.error('Status not found!');
-    // }
+    setStatusUpdagte(status);
   }, [status]);
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
 
@@ -125,51 +83,12 @@ const WoStatusUpdateModal = ({
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {
-      // Set the new status based on the selection
       setSelectedStatus(updatedStatus.status);
 
       setStatusUpdagte(updatedStatus.status);
-      // setStatusUpdate(updatedStatus.status);
     } else {
       console.error('Status not found!');
     }
-    // setSelectedStatus(newstatus);
-    // let res = null;
-    // let open = false;
-    // let inProgress = false;
-    // let hold = false;
-    // let completed = false;
-    // let statusUpdate = '';
-    // switch (newstatus) {
-    //   case 'To Do':
-    //     statusUpdate = 'To Do';
-    //     // setPrvStatus('To Do');
-    //     open = !open;
-    //     break;
-    //   case 'In Progress':
-    //     statusUpdate = 'In Progress';
-    //     // setPrvStatus('In Progress');
-    //     inProgress = !inProgress;
-    //     break;
-    //   case 'Hold':
-    //     statusUpdate = 'Hold';
-    //     // setPrvStatus('Hold');
-    //     hold = !hold;
-    //     break;
-    //   case 'Completed':
-    //     statusUpdate = 'Completed';
-    //     // setPrvStatus('Completed');
-    //     completed = !completed;
-    //     break;
-    //   default:
-    //     break;
-    // }
-
-    // setOpenStatus(open);
-    // setInProgressStatus(inProgress);
-    // setHoldStatus(hold);
-    // setCompletedStatus(completed);
-    // setStatusUpdagte(newstatus);
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
@@ -300,85 +219,12 @@ const WoStatusUpdateModal = ({
                   /> */}
                 </View>
 
-                {/* <View style={styles.statusView}>
-                  <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>To Do</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleStatusChange('In Progress')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>In Progress</Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity onPress={() => handleStatusChange('Hold')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>Hold</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleStatusChange('Completed')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>Completed</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View> */}
-
                 <View
                   style={{
                     flexDirection: 'row', // Align items horizontally
                     flexWrap: 'wrap',
                   }}>
                   {allStatus?.map(item => (
-                    // <View>
-                    //   <TouchableOpacity
-                    //     style={{
-                    //       flexDirection: 'row', // Ensure icons and text are in a row
-                    //       alignItems: 'center', // Vertically align icons and text
-                    //       marginHorizontal: 10, // Add spacing between items
-                    //       marginVertical: 5,
-                    //     }}
-                    //     onPress={() => handleStatusChange(item?.status)}>
-                    //     <Icon
-                    //       // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                    //       name={
-                    //         selectedStatus === item.status
-                    //           ? 'ellipse'
-                    //           : 'ellipse-outline'
-                    //       }
-                    //       size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    //       color={Colors.black}
-                    //       style={styles.iconStyle}
-                    //     />
-                    //     <Text style={{width: 90}}>{item.status}</Text>
-                    //   </TouchableOpacity>
-                    // </View>
                     <View pointerEvents={loading ? 'none' : 'auto'}>
                       <TouchableOpacity
                         style={{

@@ -764,7 +764,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
-        if (workflow.workflow_id2 === workflowId) {
+        if (workflow.workflow_id === workflowId) {
           return {...workflow, [flag ? 'notes' : 'note']: note};
         }
         return workflow;
@@ -873,7 +873,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               //   40 + Math.round(inputHeights[selectedOption.workflow_id2]),
               height: Math.max(
                 40,
-                5 + inputHeights[selectedOption.workflow_id2] || 40,
+                // 5 + inputHeights[selectedOption.workflow_id2] || 40,
+                5 + inputHeights[selectedOption.workflow_id] || 40,
               ),
               // Adjust height based on content
               marginBottom: 5,
@@ -885,11 +886,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             placeholderTextColor={Colors.TXTINPT}
             value={selectedOption?.note}
             onChangeText={e =>
-              addNoteToWorkflow2(selectedOption?.workflow_id2, e, false)
+              addNoteToWorkflow2(selectedOption?.workflow_id, e, false)
             }
             onContentSizeChange={e =>
               handleContentSizeChange(
-                selectedOption.workflow_id2,
+                selectedOption.workflow_id,
                 e.nativeEvent.contentSize.width,
                 e.nativeEvent.contentSize.height,
               )

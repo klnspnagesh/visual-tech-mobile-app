@@ -330,35 +330,40 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isCustomerNotes) {
+          console.log(res, 'skjdhf');
           if (res?.success) {
-            // handleCustomerSelectedNoteId(+res?.data?.note?.id);
+            handleCustomerSelectedNoteId(res?.data?.note);
+
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
             // );
+            console.log(custNo, 'isCustomerNotes', sono);
             setDiscription('');
             setTitle('');
             SubNavigation({
               navigation: navigation.goBack(),
             });
-            SubNavigation({
-              to: NOTES,
-              params: {
-                sono: sono,
-                jobStatus: prevStatus,
-                custNo: custNo,
-                customerName: customerName,
-                action: Strings.WORKORDERNOTE,
-                work_order_workflow_id: work_order_workflow_id,
-                workorder_step_id: workorder_step_id,
-                selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                navigateTwoStop: navigateTwoStop,
-                custnotes: true,
-                // action: action,
-              },
+            // SubNavigation({
+            //   to: NOTES,
+            //   params: {
+            //     sono: sono,
+            //     jobStatus: prevStatus,
+            //     custNo: custNo,
+            //     customerName: customerName,
+            //     action: Strings.WORKORDERNOTE,
+            //     work_order_workflow_id: work_order_workflow_id,
+            //     workorder_step_id: workorder_step_id,
+            //     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+            //     navigateTwoStop: navigateTwoStop,
+            //     navFalsey: true,
+            //     custnotes: true,
+            //     isCustomerNotes: true,
+            //     // action: action,
+            //   },
 
-              navigation: navigation,
-            });
+            //   navigation: navigation,
+            // });
           }
         } else {
           if (res?.success) {
@@ -461,7 +466,8 @@ const AddEditNote = ({navigation, route}) => {
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,
-          discription,
+          // discription,
+          res?.data?.notesResponse,
         );
         navigation.goBack();
       } else {
@@ -592,8 +598,8 @@ const AddEditNote = ({navigation, route}) => {
             ? route?.params?.i?.workorder_step_id
             : route?.params?.item?.reference_id, //refID
         );
-
-        route.params.addNoteForStepSoftReload(responseBody);
+        console.log(res, 'skdjasdhfksdjh');
+        route.params.addNoteForStepSoftReload(res?.data?.notesResponse);
         navigation.goBack();
       } else {
         // const res = await addWorkFlowNotesAsyncV2(

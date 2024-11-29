@@ -418,6 +418,7 @@ const Workorder = ({navigation, route}) => {
         isIconVisible={true}
       />
       {!loading || !isFirstLoad.current ? (
+        // {!loading ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

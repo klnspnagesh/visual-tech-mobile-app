@@ -76,7 +76,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'line876767');
+
     return resJson;
   } catch (error) {
     throw error;
