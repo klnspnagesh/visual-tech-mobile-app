@@ -108,7 +108,7 @@ import {Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
-import { JsonData } from './JsonData';
+import {JsonData} from './JsonData';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -1122,14 +1122,18 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    console.log(textObj?.constructor?.name,'textObj?.constructor?.name');
-    if (!textObj || !field_values) {return;}
+    console.log(textObj?.constructor?.name, 'textObj?.constructor?.name');
+    if (!textObj || !field_values) {
+      return;
+    }
 
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
       textObj?.constructor?.name === 't';
 
-    if (!isValidField) {return;}
+    if (!isValidField) {
+      return;
+    }
 
     const updatedText = field_values
       ?.find(item => item?.uuid === textName)
@@ -1138,18 +1142,17 @@ const WorkFlowSteps = ({
     if (updatedText) {
       textObj.acroField.setFlag(1, false);
       textObj.setText(updatedText); // Update the text field value
-      
 
       // Ensure the text field remains editable
       textObj.enableEditing();
-      
+
       textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
   };
 
   const HandleUpdateCheckBox = useCallback(
     (checkBoxObj, checkBoxName, field_values) => {
-      console.log(checkBoxObj.constructor?.name,'textObj?.constructor?.name');
+      console.log(checkBoxObj.constructor?.name, 'textObj?.constructor?.name');
       if (!checkBoxObj || !field_values) return;
 
       const isValidCheckBox =
@@ -1341,7 +1344,7 @@ const WorkFlowSteps = ({
         woworkflowId,
         workFlowId,
       );
-      console.log(response,'reaoinkvjsdfhpefuwe')
+      console.log(response, 'lineakhg');
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1350,12 +1353,13 @@ const WorkFlowSteps = ({
       const folderName = 'ninepack';
       const fileName = 'original_' + response.data[0].name;
 
-      const externalDir = Platform.OS === 'android'
-      ? RNFS.ExternalDirectoryPath // For Android
-      : RNFS.DocumentDirectoryPath; // For iOS
+      const externalDir =
+        Platform.OS === 'android'
+          ? RNFS.ExternalDirectoryPath // For Android
+          : RNFS.DocumentDirectoryPath; // For iOS
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
-console.log(filePath,'DocumentDirectoryPath')
+      console.log(filePath, 'DocumentDirectoryPath');
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
@@ -1374,7 +1378,7 @@ console.log(filePath,'DocumentDirectoryPath')
         form.getFields().forEach(field => {
           const fieldName = field.getName();
           const fieldType = field.constructor.name;
-          console.log(field.constructor.name,'fieldTypefieldType')
+          console.log(field, 'line1386');
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -1406,7 +1410,7 @@ console.log(filePath,'DocumentDirectoryPath')
 
       // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-console.log(updatedPdfBase64,'updatedPdfBase64')
+      console.log(updatedPdfBase64, 'updatedPdfBase64');
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
@@ -1610,7 +1614,6 @@ console.log(updatedPdfBase64,'updatedPdfBase64')
             typeof mappings.pdf_mapping_fields === 'string'
               ? JSON.parse(mappings.pdf_mapping_fields)
               : mappings.pdf_mapping_fields;
-             
         } catch (error) {
           return {
             success: false,
@@ -1628,7 +1631,7 @@ console.log(updatedPdfBase64,'updatedPdfBase64')
         }
 
         for (const field of pdfMappingFields) {
-          console.log(field,'filedsfads')
+          console.log(field, 'filedsfads');
           let fieldValue = '';
           const fieldName = field?.name || field;
 
@@ -1670,14 +1673,18 @@ console.log(updatedPdfBase64,'updatedPdfBase64')
               } else if (field.step_type_field === 'Comment') {
                 let note;
                 if (woStep) {
-                  console.log(noteSummary,'note.reference_id',woStep?.work_order_workflow_step_id);
+                  console.log(
+                    noteSummary,
+                    'note.reference_id',
+                    woStep?.work_order_workflow_step_id,
+                  );
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
                       String(Math.trunc(woStep?.work_order_workflow_step_id)),
                   );
                 }
-                console.log(note?.notes,'note?.notes')
+                console.log(note?.notes, 'note?.notes');
                 fieldValue = note?.notes;
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
@@ -1708,7 +1715,7 @@ console.log(updatedPdfBase64,'updatedPdfBase64')
                 }
               }
           }
-console.log(fieldValue,'afjjdfkjfieldValue')
+          console.log(fieldValue, 'afjjdfkjfieldValue');
           field.value = fieldValue === undefined ? '' : fieldValue;
         }
         try {
@@ -1727,7 +1734,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
             field_values: pdfMappingFields,
           });
         } catch (error) {
-          console.error("Error processing the PDF:", error);
+          console.error('Error processing the PDF:', error);
         }
       }
 
@@ -1746,7 +1753,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
         ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -1767,7 +1774,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {/* {item?.children?.length > 0 &&
-                              `(${item.children.length})`} */}
+                              `(${item?.children?.length})`} */}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -2096,7 +2103,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3422,7 +3429,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3445,7 +3452,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -3805,7 +3812,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -3826,7 +3833,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
 
                         {item?.step_required && (
@@ -4122,7 +4129,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4143,7 +4150,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4477,7 +4484,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4510,7 +4517,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
+                            `(${item?.children?.length})`}
                         </Text>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
@@ -4887,7 +4894,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
           ContentTypes.CREATESERIES === item.type ? (
           <View
             style={
-              item.children.length > 0
+              item?.children?.length > 0
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
             }>
@@ -4927,7 +4934,7 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                           <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                             {item.name}
                             {item?.children?.length > 0 &&
-                              `(${item.children.length})`}
+                              `(${item?.children?.length})`}
                           </Text>
                         </View>
                         {item?.step_required && (
@@ -5081,6 +5088,18 @@ console.log(fieldValue,'afjjdfkjfieldValue')
                     disabled={checkStepRules(item) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
+                      {console.log(
+                        checkStepRules(
+                          item,
+                          true,
+                          replaceWorkflowStep,
+                          it,
+                          forciblyCompletesFalse,
+                          wWfId,
+                          softRelaodCheck,
+                        ),
+                        'linehgjhgfjh',
+                      )}
                       {checkStepRules(
                         item,
                         true,

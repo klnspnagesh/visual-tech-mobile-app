@@ -60,6 +60,29 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
+export const getCustomerPrimaryContactbyId = async Id => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(DEV_NINEPACK_URL + `/customer/${Id}`, {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    console.log(resJson, 'line876767');
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const CustomerContactAsyn = async data => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);

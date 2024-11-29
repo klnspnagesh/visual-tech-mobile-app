@@ -4,10 +4,13 @@ export const initialState = {
   serviceOrderNotes: [],
   woDetails: {},
   WoData: null,
+  selectedItem: null,
   WoTechinicians: [],
   workOrderList: [],
   additionalFieldsRes: [],
   contactDisplayObj: {},
+  woScheduledDate: [],
+  workodrDetailsTags: [],
   memoryBoardNote: [],
   loading: false,
   initialLoading: false,
@@ -27,10 +30,18 @@ export const tabDataReducer = (state, action) => {
       return {...state, woDetails: action.payload};
     case 'SET_WO_DATA':
       return {...state, WoData: action.payload};
+
+    case 'SET_SELECTED_ITEM':
+      return {...state, selectedItem: action.payload};
+
     case 'SET_WO_TECHNICIANS':
       return {...state, WoTechinicians: action.payload};
     case 'SET_WORK_ORDER_LIST':
       return {...state, workOrderList: action.payload};
+    case 'SET_SCHEDULE_DATE':
+      return {...state, woScheduledDate: action.payload};
+    case 'SET_WORKODR_TAGS':
+      return {...state, workodrDetailsTags: action.payload};
     case 'SET_ADDITIONAL_FIELDS_RES':
       return {...state, additionalFieldsRes: action.payload};
     case 'SET_CONTACT_DISPLAY_OBJ':
@@ -46,7 +57,6 @@ export const tabDataReducer = (state, action) => {
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
     default:
-      console.log('state state', state);
       return state;
   }
 };

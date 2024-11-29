@@ -10,7 +10,7 @@ import {
   ToastAndroid,
   Alert,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
@@ -23,10 +23,10 @@ import {
   manufacture_type,
 } from '../../utils/constants';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { equipAdditionalFieldFun } from '../../services/EquipmentServices';
+import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Dropdown } from 'react-native-element-dropdown';
+import {Dropdown} from 'react-native-element-dropdown';
 import {
   FlexProps,
   FontsFamily,
@@ -39,7 +39,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
-import { useFontSize } from '../../components/FontSizeContext';
+import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 import {
   getEquipmentTypesAsync,
@@ -50,9 +50,10 @@ import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
 import CameraModal from '../workflow/CameraModal';
 import CustomDropdown from './CustomDropDown';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 
 const EquipementUI = ({
   data,
@@ -68,7 +69,7 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   // const equipObject = React.useMemo(() => {
@@ -126,7 +127,6 @@ const EquipementUI = ({
   let orientation = HandleModeChange();
 
   const handleDateConfirm = dateVal => {
-
     const date = new Date(dateVal);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
@@ -283,7 +283,7 @@ const EquipementUI = ({
   };
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
-      const { custNo } = paramsObj;
+      const {custNo} = paramsObj;
       const inpObj = {
         equipment_id: Math.trunc(equipID),
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
@@ -293,8 +293,8 @@ const EquipementUI = ({
         manufacturer_code: manufactureID?.manufacturer_code
           ? manufactureID?.manufacturer_code
           : equipObject?.manufacturer_code
-            ? equipObject?.manufacturer_code
-            : null,
+          ? equipObject?.manufacturer_code
+          : null,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -352,14 +352,14 @@ const EquipementUI = ({
   }, [
     data?.equipObj,
     equipObject?.equipment_id,
-    equipObject?.installed_date,
     equipObject?.location,
-    equipObject?.manufacturer_code,
     equipObject?.model_number,
-    equipObject?.name,
-    equipObject?.note,
     equipObject?.serial_number,
+    equipObject?.note,
+    equipObject?.manufacturer,
+    equipObject?.name,
     equipObject?.warranty_date,
+    equipObject?.installed_date,
     equipObject?.active,
   ]);
 
@@ -371,7 +371,7 @@ const EquipementUI = ({
         const filteredRes = res.filter(item => item?.name?.length > 0);
 
         setAdditionalFields(filteredRes);
-      } catch (error) { }
+      } catch (error) {}
     } else {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -425,16 +425,41 @@ const EquipementUI = ({
     );
   };
 
-  const renderItemFun = ({ item, index }) => {
+  const showDatePicker = (index, field_id, item) => {
+    DateTimePickerAndroid.open({
+      value: new Date(),
+      onChange: (event, date) => {
+        if (event.type === 'set' && date) {
+          // 'set' indicates the user selected a date
+          const formattedDate = date.toLocaleDateString(); // Format the date if needed
+          // setSelectedDate(formattedDate);
+          // const updatedFields = getAddFields?.map((field, i) => {
+          //   return i === index ? {...field, value: formattedDate} : field;
+          // });
+
+          // setDynamicFieldErrors(prevState => ({
+          //   ...prevState,
+          //   [field_id]: false,
+          // }));
+
+          // setgetAddFields(updatedFields);
+        } else if (event.type === 'dismissed') {
+        }
+      },
+      mode: 'date',
+    });
+  };
+
+  const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <View
-          style={{ flexDirection: 'row', paddingHorizontal: 10, width: '30%' }}>
-          <View style={{ width: 100, marginLeft: 4, flexDirection: 'row' }}>
+          style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
+          <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
             <Text>{item?.name} </Text>
             <View>
               {item?.required ? (
-                <Text style={{ color: 'red' }}>*</Text>
+                <Text style={{color: 'red'}}>*</Text>
               ) : (
                 <Text>{'  '}</Text>
               )}
@@ -445,12 +470,7 @@ const EquipementUI = ({
             <Text style={{textAlign: 'center'}}>:</Text>
           </View> */}
         </View>
-        {/* <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.required && (
-            <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-          )}
-          {item?.name} :
-        </Text> */}
+
         <TextInput
           style={styles.addInputStyle(
             emptyRequiredFields,
@@ -459,7 +479,11 @@ const EquipementUI = ({
           )}
           // placeholder={equipementUI_keys.AdditionalField_Placeholder}
           placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
+          keyboardType={
+            item.control_type === 'numeric' || item.control_type === 'integer'
+              ? 'numeric'
+              : 'default'
+          }
           value={item?.value}
           onChangeText={text => onChangeTextHandler(text, item)}
         />
@@ -501,7 +525,7 @@ const EquipementUI = ({
 
   const takePicture = async camera => {
     try {
-      const options = { quality: 0.5, base64: true };
+      const options = {quality: 0.5, base64: true};
       const dataI = await camera.takePictureAsync(options);
 
       setImage(true);
@@ -511,10 +535,10 @@ const EquipementUI = ({
       // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
-          <Image source={{ uri: data.uri }} />
+          <Image source={{uri: data.uri}} />
         </View>
       );
-    } catch (error) { }
+    } catch (error) {}
   };
 
   // const recognizeText = async imageUri => {
@@ -767,7 +791,7 @@ const EquipementUI = ({
                   style={styles.fullScreenCamera}
                   type={RNCamera.Constants.Type.back}
                   captureAudio={false}>
-                  {({ camera, status }) => {
+                  {({camera, status}) => {
                     if (status !== 'READY') return <View />;
                     return (
                       <View style={styles.cameraButtonContainer}>

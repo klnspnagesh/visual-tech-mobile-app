@@ -116,10 +116,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   //const [workOrderList, setWorkOrderList] = React.useState([]);
 
-  const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
+  // const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
+  // const [woScheduledDate, setwoScheduledDate] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -153,6 +153,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setAdditionalFieldsRes,
     contactDisplayObj,
     setcontactDisplayObj,
+    woScheduledDate,
+    setwoScheduledDate,
+    workodrDetailsTags,
+    setworkodrDetailsTags,
+    addTagToWorkodrDetailsTags,
+    updateTagInWorkodrDetailsTags,
+    selectedItem,
+    setSelectedItem,
   } = useTabData();
   // const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
@@ -169,7 +177,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   // const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState(null);
+  // const [selectedItem, setSelectedItem] = React.useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const [contactObj, setContactObj] = React.useState({});
@@ -341,8 +349,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  const handleNewTagPush = async tag => {
-    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+  const handleNewTagPush = tag => {
+    addTagToWorkodrDetailsTags(tag);
     setServiceId('');
   };
 
@@ -359,9 +367,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
-    setworkodrDetailsTags(updateTagArr);
+    updateTagInWorkodrDetailsTags(value);
   };
 
   const wolinkedTechs = async res => {
@@ -394,7 +400,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     return wotechs.filter(tech => tech !== null); // Filter out null results if any
   };
-
 
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
@@ -442,13 +447,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           selectUUID(),
           selectassignment(),
         ]);
-        const flag = await findByRecordeRcentViewExists(
-          10,
-          sono,
-          notesTagsTypes.work_order,
-          sono,
-        );
-        setIsInMemoryBoard(flag);
       }
     } catch (error) {
       console.error('Error in getWorkOrdersDetails:', error);
@@ -590,8 +588,19 @@ const WorkOrderDetails = ({route, navigation}) => {
   useFocusEffect(
     useCallback(() => {
       checkAndUpdateData();
-    }, [getWorkOrdersDetails, selectedNoteId]),
+      checkMemoryBoard();
+    }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
+
+  const checkMemoryBoard = async () => {
+    const flag = await findByRecordeRcentViewExists(
+      10,
+      sono,
+      notesTagsTypes?.work_order,
+      sono,
+    );
+    setIsInMemoryBoard(flag);
+  };
 
   useEffect(() => {
     const isInitialLoading = loading && !WoData;
@@ -892,15 +901,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                     flexWrap: 'wrap',
                     padding: 3,
                   }}>
-                  {workodrDetailsTags.map(it => (
-                    <TagItems
-                      key={it.id}
-                      it={it}
-                      item={it}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                    />
-                  ))}
+                  {Array.isArray(workodrDetailsTags) &&
+                    workodrDetailsTags.map(it => (
+                      <TagItems
+                        key={it.id}
+                        it={it}
+                        item={it}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                      />
+                    ))}
                 </View>
               </ScrollView>
 
@@ -1441,7 +1451,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
           <View style={WoDetailsStyles.spacingView} />
-{/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
+          {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
           <CreateContactModal
             handleModalContact={() => {
               setCreateContactModal(false);
@@ -1545,9 +1555,8 @@ const WorkOrderDetails = ({route, navigation}) => {
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
         </View>
-       
       )}
-    </ScrollView>         
+    </ScrollView>
   );
 };
 

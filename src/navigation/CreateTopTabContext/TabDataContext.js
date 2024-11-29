@@ -103,9 +103,30 @@ export const TabDataProvider = ({children}) => {
   const setWorkOrderList = workOrderList => {
     dispatch({type: 'SET_WORK_ORDER_LIST', payload: workOrderList});
   };
+  const setSelectedItem = selectedItem => {
+    dispatch({type: 'SET_SELECTED_ITEM', payload: selectedItem});
+  };
 
   const setAdditionalFieldsRes = additionalFieldsRes => {
     dispatch({type: 'SET_ADDITIONAL_FIELDS_RES', payload: additionalFieldsRes});
+  };
+  const setwoScheduledDate = woScheduledDate => {
+    dispatch({type: 'SET_SCHEDULE_DATE', payload: woScheduledDate});
+  };
+  const setworkodrDetailsTags = workodrDetailsTags => {
+    dispatch({type: 'SET_WORKODR_TAGS', payload: workodrDetailsTags});
+  };
+
+  const addTagToWorkodrDetailsTags = tag => {
+    dispatch({
+      type: 'SET_WORKODR_TAGS',
+      payload: [...state.workodrDetailsTags, tag],
+    });
+  };
+  const updateTagInWorkodrDetailsTags = value => {
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updatedTags = state.workodrDetailsTags.filter(it => it.id !== tagId);
+    dispatch({type: 'SET_WORKODR_TAGS', payload: updatedTags});
   };
 
   const setcontactDisplayObj = contactDisplayObj => {
@@ -151,6 +172,11 @@ export const TabDataProvider = ({children}) => {
         setAdditionalFieldsRes,
         setcontactDisplayObj,
         setmemoryBoardNote,
+        setwoScheduledDate,
+        setworkodrDetailsTags,
+        addTagToWorkodrDetailsTags,
+        updateTagInWorkodrDetailsTags,
+        setSelectedItem,
         setLoading,
         setInitialLoading,
         saveFlagForTabRender,
