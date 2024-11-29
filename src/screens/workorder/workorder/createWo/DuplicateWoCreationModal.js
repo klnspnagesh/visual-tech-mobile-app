@@ -42,6 +42,7 @@ import {
 import {
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
+  insertWorkflowData,
 } from '../../../../services/WorkFlowService';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -165,16 +166,26 @@ const DuplicateWoCreationModal = ({
       const responseData = await CreateDuplicateAsyn(data);
 
       if (responseData?.success === true) {
+        console.log(responseData,"apidata999t")
         // Alert.alert('entered');
-      //  await DbWorkOrderDuplicate(responseData?.data?.workorderResponse, cID);
        await DbWorkOrderDuplicate(responseData?.data?.WorkOrderData?.data, cID);
-       await insertEquipmentDuplicateWoCreate(
-        responseData?.data?.equipmentsResponse,
-        0,
+       
+       await insertWorkflowData(responseData?.data?.workflowData);
+      //  await insertEquipmentDuplicateWoCreate(
+      //   responseData?.data?.equipmentsResponse,
+      //   0,
+      //   '',
+      //   responseData?.data?.WorkOrderData?.data?.work_order_id,
+      //   null,
+      //  );
+
+      await insertEquipmentDuplicateWoCreate(
+        responseData?.data?.equipmentsResponse || [],
+        [{ transaction_id: 0 }], // Ensure proper format
         '',
-        responseData?.data?.WorkOrderData?.data?.work_order_id,
-        null,
-       );
+        responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
+        null
+      );
 
       //  export const insertEquipment = async (
       //   item,
@@ -206,6 +217,7 @@ const DuplicateWoCreationModal = ({
             // cookies: params?.cookies,
             // attachment: item?.attachments,
             woObject: responseData?.data?.WorkOrderData?.data,
+            duplicateWoData:responseData?.data,
           },
           navigation: navigation,
         });

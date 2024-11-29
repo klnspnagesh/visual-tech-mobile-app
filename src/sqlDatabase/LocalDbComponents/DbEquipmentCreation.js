@@ -265,8 +265,6 @@ export const insertEquipment = async (
     throw error; // Rethrow the error to propagate it upwards
   }
 
-  // }),
-  // );
 };
 
 export const updateEquipment = async (

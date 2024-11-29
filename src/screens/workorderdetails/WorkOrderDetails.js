@@ -78,6 +78,7 @@ import {Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import { insertEquipmentDuplicateWoCreate } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -95,6 +96,30 @@ const WorkOrderDetails = ({route, navigation}) => {
   } = route?.params;
 
   const uuid = Uuid();
+
+  // useEffect(() => {
+  //   const insertData = async () => {
+  //     console.log("Route params:", route?.params);
+  //     if (route?.params?.duplicateWoData) {
+  //       try {
+  //         console.log("Duplicate Work Order Data:", route?.params?.duplicateWoData);
+  //         await insertEquipmentDuplicateWoCreate(
+  //           route?.params?.duplicateWoData?.equipmentsResponse || [],
+  //           [{ transaction_id: 0 }], // Ensure proper format
+  //           '',
+  //           route?.params?.duplicateWoData?.WorkOrderData?.data?.work_order_id || 0,
+  //           null
+  //         );
+  //       } catch (error) {
+  //         console.error("Error inserting equipment:", error.message, error.stack);
+  //       }
+  //     }
+  //   };
+  
+  //   insertData();
+  // }, [route]);
+  
+  
 
   const {fontSize, iconSize} = useFontSize();
 
