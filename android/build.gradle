@@ -1,14 +1,16 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+apply plugin: "com.facebook.react.rootproject"
 
 buildscript {
     ext {
-        buildToolsVersion = "33.0.0"
-        minSdkVersion = 23
-        compileSdkVersion = 33
-        targetSdkVersion = 33
+        buildToolsVersion = "35.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 35
+        targetSdkVersion = 34
 
         // We use NDK 23 which has both M1 support and is the side-by-side NDK version from AGP.
-        ndkVersion = "23.1.7779620"
+         ndkVersion = "26.1.10909125"
+         kotlinVersion = "1.9.24"
     }
     repositories {
         google()
@@ -16,12 +18,15 @@ buildscript {
          maven { url "https://artifactory.img.ly/artifactory/imgly" }
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:7.3.1")
+        classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.10"
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
         classpath 'ly.img.android.sdk:plugin:10.4.1'
         classpath 'com.google.gms:google-services:4.3.15'
     }
+
+
+
     allprojects {
     repositories {
         maven { url 'https://artifactory.img.ly/artifactory/imgly' }
