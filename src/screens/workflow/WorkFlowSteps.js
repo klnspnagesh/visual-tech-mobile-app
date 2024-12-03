@@ -1154,8 +1154,8 @@ const WorkFlowSteps = ({
 
       // Ensure the text field remains editable
       textObj.enableEditing();
-
-      textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+      // textObj.acroField.setFlag(1, false);
+      // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
   };
 

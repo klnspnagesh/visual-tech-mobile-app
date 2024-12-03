@@ -110,12 +110,12 @@ const WorkFlow = ({
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-  //const [workflows, setworkflows] = React.useState([]);
+  const [workflows, setworkflows] = React.useState([]);
   const {
-    setExpandedLabel,
-    expandedLabel,
-    workflows,
-    setworkflows,
+    // setExpandedLabel,
+    // expandedLabel,
+    // workflows,
+    // setworkflows,
     loading,
     setLoading,
     initialLoading,
@@ -125,7 +125,7 @@ const WorkFlow = ({
     frwdworkflowfun,
   } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
-  //const [expandedLabel, setExpandedLabel] = React.useState([]);
+  const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   // const [loading, setLoading] = React.useState(true);
@@ -945,13 +945,14 @@ const WorkFlow = ({
           {workflows?.length > 0 ? (
             <View>
               {loading && <OverlayLoader visible={true} />}
-              {console.log(workflows, 'skjdhfskjdhsjdg')}
+
               {workflows?.map((it, index) => (
                 <View
                   key={it?.workflow_id}
                   style={
                     workflows?.length - 1 === index ? Colors.INWHITE : null
                   }>
+                  {console.log(it, 'skjdhfskjdhsjdg')}
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
