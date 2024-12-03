@@ -46,7 +46,9 @@ const WorkFlowHeaderModal = ({
 }) => {
   console.log(
     handleWorkflowHeaderCloseModal,
-    title,'DetailHeaderModalzasdasd');
+    title,
+    'DetailHeaderModalzasdasd',
+  );
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
@@ -170,7 +172,7 @@ const WorkFlowHeaderModal = ({
                   </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity onPress={() => shareFun(item)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <TouchableOpacity onPress={() => shareFun(item)}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}
@@ -205,15 +207,15 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-       
-      {/* <AddWorkFlowModal
+
+        {/* <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
         handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
         navigation={navigation}
         route={route}
       /> */}
-      </Modal>  
+      </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
@@ -222,7 +224,7 @@ const WorkFlowHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />   
+      />
     </View>
   );
 };

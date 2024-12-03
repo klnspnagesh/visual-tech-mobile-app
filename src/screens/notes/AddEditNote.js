@@ -442,7 +442,7 @@ const AddEditNote = ({navigation, route}) => {
         //   // item.workorder_step_id,
         //   discription,
         // );
-
+        console.log(item, 'itemitemitemitem');
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -469,7 +469,7 @@ const AddEditNote = ({navigation, route}) => {
 
         route.params.editNoteForStepSoftReload(
           item?.note_id,
-          route?.params?.i?.workorder_step_id,
+          item.reference_id,
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,

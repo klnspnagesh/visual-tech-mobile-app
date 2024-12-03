@@ -759,6 +759,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //   });
   // };
   const addNoteToWorkflow2 = (workflowId, note, flag) => {
+    console.log(workflowId, note, flag, 'workflowId, note, flag');
     // Alert.alert(workflowId, note, flag);
 
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
@@ -770,6 +771,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         return workflow;
       });
     });
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(workflowId, note, sono);
+    updateWorkflowNote(sono, workflowId, note);
   };
   // const sortedWorkflows = filteredWorkflows.slice().sort((a, b) => {
   //   return a.workflow_name.localeCompare(b.workflow_name);
@@ -824,7 +827,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         }
       }}
       key={item.workflow_name}
-      style={WorkFlowModalStyles.checkboxContainer} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+      style={WorkFlowModalStyles.checkboxContainer}>
       <View style={styles.addIconView}>
         <Icon
           name={'add'}
@@ -842,10 +845,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   const selected = ({item: selectedOption}) => {
+    console.log(selectedOption, 'selectedOptionselectedOption');
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
-          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+          <TouchableOpacity
+            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() =>
               filterWorkflowById(selectedWorkflows, selectedOption?.workflow_id)
             }>
@@ -873,8 +878,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               //   40 + Math.round(inputHeights[selectedOption.workflow_id2]),
               height: Math.max(
                 40,
-                // 5 + inputHeights[selectedOption.workflow_id2] || 40,
-                5 + inputHeights[selectedOption.workflow_id] || 40,
+                5 + inputHeights[selectedOption?.workflow_id] || 40,
               ),
               // Adjust height based on content
               marginBottom: 5,
@@ -890,7 +894,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
             onContentSizeChange={e =>
               handleContentSizeChange(
-                selectedOption.workflow_id,
+                selectedOption?.workflow_id,
                 e.nativeEvent.contentSize.width,
                 e.nativeEvent.contentSize.height,
               )
@@ -905,7 +909,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
-          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+          <TouchableOpacity
+            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() =>
               !item?.isAttachContent
                 ? removeWorkflows(item)
@@ -1009,7 +1014,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             </View>
             {!spinnerSave ? (
               <View style={{width: 20}}>
-                <TouchableOpacity onPress={handleButtonClick} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <TouchableOpacity
+                  onPress={handleButtonClick}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <Icon
                     name={'save'}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

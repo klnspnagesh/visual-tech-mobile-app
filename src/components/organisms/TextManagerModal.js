@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Modal,
   StyleSheet,
@@ -41,29 +41,57 @@ const LogoIcon = require('../../assets/Images/SpacingFrame.png');
 const IncreaseIcon = require('../../assets/Images/Arrow_drop_up.png');
 
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
-  const {fontSize, iconSize, updateFontSize, updateIconSize} = useFontSize();
+  const {
+    fontSize,
+    iconSize,
+    updateFontSize,
+    updateIconSize,
+    fontChnageSaveFun,
+  } = useFontSize();
+
+  const [fontSizeChange, setFontSizeChange] = useState(0);
+  const [iconSizeChange, setIconSizeChange] = useState(0);
+
+  const handleCancel = () => {
+    updateFontSize(fontSize - fontSizeChange);
+    updateIconSize(iconSize - iconSizeChange);
+    setFontSizeChange(0); // Reset tracking state
+    setIconSizeChange(0); // Reset tracking state
+    handlePswdModal(); // Close the modal
+  };
+
+  const handleSaveButton = () => {
+    fontChnageSaveFun();
+    setFontSizeChange(0); // Reset tracking state
+    setIconSizeChange(0); // Reset tracking state
+    handlePswdModal();
+  };
 
   const handleIncreaseFont = () => {
     if (fontSize < FONTINCREASERANGE) {
       updateFontSize(fontSize + 0.5);
+      setFontSizeChange(fontSizeChange + 0.5);
     }
   };
 
   const handleIncreaseIcon = () => {
     if (iconSize < FONTINCREASERANGE) {
       updateIconSize(iconSize + 0.5);
+      setIconSizeChange(iconSizeChange + 0.5);
     }
   };
 
   const handleDecreaseFont = () => {
     if (fontSize > FONTDECREASERANGE) {
       updateFontSize(fontSize - 0.5);
+      setFontSizeChange(fontSizeChange - 0.5);
     }
   };
 
   const handleDecreaseIcon = () => {
     if (iconSize > FONTDECREASERANGE) {
       updateIconSize(iconSize - 0.5);
+      setIconSizeChange(iconSizeChange - 0.5);
     }
   };
 
@@ -72,9 +100,15 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     updateIconSize(0);
   };
 
-
   return (
     <View>
+      {console.log(
+        fontSize,
+        iconSize,
+        'fontSizeChangefontSizeChange',
+        fontSizeChange,
+        iconSizeChange,
+      )}
       <Modal
         animationType={textManagerModalValues.Fade}
         supportedOrientations={['portrait', 'landscape']}
@@ -95,7 +129,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                       name={textManagerModalValues.Close}
                       size={14}
                       color={Colors.black}
-                      onPress={handlePswdModal}
+                      onPress={handleCancel}
                       style={styles.iconNewView}
                     />
                   </View>
@@ -186,7 +220,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
                       textStyle={styles.buttonText}
-                      onClick={handlePswdModal}
+                      onClick={handleCancel}
                     />
                   </View>
                   <View>
@@ -196,7 +230,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                       text={Strings.SAVE}
                       iconStyle={styles.iconSaveStyle}
                       textStyle={styles.buttonText}
-                      onClick={handlePswdModal}
+                      onClick={handleSaveButton}
                     />
                   </View>
                 </View>

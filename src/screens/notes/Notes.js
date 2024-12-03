@@ -55,12 +55,12 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
     isDetailsNotes,
-    handleCustomerSelectedNoteId
+    handleCustomerSelectedNoteId,
   } = route.params;
-console.log(isCustomerNotes,'isCustomerNotesasdasd',custnotes)
+  console.log(isCustomerNotes, 'isCustomerNotesasdasd', custnotes);
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -93,33 +93,8 @@ const [loading, setLoading] = useState(false);
     );
   };
 
-  const handleCustSelectedNoteId = noteObj => {
-    setLoading(true);
-    console.log(noteObj,'aklsjflksdpieruwepru')
-      const targetObj = {
-        work_order_id: noteObj?.workorder_id,
-        reference_id: noteObj?.reference_id,
-        reference_type: noteObj?.reference_type,
-        uuid_id: noteObj?.uuid_id,
-        created_date: noteObj?.created_date,
-        title: noteObj?.title,
-        modified_date: noteObj?.modified_date,
-        modified_by: noteObj?.modified_by,
-        transaction_id: noteObj?.transaction_id,
-        created_by: noteObj?.created_by,
-        notes: noteObj?.notes,
-        type: noteObj?.type,
-        note_id: noteObj?.id,
-      };
-    setSelectedNoteId2(noteObj?.note_id);
-    setallNoteList(prevNotes => [mapSourceToTarget({data:targetObj}), ...prevNotes]);
-    setLoading(false);
-
-    // setSelectedNoteId2(noteId);
-  };
-
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
-    console.log(instantnote,'instantnoteinstantnote')
+    console.log(instantnote, 'instantnoteinstantnote');
     if (isEdited) {
       setSelectedNoteId2(instantnote?.data?.note_id);
       const updatedNoteList = allnoteList.map(note => {
@@ -264,11 +239,12 @@ const [loading, setLoading] = useState(false);
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
+            console.log(detailnotes, 'kdjfklsdffrtipreudetailnotes');
             setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
@@ -304,8 +280,8 @@ console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
   };
 
   const getcustomerpageNotes = React.useCallback(() => {
-     setLoading(true);
-    console.log(custNo,'lkajdflksdjflkjsdlkfj');
+    setLoading(true);
+    console.log(custNo, 'lkajdflksdjflkjsdlkfj');
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',
@@ -316,10 +292,11 @@ console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
+            console.log(detailnotes, 'kdjfklsdffrtipreucustomerpageNotes');
             setallNoteList(detailnotes);
             setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
@@ -363,11 +340,13 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
-      {console.log(allnoteList,'allnoteList')}
+      {console.log(allnoteList, 'allnoteList')}
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableWithoutFeedback onPress={() => navigation.goBack()} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <TouchableWithoutFeedback
+              onPress={() => navigation.goBack()}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -376,7 +355,9 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
               />
             </TouchableWithoutFeedback>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(1)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <TouchableOpacity
+              onPress={() => navigation.pop(1)}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -392,7 +373,7 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
           </View>
 
           <TouchableOpacity
-          hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               // SubNavigation({
               //   to: ADDEDITNOTE,
@@ -407,7 +388,7 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
               //   }, // Add flag: true to params
               //   navigation: navigation,
               // });
-              
+
               SubNavigation({
                 to: ADDEDITNOTE,
                 params: {
@@ -420,7 +401,7 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
                     : customerName,
                   // work_order_workflow_id: 0,
                   // workorder_step_id: 0,
-                  isDetailsNotes:isDetailsNotes,
+                  isDetailsNotes: isDetailsNotes,
                   action: Strings.WORKORDERNOTE,
                   flag: true,
                   isCustomerNotes: isCustomerNotes,
@@ -486,41 +467,43 @@ console.log(detailnotes,'kdjfklsdffrtipreucustomerpageNotes');
         />
       </View>
       <View style={NotesStyles.flaListView}>
-        {console.log(allnoteList,'akjflksjdf')}
+        {console.log(allnoteList, 'akjflksjdf')}
         {!loading ? (
-        <FlatList
-          data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}
-          extraData={allnoteList}
-          keyExtractor={item => item.note_id}
-          initialNumToRender={allnoteList?.length}
-          renderItem={({item}) => (
-            <NotesItem
-              item={item}
-              params={route.params}
-              action={false}
-              custNo={custNo}
-              customerName= {route?.params?.custItem?.Customer?.name
+          <FlatList
+            data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}
+            extraData={allnoteList}
+            keyExtractor={item => item.note_id}
+            initialNumToRender={allnoteList?.length}
+            renderItem={({item}) => (
+              <NotesItem
+                item={item}
+                params={route.params}
+                action={false}
+                custNo={custNo}
+                customerName={
+                  route?.params?.custItem?.Customer?.name
                     ? route?.params?.custItem?.Customer?.name
-                    : customerName}
-              // refresh={isFocused}
-              selectedNoteId={selectedNoteId2}
-              id={id}
-              when={handleDeletedNotePush}
-              handleinstantNotePush={handleinstantNotePush}
-              isCustomerNotes={isCustomerNotes}
-              isDetailsNotes={isDetailsNotes}
-              // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
-              numberOfLinesTwo={false}
-            />
-          )}
-        />
+                    : customerName
+                }
+                // refresh={isFocused}
+                selectedNoteId={selectedNoteId2}
+                id={id}
+                when={handleDeletedNotePush}
+                handleinstantNotePush={handleinstantNotePush}
+                isCustomerNotes={isCustomerNotes}
+                isDetailsNotes={isDetailsNotes}
+                // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                numberOfLinesTwo={false}
+              />
+            )}
+          />
         ) : (
           // Display Loader when WoData is null
 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
-        )} 
+        )}
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

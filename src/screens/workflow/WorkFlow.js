@@ -610,7 +610,7 @@ const WorkFlow = ({
 
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
-      setLoading(true);
+      setInitialLoading(true);
 
       try {
         if (type === 'single') {
@@ -649,10 +649,10 @@ const WorkFlow = ({
           //     setworkflows(woresult[0]);
           //   })
           //   .catch(error => {});
-          // setSoftRefersh(true);
+          //
           // checkAndUpdateData();
           await getWoResponse();
-          // setLoading(false);
+          setSoftRefersh(false);
         } else if (type === 'header' && val === false) {
           await woresponseNonComplited(sono, false)
             .then(woresult => {
@@ -662,8 +662,10 @@ const WorkFlow = ({
           setSoftRefersh(false);
         } else {
         }
-      } catch (error) {}
-      setLoading(false);
+      } catch (error) {
+        console.log(error, 'oiewerror');
+      }
+      setInitialLoading(false);
     },
     [sono, setworkflows, setSoftRefersh],
   );
@@ -845,7 +847,10 @@ const WorkFlow = ({
 
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
-      if (Math.trunc(workflow.work_order_workflow_id) === Math.trunc(workflowIdToUpdate)) {
+      if (
+        Math.trunc(workflow.work_order_workflow_id) ===
+        Math.trunc(workflowIdToUpdate)
+      ) {
         SetmemoryBoardObject({
           ...workflow,
           isInMemoryBoard: true,
@@ -858,7 +863,7 @@ const WorkFlow = ({
         return workflow;
       }
     });
-    console.log(updatedWorkflows,'lkajfkljsdkfjksd');
+    console.log(updatedWorkflows, 'lkajfkljsdkfjksd');
     setworkflows(updatedWorkflows);
   };
 
@@ -930,6 +935,7 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
+      {console.log(loading, 'OverlayLoaderOverlayLoader')}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />

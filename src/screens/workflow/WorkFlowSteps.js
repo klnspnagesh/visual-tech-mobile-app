@@ -1993,6 +1993,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 {console.log(localdbnotes, item, 'testinggg')}
@@ -2017,7 +2018,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -3342,6 +3343,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 && (
               <View>
                 <View>
@@ -3367,7 +3369,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={() => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -3714,16 +3716,16 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
                 <View>
                   <FlatList
                     data={localdbnotes}
-                    extraData={localdbnotes}
+                    // extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
+                    // initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       // <StepNotes
@@ -3740,7 +3742,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -4090,6 +4092,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4114,7 +4117,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -4392,6 +4395,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4416,7 +4420,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -4804,7 +4808,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4829,7 +4833,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -5140,6 +5144,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -5164,7 +5169,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}

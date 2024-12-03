@@ -109,10 +109,6 @@ const CustInfo = ({route, navigation, data}) => {
 
   let orientation = HandleModeChange();
 
-  // const handleCustomerSelectedNoteId = noteId => {
-  //   setSelectedNoteId2(noteId);
-  // };
-
   const handleCustomerSelectedNoteId = noteObj => {
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
@@ -174,20 +170,17 @@ const CustInfo = ({route, navigation, data}) => {
     }
   };
 
-  const showCustomerDetailsHandle = React.useCallback(
-    async newStatus => {
-      // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
+  const showCustomerDetailsHandle = React.useCallback(async newStatus => {
+    // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
 
-      setDetailsExpanded(newStatus);
-      setContactExpanded(newStatus);
-      setAdditionalFields(newStatus);
-      setNotesExpanded(newStatus);
+    setDetailsExpanded(newStatus);
+    setContactExpanded(newStatus);
+    setAdditionalFields(newStatus);
+    setNotesExpanded(newStatus);
 
-      // setCommunicationsExpanded(!CommunicationsExpanded);
-      // setTechniciansExpanded(!TechniciansExpanded);
-    },
-    [DetailsExpanded, ContactExpanded, additionalFields, NotesExpanded],
-  );
+    // setCommunicationsExpanded(!CommunicationsExpanded);
+    // setTechniciansExpanded(!TechniciansExpanded);
+  }, []);
 
   React.useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -219,12 +212,6 @@ const CustInfo = ({route, navigation, data}) => {
             setLoading(false);
 
             setCustomerData(customerData);
-
-            // let customerNotesRes = await findByCustomerId(
-            //   route?.params?.custItem,
-            //   notesTagsTypes.customer,
-            // );
-            // setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
@@ -279,6 +266,7 @@ const CustInfo = ({route, navigation, data}) => {
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
+
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
       tx.executeSql(
@@ -985,7 +973,7 @@ const CustInfo = ({route, navigation, data}) => {
                       .slice(0, 3)}
                     extraData={customerNotesData}
                     keyExtractor={item => item.note_id}
-                    initialNumToRender={customerNotesData?.length}
+                    // initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem
                         item={item}
