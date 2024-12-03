@@ -1988,8 +1988,7 @@ const ChildrenSerisSteps = ({
           // justifyContent: 'flex-end',
           // alignItems: 'center',
         }}>
-        {ContentTypes.CONTENT_TYPE === item.type ||
-        ContentTypes.CREATESERIES === item.type ? (
+        {ContentTypes.CONTENT_TYPE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -2323,8 +2322,7 @@ const ChildrenSerisSteps = ({
               )}
             </ScrollView>
           </View>
-        ) : ContentTypes.NUMERIC === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.NUMERIC === item.type ? (
           <View style={ChildrenworkflowStyles.addInpt}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -3677,8 +3675,7 @@ const ChildrenSerisSteps = ({
               </ScrollView>
             </View>
           </View>
-        ) : ContentTypes.COMPLETEFORM === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.COMPLETEFORM === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -4064,8 +4061,7 @@ const ChildrenSerisSteps = ({
               </TouchableOpacity>
             )}
           </View>
-        ) : ContentTypes.TABLE === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.TABLE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -4383,8 +4379,7 @@ const ChildrenSerisSteps = ({
               ''
             )}
           </View>
-        ) : ContentTypes.MULTIPLECHOICE === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.MULTIPLECHOICE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -4740,8 +4735,7 @@ const ChildrenSerisSteps = ({
               </ScrollView>
             </View>
           </View>
-        ) : ContentTypes.YESNO === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.YESNO === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -5164,8 +5158,7 @@ const ChildrenSerisSteps = ({
               )}
             </ScrollView>
           </View>
-        ) : ContentTypes.CREATEEQUIPMENT === item.type ||
-          ContentTypes.CREATESERIES === item.type ? (
+        ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
             <View style={ChildrenworkflowStyles.mainItemView}>
               <View style={ChildSerisStepsStyles.ImageNameView}>
@@ -5832,6 +5825,10 @@ const ChildrenSerisSteps = ({
                 </View>
               </View>
             </View>
+          </View>
+        ) : ContentTypes.CREATESERIES === item.type ? (
+          <View>
+            <Text>Seris</Text>
           </View>
         ) : (
           <View>

@@ -177,11 +177,11 @@ const WorkflowNoteItem = ({
                 {showDeleteIcon && (
                   <TouchableOpacity
                     onPress={() => handleDeletenote(item.note_id)}>
-                    {/* // onPress={() => handleDeletenote(item.note_id)}> */}
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
+                      style={{marginTop: 5}}
                     />
                   </TouchableOpacity>
                 )}

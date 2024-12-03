@@ -1006,6 +1006,7 @@ WHERE wo.work_order_id = ?`,
       ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
       true,
     ); // Try multiple formats
+    console.log('Is valid date:', parsedDate.isValid()); // Debug validity
 
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
   };

@@ -95,6 +95,7 @@ const WoStatusUpdateModal2 = ({
       setLoading(true);
       if (newstatus === 'COMPL') {
         handleModal(!modalVisible);
+        setLoading(false);
         handleCloseModal();
         EventRegister.emit(
           'EventListener for work order status change',
