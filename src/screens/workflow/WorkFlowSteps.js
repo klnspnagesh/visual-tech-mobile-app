@@ -1161,7 +1161,7 @@ const WorkFlowSteps = ({
       textObj.setText(updatedText); // Update the text field value
 
       // Ensure the text field remains editable
-      // textObj.enableEditing();
+      textObj.enableEditing();
       // textObj.acroField.setFlag(1, false);
       // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     }
@@ -1188,7 +1188,7 @@ const WorkFlowSteps = ({
       }
 
       // Ensure the checkbox remains editable
-      // checkBoxObj.enableEditing();
+      checkBoxObj.enableEditing();
       // checkBoxObj.acroField.setFlag(1, false);
       // checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     },

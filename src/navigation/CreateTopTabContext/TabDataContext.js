@@ -167,6 +167,12 @@ export const TabDataProvider = ({children}) => {
   const resetState = () => {
     dispatch({type: 'RESET_STATE'});
   };
+  const onDeleteNote = deletedNoteId => {
+    const updatedNotes = state.serviceOrderNotes.filter(
+      note => note.note_id !== deletedNoteId,
+    );
+    dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: updatedNotes});
+  };
 
   const contextValue = useMemo(
     () => ({
@@ -184,6 +190,7 @@ export const TabDataProvider = ({children}) => {
       setmemoryBoardNote,
       setwoScheduledDate,
       setworkodrDetailsTags,
+      onDeleteNote,
       addTagToWorkodrDetailsTags,
       updateTagInWorkodrDetailsTags,
       setSelectedItem,

@@ -1,5 +1,5 @@
 import {FlatList, StyleSheet, View} from 'react-native';
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
@@ -24,6 +24,7 @@ const WorkorderList = ({
 
   return (
     <View style={styles.container}>
+      {console.log(filteredWorkOrders, 'hgfhgfhgf')}
       {filteredWorkOrders?.length > 0 ? (
         <FlatList
           data={filteredWorkOrders}
@@ -57,8 +58,5 @@ const WorkorderList = ({
 export default WorkorderList;
 
 const styles = StyleSheet.create({
-  container: {flex: 1, marginTop:7},
+  container: {flex: 1, marginTop: 7},
 });
-
-
-

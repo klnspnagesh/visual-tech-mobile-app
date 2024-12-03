@@ -159,6 +159,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     updateTagInWorkodrDetailsTags,
     selectedItem,
     setSelectedItem,
+    onDeleteNote,
   } = useTabData();
   {
     console.log(serviceOrderNotes, 'lineajdsh');
@@ -356,9 +357,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    onDeleteNote(deletedNoteId);
   };
 
   const handleClearAction = () => {

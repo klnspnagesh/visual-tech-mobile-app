@@ -85,7 +85,8 @@ export const checkStepRules = (
   const areChildrenValid = children => {
     console.log(children, 'children');
     const childrenStepCheck = children.every(
-      child => checkStepRules(child, false) && child.step_complete === 1,
+      // child => checkStepRules(child, false) && child.step_complete === 1,
+      child => child.step_complete === 1,
     );
     childrenStepCheck === true
       ? updateStepComplete(item?.workorder_step_id, false)
