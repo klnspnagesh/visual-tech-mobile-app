@@ -128,7 +128,10 @@ export const checkStepRules = (
       }
       replaceWorkflowStep(it, item);
     }
-    return true;
+    return item.notes.workorder_workflow_step_notes.length > 0 &&
+      item.attachment_list.length > 0
+      ? true
+      : false;
   } else if (!item?.step_required && item?.step_complete === 1) {
     return true;
   } else if (

@@ -162,6 +162,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedItem,
     setSelectedItem,
   } = useTabData();
+  {
+    console.log(serviceOrderNotes, 'lineajdsh');
+  }
   // const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
@@ -1317,6 +1320,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               {/* {WoData &&
               WoData?.WorkOrderDetails &&
               serviceOrderNotes?.length > 0 ? ( */}
+              {console.log(serviceOrderNotes, 'akshdjash')}
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes

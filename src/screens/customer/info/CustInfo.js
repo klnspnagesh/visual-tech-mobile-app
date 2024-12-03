@@ -234,6 +234,7 @@ const CustInfo = ({route, navigation, data}) => {
 
     try {
       const res = await getContactList(route?.params?.custItem);
+      console.log(res, 'lineakjs');
       setcustomerAllContactsList(res);
     } catch (error) {}
 
