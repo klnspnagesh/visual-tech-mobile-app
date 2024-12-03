@@ -280,7 +280,7 @@ console.log(detailnotes,'kdjfklsdffrtipreudetailnotes')
 
   const handleCustSelectedNoteId = noteObj => {
     // setLoading(true);
-    console.log(noteObj, 'aklsjflksdpieruwepru');
+
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
       reference_id: noteObj?.reference_id,

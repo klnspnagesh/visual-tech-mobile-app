@@ -64,6 +64,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [transData, setTransData] = useState([]);
+  const [techData, setTechData] = useState([]);
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -76,7 +77,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
     const id = await getUserFromStorageAsync(Strings.TECH_ID);
-    console.log(id, 'linekjh');
     settechid(id);
     getSpecificUserDetails(id); // Pass `id` to the function
     const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
@@ -86,28 +86,21 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, []);
 
   const getSpecificUserDetails = React.useCallback(id => {
-    console.log(id, 'lineajds');
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM technician where id=?',
         [id],
         (_, results) => {
-          console.log(results, 'line8787');
           if (results.rows.length > 0) {
             let techDetails = [];
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-            console.log(techDetails, 'linsdfsdeaksjdh');
-            // Handle the retrieved data here
-            // Example: setTechDetails(techDetails);
+            setTechData(techDetails);
           } else {
-            console.log('No technician found with the given ID.');
           }
         },
-        (_, error) => {
-          console.error('SQL Error:', error);
-        },
+        (_, error) => {},
       );
     });
   }, []);
@@ -194,17 +187,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <View style={styles.profileView}>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    User ID: {techid}
-                  </Text>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    Phone Number: {phone}
-                  </Text>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    Email: {email}
-                  </Text>
-                </View>
+                {techData?.map(it => (
+                  <View style={styles.profileView}>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      User ID: {techid}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Phone Number: {it?.phone}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Email: {it?.email}
+                    </Text>
+                  </View>
+                ))}
 
                 <ScrollView
                   scrollEnabled={
@@ -335,7 +330,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 28-11-2024 Fixed
+                    App Version : 02-12-2024 V2 Fixed
                   </Text>
                 </View>
               </View>
