@@ -4,6 +4,7 @@ apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'ly.img.android.sdk'
 apply plugin: 'kotlin-android'
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 imglyConfig {
     modules {
         include 'ui:text'
@@ -114,7 +115,7 @@ def jscFlavor = 'org.webkit:android-jsc:+'
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
-    compileSdkVersion rootProject.ext.compileSdkVersion
+    compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.vtmapp"
     defaultConfig {
@@ -155,7 +156,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation platform('com.google.firebase:firebase-bom:32.2.0')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
-
+    implementation project(':react-native-vector-icons')
 
 
 
@@ -168,4 +169,3 @@ dependencies {
 
 
 
-apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
