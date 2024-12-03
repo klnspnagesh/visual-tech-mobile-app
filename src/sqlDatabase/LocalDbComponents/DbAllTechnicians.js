@@ -11,8 +11,8 @@ export const localdbAllTechnicians = async () => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT OR REPLACE INTO technician(id, name, email) VALUES (?, ?, ?)',
-          [item.id, item.name, item.email],
+          'INSERT OR REPLACE INTO technician(id, name, email,phone) VALUES (?, ?, ?,?)',
+          [item?.id, item?.name, item?.email, item?.phone],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
             } else {

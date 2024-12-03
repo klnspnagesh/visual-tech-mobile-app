@@ -631,6 +631,7 @@ const woresponse = async sono => {
 // }; // add try and catch block to return exception
 
 export const woresponseNonComplited = async (sono, stepCompleted) => {
+  console.log(sono, stepCompleted, 'skdjfh');
   try {
     let workorderWorkflowResponse = [];
     let workordworkflowarray = [];
@@ -781,9 +782,11 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
               resallowCustomerView: true,
               step_complete: wostepitem?.step_complete,
+              series_number: wostepitem?.series_number, //added newly
+              line_number: wostepitem?.line_number, //added newly
             });
           });
-
+          console.log('line788', workflow_steps);
           await Promise.all(setPromises);
           // ... (Rest of your code)
 
@@ -818,7 +821,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               color: tagdetail.color || '',
             })),
             work_order_steps: work_order_step,
-            Workflows_steps: workflow_steps,
+            Workflows_steps: HandleSeriesSubArr(workflow_steps),
             Equipments: woEquipment,
           });
         }
@@ -1033,6 +1036,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             })),
             work_order_steps: work_order_step,
             intial_Workflows_steps: workflow_steps,
+            Workflows_steps: workflow_steps,
             Workflows_steps: HandleSeriesSubArr(workflow_steps),
             Equipments: woEquipment,
           });

@@ -82,7 +82,7 @@ const CustomerModal = ({
                           fontSize,
                           orientation,
                         )}
-                        text={customerItem?.Customer?.name}
+                        text={customerItem?.contact?.name}
                       />
                     </View>
 
@@ -112,6 +112,10 @@ const CustomerModal = ({
                       </Text>
                     </View>
                   )} */}
+
+                  {/* <View>
+                    <Text>{customerItem?.contact?.description}</Text>
+                  </View> */}
 
                   <View>
                     <View

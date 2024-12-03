@@ -109,9 +109,44 @@ const CustInfo = ({route, navigation, data}) => {
 
   let orientation = HandleModeChange();
 
-  const handleCustomerSelectedNoteId = noteId => {
-    setSelectedNoteId2(noteId);
+  // const handleCustomerSelectedNoteId = noteId => {
+  //   setSelectedNoteId2(noteId);
+  // };
+
+  const handleCustomerSelectedNoteId = noteObj => {
+    const targetObj = {
+      work_order_id: noteObj?.workorder_id,
+      reference_id: noteObj?.reference_id,
+      reference_type: noteObj?.reference_type,
+      uuid_id: noteObj?.uuid_id,
+      created_date: noteObj?.created_date,
+      title: noteObj?.title,
+      modified_date: noteObj?.modified_date,
+      modified_by: noteObj?.modified_by,
+      transaction_id: noteObj?.transaction_id,
+      created_by: noteObj?.created_by,
+      notes: noteObj?.notes,
+      type: noteObj?.type,
+      note_id: noteObj?.id,
+    };
+    setSelectedNoteId2(noteObj?.id);
+    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
+  React.useEffect(() => {
+    const fetchCustomerNotes = async () => {
+      try {
+        const customerNotesRes = await findByCustomerId(
+          route?.params?.custItem,
+          notesTagsTypes.customer,
+        );
+        setCustomerNotesData(customerNotesRes);
+      } catch (error) {
+        console.error('Error fetching customer notes:', error);
+      }
+    };
+
+    fetchCustomerNotes();
+  }, [route?.params?.custItem, customerNotesData]);
 
   const funExpand = item => {
     switch (item) {
@@ -185,11 +220,11 @@ const CustInfo = ({route, navigation, data}) => {
 
             setCustomerData(customerData);
 
-            let customerNotesRes = await findByCustomerId(
-              route?.params?.custItem,
-              notesTagsTypes.customer,
-            );
-            setCustomerNotesData(customerNotesRes);
+            // let customerNotesRes = await findByCustomerId(
+            //   route?.params?.custItem,
+            //   notesTagsTypes.customer,
+            // );
+            // setCustomerNotesData(customerNotesRes);
           } else {
           }
         },

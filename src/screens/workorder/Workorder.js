@@ -380,6 +380,7 @@ const Workorder = ({navigation, route}) => {
 
   const onRefresh = async (startDate, endDate) => {
     setisRefreshing(true);
+    isFirstLoad.current = true;
     filterWorkOrdersByDateRange(startDate, endDate);
     // const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     // // const Wores = await fetchWoList(techId);

@@ -433,15 +433,23 @@ const EquipementUI = ({
           // 'set' indicates the user selected a date
           const formattedDate = date.toLocaleDateString(); // Format the date if needed
           // setSelectedDate(formattedDate);
-          // const updatedFields = getAddFields?.map((field, i) => {
-          //   return i === index ? {...field, value: formattedDate} : field;
-          // });
+          setAdditionalFields(prevValues => {
+            const updatedFields = prevValues.map(field => {
+              if (field.field_id === item?.field_id) {
+                return {
+                  ...field,
+                  value: formattedDate,
+                };
+              }
+              return field;
+            });
+            const higlitField = emptyRequiredFields.filter(
+              it => it !== item?.field_id,
+            );
 
-          // setDynamicFieldErrors(prevState => ({
-          //   ...prevState,
-          //   [field_id]: false,
-          // }));
-
+            setEmptyRequiredFields(higlitField);
+            return updatedFields;
+          });
           // setgetAddFields(updatedFields);
         } else if (event.type === 'dismissed') {
         }
@@ -465,28 +473,84 @@ const EquipementUI = ({
               )}
             </View>
           </View>
-
-          {/* <View>
-            <Text style={{textAlign: 'center'}}>:</Text>
-          </View> */}
         </View>
+        {item.control_type !== 'date' ? (
+          <TextInput
+            style={styles.addInputStyle(
+              emptyRequiredFields,
+              item?.field_id,
+              fontSize,
+            )}
+            placeholder={
+              item.control_type === 'numeric'
+                ? 'Enter Numeric Value'
+                : item.control_type === 'integer'
+                ? 'Enter Numbers'
+                : item.control_type === 'string'
+                ? 'Enter Text'
+                : item.control_type === 'date'
+                ? 'Select Date'
+                : 'Enter Value'
+            }
+            keyboardType={
+              item.control_type === 'numeric'
+                ? 'numeric'
+                : item.control_type === 'integer'
+                ? 'phone-pad'
+                : 'default'
+            }
+            value={item?.value}
+            onChangeText={text => onChangeTextHandler(text, item)}
+          />
+        ) : (
+          <View>
+            <TouchableOpacity
+              onPress={() =>
+                showDatePicker(
+                  index,
+                  item.field_id,
+                  // text,
+                  item,
+                )
+              }
+              style={styles.addInputStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}>
+              <View
+                style={{
+                  flexDirection: 'row', // Align items horizontally
+                  // justifyContent: 'center',
+                  // alignItems: 'center',
+                  height: 36,
+                  marginTop: 5,
+                  width: (WINDOWWIDTH * 95) / 100,
+                }}>
+                <Icon name="calendar" size={18} color="gray" />
+                <Text style={{marginRight: 8}}>
+                  {' '}
+                  {/* Add margin for spacing */}
+                  {item?.value ? item.value : 'Select Date'}
+                </Text>
 
-        <TextInput
-          style={styles.addInputStyle(
-            emptyRequiredFields,
-            item?.field_id,
-            fontSize,
-          )}
-          // placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          keyboardType={
-            item.control_type === 'numeric' || item.control_type === 'integer'
-              ? 'numeric'
-              : 'default'
-          }
-          value={item?.value}
-          onChangeText={text => onChangeTextHandler(text, item)}
-        />
+                {/* Adjust icon size and color */}
+              </View>
+              {/* <View
+                                            style={{
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                              height: 36,
+                                            }}>
+                                            <Text>
+                                              {item?.value
+                                                ? item.value
+                                                : 'Select Date'}
+                                            </Text>
+                                          </View> */}
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
@@ -530,9 +594,7 @@ const EquipementUI = ({
 
       setImage(true);
       setscanData(dataI.uri);
-      // await recognizeText(dataI.uri);
       handleclose();
-      // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
           <Image source={{uri: data.uri}} />
@@ -541,7 +603,6 @@ const EquipementUI = ({
     } catch (error) {}
   };
   const convertToDateFormat = date => {
-    console.log('Input date:', date); // Debug input
     if (!date) return ''; // Handle null/undefined
 
     // Adjust parsing based on the actual format
@@ -550,7 +611,6 @@ const EquipementUI = ({
       ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
       true,
     ); // Try multiple formats
-    console.log('Is valid date:', parsedDate.isValid()); // Debug validity
 
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
   };

@@ -30,6 +30,7 @@ import {
 } from '../../services/WorkFlowService';
 import {
   ADDEQUIPMENT,
+  ContentTypes,
   CREATEEQUIPMENT,
   EquipmentWorkFlows_Values,
   notesTagsTypes,
@@ -610,7 +611,7 @@ const WorkFlow = ({
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
       setLoading(true);
-      console.log(val, id, type, 'skdgfjghdsfjhgsdf');
+
       try {
         if (type === 'single') {
           const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
@@ -619,7 +620,7 @@ const WorkFlow = ({
             false,
             val,
           );
-          console.log(workflowRes, 'line621');
+
           setWorkflowIds(extractIds(workflowRes));
 
           setworkflows(workflowRes[0]);
@@ -627,7 +628,7 @@ const WorkFlow = ({
         } else if (type === 'all') {
           const WwflowsRes = [];
           const woresult = await woresponse(sono);
-          console.log(woresult, 'line6629');
+
           for (const workflow of woresult[0]) {
             let workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
               sono,
@@ -635,7 +636,7 @@ const WorkFlow = ({
               false,
               val,
             );
-            console.log(workflowRes, 'line63666');
+
             WwflowsRes.push(workflowRes[0]);
           }
 
@@ -648,7 +649,10 @@ const WorkFlow = ({
           //     setworkflows(woresult[0]);
           //   })
           //   .catch(error => {});
-          setSoftRefersh(true);
+          // setSoftRefersh(true);
+          // checkAndUpdateData();
+          await getWoResponse();
+          // setLoading(false);
         } else if (type === 'header' && val === false) {
           await woresponseNonComplited(sono, false)
             .then(woresult => {
@@ -1280,8 +1284,14 @@ const WorkFlow = ({
                               style={{
                                 paddingHorizontal: 5,
                                 width: '100%',
-                                borderWidth: hasChildren ? 3 : 0,
-                                borderColor: hasChildren ? '#d9d9d9' : '',
+                                borderWidth:
+                                  item.type === ContentTypes.CREATESERIES
+                                    ? 3
+                                    : 0,
+                                borderColor:
+                                  item.type === ContentTypes.CREATESERIES
+                                    ? '#d9d9d9'
+                                    : '',
                                 borderRadius: 10,
                                 marginBottom: 5,
                               }}>

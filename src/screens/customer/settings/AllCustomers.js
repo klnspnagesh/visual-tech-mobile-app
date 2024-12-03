@@ -129,9 +129,8 @@ const AllCustomers = ({route, navigation}) => {
 
   // Handle customer press
   const handleCustomerPress = async item => {
-    console.time('entered');
     const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
-    console.timeEnd('entered');
+
     const contactIdToMatch = primaryById.data[0].contact_id;
     const contactsArray = primaryById.data[0].contact;
 

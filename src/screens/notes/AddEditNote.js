@@ -330,7 +330,6 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isCustomerNotes) {
-          console.log(res, 'skjdhf');
           if (res?.success) {
             handleCustomerSelectedNoteId(res?.data?.note);
 
@@ -338,7 +337,7 @@ const AddEditNote = ({navigation, route}) => {
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
             // );
-            console.log(custNo, 'isCustomerNotes', sono);
+
             setDiscription('');
             setTitle('');
             SubNavigation({
@@ -598,7 +597,7 @@ const AddEditNote = ({navigation, route}) => {
             ? route?.params?.i?.workorder_step_id
             : route?.params?.item?.reference_id, //refID
         );
-        console.log(res, 'skdjasdhfksdjh');
+
         route.params.addNoteForStepSoftReload(res?.data?.notesResponse);
         navigation.goBack();
       } else {
