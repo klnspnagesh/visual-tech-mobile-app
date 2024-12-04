@@ -958,6 +958,7 @@ const MemoryBoardModalPreview = ({
                                 </Text>
                               </View>
                             </TouchableOpacity>
+
                             {eqptinfo === true ? null : (
                               <TouchableOpacity
                                 onPress={() => {

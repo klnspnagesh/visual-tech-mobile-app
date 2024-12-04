@@ -102,13 +102,6 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
   return (
     <View>
-      {console.log(
-        fontSize,
-        iconSize,
-        'fontSizeChangefontSizeChange',
-        fontSizeChange,
-        iconSizeChange,
-      )}
       <Modal
         animationType={textManagerModalValues.Fade}
         supportedOrientations={['portrait', 'landscape']}

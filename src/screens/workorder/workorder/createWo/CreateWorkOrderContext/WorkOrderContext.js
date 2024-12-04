@@ -8,13 +8,14 @@ const initialState = {
   data: {},
   contactListModalStatus: false,
   timePickerStatus: false,
+  addfieldsDatePickerStatus: false,
   datePickerStatus: false,
   mediaStatus: false,
   duplicateModalStatus: false,
-  workFlowModal:false,
-  workFlowStatus:false,
-  WfConformClick:false,
-  transactionProcess:false,
+  workFlowModal: false,
+  workFlowStatus: false,
+  WfConformClick: false,
+  transactionProcess: false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -30,8 +31,7 @@ const WorkOrderProvider = ({children}) => {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
         };
-        const url =
-          `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
+        const url = `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
         const response = await fetch(url, {
           method: 'GET',
           headers: headers,
@@ -72,6 +72,13 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+  const handleAddFieldDateModal = () => {
+    dispatch({
+      type: 'ADDFIELDDATE_STATUS_CHANGE',
+      payload: !state.addfieldsDatePickerStatus,
+    });
+  };
+
   const handleMediaModal = () => {
     dispatch({
       type: 'MEDIAMODAL_STATUS_CHANGE',
@@ -82,7 +89,7 @@ const WorkOrderProvider = ({children}) => {
   const handleDuplicateModal = () => {
     dispatch({
       type: 'DUPMODAL_STATUS_CHANGE',
-      payload:!state.duplicateModalStatus,
+      payload: !state.duplicateModalStatus,
     });
   };
 
@@ -110,7 +117,6 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
-
   return (
     <WorkOrderContext.Provider
       value={{
@@ -118,6 +124,7 @@ const WorkOrderProvider = ({children}) => {
         handleContactModal,
         handleTimePickerModal,
         handleDatePickerModal,
+        handleAddFieldDateModal,
         handleMediaModal,
         handleDuplicateModal,
         handleWorkFlowModalOpen,

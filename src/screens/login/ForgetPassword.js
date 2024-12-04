@@ -93,7 +93,7 @@ const ForgetPassword = ({navigation}) => {
         navigation: navigation,
       });
       handleHideResetPin();
-      console.log('response,,,>', response);
+
       Alert.alert(response.reason);
     } catch (error) {
       setEmailError(error.message);

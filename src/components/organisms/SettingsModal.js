@@ -189,9 +189,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 </View>
                 {techData?.map(it => (
                   <View style={styles.profileView}>
-                    <Text style={styles.profileInfo(fontSize)}>
+                    {/* <Text style={styles.profileInfo(fontSize)}>
                       User ID: {techid}
-                    </Text>
+                    </Text> */}
                     <Text style={styles.profileInfo(fontSize)}>
                       Phone Number: {it?.phone}
                     </Text>
@@ -330,7 +330,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 03-12-2024 main
+                    App Version : 04-12-2024 V2 main
                   </Text>
                 </View>
               </View>
