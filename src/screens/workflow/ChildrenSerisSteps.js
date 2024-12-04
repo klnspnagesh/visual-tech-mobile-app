@@ -782,6 +782,7 @@ const ChildrenSerisSteps = ({
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
         }
+        forwardworkflowfun(it);
       });
     } catch (error) {}
   };
@@ -3490,7 +3491,8 @@ const ChildrenSerisSteps = ({
                         )
                       }
                       value={item.content_note}
-                      onBlur={() => addinputFunction(item, text, '')}
+                      // onBlur={() => addinputFunction(item, text, '')}
+                      onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
                     />

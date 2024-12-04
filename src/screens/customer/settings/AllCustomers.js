@@ -136,7 +136,7 @@ const AllCustomers = ({route, navigation}) => {
 
     if (contactIdToMatch !== null && contactsArray.length > 0) {
       const isMatch = contactsArray.find(
-        contact => contact.contact_id === contactIdToMatch && contact,
+        contact => contact?.contact_id === contactIdToMatch && contact,
       );
       await Promise.all([
         saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
@@ -145,7 +145,7 @@ const AllCustomers = ({route, navigation}) => {
       route.params.getUserFromStorage(item);
       navigation.goBack();
     } else {
-      Alert.alert('Prensently no contacts available for this customer.');
+      Alert.alert('Presently no contacts available for this customer.');
     }
   };
 

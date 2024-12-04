@@ -1052,11 +1052,19 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </View>
                         {/* </TouchableOpacity> */}
                         <View style={WoDetailsStyles.custText}>
+                          {console.log(contactDisplayObj, 'lineashgd')}
                           <Text style={CreateWoUiStyles.ContactText(fontSize)}>
                             {' '}
-                            {WoData?.WorkOrderDetails
+                            {/* {WoData?.WorkOrderDetails
                               ? contactDisplayObj?.name
-                              : ''}
+                              : ''} */}
+                            {WoData?.WorkOrderDetails &&
+                            contactDisplayObj?.first_name !== null &&
+                            contactDisplayObj?.last_name !== null
+                              ? `${contactDisplayObj?.first_name || ''} ${
+                                  contactDisplayObj?.last_name || ''
+                                }`.trim()
+                              : contactDisplayObj?.name}
                           </Text>
 
                           <Text style={CreateWoUiStyles.PhoneText(fontSize)}>

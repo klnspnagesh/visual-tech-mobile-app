@@ -47,6 +47,9 @@ const CustomerModal = ({
   // params,
   customerItem,
 }) => {
+  {
+    console.log(customerItem, 'line98787687');
+  }
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;
@@ -82,7 +85,14 @@ const CustomerModal = ({
                           fontSize,
                           orientation,
                         )}
-                        text={customerItem?.contact?.name}
+                        text={
+                          customerItem?.contact?.name
+                            ? customerItem.contact.name
+                            : customerItem?.contact?.first_name &&
+                              customerItem?.contact?.last_name
+                            ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
+                            : ''
+                        }
                       />
                     </View>
 
@@ -113,9 +123,15 @@ const CustomerModal = ({
                     </View>
                   )} */}
 
-                  {/* <View>
-                    <Text>{customerItem?.contact?.description}</Text>
-                  </View> */}
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                    }}>
+                    <Text
+                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
+                      {customerItem?.contact?.note}
+                    </Text>
+                  </View>
 
                   <View>
                     <View

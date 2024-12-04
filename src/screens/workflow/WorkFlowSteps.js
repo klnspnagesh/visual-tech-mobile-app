@@ -147,7 +147,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'line14444');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -206,7 +205,7 @@ const WorkFlowSteps = ({
   const [localdbnotes, setlocaldbnotes] = React.useState(
     item?.notes?.workorder_workflow_step_notes,
   );
-  console.log(localdbnotes, 'sldkjfhskdjh');
+
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -739,7 +738,6 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(inputitem, addInput, inputFrom, 'line742');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -881,7 +879,7 @@ const WorkFlowSteps = ({
     // Replace the first element of workorder_workflow_step_notes with res
     item.notes.workorder_workflow_step_notes[0] = res;
     // Set localdbnotes to the updated value
-    console.log(item.notes.workorder_workflow_step_notes, 'skdjfgsdhg');
+
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
@@ -3247,7 +3245,6 @@ const WorkFlowSteps = ({
                       }
                       value={item.content_note}
                       onPressOut={() => {
-                        console.log('onPressOut triggered');
                         addinputFunction(item, text, '');
                       }}
                       placeholder="Enter value"

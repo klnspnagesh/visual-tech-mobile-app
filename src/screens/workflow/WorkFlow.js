@@ -257,6 +257,26 @@ const WorkFlow = ({
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+    } else if (
+      item.type === ContentTypes.CREATESERIES &&
+      item?.children.length > 0
+    ) {
+      const incompleteChildren = item?.children?.filter(
+        child => child.step_complete !== 1,
+      );
+
+      if (incompleteChildren.length > 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+
+        // Generate a bullet list of incomplete steps
+        const incompleteSteps = incompleteChildren
+          .map(child => `* ${child.name}.`)
+          .join('\n');
+
+        AttachContentRules.push(
+          `Series Steps are incomplete:\n${incompleteSteps}`,
+        );
+      }
     }
 
     setErrorMsg(AttachContentRules);

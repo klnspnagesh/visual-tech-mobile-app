@@ -486,6 +486,7 @@ export default {
   MEDIA_LAST_NAME: 'Please enter last name',
   MEDIA_PHONE_NUMBER: 'Please enter phone number',
   MEDIA_EMAIL: 'Please enter email',
+  MEDIA_DESCRIPTION: 'Please enter description',
   SPONSOR: 'Sponsor',
 
   //Validation Messages

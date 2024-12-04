@@ -54,6 +54,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const EquipementUI = ({
   data,
@@ -69,6 +70,8 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
+  const ContextData = WorkOrderUseContext();
+  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -114,6 +117,7 @@ const EquipementUI = ({
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
   const [warrantyDate, setWarrantyDate] = useState('');
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
@@ -426,35 +430,60 @@ const EquipementUI = ({
   };
 
   const showDatePicker = (index, field_id, item) => {
-    DateTimePickerAndroid.open({
-      value: new Date(),
-      onChange: (event, date) => {
-        if (event.type === 'set' && date) {
-          // 'set' indicates the user selected a date
-          const formattedDate = date.toLocaleDateString(); // Format the date if needed
-          // setSelectedDate(formattedDate);
-          setAdditionalFields(prevValues => {
-            const updatedFields = prevValues.map(field => {
-              if (field.field_id === item?.field_id) {
-                return {
-                  ...field,
-                  value: formattedDate,
-                };
-              }
-              return field;
-            });
-            const higlitField = emptyRequiredFields.filter(
-              it => it !== item?.field_id,
-            );
+    setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
 
-            setEmptyRequiredFields(higlitField);
-            return updatedFields;
-          });
-          // setgetAddFields(updatedFields);
-        } else if (event.type === 'dismissed') {
+    handleAddFieldDateModal();
+    // DateTimePickerAndroid.open({
+    //   value: new Date(),
+    //   onChange: (event, date) => {
+    //     if (event.type === 'set' && date) {
+    //       // 'set' indicates the user selected a date
+    //       const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    //       // setSelectedDate(formattedDate);
+    //       setAdditionalFields(prevValues => {
+    //         const updatedFields = prevValues.map(field => {
+    //           if (field.field_id === item?.field_id) {
+    //             return {
+    //               ...field,
+    //               value: formattedDate,
+    //             };
+    //           }
+    //           return field;
+    //         });
+    //         const higlitField = emptyRequiredFields.filter(
+    //           it => it !== item?.field_id,
+    //         );
+
+    //         setEmptyRequiredFields(higlitField);
+    //         return updatedFields;
+    //       });
+    //       // setgetAddFields(updatedFields);
+    //     } else if (event.type === 'dismissed') {
+    //     }
+    //   },
+    //   mode: 'date',
+    // });
+  };
+
+  const handleAddDateConfirm = date => {
+    const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    setAdditionalFields(prevValues => {
+      const updatedFields = prevValues.map(field => {
+        if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+          return {
+            ...field,
+            value: formattedDate,
+          };
         }
-      },
-      mode: 'date',
+        return field;
+      });
+      const higlitField = emptyRequiredFields.filter(
+        it => it !== selectedAddFieldDate?.item?.field_id,
+      );
+
+      setEmptyRequiredFields(higlitField);
+      handleAddFieldDateModal();
+      return updatedFields;
     });
   };
 
@@ -1224,6 +1253,13 @@ const EquipementUI = ({
           onConfirm={handleDateConfirmWarranty}
           // maximumDate={maxDate}
           onCancel={() => handleDatePickerModalWarranty()}
+        />
+        <DateTimePickerModal
+          isVisible={addfieldsDatePickerStatus}
+          mode={Strings.DATEE}
+          // date={new Date()} // Set the current time as default
+          onConfirm={handleAddDateConfirm}
+          onCancel={() => handleAddFieldDateModal()}
         />
       </ScrollView>
     </View>

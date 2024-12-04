@@ -111,6 +111,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [assignmentsarary, setassignmentsarary] = useState([]);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
@@ -133,6 +134,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     timePickerStatus,
     handleDatePickerModal,
     datePickerStatus,
+    handleAddFieldDateModal,
+    addfieldsDatePickerStatus,
   } = ContextData;
 
   const [visibleAI, setVisibleAI] = React.useState(false);
@@ -475,28 +478,46 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // };
 
   const showDatePicker = (index, field_id, item) => {
-    DateTimePickerAndroid.open({
-      value: new Date(),
-      onChange: (event, date) => {
-        if (event.type === 'set' && date) {
-          // 'set' indicates the user selected a date
-          const formattedDate = date.toLocaleDateString(); // Format the date if needed
-          setSelectedDate(formattedDate);
-          const updatedFields = getAddFields?.map((field, i) => {
-            return i === index ? {...field, value: formattedDate} : field;
-          });
+    setSelectedAddFieldDate({index: index, field_id: field_id});
+    console.log('askldfjlksdjf', addfieldsDatePickerStatus);
+    handleAddFieldDateModal();
+    // DateTimePickerAndroid.open({
+    //   value: new Date(),
+    //   onChange: (event, date) => {
+    //     if (event.type === 'set' && date) {
+    //       // 'set' indicates the user selected a date
+    //       const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    //       setSelectedDate(formattedDate);
+    //       const updatedFields = getAddFields?.map((field, i) => {
+    //         return i === index ? {...field, value: formattedDate} : field;
+    //       });
+    //       setDynamicFieldErrors(prevState => ({
+    //         ...prevState,
+    //         [field_id]: false,
+    //       }));
+    //       setgetAddFields(updatedFields);
+    //     } else if (event.type === 'dismissed') {
+    //     }
+    //   },
+    //   mode: 'date',
+    // });
+  };
 
-          setDynamicFieldErrors(prevState => ({
-            ...prevState,
-            [field_id]: false,
-          }));
-
-          setgetAddFields(updatedFields);
-        } else if (event.type === 'dismissed') {
-        }
-      },
-      mode: 'date',
+  const handleAddDateConfirm = date => {
+    const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    setSelectedDate(formattedDate);
+    const updatedFields = getAddFields?.map((field, i) => {
+      return i === selectedAddFieldDate?.index
+        ? {...field, value: formattedDate}
+        : field;
     });
+
+    setDynamicFieldErrors(prevState => ({
+      ...prevState,
+      [selectedAddFieldDate.field_id]: false,
+    }));
+    handleAddFieldDateModal();
+    setgetAddFields(updatedFields);
   };
   const getAdditionalFields = React.useCallback(async () => {
     // Alert.alert('clicked');
@@ -1945,6 +1966,9 @@ WHERE wo.work_order_id = ?`,
                                               fontSize,
                                             )}>
                                             {customerContact?.name}
+                                            {customerContact?.name
+                                              ? customerContact?.name
+                                              : `${customerContact.first_name} ${customerContact.last_name}`}
                                           </Text>
                                           <Text
                                             style={CreateWoUiStyles.headingPhoneText(
@@ -2098,7 +2122,6 @@ WHERE wo.work_order_id = ?`,
                                             showDatePicker(
                                               index,
                                               item.field_id,
-                                              // text,
                                               item,
                                             )
                                           }>
@@ -2206,6 +2229,14 @@ WHERE wo.work_order_id = ?`,
           // date={new Date()} // Set the current time as default
           onConfirm={handleTimeConfirm}
           onCancel={() => handleTimePickerModal()}
+        />
+
+        <DateTimePickerModal
+          isVisible={addfieldsDatePickerStatus}
+          mode={Strings.DATEE}
+          // date={new Date()} // Set the current time as default
+          onConfirm={handleAddDateConfirm}
+          onCancel={() => handleAddFieldDateModal()}
         />
 
         <CreateContactModal
