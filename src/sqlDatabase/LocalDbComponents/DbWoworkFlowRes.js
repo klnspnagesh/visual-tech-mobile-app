@@ -115,10 +115,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log(
-            workordersteparray,
-            'workordersteparrayworkordersteparray',
-          );
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -631,7 +628,6 @@ const woresponse = async sono => {
 // }; // add try and catch block to return exception
 
 export const woresponseNonComplited = async (sono, stepCompleted) => {
-  console.log(sono, stepCompleted, 'skdjfh');
   try {
     let workorderWorkflowResponse = [];
     let workordworkflowarray = [];
@@ -786,7 +782,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               line_number: wostepitem?.line_number, //added newly
             });
           });
-          console.log('line788', workflow_steps);
+
           await Promise.all(setPromises);
           // ... (Rest of your code)
 
@@ -850,7 +846,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         workordworkflowarray = result;
       })
       .catch(error => {});
-    console.log(workordworkflowarray, 'line847');
+
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
@@ -1041,10 +1037,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             Equipments: woEquipment,
           });
         }
-        console.log(
-          workorderWorkflowResponse,
-          'workorderWorkflowResponseworkorderWorkflowResponse',
-        );
+
         return workorderWorkflowResponse;
       }),
     );

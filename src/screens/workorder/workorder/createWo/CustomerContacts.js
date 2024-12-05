@@ -257,11 +257,16 @@ const CustomerContacts = ({route, navigation}) => {
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        // ListEmptyComponent={() => (
-        //   <View style={styles.noResultsContainer}>
-        //     <Text>No results found</Text>
-        //   </View>
-        // )}
+        ListEmptyComponent={() => (
+          <View
+            style={{
+              flex: 1, // To occupy the full space
+              justifyContent: 'center', // Centers vertically
+              alignItems: 'center', // Centers horizontally}}>
+            }}>
+            <Text style={{textAlign: 'center'}}>No Contacts found</Text>
+          </View>
+        )}
       />
 
       <CreateContactModal
@@ -319,6 +324,7 @@ const styles = StyleSheet.create({
   }),
   borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   noResultsContainer: {
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },

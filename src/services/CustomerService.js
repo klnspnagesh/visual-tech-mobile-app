@@ -102,7 +102,7 @@ export const CustomerContactAsyn = async data => {
       throw new Error('error create contact');
     }
     const responseData = await response.json();
-    console.log(responseData, 'lineakohd');
+
     return responseData;
   } catch (error) {
     throw error;

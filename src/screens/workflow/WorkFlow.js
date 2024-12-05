@@ -116,8 +116,8 @@ const WorkFlow = ({
     // expandedLabel,
     // workflows,
     // setworkflows,
-    loading,
-    setLoading,
+    // loading,
+    // setLoading,
     initialLoading,
     setInitialLoading,
     getFlagForTabRender,
@@ -128,7 +128,7 @@ const WorkFlow = ({
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  // const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(true);
   //const [initialLoading, setInitialLoading] = useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
@@ -418,11 +418,11 @@ const WorkFlow = ({
       }
 
       setLoading(false);
-      setInitialLoading(false);
+      //setInitialLoading(false);
     } catch (error) {
       console.error('Error in getWoResponse:', error);
       setLoading(false);
-      setInitialLoading(false);
+      //setInitialLoading(false);
     }
   }, [sono]);
 
@@ -458,16 +458,31 @@ const WorkFlow = ({
     resetFlagForTabRender();
   }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
-  useFocusEffect(
-    useCallback(() => {
-      checkAndUpdateData();
-    }, [workflows]),
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     checkAndUpdateData();
+  //   }, [workflows]),
+  // );
 
-  useEffect(() => {
-    const isInitialLoading = loading && workflows.length === 0;
-    setInitialLoading(isInitialLoading);
-  }, [loading, workflows.length]);
+  // useEffect(() => {
+  //   const isInitialLoading = loading && workflows.length === 0;
+  //   setInitialLoading(isInitialLoading);
+  // }, [loading, workflows.length]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      checkMemoryBoard();
+      setServiceId('');
+      setEquipmentId('');
+      setWorkflowId('');
+
+      softRefersh && getWoResponse();
+      return () => {};
+      // getWorkFlows();
+      // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [getWoResponse, softRefersh]),
+  );
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
@@ -950,7 +965,7 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {initialLoading ? (
+      {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
@@ -958,7 +973,7 @@ const WorkFlow = ({
         <View>
           {workflows?.length > 0 ? (
             <View>
-              {loading && <OverlayLoader visible={true} />}
+              {/* {loading && <OverlayLoader visible={true} />} */}
 
               {workflows?.map((it, index) => (
                 <View
@@ -966,7 +981,6 @@ const WorkFlow = ({
                   style={
                     workflows?.length - 1 === index ? Colors.INWHITE : null
                   }>
-                  {console.log(it, 'skjdhfskjdhsjdg')}
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>

@@ -6,7 +6,6 @@ import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
-  console.log(Type, 'line09asd0909', custContact);
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     try {
@@ -39,7 +38,6 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 custContact?.contact_id || 0,
               ],
               (_, results) => {
-                console.log(results, 'linekshd');
                 resolve(results);
               },
               (_, error) => {
@@ -75,7 +73,6 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 custContact?.last_name || '',
               ],
               (_, results) => {
-                console.log(results, 'linekhagsd');
                 resolve(results);
               },
               (_, error) => {

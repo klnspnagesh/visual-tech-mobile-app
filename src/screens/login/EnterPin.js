@@ -118,34 +118,45 @@ const EnterPin = ({navigation, route}) => {
   }, []);
 
   const refreshTokenFunction = async () => {
-    const network = await InternetConnectionCheck();
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync(Strings.PSWD);
-    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-    if (user && pswd && company_Id) {
-      const res = await loginAsync(user, pswd, company_Id);
-      if (network) {
-        if (res.success === true) {
-          await insertWorkFlowlistFn();
-          await localdbStepSummary();
-          await localdbStepChoice();
-          await localEquipAndManufactureTypes();
-          await localdbSponsor();
-          await localdbSponsorMaintanance();
-          // Continue with the rest of your code here
+    try {
+      const network = await InternetConnectionCheck();
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+
+      if (user && pswd && company_Id) {
+        const res = await loginAsync(user, pswd, company_Id);
+
+        if (network && res.success === true) {
+          // Execute these methods in the background
+          Promise.all([
+            insertWorkFlowlistFn(),
+            localdbStepSummary(),
+            localdbStepChoice(),
+            localEquipAndManufactureTypes(),
+            localdbSponsor(),
+            localdbSponsorMaintanance(),
+          ])
+            .then(() => {
+              console.log('Background tasks completed successfully.');
+            })
+            .catch(error => {
+              console.error('Error in background tasks:', error);
+            });
+        }
+
+        // Proceed with navigation immediately
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
         }
       }
-
-      // } else {
-      if (res.user_name === user && res.password === pswd) {
-        SubNavigation({
-          to: Strings.HOMEPAGE,
-          params: user,
-          navigation: navigation,
-        });
-      }
+    } catch (error) {
+      console.error('Error in refreshTokenFunction:', error);
     }
-    // }
   };
 
   const finishProcess = async () => {

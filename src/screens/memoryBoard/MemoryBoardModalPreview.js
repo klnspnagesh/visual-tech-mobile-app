@@ -1069,6 +1069,7 @@ const MemoryBoardModalPreview = ({
                               Customer # : {preview?.reference_id}
                             </Text>
                             <Text
+                              numberOfLines={1}
                               style={{
                                 marginRight: 10,
                                 fontFamily: FontsFamily.SOFIAPROMEDIUM,

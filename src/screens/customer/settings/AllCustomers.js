@@ -128,26 +128,65 @@ const AllCustomers = ({route, navigation}) => {
   // };
 
   // Handle customer press
+  // const handleCustomerPress = async item => {
+  //   console.log(item, 'lineakjsdh');
+  //   const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
+  //   console.log(primaryById, 'aksjdhkajsg');
+  //   // const contactIdToMatch = primaryById.data[0].contact_id;
+  //   const contactIdToMatch = primaryById?.data[0]?.contact_id || null;
+  //   const contactsArray = primaryById.data[0].contact;
+
+  //   // if (contactIdToMatch !== null && contactsArray.length > 0) {
+  //   const isMatch = contactsArray.find(
+  //     contact => contact?.contact_id === contactIdToMatch && contact,
+  //   );
+  //   await Promise.all([
+  //     saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+  //     saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID'),
+  //   ]);
+  //   route.params.getUserFromStorage(item);
+  //   navigation.goBack();
+  //   // } else {
+  //   //   Alert.alert('Presently no contacts available for this customer.');
+  //   // }
+  // };
+
   const handleCustomerPress = async item => {
-    const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
+    try {
+      const primaryById = await getCustomerPrimaryContactbyId(item.customer_id);
 
-    const contactIdToMatch = primaryById.data[0].contact_id;
-    const contactsArray = primaryById.data[0].contact;
+      const contactIdToMatch = primaryById?.data[0]?.contact_id || null; // Handle null cases
+      const contactsArray = primaryById?.data[0]?.contact || [];
 
-    if (contactIdToMatch !== null && contactsArray.length > 0) {
-      const isMatch = contactsArray.find(
-        contact => contact?.contact_id === contactIdToMatch && contact,
-      );
+      let contactToSave = null;
+
+      if (contactIdToMatch && contactsArray.length > 0) {
+        const isMatch = contactsArray.find(
+          contact => contact?.contact_id === contactIdToMatch,
+        );
+        contactToSave = isMatch?.contact_id || null; // Handle case where match is not found
+      }
+
+      // Save in local storage
       await Promise.all([
         saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
-        saveUserInLocalStorageAsync(isMatch.contact_id, 'CONTACT_ID'),
+        saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
       ]);
+
+      // Pass data to route params and navigate back
       route.params.getUserFromStorage(item);
       navigation.goBack();
-    } else {
-      Alert.alert('Presently no contacts available for this customer.');
+    } catch (error) {
+      console.error('Error handling customer press:', error);
+      Alert.alert('An error occurred while processing your request.');
     }
   };
+
+  // const handleCustomerPress = async item => {
+  //   saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
+  //   route.params.getUserFromStorage(item);
+  //   navigation.goBack();
+  // };
 
   // Render component
   return (

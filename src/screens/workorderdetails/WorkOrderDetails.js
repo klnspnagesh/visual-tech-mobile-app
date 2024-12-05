@@ -161,9 +161,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
     onDeleteNote,
   } = useTabData();
-  {
-    console.log(serviceOrderNotes, 'lineajdsh');
-  }
+
   // const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
@@ -1052,7 +1050,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </View>
                         {/* </TouchableOpacity> */}
                         <View style={WoDetailsStyles.custText}>
-                          {console.log(contactDisplayObj, 'lineashgd')}
                           <Text style={CreateWoUiStyles.ContactText(fontSize)}>
                             {' '}
                             {/* {WoData?.WorkOrderDetails
@@ -1340,7 +1337,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               {/* {WoData &&
               WoData?.WorkOrderDetails &&
               serviceOrderNotes?.length > 0 ? ( */}
-              {console.log(serviceOrderNotes, 'akshdjash')}
+
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes

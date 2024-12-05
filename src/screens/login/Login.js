@@ -136,80 +136,66 @@ const Login = ({navigation, EsLintIssues}) => {
 
   const createTable = async () => {
     try {
+      // Execute table creation queries
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
-          const executeQuery = query => {
-            return new Promise((resolveQuery, rejectQuery) => {
+          const executeQuery = query =>
+            new Promise((resolveQuery, rejectQuery) => {
               tx.executeSql(
                 query,
                 [],
-                (_, resultSet) => {
-                  resolveQuery();
-                },
-                (_, error) => {
-                  rejectQuery(error);
-                },
+                (_, resultSet) => resolveQuery(resultSet),
+                (_, error) => rejectQuery(error),
               );
             });
-          };
 
-          const queryPromises = [];
+          const queryPromises = [
+            ...maintenancequeries.map(executeQuery),
+            ...transactionqueries.map(executeQuery),
+          ];
 
-          // Execute maintenance queries
-          maintenancequeries.forEach(query => {
-            queryPromises.push(executeQuery(query));
-          });
-
-          // Execute transaction queries
-          for (const query of transactionqueries) {
-            queryPromises.push(executeQuery(query));
-          }
-
-          // Wait for all queries to complete
-          Promise.all(queryPromises)
-            .then(async () => {
-              insertWorkFlowlistFn();
-              localdbStepSummary();
-              localdbStepChoice();
-              UserData();
-              localdbAllTechnicians();
-              // localdbAllCallTypes();
-              localdbAllCustomers();
-              localdbSponsor();
-              localdbSponsorMaintanance();
-              setImmediate(localdbMultiplePdfs);
-              await localEquipAndManufactureTypes();
-              // localdbAllStatus();
-
-              if (!hasPin) {
-                SubNavigation({
-                  to: 'PinLogin',
-                  params: username,
-                  navigation: navigation,
-                });
-              } else if (usePasswordLogin === true && hasPin === true) {
-                clearPin();
-                SubNavigation({
-                  to: 'PinLogin',
-                  params: username,
-                  navigation: navigation,
-                });
-              } else {
-                SubNavigation({
-                  to: Strings.HOMEPAGE,
-                  params: username,
-                  navigation: navigation,
-                });
-              }
-              resolve(); // Resolve the outer promise to indicate completion
-            })
-            .catch(error => {
-              reject(error); // Reject the outer promise if any query fails
-            });
+          Promise.all(queryPromises).then(resolve).catch(reject);
         });
       });
+
+      // Main functions (run sequentially)
+      await insertWorkFlowlistFn();
+      await localdbStepSummary();
+
+      // Navigate based on conditions after critical operations are done
+      if (!hasPin) {
+        SubNavigation({to: 'PinLogin', params: username, navigation});
+      } else if (usePasswordLogin && hasPin) {
+        clearPin();
+        SubNavigation({to: 'PinLogin', params: username, navigation});
+      } else {
+        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+      }
+
+      // Background tasks (run concurrently)
+      Promise.all([
+        localdbAllTechnicians(),
+        localEquipAndManufactureTypes(),
+        localdbStepChoice(),
+        UserData(),
+        // localdbAllCallTypes(),
+        localdbAllCustomers(),
+        localdbSponsor(),
+        localdbSponsorMaintanance(),
+
+        localdbMultiplePdfs(), // No need for setImmediate
+      ])
+        .then(() => {
+          console.log('Background tasks completed successfully.');
+        })
+        .catch(error => {
+          console.error('Error during background tasks:', error);
+        });
     } catch (error) {
-      console.error('Error creating table:', error);
+      console.error(
+        'Error during table creation or main function execution:',
+        error,
+      );
     }
   };
 

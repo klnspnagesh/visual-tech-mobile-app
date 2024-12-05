@@ -479,7 +479,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const showDatePicker = (index, field_id, item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
-    console.log('askldfjlksdjf', addfieldsDatePickerStatus);
+
     handleAddFieldDateModal();
     // DateTimePickerAndroid.open({
     //   value: new Date(),
@@ -693,6 +693,7 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
+    setCustomerId(item.customer_id);
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
     const res = await getDbContactdata(contactstoredId);
@@ -707,6 +708,7 @@ WHERE wo.work_order_id = ?`,
       address: item?.address,
       contact_id: res[0].contact_id,
     });
+
     setCustomerId(item.customer_id);
     setiscontactEmpty(false);
     // setcustomerContact('');
@@ -1027,7 +1029,6 @@ WHERE wo.work_order_id = ?`,
       ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
       true,
     ); // Try multiple formats
-    console.log('Is valid date:', parsedDate.isValid()); // Debug validity
 
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
   };
@@ -1048,54 +1049,6 @@ WHERE wo.work_order_id = ?`,
     const hours12 = hoursInt % 12 || 12; // Converts 0 to 12 for midnight, and 12 remains 12
     return `${hours12}:${minutes}`; // Return time without AM/PM
   };
-
-  // Example usage:
-  // const time24 = "15:19";
-  // const time12 = convertTo12HourFormat(time24);
-  // console.log(time12); // Output: "3:19 PM"
-
-  // React.useEffect(() => {
-  //   const fetchcontactData = async () => {
-  //     try {
-  //       const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-
-  //       console.log(contactstoredId, 'LINE0980');
-  //       // setstoredContData(contactId);
-  //       // console.log(cusID, contactId, 'relatedId');
-  //       if (contactstoredId) {
-  //         const contactFullData = await getDbContactdata(contactstoredId);
-  //         setContactAllData(contactFullData);
-  //         // setCIdNo(cusID);
-  //         setcontactidNo(contactstoredId);
-  //       }
-  //     } catch (error) {}
-  //   };
-  //   fetchcontactData();
-  // }, []);
-
-  // React.useEffect(()=>{
-
-  // }[])
-
-  // React.useEffect(() => {
-  //   const fetchContactData = async () => {
-  //     try {
-  //       // Fetch contactId from storage
-  //       const contactId = await getUserFromStorageAsync('CONTACT_ID');
-  //       setstoredContactId(contactId); // Set contactId in state
-
-  //       if (contactId) {
-  //         const contactFullData = await getDbContactdata(contactId);
-  //         console.log(contactFullData, 'Fetched Contact Data');
-  //         setContactAllData(contactFullData); // Set the contact data in state
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching contact data:', error);
-  //     }
-  //   };
-
-  //   fetchContactData();
-  // }, [storedcontactId]);
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
@@ -1965,7 +1918,7 @@ WHERE wo.work_order_id = ?`,
                                             style={CreateWoUiStyles.headingTextNAME(
                                               fontSize,
                                             )}>
-                                            {customerContact?.name}
+                                            {/* {customerContact?.name} */}
                                             {customerContact?.name
                                               ? customerContact?.name
                                               : `${customerContact.first_name} ${customerContact.last_name}`}
