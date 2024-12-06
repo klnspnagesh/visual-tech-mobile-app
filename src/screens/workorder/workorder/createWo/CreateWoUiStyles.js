@@ -32,6 +32,12 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  textInput: {
+    // height: 36, // Adjust height as needed
+    // padding: 10,
+    // textAlignVertical: 'top', // Ensures text starts from the top
+    // textAlign: 'center',
+  },
   custEquipNbrInput2: {
     flex: 1,
     fontSize: 14,
@@ -733,6 +739,18 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     height: 36,
+    color: Colors.black,
+    paddingVertical: 0,
+    // backgroundColor: 'orange',
+    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    // backgroundColor: 'orange',
+  }),
+  custEquipAddressNbrInput: (fontSize, orientation) => ({
+    flex: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    // height: 36,
     color: Colors.black,
     paddingVertical: 0,
     // backgroundColor: 'orange',

@@ -68,10 +68,10 @@ export const checkStepRules = (
         return true;
       }
       // Check `item.content_note` only if it's non-empty
-      if (!item.content_note) {
-        return false;
-      }
-      return item.content_note !== '';
+      // if (!item.content_note) {
+      //   return false;
+      // }
+      return true;
     }
 
     return false;

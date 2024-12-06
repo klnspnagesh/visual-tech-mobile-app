@@ -82,9 +82,11 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {saveFlagForTabRender} = useTabData();
+  // const {saveFlagForTabRender} = useTabData();
+  const {saveFlagForTabRender, workflows, setworkflows} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -338,26 +340,77 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
+  // const PostWorkFlows = async () => {
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   let workFlowArr = [];
+  //   willBeRemovedWorkflows.map(workflow => {
+  //     // Optionally, you can transform the filtered workflows here
+  //     forEachRemoveWorkflows(workflow);
+  //     return workflow; // You can modify the return value as needed
+  //   });
+  //   await selectedWorkflows.forEach(async option => {
+  //     const workflowObj = {
+  //       workflow: option.workflow_id,
+  //       note: option.workflow_name,
+  //       label: option.workflow_name,
+  //     };
+  //     workFlowArr = [...workFlowArr, workflowObj];
+  //   });
+
+  //   const Today = new Date();
+
+  //   insertData(selectedWorkflows, sono, user, Today).then(() => {
+  //     setSelectedOptions([]);
+  //   }, [
+  //     navigation,
+  //     route.custNo,
+  //     route.customerName,
+  //     route.jobStatus,
+  //     route.sono,
+  //     selectedOptions,
+  //     sono,
+  //   ]);
+  // };
+
   const PostWorkFlows = async () => {
+    // let dupwoflows = [...workflows];
+    // let dltWorkflow = [];
+
+    let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
-    willBeRemovedWorkflows.map(workflow => {
-      // Optionally, you can transform the filtered workflows here
-      forEachRemoveWorkflows(workflow);
-      return workflow; // You can modify the return value as needed
+
+    const removalPromises = willBeRemovedWorkflows.map(async workflow => {
+      await forEachRemoveWorkflows(workflow);
+      // Filter out the workflow being removed
+      updatedWorkflows = updatedWorkflows.filter(
+        item =>
+          item?.work_order_workflow_id !== workflow?.work_order_workflow_id,
+      );
     });
-    await selectedWorkflows.forEach(async option => {
-      const workflowObj = {
-        workflow: option.workflow_id,
-        note: option.workflow_name,
-        label: option.workflow_name,
-      };
-      workFlowArr = [...workFlowArr, workflowObj];
-    });
+    await Promise.all(removalPromises);
+
+    // Process selectedWorkflows and create workFlowArr
+    await Promise.all(
+      selectedWorkflows.map(async option => {
+        const workflowObj = {
+          workflow: option.workflow_id,
+          note: option.workflow_name,
+          label: option.workflow_name,
+        };
+        workFlowArr.push(workflowObj); // Add to workFlowArr
+      }),
+    );
 
     const Today = new Date();
 
-    insertData(selectedWorkflows, sono, user, Today).then(() => {
+    insertData(
+      selectedWorkflows,
+      sono,
+      user,
+      Today,
+      updatedWorkflows,
+    ).then(() => {
       setSelectedOptions([]);
     }, [
       navigation,
@@ -368,8 +421,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       selectedOptions,
       sono,
     ]);
-  };
 
+    setworkflows(updatedWorkflows);
+  };
   const insertworkorderstep = async (
     workorder_step_id,
     workflowstepitem,
@@ -477,8 +531,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       });
     });
   };
-
-  const insertData = async (selOptions, wono, user, Today) => {
+  const insertData = async (
+    selOptions,
+    wono,
+    user,
+    Today,
+    updatedWorkflows,
+  ) => {
     return new Promise(async (resolve, reject) => {
       try {
         let request_body = {
@@ -492,6 +551,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             workflows: [],
           },
         };
+
+        // Add workflows from selOptions to the request body
         for (const data of selOptions) {
           const workflow_object = {
             workflow: data?.workflow_id,
@@ -502,34 +563,102 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           request_body.data.workflows.push(workflow_object);
         }
 
+        // Check for internet connectivity
         if (isConnected) {
           const response = await workflowApiCall(request_body);
 
           if (response?.success === true) {
-            for (const workflowData of response?.data?.workflowData) {
-              try {
-                const result = await insertWorkflowData(
-                  workflowData?.WoWorkflow,
-                  workflowData?.Steps,
-                );
-              } catch (err) {
-                console.error('Insert failed:', err);
-                reject(err);
-              }
-            }
+            // Process each workflow returned from the API response
+            await Promise.all(
+              response?.data?.workflowData.map(async workflowData => {
+                try {
+                  // Insert workflow data
+                  await insertWorkflowData(
+                    workflowData?.WoWorkflow,
+                    workflowData?.Steps,
+                  );
+
+                  const addedWorkflow = await woFlowResponse(
+                    sono,
+                    workflowData?.WoWorkflow?.work_order_workflow_id,
+                  );
+
+                  if (addedWorkflow?.length > 0) {
+                    updatedWorkflows.push(addedWorkflow[0]);
+                  }
+                } catch (err) {
+                  console.error('Insert failed:', err);
+                  reject(err); // Reject if any insert operation fails
+                }
+              }),
+            );
           }
         } else {
+          console.error('No internet connection');
+          reject('No internet connection'); // Handle offline scenario
         }
+
         setSpinnerSave(false);
-        saveFlagForTabRender(true);
         navigation.goBack();
         resolve('All operations completed successfully.');
       } catch (error) {
         console.error('Error in insertData function:', error);
-        reject(error);
+        reject(error); // Reject on any other error
       }
     });
   };
+  // const insertData = async (selOptions, wono, user, Today) => {
+  //   return new Promise(async (resolve, reject) => {
+  //     try {
+  //       let request_body = {
+  //         device_local_db_id: 2,
+  //         device_id: 12,
+  //         action: 'post',
+  //         uuid: 'uuiiiodddddddd',
+  //         reference_type: 100,
+  //         data: {
+  //           workorder_id: wono,
+  //           workflows: [],
+  //         },
+  //       };
+  //       for (const data of selOptions) {
+  //         const workflow_object = {
+  //           workflow: data?.workflow_id,
+  //           label: data?.workflow_name,
+  //           note: data?.note,
+  //         };
+  //         request_body.uuid = data.uuid;
+  //         request_body.data.workflows.push(workflow_object);
+  //       }
+
+  //       if (isConnected) {
+  //         const response = await workflowApiCall(request_body);
+
+  //         if (response?.success === true) {
+  //           for (const workflowData of response?.data?.workflowData) {
+  //             try {
+  //               const result = await insertWorkflowData(
+  //                 workflowData?.WoWorkflow,
+  //                 workflowData?.Steps,
+  //               );
+  //             } catch (err) {
+  //               console.error('Insert failed:', err);
+  //               reject(err);
+  //             }
+  //           }
+  //         }
+  //       } else {
+  //       }
+  //       setSpinnerSave(false);
+  //       saveFlagForTabRender(true);
+  //       navigation.goBack();
+  //       resolve('All operations completed successfully.');
+  //     } catch (error) {
+  //       console.error('Error in insertData function:', error);
+  //       reject(error);
+  //     }
+  //   });
+  // };
   const forEachRemoveWorkflows = React.useCallback(
     rec => {
       try {
@@ -597,14 +726,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       if (foundRecords?.length !== 0) {
         performActionIfRecordsFound();
       }
-      if (willBeRemovedWorkflows.length > 0) {
-        await Promise.all(
-          willBeRemovedWorkflows.map(async workflow => {
-            await forEachRemoveWorkflows(workflow);
-            return workflow;
-          }),
-        );
-      }
+      // if (willBeRemovedWorkflows.length > 0) {
+      //   await Promise.all(
+      //     willBeRemovedWorkflows.map(async workflow => {
+      //       await forEachRemoveWorkflows(workflow);
+      //       return workflow;
+      //     }),
+      //   );
+      // }
       await PostWorkFlows();
     }
     return;

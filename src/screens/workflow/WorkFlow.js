@@ -110,14 +110,14 @@ const WorkFlow = ({
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-  const [workflows, setworkflows] = React.useState([]);
+  // const [workflows, setworkflows] = React.useState([]);
   const {
-    // setExpandedLabel,
-    // expandedLabel,
-    // workflows,
-    // setworkflows,
-    // loading,
-    // setLoading,
+    setExpandedLabel,
+    expandedLabel,
+    workflows,
+    setworkflows,
+    loading,
+    setLoading,
     initialLoading,
     setInitialLoading,
     getFlagForTabRender,
@@ -125,10 +125,10 @@ const WorkFlow = ({
     frwdworkflowfun,
   } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
-  const [expandedLabel, setExpandedLabel] = React.useState([]);
+  // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [loading, setLoading] = React.useState(true);
+  // const [loading, setLoading] = React.useState(true);
   //const [initialLoading, setInitialLoading] = useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
@@ -348,7 +348,34 @@ const WorkFlow = ({
     });
   };
 
+  // const toggleIconExpand = async item => {
+  //   // Avoid unnecessary state changes or local storage updates if not needed
+  //   const isExpanded = expandedLabel?.includes(item.work_order_workflow_id);
+
+  //   if (isExpanded) {
+  //     setExpandedLabel(prevState =>
+  //       prevState.filter(it => it !== item.work_order_workflow_id),
+  //     );
+  //   } else {
+  //     setExpandedLabel(prevState => [
+  //       ...prevState,
+  //       item.work_order_workflow_id,
+  //     ]);
+  //   }
+
+  //   // Only save to localStorage if data actually changed
+  //   const newExpandedLabel = isExpanded
+  //     ? expandedLabel?.filter(it => it !== item.work_order_workflow_id)
+  //     : [...expandedLabel, item.work_order_workflow_id];
+
+  //   await saveUserInLocalStorageAsync(
+  //     newExpandedLabel,
+  //     EquipmentWorkFlows_Values.ExpandedLabel,
+  //   );
+  // };
+
   const toggleIconExpand = async item => {
+    console.log(expandedLabel, 'lineasjd');
     let data = [...expandedLabel];
 
     if (data.includes(item.work_order_workflow_id)) {
@@ -418,11 +445,11 @@ const WorkFlow = ({
       }
 
       setLoading(false);
-      //setInitialLoading(false);
+      setInitialLoading(false);
     } catch (error) {
       console.error('Error in getWoResponse:', error);
       setLoading(false);
-      //setInitialLoading(false);
+      setInitialLoading(false);
     }
   }, [sono]);
 
@@ -458,31 +485,31 @@ const WorkFlow = ({
     resetFlagForTabRender();
   }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     checkAndUpdateData();
-  //   }, [workflows]),
-  // );
-
-  // useEffect(() => {
-  //   const isInitialLoading = loading && workflows.length === 0;
-  //   setInitialLoading(isInitialLoading);
-  // }, [loading, workflows.length]);
-
   useFocusEffect(
-    React.useCallback(() => {
-      checkMemoryBoard();
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-
-      softRefersh && getWoResponse();
-      return () => {};
-      // getWorkFlows();
-      // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getWoResponse, softRefersh]),
+    useCallback(() => {
+      checkAndUpdateData();
+    }, [workflows]),
   );
+
+  useEffect(() => {
+    const isInitialLoading = loading && workflows.length === 0;
+    setInitialLoading(isInitialLoading);
+  }, [loading, workflows.length]);
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     checkMemoryBoard();
+  //     setServiceId('');
+  //     setEquipmentId('');
+  //     setWorkflowId('');
+
+  //     softRefersh && getWoResponse();
+  //     return () => {};
+  //     // getWorkFlows();
+  //     // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
+  //     // eslint-disable-next-line react-hooks/exhaustive-deps
+  //   }, [getWoResponse, softRefersh]),
+  // );
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
@@ -965,7 +992,8 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {loading ? (
+      {/* {loading ? ( */}
+      {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
@@ -973,7 +1001,7 @@ const WorkFlow = ({
         <View>
           {workflows?.length > 0 ? (
             <View>
-              {/* {loading && <OverlayLoader visible={true} />} */}
+              {loading && <OverlayLoader visible={true} />}
 
               {workflows?.map((it, index) => (
                 <View
@@ -1290,7 +1318,7 @@ const WorkFlow = ({
                     )} */}
                   </View>
 
-                  {expandedLabel.includes(it?.work_order_workflow_id) && (
+                  {expandedLabel?.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       <View>
                         {it?.Equipments?.map((item, eindex) => (
