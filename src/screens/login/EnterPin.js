@@ -89,22 +89,28 @@ const EnterPin = ({navigation, route}) => {
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
       );
-      console.log(user,use_passcode,pswd,company_Id,token,timeStampAsync,'enterpinpage');
-      if(user !== undefined)
-        {     
-          console.log(user,'usererwerwe');
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
-      setStoredUser(user);
-      setTimeStamp(timeStampAsync);
-      setTokenAsync(token);
-      setUsePswLogin(use_passcode);
-        }
-        else {
-          console.log(user,'elseelse');
-          handleClearPassword();
-          navigation.navigate(LOGIN);
-         }
+      console.log(
+        user,
+        use_passcode,
+        pswd,
+        company_Id,
+        token,
+        timeStampAsync,
+        'enterpinpage',
+      );
+      if (user !== undefined) {
+        console.log(user, 'usererwerwe');
+        setStoredPswd(pswd);
+        setStoredCompanyId(company_Id);
+        setStoredUser(user);
+        setTimeStamp(timeStampAsync);
+        setTokenAsync(token);
+        setUsePswLogin(use_passcode);
+      } else {
+        console.log(user, 'elseelse');
+        handleClearPassword();
+        navigation.navigate(LOGIN);
+      }
     };
     getUserId();
   }, []);
@@ -128,26 +134,34 @@ const EnterPin = ({navigation, route}) => {
   }, []);
 
   const refreshTokenFunction = async () => {
-    const network = await InternetConnectionCheck();
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync(Strings.PSWD);
-    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-   
+    try {
+      const network = await InternetConnectionCheck();
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+
       if (user && pswd && company_Id) {
         const res = await loginAsync(user, pswd, company_Id);
-        if (network) {
-          if (res.success === true) {
-            await insertWorkFlowlistFn();
-            await localdbStepSummary();
-            await localdbStepChoice();
-            await localEquipAndManufactureTypes();
-            await localdbSponsor();
-            await localdbSponsorMaintanance();
-            // Continue with the rest of your code here
-          }
+
+        if (network && res.success === true) {
+          // Execute these methods in the background
+          Promise.all([
+            insertWorkFlowlistFn(),
+            localdbStepSummary(),
+            localdbStepChoice(),
+            localEquipAndManufactureTypes(),
+            localdbSponsor(),
+            localdbSponsorMaintanance(),
+          ])
+            .then(() => {
+              console.log('Background tasks completed successfully.');
+            })
+            .catch(error => {
+              console.error('Error in background tasks:', error);
+            });
         }
-  
-        // } else {
+
+        // Proceed with navigation immediately
         if (res.user_name === user && res.password === pswd) {
           SubNavigation({
             to: Strings.HOMEPAGE,
@@ -156,8 +170,9 @@ const EnterPin = ({navigation, route}) => {
           });
         }
       }
-  
-    // }
+    } catch (error) {
+      console.error('Error in refreshTokenFunction:', error);
+    }
   };
 
   const finishProcess = async () => {
@@ -177,9 +192,7 @@ const EnterPin = ({navigation, route}) => {
         });
       } else if (storedPswd && storedCompanyId) {
         refreshTokenFunction();
-        navigation.dispatch(
-          StackActions.replace('Homepage', storedUser)
-      )
+        navigation.dispatch(StackActions.replace('Homepage', storedUser));
         // SubNavigation({
         //   to: 'Homepage',
         //   params: storedUser,

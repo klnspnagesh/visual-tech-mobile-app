@@ -47,9 +47,6 @@ const CustomerModal = ({
   // params,
   customerItem,
 }) => {
-  {
-    console.log(customerItem, 'line98787687');
-  }
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;

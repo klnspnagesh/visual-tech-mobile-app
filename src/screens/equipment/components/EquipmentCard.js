@@ -240,7 +240,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({...eqItem, type: 'EQUIPMENT'});
+                      setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}

@@ -55,7 +55,6 @@ const CreateContactModal = ({
   editContactModal,
   editData,
 }) => {
-  console.log(editData, 'mainconsole');
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -254,128 +253,6 @@ const CreateContactModal = ({
     }
   }, [editData]);
 
-  // useEffect(() => {
-
-  //   if (Object?.keys(contactObj)?.length > 0) {
-  //     setFirstName(contactObj?.name);
-  //     setLastName(contactObj?.name);
-  //     setPhNum(contactObj?.telephone);
-  //     setEmail(contactObj?.email);
-  //   }
-  // }, [contactObj]);
-
-  // const handleSaveData = async () => {
-  //   let validate = handleValidation();
-  //   let resContactSave;
-  //   if (validate) {
-  //     let custdata = {
-  //       // customer_id: `${cidNo}`,
-  //       customer_id: editData?.customer_id ? editData?.customer_id : `${cidNo}`,
-  //       contact_id: editData?.contact_id ? editData?.contact_id : 0,
-  //       first_name: `${firstName}`,
-  //       last_name: `${lastName}`,
-  //       address: '',
-  //       address_2: '',
-  //       city: '',
-  //       state: '',
-  //       zip_code: '',
-  //       telephone: `${phNum}`,
-  //       email: `${email}`,
-  //       note: '',
-  //       telephone_2: '',
-  //       country: '',
-  //       picture: '',
-  //       contacts_additional_fields: {},
-  //     };
-
-  //     const network = await InternetConnectionCheck();
-  //     let responseData = {};
-  //     let Type;
-  //     if (custdata.contact_id === 0) {
-  //       Type = 'Add';
-  //     } else {
-  //       Type = 'Edit';
-  //     }
-  //     if (network) {
-  //       setLoading(true);
-  //       responseData = await CustomerContactAsyn(custdata);
-  //       console.log(responseData, 'ksdhkasjdh');
-  //       console.log(responseData?.data?.contact_id, 'kash');
-  //       custdata.contact_id = responseData?.data?.contact_id;
-  //       console.log(custdata.contact_id, 'lieashd');
-  //       const resContactSave = await DbContactSave(
-  //         custdata,
-  //         custdata.contact_id, //needmax contact id +1
-  //         Type,
-  //       );
-  //       console.log(resContactSave, 'line345');
-  //       setNewContact(custdata);
-  //       setFirstName('');
-  //       setLastName('');
-  //       setPhNum('');
-  //       setEmail('');
-  //       setLoading(false);
-  //       closeModalAndNavigateBack();
-  //       // setcustContacts(responseData?.data);
-  //       // if (responseData.success) {
-  //     } else {
-  //       const getmaxContactId = await getContactId();
-
-  //       custdata.contact_id = getmaxContactId?.data;
-
-  //       const resContactSave = await DbContactSave(
-  //         custdata,
-  //         custdata.contact_id, //needmax contact id +1
-  //         Type,
-  //       );
-  //     }
-
-  //     // try {
-  //     //   setLoading(true); // Show loader before making the API call
-
-  //     //   if (network) {
-  //     //     const responseData = await CustomerContactAsyn(custdata);
-  //     //     console.log(responseData, 'line3755');
-
-  //     //     custdata.contact_id = responseData?.data?.contact_id;
-
-  //     //     const resContactSave = await DbContactSave(
-  //     //       custdata,
-  //     //       responseData?.data?.contact_id, // need max contact id +1
-  //     //       Type,
-  //     //     );
-  //     //     console.log(resContactSave, 'askjdhasdas');
-  //     //   } else {
-  //     //     const getmaxContactId = await getContactId();
-
-  //     //     custdata.contact_id = getmaxContactId?.data;
-
-  //     //     const resContactSave = await DbContactSave(
-  //     //       custdata,
-  //     //       custdata.contact_id, // need max contact id +1
-  //     //       Type,
-  //     //     );
-  //     //   }
-
-  //     //   // Show success spinner after saving
-  //     //   setSuccess(true);
-
-  //     //   // Hide success spinner after a delay (optional)
-  //     //   setTimeout(() => setSuccess(false), 1000); // spinner shows for 3 seconds
-  //     //   setNewContact(custdata);
-  //     //   // // }
-  //     //   setFirstName('');
-  //     //   setLastName('');
-  //     //   setPhNum('');
-  //     //   setEmail('');
-  //     //   closeModalAndNavigateBack();
-  //     // } catch (error) {
-  //     //   console.error('Error during API call:', error);
-  //     // } finally {
-  //     //   setLoading(false); // Hide initial loading spinner after API call is completed
-  //     // }
-  //   }
-  // };
   const handleSaveData = async () => {
     let validate = handleValidation();
     if (!validate) return;
@@ -407,10 +284,9 @@ const CreateContactModal = ({
 
       if (network) {
         const responseData = await CustomerContactAsyn(custdata);
-        console.log(responseData, 'lineuertt');
+
         if (responseData?.success) {
           custdata.contact_id = responseData?.data?.contact_id; // Update with server-provided ID
-          console.log(custdata.contact_id, 'Updated contact ID');
         } else {
           throw new Error('Failed to save contact on the server.');
         }
@@ -426,7 +302,6 @@ const CreateContactModal = ({
         Type,
       );
 
-      console.log(resContactSave, 'Saved locally');
       setNewContact(custdata);
 
       // Reset fields

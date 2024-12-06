@@ -24,7 +24,6 @@ const WorkorderList = ({
 
   return (
     <View style={styles.container}>
-      {console.log(filteredWorkOrders, 'hgfhgfhgf')}
       {filteredWorkOrders?.length > 0 ? (
         <FlatList
           data={filteredWorkOrders}

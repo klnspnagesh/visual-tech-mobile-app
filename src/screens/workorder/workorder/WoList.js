@@ -438,7 +438,6 @@ const WoList = ({item, params, navigation}) => {
             </View>
 
             <View style={Workorderstyles.addressView}>
-              {console.log(item, 'lineakjdsh')}
               <CustomText
                 txtStyle={Workorderstyles.reqDate(fontSize)}
                 text={`${
@@ -460,9 +459,9 @@ const WoList = ({item, params, navigation}) => {
                 }`}
               />
             </View>
+
             {item?.Customer?.address?.zip && (
               <View style={Workorderstyles.addressView}>
-                {console.log(item, 'lineakjdsh')}
                 <CustomText
                   txtStyle={Workorderstyles.reqDate(fontSize)}
                   text={`${

@@ -143,19 +143,21 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
-export const resetPasswordApi = async (email, username, password) => {
+export const resetPasswordApi = async (email, newName, resetLink) => {
   try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
     const response = await fetch(
-      'https://vtapi-dev.azurewebsites.net/auth/reset_password',
+      `https://vtapi-dev.azurewebsites.net/auth/validateUser/${email}/${newName}`,
       {
-        method: 'PUT',
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          user_email: email.toLowerCase(),
-          user_name: username.toLowerCase(),
-          new_pass: password,
+          content: resetLink,
         }),
       },
     );

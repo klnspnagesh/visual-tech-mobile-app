@@ -63,6 +63,7 @@ export default {
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
   SEND: 'Send',
+  SUBMIT: 'Submit',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
   PLEASEFILLYOUREMAILBELOWFORUPDATE:
     'Please fill details below for updating password.',

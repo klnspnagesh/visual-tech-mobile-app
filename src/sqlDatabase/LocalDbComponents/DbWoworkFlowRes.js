@@ -115,10 +115,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log(
-            workordersteparray,
-            'workordersteparrayworkordersteparray',
-          );
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -629,9 +626,165 @@ const woresponse = async sono => {
 //     throw error;
 //   }
 // }; // add try and catch block to return exception
+export const woFlowResponse = async (sono, workflowId) => {
+  try {
+    let workorderWorkflowResponse = [];
+
+    // Fetch initial workflow data
+    const workordworkflowarray = await getWoWorkFlowbasedonId(
+      sono,
+      workflowId,
+    ).catch(() => []);
+
+    const results = await Promise.all(
+      workordworkflowarray.map(async woworkflowitem => {
+        // Initialize workflow-specific arrays
+        let work_order_step = [];
+        let workflow_steps = [];
+
+        // Fetch all required data concurrently at the top level
+        const [workorderstep, woEquipment, workflows] = await Promise.all([
+          getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id),
+          fetchWOEquipmentDetails(woworkflowitem.work_order_workflow_id),
+          getworkflows(woworkflowitem.workflow_id).then(res => res[0]),
+        ]);
+
+        // Use `Promise.all` to handle nested async calls in a batch
+        const setPromises = workorderstep.map(async wostepitem => {
+          const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
+            await Promise.all([
+              getworkflowsteps(wostepitem.workflow_step_id),
+              getworkflowstepchoice(
+                wostepitem.workflow_step_id,
+                wostepitem.sponsor_id,
+                workflows.workflow_id,
+              ),
+              getnotesDetails(
+                sono,
+                wostepitem.work_order_workflow_id,
+                wostepitem.work_order_workflow_step_id,
+              ),
+              getAttachmentDetails(
+                sono,
+                wostepitem.work_order_workflow_id,
+                wostepitem.work_order_workflow_step_id,
+              ),
+            ]);
+
+          // Map choices if available
+          const step_choice = choiceRes.map(choice => ({
+            choice_id: choice.workflow_step_choice_id,
+            step_id: choice.workflow_step_id,
+            response_workflow_id: choice.response_workflow_id,
+            response: choice.response,
+            contact_list: choice.contact_list,
+            created_by: choice.created_by,
+            modified_by: choice.modified_by,
+            created_date: choice.created_date,
+            modified_date: choice.modified_date,
+          }));
+
+          // Push data to work_order_step and workflow_steps arrays
+          work_order_step.push({
+            work_order_step_id: wostepitem.work_order_workflow_step_id || '',
+            content_note: wostepitem.content_note || '',
+            attachment_list: '',
+          });
+
+          workflow_steps.push({
+            workflow_step_id: workflowstepsres[0].workflow_step_id,
+            workflow_id: workflowstepsres[0].workflow_id,
+            work_order_workflow_id: wostepitem.work_order_workflow_id,
+            workorder_step_id: wostepitem.work_order_workflow_step_id,
+            workorder_step_content_note: wostepitem.content_note,
+            name: workflowstepsres[0].step_name,
+            location: workflowstepsres[0].step_location,
+            type: workflowstepsres[0].step_type,
+            step_choice,
+            numeric_type: workflowstepsres[0].numeric_type,
+            numeric_unit: workflowstepsres[0].numeric_unit,
+            equipment_required: workflowstepsres[0].equipment_required,
+            image_required: workflowstepsres[0].image_required,
+            note_required: workflowstepsres[0].note_required,
+            transcript_required: workflowstepsres[0].transcript_required,
+            step_question: workflowstepsres[0].step_question,
+            step_instructions: workflowstepsres[0].step_instructions,
+            step_attachments: workflowstepsres[0].step_attachments,
+            share_customer: workflowstepsres[0].share_customer,
+            share_knowledge_base: workflowstepsres[0].share_knowledge_base,
+            read_data_plate: workflowstepsres[0].read_data_plate,
+            transcribe_video: workflowstepsres[0].transcribe_video,
+            allow_live_recording: workflowstepsres[0].allow_live_recording,
+            category: workflowstepsres[0].category,
+            group_number: workflowstepsres[0].group_number,
+            group_sub_number: workflowstepsres[0].group_sub_number,
+            integration_field: workflowstepsres[0].integration_field,
+            notification_contacts: workflowstepsres[0].notification_contacts,
+            attachment_list: attachmentDetails,
+            notes: notesDetails,
+            content_note: wostepitem.content_note,
+            choice_result: wostepitem.choice_result,
+            step_required: workflowstepsres[0].step_required === 1,
+            resallowNote: notesDetails.workorder_workflow_step_notes.length > 0,
+            resallowAttachment: attachmentDetails.length > 0,
+            resallowCustomerView: true,
+            step_complete: wostepitem?.step_complete || 0,
+            series_number: workflowstepsres[0].series_number, //added newly
+            line_number: workflowstepsres[0].line_number, //added newly
+          });
+        });
+
+        await Promise.all(setPromises);
+
+        // Fetch tags and flag in parallel
+        const [workflowtagdetails, flag] = await Promise.all([
+          gettagDetails(sono, woworkflowitem.workflow_id),
+          findByRecordeRcentViewExists(
+            10,
+            woworkflowitem.work_order_workflow_id,
+            notesTagsTypes.work_order_work_flow,
+            sono,
+          ),
+        ]);
+
+        // Push to response
+        workorderWorkflowResponse.push({
+          workflow_id: workflows.workflow_id,
+          sponsor_id: workflows.sponsor_id,
+          work_order_workflow_id: woworkflowitem.work_order_workflow_id,
+          workflow_name: workflows.workflow_name,
+          workflow_notification_email_list: workflows.notification_email_list,
+          workflow_team_id_list: workflows.team_id_list,
+          workflow_category: workflows.category,
+          work_order_label: woworkflowitem.label_workflow,
+          workflow_note: woworkflowitem.notes,
+          isInMemoryBoard: flag,
+          tags: workflowtagdetails.map(tagdetail => ({
+            id: tagdetail.tag_id || '',
+            workorder_id: sono || '',
+            workflow_id: workflows.workflow_id || '',
+            workorder_workflow_id: tagdetail.workorder_workflow_id || '',
+            workorder_step_id: tagdetail.workorder_step_id || '',
+            name: tagdetail.tag_data || '',
+            color: tagdetail.color || '',
+          })),
+          work_order_steps: work_order_step,
+          Workflows_steps: HandleSeriesSubArr(workflow_steps),
+          Equipments: woEquipment,
+          intial_Workflows_steps: workflow_steps,
+        });
+
+        return workorderWorkflowResponse;
+      }),
+    );
+
+    return results[0];
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const woresponseNonComplited = async (sono, stepCompleted) => {
-  console.log(sono, stepCompleted, 'skdjfh');
   try {
     let workorderWorkflowResponse = [];
     let workordworkflowarray = [];
@@ -786,7 +939,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
               line_number: wostepitem?.line_number, //added newly
             });
           });
-          console.log('line788', workflow_steps);
+
           await Promise.all(setPromises);
           // ... (Rest of your code)
 
@@ -850,7 +1003,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         workordworkflowarray = result;
       })
       .catch(error => {});
-    console.log(workordworkflowarray, 'line847');
+
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
@@ -1041,10 +1194,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             Equipments: woEquipment,
           });
         }
-        console.log(
-          workorderWorkflowResponse,
-          'workorderWorkflowResponseworkorderWorkflowResponse',
-        );
+
         return workorderWorkflowResponse;
       }),
     );

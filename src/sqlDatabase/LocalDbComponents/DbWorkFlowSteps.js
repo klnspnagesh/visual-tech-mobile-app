@@ -123,7 +123,6 @@ const verifyData = workflowStepId => {
       (_tx, results) => {
         if (results.rows.length > 0) {
         } else {
-          console.log('No data found for workflow_step_id:', workflowStepId);
         }
       },
       (_tx, error) => {

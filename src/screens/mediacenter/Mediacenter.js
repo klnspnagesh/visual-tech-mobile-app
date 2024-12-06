@@ -249,11 +249,12 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {loading && memoryBoardNote?.length === 0 ? (
+            {/* {loading && memoryBoardNote?.length === 0 ? (
               <View>
                 <WorkOrderSkeleton />
               </View>
-            ) : memoryBoardNote?.length > 0 ? (
+            ) :  */}
+            {memoryBoardNote?.length > 0 ? (
               <View style={{flex: 1, alignItems: 'center'}}>
                 {memoryBoardNote?.map((item, index) => (
                   <MemoryBoardNoteItem

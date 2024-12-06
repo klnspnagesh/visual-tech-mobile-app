@@ -1188,159 +1188,6 @@ const WorkFlowSteps = ({
 
   const [pdfPath, setPdfPath] = useState(null);
 
-  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
-  //   setLoading(true);
-  //   try {
-  //     const response = await getPdfmapping_fields(
-  //       sono,
-  //       stepId,
-  //       woworkflowId,
-  //       workFlowId,
-  //     );
-  //     if (!response?.success || !response?.data?.length) {
-  //       console.error('PDF mapping fields fetch failed or no data available.');
-  //       return;
-  //     }
-
-  //     const mergedPdfDoc = await PDFDocument.create();
-
-  //     for (const item of response.data) {
-  //       const pdfDoc = await PDFDocument.load(item?.pdf);
-  //       const form = pdfDoc.getForm();
-
-  //       form.getFields().forEach(field => {
-  //         const fieldName = field.getName();
-  //         const fieldType = field.constructor.name;
-
-  //         try {
-  //           if (fieldType === 'PDFTextField') {
-  //             const textField = form.getTextField(fieldName);
-  //             HandleUpdateFields(textField, fieldName, item?.field_values);
-  //           } else if (fieldType === 'PDFCheckBox') {
-  //             const checkBox = form.getCheckBox(fieldName);
-  //             HandleUpdateCheckBox(checkBox, fieldName, item?.field_values);
-  //           }
-  //         } catch (error) {
-  //           console.error(`Error updating field "${fieldName}":`, error);
-  //         }
-  //       });
-
-  //       const updatedPdfBytes = await pdfDoc.save();
-  //       const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
-
-  //       const copiedPages = await mergedPdfDoc.copyPages(
-  //         updatedPdfDoc,
-  //         updatedPdfDoc.getPageIndices(),
-  //       );
-  //       copiedPages.forEach(page => mergedPdfDoc.addPage(page));
-  //     }
-
-  //     const generatedPdfPath = `${RNFS.DocumentDirectoryPath}/${sono}_${stepId}_pdfFile.pdf`;
-
-  //     if (await RNFS.exists(generatedPdfPath)) {
-  //       await RNFS.unlink(generatedPdfPath);
-  //     }
-
-  //     const mergedPdfBytes = await mergedPdfDoc.save();
-  //     const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-  //     await RNFS.writeFile(generatedPdfPath, pdfBytesBase64, 'base64');
-
-  //     setPdfPath(generatedPdfPath); // Set the path to display the PDF
-  //   } catch (error) {
-  //     console.error('Error processing the PDF:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
-  //   setLoading(true);
-
-  //   try {
-  //     const response = await getPdfmapping_fields(
-  //       sono,
-  //       stepId,
-  //       woworkflowId,
-  //       workFlowId,
-  //     );
-
-  //     if (!response?.success || !response?.data?.length) {
-  //       console.error('PDF mapping fields fetch failed or no data available.');
-  //       return;
-  //     }
-
-  //     const mergedPdfDoc = await PDFDocument.create();
-
-  //     for (const item of response.data) {
-  //       const pdfDoc = await PDFDocument.load(item?.pdf);
-  //       const form = pdfDoc.getForm();
-
-  //       form.getFields().forEach(field => {
-  //         const fieldName = field.getName();
-  //         const fieldType = field.constructor.name;
-
-  //         try {
-  //           if (fieldType === 'PDFTextField') {
-  //             HandleUpdateFields(
-  //               form.getTextField(fieldName),
-  //               fieldName,
-  //               item?.field_values,
-  //             );
-  //           } else if (fieldType === 'PDFCheckBox') {
-  //             HandleUpdateCheckBox(
-  //               form.getCheckBox(fieldName),
-  //               fieldName,
-  //               item?.field_values,
-  //             );
-  //           }
-  //           const acroField = field.getAcroField();
-  //           acroField.setFlag('ReadOnly', false);
-  //           console.log('fielddata', field.isReadOnly());
-  //         } catch (error) {
-  //           console.error(`Error updating field "${fieldName}":`, error);
-  //         }
-  //       });
-
-  //       const updatedPdfBytes = await pdfDoc.save({
-  //         useObjectStreams: false,
-  //         defaultUpdateAppearances: true,
-  //       });
-  //       const updatedPdfDoc = await PDFDocument.load(updatedPdfBytes);
-
-  //       const copiedPages = await mergedPdfDoc.copyPages(
-  //         updatedPdfDoc,
-  //         updatedPdfDoc.getPageIndices(),
-  //       );
-  //       copiedPages.forEach(page => mergedPdfDoc.addPage(page));
-  //     }
-
-  //     const mergedPdfBytes = await mergedPdfDoc.save({
-  //       useObjectStreams: false,
-  //       defaultUpdateAppearances: true,
-  //     });
-  //     const pdfBytesBase64 = Buffer.from(mergedPdfBytes).toString('base64');
-
-  //     const folderName = 'ninepack';
-  //     const fileName = `${sono}_${stepId}_pdfFile.pdf`;
-  //     const externalDir = RNFS.ExternalDirectoryPath;
-  //     const folderPath = `${externalDir}/${folderName}`;
-  //     const filePath = `${folderPath}/${fileName}`;
-
-  //     if (!(await RNFS.exists(folderPath))) {
-  //       await RNFS.mkdir(folderPath);
-  //     }
-
-  //     await RNFetchBlob.fs.writeFile(filePath, pdfBytesBase64, 'base64');
-  //     const file = 'original_Ranson.pdf';
-  //     await FileViewer.open(`${folderPath}/${file}`, {
-  //       showOpenWithDialog: true,
-  //     });
-  //   } catch (error) {
-  //     console.error('Error processing the PDF:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
     setLoading(true);
 
@@ -1994,7 +1841,6 @@ const WorkFlowSteps = ({
             {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
-                {console.log(localdbnotes, item, 'testinggg')}
                 <View>
                   <FlatList
                     data={localdbnotes}
@@ -5548,7 +5394,6 @@ const WorkFlowSteps = ({
               )}
               {localdbnotes?.length > 0 ? (
                 <View>
-                  {console.log(localdbnotes, item, 'testinggg')}
                   <View>
                     <FlatList
                       data={localdbnotes}
