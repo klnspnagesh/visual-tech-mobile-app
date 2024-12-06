@@ -458,6 +458,16 @@ const WorkFlow = ({
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
+    console.log(workflows, 'fff999t');
+
+    // const getWorkFlows = React.useCallback(async () => {
+    //   getWorkFlowsAsync(sono)
+    //     .then(woresult => {
+    //       setworkflows(woresult?.data?.workorder_workflow);
+    //       setLoading(false);
+    //     })
+    //     .catch(error => {});
+    // }, [sono]);
 
     if (softRefersh) {
       getWoResponse();

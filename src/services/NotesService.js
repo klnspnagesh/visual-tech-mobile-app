@@ -65,6 +65,8 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
+console.log(inpObj,"called999t")
+console.log(uuid,"called999t")
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
     const noteID_exit = noteId_url ? noteId_url : 0;
@@ -81,8 +83,20 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
 
+    await insertTransactionFun(
+      'Notes',
+      flag ? 'Add' : 'Edit',
+      id, // Zero
+      false,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(inpObj),
+      0,
+    );
+
     // Check internet connection
     const network = await InternetConnectionCheck();
+    const transId = await getTransactionIdFun(uuid);
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -102,18 +116,7 @@ export const addWorkFlowNotesAsync = async (
       // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
-        setTimeout(async () => {
-          await insertTransactionFun(
-            'Notes',
-            flag ? 'Add' : 'Edit',
-            id, // Zero
-            false,
-            uuid, // Client-UUID
-            requestUrl,
-            JSON.stringify(inpObj),
-            0,
-          );
-          const transId = await getTransactionIdFun(uuid);
+  
           const InputNoteitem = [
             {
               id: resJson?.data?.notesResponse?.note_id,
@@ -151,12 +154,12 @@ export const addWorkFlowNotesAsync = async (
             transId[0].transaction_id, // Client-TransactionId
             uuid,
           );
-        }, 0);
       }
 
       return resJson;
     } else {
       // Offline mode
+      console.log('called')
       const res = await offlinenote(
         sono,
         inpObj,
@@ -184,6 +187,7 @@ export const offlinenote = async (
   referenceType,
   referenceId,
 ) => {
+  console.log('called',inpObj)
   return new Promise(async (resolve, reject) => {
     try {
       const InputNoteitem = [

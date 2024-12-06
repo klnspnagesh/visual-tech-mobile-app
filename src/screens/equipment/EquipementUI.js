@@ -248,6 +248,8 @@ const EquipementUI = ({
     uuid,
   ]);
 
+  console.log(equipID,"<<<<<<<<9999t")
+
   // const handleDropdownChange = value => {
   //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
   //   // setHighlightedFields(higlitField);
@@ -289,7 +291,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: Math.trunc(equipID),
+        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -310,7 +312,7 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-
+console.log(inpObj,"lotus999tt")
       parametersFun(inpObj);
     }
   }, [
@@ -353,19 +355,7 @@ const EquipementUI = ({
       setInstallDate(equipObject?.installed_date);
       setselectedStatus(equipObject?.active);
     }
-  }, [
-    data?.equipObj,
-    equipObject?.equipment_id,
-    equipObject?.installed_date,
-    equipObject?.location,
-    equipObject?.manufacturer_code,
-    equipObject?.model_number,
-    equipObject?.name,
-    equipObject?.note,
-    equipObject?.serial_number,
-    equipObject?.warranty_date,
-    equipObject?.active,
-  ]);
+  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.location, equipObject?.model_number, equipObject?.serial_number, equipObject?.note, equipObject?.manufacturer, equipObject?.name, equipObject?.warranty_date, equipObject?.installed_date, equipObject?.active]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
