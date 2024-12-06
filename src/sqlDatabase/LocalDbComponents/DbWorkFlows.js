@@ -6,8 +6,17 @@ import {
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 
-export const insertWorkFlowlistFn = async () => {
-  const workflowres = await getSpecificWorkFlowsAsync();
+export const insertWorkFlowlistFn = async workflows => {
+  let workflowres = {};
+  if (workflows === undefined) {
+    workflowres = await getSpecificWorkFlowsAsync();
+  } else {
+    workflowres = {
+      data: {
+        workflow: workflows,
+      },
+    };
+  }
 
   const workflowPromises = workflowres.data.workflow.map(
     async (item, index) => {

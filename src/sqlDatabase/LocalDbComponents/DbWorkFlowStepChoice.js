@@ -1,8 +1,17 @@
 import db from '../SqliteMainDb';
 import {getStepChoiceSummary} from '../../services/WorkFlowService';
 
-const localdbStepChoice = async () => {
-  const StepChoiceSummary = await getStepChoiceSummary();
+const localdbStepChoice = async stepChoice => {
+  let StepChoiceSummary = {};
+  if (stepChoice === undefined) {
+    StepChoiceSummary = await getStepChoiceSummary();
+  } else {
+    StepChoiceSummary = {
+      data: {
+        stepsChoiceSummary: stepChoice,
+      },
+    };
+  }
 
   StepChoiceSummary.data.stepsChoiceSummary.map(item => {
     try {
