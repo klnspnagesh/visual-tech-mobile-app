@@ -9,10 +9,11 @@ export const localdbAllCustomers = async () => {
     const totalCustomers = allCustomers?.data[0].objects;
 
     totalCustomers?.forEach(item => {
+      console.log(item, 'linesds');
       db.transaction(tx => {
         tx.executeSql(
-          `INSERT INTO customer (address, city, country, email, customer_id, latitude, longitude, name, sponsor_id, telephone, telephone_2)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO customer (address, city, country, email, customer_id, latitude, longitude, name, sponsor_id, telephone, telephone_2,contact_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
            ON CONFLICT(customer_id) DO UPDATE SET
              address = excluded.address,
              city = excluded.city,
@@ -23,7 +24,8 @@ export const localdbAllCustomers = async () => {
              name = excluded.name,
              sponsor_id = excluded.sponsor_id,
              telephone = excluded.telephone,
-             telephone_2 = excluded.telephone_2`,
+             telephone_2 = excluded.telephone_2,
+             contact_id = excluded.contact_id`,
           [
             item.address,
             item.city,
@@ -36,6 +38,7 @@ export const localdbAllCustomers = async () => {
             item.sponsor_id,
             item.telephone ? item.telephone : '',
             item.telephone_2 ? item.telephone_2 : '',
+            item?.contact_id,
           ],
           (_tx, results) => {},
           (tx, error) => {

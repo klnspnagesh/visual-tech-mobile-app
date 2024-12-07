@@ -313,6 +313,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
+  FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
 

@@ -354,17 +354,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const handleCustomerContacts = () => {
-    () => {
-      SubNavigation({
-        to: 'CustomerContacts',
-        navigation: navigation,
+    SubNavigation({
+      to: 'CustomerContacts',
+      navigation: navigation,
+      customerIdforContact: CustomerId,
+      params: {
+        getContactFromStorage,
         customerIdforContact: CustomerId,
-        params: {
-          getContactFromStorage,
-          customerIdforContact: CustomerId,
-        },
-      });
-    };
+      },
+    });
   };
 
   const handleAllContactModal = () => {
@@ -747,8 +745,10 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
+    console.log(item, 'lieaeea');
     // setCustomerId(item.customer_id);
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
+    console.log(contactstoredId, 'aksjdhkjsa');
     setcontactidNo(contactstoredId);
 
     const res = await getDbContactdata(contactstoredId);
