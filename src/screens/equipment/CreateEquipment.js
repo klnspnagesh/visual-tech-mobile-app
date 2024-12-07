@@ -234,7 +234,7 @@ const CreateEquipment = ({route, navigation}) => {
     setCameraVisible(!cameraVisible);
     // Alert.alert('clicked');
     // return true;
-  }, []);
+  }, [cameraVisible]);
 
   const handleclose = () => {
     setCameraVisible(!cameraVisible);

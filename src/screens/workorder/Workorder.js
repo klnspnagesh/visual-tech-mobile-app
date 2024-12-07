@@ -106,16 +106,42 @@ const Workorder = ({navigation, route}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
+
+    // const getData = async () => {
+    //   const res = await selectUUID();
+    //   if (res !== null && res.length > 0) {
+    
+    //     // Call getData again to continue the chain
+    //     await updateFuntion(res);
+    //   } else {
+    //     console.log("No more data to fetch");
+    //   }
+    // };
+
+    // const updateFuntion = async(res) =>{
+    //   console.log(res, "999t");
+    //   if(res !== null){
+    //     await getData();
+    //   }
+    // }
+
+
+ 
+
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM work_order_workflow',
-          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          // 'SELECT * FROM work_order_workflow ',
+          'SELECT * FROM technician ',
+          // 'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM work_order_workflow_step  WHERE work_order_workflow_step_id = ? ',
+          // 'SELECT * FROM Transactions',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data,"nane999t");
             resolve(data);
           },
           (_, error) => {
@@ -125,6 +151,41 @@ const Workorder = ({navigation, route}) => {
       });
     });
   };
+
+
+
+ 
+
+  // const updateWorkOrderWorkflow = (workflowIds) => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       // Map through the array and execute the SQL for each object
+  //       const updates = workflowIds.map(({ newId, uuid }) =>
+  //         new Promise((res, rej) => {
+  //           tx.executeSql(
+  //             'UPDATE work_order_workflow SET work_order_workflow_id = ? WHERE work_order_workflow_id = ?',
+  //             [newId, uuid],
+  //             (_, result) => {
+  //               console.log(`Update successful for UUID: ${uuid}`);
+  //               res(result);
+  //             },
+  //             (_, error) => {
+  //               console.error(`Update error for UUID: ${uuid}`, error);
+  //               rej(error);
+  //             }
+  //           );
+  //         })
+  //       );
+
+  //       // Resolve when all updates are done
+  //       Promise.all(updates)
+  //         .then(results => resolve(results))
+  //         .catch(error => reject(error));
+  //     });
+  //   });
+  // };
+
+
 
   //  const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
   //     return new Promise((resolve, reject) => {

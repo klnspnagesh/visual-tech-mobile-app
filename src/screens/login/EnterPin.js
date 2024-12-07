@@ -25,7 +25,7 @@ import {
 } from '../../services/LocalStorage';
 import {StackActions, useIsFocused} from '@react-navigation/native';
 import {LOGIN, TOKEN} from '../../utils/constants';
-import {loginAsync} from '../../services/AuthService';
+import {getmaintenanceData, loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -142,14 +142,20 @@ const EnterPin = ({navigation, route}) => {
 
       if (user && pswd && company_Id) {
         const res = await loginAsync(user, pswd, company_Id);
+        // const loginTime = await getUserFromStorageAsync(
+        //   Strings.LOGIN_TIME_STAMP,
+        // );
+        // console.log(loginTime, 'linelogintime');
 
         if (network && res.success === true) {
+          const maintenanceData = await getmaintenanceData();
+          console.log(maintenanceData, 'line135');
           // Execute these methods in the background
           Promise.all([
-            insertWorkFlowlistFn(),
-            localdbStepSummary(),
-            localdbStepChoice(),
-            localEquipAndManufactureTypes(),
+            insertWorkFlowlistFn(maintenanceData?.workflows),
+            localdbStepSummary(maintenanceData?.workflowSteps),
+            localdbStepChoice(maintenanceData?.workflowStepsChoices),
+            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
             localdbSponsor(),
             localdbSponsorMaintanance(),
           ])

@@ -66,6 +66,8 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
+    console.log(inpObj, 'called999t');
+    console.log(uuid, 'called999t');
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
     const noteID_exit = noteId_url ? noteId_url : 0;
@@ -87,8 +89,20 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
 
+    await insertTransactionFun(
+      'Notes',
+      flag ? 'Add' : 'Edit',
+      id, // Zero
+      false,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(inpObj),
+      0,
+    );
+
     // Check internet connection
     const network = await InternetConnectionCheck();
+    const transId = await getTransactionIdFun(uuid);
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -108,62 +122,49 @@ export const addWorkFlowNotesAsync = async (
       // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background
-        setTimeout(async () => {
-          await insertTransactionFun(
-            'Notes',
-            flag ? 'Add' : 'Edit',
-            id, // Zero
-            false,
-            uuid, // Client-UUID
-            requestUrl,
-            JSON.stringify(inpObj),
-            0,
-          );
-          const transId = await getTransactionIdFun(uuid);
-          const InputNoteitem = [
-            {
-              id: resJson?.data?.notesResponse?.note_id,
-              type: resJson?.data?.notesResponse?.type,
-              notes: resJson?.data?.notesResponse?.notes,
-              title: resJson?.data?.notesResponse?.title,
-              reference_type: resJson?.data?.notesResponse?.reference_type,
-              reference_id: resJson?.data?.notesResponse?.reference_id,
-              transaction_id: resJson?.data?.notesResponse?.transaction_id,
-              uuid_id: resJson?.data?.notesResponse?.uuid_id,
-              workorder_id: resJson?.data?.notesResponse?.work_order_id,
-              created_by: resJson?.data?.notesResponse?.created_by,
-              created_date: resJson?.data?.notesResponse?.created_date,
-              modified_by: resJson?.data?.notesResponse?.modified_by,
-              modified_date: resJson?.data?.notesResponse?.modified_date,
-              transId: transId[0]?.transaction_id,
-              note_id: resJson?.data?.notesResponse?.note_id,
-            },
-          ];
-          await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
-          await UpdateTransactionFun(
-            resJson.data !== null ? true : false,
-            resJson.data !== null &&
-              resJson.data?.notesResponse?.note_id !== null
-              ? Number(resJson.data?.notesResponse?.note_id)
-              : null, // zero
-            uuid, // Client-TransactionId
-            resJson.data?.notesResponse
-              ? JSON.stringify(resJson.data?.notesResponse)
-              : null,
-          );
 
-          await UpdateTransactionInUUID(
-            resJson?.data,
-            transId[0].transaction_id, // Client-TransactionId
-            uuid,
-          );
-        }, 0);
+        const InputNoteitem = [
+          {
+            id: resJson?.data?.notesResponse?.note_id,
+            type: resJson?.data?.notesResponse?.type,
+            notes: resJson?.data?.notesResponse?.notes,
+            title: resJson?.data?.notesResponse?.title,
+            reference_type: resJson?.data?.notesResponse?.reference_type,
+            reference_id: resJson?.data?.notesResponse?.reference_id,
+            transaction_id: resJson?.data?.notesResponse?.transaction_id,
+            uuid_id: resJson?.data?.notesResponse?.uuid_id,
+            workorder_id: resJson?.data?.notesResponse?.work_order_id,
+            created_by: resJson?.data?.notesResponse?.created_by,
+            created_date: resJson?.data?.notesResponse?.created_date,
+            modified_by: resJson?.data?.notesResponse?.modified_by,
+            modified_date: resJson?.data?.notesResponse?.modified_date,
+            transId: transId[0]?.transaction_id,
+            note_id: resJson?.data?.notesResponse?.note_id,
+          },
+        ];
+        await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
+        await UpdateTransactionFun(
+          resJson.data !== null ? true : false,
+          resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
+            ? Number(resJson.data?.notesResponse?.note_id)
+            : null, // zero
+          uuid, // Client-TransactionId
+          resJson.data?.notesResponse
+            ? JSON.stringify(resJson.data?.notesResponse)
+            : null,
+        );
+
+        await UpdateTransactionInUUID(
+          resJson?.data,
+          transId[0].transaction_id, // Client-TransactionId
+          uuid,
+        );
       }
 
       return resJson;
     } else {
       // Offline mode
-      const transId = await getTransactionIdFun(uuid);
+      console.log('called');
       const res = await offlinenote(
         sono,
         inpObj,
@@ -191,6 +192,7 @@ export const offlinenote = async (
   referenceType,
   referenceId,
 ) => {
+  console.log('called', inpObj);
   return new Promise(async (resolve, reject) => {
     try {
       const InputNoteitem = [

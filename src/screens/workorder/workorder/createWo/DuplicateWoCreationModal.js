@@ -140,6 +140,7 @@ const DuplicateWoCreationModal = ({
     };
 
     fetchData();
+    console.log();
   }, [cID, equipKey]);
 
   const handleConform = async () => {
@@ -152,6 +153,7 @@ const DuplicateWoCreationModal = ({
       equipments: eqId,
     };
 
+    console.log(data, 'wings999t');
     // {
     //   "workorder_id": "2546",
     //   "workorders_workflow": ["4372"],
@@ -164,11 +166,44 @@ const DuplicateWoCreationModal = ({
     if (network) {
       const responseData = await CreateDuplicateAsyn(data);
       if (responseData?.success === true) {
+        console.log(responseData, 'apidata999t');
         // Alert.alert('entered');
         await DbWorkOrderDuplicate(
           responseData?.data?.WorkOrderData?.data,
           cID,
         );
+
+        await insertWorkflowData(responseData?.data?.workflowData);
+        //  await insertEquipmentDuplicateWoCreate(
+        //   responseData?.data?.equipmentsResponse,
+        //   0,
+        //   '',
+        //   responseData?.data?.WorkOrderData?.data?.work_order_id,
+        //   null,
+        //  );
+
+        await insertEquipmentDuplicateWoCreate(
+          responseData?.data?.equipmentsResponse || [],
+          [{transaction_id: 0}], // Ensure proper format
+          '',
+          responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
+          null,
+        );
+
+        //  export const insertEquipment = async (
+        //   item,
+        //   transID,
+        //   technician,
+        //   workorder,
+        //   workOrderWorkflowid,
+        // )
+
+        // let newdata = await insertData(
+        //   selectedWork,
+        //   responseData?.data?.workorderResponse?.work_order_id,
+        //   user,
+        //   Today,
+        // );
 
         await insertWorkflowData(responseData?.data?.workflowData);
         //  await insertEquipmentDuplicateWoCreate(

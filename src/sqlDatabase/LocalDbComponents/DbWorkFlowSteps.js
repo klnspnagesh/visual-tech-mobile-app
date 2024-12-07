@@ -2,9 +2,17 @@ import db from '../SqliteMainDb';
 import {getStepsSummary} from '../../services/WorkFlowService';
 import {Alert} from 'react-native';
 
-export const localdbStepSummary = async () => {
-  const workOrderStepsSummary = await getStepsSummary();
-
+export const localdbStepSummary = async stepsSummary => {
+  let workOrderStepsSummary = {};
+  if (stepsSummary === undefined) {
+    workOrderStepsSummary = await getStepsSummary();
+  } else {
+    workOrderStepsSummary = {
+      data: {
+        stepsSummary: stepsSummary,
+      },
+    };
+  }
   workOrderStepsSummary.data.stepsSummary.map(item => {
     try {
       db.transaction(_tx => {

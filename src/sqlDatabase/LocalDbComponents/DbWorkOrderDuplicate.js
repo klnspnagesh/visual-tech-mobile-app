@@ -125,12 +125,18 @@ export const insertEquipmentDuplicateWoCreate = async (
   workorder,
   workOrderWorkflowid,
 ) => {
+  console.log('Starting equipment insert process...', items); // Log at the start
+
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  console.log('Sponsor ID fetched:', sponcer_id); // Log sponsor ID
 
   try {
     const promises = items.map(
       item =>
         new Promise((resolve, reject) => {
+          console.log('Inserting item:', item); // Log each item being processed
+          console.log('Inserting item:', item?.equipmentData?.equipment_id); // Log each item being processed
+
           db.transaction(tx => {
             tx.executeSql(
               `INSERT INTO equipment (
@@ -238,12 +244,19 @@ export const insertEquipmentDuplicateWoCreate = async (
                 item?.equipmentData?.note || '',
               ],
               async (txx, results) => {
+                console.log(results, 'name999t');
                 if (results && results.insertId) {
+                  console.log(
+                    `Inserted equipment with ID: ${results.insertId}`,
+                  ); // Log successful insert
                   await insertWorkorderEquipment(
                     item,
                     workorder,
                     transID[0].transaction_id,
                   );
+                  console.log(
+                    `Workorder equipment inserted for equipment ID: ${item.equipment_id}`,
+                  ); // Log workorder equipment insertion
 
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
@@ -251,6 +264,9 @@ export const insertEquipmentDuplicateWoCreate = async (
                       workOrderWorkflowid,
                       workorder,
                     );
+                    console.log(
+                      `Workflow equipment updated for workflow ID: ${workOrderWorkflowid}`,
+                    ); // Log workflow update
                   }
 
                   resolve({
@@ -272,7 +288,7 @@ export const insertEquipmentDuplicateWoCreate = async (
     );
 
     const results = await Promise.all(promises); // Wait for all inserts to complete
-
+    console.log('All items inserted successfully:', results); // Log when all items are inserted
     return results;
   } catch (error) {
     console.error('Error during equipment insert:', error); // Log any error during the insert process
@@ -283,7 +299,7 @@ export const insertEquipmentDuplicateWoCreate = async (
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
-
+  console.log(dataObj, 'lll999t');
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {

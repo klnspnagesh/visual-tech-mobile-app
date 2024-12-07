@@ -58,6 +58,7 @@ import {StackActions} from '@react-navigation/native';
 import {localdbAllStatus} from '../../sqlDatabase/LocalDbComponents/DbAllStatus';
 import {localdbAllCallTypes} from '../../sqlDatabase/LocalDbComponents/DbAllCallTypes';
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+import moment from 'moment';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -176,8 +177,8 @@ const Login = ({navigation, EsLintIssues}) => {
       // Background tasks (run concurrently)
       Promise.all([
         localdbAllTechnicians(),
-        localEquipAndManufactureTypes(),
-        localdbStepChoice(),
+        localEquipAndManufactureTypes(undefined),
+        localdbStepChoice(undefined),
         UserData(),
         // localdbAllCallTypes(),
         localdbAllCustomers(),
@@ -219,7 +220,21 @@ const Login = ({navigation, EsLintIssues}) => {
 
         if (internetConnection) {
           const timestamp = Date.now();
+          const Logindate = new Date(); // Current date-time
+          console.log(Logindate, 'line7676576'); // Logs the current date-time
+
+          // Format Logindate using moment
+          const formattedLoginDate = moment(Logindate)
+            .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
+            .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+
+          console.log(formattedLoginDate, 'line275');
+          await saveUserInLocalStorageAsync(
+            formattedLoginDate,
+            Strings.FORMATTEDLOGINDATE,
+          );
           const timestampString = timestamp.toString();
+          console.log(timestamp, 'line87878787');
           if (res.success === true) {
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(

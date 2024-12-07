@@ -355,6 +355,42 @@ export const workorderListAsync = async () => {
   }
 };
 
+export const getmaintenanceData = async () => {
+  console.log('ENTERED');
+  const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+
+  let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
+    'DD-MM-YY',
+  );
+  console.log(formattedLoginDateTime, 'LIEAKJSDH');
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json(); // Parse response data
+    console.log(responseData, 'line3932');
+    if (responseData.success) return responseData.data; // Return parsed data
+  } catch (error) {
+    throw error; // Propagate the error
+  }
+};
+
 export const generateTokenAsync = async user => {
   const res = await RNFetchBlob.config({
     trusty: true,
