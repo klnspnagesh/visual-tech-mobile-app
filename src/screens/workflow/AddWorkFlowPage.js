@@ -431,6 +431,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       selectedOptions,
       sono,
     ]);
+    console.log(updatedWorkflows, 'line878678');
     setworkflows(updatedWorkflows);
   };
 
@@ -571,7 +572,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           } else {
             try {
-              console.log(selOptions, '999t');
+              console.log(selOptions, 'line5675');
               //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
@@ -579,6 +580,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 sono,
                 selOptions,
               );
+              console.log(result, 'line582');
               await Promise.all(
                 result?.workflowData.map(async workflowData => {
                   try {

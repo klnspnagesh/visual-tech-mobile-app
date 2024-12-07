@@ -100,7 +100,7 @@ async function addWorkflow(data, token, uuid, sono) {
         today,
         workflow?.uuid_id,
       );
-
+      console.log(workflowEntry, 'lineakjhdjagds');
       const workflowId = workflowEntry.insertId;
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
@@ -133,12 +133,12 @@ async function addWorkflow(data, token, uuid, sono) {
         }),
       );
 
-      console.log(stepEntries, 'ooo999t');
+      console.log(stepEntries, 'line13878787', workflow?.uuid_id);
       await insertSteps(stepEntries);
       workflowData.push({
         workflow_id: workflowId,
         steps: stepEntries,
-        work_order_workflow_id: work_order_workflow_id,
+        work_order_workflow_id: workflow?.uuid_id,
       });
     } catch (error) {
       console.error('Error adding workflow:', error);
@@ -163,7 +163,7 @@ function insertMobileTransLog(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO MobileTransLog (device_local_db_id, device_id, action, record_id, technician_code, reference, data, created_date, modified_date, created_by, modified_by, sponsor_id) 
+        `INSERT INTO MobileTransLog (device_local_db_id, device_id, action, record_id, technician_code, reference, data, created_date, modified_date, created_by, modified_by, sponsor_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           device_local_db_id,
@@ -211,7 +211,7 @@ function insertUUIDEntry(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO uuid (sponsor_id, uuid_uuid, created_date, modified_date, created_by, modified_by, reference_id, reference_type, interface_number, interface_sub_number, transaction_id) 
+        `INSERT INTO uuid (sponsor_id, uuid_uuid, created_date, modified_date, created_by, modified_by, reference_id, reference_type, interface_number, interface_sub_number, transaction_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 101, 0, 0, ?)`,
         [
           sponsor_id,
@@ -253,7 +253,7 @@ function insertWorkflow(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId) 
+        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
         [
           workflow_id,
@@ -302,7 +302,7 @@ function insertSteps(stepEntries) {
       tx => {
         stepEntries.forEach(step => {
           tx.executeSql(
-            `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId) 
+            `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
             [
               step.sponsor_id,
