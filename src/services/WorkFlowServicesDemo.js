@@ -114,7 +114,7 @@ async function addWorkflow(data, token, uuid, sono) {
           } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
           uuidSet.add(uuid_workflowstepresults);
-
+          console.log(workflow, 'line117');
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,
@@ -141,7 +141,7 @@ async function addWorkflow(data, token, uuid, sono) {
         work_order_workflow_id: workflow?.uuid_id,
       });
     } catch (error) {
-      console.error('Error adding workflow:', error);
+      console.error('line14888888', error);
     }
   }
 
