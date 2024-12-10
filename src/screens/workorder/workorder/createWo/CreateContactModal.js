@@ -238,6 +238,7 @@ const CreateContactModal = ({
   // }, [contactObj]);
 
   useEffect(() => {
+    console.log(editData, 'sfjdfew9r90ewrdsncvsdlf');
     if (editData !== undefined && Object?.keys(editData).length > 0) {
       setFirstName(editData.first_name ?? '');
       setLastName(editData.last_name ?? '');
@@ -333,7 +334,8 @@ const CreateContactModal = ({
       cropping: true,
     })
       .then(res => {})
-      .catch(e =>{})};
+      .catch(e => {});
+  };
 
   const handleGalary = () => {
     ImagePicker.openPicker({
@@ -383,223 +385,230 @@ const CreateContactModal = ({
             resetFields();
           }}
           style={styles.modalfirst}>
-            <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
-                <View style={styles.headerView}>
-                  <View>
-                    <Text style={styles.headerText}>
-                      {editContactModal ? 'Edit Contact' : 'Create Contact'}
-                    </Text>
-                  </View>
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      closeModalAndNavigateBack();
-                      resetFields();
-                    }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.UserImageView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleMediaModal();
-                    }}>
-                    <Image
-                      source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                      style={styles.UserImage(iconSize)}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                {/* Create Contact first name view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.FirstNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter First Name
-                        </Text>
-                      ) : (
-                        'First Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.FirstNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_FIRST_NAME}
-                        onChangeText={handleFirstName}
-                        value={firstName}
-                      />
+          <KeyboardAvoidingView
+            style={{flex: 1, justifyContent: 'center'}}
+            behavior={Platform.OS === 'ios' ? 'padding' : null}>
+            <View style={styles.centeredView}>
+              <TouchableWithoutFeedback style={styles.pswdmodalView}>
+                <View style={styles.pswdmodalView}>
+                  <View style={styles.headerView}>
+                    <View>
+                      <Text style={styles.headerText}>
+                        {editContactModal ? 'Edit Contact' : 'Create Contact'}
+                      </Text>
                     </View>
-                  </View>
-                </View>
 
-                {/* Create Contact last name view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.LastNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Last Name
-                        </Text>
-                      ) : (
-                        'Last Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.LastNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_LAST_NAME}
-                        onChangeText={handleLastName}
-                        value={lastName}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact phone number view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.PhoneErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Phone Number
-                        </Text>
-                      ) : (
-                        'Phone Number'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.PhoneErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_PHONE_NUMBER}
-                        onChangeText={handlePhNum}
-                        value={phNum}
-                        keyboardType="numeric"
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact Email view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.EmailErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Email Address
-                        </Text>
-                      ) : (
-                        'Email Address'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.EmailErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_EMAIL}
-                        onChangeText={handleEmail}
-                        value={email}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.descriptionErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Description.
-                        </Text>
-                      ) : (
-                        'Description'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.descriptionErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_DESCRIPTION}
-                        onChangeText={handledescription}
-                        value={description}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                <View style={styles.footerView}>
-                  <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={CancelIcon}
-                      text={Strings.CANCEL}
-                      iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
-                      onClick={() => {
+                    <TouchableOpacity
+                      onPress={() => {
                         closeModalAndNavigateBack();
                         resetFields();
-                      }}
-                    />
+                      }}>
+                      <Image
+                        source={require('../../../../assets/Images/Overlay_Close.png')}
+                        style={styles.imageline(iconSize)}
+                      />
+                    </TouchableOpacity>
                   </View>
+
+                  <View style={styles.UserImageView}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleMediaModal();
+                      }}>
+                      <Image
+                        source={require('../../../../assets/Images/user_circle_outline_main.png')}
+                        style={styles.UserImage(iconSize)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Create Contact first name view */}
                   <View>
-                    <CustomButton
-                      btnStyle={styles.customBtn}
-                      IconUrl={loading ? '' : SaveIcon}
-                      text={
-                        loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.blue7}
-                          />
+                    <View style={CreateWoUiStyles.CcTextInputView}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.FirstNamErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter First Name
+                          </Text>
                         ) : (
-                          Strings.SAVE
-                        )
-                      }
-                      iconStyle={styles.iconSaveStyle}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={() => handleSaveData()}
-                    />
+                          'First Name'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.FirstNamErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_FIRST_NAME}
+                          onChangeText={handleFirstName}
+                          value={firstName}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Create Contact last name view */}
+                  <View>
+                    <View style={CreateWoUiStyles.CcTextInputView}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.LastNamErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Last Name
+                          </Text>
+                        ) : (
+                          'Last Name'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.LastNamErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_LAST_NAME}
+                          onChangeText={handleLastName}
+                          value={lastName}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Create Contact phone number view */}
+                  <View>
+                    <View style={CreateWoUiStyles.CcTextInputView}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.PhoneErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Phone Number
+                          </Text>
+                        ) : (
+                          'Phone Number'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.PhoneErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_PHONE_NUMBER}
+                          onChangeText={handlePhNum}
+                          value={phNum}
+                          keyboardType="numeric"
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Create Contact Email view */}
+                  <View>
+                    <View style={CreateWoUiStyles.CcTextInputView}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.EmailErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Email Address
+                          </Text>
+                        ) : (
+                          'Email Address'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.EmailErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_EMAIL}
+                          onChangeText={handleEmail}
+                          value={email}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  <View>
+                    <View style={CreateWoUiStyles.CcTextInputView}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.descriptionErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Description.
+                          </Text>
+                        ) : (
+                          'Description'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.descriptionErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_DESCRIPTION}
+                          onChangeText={handledescription}
+                          value={description}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.footerView}>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customBtn}
+                        IconUrl={CancelIcon}
+                        text={Strings.CANCEL}
+                        iconStyle={styles.iconStyle}
+                        textStyle={styles.buttonText}
+                        onClick={() => {
+                          closeModalAndNavigateBack();
+                          resetFields();
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customBtn}
+                        IconUrl={loading ? '' : SaveIcon}
+                        text={
+                          loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
+                            Strings.SAVE
+                          )
+                        }
+                        iconStyle={styles.iconSaveStyle}
+                        textStyle={styles.buttonText(fontSize)}
+                        onClick={() => handleSaveData()}
+                      />
+                    </View>
                   </View>
                 </View>
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
+              </TouchableWithoutFeedback>
+            </View>
           </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
@@ -617,46 +626,48 @@ const CreateContactModal = ({
               handleMediaModal();
             }}
             style={styles.modalfirst}>
-              <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
-            <View style={styles.centeredView}>
-              <View style={styles.mediamodalView}>
-                <View style={styles.headerView}>
-                  <View>
-                    <Text style={styles.headerText(fontSize)}>
-                      Media Upload
-                    </Text>
+            <KeyboardAvoidingView
+              style={{flex: 1, justifyContent: 'center'}}
+              behavior={Platform.OS === 'ios' ? 'padding' : null}>
+              <View style={styles.centeredView}>
+                <View style={styles.mediamodalView}>
+                  <View style={styles.headerView}>
+                    <View>
+                      <Text style={styles.headerText(fontSize)}>
+                        Media Upload
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleMediaModal();
+                      }}>
+                      <Image
+                        source={require('../../../../assets/Images/Overlay_Close.png')}
+                        style={styles.imageline(iconSize)}
+                      />
+                    </TouchableOpacity>
                   </View>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleMediaModal();
-                    }}>
-                    <Image
-                      source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline(iconSize)}
-                    />
-                  </TouchableOpacity>
-                </View>
+                  <View style={styles.mediaMainView}>
+                    <View style={styles.mediaListView}>
+                      <TouchableOpacity
+                        style={styles.mediaImageView}
+                        onPress={() => {
+                          handleCameraOpen();
+                        }}>
+                        <Text>Camera</Text>
+                      </TouchableOpacity>
 
-                <View style={styles.mediaMainView}>
-                  <View style={styles.mediaListView}>
-                    <TouchableOpacity
-                      style={styles.mediaImageView}
-                      onPress={() => {
-                        handleCameraOpen();
-                      }}>
-                      <Text>Camera</Text>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.mediaImageView}
+                        onPress={() => {
+                          handleGalary();
+                        }}>
+                        <Text>Image</Text>
+                      </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={styles.mediaImageView}
-                      onPress={() => {
-                        handleGalary();
-                      }}>
-                      <Text>Image</Text>
-                    </TouchableOpacity>
-
-                    {/* <TouchableOpacity style={{
+                      {/* <TouchableOpacity style={{
       height:105,
       width:105,
       backgroundColor:'lightgray',
@@ -668,42 +679,42 @@ const CreateContactModal = ({
       <Text>Document</Text>
       </TouchableOpacity> */}
 
-                    <View style={{height: '69.5%'}}>
-                      <FlatList
-                        data={dataPhoto}
-                        renderItem={renderItem}
-                        keyExtractor={item => item.id.toString()}
-                        numColumns={3}
-                        contentContainerStyle={styles.container}
-                      />
+                      <View style={{height: '69.5%'}}>
+                        <FlatList
+                          data={dataPhoto}
+                          renderItem={renderItem}
+                          keyExtractor={item => item.id.toString()}
+                          numColumns={3}
+                          contentContainerStyle={styles.container}
+                        />
+                      </View>
                     </View>
-                  </View>
 
-                  <View style={styles.footerViewMedia}>
-                    <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={CancelIcon}
-                        text={Strings.CANCEL}
-                        iconStyle={styles.iconStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={closeModalAndNavigateBack}
-                      />
-                    </View>
-                    <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={SaveIcon}
-                        text={Strings.SAVE_AND_UPLOAD}
-                        iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText(fontSize)}
-                        onClick={() => handleSaveData()}
-                      />
+                    <View style={styles.footerViewMedia}>
+                      <View>
+                        <CustomButton
+                          btnStyle={styles.customBtn}
+                          IconUrl={CancelIcon}
+                          text={Strings.CANCEL}
+                          iconStyle={styles.iconStyle}
+                          textStyle={styles.buttonText(fontSize)}
+                          onClick={closeModalAndNavigateBack}
+                        />
+                      </View>
+                      <View>
+                        <CustomButton
+                          btnStyle={styles.customBtn}
+                          IconUrl={SaveIcon}
+                          text={Strings.SAVE_AND_UPLOAD}
+                          iconStyle={styles.iconSaveStyle}
+                          textStyle={styles.buttonText(fontSize)}
+                          onClick={() => handleSaveData()}
+                        />
+                      </View>
                     </View>
                   </View>
                 </View>
               </View>
-            </View>
             </KeyboardAvoidingView>
           </TouchableOpacity>
         </Modal>

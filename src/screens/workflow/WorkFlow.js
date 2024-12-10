@@ -289,6 +289,7 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
+    setInitialLoading(true);
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
@@ -298,6 +299,7 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
+    setInitialLoading(false);
   };
   //code is required
   // const handleNewTagPush = tag => {
@@ -1007,7 +1009,7 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {/* {loading ? ( */}
+      {console.log(workflows, 'ufhjghrydrsxyrd')}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -1257,6 +1259,7 @@ const WorkFlow = ({
                         horizontal={false} // Allows vertical scrolling
                         showsVerticalScrollIndicator={false} // Hide the scroll indicator
                       >
+                        {console.log(it.tags, 'alksfittags')}
                         <View
                           style={{
                             flexDirection: 'row',

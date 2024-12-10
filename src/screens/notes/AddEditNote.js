@@ -338,10 +338,10 @@ const AddEditNote = ({navigation, route}) => {
         } else if (isCustomerNotes) {
           if (res?.success) {
             handleCustomerSelectedNoteId(res?.data?.note);
-            // await saveUserInLocalStorageAsync(
-            //   +res?.data?.note?.id,
-            //   'SelectedNoteId',
-            // );
+            await saveUserInLocalStorageAsync(
+              +res?.data?.note?.id,
+              'SelectedNoteId',
+            );
 
             setDiscription('');
             setTitle('');

@@ -163,6 +163,7 @@ const ColorModal = ({
         };
 
         res = await postTagsAsync(inpObj, uuid);
+        console.log(res, 'respostTagsAsync');
         if (
           res?.tag_data !== '' &&
           res?.tag_data !== undefined &&
@@ -176,9 +177,7 @@ const ColorModal = ({
         ) {
           await handleSuccessCase(res?.data);
         }
-      } catch (err) {
-        
-      }
+      } catch (err) {}
     } else {
       setisvalid(true);
       seterrTxt(error);

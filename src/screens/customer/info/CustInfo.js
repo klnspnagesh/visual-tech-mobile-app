@@ -110,23 +110,8 @@ const CustInfo = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = noteObj => {
-    const targetObj = {
-      work_order_id: noteObj?.workorder_id,
-      reference_id: noteObj?.reference_id,
-      reference_type: noteObj?.reference_type,
-      uuid_id: noteObj?.uuid_id,
-      created_date: noteObj?.created_date,
-      title: noteObj?.title,
-      modified_date: noteObj?.modified_date,
-      modified_by: noteObj?.modified_by,
-      transaction_id: noteObj?.transaction_id,
-      created_by: noteObj?.created_by,
-      notes: noteObj?.notes,
-      type: noteObj?.type,
-      note_id: noteObj?.id,
-    };
     setSelectedNoteId2(noteObj?.id);
-    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
+    // setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
   // React.useEffect(() => {
   //   const fetchCustomerNotes = async () => {
@@ -224,6 +209,12 @@ const CustInfo = ({route, navigation, data}) => {
 
       setcustomerAllContactsList(res);
     } catch (error) {}
+
+    const customerNotesRes = await findByCustomerId(
+      route?.params?.custItem,
+      notesTagsTypes.customer,
+    );
+    setCustomerNotesData(customerNotesRes);
 
     const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
@@ -416,6 +407,7 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const handleEditDetails = data => {
+    console.log(data, 'handleEditDetails');
     setEditData(data);
   };
 
@@ -812,10 +804,11 @@ const CustInfo = ({route, navigation, data}) => {
                                       <View style={{flexDirection: 'row'}}>
                                         <TouchableOpacity
                                           onPress={() => {
+                                            console.log(it, 'customerDataaa');
+                                            handleEditDetails(it);
                                             setEditContactModal(
                                               !editContactModal,
                                             );
-                                            handleEditDetails(it);
                                           }}>
                                           <Image
                                             resizeMode="contain"
