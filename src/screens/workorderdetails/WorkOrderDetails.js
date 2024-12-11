@@ -74,7 +74,7 @@ import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrd
 import {useIsFocused} from '@react-navigation/native';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import {Uuid} from '../../services/Uuid';
+import {useUuid, Uuid} from '../../services/Uuid';
 import {postTagsAsync} from '../../services/TagService';
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
@@ -82,7 +82,6 @@ import Loader from '../../utils/Loader';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {insertEquipmentDuplicateWoCreate} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -99,7 +98,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     interfacenumber,
   } = route?.params;
 
-  const uuid = Uuid();
+  // const uuid = Uuid();
+
+  const uuid = useUuid();
 
   // useEffect(() => {
   //   const insertData = async () => {
@@ -136,12 +137,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  //const [workOrderList, setWorkOrderList] = React.useState([]);
 
-  // const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  // const [woScheduledDate, setwoScheduledDate] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -157,7 +155,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
-  // const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
+
   const {
     serviceOrderNotes,
     setServiceOrderNotes,
@@ -186,11 +184,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     onDeleteNote,
   } = useTabData();
 
-  // const [woDetails, setWoDetails] = React.useState({});
-  const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
-  // const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
-  //const [WoTechinicians, setWoTechinicians] = React.useState([]);
+
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [TechnicianModalVisible, setTechnicianModalVisible] =
@@ -199,18 +194,16 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-  // const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
+
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  // const [selectedItem, setSelectedItem] = React.useState(null);
+
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
   };
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
+
   const [dataArr, setDataArr] = React.useState([]);
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
@@ -224,14 +217,13 @@ const WorkOrderDetails = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    // Alert.alert('details');
     const checkStepCompletion = async workOrderId => {
       try {
-        const totalCount = await getCount(workOrderId, false); // Count all steps
-        const completeCount = await getCount(workOrderId, true); // Count completed steps
+        const totalCount = await getCount(workOrderId, false);
+        const completeCount = await getCount(workOrderId, true);
         setTotalCountStatus(totalCount);
         setCompleteCountStatus(completeCount);
-        return totalCount === completeCount; // Return true if counts are the same
+        return totalCount === completeCount;
       } catch (error) {
         console.error('Error:', error);
         return false;
@@ -285,7 +277,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
         let params = [workOrderId];
 
-        // If stepComplete is true, add the condition to count only completed steps
         if (stepComplete) {
           sqlQuery += ' AND step_complete = ?';
           params.push(1);
@@ -420,7 +411,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       }),
     );
 
-    return wotechs.filter(tech => tech !== null); // Filter out null results if any
+    return wotechs.filter(tech => tech !== null);
   };
 
   // const deleteTechFormDetails = async () => {
@@ -443,9 +434,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     if (removeDetailsTech > 0) {
       const deletedTech = WoTechinicians.filter(item => item.id !== techId);
       setWoTechinicians(deletedTech);
-      // Alert.alert('Delete successfully');
       setTechnicianModalVisible(false);
-      // props.props3;
     }
   };
 
@@ -467,7 +456,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         );
         setWoTechinicians(uniqueArray);
 
-        // Use Promise.all to batch setState calls
         await Promise.all([
           setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields),
           setId(user),
@@ -624,8 +612,10 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      checkAndUpdateData();
-      checkMemoryBoard();
+      if (!WoData) {
+        checkAndUpdateData();
+        checkMemoryBoard();
+      }
     }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
 
@@ -1358,10 +1348,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
             </CollapseHeader>
             <CollapseBody>
-              {/* {WoData &&
-              WoData?.WorkOrderDetails &&
-              serviceOrderNotes?.length > 0 ? ( */}
-
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes

@@ -5,8 +5,6 @@ import {
   Image,
   TouchableHighlight,
   Text,
-  Alert,
-  FlatList,
   ScrollView,
 } from 'react-native';
 import React from 'react';
@@ -23,7 +21,6 @@ import {
   MEDIA,
   WORK_FLOW,
   APPLICATIONSLASH,
-  DEV_NINEPACK_URL_SHARE,
   AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
@@ -96,7 +93,6 @@ const WoList = ({item, params, navigation}) => {
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
-  const [isNavigating, setIsNavigating] = React.useState(false);
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -134,31 +130,9 @@ const WoList = ({item, params, navigation}) => {
     networkConnection();
   }, [networkConnection]);
   const showPdfFun = async data => {
-    // const res = await getWorkorderAttachments(
-    //   data.id,
-    //   data.workorder_step_id,
-    //   data.workorder_workflow_id,
-    //   data.customer_id,
-    //   data.workorder_id,
-    //   data.equipment_id,
-    //   data.created_by,
-    // );
-    // if (res.success) {
-    //   if (res.data.file_type.includes(Strings.PDF)) {
-    //     SubNavigation({
-    //       to: PDFVIEW,
-    //       params: {
-    //         uri: res.data?.attachment,
-    //         file_type: res.data?.file_type,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   } else {
     FileViewer.open(data?.file_path)
       .then(() => {})
       .catch(error => {});
-    //   }
-    // }
   };
 
   const getMemoryInfo = React.useCallback(async () => {

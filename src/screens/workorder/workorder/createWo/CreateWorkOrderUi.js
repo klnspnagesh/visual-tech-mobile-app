@@ -128,7 +128,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
   );
-
+  console.log('crearewo');
   const {
     handleTimePickerModal,
     timePickerStatus,

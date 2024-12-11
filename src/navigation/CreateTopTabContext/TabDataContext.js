@@ -93,6 +93,40 @@ export const TabDataProvider = ({children}) => {
     });
     dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
   };
+  const forciblyCompletesFun = key => {
+    const updatedWorkflows = state.workflows.map(workflow => {
+      if (workflow.work_order_workflow_id === key) {
+        const updatedSteps = workflow.Workflows_steps.map(step => ({
+          ...step,
+          step_complete: 1,
+        }));
+        return {...workflow, Workflows_steps: updatedSteps};
+      }
+      return workflow;
+    });
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
+
+  const refreshnewEquipmentFun = equipment => {
+    const updatedWorkflows = state.workflows.map(workflow => {
+      const equipmentIndex = workflow.Equipments.findIndex(
+        eq => eq.equipment_id === equipment?.data?.equipment_id,
+      );
+      if (equipmentIndex !== -1) {
+        const updatedWorkflow = {
+          ...workflow,
+          Equipments: [
+            ...workflow.Equipments.slice(0, equipmentIndex),
+            equipment,
+            ...workflow.Equipments.slice(equipmentIndex + 1),
+          ],
+        };
+        return updatedWorkflow;
+      }
+      return workflow;
+    });
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
 
   const setServiceOrderNotes = serviceOrderNotes => {
     dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
@@ -181,6 +215,8 @@ export const TabDataProvider = ({children}) => {
       setExpandedLabel,
       setServiceOrderNotes,
       frwdworkflowfun,
+      forciblyCompletesFun,
+      refreshnewEquipmentFun,
       setWoDetails,
       setWoData,
       setWoTechinicians,

@@ -112,7 +112,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {Uuid} from '../../services/Uuid';
+import {useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 
@@ -211,7 +211,7 @@ const ChildrenSerisSteps = ({
   // const [loading, setLoading] = React.useState(true);
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-  let orientation = HandleModeChange();
+  let orientation = Strings.PORTRAIT;
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -253,16 +253,23 @@ const ChildrenSerisSteps = ({
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
     Number(item.choice_result),
   );
-  const [internetConnection, setinternetConnection] = React.useState(false);
+  const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
+  // NetInfo.fetch().then(state => {
+  //   setinternetConnection(state.isConnected);
+  // });
+
   NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
+    if (state.isConnected === false) {
+      setinternetConnection(state.isConnected);
+    }
   });
 
   const isFocused = useIsFocused();
-  const uuid_id = Uuid();
-  const isConnected = useIsConnected();
+  // const uuid_id = Uuid();
+  const uuid_id = useUuid();
+  // const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -350,7 +357,7 @@ const ChildrenSerisSteps = ({
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid_id,
       id: uuid_id,
-      isConnected: isConnected,
+      isConnected: internetConnection,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -461,49 +468,6 @@ const ChildrenSerisSteps = ({
       .then(() => {})
       .catch(error => {});
   };
-
-  // const showPdfFun = async data => {
-  //   /** the below code is required for document viewer API its necessary*/
-  //   // const res = await getWorkorderAttachments(
-  //   //   data.id,
-  //   //   data.workorder_step_id,
-  //   //   data.workorder_workflow_id,
-  //   //   data.customer_id,
-  //   //   data.workorder_id,
-  //   //   data.equipment_id,
-  //   //   data.created_by,
-  //   // );
-  //   // if (res.success) {
-  //   //   if (data.file_type.includes('pdf')) {
-  //   //     SubNavigation({
-  //   //       to: PDFVIEW,
-  //   //       params: {
-  //   //         uri: res.data?.attachment,
-  //   //         file_type: res.data?.file_type,
-  //   //       },
-  //   //       navigation: navigation,
-  //   //     });
-  //   //   } else {
-  //   //     FileViewer.open(res.data.attachment)
-  //   //       .then(() => {})
-  //   //       .catch(error => {});
-  //   //   }
-  //   // }
-  //   if (data.file_type.includes(PDF)) {
-  //     //   SubNavigation({
-  //     //     to: PDFVIEW,
-  //     //     params: {
-  //     //       uri: data?.thumbnail,
-  //     //       file_type: data?.file_type,
-  //     //     },
-  //     //     navigation: navigation,
-  //     //   });
-  //     // } else {
-  //     FileViewer.open(data.original_file_path)
-  //       .then(() => {})
-  //       .catch(error => {});
-  //   }
-  // };
 
   const Stop = camera => {
     setRecVideo(!RecVideo);
@@ -647,23 +611,6 @@ const ChildrenSerisSteps = ({
       }
     }
   };
-
-  React.useEffect(() => {
-    Voice.onSpeechStart = onSpeechStartHandler;
-    Voice.onSpeechRecognized = onSpeechRecognizedHandler;
-    Voice.onSpeechResults = onSpeechResultsHandler;
-    Voice.onSpeechError = onSpeechErrorHandler;
-
-    const fetchData = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      setUserId(user);
-    };
-
-    fetchData();
-    return () => {
-      Voice.destroy().then(Voice.removeAllListeners);
-    };
-  }, []);
 
   const onSpeechStartHandler = e => {
     setIsListening(true);
@@ -1969,7 +1916,6 @@ const ChildrenSerisSteps = ({
   //     return {success: false, data: {}, reason: error.message};
   //   }
   // }
-
   return (
     <View
       key={item.name}

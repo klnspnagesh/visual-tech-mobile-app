@@ -1,6 +1,4 @@
 import {getCustomersOnlineAsync} from '../../services/CustomerService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const localdbAllCustomers = async () => {
@@ -41,15 +39,13 @@ export const localdbAllCustomers = async () => {
           ],
           (_tx, results) => {},
           (tx, error) => {
-            // Handle error
             console.error('Error inserting or updating customer:', error);
-            return false; // Rollback the current transaction only
+            return false;
           },
         );
       });
     });
   } catch (error) {
-    // Handle errors from getCustomersOnlineAsync
     console.error('Error fetching customers:', error);
   }
 };
