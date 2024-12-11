@@ -140,7 +140,6 @@ const DuplicateWoCreationModal = ({
     };
 
     fetchData();
-    console.log();
   }, [cID, equipKey]);
 
   const handleConform = async () => {
@@ -153,22 +152,12 @@ const DuplicateWoCreationModal = ({
       equipments: eqId,
     };
 
-    console.log(data, 'wings999t');
-    // {
-    //   "workorder_id": "2546",
-    //   "workorders_workflow": ["4372"],
-    //   "technician_id": "124",
-    //    "equipments": ["17705"]
-    // }
-
     const network = await InternetConnectionCheck();
 
     if (network) {
       const responseData = await CreateDuplicateAsyn(data);
 
       if (responseData?.success === true) {
-        console.log(responseData, 'apidata999t');
-        // Alert.alert('entered');
         await DbWorkOrderDuplicate(
           responseData?.data?.WorkOrderData?.data,
           cID,

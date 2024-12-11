@@ -234,7 +234,11 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-            <View style={EquipmentStyles.srNoView}>
+            <View
+              style={EquipmentStyles.srNoView}
+              pointerEvents={
+                route?.params?.jobStatus === 'Completed' ? 'none' : 'auto'
+              }>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity

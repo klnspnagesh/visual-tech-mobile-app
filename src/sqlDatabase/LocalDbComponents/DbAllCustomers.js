@@ -9,7 +9,6 @@ export const localdbAllCustomers = async () => {
     const totalCustomers = allCustomers?.data[0].objects;
 
     totalCustomers?.forEach(item => {
-      console.log(item, 'linesds');
       db.transaction(tx => {
         tx.executeSql(
           `INSERT INTO customer (address, city, country, email, customer_id, latitude, longitude, name, sponsor_id, telephone, telephone_2,contact_id)

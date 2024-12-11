@@ -365,11 +365,12 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
                   #{item?.id}
-                  {/* #{item?.interfacenumber} */}
                 </Text>
               </View>
 
-              <View style={Workorderstyles.mBordView}>
+              <View
+                style={Workorderstyles.mBordView}
+                pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     onPress={() => {

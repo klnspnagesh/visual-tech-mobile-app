@@ -135,33 +135,33 @@ const CreateContactModal = ({
 
     let isValid = true;
 
-    // Validate First Name
-    if (firstName.trim() === '') {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        FirstNamErr: false,
-      }));
-    }
+    // // Validate First Name
+    // if (firstName.trim() === '') {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     FirstNamErr: true,
+    //   }));
+    //   isValid = false;
+    // } else {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     FirstNamErr: false,
+    //   }));
+    // }
 
-    // Validate Last Name
-    if (lastName.trim() === '') {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        LastNamErr: false,
-      }));
-    }
+    // // Validate Last Name
+    // if (lastName.trim() === '') {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     LastNamErr: true,
+    //   }));
+    //   isValid = false;
+    // } else {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     LastNamErr: false,
+    //   }));
+    // }
 
     if (description.trim() === '') {
       setvalidationErrors(prev => ({
@@ -220,20 +220,6 @@ const CreateContactModal = ({
     setPhNum('');
     setLastName('');
   };
-
-  // useEffect(() => {
-  //   if (contactObj !== undefined && Object?.keys(contactObj).length > 0) {
-  //     setFirstName(contactObj.name ?? '');
-  //     setLastName(contactObj.name ?? '');
-  //     setPhNum(contactObj.telephone ?? '');
-  //     setEmail(contactObj.email ?? '');
-  //   } else {
-  //     setFirstName('');
-  //     setLastName('');
-  //     setPhNum('');
-  //     setEmail('');
-  //   }
-  // }, [contactObj]);
 
   useEffect(() => {
     if (editData !== undefined && Object?.keys(editData).length > 0) {
@@ -302,7 +288,6 @@ const CreateContactModal = ({
 
       setNewContact(custdata);
 
-      // Reset fields
       setFirstName('');
       setLastName('');
       setPhNum('');
@@ -353,10 +338,10 @@ const CreateContactModal = ({
     }
   }, [
     editContactModal,
-    editData,
-    editData?.email,
-    editData?.name,
+    editData?.first_name,
+    editData?.last_name,
     editData?.telephone,
+    editData?.email,
     editData?.note,
   ]);
 

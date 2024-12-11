@@ -248,14 +248,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-  console.log(equipID,"<<<<<<<<9999t")
-
-  // const handleDropdownChange = value => {
-  //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
-  //   // setHighlightedFields(higlitField);
-  //   setEquipType(value);
-  // };
-
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -312,7 +304,7 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-console.log(inpObj,"lotus999tt")
+
       parametersFun(inpObj);
     }
   }, [
@@ -355,7 +347,19 @@ console.log(inpObj,"lotus999tt")
       setInstallDate(equipObject?.installed_date);
       setselectedStatus(equipObject?.active);
     }
-  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.location, equipObject?.model_number, equipObject?.serial_number, equipObject?.note, equipObject?.manufacturer, equipObject?.name, equipObject?.warranty_date, equipObject?.installed_date, equipObject?.active]);
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.location,
+    equipObject?.model_number,
+    equipObject?.serial_number,
+    equipObject?.note,
+    equipObject?.manufacturer,
+    equipObject?.name,
+    equipObject?.warranty_date,
+    equipObject?.installed_date,
+    equipObject?.active,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -1321,8 +1325,10 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '70%',
+    width: '65%',
     height: 36,
+    marginLeft: 10,
+    // paddingHorizontal: 30,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,

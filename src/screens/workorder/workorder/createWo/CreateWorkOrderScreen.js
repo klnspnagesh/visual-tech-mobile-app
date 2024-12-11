@@ -39,7 +39,6 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 const CreateWorkOrderScreen = ({route, navigation}) => {
-  console.log('CreateWorkOrderScreen');
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [workOrderList, setWorkOrderList] = React.useState([]);

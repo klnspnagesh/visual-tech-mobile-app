@@ -431,7 +431,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       selectedOptions,
       sono,
     ]);
-    console.log(updatedWorkflows, 'line878678');
     setworkflows(updatedWorkflows);
   };
 
@@ -540,7 +539,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-            console.log(response, 'moved999t');
+
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
@@ -564,15 +563,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   }),
                 );
                 resolve(result);
-                console.log('Insert result:', result);
               } catch (err) {
-                console.error('Insert failed:', err);
                 reject(err);
               }
             }
           } else {
             try {
-              console.log(selOptions, 'line5675');
               //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
@@ -580,7 +576,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 sono,
                 selOptions,
               );
-              console.log(result, 'line582');
+
               await Promise.all(
                 result?.workflowData.map(async workflowData => {
                   try {
@@ -597,7 +593,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   }
                 }),
               );
-              console.log(result, '999toffline');
             } catch (err) {
               console.error('Insert failed:', err);
               reject(err);

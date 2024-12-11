@@ -195,6 +195,7 @@ const NotesItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
+                      style={{marginTop: 4}}
                     />
                   </TouchableOpacity>
                 )}

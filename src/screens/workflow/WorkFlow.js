@@ -375,7 +375,6 @@ const WorkFlow = ({
   // };
 
   const toggleIconExpand = async item => {
-    console.log(expandedLabel, 'lineasjd');
     let data = [...expandedLabel];
 
     if (data.includes(item.work_order_workflow_id)) {
@@ -458,7 +457,6 @@ const WorkFlow = ({
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
-    console.log(workflows, 'fff999t');
 
     // const getWorkFlows = React.useCallback(async () => {
     //   getWorkFlowsAsync(sono)

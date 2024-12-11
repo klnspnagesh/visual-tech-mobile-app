@@ -538,7 +538,6 @@ export const workflowApiCall = async (
   isConnected,
   transId,
 ) => {
-  console.log(request_body, uuid_id, 'test999t');
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
@@ -558,8 +557,6 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
-          console.log(resJson, 'test999t');
-          console.log('Success:workflowApiCall', resJson);
           const res = resJson?.data?.workflowData.map(async (data, index) => {
             await UpdateTransactionFun(
               isConnected,
@@ -772,12 +769,6 @@ export const insertWorkflowDataOffline = (
   generateUuid,
   request_uuid_id,
 ) => {
-  console.log(wfSelected, 'bor999t');
-  console.log(wono, 'bor999t');
-  console.log(user, 'bor999t');
-  console.log(Today, 'bor999t');
-  console.log(isConnected, 'bor999t');
-  console.log(generateUuid, 'bor999t');
   return new Promise(async (resolve, reject) => {
     try {
       const promises = [];
@@ -995,8 +986,6 @@ export const insertWorkflowDataOffline = (
 // };
 
 export const insertWorkOrderStepData = async dataArray => {
-  console.log(dataArray, 'uuui999t');
-
   // Create an array to hold promises for each insertion
   const promises = dataArray.map(data => {
     return new Promise((resolve, reject) => {
@@ -1023,7 +1012,6 @@ export const insertWorkOrderStepData = async dataArray => {
           ],
           (_tx, result) => {
             if (result.rowsAffected > 0) {
-              console.log('Insertion successful:', result);
               resolve(result); // Resolve promise on successful insertion
             } else {
               reject(
@@ -1032,7 +1020,6 @@ export const insertWorkOrderStepData = async dataArray => {
             }
           },
           (_tx, error) => {
-            console.error('Error during insertion:', error);
             reject(error); // Reject promise on error
           },
         );
@@ -1043,11 +1030,9 @@ export const insertWorkOrderStepData = async dataArray => {
   // Wait for all insertions to complete
   return Promise.all(promises)
     .then(results => {
-      console.log('All insertions completed successfully:', results);
       return results; // Return results of all insertions
     })
     .catch(err => {
-      console.error('Error during batch insertion:', err);
       throw err; // Rethrow the error for further handling if needed
     });
 };

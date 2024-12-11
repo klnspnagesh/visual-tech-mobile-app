@@ -745,10 +745,8 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
-    console.log(item, 'lieaeea');
     // setCustomerId(item.customer_id);
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    console.log(contactstoredId, 'aksjdhkjsa');
     setcontactidNo(contactstoredId);
 
     const res = await getDbContactdata(contactstoredId);

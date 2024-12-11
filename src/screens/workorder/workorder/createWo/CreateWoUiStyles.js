@@ -523,6 +523,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
+    flex: 1,
   },
   addFieldsSubView: {
     flexDirection: 'row',
