@@ -101,7 +101,6 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
-  console.log('workflow loading 1111');
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
