@@ -96,6 +96,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
+            console.log(techDetails, 'line15666');
             setTechData(techDetails);
           } else {
           }
@@ -187,6 +188,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
+                {console.log(techData, 'lineahkg')}
                 {techData?.map(it => (
                   <View style={styles.profileView}>
                     {/* <Text style={styles.profileInfo(fontSize)}>
@@ -330,7 +332,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 12-12-2024 (V1)
+                    App Version : 12-12-2024 (V2)
                   </Text>
                 </View>
               </View>
