@@ -125,6 +125,7 @@ const NotesItem = ({
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
+          delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;
@@ -194,6 +195,7 @@ const NotesItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
+                      style={{marginTop: 4}}
                     />
                   </TouchableOpacity>
                 )}

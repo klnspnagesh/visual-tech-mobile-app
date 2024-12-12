@@ -1,4 +1,3 @@
-// Import React and other required libraries
 import React from 'react';
 import {
   View,
@@ -7,6 +6,7 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -20,111 +20,116 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../../../utils/Values';
-import {getCustomersAsync} from '../../../services/CustomerService';
+import {
+  getCustomerPrimaryContactbyId,
+  getCustomersAsync,
+} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../utils/Colors';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {StatusOptionModalStyle} from '../../workorder/modals/statusoptionmodal/StatusOptionModalStyle';
+import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import OverlayLoader from '../../../utils/OverlayLoader';
 
-// Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
 
-// Define the component
 const AllCustomers = ({route, navigation}) => {
-  // State variables
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
 
-  // Fetch customer list
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
     try {
       const res = await getCustomersAsync();
-      setCustomerList(res); // Set the customer list
-      setFilteredCustomerList(res); // Initialize filtered list with all customers
+      setCustomerList(res);
+      setFilteredCustomerList(res);
     } catch (error) {
       console.error('Error fetching customers:', error);
     }
     setLoading(false);
   }, []);
 
-  // Effect to fetch customers on component mount
   React.useEffect(() => {
     getCustomersList();
   }, [getCustomersList]);
 
-  React.useEffect(() => {
-    // Filter and sort customerList based on searchTerm
+  const handleSearchChange = text => {
+    setSearchTerm(text);
     const filteredAndSorted = customerList
-      .filter(item =>
-        item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
+      .filter(item => item?.name?.toLowerCase().includes(text.toLowerCase()))
       .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
     setFilteredCustomerList(filteredAndSorted);
-  }, [customerList, searchTerm]);
-
-  // // Filter customer list based on search term
-  // React.useEffect(() => {
-  //   const filteredList = customerList.filter(item =>
-  //     item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-  //   );
-  //   setFilteredCustomerList(filteredList);
-  // }, [customerList, searchTerm]);
-
-  // Handle search input change
-  const handleSearchChange = text => {
-    setSearchTerm(text);
   };
 
-  // Handle customer press
-  const handleCustomerPress = async item => {
-    saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
-    route.params.getUserFromStorage(item);
+  const goBackFun = () => {
     navigation.goBack();
   };
 
-  // Render component
+  const handleCustomerPress = React.useCallback(
+    async item => {
+      setLoading(true);
+      try {
+        const primaryById = await getCustomerPrimaryContactbyId(
+          item.customer_id,
+        );
+
+        const primaryContactData = primaryById?.data || [];
+
+        const contactIdToMatch = primaryContactData[0]?.contact_id || null;
+        const contactsArray = primaryContactData[0]?.contact || [];
+
+        let contactToSave = null;
+
+        // Check for matching contact
+        if (contactIdToMatch && contactsArray.length > 0) {
+          const isMatch = contactsArray.find(
+            contact => contact?.contact_id === contactIdToMatch,
+          );
+
+          contactToSave = isMatch?.contact_id || null;
+        }
+
+        await Promise.all([
+          saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+          saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
+        ]);
+
+        route.params.getUserFromStorage(item);
+        navigation.goBack();
+      } catch (error) {
+        console.error('Error handling customer press:', error);
+        Alert.alert('An error occurred while processing your request.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [route.params, navigation],
+  );
+
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
-        {/* Header */}
         <View style={styles.secondView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={goBackFun}>
             <View style={styles.iconView}>
-              <Image
-                source={EMAIL_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 4,
-                }}
-              />
+              <Image source={EMAIL_ICON} style={styles.emailsIcon(iconSize)} />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
             <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
           </View>
         </View>
-        {/* Separator */}
-        <View
-          style={{
-            width: WINDOWHEIGHT,
-            height: 2,
-            backgroundColor: Colors.blue7,
-          }}
-        />
-        {/* Search input */}
+
+        <View style={styles.blueLine} />
+
         <View style={WoDetailsStyles.searchTop}>
           <Search
             onChangeText={handleSearchChange}
@@ -140,8 +145,13 @@ const AllCustomers = ({route, navigation}) => {
             iconColor={Colors.iconColor}
           />
         </View>
-        {/* Customer list */}
-        <ScrollView style={{marginTop: 10}}>
+
+        <ScrollView style={styles.mTop}>
+          {loading && (
+            <View>
+              <OverlayLoader />
+            </View>
+          )}
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText(fontSize)}>
@@ -150,41 +160,31 @@ const AllCustomers = ({route, navigation}) => {
             </View>
           )}
           {!loading &&
-            filteredCustomerList?.map(item => (
-              <View key={item?.field_id} style={styles.main}>
-                <TouchableOpacity onPress={() => handleCustomerPress(item)}>
-                  <View style={styles.second}>
-                    <View style={styles.imageText}>
-                      <View>
-                        <Image
-                          source={CHAT_USER}
-                          style={styles.imageline(iconSize)}
-                        />
+            filteredCustomerList
+              ?.sort((a, b) => a?.name.localeCompare(b?.name))
+              ?.map(item => (
+                <View key={item?.field_id} style={styles.main}>
+                  <TouchableOpacity
+                    onPress={() => handleCustomerPress(item)}
+                    delayPressIn={0}
+                    delayPressOut={0}>
+                    <View style={styles.second}>
+                      <View style={styles.imageText}>
+                        <View>
+                          <Image
+                            source={CHAT_USER}
+                            style={styles.imageline(iconSize)}
+                          />
+                        </View>
+                        <Text style={styles.nameText(fontSize)}>
+                          {item?.name}
+                        </Text>
                       </View>
-                      <Text style={styles.nameText(fontSize)}>
-                        {item?.name}
-                      </Text>
                     </View>
-                    {/* <TouchableOpacity>
-                      <View
-                        style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginTop: 3,
-                        }}>
-                        <Icon
-                          name={'trash'}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          color={Colors.grey35}
-                          style={StatusOptionModalStyle.statusIcon}
-                        />
-                      </View>
-                    </TouchableOpacity> */}
-                  </View>
-                </TouchableOpacity>
-              </View>
-            ))}
-          <View style={{marginBottom: 100}}></View>
+                  </TouchableOpacity>
+                </View>
+              ))}
+          <View style={styles.bottomSpace}></View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -193,7 +193,6 @@ const AllCustomers = ({route, navigation}) => {
 
 export default AllCustomers;
 
-// Styles
 const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: {
@@ -205,6 +204,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  emailsIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginTop: 4,
+  }),
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -217,6 +221,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
+  bottomSpace: {marginBottom: 100},
   main: {
     flex: 1,
 
@@ -252,6 +257,12 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  blueLine: {
+    width: WINDOWHEIGHT,
+    height: 2,
+    backgroundColor: Colors.blue7,
+  },
+  mTop: {marginTop: 10},
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,

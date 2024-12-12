@@ -53,6 +53,8 @@ import CustomDropdown from './CustomDropDown';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const EquipementUI = ({
   data,
@@ -68,6 +70,8 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
+  const ContextData = WorkOrderUseContext();
+  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -113,6 +117,7 @@ const EquipementUI = ({
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
   const [warrantyDate, setWarrantyDate] = useState('');
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
@@ -243,12 +248,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-  // const handleDropdownChange = value => {
-  //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
-  //   // setHighlightedFields(higlitField);
-  //   setEquipType(value);
-  // };
-
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -284,7 +283,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: Math.trunc(equipID),
+        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -351,14 +350,14 @@ const EquipementUI = ({
   }, [
     data?.equipObj,
     equipObject?.equipment_id,
-    equipObject?.installed_date,
     equipObject?.location,
-    equipObject?.manufacturer_code,
     equipObject?.model_number,
-    equipObject?.name,
-    equipObject?.note,
     equipObject?.serial_number,
+    equipObject?.note,
+    equipObject?.manufacturer,
+    equipObject?.name,
     equipObject?.warranty_date,
+    equipObject?.installed_date,
     equipObject?.active,
   ]);
 
@@ -424,13 +423,71 @@ const EquipementUI = ({
     );
   };
 
+  const showDatePicker = (index, field_id, item) => {
+    setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
+
+    handleAddFieldDateModal();
+    // DateTimePickerAndroid.open({
+    //   value: new Date(),
+    //   onChange: (event, date) => {
+    //     if (event.type === 'set' && date) {
+    //       // 'set' indicates the user selected a date
+    //       const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    //       // setSelectedDate(formattedDate);
+    //       setAdditionalFields(prevValues => {
+    //         const updatedFields = prevValues.map(field => {
+    //           if (field.field_id === item?.field_id) {
+    //             return {
+    //               ...field,
+    //               value: formattedDate,
+    //             };
+    //           }
+    //           return field;
+    //         });
+    //         const higlitField = emptyRequiredFields.filter(
+    //           it => it !== item?.field_id,
+    //         );
+
+    //         setEmptyRequiredFields(higlitField);
+    //         return updatedFields;
+    //       });
+    //       // setgetAddFields(updatedFields);
+    //     } else if (event.type === 'dismissed') {
+    //     }
+    //   },
+    //   mode: 'date',
+    // });
+  };
+
+  const handleAddDateConfirm = date => {
+    const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    setAdditionalFields(prevValues => {
+      const updatedFields = prevValues.map(field => {
+        if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+          return {
+            ...field,
+            value: formattedDate,
+          };
+        }
+        return field;
+      });
+      const higlitField = emptyRequiredFields.filter(
+        it => it !== selectedAddFieldDate?.item?.field_id,
+      );
+
+      setEmptyRequiredFields(higlitField);
+      handleAddFieldDateModal();
+      return updatedFields;
+    });
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.name} </Text>
+            <Text>{item?.name}: </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -439,29 +496,84 @@ const EquipementUI = ({
               )}
             </View>
           </View>
-
-          {/* <View>
-            <Text style={{textAlign: 'center'}}>:</Text>
-          </View> */}
         </View>
-        {/* <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.required && (
-            <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-          )}
-          {item?.name} :
-        </Text> */}
-        <TextInput
-          style={styles.addInputStyle(
-            emptyRequiredFields,
-            item?.field_id,
-            fontSize,
-          )}
-          // placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
-          value={item?.value}
-          onChangeText={text => onChangeTextHandler(text, item)}
-        />
+        {item.control_type !== 'date' ? (
+          <TextInput
+            style={styles.addInputStyle(
+              emptyRequiredFields,
+              item?.field_id,
+              fontSize,
+            )}
+            placeholder={
+              item.control_type === 'numeric'
+                ? 'Enter Numeric Value'
+                : item.control_type === 'integer'
+                ? 'Enter Numbers'
+                : item.control_type === 'string'
+                ? 'Enter Text'
+                : item.control_type === 'date'
+                ? 'Select Date'
+                : 'Enter Value'
+            }
+            keyboardType={
+              item.control_type === 'numeric'
+                ? 'numeric'
+                : item.control_type === 'integer'
+                ? 'phone-pad'
+                : 'default'
+            }
+            value={item?.value}
+            onChangeText={text => onChangeTextHandler(text, item)}
+          />
+        ) : (
+          <View>
+            <TouchableOpacity
+              onPress={() =>
+                showDatePicker(
+                  index,
+                  item.field_id,
+                  // text,
+                  item,
+                )
+              }
+              style={styles.addInputStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}>
+              <View
+                style={{
+                  flexDirection: 'row', // Align items horizontally
+                  // justifyContent: 'center',
+                  // alignItems: 'center',
+                  height: 36,
+                  marginTop: 5,
+                  width: (WINDOWWIDTH * 95) / 100,
+                }}>
+                <Icon name="calendar" size={18} color="gray" />
+                <Text style={{marginRight: 8}}>
+                  {' '}
+                  {/* Add margin for spacing */}
+                  {item?.value ? item.value : 'Select Date'}
+                </Text>
+
+                {/* Adjust icon size and color */}
+              </View>
+              {/* <View
+                                            style={{
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                              height: 36,
+                                            }}>
+                                            <Text>
+                                              {item?.value
+                                                ? item.value
+                                                : 'Select Date'}
+                                            </Text>
+                                          </View> */}
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
@@ -505,9 +617,7 @@ const EquipementUI = ({
 
       setImage(true);
       setscanData(dataI.uri);
-      // await recognizeText(dataI.uri);
       handleclose();
-      // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
           <Image source={{uri: data.uri}} />
@@ -515,7 +625,18 @@ const EquipementUI = ({
       );
     } catch (error) {}
   };
+  const convertToDateFormat = date => {
+    if (!date) return ''; // Handle null/undefined
 
+    // Adjust parsing based on the actual format
+    const parsedDate = moment(
+      date,
+      ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
+      true,
+    ); // Try multiple formats
+
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
+  };
   // const recognizeText = async imageUri => {
   //   try {
   //     const result = await TextRecognition.recognize(imageUri);
@@ -948,7 +1069,7 @@ const EquipementUI = ({
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Install Date
+                      Install Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -972,7 +1093,8 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
-                        value={String(installDate)}
+                        // value={String(installDate)}
+                        value={convertToDateFormat(String(installDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
@@ -1000,7 +1122,7 @@ const EquipementUI = ({
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Warranty Date
+                      Warranty Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -1024,7 +1146,8 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}
-                        value={String(warrantyDate)}
+                        // value={String(warrantyDate)}
+                        value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,
@@ -1125,6 +1248,13 @@ const EquipementUI = ({
           // maximumDate={maxDate}
           onCancel={() => handleDatePickerModalWarranty()}
         />
+        <DateTimePickerModal
+          isVisible={addfieldsDatePickerStatus}
+          mode={Strings.DATEE}
+          // date={new Date()} // Set the current time as default
+          onConfirm={handleAddDateConfirm}
+          onCancel={() => handleAddFieldDateModal()}
+        />
       </ScrollView>
     </View>
   );
@@ -1195,8 +1325,10 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '70%',
+    width: '65%',
     height: 36,
+    marginLeft: 10,
+    // paddingHorizontal: 30,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,

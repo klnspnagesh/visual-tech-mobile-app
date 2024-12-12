@@ -102,7 +102,7 @@ export const shareFun = async item => {
   Share.share({
     message:
       AZURE_SHAREURL +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}`,
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`,
   }).catch();
 };
 
@@ -134,6 +134,7 @@ export const addNewTag = async inpObj => {
 };
 
 export const wostatusasync = async (sono, status) => {
+  console.log(status, 'linekashd');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({

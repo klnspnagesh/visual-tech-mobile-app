@@ -5,8 +5,6 @@ import {
   Image,
   TouchableHighlight,
   Text,
-  Alert,
-  FlatList,
   ScrollView,
 } from 'react-native';
 import React from 'react';
@@ -23,7 +21,6 @@ import {
   MEDIA,
   WORK_FLOW,
   APPLICATIONSLASH,
-  DEV_NINEPACK_URL_SHARE,
   AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
@@ -96,7 +93,6 @@ const WoList = ({item, params, navigation}) => {
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
-  const [isNavigating, setIsNavigating] = React.useState(false);
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -134,31 +130,9 @@ const WoList = ({item, params, navigation}) => {
     networkConnection();
   }, [networkConnection]);
   const showPdfFun = async data => {
-    // const res = await getWorkorderAttachments(
-    //   data.id,
-    //   data.workorder_step_id,
-    //   data.workorder_workflow_id,
-    //   data.customer_id,
-    //   data.workorder_id,
-    //   data.equipment_id,
-    //   data.created_by,
-    // );
-    // if (res.success) {
-    //   if (res.data.file_type.includes(Strings.PDF)) {
-    //     SubNavigation({
-    //       to: PDFVIEW,
-    //       params: {
-    //         uri: res.data?.attachment,
-    //         file_type: res.data?.file_type,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   } else {
     FileViewer.open(data?.file_path)
       .then(() => {})
       .catch(error => {});
-    //   }
-    // }
   };
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -301,7 +275,9 @@ const WoList = ({item, params, navigation}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, [item?.id]);
+    // }, [item?.id]);
+    setTagsArr(item?.tags);
+  }, [item?.id, item?.tags]);
 
   const shareOptionModalFun = async item => {
     const User = await getUserFromStorageAsync('EmpID');
@@ -317,9 +293,9 @@ const WoList = ({item, params, navigation}) => {
 
     const Url =
       AZURE_SHAREURL +
-      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
 
-    setShareURL(Url);
+    http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
   return (
@@ -363,11 +339,12 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
                   #{item?.id}
-                  {/* #{item?.interfacenumber} */}
                 </Text>
               </View>
 
-              <View style={Workorderstyles.mBordView}>
+              <View
+                style={Workorderstyles.mBordView}
+                pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     onPress={() => {
@@ -455,18 +432,38 @@ const WoList = ({item, params, navigation}) => {
               />
             </View>
 
+            {item?.Customer?.address?.zip && (
+              <View style={Workorderstyles.addressView}>
+                <CustomText
+                  txtStyle={Workorderstyles.reqDate(fontSize)}
+                  text={`${
+                    item?.Customer?.address?.zip
+                      ? `${item.Customer.address.zip}, `
+                      : ''
+                  }`}
+                />
+              </View>
+            )}
+
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={woScheduledDate?.scheduled}
-                  />
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                       .format('h:mm A')
                       .replace(':00', '')}
+                  />
+                  <View>
+                    <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                  </View>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    // text={woScheduledDate?.scheduled}
+                    text={moment(
+                      woScheduledDate?.scheduled,
+                      'YYYY-MM-DD',
+                    ).format('MM/DD/YYYY')}
                   />
                 </View>
               </View>

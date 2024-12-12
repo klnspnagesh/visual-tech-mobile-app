@@ -956,6 +956,7 @@ const MemoryBoardModalPreview = ({
                                 </Text>
                               </View>
                             </TouchableOpacity>
+
                             {eqptinfo === true ? null : (
                               <TouchableOpacity
                                 onPress={() => {
@@ -969,6 +970,7 @@ const MemoryBoardModalPreview = ({
                                         id: preview?.equipment_id,
                                         equipObj: preview,
                                         editable: false,
+                                        custnum: preview?.customer_id,
                                         sono: mBoardProps?.sono,
                                         mBoardProps,
                                         status: 'To Do',
@@ -1068,6 +1070,7 @@ const MemoryBoardModalPreview = ({
                               Customer # : {preview?.reference_id}
                             </Text>
                             <Text
+                              numberOfLines={1}
                               style={{
                                 marginRight: 10,
                                 fontFamily: FontsFamily.SOFIAPROMEDIUM,

@@ -202,7 +202,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               route: newBuildRoute,
               equipObj: item,
               editable: false,
-              sono: woId,
+              // sono: woId,
+              sono: woId ? woId : route?.params?.sono,
               mBoardProps,
               status: route?.params?.jobStatus
                 ? route?.params?.jobStatus
@@ -233,13 +234,17 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-            <View style={EquipmentStyles.srNoView}>
+            <View
+              style={EquipmentStyles.srNoView}
+              pointerEvents={
+                route?.params?.jobStatus === 'Completed' ? 'none' : 'auto'
+              }>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({...eqItem, type: 'EQUIPMENT'});
+                      setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -265,7 +270,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <TouchableOpacity
                 onPress={() => {
                   setColorModalVisible(true);
-                  setServiceId(woId);
+                  // setServiceId(woId);
+                  setServiceId(woId ? woId : route?.params?.sono);
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
@@ -314,7 +320,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                     flexWrap: 'wrap',
                     padding: 3,
                   }}>
-                  {tagsArr.map(it => (
+                  {tagsArr?.map(it => (
                     <TagItems
                       key={it.id}
                       it={it}

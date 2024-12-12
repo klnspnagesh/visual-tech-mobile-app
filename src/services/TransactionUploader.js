@@ -244,11 +244,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'work_order_workflow') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
-      (clientUuid = await transactions[0].client_id),
-        (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add work_order_workflow'
-            : 'Edit work_order_workflow');
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === 'Add'
+          ? 'Add work_order_workflow'
+          : 'Edit work_order_workflow';
     } else if (transactions[0].table_name === 'work_order_workflow_steps') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
@@ -286,7 +286,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     const result = await response.json();
 
-    GconsoleLog('Transaction uploaded successfully:', result);
+    // GconsoleLog('Transaction uploaded successfully:', result);
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

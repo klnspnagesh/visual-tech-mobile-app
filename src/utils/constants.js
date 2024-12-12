@@ -116,6 +116,7 @@ export const ContentTypes = {
   YESNO: 'Yes/No Selection',
   TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
+  CREATESERIES: 'Create Series',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };

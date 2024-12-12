@@ -82,7 +82,14 @@ const CustomerModal = ({
                           fontSize,
                           orientation,
                         )}
-                        text={customerItem?.Customer?.name}
+                        text={
+                          customerItem?.contact?.name
+                            ? customerItem.contact.name
+                            : customerItem?.contact?.first_name &&
+                              customerItem?.contact?.last_name
+                            ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
+                            : ''
+                        }
                       />
                     </View>
 
@@ -112,6 +119,16 @@ const CustomerModal = ({
                       </Text>
                     </View>
                   )} */}
+
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                    }}>
+                    <Text
+                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
+                      {customerItem?.contact?.note}
+                    </Text>
+                  </View>
 
                   <View>
                     <View

@@ -12,7 +12,6 @@ import {
 } from '../../services/AuthService';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
-// import Loader from '../../utils/Loader';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -28,17 +27,9 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-// import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
-import {
-  CreateEquipPage_values,
-  DAYS,
-  FilterDate,
-  TransactionTable_Values,
-  equipement_type,
-  manufacture_type,
-} from '../../utils/constants';
+import {CreateEquipPage_values, DAYS, FilterDate} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -48,13 +39,13 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
-// import {configureBackgroundFetch} from '../../services/BackGroundService';
-// import BackgroundFetch from 'react-native-background-fetch';
 import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const Workorder = ({navigation, route}) => {
+  const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -70,7 +61,7 @@ const Workorder = ({navigation, route}) => {
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
-  const {handleSyncComplete, handleSyncInProgress} = workOrderState;
+
   const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
@@ -83,37 +74,29 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
 
-  // Register the headless task
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
       await uploadTransactions();
-      BackgroundFetch.finish(event.taskId); // Finish the background task
+      BackgroundFetch.finish(event.taskId);
     }
   };
 
   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
-  // Configure and start background fetch on app startup
   configureBackgroundFetch();
 
   useEffect(() => {
     selectUUID();
-    // selectUUID2();
-    // selectUUID3();
-    // UpdateWork_Order_WorkflowDependency(client_id,server_id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM work_order_workflow',
-          'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM technician ',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
             resolve(data);
           },
           (_, error) => {
@@ -123,87 +106,6 @@ const Workorder = ({navigation, route}) => {
       });
     });
   };
-
-  //  const UpdateWork_Order_WorkflowDependency = (client_id,server_id) =>{
-  //     return new Promise((resolve, reject) => {
-  //       db.transaction(tx => {
-  //         tx.executeSql(
-  //           `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
-  //           [],
-  //           async (_, { rows }) => {
-  //             const data = await rows.raw();
-
-  //             const result = data.map(async (item,index)=>{
-  //                  const TransacData =  await JSON.parse(item.transaction_data);
-  //                  let clientID = TransacData?.client_id;
-  //                  let url = TransacData?.request_uri;
-  //                  let UpdatedData;
-  //                  let UpDatedTransData;
-  //                  if (TransacData?.data?.workorder_workflow_id === client_id){
-  //                    UpdatedData = {
-  //                     ...TransacData?.data,
-  //                     workorder_workflow_id:server_id,
-  //                   };
-  //                  }
-  //                  UpDatedTransData = {
-  //                   ...TransacData,
-  //                   data:UpdatedData,
-  //                 };
-
-  //             });
-  //             try {
-  //               // Wait for all update operations to complete
-  //               await Promise.all(result);
-  //               resolve(data);
-  //             } catch (error) {
-  //               reject(error);
-  //             }
-  //           },
-  //           (_, error) => {
-  //             reject(error);
-  //           },
-  //         );
-  //       });
-  //     });
-  //   }
-
-  // const selectUUID2 = () => {
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'SELECT * FROM work_order_workflow ',
-  //         [],
-  //         (_, {rows}) => {
-  //           const data = rows.raw();
-
-  //           resolve(data);
-  //         },
-  //         (_, error) => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  // };
-
-  // const selectUUID3 = () => {
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'SELECT * FROM work_order_workflow_step',
-  //         [],
-  //         (_, {rows}) => {
-  //           const data = rows.raw();
-
-  //           resolve(data);
-  //         },
-  //         (_, error) => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  // };
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -236,13 +138,9 @@ const Workorder = ({navigation, route}) => {
     React.useCallback(() => {
       setSearch('');
       getWorkOrdersList();
+      resetState();
     }, [getWorkOrdersList]),
   );
-
-  // useEffect(() => {
-  //   setSearch('');
-  //   getWorkOrdersList();
-  // }, [getWorkOrdersList]);
 
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
@@ -276,10 +174,6 @@ const Workorder = ({navigation, route}) => {
         const item = parseData;
 
         const respr = await insertOrReplaceBulkObjects(item.data);
-
-        // res.forEach(async item => {
-        //   await insertOrReplaceBulkObjects(item.data);
-        // });
 
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
@@ -324,10 +218,8 @@ const Workorder = ({navigation, route}) => {
   });
 
   const processDownLoadAttachments = async inputList => {
-    // Example usage: Add tasks to the global queue
     for (const input of inputList) {
       try {
-        // Download attachment
         const attachments = await downloadAttachmentsAsync(input);
         const conpanyId = await getUserFromStorageAsync('companyId');
 
@@ -353,7 +245,6 @@ const Workorder = ({navigation, route}) => {
               localfileattachmentsoriginal,
             );
           }
-          // Write the file to external storage, if not already exists
         }
       } catch (error) {
         console.error(
@@ -364,19 +255,10 @@ const Workorder = ({navigation, route}) => {
       }
     }
   };
-  // React.useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       let getSelectedStatus = await getUserFromStorageAsync(
-  //         Strings.SET_SELECTED_STATUS,
-  //       );
-  //       setSelectedStatus(getSelectedStatus);
-  //     } catch (error) {}
-  //   })();
-  // }, [isFocused]);
 
   const onRefresh = async (startDate, endDate) => {
     setisRefreshing(true);
+    isFirstLoad.current = true;
     filterWorkOrdersByDateRange(startDate, endDate);
     // const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     // // const Wores = await fetchWoList(techId);
@@ -415,6 +297,7 @@ const Workorder = ({navigation, route}) => {
         isIconVisible={true}
       />
       {!loading || !isFirstLoad.current ? (
+        // {!loading ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}
@@ -424,21 +307,8 @@ const Workorder = ({navigation, route}) => {
           onRefresh={onRefresh}
         />
       ) : (
-        // <Loader/>
         <WorkOrderSkeleton />
       )}
-      {/* <SelectDateModal
-        props={() => setSelectDateModalVisible(false)}
-        props3={selectDateModalVisible}
-        handleSelectedDates={handleSelectedDates}
-        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
-      />
-      <StatusOptionModal
-        Visible={statusModal}
-        closeModal={() => setStausModal(false)}
-        handleWOListByStatus={handleWOListByStatus}
-        isFocused={isFocused}
-      /> */}
     </SafeAreaView>
   );
 };

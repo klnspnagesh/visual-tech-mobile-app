@@ -109,9 +109,44 @@ const CustInfo = ({route, navigation, data}) => {
 
   let orientation = HandleModeChange();
 
-  const handleCustomerSelectedNoteId = noteId => {
-    setSelectedNoteId2(noteId);
+  // const handleCustomerSelectedNoteId = noteId => {
+  //   setSelectedNoteId2(noteId);
+  // };
+
+  const handleCustomerSelectedNoteId = noteObj => {
+    const targetObj = {
+      work_order_id: noteObj?.workorder_id,
+      reference_id: noteObj?.reference_id,
+      reference_type: noteObj?.reference_type,
+      uuid_id: noteObj?.uuid_id,
+      created_date: noteObj?.created_date,
+      title: noteObj?.title,
+      modified_date: noteObj?.modified_date,
+      modified_by: noteObj?.modified_by,
+      transaction_id: noteObj?.transaction_id,
+      created_by: noteObj?.created_by,
+      notes: noteObj?.notes,
+      type: noteObj?.type,
+      note_id: noteObj?.id,
+    };
+    setSelectedNoteId2(noteObj?.id);
+    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
+  // React.useEffect(() => {
+  //   const fetchCustomerNotes = async () => {
+  //     try {
+  //       const customerNotesRes = await findByCustomerId(
+  //         route?.params?.custItem,
+  //         notesTagsTypes.customer,
+  //       );
+  //       setCustomerNotesData(customerNotesRes);
+  //     } catch (error) {
+  //       console.error('Error fetching customer notes:', error);
+  //     }
+  //   };
+
+  //   fetchCustomerNotes();
+  // }, [route?.params?.custItem, customerNotesData]);
 
   const funExpand = item => {
     switch (item) {
@@ -185,11 +220,11 @@ const CustInfo = ({route, navigation, data}) => {
 
             setCustomerData(customerData);
 
-            let customerNotesRes = await findByCustomerId(
-              route?.params?.custItem,
-              notesTagsTypes.customer,
-            );
-            setCustomerNotesData(customerNotesRes);
+            // let customerNotesRes = await findByCustomerId(
+            //   route?.params?.custItem,
+            //   notesTagsTypes.customer,
+            // );
+            // setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
@@ -199,6 +234,7 @@ const CustInfo = ({route, navigation, data}) => {
 
     try {
       const res = await getContactList(route?.params?.custItem);
+
       setcustomerAllContactsList(res);
     } catch (error) {}
 
@@ -316,9 +352,28 @@ const CustInfo = ({route, navigation, data}) => {
     }, [getCustomerInfo]),
   );
 
+  // const setNewContact = item => {
+  //   setcustomerAllContactsList(contactList => [item, ...contactList]);
+  // };
   const setNewContact = item => {
-    setcustomerAllContactsList(contactList => [item, ...contactList]);
+    setcustomerAllContactsList(contactList => {
+      // Check if the contact with the same contact_id already exists in the list
+      const contactExists = contactList.some(
+        contact => contact.contact_id === item.contact_id,
+      );
+
+      if (contactExists) {
+        // If contact exists, replace the old contact with the updated one
+        return contactList.map(contact =>
+          contact.contact_id === item.contact_id ? item : contact,
+        );
+      } else {
+        // If contact doesn't exist, add it as a new contact
+        return [item, ...contactList];
+      }
+    });
   };
+
   const openEmailApp = () => {
     const email = STATIC_EMIAL;
     Linking.openURL(email)
@@ -785,16 +840,18 @@ const CustInfo = ({route, navigation, data}) => {
 
                                         <View>
                                           <View>
-                                            {it?.name && (
-                                              <View>
-                                                <Text
-                                                  style={CreateWoUiStyles.headingTextNAME(
-                                                    fontSize,
-                                                  )}>
-                                                  {it?.name}
-                                                </Text>
-                                              </View>
-                                            )}
+                                            {/* {it?.name && ( */}
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingTextNAME(
+                                                  fontSize,
+                                                )}>
+                                                {it?.name
+                                                  ? it?.name
+                                                  : `${it.first_name} ${it.last_name}`}
+                                              </Text>
+                                            </View>
+                                            {/* )} */}
                                           </View>
                                           <View>
                                             <Text

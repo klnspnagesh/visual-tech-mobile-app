@@ -25,7 +25,7 @@ import {
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
 import {TOKEN} from '../../utils/constants';
-import {loginAsync} from '../../services/AuthService';
+import {getmaintenanceData, loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -104,7 +104,6 @@ const EnterPin = ({navigation, route}) => {
     setAttempts(0);
   }, [isFocused]);
 
-
   useEffect(() => {
     const handleOrientationChange = () => {
       setIsLandscape(
@@ -118,36 +117,52 @@ const EnterPin = ({navigation, route}) => {
     };
   }, []);
 
-
   const refreshTokenFunction = async () => {
-    const network = await InternetConnectionCheck();
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync(Strings.PSWD);
-    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-    if (user && pswd && company_Id) {
-      const res = await loginAsync(user, pswd, company_Id);
-      if (network) {
-        if (res.success === true) {
-          await insertWorkFlowlistFn();
-          await localdbStepSummary();
-          await localdbStepChoice();
-          await localEquipAndManufactureTypes();
-          await localdbSponsor();
-          await localdbSponsorMaintanance();
-          // Continue with the rest of your code here
+    try {
+      const network = await InternetConnectionCheck();
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+
+      if (user && pswd && company_Id) {
+        const res = await loginAsync(user, pswd, company_Id);
+        // const loginTime = await getUserFromStorageAsync(
+        //   Strings.LOGIN_TIME_STAMP,
+        // );
+        // console.log(loginTime, 'linelogintime');
+
+        if (network && res.success === true) {
+          const maintenanceData = await getmaintenanceData();
+
+          // Execute these methods in the background
+          Promise.all([
+            insertWorkFlowlistFn(maintenanceData?.workflows),
+            localdbStepSummary(maintenanceData?.workflowSteps),
+            localdbStepChoice(maintenanceData?.workflowStepsChoices),
+            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
+            localdbSponsor(),
+            localdbSponsorMaintanance(),
+          ])
+            .then(() => {
+              console.log('Background tasks completed successfully.');
+            })
+            .catch(error => {
+              console.error('Error in background tasks:', error);
+            });
+        }
+
+        // Proceed with navigation immediately
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
         }
       }
-
-      // } else {
-      if (res.user_name === user && res.password === pswd) {
-        SubNavigation({
-          to: Strings.HOMEPAGE,
-          params: user,
-          navigation: navigation,
-        });
-      }
+    } catch (error) {
+      console.error('Error in refreshTokenFunction:', error);
     }
-    // }
   };
 
   const finishProcess = async () => {
@@ -259,13 +274,24 @@ const EnterPin = ({navigation, route}) => {
           status="enter"
           touchIDDisabled={true}
           finishProcess={finishProcess}
-          buttonDeleteComponent={(eraseCharacter) => ( 
-          <TouchableOpacity style={[{ position: 'absolute', zIndex: 100, top: 60}, styles.LeftComponentText(fontSize)]} onPress={() => {eraseCharacter()}}>  
-          <Text style={[
-            styles.PinCodeColumnDeleteButton,
-            isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
-          ]}>Delete</Text> 
-          </TouchableOpacity> )}
+          buttonDeleteComponent={eraseCharacter => (
+            <TouchableOpacity
+              style={[
+                {position: 'absolute', zIndex: 100, top: 60},
+                styles.LeftComponentText(fontSize),
+              ]}
+              onPress={() => {
+                eraseCharacter();
+              }}>
+              <Text
+                style={[
+                  styles.PinCodeColumnDeleteButton,
+                  isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+                ]}>
+                Delete
+              </Text>
+            </TouchableOpacity>
+          )}
           stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
           styleMainContainer={
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer

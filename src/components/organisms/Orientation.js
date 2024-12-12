@@ -7,7 +7,7 @@ const Settingstyles = StyleSheet.create({
     shadowColor: Colors.shadow,
     flex: 1,
     width: '88%',
-    height: '60%',
+    height: '70%',
     padding: '5%',
     borderRadius: 10,
     overflow: 'hidden',

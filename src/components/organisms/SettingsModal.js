@@ -49,6 +49,7 @@ import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
+import db from '../../sqlDatabase/SqliteMainDb';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -63,6 +64,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [transData, setTransData] = useState([]);
+  const [techData, setTechData] = useState([]);
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -74,12 +76,33 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
-    const id = await getUserFromStorageAsync(Strings.EMPID);
+    const id = await getUserFromStorageAsync(Strings.TECH_ID);
     settechid(id);
+    getSpecificUserDetails(id); // Pass `id` to the function
     const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
     setPhone(phonenbr);
     const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
     setEmail(mail);
+  }, []);
+
+  const getSpecificUserDetails = React.useCallback(id => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM technician where id=?',
+        [id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+            setTechData(techDetails);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
   }, []);
 
   React.useEffect(() => {
@@ -160,31 +183,33 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <View style={styles.profileView}>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    User ID: {techid}
-                  </Text>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    Phone Number: {phone}
-                  </Text>
-                  <Text style={styles.profileInfo(fontSize)}>
-                    Email: {email}
-                  </Text>
-                </View>
+                {techData?.map(it => (
+                  <View style={styles.profileView}>
+                    {/* <Text style={styles.profileInfo(fontSize)}>
+                      User ID: {techid}
+                    </Text> */}
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Phone Number: {it?.phone}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Email: {it?.email}
+                    </Text>
+                  </View>
+                ))}
 
                 <ScrollView
                   scrollEnabled={
                     orientation === Varaitions.LANDSCAPE ? true : false
                   }>
                   <TouchableOpacity
-                    onPress={() => setchangePswdModalVisible(true)}>
-                    {/* // onPress={() => {
-                    //   SubNavigation({
-                    //     to: RESET_PASSWORD,
-                    //     params: '',
-                    //     navigation: navigation,
-                    //   });
-                    // }}> */}
+                    // onPress={() => setchangePswdModalVisible(true)}>
+                    onPress={() => {
+                      SubNavigation({
+                        to: RESET_PASSWORD,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
                     <View style={styles.firstView}>
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
@@ -301,7 +326,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 20-11-2024 Main
+                    App Version : 11-12-2024 Final
                   </Text>
                 </View>
               </View>

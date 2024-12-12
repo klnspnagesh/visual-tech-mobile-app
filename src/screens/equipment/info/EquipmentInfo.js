@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  Alert,
   // Alert,
   FlatList,
   ScrollView,
@@ -368,33 +369,38 @@ const EquipmentInfo = ({route, navigation}) => {
                   <Text style={styles.addTextStyles(fontSize)}>Info</Text>
                 </View>
                 {/*  */}
-                {isInMemoryBoard ? (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({...equiObject, type: 'EQUIPMENT'});
-                    }}
-                    // onPress={() => {
-                    //   setAddMemoryBoardModalVisible(true);
-                    // }}
-                    style={{marginRight: 10, marginTop: 10}}>
-                    <Image
-                      source={require('../../../assets/Images/MBoardBlue.png')}
-                      style={styles.addImageStyle(iconSize)}
-                    />
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setAddMemoryBoardModalVisible(true);
-                    }}
-                    style={{marginRight: 10, marginTop: 10}}>
-                    <Image
-                      source={require('../../../assets/Images/MBoard.png')}
-                      style={styles.addImageStyle(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
+                <View
+                  pointerEvents={
+                    route?.params?.status === 'Completed' ? 'none' : 'auto'
+                  }>
+                  {isInMemoryBoard ? (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setMemoryBoardPreview(!MemoryBoardPreview);
+                        setSelectedItem({...equiObject, type: 'EQUIPMENT'});
+                      }}
+                      // onPress={() => {
+                      //   setAddMemoryBoardModalVisible(true);
+                      // }}
+                      style={{marginRight: 10, marginTop: 10}}>
+                      <Image
+                        source={require('../../../assets/Images/MBoardBlue.png')}
+                        style={styles.addImageStyle(iconSize)}
+                      />
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setAddMemoryBoardModalVisible(true);
+                      }}
+                      style={{marginRight: 10, marginTop: 10}}>
+                      <Image
+                        source={require('../../../assets/Images/MBoard.png')}
+                        style={styles.addImageStyle(iconSize)}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
             </TouchableOpacity>
             {infoExpanded === true && (
@@ -451,13 +457,26 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View>
                   <View style={styles.EquipView}>
                     <View>
-                      <View style={{marginTop: 3}}>
-                        <Text style={styles.headingText(fontSize)}>
-                          {'Serial : '}
-                          <Text style={styles.requiredStyles(fontSize)}>
-                            {equiObject?.serial_number}
+                      <View
+                        style={{
+                          marginTop: 3,
+                        }}>
+                        <View>
+                          <Text style={styles.headingText(fontSize)}>
+                            {'Serial : '}
+                            <Text style={styles.requiredStyles(fontSize)}>
+                              {equiObject?.serial_number}
+                            </Text>
                           </Text>
-                        </Text>
+                        </View>
+                        <View>
+                          <Text style={styles.headingText(fontSize)}>
+                            {'manufacturer : '}
+                            <Text style={styles.requiredStyles(fontSize)}>
+                              {equiObject?.manufacturer_code}
+                            </Text>
+                          </Text>
+                        </View>
                       </View>
                       <View style={{marginTop: 3}}>
                         <Text style={styles.headingText(fontSize)}>
@@ -495,7 +514,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     justifyContent: 'space-between',
                   }}>
                   <View style={{width: '30%'}}>
-                    {equiObject?.active.statusId === 1 ? (
+                    {equiObject?.active?.statusId === 1 ? (
                       <View
                         style={{
                           height: 20,
@@ -523,7 +542,11 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
                   </View>
 
-                  <View style={{alignItems: 'flex-end', paddingRight: 8}}>
+                  <View
+                    style={{alignItems: 'flex-end', paddingRight: 8}}
+                    pointerEvents={
+                      route?.params?.status === 'Completed' ? 'none' : 'auto'
+                    }>
                     <TouchableOpacity
                       onPress={() => {
                         setColorModalVisible(true);
