@@ -453,20 +453,42 @@ const DetailHeaderModal = ({
                 </View>
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
-                    <TouchableOpacity
-                      // onPress={() => shareFun(item)}
-                      // onPress={handleAddMediaModal}
-                      onPress={handleAttachModal}
-                      style={DetailModalStyles.headerModal}>
-                      <Icon
-                        name={IconNames.Add}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        style={DetailModalStyles.addIcon}
-                      />
-                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                        Add Media
-                      </Text>
-                    </TouchableOpacity>
+                    {route?.jobStatus === Status.COMPLETED ? (
+                      <View>
+                        <View
+                          // onPress={() => shareFun(item)}
+                          // onPress={handleAddMediaModal}
+                          // onPress={handleAttachModal}
+                          style={DetailModalStyles.headerModal}>
+                          <Icon
+                            name={IconNames.Add}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            style={DetailModalStyles.addCompletedIcon}
+                          />
+                          <Text
+                            style={DetailModalStyles.sharecompletedtxt(
+                              fontSize,
+                            )}>
+                            Add Media
+                          </Text>
+                        </View>
+                      </View>
+                    ) : (
+                      <TouchableOpacity
+                        // onPress={() => shareFun(item)}
+                        // onPress={handleAddMediaModal}
+                        onPress={handleAttachModal}
+                        style={DetailModalStyles.headerModal}>
+                        <Icon
+                          name={IconNames.Add}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          style={DetailModalStyles.addIcon}
+                        />
+                        <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                          Add Media
+                        </Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 ) : (
                   ''

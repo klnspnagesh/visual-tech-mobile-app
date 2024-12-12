@@ -102,7 +102,7 @@ const WoListAttachments = ({data}) => {
                                 ? '0deg'
                                 : '0deg',
                           },
-                        ], // Rotate the image 90 degrees to the right
+                        ],
                       },
                     ]}
                   />

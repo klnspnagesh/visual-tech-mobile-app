@@ -46,9 +46,8 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
           {
-            // https://vtapi-dev.azurewebsites.net/auth/124/124/company/2?ip_address=1&os=1&device=1&app_type=virtual%20tech%20mobile
             'Content-Type': CONTENT_TYPE,
             // Accept: ACCEPT,
           },
@@ -356,13 +355,11 @@ export const workorderListAsync = async () => {
 };
 
 export const getmaintenanceData = async () => {
-  console.log('ENTERED');
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
 
   let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
     'DD-MM-YY',
   );
-  console.log(formattedLoginDateTime, 'LIEAKJSDH');
 
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -382,9 +379,7 @@ export const getmaintenanceData = async () => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'line3932');
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error

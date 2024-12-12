@@ -42,12 +42,10 @@ export const insertWorkFlowlistFn = async workflows => {
                     },
                   );
                 } else {
-                  // results.rows.length === 0;
                   tx.executeSql(
                     'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
                     [item.workflow_name, item.workflow_id],
                     async (_tx, txresults) => {
-                      // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                       resolve(txresults);
                     },
                   );
@@ -93,7 +91,7 @@ export const insertWorkorderWorkflows = async () => {
                     },
                   );
                 }
-                const count = results.rows.item(0).count; // Retrieve the count value
+                const count = results.rows.item(0).count;
                 resolve(count);
               },
               error => {
@@ -144,7 +142,7 @@ export const insertWorkorderWorkflowstep = async () => {
                   );
                 }
 
-                const count = results.rows.item(0).count; // Retrieve the count value
+                const count = results.rows.item(0).count;
                 resolve(count);
               },
               error => {
@@ -168,41 +166,37 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
           'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)',
           [notesTagsTypes.work_order_step, work_order_workflow_id],
           async (_tx, attachmentres) => {
-            // Deleting attachments
-
             _tx.executeSql(
               'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
               [work_order_workflow_id],
               async (__steptx, results) => {
-                // Deleting work order steps
-
                 _tx.executeSql(
                   'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
                   [work_order_workflow_id],
                   async (___tx, notesres) => {
-                    resolve(true); // Resolve with true when all deletions are successful
+                    resolve(true);
                   },
                   (___tx, noteserror) => {
                     console.error('Error deleting notes', noteserror);
-                    reject(false); // Reject with false if there's an error deleting notes
+                    reject(false);
                   },
                 );
               },
               (__steptx, error) => {
                 console.error('Error deleting steps', error);
-                reject(false); // Reject with false if there's an error deleting steps
+                reject(false);
               },
             );
           },
           (_tx, attachmenterror) => {
             console.error('Error deleting attachments', attachmenterror);
-            reject(false); // Reject with false if there's an error deleting attachments
+            reject(false);
           },
         );
       });
     } catch (error) {
       console.error('Transaction error', error);
-      reject(false); // Reject with false if there's an error in the transaction
+      reject(false);
     }
   });
 };

@@ -104,7 +104,7 @@ import {
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {Uuid} from '../../services/Uuid';
+import {useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -140,6 +140,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log('loading workflow', orientation);
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -202,6 +203,8 @@ const WorkFlowSteps = ({
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
   let orientation = HandleModeChange();
+  // let orientation = Strings.PORTRAIT;
+
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -240,16 +243,23 @@ const WorkFlowSteps = ({
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
     Number(item.choice_result),
   );
-  const [internetConnection, setinternetConnection] = React.useState(false);
+  const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
+  // NetInfo.fetch().then(state => {
+  //   setinternetConnection(state.isConnected);
+  // });
+
   NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
+    if (state.isConnected === false) {
+      setinternetConnection(state.isConnected);
+    }
   });
 
   const isFocused = useIsFocused();
-  const uuid_id = Uuid();
-  const isConnected = useIsConnected();
+  // const uuid_id = Uuid();
+  const uuid_id = useUuid();
+  // const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -337,7 +347,7 @@ const WorkFlowSteps = ({
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid_id,
       id: uuid_id,
-      isConnected: isConnected,
+      isConnected: internetConnection,
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -635,24 +645,6 @@ const WorkFlowSteps = ({
     }
   };
 
-  React.useEffect(() => {
-    Voice.onSpeechStart = onSpeechStartHandler;
-    Voice.onSpeechRecognized = onSpeechRecognizedHandler;
-    Voice.onSpeechResults = onSpeechResultsHandler;
-    Voice.onSpeechError = onSpeechErrorHandler;
-
-    const fetchData = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      setUserId(user);
-    };
-
-    fetchData();
-
-    return () => {
-      Voice.destroy().then(Voice.removeAllListeners);
-    };
-  }, []);
-
   const onSpeechStartHandler = e => {
     setIsListening(true);
   };
@@ -880,8 +872,9 @@ const WorkFlowSteps = ({
       const user = await getUserFromStorageAsync(Strings.EMPID);
       setUserId(user);
     };
-
-    fetchData();
+    if (item === 0) {
+      fetchData();
+    }
   }, []);
 
   function getShorterForm(inputField, unit) {

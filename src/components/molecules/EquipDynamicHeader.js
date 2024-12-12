@@ -220,9 +220,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               route?.custName ||
               custNameFromdb?.name ||
               route?.params?.custName}
-            {/* {route?.customerName ||
-              route?.params?.route?.customerName ||
-              route?.params?.custName} */}
           </Text>
         </View>
         {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}

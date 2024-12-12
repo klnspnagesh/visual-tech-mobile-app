@@ -66,8 +66,6 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
-    console.log(inpObj, 'called999t');
-    console.log(uuid, 'called999t');
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
     const noteID_exit = noteId_url ? noteId_url : 0;
@@ -164,7 +162,6 @@ export const addWorkFlowNotesAsync = async (
       return resJson;
     } else {
       // Offline mode
-      console.log('called');
       const res = await offlinenote(
         sono,
         inpObj,
@@ -192,7 +189,6 @@ export const offlinenote = async (
   referenceType,
   referenceId,
 ) => {
-  console.log('called', inpObj);
   return new Promise(async (resolve, reject) => {
     try {
       const InputNoteitem = [

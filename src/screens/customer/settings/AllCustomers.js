@@ -32,6 +32,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import OverlayLoader from '../../../utils/OverlayLoader';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/UserCircle.png');
@@ -76,18 +77,14 @@ const AllCustomers = ({route, navigation}) => {
     async item => {
       setLoading(true);
       try {
-        // Fetch primary contact information
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );
-        console.log(primaryById, 'lin3rere');
 
-        // Safely extract the data with defaults
         const primaryContactData = primaryById?.data || [];
-        console.log(primaryContactData, 'lineasdas');
+
         const contactIdToMatch = primaryContactData[0]?.contact_id || null;
         const contactsArray = primaryContactData[0]?.contact || [];
-        console.log(contactIdToMatch, contactsArray, 'lineakajsdh');
 
         let contactToSave = null;
 
@@ -96,17 +93,15 @@ const AllCustomers = ({route, navigation}) => {
           const isMatch = contactsArray.find(
             contact => contact?.contact_id === contactIdToMatch,
           );
-          console.log(isMatch, 'lineaksd');
+
           contactToSave = isMatch?.contact_id || null;
         }
 
-        // Save data to local storage
         await Promise.all([
           saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
         ]);
 
-        // Update user and navigate back
         route.params.getUserFromStorage(item);
         navigation.goBack();
       } catch (error) {
@@ -119,91 +114,6 @@ const AllCustomers = ({route, navigation}) => {
     [route.params, navigation],
   );
 
-  // const handleCustomerPress = React.useCallback(
-  //   async item => {
-  //     setLoading(true);
-  //     try {
-  //       // Fetch primary contact information
-  //       const primaryById = await getCustomerPrimaryContactbyId(
-  //         item.customer_id,
-  //       );
-  //       console.log(primaryById, 'lin3rere');
-
-  //       // Use null and an empty array as default values
-  //       const contactIdToMatch = primaryById?.data[0]?.contact_id || null;
-  //       const contactsArray = primaryById?.data[0]?.contact || [];
-  //       console.log(contactIdToMatch, contactsArray, 'lineakajsdh');
-
-  //       let contactToSave = null;
-
-  //       if (contactIdToMatch && contactsArray.length > 0) {
-  //         const isMatch = contactsArray.find(
-  //           contact => contact?.contact_id === contactIdToMatch,
-  //         );
-  //         console.log(isMatch, 'lineaksd');
-  //         contactToSave = isMatch?.contact_id || null;
-  //       }
-
-  //       // Save data to local storage
-  //       await Promise.all([
-  //         saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
-  //         saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
-  //       ]);
-
-  //       // Update user and navigate back
-  //       route.params.getUserFromStorage(item);
-  //       navigation.goBack();
-  //     } catch (error) {
-  //       console.error('Error handling customer press:', error);
-  //       Alert.alert('An error occurred while processing your request.');
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   },
-  //   [route.params, navigation],
-  // );
-
-  // const handleCustomerPress = React.useCallback(
-  //   async item => {
-  //     setLoading(true);
-  //     try {
-  //       const primaryById = await getCustomerPrimaryContactbyId(
-  //         item.customer_id,
-  //       );
-  //       console.log(primaryById, 'lin3rere');
-  //       const contactIdToMatch = primaryById?.data[0]?.contact_id
-  //         ? primaryById?.data[0]?.contact_id
-  //         : null;
-  //       const contactsArray = primaryById?.data[0]?.contact
-  //         ? primaryById?.data[0]?.contact
-  //         : [];
-
-  //       console.log(contactIdToMatch, contactsArray, 'lineakajsdh');
-  //       let contactToSave = null;
-
-  //       if (contactIdToMatch && contactsArray.length > 0) {
-  //         const isMatch = contactsArray.find(
-  //           contact => contact?.contact_id === contactIdToMatch,
-  //         );
-  //         contactToSave = isMatch?.contact_id || null;
-  //       }
-
-  //       await Promise.all([
-  //         saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
-  //         saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
-  //       ]);
-
-  //       route.params.getUserFromStorage(item);
-  //       navigation.goBack();
-  //     } catch (error) {
-  //       console.error('Error handling customer press:', error);
-  //       Alert.alert('An error occurred while processing your request.');
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   },
-  //   [route.params, navigation],
-  // );
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
@@ -239,7 +149,7 @@ const AllCustomers = ({route, navigation}) => {
         <ScrollView style={styles.mTop}>
           {loading && (
             <View>
-              <WorkOrderSkeleton />
+              <OverlayLoader />
             </View>
           )}
           {!loading && filteredCustomerList?.length === 0 && (

@@ -134,6 +134,7 @@ export const addNewTag = async inpObj => {
 };
 
 export const wostatusasync = async (sono, status) => {
+  console.log(status, 'linekashd');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({

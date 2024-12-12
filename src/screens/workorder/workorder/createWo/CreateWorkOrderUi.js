@@ -130,7 +130,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
   );
-
+  console.log('crearewo');
   const {
     handleTimePickerModal,
     timePickerStatus,
@@ -747,10 +747,8 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
-    console.log(item, 'lieaeea');
     // setCustomerId(item.customer_id);
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
-    console.log(contactstoredId, 'aksjdhkjsa');
     setcontactidNo(contactstoredId);
 
     const res = await getDbContactdata(contactstoredId);

@@ -85,7 +85,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {Uuid} from '../../services/Uuid';
+import {useUuid, Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -101,6 +101,7 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
+  console.log('workflow loading 1111');
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -123,6 +124,8 @@ const WorkFlow = ({
     getFlagForTabRender,
     resetFlagForTabRender,
     frwdworkflowfun,
+    forciblyCompletesFun,
+    refreshnewEquipmentFun,
   } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
@@ -188,10 +191,17 @@ const WorkFlow = ({
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const uuid = Uuid();
+  // const uuid = Uuid();
+  // NetInfo.fetch().then(state => {
+  //   setinternetConnection(!state.isConnected);
+  // });
+
   NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
+    if (state.isConnected === false) {
+      setinternetConnection(state.isConnected);
+    }
   });
+  const uuid = useUuid();
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
 
@@ -334,8 +344,9 @@ const WorkFlow = ({
         setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
       } catch (error) {}
     }
-
-    fetchData();
+    if (workflows?.length === 0) {
+      fetchData();
+    }
   }, []);
 
   const removeItem = (woId, recentViewId) => {
@@ -377,7 +388,6 @@ const WorkFlow = ({
   // };
 
   const toggleIconExpand = async item => {
-    console.log(expandedLabel, 'lineasjd');
     let data = [...expandedLabel];
 
     if (data.includes(item.work_order_workflow_id)) {
@@ -460,7 +470,6 @@ const WorkFlow = ({
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
-    console.log(workflows, 'fff999t');
 
     // const getWorkFlows = React.useCallback(async () => {
     //   getWorkFlowsAsync(sono)
@@ -499,14 +508,15 @@ const WorkFlow = ({
 
   useFocusEffect(
     useCallback(() => {
-      checkAndUpdateData();
+      if (workflows?.length === 0) {
+        checkAndUpdateData();
+      }
     }, [workflows]),
   );
-
-  useEffect(() => {
-    const isInitialLoading = loading && workflows.length === 0;
-    setInitialLoading(isInitialLoading);
-  }, [loading, workflows.length]);
+  // useEffect(() => {
+  //   const isInitialLoading = loading && workflows.length === 0;
+  //   setInitialLoading(isInitialLoading);
+  // }, [loading, workflows.length]);
 
   // useFocusEffect(
   //   React.useCallback(() => {
@@ -837,28 +847,37 @@ const WorkFlow = ({
   }
 
   const forciblyCompletes = key => {
-    setworkflows(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        if (workflow.work_order_workflow_id === key) {
-          const updatedSteps = workflow.Workflows_steps.map(step => ({
-            ...step,
-            step_complete: 1,
-          }));
-          return {
-            ...workflow,
-            Workflows_steps: updatedSteps,
-          };
-        }
-        return workflow;
-      });
-    });
-
+    forciblyCompletesFun(key);
     setIsforciblyCompletesPrevious(prevState => ({
       ...prevState,
       [key]: true,
     }));
     setSoftRefersh(true);
   };
+
+  // const forciblyCompletes = key => {
+  //   setworkflows(prevWorkflows => {
+  //     return prevWorkflows.map(workflow => {
+  //       if (workflow.work_order_workflow_id === key) {
+  //         const updatedSteps = workflow.Workflows_steps.map(step => ({
+  //           ...step,
+  //           step_complete: 1,
+  //         }));
+  //         return {
+  //           ...workflow,
+  //           Workflows_steps: updatedSteps,
+  //         };
+  //       }
+  //       return workflow;
+  //     });
+  //   });
+
+  //   setIsforciblyCompletesPrevious(prevState => ({
+  //     ...prevState,
+  //     [key]: true,
+  //   }));
+  //   setSoftRefersh(true);
+  // };
   const forciblyCompletesFalse = key => {
     if (isforciblyCompletesPrevious.hasOwnProperty(key)) {
       const updatedState = {...isforciblyCompletesPrevious};
@@ -960,30 +979,34 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  // const refreshnewEquipment = equipment => {
+  //   setworkflows(prevWorkflows => {
+  //     return prevWorkflows.map(workflow => {
+  //       const equipmentIndex = workflow.Equipments.findIndex(
+  //         eq => eq.equipment_id === equipment?.data?.equipment_id,
+  //       );
+
+  //       // If the equipment is found, replace it with the new equipment
+  //       if (equipmentIndex !== -1) {
+  //         const updatedWorkflow = {
+  //           ...workflow,
+  //           Equipments: [
+  //             ...workflow.Equipments.slice(0, equipmentIndex),
+  //             equipment,
+  //             ...workflow.Equipments.slice(equipmentIndex + 1),
+  //           ],
+  //         };
+
+  //         return updatedWorkflow;
+  //       }
+  //       // If equipment not found, return the original workflow
+  //       return workflow;
+  //     });
+  //   });
+  // };
+
   const refreshnewEquipment = equipment => {
-    setworkflows(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        const equipmentIndex = workflow.Equipments.findIndex(
-          eq => eq.equipment_id === equipment?.data?.equipment_id,
-        );
-
-        // If the equipment is found, replace it with the new equipment
-        if (equipmentIndex !== -1) {
-          const updatedWorkflow = {
-            ...workflow,
-            Equipments: [
-              ...workflow.Equipments.slice(0, equipmentIndex),
-              equipment,
-              ...workflow.Equipments.slice(equipmentIndex + 1),
-            ],
-          };
-
-          return updatedWorkflow;
-        }
-        // If equipment not found, return the original workflow
-        return workflow;
-      });
-    });
+    refreshnewEquipmentFun(equipment);
   };
 
   const handleCreateButton = item => {
@@ -1377,9 +1400,15 @@ const WorkFlow = ({
                               }}>
                               {/* Parent Workflow Step */}
                               <TouchableOpacity
-                                onPress={() =>
-                                  toggleStep(item?.name, hasChildren)
-                                }>
+                                // onPress={() =>
+                                //   toggleStep(item?.name, hasChildren)
+                                // }
+                                onPress={
+                                  hasChildren
+                                    ? () => toggleStep(item?.name, hasChildren)
+                                    : null
+                                }
+                                disabled={!hasChildren}>
                                 <WorkFlowSteps
                                   // item={item}
                                   item={

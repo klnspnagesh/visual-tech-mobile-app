@@ -248,14 +248,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-  console.log(equipID, '<<<<<<<<9999t');
-
-  // const handleDropdownChange = value => {
-  //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
-  //   // setHighlightedFields(higlitField);
-  //   setEquipType(value);
-  // };
-
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -312,7 +304,6 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-      console.log(inpObj, 'lotus999tt');
       parametersFun(inpObj);
     }
   }, [
@@ -1333,8 +1324,10 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '70%',
+    width: '65%',
     height: 36,
+    marginLeft: 10,
+    // paddingHorizontal: 30,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,

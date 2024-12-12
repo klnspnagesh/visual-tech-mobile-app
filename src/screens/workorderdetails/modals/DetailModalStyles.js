@@ -405,6 +405,15 @@ export const DetailModalStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   }),
+  sharecompletedtxt: fontSize => ({
+    // marginTop: 10,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    marginLeft: 6,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+    color: '#ebe9e6',
+  }),
   sharetxtcomplete: fontSize => ({
     // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -415,6 +424,7 @@ export const DetailModalStyles = StyleSheet.create({
     color: '#ebe9e6',
   }),
   addIcon: {marginLeft: 4, color: '#585A5B'},
+  addCompletedIcon: {marginLeft: 4, color: Colors.gray4},
   headermodalsearchicon: {marginTop: 10, marginLeft: 6},
   iconandText3: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},

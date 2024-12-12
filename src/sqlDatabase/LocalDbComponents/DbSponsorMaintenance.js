@@ -10,7 +10,6 @@ export const localdbSponsorMaintanance = async () => {
   const sponsorMaintainanceData = sponsorMaintenance?.data;
   try {
     db.transaction(tx => {
-      // Insert statement
       tx.executeSql(
         `INSERT INTO sponsor_maintenance (
           sponsor_id,
@@ -32,7 +31,6 @@ export const localdbSponsorMaintanance = async () => {
           sponsorMaintainanceData.sponsor_maintenance_id,
         ],
         (tx, results) => {
-          // Select statement after insertion
           tx.executeSql(
             'SELECT * FROM sponsor_maintenance',
             [],
@@ -41,8 +39,6 @@ export const localdbSponsorMaintanance = async () => {
               for (let i = 0; i < result.rows.length; i++) {
                 sponsorMaintenanceArray.push(result.rows.item(i));
               }
-
-              // You can use the sponsorMaintenanceArray here or resolve a promise if needed
             },
             error => {
               console.error(error);

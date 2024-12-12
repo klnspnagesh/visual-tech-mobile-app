@@ -13,11 +13,6 @@ export const addWorkflowSummaryFromUuid = async (
   let workflowData = [];
   let uuidResponse;
 
-  console.log(body, 'check999t');
-  console.log(token, 'check999t');
-  console.log(selOptions, 'check999t');
-  console.log(sono, 'check999t');
-
   try {
     // 1. Add workflows with steps
     workflowData = await addWorkflow(selOptions, token, body?.uuid, sono);
@@ -82,7 +77,6 @@ const generateUuid = async () => {
 };
 
 async function addWorkflow(data, token, uuid, sono) {
-  console.log(data, 'main999t');
   const today = new Date().toISOString();
   const workflowData = [];
   const uuidSet = new Set();
@@ -100,11 +94,10 @@ async function addWorkflow(data, token, uuid, sono) {
         today,
         workflow?.uuid_id,
       );
-      console.log(workflowEntry, 'lineakjhdjagds');
+
       const workflowId = workflowEntry.insertId;
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
-      console.log(steps, 'ooo999t');
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
@@ -114,7 +107,7 @@ async function addWorkflow(data, token, uuid, sono) {
           } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
           uuidSet.add(uuid_workflowstepresults);
-          console.log(workflow, 'line117');
+
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,
@@ -133,16 +126,13 @@ async function addWorkflow(data, token, uuid, sono) {
         }),
       );
 
-      console.log(stepEntries, 'line13878787', workflow?.uuid_id);
       await insertSteps(stepEntries);
       workflowData.push({
         workflow_id: workflowId,
         steps: stepEntries,
         work_order_workflow_id: workflow?.uuid_id,
       });
-    } catch (error) {
-      console.error('line14888888', error);
-    }
+    } catch (error) {}
   }
 
   return workflowData;
@@ -241,15 +231,6 @@ function insertWorkflow(
   modified_date,
   uuid,
 ) {
-  console.log(workflow_id, 'nine999t');
-  console.log(workorder_id, 'nine999t');
-  console.log(sponsor_id, 'nine999t');
-  console.log(label, 'nine999t');
-  console.log(notes, 'nine999t');
-  console.log(created_by, 'nine999t');
-  console.log(created_date, 'nine999t');
-  console.log(modified_date, 'nine999t');
-  console.log(uuid, 'nine999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -276,7 +257,6 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
-  console.log(workflow_id, 'idcheck999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -296,7 +276,6 @@ function getWorkflowSteps(workflow_id) {
 }
 
 function insertSteps(stepEntries) {
-  console.log(stepEntries, 'yyyy999t');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -320,22 +299,17 @@ function insertSteps(stepEntries) {
               step.work_order_workflow_step_id,
               false,
             ],
-            (_, result) => {
-              console.log('Insert successful:', result);
-            },
+            (_, result) => {},
             (_, error) => {
-              console.error('Error executing SQL for step:', step, error);
               return false; // Stops further execution of this specific query on failure
             },
           );
         });
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
       () => {
-        console.log('Transaction complete.');
         resolve();
       },
     );

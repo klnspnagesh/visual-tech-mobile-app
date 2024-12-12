@@ -110,7 +110,6 @@ export const localdbStepSummary = async stepsSummary => {
                     },
                     (_tx, error) => {
                       console.error('SQL execution error:', error);
-                      // Handle the error appropriately, e.g., by logging it or showing a user-friendly message.
                     },
                   );
                 }

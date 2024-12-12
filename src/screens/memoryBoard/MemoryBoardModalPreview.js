@@ -972,6 +972,7 @@ const MemoryBoardModalPreview = ({
                                         id: preview?.equipment_id,
                                         equipObj: preview,
                                         editable: false,
+                                        custnum: preview?.customer_id,
                                         sono: mBoardProps?.sono,
                                         mBoardProps,
                                         status: 'To Do',

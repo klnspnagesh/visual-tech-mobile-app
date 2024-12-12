@@ -149,7 +149,7 @@ const EnterPin = ({navigation, route}) => {
 
         if (network && res.success === true) {
           const maintenanceData = await getmaintenanceData();
-          console.log(maintenanceData, 'line135');
+
           // Execute these methods in the background
           Promise.all([
             insertWorkFlowlistFn(maintenanceData?.workflows),
