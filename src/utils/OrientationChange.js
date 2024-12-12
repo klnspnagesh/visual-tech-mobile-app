@@ -56,8 +56,6 @@ export function HandleModeChange() {
     };
   }, []);
 
-  console.log(orientation, 'testttt');
-
   return orientation;
 }
 

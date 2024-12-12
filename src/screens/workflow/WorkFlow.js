@@ -820,6 +820,7 @@ const WorkFlow = ({
     frwdworkflowfun(workflow);
   };
   function areAllCompeted(workflow) {
+    console.log(workflow, 'line823333');
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
