@@ -140,7 +140,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log('loading workflow');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =

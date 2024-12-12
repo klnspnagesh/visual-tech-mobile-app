@@ -5,7 +5,7 @@ import {FontSizeProvider} from './src/components/FontSizeContext';
 import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
 import 'react-native-reanimated'
-// import Toast from 'react-native-toast-message';
+import Toast from 'react-native-toast-message';
 // import SplashScreen from 'react-native-splash-screen'
 
 export default function App() {
@@ -20,7 +20,7 @@ export default function App() {
       <WorkOrderProvider>
         <TabDataProvider>
           <Navigation />
-          {/* <Toast/> */}
+          <Toast/>
         </TabDataProvider>
       </WorkOrderProvider>
     </FontSizeProvider>

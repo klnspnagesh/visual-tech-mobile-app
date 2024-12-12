@@ -11,6 +11,7 @@ export const checkStepRules = (
   wWfId,
   softRelaodCheck,
 ) => {
+  console.log(item, 'line878676');
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(

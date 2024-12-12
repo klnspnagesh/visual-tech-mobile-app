@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   StyleSheet,
+  RefreshControl,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -125,6 +126,8 @@ const WorkFlow = ({
     frwdworkflowfun,
     forciblyCompletesFun,
     refreshnewEquipmentFun,
+    tagUpdatedFun,
+    handleNewTagPushFun,
   } = useTabData();
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
@@ -190,6 +193,7 @@ const WorkFlow = ({
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -221,13 +225,18 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
+  // const tagUpdated = value => {
+  //   let tagId = value?.id ? value?.id : value?.tag_id;
+  //   const updatedWorkflows = workflows.map(workflow => {
+  //     const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+  //     return {...workflow, tags: updatedTags};
+  //   });
+  //   setworkflows(updatedWorkflows);
+  //   setWorkorderworkflowId('');
+  // };
+
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
-    const updatedWorkflows = workflows.map(workflow => {
-      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-      return {...workflow, tags: updatedTags};
-    });
-    setworkflows(updatedWorkflows);
+    tagUpdatedFun(value);
     setWorkorderworkflowId('');
   };
 
@@ -298,15 +307,7 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
-    setInitialLoading(true);
-    const updatedWorkflows = workflows?.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
+    handleNewTagPushFun(tag, workorderworkflowId);
     setWorkorderworkflowId('');
     setInitialLoading(false);
   };
@@ -1029,9 +1030,20 @@ const WorkFlow = ({
     });
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    // await checkAndUpdateData();
+    await getWoResponse();
+    setRefreshing(false);
+  };
+
   return (
-    <ScrollView style={WorkFlowStyles.mainView}>
-      {console.log(workflows, 'ufhjghrydrsxyrd')}
+    <ScrollView
+      style={WorkFlowStyles.mainView}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
+      {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />

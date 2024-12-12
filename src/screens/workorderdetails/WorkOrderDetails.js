@@ -84,6 +84,7 @@ import Loader from '../../utils/Loader';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {RefreshControl} from 'react-native';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -127,7 +128,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   // }, [route]);
 
   const {fontSize, iconSize} = useFontSize();
-
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   //const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
@@ -271,6 +272,13 @@ const WorkOrderDetails = ({route, navigation}) => {
     completeCountStatus,
     state.WfConformClick,
   ]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await getWorkOrdersDetails();
+
+    setRefreshing(false);
+  };
 
   const getCount = async (workOrderId, stepComplete) => {
     return await new Promise((resolve, reject) => {
@@ -599,10 +607,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      if (!WoData) {
-        checkAndUpdateData();
-        checkMemoryBoard();
-      }
+      checkAndUpdateData();
+      checkMemoryBoard();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
   );
 
@@ -616,11 +622,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     setIsInMemoryBoard(flag);
   };
 
-  useEffect(() => {
-    const isInitialLoading = loading && !WoData;
-    setInitialLoading(isInitialLoading);
-  }, [loading]);
-
+  // useEffect(() => {
+  //   const isInitialLoading = loading && !WoData;
+  //   setInitialLoading(isInitialLoading);
+  // }, [loading]);
+  console.log('no of times reloaded');
   const triggerApiIfNeeded = () => {
     setServiceId('');
     setEquipmentId('');
@@ -658,7 +664,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     // setcontactDisplayObj();
   };
   return (
-    <ScrollView style={WoDetailsStyles.mainView}>
+    <ScrollView
+      style={WoDetailsStyles.mainView}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />

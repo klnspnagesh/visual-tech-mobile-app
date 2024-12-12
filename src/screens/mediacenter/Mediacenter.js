@@ -7,6 +7,7 @@ import {
   Image,
   StyleSheet,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import {
   Collapse,
@@ -80,6 +81,7 @@ const Mediacenter = ({route, navigation}) => {
   const [docViewExpanded, setdocViewExpanded] = React.useState(false);
   const [singeEntity, setSingeEntity] = React.useState([]);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -213,6 +215,13 @@ const Mediacenter = ({route, navigation}) => {
     });
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await getMemoryInfo();
+
+    setRefreshing(false);
+  };
+
   return (
     <SafeAreaView style={MediacenterStyles.mainView}>
       <Header
@@ -227,7 +236,10 @@ const Mediacenter = ({route, navigation}) => {
       {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
 
-      <ScrollView>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
         <Collapse
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
