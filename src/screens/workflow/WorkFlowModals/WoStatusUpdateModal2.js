@@ -101,6 +101,8 @@ const WoStatusUpdateModal2 = ({
           'EventListener for work order status change',
           newstatus,
         );
+        await wostatusasync(params?.sono, newstatus);
+        updateOfflineStatus(params?.sono, newstatus);
       }
 
       if (newstatus !== 'COMPL') {

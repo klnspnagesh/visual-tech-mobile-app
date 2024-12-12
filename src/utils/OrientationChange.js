@@ -26,29 +26,33 @@ import Strings from './Strings';
 //     }
 
 export function HandleModeChange() {
-  const [orientation, setOrientation] = useState(null);
-  const orientationRef = useRef(null);
+  const [orientation, setOrientation] = useState(Strings.PORTRAIT); // Default orientation
+  const orientationRef = useRef(Strings.PORTRAIT);
 
   const getOrientation = () => {
     const {width, height} = Dimensions.get(Strings.WINDOW);
-    if (width > height) {
-      orientationRef.current = Strings.LANDSCAPE;
-    } else {
-      orientationRef.current = Strings.PORTRAIT;
+    const newOrientation =
+      width > height ? Strings.LANDSCAPE : Strings.PORTRAIT;
+
+    if (orientationRef.current !== newOrientation) {
+      orientationRef.current = newOrientation;
+      setOrientation(newOrientation); // Update only if the orientation changes
     }
-    setOrientation(orientationRef.current);
   };
 
   useEffect(() => {
-    const onOrientationChange = () => {
+    const handleOrientationChange = () => {
       getOrientation();
     };
 
-    Dimensions.addEventListener(Strings.CHANGE, onOrientationChange);
-    getOrientation(); // Initial orientation check
+    const subscription = Dimensions.addEventListener(
+      Strings.CHANGE,
+      handleOrientationChange,
+    );
+    getOrientation(); // Initial check
 
     return () => {
-      Dimensions.removeEventListener(Strings.CHANGE, onOrientationChange);
+      subscription.remove();
     };
   }, []);
 

@@ -511,7 +511,6 @@ const WorkFlow = ({
       }
     }, [workflows]),
   );
-  console.log('workfloeloading');
   // useEffect(() => {
   //   const isInitialLoading = loading && workflows.length === 0;
   //   setInitialLoading(isInitialLoading);
