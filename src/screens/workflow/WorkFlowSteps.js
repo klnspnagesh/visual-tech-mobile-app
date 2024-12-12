@@ -147,7 +147,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log('loading workflow', orientation);
+  console.log('loading workflow');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -213,8 +213,9 @@ const WorkFlowSteps = ({
   // const [loading, setLoading] = React.useState(true);
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-  let orientation = HandleModeChange();
-  // let orientation = Strings.PORTRAIT;
+  // const orientation = HandleModeChange();
+
+  let orientation = Strings.PORTRAIT;
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
