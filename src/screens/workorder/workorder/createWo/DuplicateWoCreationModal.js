@@ -46,6 +46,7 @@ import {
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
   insertWorkflowData,
+  insertWorkflowDataDuplicate,
 } from '../../../../services/WorkFlowService';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -55,7 +56,9 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 import Icon from 'react-native-vector-icons/Ionicons';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
+import {insertAssignments} from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -75,6 +78,7 @@ const DuplicateWoCreationModal = ({
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
   const [workOrderId, setWorkOrderId] = useState(null);
+  const IsConnected = useIsConnected();
   const [woWf, setWoWf] = useState(
     selectedWork.map((item, index) => {
       return item?.work_order_workflow_id;
@@ -100,7 +104,7 @@ const DuplicateWoCreationModal = ({
     const stringArray = workflowIDs.map(number => String(number));
     setWoWf(stringArray);
 
-    const techIDs = selectedTech.map(item => item.user_id);
+    const techIDs = selectedTech.map(item => item.technician_code);
     const tech = techIDs.map(number => Number(number));
 
     setTectUserId(tech);
@@ -142,13 +146,122 @@ const DuplicateWoCreationModal = ({
     fetchData();
   }, [cID, equipKey]);
 
+  // const handleConform = async () => {
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const Today = new Date();
+  //   const data = {
+  //     workorder_id: `${cID}`,
+  //     workorders_workflow: woWf,
+  //     technician_code: techUserId[0],
+  //     equipments: eqId,
+  //   };
+
+  //   const network = await InternetConnectionCheck();
+
+  //   if (network) {
+  //     const responseData = await CreateDuplicateAsyn(data);
+
+  //     if (responseData?.success === true) {
+  //       await DbWorkOrderDuplicate(
+  //         responseData?.data?.WorkOrderData?.data,
+  //         cID,
+  //       );
+
+  //       await insertWorkflowData(responseData?.data?.workflowData);
+  //       //  await insertEquipmentDuplicateWoCreate(
+  //       //   responseData?.data?.equipmentsResponse,
+  //       //   0,
+  //       //   '',
+  //       //   responseData?.data?.WorkOrderData?.data?.work_order_id,
+  //       //   null,
+  //       //  );
+
+  //       await insertEquipmentDuplicateWoCreate(
+  //         responseData?.data?.equipmentsResponse || [],
+  //         [{transaction_id: 0}], // Ensure proper format
+  //         '',
+  //         responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
+  //         null,
+  //       );
+
+  //       //  export const insertEquipment = async (
+  //       //   item,
+  //       //   transID,
+  //       //   technician,
+  //       //   workorder,
+  //       //   workOrderWorkflowid,
+  //       // )
+
+  //       // let newdata = await insertData(
+  //       //   selectedWork,
+  //       //   responseData?.data?.workorderResponse?.work_order_id,
+  //       //   user,
+  //       //   Today,
+  //       // );
+
+  //       await insertWorkflowData(responseData?.data?.workflowData);
+  //       //  await insertEquipmentDuplicateWoCreate(
+  //       //   responseData?.data?.equipmentsResponse,
+  //       //   0,
+  //       //   '',
+  //       //   responseData?.data?.WorkOrderData?.data?.work_order_id,
+  //       //   null,
+  //       //  );
+
+  //       await insertEquipmentDuplicateWoCreate(
+  //         responseData?.data?.equipmentsResponse || [],
+  //         [{transaction_id: 0}], // Ensure proper format
+  //         '',
+  //         responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
+  //         null,
+  //       );
+
+  //       //  export const insertEquipment = async (
+  //       //   item,
+  //       //   transID,
+  //       //   technician,
+  //       //   workorder,
+  //       //   workOrderWorkflowid,
+  //       // )
+
+  //       // let newdata = await insertData(
+  //       //   selectedWork,
+  //       //   responseData?.data?.workorderResponse?.work_order_id,
+  //       //   user,
+  //       //   Today,
+  //       // );
+
+  //       handleDuplicateModal();
+
+  //       SubNavigation({
+  //         to: TOP_TABS_NAVIGATION,
+  //         screen: Strings.DETAILS,
+  //         params: {
+  //           sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
+  //           interfacenumber:
+  //             responseData?.data?.WorkOrderData?.data?.interface_number,
+  //           custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
+  //           customerName: responseData?.data?.WorkOrderData?.data?.name,
+  //           customerDesc: '',
+  //           jobStatus: responseData?.data?.WorkOrderData?.data?.status,
+  //           // cookies: params?.cookies,
+  //           // attachment: item?.attachments,
+  //           woObject: responseData?.data?.WorkOrderData?.data,
+  //           duplicateWoData: responseData?.data,
+  //         },
+  //         navigation: navigation,
+  //       });
+  //     }
+  //   }
+  // };
+
   const handleConform = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Today = new Date();
     const data = {
       workorder_id: `${cID}`,
       workorders_workflow: woWf,
-      technician_code: techUserId[0],
+      technician_id: techUserId.map(String),
       equipments: eqId,
     };
 
@@ -162,16 +275,10 @@ const DuplicateWoCreationModal = ({
           responseData?.data?.WorkOrderData?.data,
           cID,
         );
-
-        await insertWorkflowData(responseData?.data?.workflowData);
-        //  await insertEquipmentDuplicateWoCreate(
-        //   responseData?.data?.equipmentsResponse,
-        //   0,
-        //   '',
-        //   responseData?.data?.WorkOrderData?.data?.work_order_id,
-        //   null,
-        //  );
-
+        await insertAssignments(
+          responseData?.data?.WorkOrderData?.data?.assignmentData,
+        );
+        await insertWorkflowDataDuplicate(responseData?.data?.workflowData);
         await insertEquipmentDuplicateWoCreate(
           responseData?.data?.equipmentsResponse || [],
           [{transaction_id: 0}], // Ensure proper format
@@ -179,54 +286,6 @@ const DuplicateWoCreationModal = ({
           responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
           null,
         );
-
-        //  export const insertEquipment = async (
-        //   item,
-        //   transID,
-        //   technician,
-        //   workorder,
-        //   workOrderWorkflowid,
-        // )
-
-        // let newdata = await insertData(
-        //   selectedWork,
-        //   responseData?.data?.workorderResponse?.work_order_id,
-        //   user,
-        //   Today,
-        // );
-
-        await insertWorkflowData(responseData?.data?.workflowData);
-        //  await insertEquipmentDuplicateWoCreate(
-        //   responseData?.data?.equipmentsResponse,
-        //   0,
-        //   '',
-        //   responseData?.data?.WorkOrderData?.data?.work_order_id,
-        //   null,
-        //  );
-
-        await insertEquipmentDuplicateWoCreate(
-          responseData?.data?.equipmentsResponse || [],
-          [{transaction_id: 0}], // Ensure proper format
-          '',
-          responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
-          null,
-        );
-
-        //  export const insertEquipment = async (
-        //   item,
-        //   transID,
-        //   technician,
-        //   workorder,
-        //   workOrderWorkflowid,
-        // )
-
-        // let newdata = await insertData(
-        //   selectedWork,
-        //   responseData?.data?.workorderResponse?.work_order_id,
-        //   user,
-        //   Today,
-        // );
-
         handleDuplicateModal();
 
         SubNavigation({

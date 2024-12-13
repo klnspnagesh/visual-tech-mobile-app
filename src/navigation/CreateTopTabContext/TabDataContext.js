@@ -132,7 +132,7 @@ export const TabDataProvider = ({children}) => {
     const updatedWorkflows = state.workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [tag, ...workflow.tags];
-        console.log('tag >>> work', updatedTags);
+
         return {...workflow, tags: updatedTags};
       }
       return workflow;

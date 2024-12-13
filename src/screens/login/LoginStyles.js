@@ -31,7 +31,7 @@ const Loginstyles = StyleSheet.create({
     // marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
-    height: 135,
+    height: 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginTop: 15,
     backgroundColor: Colors.searchbgColor,
@@ -47,7 +47,7 @@ const Loginstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     borderBottomWidth: 1,
     paddingHorizontal: 5,
-    marginTop: 5,
+    marginTop: 10,
     borderBottomColor: Colors.shadowColor,
   }),
   customTIResetstyle: fontSize => ({
@@ -82,7 +82,7 @@ const Loginstyles = StyleSheet.create({
     paddingHorizontal: 0,
     marginRight: 0,
     marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
-    marginTop: 5,
+    marginTop: 10,
     borderBottomColor: Colors.inptContainerColor,
   }),
   welcomeText: fontSize => ({
