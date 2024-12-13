@@ -16,6 +16,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {Dropdown} from 'react-native-element-dropdown';
 import {
   TOP_TABS_NAVIGATION,
+  TransactionTable_Values,
   createworkorderUI_keys,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
@@ -1112,97 +1113,94 @@ WHERE wo.work_order_id = ?`,
   };
 
   return (
-    <SafeAreaView>
-      <View style={{backgroundColor: 'white'}}>
-        <View style={CreateWoUiStyles.mainView}>
-          <TouchableOpacity onPress={() => setVisible(true)}>
-            <View style={CreateWoUiStyles.emailIcon}>
-              <Image
-                source={EMAIL_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                }}
-              />
-            </View>
-          </TouchableOpacity>
-
-          <View style={CreateWoUiStyles.woNumView}>
-            <TouchableOpacity onPress={() => expandAllWoSectionsHandle()}>
-              <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
-            </TouchableOpacity>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+      <View style={CreateWoUiStyles.mainView}>
+        <TouchableOpacity onPress={() => setVisible(true)}>
+          <View style={CreateWoUiStyles.emailIcon}>
+            <Image
+              source={EMAIL_ICON}
+              style={{
+                height: increaseIconSize(IconSizes.LARGE, iconSize),
+                width: increaseIconSize(IconSizes.LARGE, iconSize),
+              }}
+            />
           </View>
+        </TouchableOpacity>
 
-          {/* <TouchableOpacity onPress={() => setVisibleAI(true)}> */}
-          <TouchableOpacity onPress={aiFunction}>
-            <View style={CreateWoUiStyles.emailIcon}>
-              <Image
-                source={AI_ICON}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                }}
-              />
-            </View>
+        <View style={CreateWoUiStyles.woNumView}>
+          <TouchableOpacity onPress={() => expandAllWoSectionsHandle()}>
+            <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
           </TouchableOpacity>
-
-          <View style={CreateWoUiStyles.savebtn}>
-            {!spinnerSave ? (
-              // <TouchableOpacity
-              //   onPress={() => {
-              //     ValidationsFun();
-              //   }}>
-              <TouchableOpacity onPress={woValidationFun}>
-                <Icon
-                  name={'save'}
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  color={'black'}
-                />
-              </TouchableOpacity>
-            ) : (
-              <WorkflowSaveLoader />
-            )}
-          </View>
         </View>
 
-        <View style={CreateWoUiStyles.verticalLine} />
+        {/* <TouchableOpacity onPress={() => setVisibleAI(true)}> */}
+        <TouchableOpacity onPress={aiFunction}>
+          <View style={CreateWoUiStyles.emailIcon}>
+            <Image
+              source={AI_ICON}
+              style={{
+                height: increaseIconSize(IconSizes.LARGE, iconSize),
+                width: increaseIconSize(IconSizes.LARGE, iconSize),
+              }}
+            />
+          </View>
+        </TouchableOpacity>
 
-        <ScrollView>
-          <TouchableWithoutFeedback>
-            <View>
-              <View style={CreateWoUiStyles.scrollTopView}>
-                <ScrollView nestedScrollEnabled={true}>
-                  <TouchableWithoutFeedback>
-                    <View>
-                      <TouchableOpacity onPress={WoExpandedFun}>
-                        <View style={CreateWoUiStyles.InfoView}>
-                          <View>
-                            <Image
-                              source={INFO_ICON}
-                              style={CreateWoUiStyles.infoImg(iconSize)}
-                            />
-                          </View>
-                          <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                            {createworkorderUI_keys.Info}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                      {InfoViewExpanded === true && (
+        <View style={CreateWoUiStyles.savebtn}>
+          {!spinnerSave ? (
+            // <TouchableOpacity
+            //   onPress={() => {
+            //     ValidationsFun();
+            //   }}>
+            <TouchableOpacity onPress={woValidationFun}>
+              <Icon
+                name={'save'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                color={'black'}
+              />
+            </TouchableOpacity>
+          ) : (
+            <WorkflowSaveLoader />
+          )}
+        </View>
+      </View>
+
+      <View style={CreateWoUiStyles.verticalLine} />
+
+      <ScrollView automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
+        <TouchableWithoutFeedback>
+          <View>
+            <View style={CreateWoUiStyles.scrollTopView}>
+              <ScrollView nestedScrollEnabled={true}>
+                <TouchableWithoutFeedback>
+                  <View>
+                    <TouchableOpacity onPress={WoExpandedFun}>
+                      <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Customer_Name}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                          <Image
+                            source={INFO_ICON}
+                            style={CreateWoUiStyles.infoImg(iconSize)}
+                          />
+                        </View>
+                        <Text style={CreateWoUiStyles.InfoText(fontSize)}>
+                          {createworkorderUI_keys.Info}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    {InfoViewExpanded === true && (
+                      <View>
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Customer_Name}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
-                            <TouchableOpacity onPress={handlePressAllCustomers}>
-                              {/* <TouchableOpacity
+                          </View>
+                          <TouchableOpacity onPress={handlePressAllCustomers}>
+                            {/* <TouchableOpacity
                               onPress={() => {
                                 SubNavigation({
                                   to: 'AllCustomers',
@@ -1212,146 +1210,198 @@ WHERE wo.work_order_id = ?`,
                                   },
                                 });
                               }}> */}
-                              <View
-                                style={CreateWoUiStyles.custnameInputView(
-                                  validationErrors.customer_NameErr,
-                                  orientation,
-                                )}>
-                                <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                    ]}
-                                    editable={false}
-                                    placeholder={
-                                      createworkorderUI_keys.Select_Placeholder
-                                    }
-                                    value={String(customername)}
-                                  />
-                                  <View style={CreateWoUiStyles.edgeiconStyle}>
-                                    <Icon
-                                      name={'person'}
-                                      size={increaseIconSize(
-                                        IconSizes.LITTLESMALL,
-                                        iconSize,
-                                      )}
-                                      color={'black'}
-                                      style={{}}
-                                    />
-                                  </View>
-                                </View>
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-
-                          {/* Workorder name view/ */}
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Name}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
-                            </View>
                             <View
-                              // style={CreateWoUiStyles.custdiscInputView(
-                              //   validationErrors.note_Err,
-                              //   inputHeights,
-                              // )}
-                              style={CreateWoUiStyles.wonameInputView(
-                                validationErrors.name_Err,
-                                inputnameHeights,
+                              style={CreateWoUiStyles.custnameInputView(
+                                validationErrors.customer_NameErr,
                                 orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
                                 <TextInput
-                                  // style={[
-                                  //   CreateWoUiStyles.custEquipNbrInput(
-                                  //     fontSize,
-                                  //   ),
-                                  // ]}
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
-                                      orientation,
                                     ),
-                                    {height: inputnameHeights},
                                   ]}
-                                  multiline={true}
+                                  editable={false}
                                   placeholder={
-                                    createworkorderUI_keys.Name_Placeholder
+                                    createworkorderUI_keys.Select_Placeholder
                                   }
-                                  value={workOrderData?.name}
-                                  maxLength={500}
-                                  onChangeText={text => {
-                                    setvalidationErrors(prevState => ({
-                                      ...prevState,
-                                      name_Err: false,
-                                    }));
-                                    setWorkOrderData({
-                                      ...workOrderData,
-                                      name: text,
-                                    });
-                                  }}
-                                  onContentSizeChange={e => {
-                                    if (workOrderData.name?.length > 0) {
-                                      setInputnameHeights(
-                                        17 + e.nativeEvent.contentSize.height,
-                                      );
-                                    } else {
-                                      setInputnameHeights(36);
-                                    }
-                                  }}
+                                  value={String(customername)}
+                                />
+                                <View style={CreateWoUiStyles.edgeiconStyle}>
+                                  <Icon
+                                    name={'person'}
+                                    size={increaseIconSize(
+                                      IconSizes.LITTLESMALL,
+                                      iconSize,
+                                    )}
+                                    color={'black'}
+                                    style={{}}
+                                  />
+                                </View>
+                              </View>
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+
+                        {/* Workorder name view/ */}
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Name}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+                          <View
+                            // style={CreateWoUiStyles.custdiscInputView(
+                            //   validationErrors.note_Err,
+                            //   inputHeights,
+                            // )}
+                            style={CreateWoUiStyles.wonameInputView(
+                              validationErrors.name_Err,
+                              inputnameHeights,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <TextInput
+                                // style={[
+                                //   CreateWoUiStyles.custEquipNbrInput(
+                                //     fontSize,
+                                //   ),
+                                // ]}
+                                style={[
+                                  CreateWoUiStyles.custEquipNbrInput(
+                                    fontSize,
+                                    orientation,
+                                  ),
+                                  {height: inputnameHeights},
+                                ]}
+                                multiline={true}
+                                placeholder={
+                                  createworkorderUI_keys.Name_Placeholder
+                                }
+                                value={workOrderData?.name}
+                                maxLength={500}
+                                onChangeText={text => {
+                                  setvalidationErrors(prevState => ({
+                                    ...prevState,
+                                    name_Err: false,
+                                  }));
+                                  setWorkOrderData({
+                                    ...workOrderData,
+                                    name: text,
+                                  });
+                                }}
+                                onContentSizeChange={e => {
+                                  if (workOrderData.name?.length > 0) {
+                                    setInputnameHeights(
+                                      17 + e.nativeEvent.contentSize.height,
+                                    );
+                                  } else {
+                                    setInputnameHeights(36);
+                                  }
+                                }}
+                              />
+                            </View>
+                          </View>
+                        </View>
+
+                        {/* address View */}
+
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Address}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+                          <View
+                            style={CreateWoUiStyles.wocreateInputView(
+                              validationErrors.address_Err,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <ScrollView style={{flex: 1}}>
+                                <TextInput
+                                  style={[
+                                    CreateWoUiStyles.custEquipNbrInput(
+                                      fontSize,
+                                    ),
+                                    CreateWoUiStyles.textInput,
+                                  ]}
+                                  placeholder={
+                                    createworkorderUI_keys.Address_Placeholder
+                                  }
+                                  editable={false}
+                                  multiline={true}
+                                  value={String(workOrderData.address)}
+                                />
+                              </ScrollView>
+                              <View style={CreateWoUiStyles.edgeiconStyle}>
+                                <Icon
+                                  name={'location'}
+                                  size={increaseIconSize(
+                                    IconSizes.LITTLESMALL,
+                                    iconSize,
+                                  )}
+                                  color={'gray'}
                                 />
                               </View>
                             </View>
                           </View>
+                        </View>
 
-                          {/* address View */}
+                        {/* //Date View  */}
 
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Address}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Date}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
+                          </View>
+                          {/* <TouchableOpacity
+                              onPress={() => {
+                                handleDatePickerModal();
+                              }}> */}
+                          <TouchableOpacity onPress={datePickerFun}>
                             <View
-                              style={CreateWoUiStyles.wocreateInputView(
-                                validationErrors.address_Err,
+                              style={CreateWoUiStyles.custdateInputView(
+                                validationErrors.date_Err,
                                 orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
-                                <ScrollView style={{flex: 1}}>
-                                  <TextInput
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                      CreateWoUiStyles.textInput,
-                                    ]}
-                                    placeholder={
-                                      createworkorderUI_keys.Address_Placeholder
-                                    }
-                                    editable={false}
-                                    multiline={true}
-                                    value={String(workOrderData.address)}
-                                  />
-                                </ScrollView>
+                                <TextInput
+                                  style={[
+                                    CreateWoUiStyles.custEquipNbrInput(
+                                      fontSize,
+                                    ),
+                                  ]}
+                                  editable={false}
+                                  placeholder={
+                                    createworkorderUI_keys.customer_Placeholder
+                                  }
+                                  value={convertToDateFormat(
+                                    workOrderData.scheduled,
+                                  )}
+                                  // value={workOrderData.scheduled}
+                                  // value={moment(
+                                  //   workOrderData.scheduled,
+                                  //   'YYYY-MM-DD',
+                                  // ).format('MM-DD-YYYY')}
+                                />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon
-                                    name={'location'}
+                                    name={'calendar'}
                                     size={increaseIconSize(
                                       IconSizes.LITTLESMALL,
                                       iconSize,
@@ -1361,286 +1411,220 @@ WHERE wo.work_order_id = ?`,
                                 </View>
                               </View>
                             </View>
-                          </View>
+                          </TouchableOpacity>
+                        </View>
 
-                          {/* //Date View  */}
+                        {/* time errr */}
 
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Date}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Time}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
-                            {/* <TouchableOpacity
-                              onPress={() => {
-                                handleDatePickerModal();
-                              }}> */}
-                            <TouchableOpacity onPress={datePickerFun}>
-                              <View
-                                style={CreateWoUiStyles.custdateInputView(
-                                  validationErrors.date_Err,
-                                  orientation,
-                                )}>
-                                <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                    ]}
-                                    editable={false}
-                                    placeholder={
-                                      createworkorderUI_keys.customer_Placeholder
-                                    }
-                                    value={convertToDateFormat(
-                                      workOrderData.scheduled,
+                          </View>
+                          <TouchableOpacity
+                            onPress={() => {
+                              handleTimePickerModal();
+                            }}>
+                            <View
+                              style={CreateWoUiStyles.custtimeInputView(
+                                validationErrors.time_Err,
+                                orientation,
+                              )}>
+                              <View style={CreateWoUiStyles.textinputIcon}>
+                                <TextInput
+                                  style={[
+                                    CreateWoUiStyles.custEquipNbrInput(
+                                      fontSize,
+                                    ),
+                                  ]}
+                                  editable={false}
+                                  placeholder={
+                                    createworkorderUI_keys.Time_Placeholder
+                                  }
+                                  value={convertTo12HourFormat(
+                                    workOrderData.scheduled_time,
+                                  )}
+                                />
+                                <View style={CreateWoUiStyles.edgeiconStyle}>
+                                  <Icon
+                                    name={'time'}
+                                    size={increaseIconSize(
+                                      IconSizes.LITTLESMALL,
+                                      iconSize,
                                     )}
-                                    // value={workOrderData.scheduled}
-                                    // value={moment(
-                                    //   workOrderData.scheduled,
-                                    //   'YYYY-MM-DD',
-                                    // ).format('MM-DD-YYYY')}
+                                    color={'gray'}
                                   />
-                                  <View style={CreateWoUiStyles.edgeiconStyle}>
-                                    <Icon
-                                      name={'calendar'}
-                                      size={increaseIconSize(
-                                        IconSizes.LITTLESMALL,
-                                        iconSize,
-                                      )}
-                                      color={'gray'}
-                                    />
-                                  </View>
                                 </View>
                               </View>
-                            </TouchableOpacity>
-                          </View>
-
-                          {/* time errr */}
-
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Time}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
                             </View>
-                            <TouchableOpacity
-                              onPress={() => {
-                                handleTimePickerModal();
-                              }}>
-                              <View
-                                style={CreateWoUiStyles.custtimeInputView(
-                                  validationErrors.time_Err,
-                                  orientation,
-                                )}>
-                                <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                    ]}
-                                    editable={false}
-                                    placeholder={
-                                      createworkorderUI_keys.Time_Placeholder
-                                    }
-                                    value={convertTo12HourFormat(
-                                      workOrderData.scheduled_time,
-                                    )}
-                                  />
-                                  <View style={CreateWoUiStyles.edgeiconStyle}>
-                                    <Icon
-                                      name={'time'}
-                                      size={increaseIconSize(
-                                        IconSizes.LITTLESMALL,
-                                        iconSize,
-                                      )}
-                                      color={'gray'}
-                                    />
-                                  </View>
-                                </View>
-                              </View>
-                            </TouchableOpacity>
-                          </View>
+                          </TouchableOpacity>
+                        </View>
 
-                          {/* type view */}
+                        {/* type view */}
 
-                          <View
-                            style={CreateWoUiStyles.custDropdown(orientation)}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.WorkOrder_Type}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                        <View
+                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.WorkOrder_Type}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
-
-                            <Dropdown
-                              style={EquipmentInfoStyles.dropdown(
-                                validationErrors.workOrder_TypeErr,
-                                orientation,
-                              )}
-                              placeholderStyle={CreateWoUiStyles.placeholderStyle(
-                                fontSize,
-                              )}
-                              // selectedTextStyle={{color: 'red'}}
-                              selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
-                                fontSize,
-                              )}
-                              labelField={'work_order_type_code'}
-                              valueField={'work_order_type_code'}
-                              iconStyle={CreateWoUiStyles.iconStyle}
-                              data={getWoType}
-                              maxHeight={180}
-                              placeholder={
-                                WorkOrderTypeObj?.work_order_type_code ||
-                                createworkorderUI_keys.Select_WoType
-                              }
-                              onChange={item => {
-                                setWorkOrderTypeObj(item);
-                                setWorkOrderData({
-                                  ...workOrderData,
-                                  work_order_type:
-                                    item?.work_order_type_code || '',
-                                });
-                                setvalidationErrors({
-                                  ...validationErrors,
-                                  workOrder_TypeErr: false,
-                                });
-
-                                setdropDownError(false);
-                              }}
-                              renderItem={renderItemPartNum}
-                            />
                           </View>
 
-                          {/* {status} */}
+                          <Dropdown
+                            style={EquipmentInfoStyles.dropdown(
+                              validationErrors.workOrder_TypeErr,
+                              orientation,
+                            )}
+                            placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                              fontSize,
+                            )}
+                            // selectedTextStyle={{color: 'red'}}
+                            selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                              fontSize,
+                            )}
+                            labelField={'work_order_type_code'}
+                            valueField={'work_order_type_code'}
+                            iconStyle={CreateWoUiStyles.iconStyle}
+                            data={getWoType}
+                            maxHeight={180}
+                            placeholder={
+                              WorkOrderTypeObj?.work_order_type_code ||
+                              createworkorderUI_keys.Select_WoType
+                            }
+                            onChange={item => {
+                              setWorkOrderTypeObj(item);
+                              setWorkOrderData({
+                                ...workOrderData,
+                                work_order_type:
+                                  item?.work_order_type_code || '',
+                              });
+                              setvalidationErrors({
+                                ...validationErrors,
+                                workOrder_TypeErr: false,
+                              });
 
-                          <View
-                            style={CreateWoUiStyles.custDropdown(orientation)}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.WorkOrder_Status}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                              setdropDownError(false);
+                            }}
+                            renderItem={renderItemPartNum}
+                          />
+                        </View>
+
+                        {/* {status} */}
+
+                        <View
+                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.WorkOrder_Status}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
-
-                            <Dropdown
-                              style={EquipmentInfoStyles.dropdown(
-                                validationErrors.statusType_Err,
-                                orientation,
-                              )}
-                              placeholderStyle={CreateWoUiStyles.placeholderStyle(
-                                fontSize,
-                              )}
-                              // selectedTextStyle={{color: 'red'}}
-                              selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
-                                fontSize,
-                              )}
-                              labelField={'status'}
-                              valueField={'status'}
-                              iconStyle={CreateWoUiStyles.iconStyle}
-                              data={statusType}
-                              maxHeight={180}
-                              placeholder={
-                                StatusTypeObj?.status ||
-                                createworkorderUI_keys.Select_WoStatus
-                              }
-                              onChange={item => {
-                                setStatusTypeObj(item);
-                                setWorkOrderData({
-                                  ...workOrderData,
-                                  status: item.status,
-                                });
-                                setvalidationErrors({
-                                  ...validationErrors,
-                                  statusType_Err: false,
-                                });
-
-                                setdropDownError(false);
-                              }}
-                              renderItem={renderStatusType}
-                            />
                           </View>
 
-                          {/* calltypestatus */}
+                          <Dropdown
+                            style={EquipmentInfoStyles.dropdown(
+                              validationErrors.statusType_Err,
+                              orientation,
+                            )}
+                            placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                              fontSize,
+                            )}
+                            // selectedTextStyle={{color: 'red'}}
+                            selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                              fontSize,
+                            )}
+                            labelField={'status'}
+                            valueField={'status'}
+                            iconStyle={CreateWoUiStyles.iconStyle}
+                            data={statusType}
+                            maxHeight={180}
+                            placeholder={
+                              StatusTypeObj?.status ||
+                              createworkorderUI_keys.Select_WoStatus
+                            }
+                            onChange={item => {
+                              setStatusTypeObj(item);
+                              setWorkOrderData({
+                                ...workOrderData,
+                                status: item.status,
+                              });
+                              setvalidationErrors({
+                                ...validationErrors,
+                                statusType_Err: false,
+                              });
 
-                          <View
-                            style={CreateWoUiStyles.custDropdown(orientation)}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.WorkOrder_CallTypes}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                              setdropDownError(false);
+                            }}
+                            renderItem={renderStatusType}
+                          />
+                        </View>
+
+                        {/* calltypestatus */}
+
+                        <View
+                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.WorkOrder_CallTypes}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
-
-                            <Dropdown
-                              style={EquipmentInfoStyles.dropdown(
-                                validationErrors.type_Err,
-                                orientation,
-                              )}
-                              placeholderStyle={CreateWoUiStyles.placeholderStyle(
-                                fontSize,
-                              )}
-                              // selectedTextStyle={{color: 'red'}}
-                              selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
-                                fontSize,
-                              )}
-                              labelField={'call_type_code'}
-                              valueField={'call_type_code'}
-                              iconStyle={CreateWoUiStyles.iconStyle}
-                              data={woCallType}
-                              maxHeight={180}
-                              placeholder={
-                                CallTypeObj?.call_type_code ||
-                                createworkorderUI_keys.Select_WoCallType
-                              }
-                              onChange={item => {
-                                setCallTypeObj(item);
-                                setWorkOrderData({
-                                  ...workOrderData,
-                                  call_type_code: item.call_type_code,
-                                });
-                                setvalidationErrors({
-                                  ...validationErrors,
-                                  type_Err: false,
-                                });
-
-                                setdropDownError(false);
-                              }}
-                              renderItem={renderCallType}
-                            />
                           </View>
 
-                          {/* {Description view} */}
+                          <Dropdown
+                            style={EquipmentInfoStyles.dropdown(
+                              validationErrors.type_Err,
+                              orientation,
+                            )}
+                            placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                              fontSize,
+                            )}
+                            // selectedTextStyle={{color: 'red'}}
+                            selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                              fontSize,
+                            )}
+                            labelField={'call_type_code'}
+                            valueField={'call_type_code'}
+                            iconStyle={CreateWoUiStyles.iconStyle}
+                            data={woCallType}
+                            maxHeight={180}
+                            placeholder={
+                              CallTypeObj?.call_type_code ||
+                              createworkorderUI_keys.Select_WoCallType
+                            }
+                            onChange={item => {
+                              setCallTypeObj(item);
+                              setWorkOrderData({
+                                ...workOrderData,
+                                call_type_code: item.call_type_code,
+                              });
+                              setvalidationErrors({
+                                ...validationErrors,
+                                type_Err: false,
+                              });
 
-                          {/* <View style={EquipmentUiStyles.textinputIcon}>
+                              setdropDownError(false);
+                            }}
+                            renderItem={renderCallType}
+                          />
+                        </View>
+
+                        {/* {Description view} */}
+
+                        {/* <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
@@ -1662,135 +1646,125 @@ WHERE wo.work_order_id = ?`,
                       />
                     </View> */}
 
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Description}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
-                            </View>
-
-                            <View
-                              style={CreateWoUiStyles.custdiscInputView(
-                                validationErrors.note_Err,
-                                inputHeights,
-                                orientation,
-                              )}>
-                              <View style={CreateWoUiStyles.textinputIcon}>
-                                <TextInput
-                                  // ref={inputRef}
-                                  style={[
-                                    CreateWoUiStyles.custEquipNbrInput(
-                                      fontSize,
-                                    ),
-                                    {height: inputHeights},
-                                  ]}
-                                  maxLength={2000}
-                                  multiline={true}
-                                  placeholder={
-                                    createworkorderUI_keys.Description_Placeholder
-                                  }
-                                  value={String(workOrderData?.description)}
-                                  onChangeText={text => {
-                                    setWorkOrderData({
-                                      ...workOrderData,
-                                      description: text,
-                                    });
-                                    setvalidationErrors(prevState => ({
-                                      ...prevState,
-                                      note_Err: false,
-                                    }));
-                                  }}
-                                  onContentSizeChange={e => {
-                                    if (workOrderData.description?.length > 0) {
-                                      setInputHeights(
-                                        17 + e.nativeEvent.contentSize.height,
-                                      );
-                                    } else {
-                                      setInputHeights(36);
-                                    }
-                                  }}
-                                  // onContentSizeChange={e =>
-                                  //   handleContentSizeChange(
-                                  //     '0000',
-                                  //     e.nativeEvent.contentSize.width,
-                                  //     e.nativeEvent.contentSize.height,
-                                  //   )
-                                  // }
-                                />
-                              </View>
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Description}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
                           </View>
 
-                          {/* {reason view} */}
-
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Reason}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
-                            </View>
-
-                            <View
-                              style={CreateWoUiStyles.custReasonView(
-                                validationErrors.reason_Err,
-                                orientation,
-                              )}>
-                              <View style={CreateWoUiStyles.textinputIcon}>
-                                <TextInput
-                                  multiline={true}
-                                  maxLength={20}
-                                  style={[
-                                    CreateWoUiStyles.custEquipNbrInput(
-                                      fontSize,
-                                    ),
-                                  ]}
-                                  placeholder={
-                                    createworkorderUI_keys.Reason_Placeholder
+                          <View
+                            style={CreateWoUiStyles.custdiscInputView(
+                              validationErrors.note_Err,
+                              inputHeights,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <TextInput
+                                // ref={inputRef}
+                                style={[
+                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                  {height: inputHeights},
+                                ]}
+                                maxLength={2000}
+                                multiline={true}
+                                placeholder={
+                                  createworkorderUI_keys.Description_Placeholder
+                                }
+                                value={String(workOrderData?.description)}
+                                onChangeText={text => {
+                                  setWorkOrderData({
+                                    ...workOrderData,
+                                    description: text,
+                                  });
+                                  setvalidationErrors(prevState => ({
+                                    ...prevState,
+                                    note_Err: false,
+                                  }));
+                                }}
+                                onContentSizeChange={e => {
+                                  if (workOrderData.description?.length > 0) {
+                                    setInputHeights(
+                                      17 + e.nativeEvent.contentSize.height,
+                                    );
+                                  } else {
+                                    setInputHeights(36);
                                   }
-                                  value={String(workOrderData?.reason)}
-                                  onChangeText={text => {
-                                    setWorkOrderData({
-                                      ...workOrderData,
-                                      reason: text,
-                                    });
-                                    setvalidationErrors(prevState => ({
-                                      ...prevState,
-                                      reason_Err: false,
-                                    }));
-                                  }}
-                                />
-                              </View>
+                                }}
+                                // onContentSizeChange={e =>
+                                //   handleContentSizeChange(
+                                //     '0000',
+                                //     e.nativeEvent.contentSize.width,
+                                //     e.nativeEvent.contentSize.height,
+                                //   )
+                                // }
+                              />
+                            </View>
+                          </View>
+                        </View>
+
+                        {/* {reason view} */}
+
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Reason}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
                           </View>
 
-                          {/* technician err */}
-
-                          <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(fontSize)}>
-                                {createworkorderUI_keys.Technicians}
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
-                              </View>
+                          <View
+                            style={CreateWoUiStyles.custReasonView(
+                              validationErrors.reason_Err,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <TextInput
+                                multiline={true}
+                                maxLength={20}
+                                style={[
+                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                ]}
+                                placeholder={
+                                  createworkorderUI_keys.Reason_Placeholder
+                                }
+                                value={String(workOrderData?.reason)}
+                                onChangeText={text => {
+                                  setWorkOrderData({
+                                    ...workOrderData,
+                                    reason: text,
+                                  });
+                                  setvalidationErrors(prevState => ({
+                                    ...prevState,
+                                    reason_Err: false,
+                                  }));
+                                }}
+                              />
                             </View>
+                          </View>
+                        </View>
 
-                            {/* <TouchableOpacity
+                        {/* technician err */}
+
+                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Technicians}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+
+                          {/* <TouchableOpacity
                               onPress={() => {
                                 SubNavigation({
                                   to: 'AllTechnicians',
@@ -1801,152 +1775,148 @@ WHERE wo.work_order_id = ?`,
                                   },
                                 });
                               }}> */}
-                            <TouchableOpacity onPress={handleAllTechnicians}>
-                              <View
-                                style={CreateWoUiStyles.custTechNameView(
-                                  validationErrors.technician_Err,
-                                  orientation,
-                                )}>
-                                <View style={CreateWoUiStyles.textinputIcon}>
-                                  <TextInput
-                                    editable={false}
-                                    multiline={true}
-                                    style={[
-                                      CreateWoUiStyles.custEquipNbrInput(
-                                        fontSize,
-                                      ),
-                                    ]}
-                                    placeholder={
-                                      createworkorderUI_keys.Technician_Placeholder
-                                    }
-                                    value={Technicianname}
+                          <TouchableOpacity onPress={handleAllTechnicians}>
+                            <View
+                              style={CreateWoUiStyles.custTechNameView(
+                                validationErrors.technician_Err,
+                                orientation,
+                              )}>
+                              <View style={CreateWoUiStyles.textinputIcon}>
+                                <TextInput
+                                  editable={false}
+                                  multiline={true}
+                                  style={[
+                                    CreateWoUiStyles.custEquipNbrInput(
+                                      fontSize,
+                                    ),
+                                  ]}
+                                  placeholder={
+                                    createworkorderUI_keys.Technician_Placeholder
+                                  }
+                                  value={Technicianname}
+                                />
+                                <View style={CreateWoUiStyles.edgeiconStyle}>
+                                  <Icon
+                                    name={'person'}
+                                    size={increaseIconSize(
+                                      IconSizes.LITTLESMALL,
+                                      iconSize,
+                                    )}
+                                    color={'black'}
                                   />
-                                  <View style={CreateWoUiStyles.edgeiconStyle}>
-                                    <Icon
-                                      name={'person'}
-                                      size={increaseIconSize(
-                                        IconSizes.LITTLESMALL,
-                                        iconSize,
-                                      )}
-                                      color={'black'}
-                                    />
-                                  </View>
                                 </View>
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-
-                          <View style={CreateWoUiStyles.bottomView} />
-                        </View>
-                      )}
-
-                      <View>
-                        <View style={CreateWoUiStyles.InfoView1}>
-                          <TouchableOpacity
-                            onPress={() =>
-                              setContactsViewExpanded(!ContactsViewExpanded)
-                            }>
-                            <View style={CreateWoUiStyles.contactSymb}>
-                              <Image
-                                source={CONTACT_ICON}
-                                style={{
-                                  height: increaseIconSize(
-                                    IconSizes.LARGE,
-                                    iconSize,
-                                  ),
-                                  width: increaseIconSize(
-                                    IconSizes.LARGE,
-                                    iconSize,
-                                  ),
-                                }}
-                              />
-
-                              <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                                Contacts
-                              </Text>
-                              <View style={CreateWoUiStyles.MarginProp}>
-                                <Text style={CreateWoUiStyles.starfields}>
-                                  *
-                                </Text>
                               </View>
                             </View>
                           </TouchableOpacity>
+                        </View>
 
-                          <View style={CreateWoUiStyles?.contactPlus}>
-                            {CustomerId ? (
-                              <View>
-                                <TouchableOpacity
-                                  onPress={handleCustomerContacts}>
-                                  <Image
-                                    source={ADD_MAIN}
-                                    style={{
-                                      height: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                      width: increaseIconSize(
-                                        IconSizes.VERYSMALL,
-                                        iconSize,
-                                      ),
-                                    }}
-                                  />
-                                </TouchableOpacity>
+                        <View style={CreateWoUiStyles.bottomView} />
+                      </View>
+                    )}
+
+                    <View>
+                      <View style={CreateWoUiStyles.InfoView1}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            setContactsViewExpanded(!ContactsViewExpanded)
+                          }>
+                          <View style={CreateWoUiStyles.contactSymb}>
+                            <Image
+                              source={CONTACT_ICON}
+                              style={{
+                                height: increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                ),
+                                width: increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                ),
+                              }}
+                            />
+
+                            <Text style={CreateWoUiStyles.InfoText(fontSize)}>
+                              Contacts
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+
+                        <View style={CreateWoUiStyles?.contactPlus}>
+                          {CustomerId ? (
+                            <View>
+                              <TouchableOpacity
+                                onPress={handleCustomerContacts}>
+                                <Image
+                                  source={ADD_MAIN}
+                                  style={{
+                                    height: increaseIconSize(
+                                      IconSizes.VERYSMALL,
+                                      iconSize,
+                                    ),
+                                    width: increaseIconSize(
+                                      IconSizes.VERYSMALL,
+                                      iconSize,
+                                    ),
+                                  }}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ) : (
+                            ''
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                    <View>
+                      {/* {contactAllData.map((item, index) => ( */}
+                      {/* <View>
+                          <Text>{contactAllData.name}</Text>
+                        </View> */}
+                      {/* ))} */}
+                    </View>
+
+                    {iscontactEmpty ? (
+                      <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <Text
+                          style={CreateWoUiStyles.headingcontactText(fontSize)}>
+                          Atleast one contact is required.
+                        </Text>
+                      </View>
+                    ) : (
+                      ''
+                    )}
+                    {ContactsViewExpanded === true && (
+                      <View>
+                        <View style={CreateWoUiStyles.contactNameView}>
+                          <View>
+                            {!customerContact && (
+                              <View style={CreateWoUiStyles.custEquipNbrView}>
+                                <Text
+                                  style={CreateWoUiStyles.headingText(
+                                    fontSize,
+                                  )}>
+                                  Please input a customer in order to pull up
+                                  any data here.
+                                </Text>
                               </View>
-                            ) : (
-                              ''
                             )}
                           </View>
                         </View>
-                      </View>
-                      <View>
-                        {/* {contactAllData.map((item, index) => ( */}
-                        {/* <View>
-                          <Text>{contactAllData.name}</Text>
-                        </View> */}
-                        {/* ))} */}
-                      </View>
 
-                      {iscontactEmpty ? (
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
-                          <Text
-                            style={CreateWoUiStyles.headingcontactText(
-                              fontSize,
-                            )}>
-                            Atleast one contact is required.
-                          </Text>
-                        </View>
-                      ) : (
-                        ''
-                      )}
-                      {ContactsViewExpanded === true && (
-                        <View>
-                          <View style={CreateWoUiStyles.contactNameView}>
-                            <View>
-                              {!customerContact && (
-                                <View style={CreateWoUiStyles.custEquipNbrView}>
-                                  <Text
-                                    style={CreateWoUiStyles.headingText(
-                                      fontSize,
-                                    )}>
-                                    Please input a customer in order to pull up
-                                    any data here.
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                          </View>
-
-                          <View style={CreateWoUiStyles.marginView}>
-                            {customerContact ? (
-                              <View style={CreateWoUiStyles.custContact}>
-                                <View
-                                  style={CreateWoUiStyles.custContactBorderView(
-                                    orientation,
-                                  )}>
-                                  <View>
-                                    <View style={CreateWoUiStyles.contactRow}>
-                                      <View style={CreateWoUiStyles.rowView}>
-                                        {/* <TouchableOpacity
+                        <View style={CreateWoUiStyles.marginView}>
+                          {customerContact ? (
+                            <View style={CreateWoUiStyles.custContact}>
+                              <View
+                                style={CreateWoUiStyles.custContactBorderView(
+                                  orientation,
+                                )}>
+                                <View>
+                                  <View style={CreateWoUiStyles.contactRow}>
+                                    <View style={CreateWoUiStyles.rowView}>
+                                      {/* <TouchableOpacity
                                           onPress={() => {
                                             // contactModalOpen(customerContact)
                                             contactModalOpen(customerContact);
@@ -1955,209 +1925,202 @@ WHERE wo.work_order_id = ?`,
                                               !editContactModal,
                                             );
                                           }}> */}
-                                        <TouchableOpacity
-                                          onPress={handleAllContactModal}>
-                                          <View
-                                            style={CreateWoUiStyles.iconImg}>
-                                            <Image
-                                              source={require('../../../../assets/Images/ChatUser.png')}
-                                              style={WoDetailsStyles.contactUserImg(
-                                                iconSize,
-                                              )}
-                                            />
-                                          </View>
-                                        </TouchableOpacity>
-                                        <View
-                                          style={
-                                            CreateWoUiStyles.customerNameView
-                                          }>
-                                          <Text
-                                            style={CreateWoUiStyles.headingTextNAME(
-                                              fontSize,
-                                            )}>
-                                            {/* {customerContact?.name} */}
-                                            {customerContact?.name
-                                              ? customerContact?.name
-                                              : `${customerContact.first_name} ${customerContact.last_name}`}
-                                          </Text>
-                                          <Text
-                                            style={CreateWoUiStyles.headingPhoneText(
-                                              fontSize,
-                                            )}>
-                                            {customerContact?.telephone}
-                                          </Text>
-                                          <Text
-                                            numberOfLines={1}
-                                            style={CreateWoUiStyles.headingEmailText(
-                                              fontSize,
-                                            )}>
-                                            {customerContact?.email}
-                                          </Text>
+                                      <TouchableOpacity
+                                        onPress={handleAllContactModal}>
+                                        <View style={CreateWoUiStyles.iconImg}>
+                                          <Image
+                                            source={require('../../../../assets/Images/ChatUser.png')}
+                                            style={WoDetailsStyles.contactUserImg(
+                                              iconSize,
+                                            )}
+                                          />
                                         </View>
-                                      </View>
+                                      </TouchableOpacity>
                                       <View
                                         style={
-                                          CreateWoUiStyles.mainContactView
+                                          CreateWoUiStyles.customerNameView
                                         }>
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Callimg.png')}
-                                          style={CreateWoUiStyles.callImg(
-                                            iconSize,
-                                          )}
-                                        />
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                          style={CreateWoUiStyles.chatIcon(
-                                            iconSize,
-                                          )}
-                                        />
+                                        <Text
+                                          style={CreateWoUiStyles.headingTextNAME(
+                                            fontSize,
+                                          )}>
+                                          {/* {customerContact?.name} */}
+                                          {customerContact?.name
+                                            ? customerContact?.name
+                                            : `${customerContact.first_name} ${customerContact.last_name}`}
+                                        </Text>
+                                        <Text
+                                          style={CreateWoUiStyles.headingPhoneText(
+                                            fontSize,
+                                          )}>
+                                          {customerContact?.telephone}
+                                        </Text>
+                                        <Text
+                                          numberOfLines={1}
+                                          style={CreateWoUiStyles.headingEmailText(
+                                            fontSize,
+                                          )}>
+                                          {customerContact?.email}
+                                        </Text>
                                       </View>
+                                    </View>
+                                    <View
+                                      style={CreateWoUiStyles.mainContactView}>
+                                      <Image
+                                        resizeMode="contain"
+                                        source={require('../../../../assets/Images/Callimg.png')}
+                                        style={CreateWoUiStyles.callImg(
+                                          iconSize,
+                                        )}
+                                      />
+                                      <Image
+                                        resizeMode="contain"
+                                        source={require('../../../../assets/Images/Chatbubbleimg.png')}
+                                        style={CreateWoUiStyles.chatIcon(
+                                          iconSize,
+                                        )}
+                                      />
                                     </View>
                                   </View>
                                 </View>
                               </View>
-                            ) : (
-                              ''
-                            )}
-                          </View>
+                            </View>
+                          ) : (
+                            ''
+                          )}
                         </View>
-                      )}
+                      </View>
+                    )}
 
-                      <TouchableOpacity
-                        onPress={() =>
-                          setAddFieldsExpanded(!AddFieldsExpanded)
-                        }>
-                        <View style={CreateWoUiStyles.InfoView}>
-                          <View>
-                            <Image source={FIELD_ICON} />
-                          </View>
-                          <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                            {createworkorderUI_keys.Additional_Fields}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                      {AddFieldsExpanded === true && (
+                    <TouchableOpacity
+                      onPress={() => setAddFieldsExpanded(!AddFieldsExpanded)}>
+                      <View style={CreateWoUiStyles.InfoView}>
                         <View>
-                          {getAddFields?.map((item, index) => (
-                            <View
-                              key={item?.field_id}
-                              style={CreateWoUiStyles.addFields}>
-                              <View style={CreateWoUiStyles.addFieldsSubView}>
-                                <View style={CreateWoUiStyles.extraFields}>
-                                  {item?.name && (
-                                    <Text
-                                      style={CreateWoUiStyles.extrafieldText(
-                                        fontSize,
-                                      )}>
-                                      {/* {item?.name} :{' '} */}
-                                      {item?.name}
-                                    </Text>
+                          <Image source={FIELD_ICON} />
+                        </View>
+                        <Text style={CreateWoUiStyles.InfoText(fontSize)}>
+                          {createworkorderUI_keys.Additional_Fields}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    {AddFieldsExpanded === true && (
+                      <View>
+                        {getAddFields?.map((item, index) => (
+                          <View
+                            key={item?.field_id}
+                            style={CreateWoUiStyles.addFields}>
+                            <View style={CreateWoUiStyles.addFieldsSubView}>
+                              <View style={CreateWoUiStyles.extraFields}>
+                                {item?.name && (
+                                  <Text
+                                    style={CreateWoUiStyles.extrafieldText(
+                                      fontSize,
+                                    )}>
+                                    {/* {item?.name} :{' '} */}
+                                    {item?.name}
+                                  </Text>
+                                )}
+                                <View style={{marginBottom: 5, marginLeft: 3}}>
+                                  {item?.required === true ? (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text
+                                        style={CreateWoUiStyles.StarMandate}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  ) : (
+                                    <View>
+                                      <Text>{'   '}</Text>
+                                    </View>
                                   )}
-                                  <View
-                                    style={{marginBottom: 5, marginLeft: 3}}>
-                                    {item?.required === true ? (
-                                      <View style={CreateWoUiStyles.MarginProp}>
-                                        <Text
-                                          style={CreateWoUiStyles.StarMandate}>
-                                          *
-                                        </Text>
-                                      </View>
-                                    ) : (
-                                      <View>
-                                        <Text>{'   '}</Text>
-                                      </View>
-                                    )}
-                                  </View>
                                 </View>
                               </View>
-                              <View>
-                                <Text>:</Text>
-                              </View>
-                              <View>
-                                {item?.name && (
-                                  <View
-                                    style={CreateWoUiStyles.custAdditionalFields(
-                                      dynamicFieldErrors[item.field_id],
-                                      orientation,
-                                    )}>
-                                    <View
-                                      style={CreateWoUiStyles.textinputIcon}>
-                                      {item.control_type !== 'date' ? (
-                                        <TextInput
-                                          multiline={true}
-                                          maxLength={50}
-                                          style={[
-                                            CreateWoUiStyles.custEquipNbrInput(
-                                              fontSize,
-                                            ),
-                                          ]}
-                                          // placeholder={
-                                          //   item.control_type === 'numeric'
-                                          //     ? 'Please enter number'
-                                          //     : 'Please enter text'
-                                          // }
-                                          placeholder={
-                                            item.control_type === 'numeric'
-                                              ? 'Enter Numeric Value'
-                                              : item.control_type === 'integer'
-                                              ? 'Enter Numbers'
-                                              : item.control_type === 'string'
-                                              ? 'Enter Text'
-                                              : item.control_type === 'date'
-                                              ? 'Select Date'
-                                              : 'Enter Value'
-                                          }
-                                          keyboardType={
-                                            item.control_type === 'numeric'
-                                              ? 'numeric' // Use 'numeric' keyboard for numeric control type
-                                              : item.control_type === 'integer'
-                                              ? 'phone-pad' // Use 'phone-pad' keyboard for integer control type
-                                              : 'default' // Use default keyboard for other cases
-                                          }
-                                          value={item.value}
-                                          onChangeText={text =>
-                                            handleChangeText(
-                                              index,
-                                              item.field_id,
-                                              text,
-                                              item,
-                                            )
-                                          }
-                                        />
-                                      ) : (
-                                        <TouchableOpacity
-                                          onPress={() =>
-                                            showDatePicker(
-                                              index,
-                                              item.field_id,
-                                              item,
-                                            )
-                                          }>
-                                          <View
-                                            style={{
-                                              flexDirection: 'row', // Align items horizontally
-                                              justifyContent: 'center',
-                                              alignItems: 'center',
-                                              height: 36,
-                                            }}>
-                                            <Icon
-                                              name="calendar"
-                                              size={18}
-                                              color="gray"
-                                            />
-                                            <Text style={{marginRight: 8}}>
-                                              {' '}
-                                              {/* Add margin for spacing */}
-                                              {item?.value
-                                                ? item.value
-                                                : 'Select Date'}
-                                            </Text>
+                            </View>
+                            <View>
+                              <Text>:</Text>
+                            </View>
+                            <View>
+                              {item?.name && (
+                                <View
+                                  style={CreateWoUiStyles.custAdditionalFields(
+                                    dynamicFieldErrors[item.field_id],
+                                    orientation,
+                                  )}>
+                                  <View style={CreateWoUiStyles.textinputIcon}>
+                                    {item.control_type !== 'date' ? (
+                                      <TextInput
+                                        multiline={true}
+                                        maxLength={50}
+                                        style={[
+                                          CreateWoUiStyles.custEquipNbrInput(
+                                            fontSize,
+                                          ),
+                                        ]}
+                                        // placeholder={
+                                        //   item.control_type === 'numeric'
+                                        //     ? 'Please enter number'
+                                        //     : 'Please enter text'
+                                        // }
+                                        placeholder={
+                                          item.control_type === 'numeric'
+                                            ? 'Enter Numeric Value'
+                                            : item.control_type === 'integer'
+                                            ? 'Enter Numbers'
+                                            : item.control_type === 'string'
+                                            ? 'Enter Text'
+                                            : item.control_type === 'date'
+                                            ? 'Select Date'
+                                            : 'Enter Value'
+                                        }
+                                        keyboardType={
+                                          item.control_type === 'numeric'
+                                            ? 'numeric' // Use 'numeric' keyboard for numeric control type
+                                            : item.control_type === 'integer'
+                                            ? 'phone-pad' // Use 'phone-pad' keyboard for integer control type
+                                            : 'default' // Use default keyboard for other cases
+                                        }
+                                        value={item.value}
+                                        onChangeText={text =>
+                                          handleChangeText(
+                                            index,
+                                            item.field_id,
+                                            text,
+                                            item,
+                                          )
+                                        }
+                                      />
+                                    ) : (
+                                      <TouchableOpacity
+                                        onPress={() =>
+                                          showDatePicker(
+                                            index,
+                                            item.field_id,
+                                            item,
+                                          )
+                                        }>
+                                        <View
+                                          style={{
+                                            flexDirection: 'row', // Align items horizontally
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            height: 36,
+                                          }}>
+                                          <Icon
+                                            name="calendar"
+                                            size={18}
+                                            color="gray"
+                                          />
+                                          <Text style={{marginRight: 8}}>
+                                            {' '}
+                                            {/* Add margin for spacing */}
+                                            {item?.value
+                                              ? item.value
+                                              : 'Select Date'}
+                                          </Text>
 
-                                            {/* Adjust icon size and color */}
-                                          </View>
-                                          {/* <View
+                                          {/* Adjust icon size and color */}
+                                        </View>
+                                        {/* <View
                                             style={{
                                               justifyContent: 'center',
                                               alignItems: 'center',
@@ -2169,18 +2132,18 @@ WHERE wo.work_order_id = ?`,
                                                 : 'Select Date'}
                                             </Text>
                                           </View> */}
-                                        </TouchableOpacity>
-                                      )}
-                                    </View>
+                                      </TouchableOpacity>
+                                    )}
                                   </View>
-                                )}
-                              </View>
+                                </View>
+                              )}
                             </View>
-                          ))}
-                        </View>
-                      )}
+                          </View>
+                        ))}
+                      </View>
+                    )}
 
-                      {/* <View
+                    {/* <View
                         style={{
                           backgroundColor: 'red',
                         }}>
@@ -2192,76 +2155,75 @@ WHERE wo.work_order_id = ?`,
                           </View>
                         ))}
                       </View> */}
-                      <View style={{marginTop: 30}}></View>
-                    </View>
-                  </TouchableWithoutFeedback>
-                </ScrollView>
-              </View>
+                    <View style={{marginTop: 30}}></View>
+                  </View>
+                </TouchableWithoutFeedback>
+              </ScrollView>
             </View>
-          </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
 
-          <View style={CreateWoUiStyles.buttonSubView} />
-        </ScrollView>
-        <View style={CreateWoUiStyles.marginBottomProp} />
+        <View style={CreateWoUiStyles.buttonSubView} />
+      </ScrollView>
+      {/* <View style={CreateWoUiStyles.marginBottomProp} /> */}
 
-        <CreateWoSaveDiscardModal
-          isVisible={isVisible}
-          // backButtonFun={backBtnFun}
-          onClose={() => setVisible(false)}
-          // onCloseAlert={() => setModalVisible(false)}
-          // equipObj={equipObj}
-          // setEquipObj={setEquipObj}
-          // createEquipFun={createEquipFun}
-          route={route}
-          navigation={navigation}
-        />
+      <CreateWoSaveDiscardModal
+        isVisible={isVisible}
+        // backButtonFun={backBtnFun}
+        onClose={() => setVisible(false)}
+        // onCloseAlert={() => setModalVisible(false)}
+        // equipObj={equipObj}
+        // setEquipObj={setEquipObj}
+        // createEquipFun={createEquipFun}
+        route={route}
+        navigation={navigation}
+      />
 
-        <AIModal
-          isVisible={visibleAI}
-          workOrderData={workOrderData}
-          onClose={() => setVisibleAI(false)}
-          onDiscard={() => setVisibleAI(false)}
-          onSave={handleModalSave}
-          route={route}
-          navigation={navigation}
-        />
+      <AIModal
+        isVisible={visibleAI}
+        workOrderData={workOrderData}
+        onClose={() => setVisibleAI(false)}
+        onDiscard={() => setVisibleAI(false)}
+        onSave={handleModalSave}
+        route={route}
+        navigation={navigation}
+      />
 
-        <DateTimePickerModal
-          isVisible={datePickerStatus}
-          mode={Strings.DATEE}
-          onConfirm={handleDateConfirm}
-          // maximumDate={maxDate}
-          onCancel={() => handleDatePickerModal()}
-        />
-        <DateTimePickerModal
-          isVisible={timePickerStatus}
-          mode={'time'}
-          // date={new Date()} // Set the current time as default
-          onConfirm={handleTimeConfirm}
-          onCancel={() => handleTimePickerModal()}
-        />
+      <DateTimePickerModal
+        isVisible={datePickerStatus}
+        mode={Strings.DATEE}
+        onConfirm={handleDateConfirm}
+        // maximumDate={maxDate}
+        onCancel={() => handleDatePickerModal()}
+      />
+      <DateTimePickerModal
+        isVisible={timePickerStatus}
+        mode={'time'}
+        // date={new Date()} // Set the current time as default
+        onConfirm={handleTimeConfirm}
+        onCancel={() => handleTimePickerModal()}
+      />
 
-        <DateTimePickerModal
-          isVisible={addfieldsDatePickerStatus}
-          mode={Strings.DATEE}
-          // date={new Date()} // Set the current time as default
-          onConfirm={handleAddDateConfirm}
-          onCancel={() => handleAddFieldDateModal()}
-        />
+      <DateTimePickerModal
+        isVisible={addfieldsDatePickerStatus}
+        mode={Strings.DATEE}
+        // date={new Date()} // Set the current time as default
+        onConfirm={handleAddDateConfirm}
+        onCancel={() => handleAddFieldDateModal()}
+      />
 
-        <CreateContactModal
-          handleModalContact={() => {
-            setCreateContactModal(false);
-            setEditContactModal(false);
-          }}
-          handleModal={createContactModal || editContactModal}
-          cidNo={cidNo}
-          contactObj={contactObj}
-          setNewContact={setcustomerContact}
-          editContactModal={editContactModal}
-          editData={contactObj}
-        />
-      </View>
+      <CreateContactModal
+        handleModalContact={() => {
+          setCreateContactModal(false);
+          setEditContactModal(false);
+        }}
+        handleModal={createContactModal || editContactModal}
+        cidNo={cidNo}
+        contactObj={contactObj}
+        setNewContact={setcustomerContact}
+        editContactModal={editContactModal}
+        editData={contactObj}
+      />
     </SafeAreaView>
   );
 };

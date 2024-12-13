@@ -8,6 +8,7 @@ import {
   Image,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -59,6 +60,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {insertAssignments} from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {workorderListAsync} from '../../../../services/AuthService';
+import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -78,6 +81,7 @@ const DuplicateWoCreationModal = ({
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
   const [workOrderId, setWorkOrderId] = useState(null);
+  const [loading, setLoading] = useState(false);
   const IsConnected = useIsConnected();
   const [woWf, setWoWf] = useState(
     selectedWork.map((item, index) => {
@@ -255,58 +259,151 @@ const DuplicateWoCreationModal = ({
   //   }
   // };
 
+  //   const handleConform = async () => {
+  //     setLoading(true)
+  // try
+  // {    const user = await getUserFromStorageAsync(Strings.EMPID);
+  //     const Today = new Date();
+  //     const data = {
+  //       workorder_id: `${cID}`,
+  //       workorders_workflow: woWf,
+  //       technician_id: techUserId.map(String),
+  //       equipments: eqId,
+  //     };
+
+  //     const network = await InternetConnectionCheck();
+
+  //     if (network) {
+  //       const responseData = await CreateDuplicateAsyn(data);
+  //       console.log(responseData, 'lime273');
+  //       console.log(responseData?.data?.work_order_id, 'lineakjsgjhasf');
+  //       let newWoId = responseData?.data?.work_order_id;
+  //       if (responseData?.success) {
+  //         // console.log(responseData.data.work_order_id, 'line272');
+  //         let DuplicateRes = await workorderListAsync(newWoId);
+
+  //         DuplicateRes = JSON.parse(DuplicateRes);
+  //         console.log(DuplicateRes, 'DuplicateRes');
+  //         const respr = await insertOrReplaceBulkObjects(DuplicateRes.data);
+  //         console.log(respr, 'line28266');
+  //         handleDuplicateModal();
+
+  //         SubNavigation({
+  //           to: TOP_TABS_NAVIGATION,
+  //           screen: Strings.DETAILS,
+  //           params: {
+  //             sono: newWoId,
+  //             interfacenumber: newWoId,
+  //             custNo: cID,
+  //             customerName: 'sudheer',
+  //             customerDesc: '',
+  //             jobStatus: 'To Do',
+  //             // cookies: params?.cookies,
+  //             // attachment: item?.attachments,
+  //             // woObject: responseData?.data?.WorkOrderData?.data,
+  //             // duplicateWoData: responseData?.data,
+  //           },
+  //           navigation: navigation,
+  //         });
+  //       } else {
+  //       }
+  //       // if (responseData?.success === true) {
+  //       //   await DbWorkOrderDuplicate(
+  //       //     responseData?.data?.WorkOrderData?.data,
+  //       //     cID,
+  //       //   );
+  //       //   await insertAssignments(
+  //       //     responseData?.data?.WorkOrderData?.data?.assignmentData,
+  //       //   );
+  //       //   await insertWorkflowDataDuplicate(responseData?.data?.workflowData);
+  //       //   await insertEquipmentDuplicateWoCreate(
+  //       //     responseData?.data?.equipmentsResponse || [],
+  //       //     [{transaction_id: 0}], // Ensure proper format
+  //       //     '',
+  //       //     responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
+  //       //     null,
+  //       //   );
+  //       //   handleDuplicateModal();
+
+  //       //   SubNavigation({
+  //       //     to: TOP_TABS_NAVIGATION,
+  //       //     screen: Strings.DETAILS,
+  //       //     params: {
+  //       //       sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
+  //       //       interfacenumber:
+  //       //         responseData?.data?.WorkOrderData?.data?.interface_number,
+  //       //       custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
+  //       //       customerName: responseData?.data?.WorkOrderData?.data?.name,
+  //       //       customerDesc: '',
+  //       //       jobStatus: responseData?.data?.WorkOrderData?.data?.status,
+  //       //       // cookies: params?.cookies,
+  //       //       // attachment: item?.attachments,
+  //       //       woObject: responseData?.data?.WorkOrderData?.data,
+  //       //       duplicateWoData: responseData?.data,
+  //       //     },
+  //       //     navigation: navigation,
+  //       //   });
+  //       // }
+  //     }}catch(error){
+
+  //     }finally{
+  //       setLoading(false)
+  //     }
+  //   };
   const handleConform = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const Today = new Date();
-    const data = {
-      workorder_id: `${cID}`,
-      workorders_workflow: woWf,
-      technician_id: techUserId.map(String),
-      equipments: eqId,
-    };
+    setLoading(true); // Start loading
+    try {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const Today = new Date();
+      const data = {
+        workorder_id: `${cID}`,
+        workorders_workflow: woWf,
+        technician_id: techUserId.map(String),
+        equipments: eqId,
+      };
 
-    const network = await InternetConnectionCheck();
+      const network = await InternetConnectionCheck();
+      if (network) {
+        const responseData = await CreateDuplicateAsyn(data);
+        console.log(responseData, 'lime273');
 
-    if (network) {
-      const responseData = await CreateDuplicateAsyn(data);
+        if (responseData?.success) {
+          const newWoId = responseData?.data?.work_order_id;
+          console.log(newWoId, 'lineakjsgjhasf');
 
-      if (responseData?.success === true) {
-        await DbWorkOrderDuplicate(
-          responseData?.data?.WorkOrderData?.data,
-          cID,
-        );
-        await insertAssignments(
-          responseData?.data?.WorkOrderData?.data?.assignmentData,
-        );
-        await insertWorkflowDataDuplicate(responseData?.data?.workflowData);
-        await insertEquipmentDuplicateWoCreate(
-          responseData?.data?.equipmentsResponse || [],
-          [{transaction_id: 0}], // Ensure proper format
-          '',
-          responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
-          null,
-        );
-        handleDuplicateModal();
+          const duplicateRes = await workorderListAsync(newWoId);
+          const parsedRes = JSON.parse(duplicateRes);
+          console.log(parsedRes, 'DuplicateRes');
 
-        SubNavigation({
-          to: TOP_TABS_NAVIGATION,
-          screen: Strings.DETAILS,
-          params: {
-            sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
-            interfacenumber:
-              responseData?.data?.WorkOrderData?.data?.interface_number,
-            custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
-            customerName: responseData?.data?.WorkOrderData?.data?.name,
-            customerDesc: '',
-            jobStatus: responseData?.data?.WorkOrderData?.data?.status,
-            // cookies: params?.cookies,
-            // attachment: item?.attachments,
-            woObject: responseData?.data?.WorkOrderData?.data,
-            duplicateWoData: responseData?.data,
-          },
-          navigation: navigation,
-        });
+          const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr, 'line28266');
+
+          handleDuplicateModal();
+
+          SubNavigation({
+            to: TOP_TABS_NAVIGATION,
+            screen: Strings.DETAILS,
+            params: {
+              sono: newWoId,
+              interfacenumber: newWoId,
+              custNo: cID,
+              customerName: 'sudheer',
+              customerDesc: '',
+              jobStatus: 'To Do',
+            },
+            navigation: navigation,
+          });
+        } else {
+          console.error('Failed to create duplicate work order', responseData);
+        }
+      } else {
+        console.warn('No network connection detected');
       }
+    } catch (error) {
+      console.error('Error in handleConform:', error);
+      // Optionally, show a user-friendly error message
+    } finally {
+      setLoading(false); // Stop loading
     }
   };
 
@@ -767,18 +864,61 @@ const DuplicateWoCreationModal = ({
                           }}
                         />
                       </View>
-                      <View>
-                        <CustomButton
-                          btnStyle={styles.customBtn}
-                          IconUrl={SaveIcon}
-                          text={Strings.CONFIRM}
-                          iconStyle={styles.iconSaveStyle}
-                          textStyle={styles.buttonText(fontSize)}
-                          onClick={() => {
-                            handleConform();
-                          }}
-                        />
+                      <View
+                        style={{
+                          position: 'relative',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        {loading ? (
+                          <View>
+                            <Text>Loading.....</Text>
+                          </View>
+                        ) : (
+                          // <ActivityIndicator
+                          //   size="small"
+                          //   color="#ffffff" // Ensure this contrasts with the button background
+                          //   style={{
+                          //     alignSelf: 'center',
+                          //     position: 'absolute', // Ensures the spinner is centered
+                          //   }}
+                          // />
+                          <CustomButton
+                            btnStyle={styles.customBtn}
+                            IconUrl={SaveIcon}
+                            text={Strings.CONFIRM}
+                            iconStyle={styles.iconSaveStyle}
+                            textStyle={styles.buttonText(fontSize)}
+                            onClick={() => {
+                              handleConform();
+                            }}
+                          />
+                        )}
                       </View>
+
+                      {/* <View>
+                        {loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color="#ffffff" // Adjust color to match your button style
+                            style={{
+                              alignSelf: 'center', // Center within the button
+                              position: 'absolute', // Ensures it doesn't affect the layout
+                            }}
+                          />
+                        ) : (
+                          <CustomButton
+                            btnStyle={styles.customBtn}
+                            IconUrl={SaveIcon}
+                            text={loading ? null : Strings.CONFIRM} // Hide text when loading
+                            iconStyle={styles.iconSaveStyle}
+                            textStyle={styles.buttonText(fontSize)}
+                            onClick={() => {
+                              handleConform();
+                            }}
+                          />
+                        )}
+                      </View> */}
                     </View>
                   </View>
                 </View>

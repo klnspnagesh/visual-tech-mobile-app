@@ -90,7 +90,7 @@ const Login = ({navigation, EsLintIssues}) => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync('companyId');
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       setStoredUser(user);
       setStoredPswd(pswd);

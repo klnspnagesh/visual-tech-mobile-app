@@ -501,16 +501,13 @@ const WorkFlow = ({
 
     if (parsedReturnFlag) {
       setLoading(true);
+      resetFlagForTabRender();
     }
-
-    resetFlagForTabRender();
   }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
   useFocusEffect(
     useCallback(() => {
-      if (workflows?.length === 0) {
-        checkAndUpdateData();
-      }
+      checkAndUpdateData();
     }, [workflows]),
   );
   // useEffect(() => {
