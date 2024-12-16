@@ -97,7 +97,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
               techDetails.push(results.rows.item(i));
             }
 
-            setTechData(techDetails);
+            setTechData(techDetails[0]);
           } else {
           }
         },
@@ -153,7 +153,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const data = await getTransactions();
     setTransData(data);
   };
-
   return (
     <ScrollView
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
@@ -189,19 +188,18 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </View>
 
-                {techData?.map(it => (
+                {techData &&
+                Object.keys(techData).length > 0 &&
+                techData.phone ? (
                   <View style={styles.profileView}>
-                    {/* <Text style={styles.profileInfo(fontSize)}>
-                      User ID: {techid}
-                    </Text> */}
                     <Text style={styles.profileInfo(fontSize)}>
-                      Phone Number: {it?.phone}
+                      Phone Number: {techData?.phone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Email: {it?.email}
+                      Email: {techData?.email}
                     </Text>
                   </View>
-                ))}
+                ) : null}
 
                 <ScrollView
                   scrollEnabled={
@@ -333,7 +331,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 13-12-2024 final
+                    App Version : 16-12-2024 final V1
                   </Text>
                 </View>
               </View>
