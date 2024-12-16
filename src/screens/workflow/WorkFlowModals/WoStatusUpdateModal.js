@@ -112,6 +112,7 @@ const WoStatusUpdateModal = ({
           });
           handleWorkFlowModalOpen();
         }
+        setLoading(false);
       }
       let res;
       if (newstatus !== 'COMPL') {

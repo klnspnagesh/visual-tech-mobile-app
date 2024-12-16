@@ -3,7 +3,6 @@ import {getTechnicianAync} from '../../services/TechnicianService';
 
 export const localdbAllTechnicians = async () => {
   const allTechnicians = await getTechnicianAync();
-  console.log(allTechnicians, 'lineaksgdhasg');
 
   allTechnicians.data.forEach(item => {
     try {

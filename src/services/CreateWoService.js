@@ -461,11 +461,12 @@ export const getWorkOrderWorkFlow = sono => {
     });
   });
 };
+//added technician_code
 export const getWorkOrderTech = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT us.first_name, us.user_id, us.last_name FROM assignment assign INNER JOIN user us ON assign.technician_code = us.technician_code WHERE assign.work_order_id = ?',
+        'SELECT us.first_name, us.user_id, us.last_name,us.technician_code FROM assignment assign INNER JOIN user us ON assign.technician_code = us.technician_code WHERE assign.work_order_id = ?',
         [sono],
         (_, {rows}) => {
           const data = rows.raw();

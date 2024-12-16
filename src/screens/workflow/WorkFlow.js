@@ -204,6 +204,7 @@ const WorkFlow = ({
       setinternetConnection(state.isConnected);
     }
   });
+
   const uuid = useUuid();
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
@@ -501,16 +502,13 @@ const WorkFlow = ({
 
     if (parsedReturnFlag) {
       setLoading(true);
+      resetFlagForTabRender();
     }
-
-    resetFlagForTabRender();
   }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
   useFocusEffect(
     useCallback(() => {
-      if (workflows?.length === 0) {
-        checkAndUpdateData();
-      }
+      checkAndUpdateData();
     }, [workflows]),
   );
   // useEffect(() => {
@@ -901,41 +899,102 @@ const WorkFlow = ({
   //   });
   // }, [workflows]);
 
+  // const forciblyCompletesAll = async (wflows, work_order_id, status) => {
+  //   let res;
+  //   setRequiredStepExistAllModalVisible(false);
+  //   wflows.forEach(async workflow => {
+  //     if (internetConnection) {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //     } else {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //       try {
+  //         await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
+  //       } catch (error) {}
+  //     }
+
+  //     getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
+  //       .then(
+  //         flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
+  //       )
+  //       .catch();
+  //   });
+
+  //   if (internetConnection) {
+  //     await updateOfflineStatus(work_order_id, status);
+  //     res = {
+  //       success: true,
+  //       data: {wrk_ord_nbr: work_order_id, status: status},
+  //       reason: '',
+  //     };
+  //   } else {
+  //     res = await wostatusasync(work_order_id, status);
+  //     updateOfflineStatus(work_order_id, status);
+  //   }
+  //   if (res?.success) {
+  //     saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+  //     saveUserInLocalStorageAsync(status, 'PrevS');
+  //     handleWoStatusFun(res);
+  //   }
+  // };
+
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
     let res;
     setRequiredStepExistAllModalVisible(false);
-    wflows.forEach(async workflow => {
-      if (internetConnection) {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-      } else {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-        try {
+
+    // Use a for...of loop for proper handling of async operations
+    for (const workflow of wflows) {
+      try {
+        if (internetConnection) {
+          // Mark all steps complete online
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+        } else {
+          // Mark steps complete offline
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
           await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
-        } catch (error) {}
+        }
+
+        // Fetch and process steps
+        const flag = await getWorkOrderStepsBasedOnWorkflowId(
+          workflow.work_order_workflow_id,
+        );
+        if (flag) {
+          await forciblyCompletes(workflow.work_order_workflow_id);
+        }
+      } catch (error) {
+        console.error(
+          `Error processing workflow ${workflow.work_order_workflow_id}:`,
+          error,
+        );
+      }
+    }
+
+    try {
+      if (internetConnection) {
+        // Call wostatusasync in online mode
+        res = await wostatusasync(work_order_id, status);
+        console.log(res, 'line972222');
+        await updateOfflineStatus(work_order_id, status); // Ensure offline status is updated too
+      } else {
+        // Handle offline case
+        await updateOfflineStatus(work_order_id, status);
+        res = {
+          success: true,
+          data: {wrk_ord_nbr: work_order_id, status: status},
+          reason: '',
+        };
       }
 
-      getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
-        .then(
-          flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
-        )
-        .catch();
-    });
-
-    if (internetConnection) {
-      await updateOfflineStatus(work_order_id, status);
-      res = {
-        success: true,
-        data: {wrk_ord_nbr: work_order_id, status: status},
-        reason: '',
-      };
-    } else {
-      res = await wostatusasync(work_order_id, status);
-      updateOfflineStatus(work_order_id, status);
-    }
-    if (res?.success) {
-      saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-      saveUserInLocalStorageAsync(status, 'PrevS');
-      handleWoStatusFun(res);
+      // Process the result
+      if (res?.success) {
+        saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+        saveUserInLocalStorageAsync(status, 'PrevS');
+        handleWoStatusFun(res);
+      }
+    } catch (error) {
+      console.error(
+        `Error updating work order ${work_order_id} status:`,
+        error,
+      );
     }
   };
 

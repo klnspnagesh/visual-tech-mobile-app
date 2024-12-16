@@ -84,7 +84,7 @@ const EnterPin = ({navigation, route}) => {
         Strings.USE_PASSCODE_LOGIN,
       );
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
       const token = await getUserFromStorageAsync(TOKEN);
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
@@ -138,7 +138,7 @@ const EnterPin = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       if (user && pswd && company_Id) {
         const res = await loginAsync(user, pswd, company_Id);

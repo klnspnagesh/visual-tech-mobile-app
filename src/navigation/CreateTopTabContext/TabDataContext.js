@@ -132,12 +132,20 @@ export const TabDataProvider = ({children}) => {
     const updatedWorkflows = state.workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [tag, ...workflow.tags];
-        console.log('tag >>> work', updatedTags);
+
         return {...workflow, tags: updatedTags};
       }
       return workflow;
     });
 
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
+  const updateNotesByWkflwIdFun = (newNotes, workorderworkflowId) => {
+    const updatedWorkflows = state.workflows.map(workflow =>
+      workflow.work_order_workflow_id === workorderworkflowId
+        ? {...workflow, workflow_note: newNotes}
+        : workflow,
+    );
     dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
   };
 
@@ -239,6 +247,7 @@ export const TabDataProvider = ({children}) => {
       frwdworkflowfun,
       forciblyCompletesFun,
       refreshnewEquipmentFun,
+      updateNotesByWkflwIdFun,
       handleNewTagPushFun,
       tagUpdatedFun,
       setWoDetails,
