@@ -390,7 +390,6 @@ const Notes = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
-      {console.log(allnoteList, 'allnoteList')}
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (

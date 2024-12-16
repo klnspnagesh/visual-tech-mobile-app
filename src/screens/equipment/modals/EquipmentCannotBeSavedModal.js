@@ -34,7 +34,7 @@ const EquipmentCannotBeSavedModal = ({
     onClose();
 
     if (route?.params?.type === 'Edit') {
-      navigation.goBack();
+      navigation.pop(2);
       // SubNavigation({
       //   to: Strings.TOP_EQUIP_TABS_NAVIGATION,
       //   screen: Strings.EQUIPMENT_INFO,
