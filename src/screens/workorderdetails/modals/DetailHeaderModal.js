@@ -55,7 +55,7 @@ import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
 import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -67,8 +67,7 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  
-    let orientation = HandleModeChange();
+  let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -364,6 +363,7 @@ const DetailHeaderModal = ({
     // );
     await PostAttachMediaAsync(inpObj);
   };
+  //
   React.useEffect(() => {
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
     setattachpickerRoute(routeObj);
@@ -500,7 +500,7 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
-                    handleWorkFlowHeaderModal()
+                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon
@@ -516,7 +516,7 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-         {/* <CustomerModal
+        {/* <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}
@@ -524,44 +524,46 @@ const DetailHeaderModal = ({
         custNo={custId}
         navigation={navigation}
       /> */}
-       <AttachPickerModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={attachpickerRoute}
-        selectedStep={''}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-      />
-       <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-       <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-        // status={route?.jobStatus}
-        // sono={route?.sono}
-        // handleNewStatusPush={handleNewStatusPush}
-        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
-        switchCameraFun={switchVideoFun}
-        cameraFlip={videoSwitch}
-      />
+        <AttachPickerModal
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          navigation={navigation}
+          route={attachpickerRoute}
+          selectedStep={''}
+          handleimg={handleimgChange}
+          handleNextPageNavigation={handleTakeaPhoto}
+          handleVideoPageNavigation={handleTakeaVideo}
+        />
+        <CameraModal
+          handleCameraModal={() => setcameraModalVisible(false)}
+          handleCameraCloseModal={cameraModalVisible}
+          navigation={navigation}
+          route={route}
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+        <MediaAddModal
+          mediamodalVisible={addMediaModalVisible}
+          handleCloseModal={() => setaddMediaModalVisible(false)}
+          navigation={navigation}
+          // status={route?.jobStatus}
+          // sono={route?.sono}
+          // handleNewStatusPush={handleNewStatusPush}
+          // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        />
+        <VideoModal
+          handleVideoModal={() => setvideoModalVisible(false)}
+          handleVideoCloseModal={videoModalVisible}
+          navigation={navigation}
+          route={route}
+          takeVideo={RecVideo === true ? Stop : Submit}
+          RecVideo={RecVideo}
+          switchCameraFun={switchVideoFun}
+          cameraFlip={videoSwitch}
+        />
       </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}

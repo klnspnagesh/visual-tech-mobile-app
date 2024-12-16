@@ -215,6 +215,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         params: '',
                         navigation: navigation,
                       });
+                      ModalVisible();
                     }}>
                     <View style={styles.firstView}>
                       <CustomText
@@ -340,34 +341,33 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           </View>
         </TouchableOpacity>
         {logoutModalStatus && (
-        <LogoutModal
-          navigation={navigation}
+          <LogoutModal
+            navigation={navigation}
+            handlePswdModal={() => setchangePswdModalVisible(false)}
+            ModalVisible={ModalVisible}
+          />
+        )}
+        <ChangePasswordModal
           handlePswdModal={() => setchangePswdModalVisible(false)}
-          ModalVisible = {ModalVisible}
+          handleModal={changePswdModalVisible}
+          navigation={navigation}
         />
-      )}   
-       <ChangePasswordModal
-        handlePswdModal={() => setchangePswdModalVisible(false)}
-        handleModal={changePswdModalVisible}
-        navigation={navigation}
-      />
-      <TextManagerModal
-        handlePswdModal={() => setTextManagerModal(false)}
-        handleModal={textManagerModal}
-        navigation={navigation}
-      />
-      <UpdateModal
-        handleUpdateModal={() => setupdateModalVisible(false)}
-        handleModal={updateModalVisible}
-        navigation={navigation}
-      />
-      <MessageDialog
-        isVisible={messageDialogVisible}
-        onClose={() => setMessageDialogVisible(false)}
-        navigation={navigation}
-      />
-      </Modal>  
-     
+        <TextManagerModal
+          handlePswdModal={() => setTextManagerModal(false)}
+          handleModal={textManagerModal}
+          navigation={navigation}
+        />
+        <UpdateModal
+          handleUpdateModal={() => setupdateModalVisible(false)}
+          handleModal={updateModalVisible}
+          navigation={navigation}
+        />
+        <MessageDialog
+          isVisible={messageDialogVisible}
+          onClose={() => setMessageDialogVisible(false)}
+          navigation={navigation}
+        />
+      </Modal>
     </ScrollView>
   );
 };

@@ -1034,7 +1034,8 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
-                            height: equipNote.length > 0 ? inputHeight : 36,
+                            height:
+                              equipNote.length > 0 ? 18 + inputHeight : 36,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}

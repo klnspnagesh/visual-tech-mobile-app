@@ -84,10 +84,9 @@ const Stack = createNativeStackNavigator();
 const AuthStack = () => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
-console.log(hasPin, usePasswordLogin,'AuthStackAuthStack');
+  console.log(hasPin, usePasswordLogin, 'AuthStackAuthStack');
   return (
     <Stack.Navigator>
-      
       {usePasswordLogin === true && hasPin === false ? (
         <Stack.Screen
           name={LOGIN}
@@ -105,7 +104,7 @@ console.log(hasPin, usePasswordLogin,'AuthStackAuthStack');
           }}
         />
       ) : null}
-      
+
       {hasPin === true && usePasswordLogin === true ? (
         <Stack.Screen
           name={ENTERPIN}
@@ -122,8 +121,7 @@ console.log(hasPin, usePasswordLogin,'AuthStackAuthStack');
             headerShown: false,
           }}
         />
-      ) 
-      : hasPin === true && usePasswordLogin === false ? (
+      ) : hasPin === true && usePasswordLogin === false ? (
         <Stack.Screen
           name={ENTERPIN}
           component={EnterPin}
@@ -131,9 +129,7 @@ console.log(hasPin, usePasswordLogin,'AuthStackAuthStack');
             headerShown: false,
           }}
         />
-      ) 
-      : null}
-
+      ) : null}
 
       <Stack.Screen
         name={FORGET_PASSWORD}
@@ -450,27 +446,34 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-     <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={LOGIN}
-          component={Login}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-        name="PinLogin"
-        component={PinLogin}
-        options={{
-          headerShown: false,
-        }}
-      />
+    {/* <Stack.Screen
+      name={ENTERPIN}
+      component={EnterPin}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={LOGIN}
+      component={Login}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name="PinLogin"
+      component={PinLogin}
+      options={{
+        headerShown: false,
+      }}
+    /> */}
+    <Stack.Screen
+      name={RESET_PASSWORD}
+      component={ResetPassword}
+      options={{
+        headerShown: false,
+      }}
+    />
   </Stack.Navigator>
 );
 const Navigation = () => {

@@ -27,7 +27,7 @@ import {types} from 'react-native-document-picker';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -170,7 +170,7 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-      console.log(resOfAddEquip,'fhsodfhosudfhsdj');
+      console.log(resOfAddEquip, 'fhsodfhosudfhsdj', inpObj);
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 
@@ -250,55 +250,55 @@ const CreateEquipment = ({route, navigation}) => {
     return equipement_type.find(item => item.equipment_type_id === key);
   };
   return (
-    <SafeAreaView style={{flex:1}}>
-    <View style={EquipmentInfoStyles.topMainView}>
-      <CreateEQHeader
-        title={
-          route?.params?.type === 'Add'
-            ? ADD_EQUIPMENT
-            : getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_type_name
-            ? getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_type_name
-            : ''
-        }
-        route={route?.params}
-        reload={''}
-        handleBackFun={hardwareBackPressHandler}
-        handleSaveFun={handleSaveFun}
-        type={route?.params?.type}
-        handleScanDataFun={handleScanDataFun}
-        spinnerSave={spinnerSave}
-      />
-      <EquipementUI
-        data={
-          route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
-        }
-        params={route?.params}
-        parametersFun={parametersFun}
-        highlightedFields={highlightedFields}
-        setHighlightedFields={setHighlightedFields}
-        emptyRequiredFields={emptyRequiredFields}
-        setEmptyRequiredFields={setEmptyRequiredFields}
-        clientID={clientID}
-        navigation={navigation}
-        handleScanDataFun={handleScanDataFun}
-        openCamera={cameraVisible}
-        handleclose={handleclose}
-        // closeCamera={setCameraVisible(!cameraVisible)}
-        createEquipFun={createEquipFun}
-      />
-      <EquipmentCannotBeSavedModal
-        isVisible={isVisible}
-        backButtonFun={backBtnFun}
-        onClose={() => setVisible(false)}
-        equipObj={equipObj}
-        setEquipObj={setEquipObj}
-        createEquipFun={createEquipFun}
-        route={route}
-        navigation={navigation}
-      />
-    </View>
+    <SafeAreaView style={{flex: 1}}>
+      <View style={EquipmentInfoStyles.topMainView}>
+        <CreateEQHeader
+          title={
+            route?.params?.type === 'Add'
+              ? ADD_EQUIPMENT
+              : getEquipType(route?.params?.equipObj?.equipment_type)
+                  ?.equipment_type_name
+              ? getEquipType(route?.params?.equipObj?.equipment_type)
+                  ?.equipment_type_name
+              : ''
+          }
+          route={route?.params}
+          reload={''}
+          handleBackFun={hardwareBackPressHandler}
+          handleSaveFun={handleSaveFun}
+          type={route?.params?.type}
+          handleScanDataFun={handleScanDataFun}
+          spinnerSave={spinnerSave}
+        />
+        <EquipementUI
+          data={
+            route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
+          }
+          params={route?.params}
+          parametersFun={parametersFun}
+          highlightedFields={highlightedFields}
+          setHighlightedFields={setHighlightedFields}
+          emptyRequiredFields={emptyRequiredFields}
+          setEmptyRequiredFields={setEmptyRequiredFields}
+          clientID={clientID}
+          navigation={navigation}
+          handleScanDataFun={handleScanDataFun}
+          openCamera={cameraVisible}
+          handleclose={handleclose}
+          // closeCamera={setCameraVisible(!cameraVisible)}
+          createEquipFun={createEquipFun}
+        />
+        <EquipmentCannotBeSavedModal
+          isVisible={isVisible}
+          backButtonFun={backBtnFun}
+          onClose={() => setVisible(false)}
+          equipObj={equipObj}
+          setEquipObj={setEquipObj}
+          createEquipFun={createEquipFun}
+          route={route}
+          navigation={navigation}
+        />
+      </View>
     </SafeAreaView>
   );
 };

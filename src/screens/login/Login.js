@@ -461,11 +461,15 @@ const Login = ({navigation, EsLintIssues}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    SubNavigation({
-                      to: FORGET_PASSWORD,
-                      params: '',
-                      navigation: navigation,
-                    });
+                    try {
+                      SubNavigation({
+                        to: FORGET_PASSWORD,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    } catch (error) {
+                      console.error('Navigation error:', error); // Logs the error for debugging purposes
+                    }
                   }}>
                   <CustomText
                     txtStyle={LoginStyles.fogotpasTxt(fontSize)}

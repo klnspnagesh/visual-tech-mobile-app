@@ -36,7 +36,13 @@ import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisible}) => {
+const LogoutModal = ({
+  handlePswdModal,
+  handleModal,
+  navigation,
+  when,
+  ModalVisible,
+}) => {
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -45,7 +51,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisibl
     handleHideResetPin,
     usePasswordLogin,
     handleShowResetPin,
-    handleClearPassword
+    handleClearPassword,
   } = state;
 
   const clearAsyncStorage = async () => {
@@ -54,8 +60,8 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisibl
     } catch (e) {
       // handle error
     }
-  }; 
-  
+  };
+
   const logoutFun = async () => {
     console.log('lsdjflksjdflkj');
     await removeUserFromStorageAsync('DownloadCount');
@@ -67,15 +73,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when,ModalVisibl
       handleCloseLogoutModal();
       ModalVisible();
       handleHideResetPin();
-    //   navigation.dispatch(
-    //     StackActions.replace('Authpage', '')
-    // )
+      //   navigation.dispatch(
+      //     StackActions.replace('Authpage', '')
+      // )
       SubNavigation({
-        to: ENTERPIN,
+        to: Strings.AUTHPAGE,
         params: '',
         navigation: navigation,
       });
-     
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {

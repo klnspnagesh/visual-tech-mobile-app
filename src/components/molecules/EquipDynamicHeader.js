@@ -107,9 +107,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
-  const refreshnewEquipment = equipement => {
-    navigation.goBack();
-  };
+  // const refreshnewEquipment = equipement => {
+  //   navigation.goBack();
+  // };
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
@@ -128,7 +128,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
-        refreshnewEquipment: refreshnewEquipment,
+        // refreshnewEquipment: refreshnewEquipment,
         type: 'Edit',
       },
     });
@@ -181,75 +181,73 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
   return (
-      <View style={{width: '100%'}}>
-        <View style={styles.threeViews(orientation)}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}>
-              <Image
-                source={require('../../assets/Images/BackArrow.png')}
-                style={styles.backButtonIcon(iconSize)}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              {route?.params?.equipmentName
-                ? route?.params?.equipmentName
-                : 'Equipment'}
-            </Text>
-          </View>
-
-          <View style={styles.cameraIcon}>
-            {route?.params?.status !== 'Completed' && scrName && (
-              <TouchableOpacity
-                onPress={handleCreateButton}
-                style={styles.rightIcon}>
-                <Image
-                  source={require('../../assets/Images/EditIcon.png')}
-                  style={styles.editIconStyle(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
+    <View style={{width: '100%'}}>
+      <View style={styles.threeViews(orientation)}>
+        <View style={styles.backButtonView}>
+          <TouchableOpacity onPress={handleBackButton}>
+            <Image
+              source={require('../../assets/Images/BackArrow.png')}
+              style={styles.backButtonIcon(iconSize)}
+            />
+          </TouchableOpacity>
         </View>
-        <View style={styles.eqinfoDetails}>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName ||
-              route?.params?.route?.customerName ||
-              route?.custName ||
-              custNameFromdb?.name ||
-              route?.params?.custName}
+
+        <View style={styles.titleView}>
+          <Text style={styles.titleColor(fontSize)}>
+            {route?.params?.equipmentName
+              ? route?.params?.equipmentName
+              : 'Equipment'}
           </Text>
         </View>
-        {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
-        <View style={[styles.bottomLine]} />
-        <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={() =>
-            setWorkFlowsHeaderModalVisable(false)
-          }
-          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-        />
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-        />
-        <WorkFlowFilterModal
-          modalVisible={filterHeaderModalVisable}
-          handleModal={() => setFilterHeaderModalVisable(false)}
-          navigation={navigation}
-        />
-        <LibraryFilterModal
-          ModalVisible={() => setLibraryHeaderModalVisable(false)}
-          handleModal={libraryHeaderModalVisable}
-          navigation={navigation}
-        />
-         <SoStatusModal
+
+        <View style={styles.cameraIcon}>
+          {route?.params?.status !== 'Completed' && scrName && (
+            <TouchableOpacity
+              onPress={handleCreateButton}
+              style={styles.rightIcon}>
+              <Image
+                source={require('../../assets/Images/EditIcon.png')}
+                style={styles.editIconStyle(iconSize)}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+      <View style={styles.eqinfoDetails}>
+        <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+          {route?.customerName ||
+            route?.params?.route?.customerName ||
+            route?.custName ||
+            custNameFromdb?.name ||
+            route?.params?.custName}
+        </Text>
+      </View>
+      {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
+      <View style={[styles.bottomLine]} />
+      <WorkFlowHeaderModal
+        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
+        handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
+        navigation={navigation}
+        route={route}
+      />
+      <DetailHeaderModal
+        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+        navigation={navigation}
+        route={route}
+        isFocused={isFocused}
+      />
+      <WorkFlowFilterModal
+        modalVisible={filterHeaderModalVisable}
+        handleModal={() => setFilterHeaderModalVisable(false)}
+        navigation={navigation}
+      />
+      <LibraryFilterModal
+        ModalVisible={() => setLibraryHeaderModalVisable(false)}
+        handleModal={libraryHeaderModalVisable}
+        navigation={navigation}
+      />
+      <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
         status={route?.jobStatus}
@@ -257,7 +255,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-      </View>
+    </View>
   );
 };
 export default EquipDynamicHeader;

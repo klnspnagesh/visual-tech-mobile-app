@@ -31,6 +31,7 @@ import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const WorkFlowHeaderModal = ({
@@ -44,11 +45,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
-  console.log(
-    handleWorkflowHeaderCloseModal,
-    title,
-    'DetailHeaderModalzasdasd',
-  );
+  let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
@@ -104,7 +101,7 @@ const WorkFlowHeaderModal = ({
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
-          <View style={ToggleSwitchStyles.wfHeadercenteredView}>
+          <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
