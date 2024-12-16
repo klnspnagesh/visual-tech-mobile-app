@@ -422,6 +422,7 @@ const MemoryBoardModalPreview = ({
                             ) : (
                               <TouchableOpacity
                                 onPress={() => {
+                                  ModalVisible();
                                   SubNavigation({
                                     to: TOP_TABS_NAVIGATION,
                                     screen: Strings.DETAILS,
@@ -662,6 +663,7 @@ const MemoryBoardModalPreview = ({
                               <TouchableOpacity
                                 style={styles.secondbtn}
                                 onPress={() => {
+                                  ModalVisible();
                                   SubNavigation({
                                     to: TOP_TABS_NAVIGATION,
                                     params: {
@@ -677,6 +679,7 @@ const MemoryBoardModalPreview = ({
                                       woObject: '',
                                       screen: WORK_FLOW,
                                     },
+
                                     navigation: navigation,
                                   });
                                 }}>

@@ -639,7 +639,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   const isInitialLoading = loading && !WoData;
   //   setInitialLoading(isInitialLoading);
   // }, [loading]);
-  console.log('no of times reloaded');
   const triggerApiIfNeeded = () => {
     setServiceId('');
     setEquipmentId('');
@@ -676,6 +675,49 @@ const WorkOrderDetails = ({route, navigation}) => {
     setcontactDisplayObj(item);
     // setcontactDisplayObj();
   };
+
+  const handleinstantNotePush = (instantnote, isEdited) => {
+    const noteData = instantnote?.data?.note;
+
+    if (isEdited) {
+      setSelectedNoteId2(noteData?.id);
+      const updatedNoteList = serviceOrderNotes.map(note => {
+        if (note.note_id.toString() === noteData?.id.toString()) {
+          return {...note, notes: noteData?.notes}; // Replace the old note with the edited instantNote
+        } else {
+          return note; // Keep the note unchanged
+        }
+      });
+
+      setServiceOrderNotes(updatedNoteList);
+    } else {
+      setSelectedNoteId2(noteData?.id);
+      setServiceOrderNotes(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+    }
+  };
+
+  function mapSourceToTarget(sourceObj) {
+    const noteData = sourceObj.data.note;
+    const targetObj = {
+      work_order_id: noteData.workorder_id,
+      reference_id: noteData.reference_id,
+      reference_type: noteData.reference_type,
+      uuid_id: noteData.uuid_id,
+      created_date: noteData.created_date,
+      title: noteData.title,
+      modified_date: noteData.modified_date,
+      modified_by: noteData.modified_by,
+      transaction_id: noteData.transaction_id,
+      created_by: noteData.created_by,
+      notes: noteData.notes,
+      type: noteData.type,
+      note_id: noteData.id,
+    };
+    return targetObj;
+  }
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -846,10 +888,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.street_1
                         ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
+                            /(\d{3})(\d{3})(\d{4})/,
+                            (_, areaCode, prefix, lineNumber) =>
+                              `${areaCode}-${prefix}-${lineNumber}`,
+                          )}`
+                        : ''}
+                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                        ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
                             /(\d{3})(?=\d)/g,
                             match => match + '-',
                           )}`
-                        : ''}
+                        : ''} */}
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.servicedateView}>
@@ -1339,6 +1388,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   isdetailsDel: true,
                                   handleDetailsSelectedNoteId:
                                     handleDetailsSelectedNoteId,
+                                  handleinstantNotePush: handleinstantNotePush,
+                                  isEdited: false,
                                 },
                                 navigation: navigation,
                               });
@@ -1361,7 +1412,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               {serviceOrderNotes?.length > 0 ? (
                 <FlatList
                   data={serviceOrderNotes
-                    ?.sort((a, b) => b.id - a.id)
+                    ?.sort((a, b) => b.note_id - a.note_id)
                     .slice(0, 3)}
                   extraData={serviceOrderNotes}
                   keyExtractor={item => item.id}
@@ -1377,6 +1428,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       when={handleDeletedNotePush}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                      handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={true}
                     />
                   )}

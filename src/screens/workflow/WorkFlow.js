@@ -1209,7 +1209,7 @@ const WorkFlow = ({
                                     interfacenumber:
                                       route.params.interfacenumber,
                                     customerDesc: route.params.customerDesc,
-                                    // type: 'Add',
+                                    type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,
                                   },

@@ -159,7 +159,14 @@ export const TabDataProvider = ({children}) => {
   };
 
   const setServiceOrderNotes = serviceOrderNotes => {
-    dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
+    if (typeof serviceOrderNotes === 'function') {
+      dispatch({
+        type: 'SET_SERVICE_ORDER_NOTES',
+        payload: serviceOrderNotes(state.serviceOrderNotes),
+      });
+    } else {
+      dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
+    }
   };
 
   const setWoDetails = woDetails => {
