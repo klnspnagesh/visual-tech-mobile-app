@@ -653,8 +653,19 @@ const CustInfo = ({route, navigation, data}) => {
                           <View>
                             {/* {item?.zip_code && ( */}
                             <Text style={styles.addressView(fontSize)}>
-                              {item?.telephone}
+                              {item?.telephone.replace(
+                                /(\d{3})(\d{3})(\d{4})/,
+                                (_, areaCode, prefix, lineNumber) =>
+                                  `${areaCode}-${prefix}-${lineNumber}`,
+                              )}
+                              {/* {item?.telephone.replace(
+                                /(\d{3})(?=\d)/g,
+                                match => match + '-',
+                              )} */}
+                              {/* {item?.telephone} */}
                             </Text>
+
+                            {/* : ''} */}
                             {/* )} */}
                           </View>
                         </View>
@@ -839,7 +850,16 @@ const CustInfo = ({route, navigation, data}) => {
                                               style={CreateWoUiStyles.headingPhoneText(
                                                 fontSize,
                                               )}>
-                                              {it?.telephone}
+                                              {it?.telephone.replace(
+                                                /(\d{3})(\d{3})(\d{4})/,
+                                                (
+                                                  _,
+                                                  areaCode,
+                                                  prefix,
+                                                  lineNumber,
+                                                ) =>
+                                                  `${areaCode}-${prefix}-${lineNumber}`,
+                                              )}
                                             </Text>
                                           </View>
                                           <View>

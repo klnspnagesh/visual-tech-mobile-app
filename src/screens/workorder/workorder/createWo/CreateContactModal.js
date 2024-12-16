@@ -132,7 +132,8 @@ const CreateContactModal = ({
   };
 
   const handleValidation = () => {
-    const phoneRegex = /^[0-9]{10}$/;
+    // const phoneRegex = /^[0-9]{10}$/;
+    const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     let isValid = true;
@@ -178,7 +179,6 @@ const CreateContactModal = ({
       }));
     }
 
-    // Validate Phone Number
     if (!phoneRegex.test(phNum.trim())) {
       setvalidationErrors(prev => ({
         ...prev,
@@ -191,6 +191,19 @@ const CreateContactModal = ({
         PhoneErr: false,
       }));
     }
+
+    // if (!phoneRegex.test(phNum.trim())) {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     PhoneErr: true,
+    //   }));
+    //   isValid = false;
+    // } else {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     PhoneErr: false,
+    //   }));
+    // }
 
     // Validate Email
     if (!emailRegex.test(email.trim())) {

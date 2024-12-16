@@ -88,6 +88,7 @@ const AddEditNote = ({navigation, route}) => {
     when,
     identifier,
     handleinstantNotePush,
+    isEdited,
     params,
   } = route.params;
   const {saveFlagForTabRender} = useTabData();
@@ -186,8 +187,8 @@ const AddEditNote = ({navigation, route}) => {
       console.log('not error');
       try {
         let res;
-        if (flag) {
-          console.log('If Part');
+        // if (flag) {
+        if (flag || isEdited) {
           const requestBody = {
             content: discription,
             title: '',
@@ -330,7 +331,8 @@ const AddEditNote = ({navigation, route}) => {
             );
             setDiscription('');
             setTitle('');
-            saveFlagForTabRender(true);
+            // saveFlagForTabRender(true);
+            handleinstantNotePush(res, isEdited);
             SubNavigation({
               navigation: navigation.goBack(),
             });
