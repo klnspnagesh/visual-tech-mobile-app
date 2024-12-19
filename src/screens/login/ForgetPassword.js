@@ -21,7 +21,7 @@ import {forgetPasswordAPI} from '../../services/AuthService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {LOGIN} from '../../utils/constants';
+import {LOGIN, WINDOWWIDTH} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 
 const ForgetPassword = ({navigation}) => {
@@ -113,14 +113,15 @@ const ForgetPassword = ({navigation}) => {
 
         <LoginHeader />
 
-        <View style={LoginStyles.bodyContainer}>
+        <View style={LoginStyles.bodyfogetContainer}>
           <CustomText
-            txtStyle={LoginStyles.welcomeText(fontSize)}
-            text={Strings.WELCOME}
+            txtStyle={LoginStyles.forgotText(fontSize)}
+            text={'Forgot  Password'}
+            // text={Strings.WELCOME}
           />
           <CustomText
             txtStyle={LoginStyles.signintocontinue(fontSize)}
-            text={Strings.PLEASEFILLYOUREMAILBELOW}
+            text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
           />
           <View />
 
@@ -137,27 +138,30 @@ const ForgetPassword = ({navigation}) => {
               />
             ) : null}
           </View>
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.USER_NAME}
-              value={username}
-              inputStyle={LoginStyles.inputStyle(fontSize)}
-              onChangeText={text => handleFieldChange(text, 'username')}
-              imageurl={require('../../assets/Images/user.png')}
-            />
+          <View style={{width: (WINDOWWIDTH * 90) / 100}}>
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.USER_NAME}
+                value={username}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={text => handleFieldChange(text, 'username')}
+                imageurl={require('../../assets/Images/user.png')}
+              />
+            </View>
+
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIResetstyle(fontSize)}
+                placeholder={Strings.FORGOTEMAIL}
+                value={userEmail} // Corrected to use `userEmail`
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={text => handleFieldChange(text, 'email')}
+                imageurl={require('../../assets/Images/user.png')}
+              />
+            </View>
           </View>
 
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.FORGOTEMAIL}
-              value={userEmail} // Corrected to use `userEmail`
-              inputStyle={LoginStyles.inputStyle(fontSize)}
-              onChangeText={text => handleFieldChange(text, 'email')}
-              imageurl={require('../../assets/Images/user.png')}
-            />
-          </View>
           <View>
             <View>
               {loading ? (
@@ -167,7 +171,7 @@ const ForgetPassword = ({navigation}) => {
                   style={{marginTop: 4}}
                 />
               ) : (
-                <View style={LoginStyles.signinbutton}>
+                <View style={LoginStyles.forgotsigninbutton}>
                   <CustomButton
                     btnStyle={LoginStyles.customButton}
                     text={Strings.SEND}

@@ -296,7 +296,6 @@ const getDateRelativeToToday = viewLimitStatus => {
 };
 
 export const workorderListAsync = async workOrderNum => {
-  console.log(workOrderNum, 'LINE299');
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -315,16 +314,16 @@ export const workorderListAsync = async workOrderNum => {
   const date = new Date();
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
-  console.log(workOrderNum, 'lineakshgdjas');
+
   const inpObj = {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
     CallingType: 'TechCall',
     SponsorId: Sponsor,
-    wono: workOrderNum ? workOrderNum : 0,
+    WoNo: workOrderNum ? workOrderNum : 0,
     // CompanyId: CompanyID,
   };
-  console.log(inpObj, 'LINE32666');
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -347,7 +346,7 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'line350');
+
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error

@@ -62,7 +62,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Uuid} from '../../../services/Uuid';
+import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
@@ -105,7 +105,8 @@ const CustInfo = ({route, navigation, data}) => {
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
-  const uuid = Uuid();
+  // const uuid = Uuid();
+  const uuid = useUuid();
 
   let orientation = HandleModeChange();
 
@@ -113,7 +114,7 @@ const CustInfo = ({route, navigation, data}) => {
   //   setSelectedNoteId2(noteId);
   // };
 
-  const handleCustomerSelectedNoteId = noteObj => {
+  const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
       reference_id: noteObj?.reference_id,
@@ -220,11 +221,11 @@ const CustInfo = ({route, navigation, data}) => {
 
             setCustomerData(customerData);
 
-            // let customerNotesRes = await findByCustomerId(
-            //   route?.params?.custItem,
-            //   notesTagsTypes.customer,
-            // );
-            // setCustomerNotesData(customerNotesRes);
+            let customerNotesRes = await findByCustomerId(
+              route?.params?.custItem,
+              notesTagsTypes.customer,
+            );
+            setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
@@ -1042,9 +1043,9 @@ const CustInfo = ({route, navigation, data}) => {
                         sono={route?.params?.wonum}
                         custNo={route?.params?.custItem}
                         customerName={route?.params?.custName}
-                        // handleCustomerSelectedNoteId={
-                        //   handleCustomerSelectedNoteId
-                        // }
+                        handleCustomerSelectedNoteId={
+                          handleCustomerSelectedNoteId
+                        }
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
                       />

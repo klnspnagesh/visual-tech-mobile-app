@@ -129,6 +129,7 @@ const WorkFlow = ({
     tagUpdatedFun,
     handleNewTagPushFun,
   } = useTabData();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -243,12 +244,16 @@ const WorkFlow = ({
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
+    console.log(item, 'linek267');
     let AttachContentRules = [];
-    if (item.notes.workorder_workflow_step_notes.length === 0) {
+    if (
+      item.note_required === 1 &&
+      item.notes.workorder_workflow_step_notes.length === 0
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
-    if (item.attachment_list.length === 0) {
+    if (item.image_required === 1 && item.attachment_list.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
     }
@@ -276,7 +281,15 @@ const WorkFlow = ({
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    } else if (
+    }
+    // else if (
+    //   item.type === EquipmentWorkFlows_Values.Attach_Content &&
+    //   item.attachment_list.length === 0
+    // ) {
+    //   setErrorMsgVisible(!ErrorMsgVisible);
+    //   AttachContentRules.push(EquipmentWorkFlows_Values.Attach_Content);
+    // }
+    else if (
       item.type === ContentTypes.CREATESERIES &&
       item?.children.length > 0
     ) {
@@ -797,28 +810,10 @@ const WorkFlow = ({
     );
   }
 
-  // const forwardworkflowfun = workflow => {
-  //   console.log(workflow, 'ksdjfhjsdgf');
-
-  //   setworkflows(prevWorkflows => {
-  //     console.log(prevWorkflows, 'asdljahskdjga');
-  //     const updatedWorkflows = prevWorkflows?.map(item => {
-  //       if (item?.workflow_id === workflow?.workflow_id) {
-  //         return workflow;
-  //       }
-  //       console.log(item, 'aksjdgahasdasksg');
-  //       return item;
-  //     });
-  //     console.log(updatedWorkflows, 'askdgajshgdjasfdajsg');
-  //     return updatedWorkflows;
-  //   });
-  // };
-
   const forwardworkflowfun = workflow => {
     frwdworkflowfun(workflow);
   };
   function areAllCompeted(workflow) {
-    console.log(workflow, 'line823333');
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
@@ -969,7 +964,7 @@ const WorkFlow = ({
       if (internetConnection) {
         // Call wostatusasync in online mode
         res = await wostatusasync(work_order_id, status);
-        console.log(res, 'line972222');
+
         await updateOfflineStatus(work_order_id, status); // Ensure offline status is updated too
       } else {
         // Handle offline case
@@ -1107,7 +1102,7 @@ const WorkFlow = ({
           {workflows?.length > 0 ? (
             <View>
               {loading && <OverlayLoader visible={true} />}
-
+              {console.log(workflows, 'lineakjsdasasdasd')}
               {workflows?.map((it, index) => (
                 <View
                   key={it?.workflow_id}

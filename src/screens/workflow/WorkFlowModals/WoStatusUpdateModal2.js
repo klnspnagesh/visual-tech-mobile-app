@@ -82,7 +82,6 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    console.log(newstatus, action, 'line844');
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {

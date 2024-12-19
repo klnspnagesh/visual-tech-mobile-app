@@ -48,11 +48,13 @@ const Field = ({field}) => {
               {field.required === true ? (
                 <View style={{flexDirection: 'row'}}>
                   <Text style={{color: 'red', marginLeft: 3}}>* </Text>
-                  <Text> : </Text>
                 </View>
               ) : (
                 <Text>{'  '}</Text>
               )}
+            </View>
+            <View>
+              <Text> : </Text>
             </View>
           </View>
           <View style={styles.selfTextField(orientation)}>

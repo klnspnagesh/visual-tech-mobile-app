@@ -51,6 +51,7 @@ const NotesItem = ({
   custNo,
   customerName,
   handleinstantNotePush,
+  handleCustomerSelectedNoteId,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -149,6 +150,7 @@ const NotesItem = ({
                 customerName: customerName,
                 isEdited: true,
                 handleinstantNotePush: handleinstantNotePush,
+                handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
               },
               navigation: navigation,
             });

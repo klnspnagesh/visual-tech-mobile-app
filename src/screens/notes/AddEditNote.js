@@ -334,7 +334,7 @@ const AddEditNote = ({navigation, route}) => {
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            handleCustomerSelectedNoteId(res?.data?.note);
+            // handleCustomerSelectedNoteId(res?.data?.note);
 
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
@@ -343,6 +343,7 @@ const AddEditNote = ({navigation, route}) => {
 
             setDiscription('');
             setTitle('');
+            handleCustomerSelectedNoteId(res?.data?.note, isEdited);
             SubNavigation({
               navigation: navigation.goBack(),
             });
@@ -952,16 +953,34 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.headerPadding}>
         {isCustomerNotes === true && (
           <View style={NotesStyles.headerFlex}>
-            <Text
-              numberOfLines={1}
-              style={styles.headerWoText(fontSize, orientation)}>
-              {customerName} #{route?.params?.custNo}
-              {/* {isCustomerNotes === true
-            ? `${customerName} #${route?.params?.custNo}`
-            : `${Strings.WORKORDER3}${
-                sono || route?.params?.wonum || route?.params?.woObject?.id
-              }`} */}
-            </Text>
+            {isCustomerNotes === true ? (
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  numberOfLines={1}
+                  style={styles.headerCustText(
+                    fontSize,
+                    orientation,
+                  )}>{`${customerName}`}</Text>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROBOLD,
+                    fontStyle: FontStyle.NORMAL,
+                    fontWeight: FontWeight.WEIGHT_800,
+                    color: Colors.INBLACK,
+                    marginTop: 1,
+                  }}>{`#${route?.params?.custNo}`}</Text>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  numberOfLines={1}
+                  style={styles.headerWoText(fontSize, orientation)}>{`${
+                  Strings.WORKORDER3
+                }${
+                  sono || route?.params?.wonum || route?.params?.woObject?.id
+                }`}</Text>
+              </View>
+            )}
           </View>
         )}
 
@@ -1063,6 +1082,24 @@ const styles = StyleSheet.create({
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
+  }),
+  headerCustText: (fontSize, orientation) => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    display: FlexProps.FLEX,
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    // width: (WINDOWWIDTH * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 80) / 100
+        : (WINDOWWIDTH * 50) / 100,
+
+    // marginTop: 5,
   }),
   headerWoText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,

@@ -730,9 +730,6 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(inputitem, 'inputitem'),
-      console.log(addInput, 'addInput'),
-      console.log(inputFrom, 'inputFrom');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -1682,7 +1679,6 @@ const WorkFlowSteps = ({
                   )}
 
                   <View>
-                    {console.log(localdbnotes, 'lineakjshd')}
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
                         onPress={() => {

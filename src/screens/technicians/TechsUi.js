@@ -21,29 +21,22 @@ const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../assets/Images/UserCircle.png');
 const TechsUi = ({it, handlerClick}) => {
   const {fontSize, iconSize} = useFontSize();
-  const [checked, setChecked] = React.useState(false);
-
-  const orientation = HandleModeChange();
-
-  const handleCheckboxPress = async it => {
+  const [checked, setChecked] = React.useState(it.checked);
+  const handleCheckboxPress = () => {
     handlerClick(it, !checked);
     // setselectedTechs(techArr);
-    setChecked(!checked); // Toggle checkbox state
+    setChecked(!checked);
   };
 
   React.useEffect(() => {
-    // handlerClick(it, it.checked);
     setChecked(it?.checked ? it.checked : false);
   }, [it?.checked]);
-
   React.useEffect(() => {
     handlerClick(it, it.checked);
   }, []);
 
   return (
-    <TouchableOpacity
-      onPress={() => handleCheckboxPress(it)}
-      style={styles.main}>
+    <TouchableOpacity onPress={handleCheckboxPress} style={styles.main}>
       <View style={styles.second}>
         <View style={styles.imageText}>
           <Image source={CHAT_USER} style={styles.imageline(iconSize)} />

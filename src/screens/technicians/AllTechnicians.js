@@ -6,6 +6,7 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  FlatList,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -138,6 +139,11 @@ const AllTechnicians = ({route, navigation}) => {
   // };
 
   const handleCustomerPress = async (item, checked) => {
+    setTechnicianList(prevList =>
+      prevList.map(tech =>
+        tech.id === item.id ? {...tech, checked: checked} : tech,
+      ),
+    );
     if (checked) {
       // If checked, add the technician to the selected list
       setselectedTechs(prevTechs => [...prevTechs, item]);
@@ -281,27 +287,44 @@ const AllTechnicians = ({route, navigation}) => {
               </Text>
             </View>
           ) : (
+            <FlatList
+              data={
+                searchText.length > 0 ? filteredTechnicianList : technicianList
+              }
+              keyExtractor={item => item.id}
+              renderItem={({item}) => (
+                <View key={item.id} style={styles.main}>
+                  <TechsUi
+                    it={item}
+                    // item={it}
+
+                    handlerClick={handleCustomerPress} // handlerLongClick={handlerLongClick}
+                    // isEquipmentTag={true}
+                  />
+                </View>
+              )}
+            />
             // .sort((a, b) => {
             //   return a.checked === b.checked ? 0 : a.checked ? -1 : 1;
             // })
-            (searchText.length > 0
-              ? filteredTechnicianList
-              : technicianList
-            ).map(
-              item =>
-                item.name && (
-                  <View key={item.field_id} style={styles.main}>
-                    <TechsUi
-                      key={item.field_id}
-                      it={item}
-                      // item={it}
-                      handlerClick={handleCustomerPress}
-                      // handlerLongClick={handlerLongClick}
-                      // isEquipmentTag={true}
-                    />
-                  </View>
-                ),
-            )
+            // (searchText.length > 0
+            //   ? filteredTechnicianList
+            //   : technicianList
+            // ).map(
+            //   item =>
+            //     item.name && (
+            //       <View key={item.field_id} style={styles.main}>
+            //         <TechsUi
+            //           key={item.field_id}
+            //           it={item}
+            //           // item={it}
+            //           handlerClick={handleCustomerPress}
+            //           // handlerLongClick={handlerLongClick}
+            //           // isEquipmentTag={true}
+            //         />
+            //       </View>
+            //     ),
+            // )
           )}
           <View style={{marginBottom: 100}}></View>
         </ScrollView>

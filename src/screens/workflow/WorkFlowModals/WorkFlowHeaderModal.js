@@ -166,7 +166,11 @@ const WorkFlowHeaderModal = ({
                   </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity onPress={() => shareFun(item)}>
+                <TouchableOpacity
+                  onPress={() => {
+                    shareFun(item);
+                    handleWorkFlowHeaderModal();
+                  }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}

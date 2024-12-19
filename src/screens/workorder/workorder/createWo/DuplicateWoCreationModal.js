@@ -62,21 +62,26 @@ import {CommunicationStatusModalStyle} from '../../../communication/modals/Commu
 import {insertAssignments} from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {workorderListAsync} from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
-const SaveIcon = require('../../../../assets/Images/save.png');
+const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
   duplicateModalStatus,
-  cID,
+  cID, //workorderId
   navigation,
   route,
+  customerId,
+  totalItem,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [work, setWork] = useState([]);
+  const [customerDetails, setCustomerDetails] = React.useState(null);
   const [selectedWork, setSelectedWork] = useState([]);
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [techn, setTech] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
@@ -117,11 +122,8 @@ const DuplicateWoCreationModal = ({
       return item.equipment_type;
     });
 
-    const selectedEquipmentIds = eqData
-      .filter(item => SelectedEqKey.includes(item.equipment_type))
-      .map(item => item.equipment_id);
-    const EqId = selectedEquipmentIds.map(number => String(number));
-    setEqId(EqId);
+    const updatedEqId = selectedEquip.map(selected => selected.equipment_id);
+    setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
   useEffect(() => {
@@ -136,12 +138,6 @@ const DuplicateWoCreationModal = ({
           setTech(res);
           setWork(res1);
           setEqData(res2);
-          // const EquipKeyData = res2.map((item, index) => {
-          //   return item.equipment_type;
-          // });
-          // const UpdatedEquip = equipKey.filter(item =>
-          //   EquipKeyData.includes(item.key),
-          // );
           setEquipments(res2);
         }
       } catch (error) {}
@@ -150,208 +146,24 @@ const DuplicateWoCreationModal = ({
     fetchData();
   }, [cID, equipKey]);
 
-  // const handleConform = async () => {
-  //   const user = await getUserFromStorageAsync(Strings.EMPID);
-  //   const Today = new Date();
-  //   const data = {
-  //     workorder_id: `${cID}`,
-  //     workorders_workflow: woWf,
-  //     technician_code: techUserId[0],
-  //     equipments: eqId,
-  //   };
+  const getcustName = async () => {
+    const customerNameFromDb = await getCustomerDataFromDb(customerId);
+    setCustomerDetails(customerNameFromDb);
+  };
 
-  //   const network = await InternetConnectionCheck();
+  React.useEffect(() => {
+    getcustName();
+  }, []);
 
-  //   if (network) {
-  //     const responseData = await CreateDuplicateAsyn(data);
-
-  //     if (responseData?.success === true) {
-  //       await DbWorkOrderDuplicate(
-  //         responseData?.data?.WorkOrderData?.data,
-  //         cID,
-  //       );
-
-  //       await insertWorkflowData(responseData?.data?.workflowData);
-  //       //  await insertEquipmentDuplicateWoCreate(
-  //       //   responseData?.data?.equipmentsResponse,
-  //       //   0,
-  //       //   '',
-  //       //   responseData?.data?.WorkOrderData?.data?.work_order_id,
-  //       //   null,
-  //       //  );
-
-  //       await insertEquipmentDuplicateWoCreate(
-  //         responseData?.data?.equipmentsResponse || [],
-  //         [{transaction_id: 0}], // Ensure proper format
-  //         '',
-  //         responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
-  //         null,
-  //       );
-
-  //       //  export const insertEquipment = async (
-  //       //   item,
-  //       //   transID,
-  //       //   technician,
-  //       //   workorder,
-  //       //   workOrderWorkflowid,
-  //       // )
-
-  //       // let newdata = await insertData(
-  //       //   selectedWork,
-  //       //   responseData?.data?.workorderResponse?.work_order_id,
-  //       //   user,
-  //       //   Today,
-  //       // );
-
-  //       await insertWorkflowData(responseData?.data?.workflowData);
-  //       //  await insertEquipmentDuplicateWoCreate(
-  //       //   responseData?.data?.equipmentsResponse,
-  //       //   0,
-  //       //   '',
-  //       //   responseData?.data?.WorkOrderData?.data?.work_order_id,
-  //       //   null,
-  //       //  );
-
-  //       await insertEquipmentDuplicateWoCreate(
-  //         responseData?.data?.equipmentsResponse || [],
-  //         [{transaction_id: 0}], // Ensure proper format
-  //         '',
-  //         responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
-  //         null,
-  //       );
-
-  //       //  export const insertEquipment = async (
-  //       //   item,
-  //       //   transID,
-  //       //   technician,
-  //       //   workorder,
-  //       //   workOrderWorkflowid,
-  //       // )
-
-  //       // let newdata = await insertData(
-  //       //   selectedWork,
-  //       //   responseData?.data?.workorderResponse?.work_order_id,
-  //       //   user,
-  //       //   Today,
-  //       // );
-
-  //       handleDuplicateModal();
-
-  //       SubNavigation({
-  //         to: TOP_TABS_NAVIGATION,
-  //         screen: Strings.DETAILS,
-  //         params: {
-  //           sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
-  //           interfacenumber:
-  //             responseData?.data?.WorkOrderData?.data?.interface_number,
-  //           custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
-  //           customerName: responseData?.data?.WorkOrderData?.data?.name,
-  //           customerDesc: '',
-  //           jobStatus: responseData?.data?.WorkOrderData?.data?.status,
-  //           // cookies: params?.cookies,
-  //           // attachment: item?.attachments,
-  //           woObject: responseData?.data?.WorkOrderData?.data,
-  //           duplicateWoData: responseData?.data,
-  //         },
-  //         navigation: navigation,
-  //       });
-  //     }
-  //   }
-  // };
-
-  //   const handleConform = async () => {
-  //     setLoading(true)
-  // try
-  // {    const user = await getUserFromStorageAsync(Strings.EMPID);
-  //     const Today = new Date();
-  //     const data = {
-  //       workorder_id: `${cID}`,
-  //       workorders_workflow: woWf,
-  //       technician_id: techUserId.map(String),
-  //       equipments: eqId,
-  //     };
-
-  //     const network = await InternetConnectionCheck();
-
-  //     if (network) {
-  //       const responseData = await CreateDuplicateAsyn(data);
-  //       console.log(responseData, 'lime273');
-  //       console.log(responseData?.data?.work_order_id, 'lineakjsgjhasf');
-  //       let newWoId = responseData?.data?.work_order_id;
-  //       if (responseData?.success) {
-  //         // console.log(responseData.data.work_order_id, 'line272');
-  //         let DuplicateRes = await workorderListAsync(newWoId);
-
-  //         DuplicateRes = JSON.parse(DuplicateRes);
-  //         console.log(DuplicateRes, 'DuplicateRes');
-  //         const respr = await insertOrReplaceBulkObjects(DuplicateRes.data);
-  //         console.log(respr, 'line28266');
-  //         handleDuplicateModal();
-
-  //         SubNavigation({
-  //           to: TOP_TABS_NAVIGATION,
-  //           screen: Strings.DETAILS,
-  //           params: {
-  //             sono: newWoId,
-  //             interfacenumber: newWoId,
-  //             custNo: cID,
-  //             customerName: 'sudheer',
-  //             customerDesc: '',
-  //             jobStatus: 'To Do',
-  //             // cookies: params?.cookies,
-  //             // attachment: item?.attachments,
-  //             // woObject: responseData?.data?.WorkOrderData?.data,
-  //             // duplicateWoData: responseData?.data,
-  //           },
-  //           navigation: navigation,
-  //         });
-  //       } else {
-  //       }
-  //       // if (responseData?.success === true) {
-  //       //   await DbWorkOrderDuplicate(
-  //       //     responseData?.data?.WorkOrderData?.data,
-  //       //     cID,
-  //       //   );
-  //       //   await insertAssignments(
-  //       //     responseData?.data?.WorkOrderData?.data?.assignmentData,
-  //       //   );
-  //       //   await insertWorkflowDataDuplicate(responseData?.data?.workflowData);
-  //       //   await insertEquipmentDuplicateWoCreate(
-  //       //     responseData?.data?.equipmentsResponse || [],
-  //       //     [{transaction_id: 0}], // Ensure proper format
-  //       //     '',
-  //       //     responseData?.data?.WorkOrderData?.data?.work_order_id || 0,
-  //       //     null,
-  //       //   );
-  //       //   handleDuplicateModal();
-
-  //       //   SubNavigation({
-  //       //     to: TOP_TABS_NAVIGATION,
-  //       //     screen: Strings.DETAILS,
-  //       //     params: {
-  //       //       sono: responseData?.data?.WorkOrderData?.data?.work_order_id,
-  //       //       interfacenumber:
-  //       //         responseData?.data?.WorkOrderData?.data?.interface_number,
-  //       //       custNo: responseData?.data?.WorkOrderData?.data?.customer_id,
-  //       //       customerName: responseData?.data?.WorkOrderData?.data?.name,
-  //       //       customerDesc: '',
-  //       //       jobStatus: responseData?.data?.WorkOrderData?.data?.status,
-  //       //       // cookies: params?.cookies,
-  //       //       // attachment: item?.attachments,
-  //       //       woObject: responseData?.data?.WorkOrderData?.data,
-  //       //       duplicateWoData: responseData?.data,
-  //       //     },
-  //       //     navigation: navigation,
-  //       //   });
-  //       // }
-  //     }}catch(error){
-
-  //     }finally{
-  //       setLoading(false)
-  //     }
-  //   };
   const handleConform = async () => {
-    setLoading(true); // Start loading
+    if (techUserId.length === 0) {
+      Alert.alert(
+        'Technician Required',
+        'You must select at least one technician before duplicating the work order.',
+      );
+      return;
+    }
+    setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const Today = new Date();
@@ -359,40 +171,37 @@ const DuplicateWoCreationModal = ({
         workorder_id: `${cID}`,
         workorders_workflow: woWf,
         technician_id: techUserId.map(String),
+        // technician_id: `${101}`,
         equipments: eqId,
       };
-
+      console.log(data, 'line179');
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
-        console.log(responseData, 'lime273');
-
+        console.log(responseData, 'lime1898');
         if (responseData?.success) {
           const newWoId = responseData?.data?.work_order_id;
-          console.log(newWoId, 'lineakjsgjhasf');
-
           const duplicateRes = await workorderListAsync(newWoId);
           const parsedRes = JSON.parse(duplicateRes);
-          console.log(parsedRes, 'DuplicateRes');
-
+          console.log(parsedRes, 'lineak189');
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
-          console.log(respr, 'line28266');
 
-          handleDuplicateModal();
-
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            screen: Strings.DETAILS,
-            params: {
-              sono: newWoId,
-              interfacenumber: newWoId,
-              custNo: cID,
-              customerName: 'sudheer',
-              customerDesc: '',
-              jobStatus: 'To Do',
-            },
-            navigation: navigation,
-          });
+          if (respr) {
+            handleDuplicateModal();
+            SubNavigation({
+              to: TOP_TABS_NAVIGATION,
+              screen: Strings.DETAILS,
+              params: {
+                sono: newWoId,
+                interfacenumber: newWoId,
+                custNo: customerId,
+                customerName: customerDetails.name,
+                customerDesc: totalItem.description,
+                jobStatus: totalItem.status,
+              },
+              navigation: navigation,
+            });
+          }
         } else {
           console.error('Failed to create duplicate work order', responseData);
         }
@@ -834,11 +643,13 @@ const DuplicateWoCreationModal = ({
                               disabled={false}
                               value={selectedEquip.includes(item)}
                               onValueChange={value => {
+                                console.log(item, 'line9898', eqId);
                                 const updatedSelection = value
                                   ? [...selectedEquip, item]
                                   : selectedEquip.filter(
                                       selected => selected !== item,
                                     );
+
                                 setSelectedEquip(updatedSelection);
                               }}
                             />
