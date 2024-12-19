@@ -233,12 +233,12 @@ const Loginstyles = StyleSheet.create({
   },
   bodyfogetContainer: {
     backgroundColor: Colors.white,
-    // justifyContent: 'center',
+    justifyContent: 'center',
     alignItems: 'center',
     // width: SearchDimensions.WIDTH2,
     // alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    justifyContent: 'center',
+    // justifyContent: 'center',
   },
   activityIndicator: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -306,6 +306,15 @@ const Loginstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
+  },
+  loginResetInputBox: {
+    marginTop: 10,
+
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+    justifyContent: 'center',
   },
   resetPasswordButton: {
     marginTop: UpdateAppModal.MARGINTOP5,

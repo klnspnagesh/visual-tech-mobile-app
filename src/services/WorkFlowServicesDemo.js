@@ -1,5 +1,6 @@
 import {Platform} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
+import {v4 as uuidv4} from 'uuid';
 
 const {default: db} = require('../sqlDatabase/SqliteMainDb');
 
@@ -68,12 +69,16 @@ const generateUuid = async () => {
   const hours = now.getHours();
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
+  const milliseconds = now.getMilliseconds();
   let res = await DeviceInfo.getUniqueId();
   // UUID format: device id, dd-mm-yy, hr-min-sec
   if (Platform.OS === 'ios') {
     res = res.replace(/-/g, '');
   }
-  return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+  // return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+
+  const baseUuid = uuidv4();
+  return `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };
 
 async function addWorkflow(data, token, uuid, sono) {
@@ -101,12 +106,14 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          let uuid_workflowstepresults;
-          do {
-            uuid_workflowstepresults = await generateUuid();
-          } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
+          // let uuid_workflowstepresults;
+          // do {
+          //   uuid_workflowstepresults = await generateUuid();
+          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
-          uuidSet.add(uuid_workflowstepresults);
+          // uuidSet.add(uuid_workflowstepresults);
+
+          const uuid_workflowstepresults = await generateUuid();
 
           return {
             sponsor_id: token.sponsor,

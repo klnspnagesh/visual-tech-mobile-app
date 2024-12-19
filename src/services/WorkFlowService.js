@@ -1206,20 +1206,23 @@ export const getEquipmentLibrary = async equipmentId => {
 export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const updateStepobj = {
+      woWorkflowid: woWorkflowid,
+      wostepId: wostepId,
+      type: type ? type : 0,
+    };
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
-        APIMETHODS.GET,
-        DEV_NINEPACK_URL +
-          `/workorder_workflow/upDateStep/${woWorkflowid}/${wostepId}/${
-            type ? type : 0
-          }`,
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
+        JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
       .then(resJson => {

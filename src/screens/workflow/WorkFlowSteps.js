@@ -831,22 +831,40 @@ const WorkFlowSteps = ({
   };
 
   const editNoteForStepSoftReload = async (
-    noteId,
+    target,
     reference_id,
     reference_type,
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
-    item.notes.workorder_workflow_step_notes[0] = newContent;
-
-    await updateNoteByIdsInLocal(
-      noteId,
-      reference_id,
-      reference_type,
-      newContent?.notes,
-    );
-    setSelectedNoteId2(noteId);
+    item.notes.workorder_workflow_step_notes[0] = internetConnection
+      ? newContent
+      : target;
+    // await updateNoteByIdsInLocal(
+    //   noteId,
+    //   reference_id,
+    //   reference_type,
+    //   newContent?.notes,
+    // );
+    // setSelectedNoteId2(noteId);
+    setSelectedNoteId2(target?.note_id ? target?.note_id : target);
   };
+  //   noteId,
+  //   reference_id,
+  //   reference_type,
+  //   newContent,
+  // ) => {
+  //   // item.notes.workorder_workflow_step_notes =
+  //   item.notes.workorder_workflow_step_notes[0] = newContent;
+
+  //   await updateNoteByIdsInLocal(
+  //     noteId,
+  //     reference_id,
+  //     reference_type,
+  //     newContent?.notes,
+  //   );
+  //   setSelectedNoteId2(noteId);
+  // };
 
   const addNoteForStepSoftReload = async res => {
     if (!internetConnection) {
@@ -1635,7 +1653,7 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required ? (
+                  {/* {item?.image_required ? (
                     <TouchableOpacity onPress={handleAttachModal}>
                       {item.attachment_list.length === 0 ? (
                         <View style={WorkFlowStyles.userIconView}>
@@ -1677,7 +1695,7 @@ const WorkFlowSteps = ({
                         </View>
                       )}
                     </TouchableOpacity>
-                  )}
+                  )} */}
 
                   <View>
                     {localdbnotes?.length === 0 ? (
