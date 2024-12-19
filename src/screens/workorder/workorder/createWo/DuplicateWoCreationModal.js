@@ -170,7 +170,7 @@ const DuplicateWoCreationModal = ({
       const data = {
         workorder_id: `${cID}`,
         workorders_workflow: woWf,
-        technician_id: techUserId.map(String),
+        technician_code: techUserId.map(String),
         // technician_id: `${101}`,
         equipments: eqId,
       };
@@ -197,7 +197,7 @@ const DuplicateWoCreationModal = ({
                 custNo: customerId,
                 customerName: customerDetails.name,
                 customerDesc: totalItem.description,
-                jobStatus: totalItem.status,
+                jobStatus: 'To Do',
               },
               navigation: navigation,
             });
