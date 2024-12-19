@@ -525,7 +525,7 @@ const AddEditNote = ({navigation, route}) => {
           // );
 
           const target = res?.data?.notesResponse;
-          editNoteForStepSoftReload(
+          route.params.editNoteForStepSoftReload(
             target,
             item.reference_id,
             item.reference_type,
