@@ -324,9 +324,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-
+      console.log(createWorkOrderData, 'linekasjd');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
+      console.log(res, 'line329');
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');

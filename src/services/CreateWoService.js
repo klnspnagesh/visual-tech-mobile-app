@@ -95,7 +95,7 @@ export const createWorkOrderasync = async (
       });
 
       const responseData = await response.json();
-
+      console.log(responseData, 'line9888', obj);
       if (responseData?.success === true) {
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,

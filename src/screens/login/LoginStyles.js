@@ -110,14 +110,14 @@ const Loginstyles = StyleSheet.create({
     borderBottomRightRadius: 8,
     borderBottomLeftRadius: 8,
   },
-  forgotsigninbutton: {
+  forgotsigninbutton: orientation => ({
     marginTop: 20,
     borderBottomColor: '#E9EBEC',
     borderBottomWidth: 4,
     borderBottomRightRadius: 8,
     borderBottomLeftRadius: 8,
-    width: (WINDOWWIDTH * 90) / 100,
-  },
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+  }),
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.red2,
@@ -153,6 +153,15 @@ const Loginstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
+  customforgotButton: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+    alignSelf: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.blue7,
+    height: 40,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+  }),
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -208,7 +217,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: '30%',
+    height: '35%',
   },
 
   logoTextView: {
@@ -224,7 +233,7 @@ const Loginstyles = StyleSheet.create({
   },
   bodyfogetContainer: {
     backgroundColor: Colors.white,
-    justifyContent: 'center',
+    // justifyContent: 'center',
     alignItems: 'center',
     // width: SearchDimensions.WIDTH2,
     // alignSelf: alignProps.ITEMSCENTER,
@@ -268,7 +277,7 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    top: WINDOWHEIGHT / 3.9,
+    top: WINDOWHEIGHT / 4.7,
   },
   pinforgot: (orientation, usePasswordLogin) => ({
     marginTop: 10,
@@ -288,7 +297,7 @@ const Loginstyles = StyleSheet.create({
     marginTop: UpdateAppModal.MARGINTOP_12,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
-    marginBottom: UpdateAppModal.MARGINBOTTOM10,
+    marginBottom: UpdateAppModal.MARGINTOP30,
     color: Colors.grey12,
   }),
   loginInputBox: {
@@ -331,8 +340,9 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.ROBOTO,
     fontStyle: FontStyle.NORMAL,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    lineHeight: 14,
+    // lineHeight: 14,
     color: Colors.black3,
+    paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '5%' : '4.8%',
     flex: 0,
     flexGrow: 0,
   }),
