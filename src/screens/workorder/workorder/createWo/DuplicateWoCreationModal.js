@@ -122,7 +122,9 @@ const DuplicateWoCreationModal = ({
       return item.equipment_type;
     });
 
-    const updatedEqId = selectedEquip.map(selected => selected.equipment_id);
+    const updatedEqId = selectedEquip.map(selected =>
+      Math.trunc(selected.equipment_id),
+    );
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
@@ -168,7 +170,7 @@ const DuplicateWoCreationModal = ({
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const Today = new Date();
       const data = {
-        workorder_id: `${cID}`,
+        workorder_id: Math.trunc(`${cID}`),
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         // technician_id: `${101}`,
@@ -653,6 +655,11 @@ const DuplicateWoCreationModal = ({
 
                                 setSelectedEquip(updatedSelection);
                               }}
+                              boxType="square"
+                              onCheckColor="#fff"
+                              onFillColor="#009988"
+                              onTintColor="#009988"
+                              style={{width: 20, height: 20, marginRight: 5}}
                             />
                           </View>
 

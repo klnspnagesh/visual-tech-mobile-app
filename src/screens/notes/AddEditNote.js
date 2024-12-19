@@ -149,30 +149,30 @@ const AddEditNote = ({navigation, route}) => {
     route.params?.item,
   ]);
 
-  // useEffect(() => {
-  //   if (!isConnected) {
-  //     setDiscription(
-  //       flag ? false : route.params?.item?.content || route.params?.item?.notes,
-  //     );
-  //     setTitle(route.params?.item?.title ? route.params?.item?.title : '');
-  //     if (
-  //       isConnected === false &&
-  //       route.params?.item !== undefined &&
-  //       flag === false
-  //     ) {
-  //       setNoteId(route.params?.item?.note_id);
-  //       setNoteIdForUrl(route.params?.item?.note_id);
-  //     } else if (
-  //       isConnected === false &&
-  //       route.params?.item === undefined &&
-  //       flag === true
-  //     ) {
-  //       setNoteId(uuid);
-  //       setNoteIdForUrl(0);
-  //     } else {
-  //     }
-  //   }
-  // }, [flag, isConnected, route, uuid]);
+  useEffect(() => {
+    if (!isConnected) {
+      setDiscription(
+        flag ? false : route.params?.item?.content || route.params?.item?.notes,
+      );
+      setTitle(route.params?.item?.title ? route.params?.item?.title : '');
+      if (
+        isConnected === false &&
+        route.params?.item !== undefined &&
+        flag === false
+      ) {
+        setNoteId(route.params?.item?.note_id);
+        setNoteIdForUrl(route.params?.item?.note_id);
+      } else if (
+        isConnected === false &&
+        route.params?.item === undefined &&
+        flag === true
+      ) {
+        setNoteId(uuid);
+        setNoteIdForUrl(0);
+      } else {
+      }
+    }
+  }, [flag, isConnected, route, uuid]);
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -206,12 +206,10 @@ const AddEditNote = ({navigation, route}) => {
           const response = await addWorkFlowNotesAsync(
             noteId,
             isCustomerNotes === true ? custNo : sono,
-
             sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,
-
             requestBody,
             isCustomerNotes,
             custNo,
