@@ -799,21 +799,23 @@ const ChildrenSerisSteps = ({
   };
 
   const editNoteForStepSoftReload = async (
-    noteId,
+    target,
     reference_id,
     reference_type,
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
-    item.notes.workorder_workflow_step_notes[0] = newContent;
-
-    await updateNoteByIdsInLocal(
-      noteId,
-      reference_id,
-      reference_type,
-      newContent?.notes,
-    );
-    setSelectedNoteId2(noteId);
+    item.notes.workorder_workflow_step_notes[0] = internetConnection
+      ? newContent
+      : target;
+    // await updateNoteByIdsInLocal(
+    //   noteId,
+    //   reference_id,
+    //   reference_type,
+    //   newContent?.notes,
+    // );
+    // setSelectedNoteId2(noteId);
+    setSelectedNoteId2(target?.note_id ? target?.note_id : target);
   };
 
   const addNoteForStepSoftReload = async res => {
