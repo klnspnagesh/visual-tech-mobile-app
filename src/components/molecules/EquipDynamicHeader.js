@@ -23,6 +23,7 @@ import {
 } from '../../utils/Values';
 import {
   CREATEEQUIPMENT,
+  ENTERPIN,
   Status,
   TOP_TABS_NAVIGATION,
   Varaitions,
@@ -48,6 +49,7 @@ import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {saveFlagForTabRender} = useTabData();
@@ -107,9 +109,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
-  // const refreshnewEquipment = equipement => {
-  //   navigation.goBack();
-  // };
+  const refreshnewEquipment = equipement => {
+    navigation.goBack();
+  };
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
