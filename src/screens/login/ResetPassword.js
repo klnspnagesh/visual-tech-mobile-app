@@ -24,7 +24,7 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {AZURE_SHAREURL} from '../../utils/constants';
+import {AZURE_SHAREURL, WINDOWWIDTH} from '../../utils/constants';
 import {Buffer} from 'buffer';
 
 const ResetPassword = ({navigation}) => {
@@ -168,29 +168,31 @@ const ResetPassword = ({navigation}) => {
   const renderSubmitContent = () => {
     return (
       <>
-        <View style={LoginStyles.loginInputBox}>
-          <CustomTextInput
-            style={LoginStyles.customTIResetstyle(fontSize)}
-            placeholder={Strings.ENTERUSERNAME}
-            inputStyle={LoginStyles.inputStyle(fontSize)}
-            onChangeText={text => {
-              userVerifyRef.current.newName = text;
-              setisValid(false);
-            }}
-            imageurl={require('../../assets/Images/user.png')}
-          />
-        </View>
-        <View style={LoginStyles.loginInputBox}>
-          <CustomTextInput
-            style={LoginStyles.customTIResetstyle(fontSize)}
-            placeholder={Strings.ENTEREMAIL}
-            inputStyle={LoginStyles.inputStyle(fontSize)}
-            onChangeText={text => {
-              userVerifyRef.current.newEmail = text;
-              setisValid(false);
-            }}
-            imageurl={require('../../assets/Images/user.png')}
-          />
+        <View style={{width: (WINDOWWIDTH * 90) / 100}}>
+          <View style={LoginStyles.loginInputBox}>
+            <CustomTextInput
+              style={LoginStyles.customTIResetstyle(fontSize)}
+              placeholder={Strings.ENTERUSERNAME}
+              inputStyle={LoginStyles.inputStyle(fontSize)}
+              onChangeText={text => {
+                userVerifyRef.current.newName = text;
+                setisValid(false);
+              }}
+              imageurl={require('../../assets/Images/user.png')}
+            />
+          </View>
+          <View style={LoginStyles.loginInputBox}>
+            <CustomTextInput
+              style={LoginStyles.customTIResetstyle(fontSize)}
+              placeholder={Strings.ENTEREMAIL}
+              inputStyle={LoginStyles.inputStyle(fontSize)}
+              onChangeText={text => {
+                userVerifyRef.current.newEmail = text;
+                setisValid(false);
+              }}
+              imageurl={require('../../assets/Images/user.png')}
+            />
+          </View>
         </View>
 
         <View>
@@ -201,7 +203,7 @@ const ResetPassword = ({navigation}) => {
               style={{marginTop: 4}}
             />
           ) : (
-            <View style={LoginStyles.signinbutton}>
+            <View style={LoginStyles.forgotsigninbutton}>
               <CustomButton
                 btnStyle={LoginStyles.customButton}
                 text={Strings.SUBMIT}
@@ -283,15 +285,26 @@ const ResetPassword = ({navigation}) => {
           barStyle={Strings.DARKCONTENT}
         />
         <LoginHeader />
-        <View style={LoginStyles.bodyContainer}>
+
+        <View style={LoginStyles.bodyfogetContainer}>
           <CustomText
+            txtStyle={LoginStyles.forgotText(fontSize)}
+            text={'Reset  Password'}
+            // text={Strings.WELCOME}
+          />
+          <CustomText
+            txtStyle={LoginStyles.signintocontinue(fontSize)}
+            text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
+          />
+          <View />
+          {/* <CustomText
             txtStyle={LoginStyles.welcomeText(fontSize)}
             text={Strings.WELCOME}
           />
           <CustomText
             txtStyle={LoginStyles.signintocontinue(fontSize)}
             text={Strings.PLEASEFILLYOUREMAILBELOWFORUPDATE}
-          />
+          /> */}
           <View />
           <View style={LoginStyles.errorTextView}>
             {emailError ? (

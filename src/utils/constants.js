@@ -479,6 +479,7 @@ export const EquipmentWorkFlows_Values = {
   YesNo_Selection: 'Yes/No Selection',
   Static_SONO: '1752',
   Static_custNo: '135',
+  Attach_Content: 'Attach Content',
 };
 
 export const Mediacenter_values = {

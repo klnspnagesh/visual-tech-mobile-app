@@ -439,7 +439,10 @@ const DetailHeaderModal = ({
 
                 <View style={DetailModalStyles.headerModal}>
                   <TouchableOpacity
-                    onPress={() => shareFun(item)}
+                    onPress={() => {
+                      shareFun(item);
+                      handleWorkFlowHeaderModal();
+                    }}
                     style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.SHARESOCIAL}

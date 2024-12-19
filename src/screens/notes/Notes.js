@@ -35,7 +35,7 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
-import {ADDEDITNOTE, notesTagsTypes} from '../../utils/constants';
+import {ADDEDITNOTE, notesTagsTypes, WINDOWWIDTH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -299,7 +299,7 @@ const Notes = ({route, navigation}) => {
     });
   }, [sono]);
 
-  const handleCustSelectedNoteId = noteObj => {
+  const handleCustSelectedNoteId = (noteObj, isEdited) => {
     // setLoading(true);
 
     const targetObj = {
@@ -318,7 +318,21 @@ const Notes = ({route, navigation}) => {
       note_id: noteObj?.id,
     };
     setSelectedNoteId2(noteObj?.id);
-    setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
+    if (isEdited) {
+      const updatedNoteList = serviceOrderNotes.map(note => {
+        if (note.note_id.toString() === noteObj?.id.toString()) {
+          return {...note, notes: noteObj?.notes}; // Replace the old note with the edited instantNote
+        } else {
+          return note;
+        }
+      });
+
+      setServiceOrderNotes(updatedNoteList);
+    } else {
+      setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
+    }
+    // setSelectedNoteId2(noteObj?.id);
+    // setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
     // setLoading(false);
 
     // setSelectedNoteId2(noteId);
@@ -478,13 +492,33 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
-              {/* {`${Strings.WORKORDER3}${sono}`} */}
+            {/* <Text numberOfLines={1} style={styles.workOrderText(fontSize)}> */}
+            {/* {`${Strings.WORKORDER3}${sono}`} */}
 
-              {isCustomerNotes === true
+            {isCustomerNotes === true ? (
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  numberOfLines={1}
+                  style={styles.custname(fontSize)}>{`${customerName} `}</Text>
+                <Text
+                  style={styles.workOrderText(
+                    fontSize,
+                  )}>{`#${route?.params?.custNo}`}</Text>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  numberOfLines={1}
+                  style={styles.workOrderText(
+                    fontSize,
+                  )}>{`${Strings.WORKORDER3}${sono}`}</Text>
+              </View>
+            )}
+
+            {/* {isCustomerNotes === true
                 ? `${customerName} #${route?.params?.custNo}`
-                : `${Strings.WORKORDER3}${sono}`}
-            </Text>
+                : `${Strings.WORKORDER3}${sono}`} */}
+            {/* </Text> */}
           </View>
           <View>
             <Text
@@ -537,6 +571,7 @@ const Notes = ({route, navigation}) => {
               handleinstantNotePush={handleinstantNotePush}
               isDetailsNotes={isDetailsNotes}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+              handleCustomerSelectedNoteId={handleCustSelectedNoteId}
               numberOfLinesTwo={false}
             />
           )}
@@ -565,6 +600,20 @@ export default Notes;
 
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
+    // width: (WINDOWWIDTH * 80) / 100,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    // marginTop: 2,
+  }),
+  custname: fontSize => ({
+    width: (WINDOWWIDTH * 60) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,

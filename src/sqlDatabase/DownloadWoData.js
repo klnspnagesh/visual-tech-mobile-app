@@ -60,11 +60,9 @@ const executeSql = (query, params = []) => {
         query,
         params,
         (_, result) => {
-          console.log(result, 'linejshdjsad');
           resolve(result);
         },
         (_, error) => {
-          console.log(error, 'line6767');
           reject(error);
         },
       );

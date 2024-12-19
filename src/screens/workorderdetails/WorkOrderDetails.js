@@ -619,7 +619,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       notesTagsTypes?.work_order,
       sono,
     );
-    setIsInMemoryBoard(flag);
+    flag && setIsInMemoryBoard(flag);
   };
 
   // useEffect(() => {

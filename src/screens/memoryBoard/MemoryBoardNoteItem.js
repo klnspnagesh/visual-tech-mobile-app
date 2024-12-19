@@ -498,10 +498,22 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
   };
 
   const reference_type = [
-    {id: 10, imageUrl: require('../../assets/Images/contacts.png')}, //customer
-    {id: 100, imageUrl: require('../../assets/Images/filerromdoc.png')}, //workorder
-    {id: 11, imageUrl: require('../../assets/Images/inkedEqpt.png')}, //eqpt
-    {id: 101, imageUrl: require('../../assets/Images/focusWrench.png')}, //workflow
+    {
+      id: notesTagsTypes.customer,
+      imageUrl: require('../../assets/Images/contactsImage.jpg'),
+    }, //customer
+    {
+      id: notesTagsTypes.work_order,
+      imageUrl: require('../../assets/Images/filerromdoc.png'),
+    }, //workorder
+    {
+      id: notesTagsTypes.equipment,
+      imageUrl: require('../../assets/Images/inkedEqpt.png'),
+    }, //eqpt
+    {
+      id: notesTagsTypes.work_order_work_flow,
+      imageUrl: require('../../assets/Images/focusWrench.png'),
+    }, //workflow
   ];
 
   return (

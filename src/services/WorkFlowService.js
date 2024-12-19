@@ -1002,44 +1002,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
   });
 };
 
-// export const insertWorkOrderStepData = async (data) => {
-//   console.log(data,"uuui999t")
-//   try {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-//         [
-//           data?.work_order_workflow_step_id,
-//           data?.work_order_id,
-//           data?.workflow_step_id,
-//           data?.content_note,
-//           data?.attachment_id_list,
-//           data?.created_by,
-//           data?.modified_by,
-//           data?.created_date,
-//           data?.modified_date,
-//           data?.sponsor_id,
-//           data?.work_order_workflow_id,
-//           data?.choice_result,
-//           data?.step_complete,
-//           data?.line_number,
-//           data?.workflow_id,
-//         ],
-//         (_tx, result) => {
-//           if (result.rowsAffected > 0) {
-//             console.log('Insertion successful:', result);
-//           }
-//         },
-//         error => {
-//           console.error('Error during insertion:', error);
-//         }
-//       );
-//     });
-//   } catch (error) {
-//     console.error('Transaction error:', error);
-//   }
-// };
-
 export const insertWorkOrderStepData = async dataArray => {
   // Create an array to hold promises for each insertion
   const promises = dataArray.map(data => {

@@ -96,6 +96,7 @@ export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
             for (let i = 0; i < res.rows.length; i++) {
               woWorkflowResponse.push(res.rows.item(i));
             }
+
             resolve(woWorkflowResponse);
           },
           (_, error) => {

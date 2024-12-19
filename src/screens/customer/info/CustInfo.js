@@ -62,7 +62,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Uuid} from '../../../services/Uuid';
+import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
@@ -105,11 +105,31 @@ const CustInfo = ({route, navigation, data}) => {
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
-  const uuid = Uuid();
+  // const uuid = Uuid();
+  const uuid = useUuid();
 
   let orientation = HandleModeChange();
 
-  const handleCustomerSelectedNoteId = noteObj => {
+  // const handleCustomerSelectedNoteId = noteId => {
+  //   setSelectedNoteId2(noteId);
+  // };
+
+  const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+    const targetObj = {
+      work_order_id: noteObj?.workorder_id,
+      reference_id: noteObj?.reference_id,
+      reference_type: noteObj?.reference_type,
+      uuid_id: noteObj?.uuid_id,
+      created_date: noteObj?.created_date,
+      title: noteObj?.title,
+      modified_date: noteObj?.modified_date,
+      modified_by: noteObj?.modified_by,
+      transaction_id: noteObj?.transaction_id,
+      created_by: noteObj?.created_by,
+      notes: noteObj?.notes,
+      type: noteObj?.type,
+      note_id: noteObj?.id,
+    };
     setSelectedNoteId2(noteObj?.id);
     // setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
@@ -197,6 +217,12 @@ const CustInfo = ({route, navigation, data}) => {
             setLoading(false);
 
             setCustomerData(customerData);
+
+            let customerNotesRes = await findByCustomerId(
+              route?.params?.custItem,
+              notesTagsTypes.customer,
+            );
+            setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
@@ -1023,9 +1049,9 @@ const CustInfo = ({route, navigation, data}) => {
                         sono={route?.params?.wonum}
                         custNo={route?.params?.custItem}
                         customerName={route?.params?.custName}
-                        // handleCustomerSelectedNoteId={
-                        //   handleCustomerSelectedNoteId
-                        // }
+                        handleCustomerSelectedNoteId={
+                          handleCustomerSelectedNoteId
+                        }
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
                       />

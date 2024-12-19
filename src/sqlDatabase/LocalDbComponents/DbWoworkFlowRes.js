@@ -1195,7 +1195,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             Equipments: woEquipment,
           });
         }
-        console.log(workorderWorkflowResponse, 'line8786876');
+
         return workorderWorkflowResponse;
       }),
     );
