@@ -17,7 +17,6 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
   ADDEDITNOTE,
-  BOTTOM_TAB_NAVIGATION,
   NOTES,
   STATIC_EMIAL,
   Varaitions,
@@ -68,7 +67,6 @@ import {EventRegister} from 'react-native-event-listeners';
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
 
-  // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -100,8 +98,6 @@ const CustInfo = ({route, navigation, data}) => {
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
-  const [selectedItem, setSelectedItem] = React.useState(null);
-  const [custViewExpanded, setcustViewExpanded] = React.useState(true);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
@@ -109,10 +105,6 @@ const CustInfo = ({route, navigation, data}) => {
   const uuid = useUuid();
 
   let orientation = HandleModeChange();
-
-  // const handleCustomerSelectedNoteId = noteId => {
-  //   setSelectedNoteId2(noteId);
-  // };
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
     const targetObj = {
@@ -133,21 +125,6 @@ const CustInfo = ({route, navigation, data}) => {
     setSelectedNoteId2(noteObj?.id);
     setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
-  // React.useEffect(() => {
-  //   const fetchCustomerNotes = async () => {
-  //     try {
-  //       const customerNotesRes = await findByCustomerId(
-  //         route?.params?.custItem,
-  //         notesTagsTypes.customer,
-  //       );
-  //       setCustomerNotesData(customerNotesRes);
-  //     } catch (error) {
-  //       console.error('Error fetching customer notes:', error);
-  //     }
-  //   };
-
-  //   fetchCustomerNotes();
-  // }, [route?.params?.custItem, customerNotesData]);
 
   const funExpand = item => {
     switch (item) {
@@ -177,15 +154,10 @@ const CustInfo = ({route, navigation, data}) => {
 
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
-      // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-
       setDetailsExpanded(newStatus);
       setContactExpanded(newStatus);
       setAdditionalFields(newStatus);
       setNotesExpanded(newStatus);
-
-      // setCommunicationsExpanded(!CommunicationsExpanded);
-      // setTechniciansExpanded(!TechniciansExpanded);
     },
     [DetailsExpanded, ContactExpanded, additionalFields, NotesExpanded],
   );
@@ -311,10 +283,6 @@ const CustInfo = ({route, navigation, data}) => {
     });
   };
 
-  // React.useEffect(() => {
-  //   getMemoryInfo();
-  // }, [getMemoryInfo]);
-
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes;
@@ -328,13 +296,6 @@ const CustInfo = ({route, navigation, data}) => {
         route?.params?.custItem,
         notesTagsTypes.customer,
       );
-
-      // const flag = await findByRecordeRcentViewExists(
-      //   10,
-      //   route?.params?.custItem,
-      //   notesTagsTypes.customer,
-      //   route?.params?.wonum,
-      // );
 
       setIsInMemoryBoard(flag);
     };
@@ -353,23 +314,17 @@ const CustInfo = ({route, navigation, data}) => {
     }, [getCustomerInfo]),
   );
 
-  // const setNewContact = item => {
-  //   setcustomerAllContactsList(contactList => [item, ...contactList]);
-  // };
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => {
-      // Check if the contact with the same contact_id already exists in the list
       const contactExists = contactList.some(
         contact => contact.contact_id === item.contact_id,
       );
 
       if (contactExists) {
-        // If contact exists, replace the old contact with the updated one
         return contactList.map(contact =>
           contact.contact_id === item.contact_id ? item : contact,
         );
       } else {
-        // If contact doesn't exist, add it as a new contact
         return [item, ...contactList];
       }
     });
@@ -415,12 +370,6 @@ const CustInfo = ({route, navigation, data}) => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
   };
-  // React.useEffect(() => {
-  //   const checkMemoryBoard = async () => {
-
-  //   };
-  //   checkMemoryBoard();
-  // }, [route.params.custNo]);
 
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes =>
@@ -464,9 +413,6 @@ const CustInfo = ({route, navigation, data}) => {
                         customerData[0]?.longitude ? (
                           <TouchableOpacity
                             onPress={() =>
-                              // Linking.openURL(
-                              //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                              // )
                               Linking.openURL(
                                 `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
                               )
@@ -476,12 +422,6 @@ const CustInfo = ({route, navigation, data}) => {
                                 source={require('../../../assets/Images/Locimg.png')}
                                 style={styles.locImageStyle(iconSize)}
                               />
-                              {/* <Icon
-                            name={'location'}
-                            size={IconSizes.MEDIUM}
-                            color={Colors.shadow}
-                            style={WoDetailsStyles.iconsView}
-                          /> */}
                             </View>
                           </TouchableOpacity>
                         ) : (
@@ -517,16 +457,6 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <TouchableOpacity
                               onPress={() => {
-                                // // setSelectedItem(customerData);
-                                // const combinedData = {
-                                //   ...item,
-                                //   ...customerData[0],
-                                // };
-
-                                // setmemoryBoardNote({
-                                //   ...combinedData[0],
-                                //   type: 'CUSTOMER',
-                                // });
                                 setMemoryBoardPreview(!MemoryBoardPreview);
                               }}>
                               <Image
@@ -549,24 +479,6 @@ const CustInfo = ({route, navigation, data}) => {
                             </View>
                           </TouchableOpacity>
                         )}
-
-                        {/* <TouchableOpacity
-                      <TouchableOpacity
-                        onPress={() => {
-                          setAddMemoryBoardModalVisible(true);
-                        }}>
-                        <View style={styles.imageicons}>
-                          <Image
-                            source={require('../../../assets/Images/MBoardimg.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              tintColor: 'black',
-                              marginTop: 1,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity> */}
                       </View>
                     </View>
                   </View>
@@ -582,9 +494,6 @@ const CustInfo = ({route, navigation, data}) => {
                         width: '100%',
                         // backgroundColor: 'yellow',
                       }}>
-                      {/* <View>
-                        <Text>hi</Text>
-                      </View> */}
                       {customerData?.map((item, index) => (
                         <View>
                           <View>
@@ -679,15 +588,7 @@ const CustInfo = ({route, navigation, data}) => {
                                 (_, areaCode, prefix, lineNumber) =>
                                   `${areaCode}-${prefix}-${lineNumber}`,
                               )}
-                              {/* {item?.telephone.replace(
-                                /(\d{3})(?=\d)/g,
-                                match => match + '-',
-                              )} */}
-                              {/* {item?.telephone} */}
                             </Text>
-
-                            {/* : ''} */}
-                            {/* )} */}
                           </View>
                         </View>
                       ))}
@@ -696,21 +597,10 @@ const CustInfo = ({route, navigation, data}) => {
                   <View
                     style={{alignItems: 'flex-end', paddingRight: 8}}></View>
                   <View style={Workorderstyles.tagView}>
-                    {/* {equipTags?.slice(0, 4).map((it, index2) => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        item={data}
-                        handlerClick={handlerClick}
-                        handlerLongClick={handlerLongClick}
-                        isEquipmentTag={true}
-                      />
-                    ))} */}
                     <ScrollView
                       contentContainerStyle={{flexGrow: 1}}
-                      horizontal={false} // Allows vertical scrolling
-                      showsVerticalScrollIndicator={false} // Hide the scroll indicator
-                    >
+                      horizontal={false}
+                      showsVerticalScrollIndicator={false}>
                       <View
                         style={{
                           flexDirection: 'row',
@@ -1074,11 +964,6 @@ const CustInfo = ({route, navigation, data}) => {
               editContactModal={editContactModal}
               editData={editData}
             />
-
-            {/* <TagModal
-            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-            ColorModalVisible={ColorModalVisible}
-          /> */}
 
             <ColorModal
               handlecolorModal={() => setColorModalVisible(false)}

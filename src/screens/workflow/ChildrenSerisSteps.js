@@ -1,4 +1,4 @@
-import React, {useCallback, useState, useEffect} from 'react';
+import React, {useCallback, useState} from 'react';
 import {
   View,
   Text,
@@ -15,12 +15,6 @@ import {useIsFocused} from '@react-navigation/native';
 import {ChildrenworkflowStyles} from './ChildrenworkflowStyles';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
-import {encode} from 'base64-arraybuffer';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
 
 import {
   FlexProps,
@@ -38,7 +32,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-// import StepNotes from '../workflow/StepNotes';
+
 import {checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
@@ -50,7 +44,6 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
-  PDFVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -70,7 +63,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
-import useIsConnected from '../../components/atoms/useIsConnected';
+
 import {Buffer} from 'buffer';
 
 const DEFAULT_HEIGHT = 500;
@@ -80,10 +73,7 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {
-  PostAttachMediaAsync,
-  getWorkFlowsAsync,
-} from '../../services/WorkFlowService';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
@@ -95,26 +85,20 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-// import RNFetchBlob from 'rn-fetch-blob';
+
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
-import {HandleModeChange} from '../../utils/OrientationChange';
+
 import {useFontSize} from '../../components/FontSizeContext';
-// import NotesItem from '../workorderdetails/NotesItem';
+
 import WorkflowNoteItem from './WorkflowNoteItem';
-import {
-  addNoteByIdsInLocal,
-  updateNoteByIdsInLocal,
-  updateStepComplete,
-} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
-import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {useUuid, Uuid} from '../../services/Uuid';
+import {useUuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
-import {getWorkorderPDF} from '../../services/WorkOrderService';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -156,7 +140,6 @@ const ChildrenSerisSteps = ({
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
 
-  const [serisStepsToggle, setserisStepsToggle] = React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
@@ -189,10 +172,6 @@ const ChildrenSerisSteps = ({
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
-  const [selectedDateField, setSelectedDateField] = useState(null);
-  const [formData, setFormData] = useState({});
-  const [fields, setFields] = useState([]);
-  const [mapping, setMapping] = useState('');
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -208,8 +187,7 @@ const ChildrenSerisSteps = ({
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
-  // const [loading, setLoading] = React.useState(true);
-  // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
+
   const [checked] = React.useState(defaultChecked || false);
   let orientation = Strings.PORTRAIT;
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
@@ -227,7 +205,7 @@ const ChildrenSerisSteps = ({
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState(
     item?.attachment_list,
   );
-  // const [imageget, setimageget] = React.useState('');
+
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
@@ -239,7 +217,7 @@ const ChildrenSerisSteps = ({
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
   const [imgSrc, setImgSrc] = React.useState(null);
-  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
+
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
@@ -270,21 +248,6 @@ const ChildrenSerisSteps = ({
   // const uuid_id = Uuid();
   const uuid_id = useUuid();
   // const isConnected = useIsConnected();
-
-  const getWorkOrdersDetails = React.useCallback(async () => {
-    const responseWorkFlows = await getWorkFlowsAsync(sono);
-    const source =
-      responseWorkFlows?.data?.workorder_workflow
-        ?.find(
-          workflow =>
-            workflow?.work_order_workflow_id === item?.work_order_workflow_id,
-        )
-        ?.Workflows_steps.find(
-          step => step?.workorder_step_id === item?.workorder_step_id,
-        )?.notes?.workorder_workflow_step_notes || [];
-
-    setworkflownotes(source);
-  }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
     // Item.notes.workorder_workflow_step_notes.push(val);
@@ -338,8 +301,6 @@ const ChildrenSerisSteps = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -443,22 +404,6 @@ const ChildrenSerisSteps = ({
         };
 
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // if (res) {
-        //   setvideoModalVisible(false);
-        // }
-        //Commented code required
-        // VESDK.openEditor(uri)
-        //   .then(async result => {
-        //     try {
-        //       setPhotoObj(result);
-        //       setvideoModalVisible(false);
-        //     } catch (error) {
-        //       setPhotoObj({});
-        //       setVideoObj({});
-        //       setcameraModalVisible(false);
-        //     }
-        //   })
-        //   .catch(error => {});
       } catch (error) {}
     }
   };
@@ -508,13 +453,7 @@ const ChildrenSerisSteps = ({
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
+
     await PostAttachMediaAsync(inpObj);
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {
       updateStepComplete(item?.workorder_step_id, false);
@@ -581,12 +520,6 @@ const ChildrenSerisSteps = ({
     return chunkedArr;
   }
 
-  // const handleTextChange = (inpttext, newitem) => {
-  //   newitem.content_note = inpttext;
-
-  //   setText(inpttext);
-  // };
-
   const handleTextChange = (inpttext, newitem, inputType) => {
     newitem.content_note = inpttext;
     setText(inpttext);
@@ -612,23 +545,23 @@ const ChildrenSerisSteps = ({
     }
   };
 
-  const onSpeechStartHandler = e => {
-    setIsListening(true);
-  };
+  // const onSpeechStartHandler = e => {
+  //   setIsListening(true);
+  // };
 
-  const onSpeechRecognizedHandler = e => {
-    // Handle recognition started event
-  };
+  // const onSpeechRecognizedHandler = e => {
+  //   // Handle recognition started event
+  // };
 
-  const onSpeechResultsHandler = e => {
-    const recognizedSpeech = e.value[0];
-    setRecognizedText(recognizedSpeech);
-    setIsListening(false);
-  };
+  // const onSpeechResultsHandler = e => {
+  //   const recognizedSpeech = e.value[0];
+  //   setRecognizedText(recognizedSpeech);
+  //   setIsListening(false);
+  // };
 
-  const onSpeechErrorHandler = e => {
-    setIsListening(false);
-  };
+  // const onSpeechErrorHandler = e => {
+  //   setIsListening(false);
+  // };
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
@@ -734,33 +667,6 @@ const ChildrenSerisSteps = ({
     } catch (error) {}
   };
 
-  //commented code may required for future
-  // const openDocumentPicker = async (type, pickeritem) => {
-  //   try {
-  //     let res;
-  //     switch (type) {
-  //       case Strings.DOCPICKERTABS:
-  //         res = await DocumentPicker.pickSingle({
-  //           type: [DocumentPicker.types.images],
-  //           allowMultiSelection: false,
-  //           copyTo: 'documentDirectory',
-  //         });
-  //         if (res) {
-  //           if (res?.fileCopyUri) {
-  //             await recognizeTextFromImage(res?.fileCopyUri, pickeritem);
-  //             setpickImgSrc({uri: res?.fileCopyUri});
-  //             pickimgSrc;
-  //           } else {
-  //           }
-  //         }
-
-  //         break;
-  //       default:
-  //         break;
-  //     }
-  //   } catch (err) {}
-  // };
-
   const handleRadioButtonPress = choiceId => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
@@ -804,17 +710,10 @@ const ChildrenSerisSteps = ({
     reference_type,
     newContent,
   ) => {
-    // item.notes.workorder_workflow_step_notes =
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
-    // await updateNoteByIdsInLocal(
-    //   noteId,
-    //   reference_id,
-    //   reference_type,
-    //   newContent?.notes,
-    // );
-    // setSelectedNoteId2(noteId);
+
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
   };
 
@@ -837,15 +736,6 @@ const ChildrenSerisSteps = ({
     // await addNoteByIdsInLocal(res);
   };
 
-  // React.useEffect(() => {
-  //   const fetchData = async () => {
-  //     const user = await getUserFromStorageAsync(Strings.EMPID);
-  //     setUserId(user);
-  //   };
-
-  //   fetchData();
-  // }, []);
-
   function getShorterForm(inputField, unit) {
     if (
       mappingsMeasurement.hasOwnProperty(inputField) &&
@@ -858,8 +748,6 @@ const ChildrenSerisSteps = ({
   }
 
   const handleDateConfirm = date => {
-    // Alert.alert('dateselected');
-    // setSelectedDateField(date);
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
     addinputFunction(item, date.toLocaleDateString(), '');

@@ -455,6 +455,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                                 {data?.telephone}
                               </Text>
                               <Text
+                                numberOfLines={1}
                                 style={CreateWoUiStyles.headingEmailText(
                                   fontSize,
                                 )}>
@@ -533,8 +534,9 @@ const styles = StyleSheet.create({
   cardInnerView: {flexDirection: 'row', justifyContent: 'space-between'},
   contactsCard: {
     paddingHorizontal: 5,
-    height: 70,
+    // height: 70,
     width: '98%',
+    padding: 5,
 
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

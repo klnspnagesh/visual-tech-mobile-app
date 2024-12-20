@@ -564,6 +564,11 @@ const Notes = ({route, navigation}) => {
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               handleCustomerSelectedNoteId={handleCustSelectedNoteId}
               numberOfLinesTwo={false}
+              customerName={
+                route?.params?.custItem?.Customer?.name
+                  ? route?.params?.custItem?.Customer?.name
+                  : customerName
+              }
             />
           )}
         />

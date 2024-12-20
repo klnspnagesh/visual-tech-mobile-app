@@ -41,7 +41,8 @@ const CHAT_DETAILS = require('../../../../assets/Images/Chatbubbleimg.png');
 const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
-const CustomerContacts = ({route, navigation}) => {
+const CustomerContacts = ({route, navigation, CustomerContacts}) => {
+  console.log(CustomerContacts, 'line77676', route);
   const contextData = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [data, setData] = useState(contextData?.data);
@@ -140,7 +141,9 @@ const CustomerContacts = ({route, navigation}) => {
 
   const renderItem = ({item}) => (
     <TouchableOpacity
-      onPress={() => handleContactPress(item)}
+      onPress={() => !route.params.custinfoParam && handleContactPress(item)}
+      disabled={!!route.params.custinfoParam}
+      // onPress={() => handleContactPress(item)}
       style={{
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
