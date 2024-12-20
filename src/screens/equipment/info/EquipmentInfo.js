@@ -55,6 +55,7 @@ import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
 
 const EquipmentInfo = ({route, navigation}) => {
+  console.log(route?.params, 'alksjflksdjf');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);

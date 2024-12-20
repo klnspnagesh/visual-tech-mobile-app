@@ -31,8 +31,10 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(route, 'EquipmentCardrouteroute');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -192,10 +194,12 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
+          console.log(route, 'SubNavigationSubNavigation');
           if (route?.params?.screen !== 'INFO_CUSTOMER') {
-            // Navigate to the specified screen with the updated parameters
-            navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+            SubNavigation({
+              to: Strings.TOP_EQUIP_TABS_NAVIGATION,
               screen: Strings.EQUIPMENT_INFO,
+              navigation: navigation,
               params: {
                 equipmentName: item?.equipment_type,
                 equipmentId: item?.equipment_id,
@@ -203,6 +207,9 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 route: newBuildRoute,
                 equipObj: item,
                 editable: false,
+                pageName: route?.params?.pageName
+                  ? route?.params?.pageName
+                  : 'workorder',
                 // sono: woId,
                 sono: woId ? woId : route?.params?.sono,
                 mBoardProps,
@@ -219,6 +226,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               },
             });
           }
+          // Navigate to the specified screen with the updated parameters
         }}>
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
@@ -441,7 +449,9 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 ),
               )}
               {imageViewExpanded === true && (
-                <TouchableOpacity onPress={() => setimageViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                <TouchableOpacity
+                  onPress={() => setimageViewExpanded(false)}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <Icon
                     name="chevron-up-outline"
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -490,8 +500,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
-              // eqptType={true}
               route={route}
+              // eqptType={true}
               removeItem={removeItem}
               mBoardProps={{
                 sono: mBoardProps?.sono

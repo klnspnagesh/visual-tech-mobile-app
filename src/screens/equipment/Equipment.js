@@ -21,6 +21,7 @@ import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
+  console.log('sldjfhoeiru', route);
   const {fontSize, iconSize} = useFontSize();
   const woId = route?.params?.custId
     ? route?.params.woId

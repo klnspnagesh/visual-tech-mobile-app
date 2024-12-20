@@ -98,16 +98,15 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
-   
+
     await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
   }, []);
 
   const {handleIconStatusHide} = UseAppContext();
 
-
   useEffect(() => {
     getToken();
-    PushNotification.configure({    
+    PushNotification.configure({
       onRegister: async function (token) {
         try {
           let fcmToken = '';
@@ -154,18 +153,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
           // }
 
           if (notification.data.type === VIDEOROOM) {
-            const userId = await getUserFromStorageAsync(EMP_NAME);
-            const {roomname} = notification.data;
-            CheckPermissions(async () => {
-              const data = await generateVideoToken(userId, roomname);
-              if (data.token) {
-                const token = data.token;
-                navigation.navigate(notification.data.type, {
-                  roomname,
-                  token,
-                });
-              }
-            });
+            Alert.alert('Yet to be Implemented');
+            // const userId = await getUserFromStorageAsync(EMP_NAME);
+            // const {roomname} = notification.data;
+            // CheckPermissions(async () => {
+            //   const data = await generateVideoToken(userId, roomname);
+            //   if (data.token) {
+            //     const token = data.token;
+            //     navigation.navigate(notification.data.type, {
+            //       roomname,
+            //       token,
+            //     });
+            //   }
+            // });
           } else if (notification.data.type === CHATSCREEN) {
             SubNavigation({
               to: CHATSCREEN,
@@ -190,10 +190,9 @@ const BottomtabsNavigation = ({navigation, route}) => {
         PushNotificationIOS.presentLocalNotification({
           alertTitle: message.notification.title,
           alertBody: message.notification.body,
-          userInfo: message.data,  // Include data if needed
+          userInfo: message.data, // Include data if needed
         });
-      }
-      else{
+      } else {
         PushNotification.localNotification({
           channelId: CHANNEL_ID,
           title: message?.notification?.title,
@@ -205,7 +204,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
           invokeApp: false,
         });
       }
-     
     });
 
     firebase.messaging().onNotificationOpenedApp(async message => {
@@ -253,11 +251,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   return (
     <View style={styles.bottomTabContainer}>
-     { !Platform.OS === 'ios' && <StatusBar
-        translucent={true}
-        backgroundColor={Colors.transparent}
-        barStyle='default'
-      />}
+      {!Platform.OS === 'ios' && (
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.transparent}
+          barStyle="default"
+        />
+      )}
       <Tab.Navigator
         screenOptions={{
           tabBarLabel: '',

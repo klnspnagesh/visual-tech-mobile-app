@@ -53,6 +53,7 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
+  console.log(route, 'TopEquipTabsNavigationroute');
   const {fontSize, iconSize} = useFontSize();
   const _title =
     typeof route?.params?.params?.equipmentName === 'number'
@@ -164,7 +165,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
-        route={route.params}
+        route={route.params.params !== undefined ? route.params : route}
         navigation={navigation}
         reload={''}
         scrName={scrName}

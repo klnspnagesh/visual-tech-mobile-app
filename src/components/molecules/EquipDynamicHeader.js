@@ -115,7 +115,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-
+    console.log(route, 'handleCreateButtonparams');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -138,7 +138,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-
+    console.log(params, 'handleBackButtonparams');
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);

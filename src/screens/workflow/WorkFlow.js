@@ -1065,18 +1065,19 @@ const WorkFlow = ({
   };
 
   const handleCreateButton = item => {
+    console.log(item, 'work_order_workflow_iditem');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
-        sono: route?.params?.sono,
+        sono: Math.trunc(route?.params?.sono),
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: Math.trunc(item?.work_order_workflow_id) || 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1199,12 +1200,13 @@ const WorkFlow = ({
                                   to: ADDEQUIPMENT,
                                   navigation: navigation,
                                   params: {
-                                    sono: route.params.sono,
+                                    sono: Math.trunc(route.params.sono),
                                     jobStatus: route.params.jobStatus,
                                     custNo: route.params.custNo,
                                     customerName: route.params.customerName,
-                                    work_order_workflow_id:
+                                    work_order_workflow_id: Math.trunc(
                                       it?.work_order_workflow_id,
+                                    ),
                                     workorder_step_id: 0,
                                     pageName: 'workflows',
                                     interfacenumber:

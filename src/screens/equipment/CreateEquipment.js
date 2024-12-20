@@ -174,8 +174,10 @@ const CreateEquipment = ({route, navigation}) => {
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 
-        navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+        SubNavigation({
+          to: Strings.TOP_EQUIP_TABS_NAVIGATION,
           screen: Strings.EQUIPMENT_INFO,
+          navigation: navigation,
           params: {
             equipmentName: item?.equipment_type,
             equipmentId: item?.equipment_id,
