@@ -947,43 +947,58 @@ export const insertWorkflowDataOffline = (
   });
 };
 
-// export const insertWorkOrderStepData = async (data) => {
-//   console.log(data,"uuui999t")
-//   try {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-//         [
-//           data?.work_order_workflow_step_id,
-//           data?.work_order_id,
-//           data?.workflow_step_id,
-//           data?.content_note,
-//           data?.attachment_id_list,
-//           data?.created_by,
-//           data?.modified_by,
-//           data?.created_date,
-//           data?.modified_date,
-//           data?.sponsor_id,
-//           data?.work_order_workflow_id,
-//           data?.choice_result,
-//           data?.step_complete,
-//           data?.line_number,
-//           data?.workflow_id,
-//         ],
-//         (_tx, result) => {
-//           if (result.rowsAffected > 0) {
-//             console.log('Insertion successful:', result);
-//           }
-//         },
-//         error => {
-//           console.error('Error during insertion:', error);
-//         }
-//       );
-//     });
-//   } catch (error) {
-//     console.error('Transaction error:', error);
-//   }
-// };
+export const insertWorkflowDataDuplicate = (dataArray, steps) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // Directly map dataArray and execute SQL inside the map
+      const promises = dataArray.map(data => {
+        return new Promise((resolve, reject) => {
+          tx.executeSql(
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+            [
+              data?.WoWorkflow?.workflow_id,
+              data?.WoWorkflow?.work_order_workflow_id,
+              data?.WoWorkflow?.work_order_id,
+              data?.WoWorkflow?.sponsor_id,
+              data?.WoWorkflow?.label_workflow,
+              data?.WoWorkflow?.notes || null,
+              data?.WoWorkflow?.created_by,
+              data?.WoWorkflow?.created_date,
+              true,
+            ],
+            (tx, result) => {
+              if (result.rowsAffected > 0) {
+                insertWorkOrderStepData(data?.Steps)
+                  .then(() => {
+                    resolve('Workflow inserted successfully');
+                  })
+                  .catch(error => {
+                    console.error('Error inserting steps:', error);
+                    reject(error);
+                  });
+              } else {
+                reject('No rows were affected by the insert operation.');
+              }
+            },
+            (tx, error) => {
+              console.error('Error during workflow insert:', error);
+              reject(error);
+            },
+          );
+        });
+      });
+
+      // Wait for all insert operations to complete
+      Promise.all(promises)
+        .then(() => {
+          resolve({message: 'All data inserted successfully!'});
+        })
+        .catch(err => {
+          reject(err);
+        });
+    });
+  });
+};
 
 export const insertWorkOrderStepData = async dataArray => {
   // Create an array to hold promises for each insertion
@@ -1185,20 +1200,23 @@ export const getEquipmentLibrary = async equipmentId => {
 export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const updateStepobj = {
+      woWorkflowid: woWorkflowid,
+      wostepId: wostepId,
+      type: type ? type : 0,
+    };
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
-        APIMETHODS.GET,
-        DEV_NINEPACK_URL +
-          `/workorder_workflow/upDateStep/${woWorkflowid}/${wostepId}/${
-            type ? type : 0
-          }`,
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
+        JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
       .then(resJson => {

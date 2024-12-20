@@ -146,16 +146,39 @@ export const CreateDuplicateAsyn = async data => {
       headers: headers,
       body: JSON.stringify(data),
     });
-
-    if (!response.ok) {
-      throw new Error('error create Wo');
-    }
     const responseData = await response.json();
+
     return responseData;
   } catch (error) {
     throw error;
   }
 };
+
+// export const CreateDuplicateAsyn = async data => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const headers = {
+//       'Content-Type': 'application/json',
+//       Accept: 'application/json',
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url =
+//       'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
+//     const response = await fetch(url, {
+//       method: 'POST',
+//       headers: headers,
+//       body: JSON.stringify(data),
+//     });
+
+//     if (!response.ok) {
+//       throw new Error('error create Wo');
+//     }
+//     const responseData = await response.json();
+//     return responseData;
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);

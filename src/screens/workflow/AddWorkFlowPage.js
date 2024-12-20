@@ -96,7 +96,7 @@ import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // const {saveFlagForTabRender} = useTabData();
-  const {saveFlagForTabRender, workflows, setworkflows} = useTabData();
+  const {updateNotesByWkflwIdFun, workflows, setworkflows} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -154,6 +154,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setIndicatorLoad(true);
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
+
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
       setPreviousSelecetedWorkflows(prev);
@@ -867,6 +868,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           : workflow,
       ),
     );
+    updateNotesByWkflwIdFun(newNotes, workOrderWorkflowId);
+
     editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
       workOrderWorkflowId,
       newNotes,

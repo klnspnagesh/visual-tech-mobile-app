@@ -96,7 +96,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-            setTechData(techDetails);
+
+            setTechData(techDetails[0]);
           } else {
           }
         },
@@ -149,7 +150,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const data = await getTransactions();
     setTransData(data);
   };
-
   return (
     <ScrollView
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
@@ -183,19 +183,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-                {techData?.map(it => (
+
+                {techData &&
+                Object.keys(techData).length > 0 &&
+                techData.phone ? (
                   <View style={styles.profileView}>
-                    {/* <Text style={styles.profileInfo(fontSize)}>
-                      User ID: {techid}
-                    </Text> */}
                     <Text style={styles.profileInfo(fontSize)}>
-                      Phone Number: {it?.phone}
+                      Phone Number: {techData?.phone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Email: {it?.email}
+                      Email: {techData?.email}
                     </Text>
                   </View>
-                ))}
+                ) : null}
 
                 <ScrollView
                   scrollEnabled={
@@ -326,7 +326,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 11-12-2024 Final
+                    App Version : 19-12-2024 V2
                   </Text>
                 </View>
               </View>

@@ -34,12 +34,13 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
-import {ADDEDITNOTE, notesTagsTypes} from '../../utils/constants';
+import {ADDEDITNOTE, notesTagsTypes, WINDOWWIDTH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -55,6 +56,8 @@ const Notes = ({route, navigation}) => {
     isCustomerNotes,
     isDetailsNotes,
   } = route.params;
+
+  const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
@@ -72,7 +75,7 @@ const Notes = ({route, navigation}) => {
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
-  const [allnoteList, setallNoteList] = React.useState([]);
+  // const [allnoteList, setallNoteList] = React.useState([]);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
   const handleOpenModal = position => {
@@ -86,25 +89,67 @@ const Notes = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setallNoteList(prevNotes =>
+    setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
 
-  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
+  // const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
+  //   if (isEdited) {
+  //     setSelectedNoteId2(instantnote?.data?.note_id);
+  //     const updatedNoteList = serviceOrderNotes.map(note => {
+  //       if (note.note_id === instantnote?.data?.note_id) {
+  //         return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
+  //       } else {
+  //         return note; // Keep the note unchanged
+  //       }
+  //     });
+  //     setServiceOrderNotes(updatedNoteList);
+  //   } else {
+  //     setSelectedNoteId2(instantnote?.data?.note_id);
+  //     setServiceOrderNotes(prevNotes => [
+  //       ...prevNotes,
+  //       mapSourceToTarget(instantnote),
+  //     ]);
+  //   }
+  // };
+
+  // function mapSourceToTarget(sourceObj) {
+  //   const targetObj = {
+  //     work_order_id: sourceObj.data.work_order_id,
+  //     reference_id: sourceObj.data.reference_id,
+  //     reference_type: sourceObj.data.reference_type,
+  //     uuid_id: sourceObj.data.uuid_id,
+  //     created_date: sourceObj.data.created_date,
+  //     title: sourceObj.data.title,
+  //     modified_date: sourceObj.data.modified_date,
+  //     modified_by: sourceObj.data.modified_by,
+  //     transaction_id: sourceObj.data.transaction_id,
+  //     created_by: sourceObj.data.created_by,
+  //     notes: sourceObj.data.notes,
+  //     type: sourceObj.data.type,
+  //     note_id: sourceObj.data.note_id,
+  //   };
+  //   return targetObj;
+  // }
+
+  const handleinstantNotePush = (instantnote, isEdited) => {
+    const noteData = instantnote?.data?.note;
+
     if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.note_id);
-      const updatedNoteList = allnoteList.map(note => {
-        if (note.note_id === instantnote?.data?.note_id) {
-          return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
+      setSelectedNoteId2(noteData?.id);
+      const updatedNoteList = serviceOrderNotes.map(note => {
+        if (note.note_id.toString() === noteData?.id.toString()) {
+          return {...note, notes: noteData?.notes}; // Replace the old note with the edited instantNote
         } else {
-          return note; // Keep the note unchanged
+          return note;
         }
       });
-      setallNoteList(updatedNoteList);
+
+      setServiceOrderNotes(updatedNoteList);
     } else {
-      setSelectedNoteId2(instantnote?.data?.note_id);
-      setallNoteList(prevNotes => [
+      setSelectedNoteId2(noteData?.id);
+      setServiceOrderNotes(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -112,20 +157,21 @@ const Notes = ({route, navigation}) => {
   };
 
   function mapSourceToTarget(sourceObj) {
+    const noteData = sourceObj.data.note;
     const targetObj = {
-      work_order_id: sourceObj.data.work_order_id,
-      reference_id: sourceObj.data.reference_id,
-      reference_type: sourceObj.data.reference_type,
-      uuid_id: sourceObj.data.uuid_id,
-      created_date: sourceObj.data.created_date,
-      title: sourceObj.data.title,
-      modified_date: sourceObj.data.modified_date,
-      modified_by: sourceObj.data.modified_by,
-      transaction_id: sourceObj.data.transaction_id,
-      created_by: sourceObj.data.created_by,
-      notes: sourceObj.data.notes,
-      type: sourceObj.data.type,
-      note_id: sourceObj.data.note_id,
+      work_order_id: noteData.workorder_id,
+      reference_id: noteData.reference_id,
+      reference_type: noteData.reference_type,
+      uuid_id: noteData.uuid_id,
+      created_date: noteData.created_date,
+      title: noteData.title,
+      modified_date: noteData.modified_date,
+      modified_by: noteData.modified_by,
+      transaction_id: noteData.transaction_id,
+      created_by: noteData.created_by,
+      notes: noteData.notes,
+      type: noteData.type,
+      note_id: noteData.id,
     };
     return targetObj;
   }
@@ -238,7 +284,7 @@ const Notes = ({route, navigation}) => {
             }
 
             setNoteListforFilter(detailnotes);
-            setallNoteList(detailnotes);
+            setServiceOrderNotes(detailnotes);
             // setLoading(false);
           } else {
           }
@@ -250,7 +296,7 @@ const Notes = ({route, navigation}) => {
     });
   }, [sono]);
 
-  const handleCustSelectedNoteId = noteObj => {
+  const handleCustSelectedNoteId = (noteObj, isEdited) => {
     // setLoading(true);
 
     const targetObj = {
@@ -269,7 +315,21 @@ const Notes = ({route, navigation}) => {
       note_id: noteObj?.id,
     };
     setSelectedNoteId2(noteObj?.id);
-    setallNoteList(prevNotes => [targetObj, ...prevNotes]);
+    if (isEdited) {
+      const updatedNoteList = serviceOrderNotes.map(note => {
+        if (note.note_id.toString() === noteObj?.id.toString()) {
+          return {...note, notes: noteObj?.notes}; // Replace the old note with the edited instantNote
+        } else {
+          return note;
+        }
+      });
+
+      setServiceOrderNotes(updatedNoteList);
+    } else {
+      setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
+    }
+    // setSelectedNoteId2(noteObj?.id);
+    // setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
     // setLoading(false);
 
     // setSelectedNoteId2(noteId);
@@ -288,7 +348,7 @@ const Notes = ({route, navigation}) => {
               detailnotes.push(results.rows.item(i));
             }
 
-            setallNoteList(detailnotes);
+            setServiceOrderNotes(detailnotes);
             // setLoading(false);
           } else {
           }
@@ -302,14 +362,19 @@ const Notes = ({route, navigation}) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      if (!allnoteList.length) {
+      if (!serviceOrderNotes.length) {
         if (custnotes) {
           getcustomerpageNotes();
         } else {
           getdetailspageNotes();
         }
       }
-    }, [custnotes, getcustomerpageNotes, getdetailspageNotes, allnoteList]),
+    }, [
+      custnotes,
+      getcustomerpageNotes,
+      getdetailspageNotes,
+      serviceOrderNotes,
+    ]),
   );
 
   // useFocusEffect(
@@ -357,7 +422,7 @@ const Notes = ({route, navigation}) => {
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText(fontSize)}>
-              Notes ({allnoteList?.length})
+              Notes ({serviceOrderNotes?.length})
             </Text>
           </View>
 
@@ -397,6 +462,7 @@ const Notes = ({route, navigation}) => {
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
+                  isEdited: false,
                   identifier: isCustomerNotes,
                   isDetailsNotes: isDetailsNotes,
                   // custnotes: true,
@@ -417,13 +483,33 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
-              {/* {`${Strings.WORKORDER3}${sono}`} */}
+            {/* <Text numberOfLines={1} style={styles.workOrderText(fontSize)}> */}
+            {/* {`${Strings.WORKORDER3}${sono}`} */}
 
-              {isCustomerNotes === true
+            {isCustomerNotes === true ? (
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  numberOfLines={1}
+                  style={styles.custname(fontSize)}>{`${customerName} `}</Text>
+                <Text
+                  style={styles.workOrderText(
+                    fontSize,
+                  )}>{`#${route?.params?.custNo}`}</Text>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  numberOfLines={1}
+                  style={styles.workOrderText(
+                    fontSize,
+                  )}>{`${Strings.WORKORDER3}${sono}`}</Text>
+              </View>
+            )}
+
+            {/* {isCustomerNotes === true
                 ? `${customerName} #${route?.params?.custNo}`
-                : `${Strings.WORKORDER3}${sono}`}
-            </Text>
+                : `${Strings.WORKORDER3}${sono}`} */}
+            {/* </Text> */}
           </View>
           <View>
             <Text
@@ -456,12 +542,12 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.flaListView}>
-        {/* {allnoteList ? ( */}
+        {/* {serviceOrderNotes ? ( */}
         <FlatList
-          data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}
-          extraData={allnoteList}
+          data={serviceOrderNotes?.sort((a, b) => b.note_id - a.note_id)}
+          extraData={serviceOrderNotes}
           keyExtractor={item => item.note_id}
-          initialNumToRender={allnoteList?.length}
+          initialNumToRender={serviceOrderNotes?.length}
           renderItem={({item}) => (
             <NotesItem
               item={item}
@@ -476,6 +562,7 @@ const Notes = ({route, navigation}) => {
               handleinstantNotePush={handleinstantNotePush}
               isDetailsNotes={isDetailsNotes}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+              handleCustomerSelectedNoteId={handleCustSelectedNoteId}
               numberOfLinesTwo={false}
             />
           )}
@@ -504,6 +591,20 @@ export default Notes;
 
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
+    // width: (WINDOWWIDTH * 80) / 100,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    // marginTop: 2,
+  }),
+  custname: fontSize => ({
+    width: (WINDOWWIDTH * 60) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,

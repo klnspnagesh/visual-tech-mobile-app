@@ -128,8 +128,45 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
   };
 
+  const handleNewTagPushFun = (tag, workorderworkflowId) => {
+    const updatedWorkflows = state.workflows.map(workflow => {
+      if (workflow.work_order_workflow_id === workorderworkflowId) {
+        const updatedTags = [tag, ...workflow.tags];
+
+        return {...workflow, tags: updatedTags};
+      }
+      return workflow;
+    });
+
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
+  const updateNotesByWkflwIdFun = (newNotes, workorderworkflowId) => {
+    const updatedWorkflows = state.workflows.map(workflow =>
+      workflow.work_order_workflow_id === workorderworkflowId
+        ? {...workflow, workflow_note: newNotes}
+        : workflow,
+    );
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
+
+  const tagUpdatedFun = value => {
+    const tagId = value?.id ? value?.id : value?.tag_id;
+    const updatedWorkflows = state.workflows.map(workflow => {
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
+    });
+    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
+  };
+
   const setServiceOrderNotes = serviceOrderNotes => {
-    dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
+    if (typeof serviceOrderNotes === 'function') {
+      dispatch({
+        type: 'SET_SERVICE_ORDER_NOTES',
+        payload: serviceOrderNotes(state.serviceOrderNotes),
+      });
+    } else {
+      dispatch({type: 'SET_SERVICE_ORDER_NOTES', payload: serviceOrderNotes});
+    }
   };
 
   const setWoDetails = woDetails => {
@@ -217,6 +254,9 @@ export const TabDataProvider = ({children}) => {
       frwdworkflowfun,
       forciblyCompletesFun,
       refreshnewEquipmentFun,
+      updateNotesByWkflwIdFun,
+      handleNewTagPushFun,
+      tagUpdatedFun,
       setWoDetails,
       setWoData,
       setWoTechinicians,

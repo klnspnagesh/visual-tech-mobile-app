@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -101,8 +102,9 @@ const WoStatusUpdateModal2 = ({
           'EventListener for work order status change',
           newstatus,
         );
-        await wostatusasync(params?.sono, newstatus);
-        updateOfflineStatus(params?.sono, newstatus);
+        // res = await wostatusasync(params?.sono, newstatus);
+
+        // updateOfflineStatus(params?.sono, newstatus);
       }
 
       if (newstatus !== 'COMPL') {

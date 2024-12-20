@@ -1161,9 +1161,10 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             woworkflowitem.workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
-            10,
-            woworkflowitem.work_order_workflow_id,
-            40,
+            10, //viewtype
+            woworkflowitem.work_order_workflow_id, //refid
+            notesTagsTypes.work_order_work_flow, //reftype
+            workOrderID,
           );
 
           workorderWorkflowResponse.push({

@@ -1,3 +1,4 @@
+import {notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const inserttaglistFn = async item => {
@@ -49,17 +50,39 @@ export const inserttaglistFn = async item => {
   return tagArray;
 };
 
+// export const gettagDetails = async (work_order_id, WoWfId) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=50',
+//         [work_order_id, WoWfId],
+//         (_, results) => {
+//           let tagsArray = [];
+//           for (let i = 0; i < results.rows.length; i++) {
+//             tagsArray.push(results.rows.item(i));
+//           }
+//           resolve(tagsArray);
+//         },
+//         (_, error) => {
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+// };
+
 export const gettagDetails = async (work_order_id, WoWfId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=50',
-        [work_order_id, WoWfId],
+        'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type= ?',
+        [work_order_id, WoWfId, notesTagsTypes.work_order_work_flow],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
+
           resolve(tagsArray);
         },
         (_, error) => {
@@ -69,7 +92,6 @@ export const gettagDetails = async (work_order_id, WoWfId) => {
     });
   });
 };
-
 export const getEquiptagDetails = async (work_order_id, eqpId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

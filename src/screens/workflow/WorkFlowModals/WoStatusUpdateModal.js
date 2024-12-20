@@ -102,8 +102,8 @@ const WoStatusUpdateModal = ({
           'EventListener for work order status change',
           newstatus,
         );
-        res = await wostatusasync(sono, newstatus);
-        updateOfflineStatus(sono, newstatus);
+        // res = await wostatusasync(sono, newstatus);
+        // updateOfflineStatus(sono, newstatus);
 
         if (newstatus === 'COMPL' && WFStatus?.workFlowStatus === false) {
           SubNavigation({
@@ -112,6 +112,7 @@ const WoStatusUpdateModal = ({
           });
           handleWorkFlowModalOpen();
         }
+        setLoading(false);
       }
       let res;
       if (newstatus !== 'COMPL') {

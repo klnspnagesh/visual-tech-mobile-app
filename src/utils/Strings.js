@@ -65,6 +65,7 @@ export default {
   SEND: 'Send',
   SUBMIT: 'Submit',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
+  PLEASEFILLYOUREMAILBELOWFORGOT: 'Input username and email  below.',
   PLEASEFILLYOUREMAILBELOWFORUPDATE:
     'Please fill details below for updating password.',
   RESETPASSWORD: 'Reset Password',
@@ -170,7 +171,7 @@ export default {
   NOTECONNOTBESAVEDDESC2: 'description. Please enter description or discard',
   NOTECONNOTBESAVEDDESC3: 'the note to continue.',
 
-  ECONNOTBESAVEDDESC1: 'This euipment cannot be saved without entering all',
+  ECONNOTBESAVEDDESC1: 'This equipment cannot be saved without entering all',
   ECONNOTBESAVEDDESC2: 'required fields. Please enter all or discard',
   ECONNOTBESAVEDDESC3: 'the equipment to continue.',
 

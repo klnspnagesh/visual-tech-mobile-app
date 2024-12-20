@@ -295,7 +295,7 @@ const getDateRelativeToToday = viewLimitStatus => {
   }
 };
 
-export const workorderListAsync = async () => {
+export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -319,8 +319,8 @@ export const workorderListAsync = async () => {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
     CallingType: 'TechCall',
-    // WorkOrderNo: '',
     SponsorId: Sponsor,
+    WoNo: workOrderNum ? workOrderNum : 0,
     // CompanyId: CompanyID,
   };
 

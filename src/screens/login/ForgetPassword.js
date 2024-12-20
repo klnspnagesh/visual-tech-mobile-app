@@ -21,7 +21,7 @@ import {forgetPasswordAPI} from '../../services/AuthService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {LOGIN} from '../../utils/constants';
+import {LOGIN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 
 const ForgetPassword = ({navigation}) => {
@@ -103,91 +103,114 @@ const ForgetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView>
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
       <KeyboardAvoidingView style={LoginStyles.mainView}>
         <StatusBar
           translucent={true}
           backgroundColor={Colors.blue7}
           barStyle={Strings.DARKCONTENT}
         />
-
         <LoginHeader />
-
-        <View style={LoginStyles.bodyContainer}>
-          <CustomText
-            txtStyle={LoginStyles.welcomeText(fontSize)}
-            text={Strings.WELCOME}
-          />
-          <CustomText
-            txtStyle={LoginStyles.signintocontinue(fontSize)}
-            text={Strings.PLEASEFILLYOUREMAILBELOW}
-          />
-          <View />
-
-          <View style={LoginStyles.errorTextView}>
-            {emailError ? (
-              <CustomText
-                txtStyle={LoginStyles.errorText(fontSize)}
-                text={emailError}
-              />
-            ) : isValid && username.length === 0 && userEmail.length === 0 ? (
-              <CustomText
-                txtStyle={LoginStyles.errorText(fontSize)}
-                text={Strings.REQUIRED_FIELDS}
-              />
-            ) : null}
-          </View>
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.USER_NAME}
-              value={username}
-              inputStyle={LoginStyles.inputStyle(fontSize)}
-              onChangeText={text => handleFieldChange(text, 'username')}
-              imageurl={require('../../assets/Images/user.png')}
+        <View style={LoginStyles.container}>
+          <View style={LoginStyles.bodyfogetContainer}>
+            <CustomText
+              txtStyle={LoginStyles.forgotText(fontSize)}
+              text={'Forgot  Password'}
+              // text={Strings.WELCOME}
             />
-          </View>
-
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIResetstyle(fontSize)}
-              placeholder={Strings.FORGOTEMAIL}
-              value={userEmail} // Corrected to use `userEmail`
-              inputStyle={LoginStyles.inputStyle(fontSize)}
-              onChangeText={text => handleFieldChange(text, 'email')}
-              imageurl={require('../../assets/Images/user.png')}
+            <CustomText
+              txtStyle={LoginStyles.signintocontinue(fontSize)}
+              text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
             />
-          </View>
-          <View>
-            <View>
-              {loading ? (
-                <ActivityIndicator
-                  size="large"
-                  color={Colors.blue7}
-                  style={{marginTop: 4}}
+            <View />
+
+            <View style={LoginStyles.errorTextView}>
+              {emailError ? (
+                <CustomText
+                  txtStyle={LoginStyles.errorText(fontSize)}
+                  text={emailError}
                 />
-              ) : (
-                <View style={LoginStyles.signinbutton}>
-                  <CustomButton
-                    btnStyle={LoginStyles.customButton}
-                    text={Strings.SEND}
-                    textStyle={LoginStyles.buttonText(fontSize)}
-                    onClick={handleSendPress}
-                  />
-                </View>
-              )}
+              ) : isValid && username.length === 0 && userEmail.length === 0 ? (
+                <CustomText
+                  txtStyle={LoginStyles.errorText(fontSize)}
+                  text={Strings.REQUIRED_FIELDS}
+                />
+              ) : null}
+            </View>
+            <View
+              style={{
+                width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+              }}>
+              <View style={LoginStyles.loginInputBox}>
+                <CustomTextInput
+                  style={LoginStyles.customTIResetstyle(fontSize)}
+                  placeholder={Strings.USER_NAME}
+                  value={username}
+                  inputStyle={LoginStyles.inputStyle(fontSize)}
+                  onChangeText={text => handleFieldChange(text, 'username')}
+                  imageurl={require('../../assets/Images/user.png')}
+                />
+              </View>
+
+              <View style={LoginStyles.loginInputBox}>
+                <CustomTextInput
+                  style={LoginStyles.customTIResetstyle(fontSize)}
+                  placeholder={Strings.FORGOTEMAIL}
+                  value={userEmail} // Corrected to use `userEmail`
+                  inputStyle={LoginStyles.inputStyle(fontSize)}
+                  onChangeText={text => handleFieldChange(text, 'email')}
+                  imageurl={require('../../assets/Images/user.png')}
+                />
+              </View>
             </View>
 
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <CustomText
-                txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
-                text={Strings.CANCEL}
-              />
-            </TouchableOpacity>
-            <CustomText
-              txtStyle={LoginStyles.copyRight(orientation, fontSize)}
-              text={Strings.COPYRIGHT}
-            />
+            <View
+              style={{
+                // backgroundColor: 'red',
+                width: '100%',
+                // paddingHorizontal: '10%',
+                // justifyContent: 'center',
+                // alignItems: 'center',
+              }}>
+              <View
+                style={{
+                  // backgroundColor: 'blue',
+                  width: '100%',
+                  // paddingHorizontal: '10%',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                {loading ? (
+                  <ActivityIndicator
+                    size="large"
+                    color={Colors.blue7}
+                    style={{marginTop: 4}}
+                  />
+                ) : (
+                  <View style={LoginStyles.forgotsigninbutton(orientation)}>
+                    <CustomButton
+                      btnStyle={LoginStyles.customButton}
+                      text={Strings.SEND}
+                      textStyle={LoginStyles.buttonText(fontSize)}
+                      onClick={handleSendPress}
+                    />
+                  </View>
+                )}
+              </View>
+              <View>
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                  <CustomText
+                    txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
+                    text={Strings.CANCEL}
+                  />
+                </TouchableOpacity>
+                <CustomText
+                  txtStyle={LoginStyles.copyRight(orientation, fontSize)}
+                  text={Strings.COPYRIGHT}
+                />
+              </View>
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>

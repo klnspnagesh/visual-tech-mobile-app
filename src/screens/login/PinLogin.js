@@ -49,7 +49,7 @@ const PinLogin = ({navigation}) => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
       setStoredPswd(pswd);
       setStoredCompanyId(company_Id);
       setStoredUser(user);
@@ -159,13 +159,24 @@ const PinLogin = ({navigation}) => {
           status={PINCodeStatus}
           touchIDDisabled={true}
           finishProcess={finishProcess}
-          buttonDeleteComponent={(eraseCharacter) => ( 
-            <TouchableOpacity style={[{ position: 'absolute', zIndex: 100, top: 60}, styles.LeftComponentText(fontSize)]} onPress={() => {eraseCharacter()}}>  
-            <Text style={[
-              styles.PinCodeColumnDeleteButton,
-              isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
-            ]}>Delete</Text> 
-            </TouchableOpacity> )}
+          buttonDeleteComponent={eraseCharacter => (
+            <TouchableOpacity
+              style={[
+                {position: 'absolute', zIndex: 100, top: 60},
+                styles.LeftComponentText(fontSize),
+              ]}
+              onPress={() => {
+                eraseCharacter();
+              }}>
+              <Text
+                style={[
+                  styles.PinCodeColumnDeleteButton,
+                  isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+                ]}>
+                Delete
+              </Text>
+            </TouchableOpacity>
+          )}
           stylePinCodeButtonCircle={styles.CodeButtonCircle}
           styleMainContainer={
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer

@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   StyleSheet,
+  RefreshControl,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -125,7 +126,10 @@ const WorkFlow = ({
     frwdworkflowfun,
     forciblyCompletesFun,
     refreshnewEquipmentFun,
+    tagUpdatedFun,
+    handleNewTagPushFun,
   } = useTabData();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -190,6 +194,7 @@ const WorkFlow = ({
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -200,6 +205,7 @@ const WorkFlow = ({
       setinternetConnection(state.isConnected);
     }
   });
+
   const uuid = useUuid();
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
@@ -221,24 +227,33 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
+  // const tagUpdated = value => {
+  //   let tagId = value?.id ? value?.id : value?.tag_id;
+  //   const updatedWorkflows = workflows.map(workflow => {
+  //     const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+  //     return {...workflow, tags: updatedTags};
+  //   });
+  //   setworkflows(updatedWorkflows);
+  //   setWorkorderworkflowId('');
+  // };
+
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
-    const updatedWorkflows = workflows.map(workflow => {
-      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-      return {...workflow, tags: updatedTags};
-    });
-    setworkflows(updatedWorkflows);
+    tagUpdatedFun(value);
     setWorkorderworkflowId('');
   };
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
+    console.log(item, 'linek267');
     let AttachContentRules = [];
-    if (item.notes.workorder_workflow_step_notes.length === 0) {
+    if (
+      item.note_required === 1 &&
+      item.notes.workorder_workflow_step_notes.length === 0
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
-    if (item.attachment_list.length === 0) {
+    if (item.image_required === 1 && item.attachment_list.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
     }
@@ -266,7 +281,15 @@ const WorkFlow = ({
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    } else if (
+    }
+    // else if (
+    //   item.type === EquipmentWorkFlows_Values.Attach_Content &&
+    //   item.attachment_list.length === 0
+    // ) {
+    //   setErrorMsgVisible(!ErrorMsgVisible);
+    //   AttachContentRules.push(EquipmentWorkFlows_Values.Attach_Content);
+    // }
+    else if (
       item.type === ContentTypes.CREATESERIES &&
       item?.children.length > 0
     ) {
@@ -298,14 +321,7 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
-    const updatedWorkflows = workflows?.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
+    handleNewTagPushFun(tag, workorderworkflowId);
     setWorkorderworkflowId('');
   };
   //code is required
@@ -498,16 +514,13 @@ const WorkFlow = ({
 
     if (parsedReturnFlag) {
       setLoading(true);
+      resetFlagForTabRender();
     }
-
-    resetFlagForTabRender();
   }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
   useFocusEffect(
     useCallback(() => {
-      if (workflows?.length === 0) {
-        checkAndUpdateData();
-      }
+      checkAndUpdateData();
     }, [workflows]),
   );
   // useEffect(() => {
@@ -797,23 +810,6 @@ const WorkFlow = ({
     );
   }
 
-  // const forwardworkflowfun = workflow => {
-  //   console.log(workflow, 'ksdjfhjsdgf');
-
-  //   setworkflows(prevWorkflows => {
-  //     console.log(prevWorkflows, 'asdljahskdjga');
-  //     const updatedWorkflows = prevWorkflows?.map(item => {
-  //       if (item?.workflow_id === workflow?.workflow_id) {
-  //         return workflow;
-  //       }
-  //       console.log(item, 'aksjdgahasdasksg');
-  //       return item;
-  //     });
-  //     console.log(updatedWorkflows, 'askdgajshgdjasfdajsg');
-  //     return updatedWorkflows;
-  //   });
-  // };
-
   const forwardworkflowfun = workflow => {
     frwdworkflowfun(workflow);
   };
@@ -895,41 +891,102 @@ const WorkFlow = ({
   //   });
   // }, [workflows]);
 
+  // const forciblyCompletesAll = async (wflows, work_order_id, status) => {
+  //   let res;
+  //   setRequiredStepExistAllModalVisible(false);
+  //   wflows.forEach(async workflow => {
+  //     if (internetConnection) {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //     } else {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //       try {
+  //         await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
+  //       } catch (error) {}
+  //     }
+
+  //     getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
+  //       .then(
+  //         flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
+  //       )
+  //       .catch();
+  //   });
+
+  //   if (internetConnection) {
+  //     await updateOfflineStatus(work_order_id, status);
+  //     res = {
+  //       success: true,
+  //       data: {wrk_ord_nbr: work_order_id, status: status},
+  //       reason: '',
+  //     };
+  //   } else {
+  //     res = await wostatusasync(work_order_id, status);
+  //     updateOfflineStatus(work_order_id, status);
+  //   }
+  //   if (res?.success) {
+  //     saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+  //     saveUserInLocalStorageAsync(status, 'PrevS');
+  //     handleWoStatusFun(res);
+  //   }
+  // };
+
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
     let res;
     setRequiredStepExistAllModalVisible(false);
-    wflows.forEach(async workflow => {
-      if (internetConnection) {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-      } else {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-        try {
+
+    // Use a for...of loop for proper handling of async operations
+    for (const workflow of wflows) {
+      try {
+        if (internetConnection) {
+          // Mark all steps complete online
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+        } else {
+          // Mark steps complete offline
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
           await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
-        } catch (error) {}
+        }
+
+        // Fetch and process steps
+        const flag = await getWorkOrderStepsBasedOnWorkflowId(
+          workflow.work_order_workflow_id,
+        );
+        if (flag) {
+          await forciblyCompletes(workflow.work_order_workflow_id);
+        }
+      } catch (error) {
+        console.error(
+          `Error processing workflow ${workflow.work_order_workflow_id}:`,
+          error,
+        );
+      }
+    }
+
+    try {
+      if (internetConnection) {
+        // Call wostatusasync in online mode
+        res = await wostatusasync(work_order_id, status);
+
+        await updateOfflineStatus(work_order_id, status); // Ensure offline status is updated too
+      } else {
+        // Handle offline case
+        await updateOfflineStatus(work_order_id, status);
+        res = {
+          success: true,
+          data: {wrk_ord_nbr: work_order_id, status: status},
+          reason: '',
+        };
       }
 
-      getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
-        .then(
-          flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
-        )
-        .catch();
-    });
-
-    if (internetConnection) {
-      await updateOfflineStatus(work_order_id, status);
-      res = {
-        success: true,
-        data: {wrk_ord_nbr: work_order_id, status: status},
-        reason: '',
-      };
-    } else {
-      res = await wostatusasync(work_order_id, status);
-      updateOfflineStatus(work_order_id, status);
-    }
-    if (res?.success) {
-      saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-      saveUserInLocalStorageAsync(status, 'PrevS');
-      handleWoStatusFun(res);
+      // Process the result
+      if (res?.success) {
+        saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+        saveUserInLocalStorageAsync(status, 'PrevS');
+        handleWoStatusFun(res);
+      }
+    } catch (error) {
+      console.error(
+        `Error updating work order ${work_order_id} status:`,
+        error,
+      );
     }
   };
 
@@ -1022,8 +1079,19 @@ const WorkFlow = ({
     });
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    // await checkAndUpdateData();
+    await getWoResponse();
+    setRefreshing(false);
+  };
+
   return (
-    <ScrollView style={WorkFlowStyles.mainView}>
+    <ScrollView
+      style={WorkFlowStyles.mainView}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
       {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -1034,7 +1102,7 @@ const WorkFlow = ({
           {workflows?.length > 0 ? (
             <View>
               {loading && <OverlayLoader visible={true} />}
-
+              {console.log(workflows, 'lineakjsdasasdasd')}
               {workflows?.map((it, index) => (
                 <View
                   key={it?.workflow_id}
@@ -1136,7 +1204,7 @@ const WorkFlow = ({
                                     interfacenumber:
                                       route.params.interfacenumber,
                                     customerDesc: route.params.customerDesc,
-                                    // type: 'Add',
+                                    type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,
                                   },

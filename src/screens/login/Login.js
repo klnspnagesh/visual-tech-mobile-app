@@ -90,7 +90,7 @@ const Login = ({navigation, EsLintIssues}) => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync('companyId');
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
       setStoredUser(user);
       setStoredPswd(pswd);
@@ -202,7 +202,7 @@ const Login = ({navigation, EsLintIssues}) => {
 
   const handleButton = async () => {
     if (
-      companyId.length === 0 ||
+      // companyId.length === 0 ||
       username.length === 0 ||
       password.length === 0
     ) {
@@ -214,7 +214,7 @@ const Login = ({navigation, EsLintIssues}) => {
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,
-          internetConnection ? companyId : storedCompanyId,
+          0, // internetConnection ? companyId : storedCompanyId,
         );
 
         if (internetConnection) {
@@ -316,9 +316,8 @@ const Login = ({navigation, EsLintIssues}) => {
             </View>
             <View />
             {isvalid === true &&
-            (companyId.length === 0 ||
-              username.length === 0 ||
-              password.length === 0) ? (
+            // companyId.length === 0 ||
+            (username.length === 0 || password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
                 <CustomText
                   txtStyle={LoginStyles.errorText(fontSize)}
@@ -336,7 +335,7 @@ const Login = ({navigation, EsLintIssues}) => {
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
-                  <CustomTextInput
+                  {/* <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.COMPANYID}
                     isCompanyIcon={true}
@@ -347,7 +346,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setisvalid(false);
                     }}
                     imageurl={require(CompanyImg)}
-                  />
+                  /> */}
                   <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}
