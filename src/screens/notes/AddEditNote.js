@@ -135,7 +135,6 @@ const AddEditNote = ({navigation, route}) => {
     setNoteCannotBeSavedModal(false);
 
     if (!isConnected) {
-      console.log('note_id>>>>>', route.params);
       setNoteId(
         route.params?.item?.note_id
           ? route.params?.item?.note_id
@@ -1035,7 +1034,10 @@ const AddEditNote = ({navigation, route}) => {
           {isDetailsNotes === true ? (
             <Text style={styles.headerWoText(fontSize, orientation)}>
               {Strings.WORKORDER3}{' '}
-              {sono || route?.params?.wonum || route?.params?.woObject?.id}
+              {sono ||
+                route?.params?.wonum ||
+                route?.params?.woObject?.id ||
+                item?.work_order_id}
             </Text>
           ) : (
             ''

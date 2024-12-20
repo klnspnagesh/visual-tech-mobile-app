@@ -12,9 +12,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {shareFun} from '../../../services/WorkOrderService';
+
 import {
-  Status,
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
@@ -94,28 +93,28 @@ const WoList = ({item, params, navigation}) => {
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
 
-  const statusStyles = () => {
-    if (item.status === Status.COMPLETED) {
-      return Workorderstyles.statusCompleted;
-    } else if (item.status === Status.IN_PROGRESS) {
-      return Workorderstyles.statusInProgress;
-    } else if (item.status === Status.TO_DO) {
-      return Workorderstyles.statusToDo;
-    } else {
-      return Workorderstyles.statusHold;
-    }
-  };
-  const statusTxtStyle = () => {
-    if (item.status === Status.COMPLETED) {
-      return Workorderstyles.statusCompletedtxt(fontSize);
-    } else if (item.status === Status.IN_PROGRESS) {
-      return Workorderstyles.statusInProgresstxt(fontSize);
-    } else if (item.status === Status.TO_DO) {
-      return Workorderstyles.statusToDotxt(fontSize);
-    } else {
-      return Workorderstyles.statusHoldtxt(fontSize);
-    }
-  };
+  // const statusStyles = () => {
+  //   if (item.status === Status.COMPLETED) {
+  //     return Workorderstyles.statusCompleted;
+  //   } else if (item.status === Status.IN_PROGRESS) {
+  //     return Workorderstyles.statusInProgress;
+  //   } else if (item.status === Status.TO_DO) {
+  //     return Workorderstyles.statusToDo;
+  //   } else {
+  //     return Workorderstyles.statusHold;
+  //   }
+  // };
+  // const statusTxtStyle = () => {
+  //   if (item.status === Status.COMPLETED) {
+  //     return Workorderstyles.statusCompletedtxt(fontSize);
+  //   } else if (item.status === Status.IN_PROGRESS) {
+  //     return Workorderstyles.statusInProgresstxt(fontSize);
+  //   } else if (item.status === Status.TO_DO) {
+  //     return Workorderstyles.statusToDotxt(fontSize);
+  //   } else {
+  //     return Workorderstyles.statusHoldtxt(fontSize);
+  //   }
+  // };
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -151,22 +150,17 @@ const WoList = ({item, params, navigation}) => {
 
             let res = await fetchSingeResultSet(filteredData);
 
-            // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
-            // Handle case when there are no results
           }
         },
-        (_, error) => {
-          // Handle SQL error
-        },
+        (_, error) => {},
       );
     });
   }, []);
 
   React.useEffect(() => {
     selectassignment();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectassignment]);
 
   const selectassignment = () => {
@@ -179,7 +173,6 @@ const WoList = ({item, params, navigation}) => {
             const data = rows.raw();
 
             setwoScheduledDate(data[0]);
-            // resolve(data);
           },
           (_, error) => {
             reject(error);
@@ -275,7 +268,7 @@ const WoList = ({item, params, navigation}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-    // }, [item?.id]);
+
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
@@ -524,9 +517,8 @@ const WoList = ({item, params, navigation}) => {
               <View>
                 <ScrollView
                   contentContainerStyle={{flexGrow: 1}}
-                  horizontal={false} // Allows vertical scrolling
-                  showsVerticalScrollIndicator={false} // Hide the scroll indicator
-                >
+                  horizontal={false}
+                  showsVerticalScrollIndicator={false}>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -702,7 +694,6 @@ const WoList = ({item, params, navigation}) => {
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(item?.attachments?.slice(6), 6).map(
                       (chunk, rowIndex) => {
-                        // Calculate the starting index for the current row
                         const startIndex = 6 + rowIndex * 6;
 
                         return (

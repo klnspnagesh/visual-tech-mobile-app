@@ -768,7 +768,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const trimmedQuery = query.trim().toLowerCase();
     const filteredOptions = trimmedQuery
       ? specificWorkFlow.filter(option =>
-          option.workflow_name.toLowerCase().includes(trimmedQuery),
+          option?.workflow_name?.toLowerCase().includes(trimmedQuery),
         )
       : specificWorkFlow;
     setFilteredWorkflows(filteredOptions);

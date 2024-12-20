@@ -1,21 +1,12 @@
 import React, {useCallback, useEffect} from 'react';
-import {
-  View,
-  StatusBar,
-  StyleSheet,
-  Image,
-  Platform,
-  Alert,
-  Text,
-  ScrollView,
-} from 'react-native';
+import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
-import JSONTree from 'react-native-json-tree';
+
 import {
   BottomTabValues,
   CHANNEL_ID,
@@ -51,13 +42,9 @@ import PushNotification, {Importance} from 'react-native-push-notification';
 import DeviceInfo from 'react-native-device-info';
 import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
-import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {insertWorkOrderOfflineDb} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import {SocketChangesFunction} from '../components/SocketChanges';
-import Toast from 'react-native-toast-message';
 
-const deviceId =
-  'dOk4zbjrToOQZ0HumKEiqg:APA91bFuXgNeq5ZbEbxpm3qHJ4k4-mNqUvzyCsIsmpJflBDh54RXWL739m0EK41V30SiH6XYRnUUkvA2csMq8j7pY0i0uBsDRanxPCfWKq7GWkSR7Y6RaNa1OQxwRTlQOnZDRXUON27Q';
+import {SocketChangesFunction} from '../components/SocketChanges';
+
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
   let orientation = HandleModeChange();

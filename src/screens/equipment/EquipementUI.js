@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   FlatList,
-  ToastAndroid,
   Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -41,19 +40,15 @@ import Colors from '../../utils/Colors';
 
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from './components/EquipDropDownAPI';
+
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
-import CameraModal from '../workflow/CameraModal';
-import CustomDropdown from './CustomDropDown';
+
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
-import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
+
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const EquipementUI = ({
@@ -75,16 +70,7 @@ const EquipementUI = ({
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
-  // const equipObject = React.useMemo(() => {
-  //   if (data?.equipObj) {
-  //     const Obj = CommonEquipObj(data?.equipObj);
-  //     setGetData(data?.equipObj);
-  //     return Obj;
-  //   } else {
-  //     setGetData({});
-  //     return {};
-  //   }
-  // }, [data?.equipObj]);
+
   const waran_date =
     equipObject?.warranty_date &&
     moment(equipObject?.warranty_date).format('YYYY-MM-DD');
@@ -167,51 +153,6 @@ const EquipementUI = ({
   const handleDatePickerModalWarranty = () => {
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
-
-  // useEffect(()=>{
-  //   if (IsConnected === true && params.type === 'Add') {
-  //     setEquipID(0);
-  //   } else if (IsConnected === false && params.type === 'Add') {
-  //     setEquipID(uuid);
-  //   } else {
-  //     setEquipID(params.equipment_id);
-  //   }
-  // },[IsConnected, equipID, params, uuid]);
-
-  // useEffect(() => {
-  //   if (IsConnected === true && params?.type === 'Add') {
-  //     setEquipID(0);
-  //   } else if (
-  //     IsConnected === false &&
-  //     params?.type === 'Add' &&
-  //     params?.equipObj?.equipment_id === undefined
-  //   ) {
-  //     setEquipID(uuid);
-  //   } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
-  //     setEquipID(params?.equipObj?.equipment_id);
-  //   } else if (
-  //     IsConnected === false &&
-  //     clientId !== '' &&
-  //     params?.type === 'Edit'
-  //   ) {
-  //     setEquipID(clientId);
-  //   } else if (
-  //     IsConnected === true &&
-  //     data?.equipObj?.equipment_id !== '' &&
-  //     params?.type === 'Edit'
-  //   ) {
-  //     setEquipID(data?.equipObj?.equipment_id);
-  //   } else {
-  //     setEquipID(params?.equipment_id);
-  //   }
-  // }, [
-  //   IsConnected,
-  //   clientId,
-  //   data?.equipObj?.equipment_id,
-  //   equipID,
-  //   params,
-  //   uuid,
-  // ]);
 
   useEffect(() => {
     if (IsConnected === true && params?.type === 'Add') {
@@ -424,42 +365,13 @@ const EquipementUI = ({
 
   const showDatePicker = (index, field_id, item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
-
-    handleAddFieldDateModal();
-    // DateTimePickerAndroid.open({
-    //   value: new Date(),
-    //   onChange: (event, date) => {
-    //     if (event.type === 'set' && date) {
-    //       // 'set' indicates the user selected a date
-    //       const formattedDate = date.toLocaleDateString(); // Format the date if needed
-    //       // setSelectedDate(formattedDate);
-    //       setAdditionalFields(prevValues => {
-    //         const updatedFields = prevValues.map(field => {
-    //           if (field.field_id === item?.field_id) {
-    //             return {
-    //               ...field,
-    //               value: formattedDate,
-    //             };
-    //           }
-    //           return field;
-    //         });
-    //         const higlitField = emptyRequiredFields.filter(
-    //           it => it !== item?.field_id,
-    //         );
-
-    //         setEmptyRequiredFields(higlitField);
-    //         return updatedFields;
-    //       });
-    //       // setgetAddFields(updatedFields);
-    //     } else if (event.type === 'dismissed') {
-    //     }
-    //   },
-    //   mode: 'date',
-    // });
+    setTimeout(() => handleAddFieldDateModal(), 100);
+    // handleAddFieldDateModal();
   };
 
   const handleAddDateConfirm = date => {
-    const formattedDate = date.toLocaleDateString(); // Format the date if needed
+    const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
+    console.log(formattedDate, 'lineasdsadsa');
     setAdditionalFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === selectedAddFieldDate?.item?.field_id) {
@@ -542,9 +454,7 @@ const EquipementUI = ({
               )}>
               <View
                 style={{
-                  flexDirection: 'row', // Align items horizontally
-                  // justifyContent: 'center',
-                  // alignItems: 'center',
+                  flexDirection: 'row',
                   height: 36,
                   marginTop: 5,
                   width: (WINDOWWIDTH * 95) / 100,
@@ -555,21 +465,7 @@ const EquipementUI = ({
                   {/* Add margin for spacing */}
                   {item?.value ? item.value : 'Select Date'}
                 </Text>
-
-                {/* Adjust icon size and color */}
               </View>
-              {/* <View
-                                            style={{
-                                              justifyContent: 'center',
-                                              alignItems: 'center',
-                                              height: 36,
-                                            }}>
-                                            <Text>
-                                              {item?.value
-                                                ? item.value
-                                                : 'Select Date'}
-                                            </Text>
-                                          </View> */}
             </TouchableOpacity>
           </View>
         )}
@@ -591,8 +487,6 @@ const EquipementUI = ({
       </View>
     );
   };
-
-  // renderStatusitem
 
   const renderStatusitem = (item, index, isSelected) => {
     return (
@@ -625,47 +519,16 @@ const EquipementUI = ({
     } catch (error) {}
   };
   const convertToDateFormat = date => {
-    if (!date) return ''; // Handle null/undefined
+    if (!date) return '';
 
-    // Adjust parsing based on the actual format
     const parsedDate = moment(
       date,
       ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
       true,
-    ); // Try multiple formats
+    );
 
-    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : ''; // Return formatted date or fallback
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
-  // const recognizeText = async imageUri => {
-  //   try {
-  //     const result = await TextRecognition.recognize(imageUri);
-
-  //     const recognizedText = result.blocks.map(block => block.text).join('\n');
-  //     setText(recognizedText);
-  //     const modelMatch = result.text.match(
-  //       /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
-  //     );
-  //     if (modelMatch && modelMatch[1]) {
-  //       const modelValue = modelMatch[1].trim();
-
-  //       setModel(modelValue);
-  //     } else {
-  //     }
-  //     const serialMatch = result.text.match(
-  //       /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
-  //     );
-  //     if (serialMatch && serialMatch[1]) {
-  //       const serialValue = serialMatch[1].trim();
-
-  //       setSerial(serialValue);
-  //     } else {
-  //     }
-  //     // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
-  //     // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
-  //   } catch (error) {
-  //     // ToastAndroid.show('text...', ToastAndroid.SHORT);
-  //   }
-  // };
 
   return (
     <View style={EquipmentInfoStyles.container}>
@@ -721,24 +584,6 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    {/* <Dropdown
-                      style={styles.dropdown(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Type,
-                      )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      labelField={equipementUI_keys.EquipDropdownlabel}
-                      valueField={equipementUI_keys.EquipDropdownvalue}
-                      iconStyle={styles.iconStyle}
-                      data={equipTypeArr}
-                      value={equipType}
-                      maxHeight={180}
-                      placeholder={'Please select type'}
-                      onChange={handleDropdownChange}
-                      renderItem={renderItemPartNum}
-                    /> */}
-
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
@@ -815,32 +660,6 @@ const EquipementUI = ({
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    {/* <Dropdown
-                      style={styles.dropdown(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Manufacturer_Code,
-                      )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      iconStyle={styles.iconStyle}
-                      data={manfArr}
-                      maxHeight={180}
-                      labelField={equipementUI_keys.Manufacturelabel}
-                      valueField={equipementUI_keys.Manufacturevalue}
-                      value={manufactureID}
-                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      onChange={item => {
-                        const higlitField = highlightedFields.filter(
-                          it =>
-                            it !==
-                            equipementUI_keys.Equipment_Manufacturer_Code,
-                        );
-                        setHighlightedFields(higlitField);
-                        setManfactureID(item);
-                      }}
-                      renderItem={renderManufactureitem}
-                    /> */}
-
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
@@ -872,16 +691,6 @@ const EquipementUI = ({
               </View>
 
               {openCamera && (
-                // <CameraModal
-                //   handleCameraModal={() => openCamera}
-                //   handleCameraCloseModal={openCamera}
-                //   // navigation={navigation}
-                //   // route={route}
-                //   scandata={true}
-                //   takePicture={takePicture}
-                //   // switchCameraFun={switchCameraFun}
-                //   // cameraFlip={cameraSwitch}
-                // />
                 <RNCamera
                   style={styles.fullScreenCamera}
                   type={RNCamera.Constants.Type.back}
@@ -907,21 +716,6 @@ const EquipementUI = ({
                   }}
                 </RNCamera>
               )}
-              {/* <TouchableOpacity onPress={() => setCameraVisible(true)}>
-                <View
-                  style={{
-                    height: 30,
-                    width: (WINDOWWIDTH * 90) / 100,
-                    borderWidth: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginLeft: 20,
-                    marginTop: 20,
-                    // paddingHorizontal: 20,
-                  }}>
-                  <Text>Camera</Text>
-                </View>
-              </TouchableOpacity> */}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -1011,25 +805,6 @@ const EquipementUI = ({
                       equipementUI_keys.Note,
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
-                      {/* <TextInput
-                        style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
-                        ]}
-                        placeholder={equipementUI_keys.Note_Placeholder}
-                        value={equipNote}
-                        multiline={true}
-                        onContentSizeChange={e =>
-                          setInputHeight(e.nativeEvent.contentSize.height)
-                        }
-                        onChangeText={text => {
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Note,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipNote(text);
-                        }}
-                      /> */}
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
@@ -1058,7 +833,7 @@ const EquipementUI = ({
                             setEquipNote(text);
                           }
                         }}
-                        maxLength={480} // Optional: Can still use this as a soft limit
+                        maxLength={480}
                       />
                     </View>
                   </View>

@@ -132,7 +132,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-
+        console.log(res, 'line133');
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
 
@@ -176,16 +176,17 @@ const DuplicateWoCreationModal = ({
         // technician_id: `${101}`,
         equipments: eqId,
       };
-      console.log(data, 'line179');
+
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
-        console.log(responseData, 'lime1898');
+
         if (responseData?.success) {
           const newWoId = responseData?.data?.work_order_id;
           const duplicateRes = await workorderListAsync(newWoId);
+          console.log(duplicateRes, 'lineasjdh');
           const parsedRes = JSON.parse(duplicateRes);
-          console.log(parsedRes, 'lineak189');
+
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
 
           if (respr) {
@@ -559,23 +560,29 @@ const DuplicateWoCreationModal = ({
                     {work.map((item, index) => {
                       return (
                         <View key={index} style={styles.checkBoxView2}>
-                          <CheckBox
-                            value={selectedWork.includes(item)}
-                            onValueChange={value => {
-                              const updatedSelection = value
-                                ? [...selectedWork, item]
-                                : selectedWork.filter(
-                                    selected => selected !== item,
-                                  );
-                              setSelectedWork(updatedSelection);
-                            }}
-                            boxType="square"
-                            onCheckColor="#fff"
-                            onFillColor="#009988"
-                            onTintColor="#009988"
-                            style={{width: 20, height: 20, marginRight: 5}}
-                          />
-                          <Text>{item.workflow_name}</Text>
+                          <View style={{flexDirection: 'row'}}>
+                            <CheckBox
+                              value={selectedWork.includes(item)}
+                              onValueChange={value => {
+                                const updatedSelection = value
+                                  ? [...selectedWork, item]
+                                  : selectedWork.filter(
+                                      selected => selected !== item,
+                                    );
+                                setSelectedWork(updatedSelection);
+                              }}
+                              boxType="square"
+                              onCheckColor="#fff"
+                              onFillColor="#009988"
+                              onTintColor="#009988"
+                              style={{width: 20, height: 20, marginRight: 5}}
+                            />
+                            <View style={{width: '87%'}}>
+                              <Text numberOfLines={1} style={{marginTop: 5}}>
+                                {item.workflow_name}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
                       );
                     })}
@@ -595,10 +602,14 @@ const DuplicateWoCreationModal = ({
                       />
                       <Text>Technicians</Text>
                     </View>
-                    <View style={styles.checkBoxView1}>
-                      {techn.map((item, index) => {
-                        return (
-                          <View key={index} style={styles.checkBoxView2}>
+
+                    {techn.map((item, index) => {
+                      return (
+                        <View key={index} style={styles.checkBoxView2}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                            }}>
                             <CheckBox
                               value={selectedTech.includes(item)}
                               onValueChange={value => {
@@ -615,11 +626,16 @@ const DuplicateWoCreationModal = ({
                               onTintColor="#009988"
                               style={{width: 20, height: 20, marginRight: 5}}
                             />
-                            <Text>{`${item.first_name} ${item.last_name}`}</Text>
+                            <View>
+                              <Text
+                                style={{
+                                  marginTop: 5,
+                                }}>{`${item.first_name} ${item.last_name}`}</Text>
+                            </View>
                           </View>
-                        );
-                      })}
-                    </View>
+                        </View>
+                      );
+                    })}
                     {/* for Equipments */}
 
                     <View style={styles.checkBoxView1}>
@@ -646,7 +662,6 @@ const DuplicateWoCreationModal = ({
                               disabled={false}
                               value={selectedEquip.includes(item)}
                               onValueChange={value => {
-                                console.log(item, 'line9898', eqId);
                                 const updatedSelection = value
                                   ? [...selectedEquip, item]
                                   : selectedEquip.filter(
