@@ -277,7 +277,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       },
       body: JSON.stringify(bodyData),
     });
-
+    console.log(response, 'lineasdasdas');
     if (!response.ok) {
       throw new Error(
         `Failed to upload transaction with ID: ${transactions[0].transaction_id}`,
@@ -285,7 +285,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
-
+    console.log(result, 'klineassad');
     // GconsoleLog('Transaction uploaded successfully:', result);
 
     // Mark transaction as processed

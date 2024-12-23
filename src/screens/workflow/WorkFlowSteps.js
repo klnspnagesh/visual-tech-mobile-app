@@ -147,6 +147,8 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'kjhvgj999t');
+
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -274,6 +276,7 @@ const WorkFlowSteps = ({
   // const uuid_id = Uuid();
   const uuid_id = useUuid();
   // const isConnected = useIsConnected();
+  console.log(localdbnotes, 'kjhvgj999t');
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -1749,8 +1752,8 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -1865,6 +1868,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -2079,8 +2084,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3214,6 +3221,8 @@ const WorkFlowSteps = ({
                       <WorkflowNoteItem
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -3434,8 +3443,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3587,6 +3598,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -3811,8 +3824,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3961,6 +3976,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4120,8 +4137,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4263,6 +4282,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4491,8 +4512,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4676,6 +4699,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4907,8 +4932,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -5011,6 +5038,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -5296,9 +5325,11 @@ const WorkFlowSteps = ({
                                   newFigmaScreens.NotesScreenVersion,
                                 when: () => {},
                                 isWorkflows: true,
-                                sono: item?.notes
-                                  ?.workorder_workflow_step_notes[0]
-                                  ?.wrk_ord_nbr,
+                                sono: sono,
+                                i: item,
+                                // sono: item?.notes
+                                //   ?.workorder_workflow_step_notes[0]
+                                //   ?.wrk_ord_nbr,
                                 customerName: 'WorkflowStep',
                                 editNoteForStepSoftReload:
                                   editNoteForStepSoftReload,
@@ -5413,6 +5444,8 @@ const WorkFlowSteps = ({
                         // />
                         <WorkflowNoteItem
                           item={item}
+                          sono={sono}
+                          note_id={item?.note_id ? item?.note_id : item?.id}
                           // params={route.params}
                           action={false}
                           refresh={isFocused}
