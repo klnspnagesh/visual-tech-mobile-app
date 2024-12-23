@@ -1749,8 +1749,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+//                               sono: item?.notes
+// ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+sono:sono,
+i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -2079,8 +2081,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3434,8 +3438,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3811,8 +3817,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4120,8 +4128,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4491,8 +4501,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4907,8 +4919,10 @@ const WorkFlowSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono:sono,
+                              i: item,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -5296,9 +5310,11 @@ const WorkFlowSteps = ({
                                   newFigmaScreens.NotesScreenVersion,
                                 when: () => {},
                                 isWorkflows: true,
-                                sono: item?.notes
-                                  ?.workorder_workflow_step_notes[0]
-                                  ?.wrk_ord_nbr,
+                                // sono: item?.notes
+                                //   ?.workorder_workflow_step_notes[0]
+                                //   ?.wrk_ord_nbr,
+                                sono:sono,
+                                i: item,
                                 customerName: 'WorkflowStep',
                                 editNoteForStepSoftReload:
                                   editNoteForStepSoftReload,

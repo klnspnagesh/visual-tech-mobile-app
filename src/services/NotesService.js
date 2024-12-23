@@ -65,6 +65,19 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
+    console.log(id,"addWorkFlowNotesAsync")
+    console.log(wo,"addWorkFlowNotesAsync")
+    console.log(sono,"addWorkFlowNotesAsync")
+    console.log(type,"addWorkFlowNotesAsync")
+    console.log(inpObj,"addWorkFlowNotesAsync")
+    console.log(customerId,"addWorkFlowNotesAsync")
+    console.log(identifier,"addWorkFlowNotesAsync")
+    console.log(uuid,"addWorkFlowNotesAsync")
+    console.log(isConnected,"addWorkFlowNotesAsync")
+    console.log(flag,"addWorkFlowNotesAsync")
+    console.log(noteId_url,"addWorkFlowNotesAsync")
+    console.log(refType,"addWorkFlowNotesAsync")
+    console.log(refId,"addWorkFlowNotesAsync")
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
     const noteID_exit = noteId_url ? noteId_url : 0;
@@ -83,7 +96,7 @@ export const addWorkFlowNotesAsync = async (
 
     await insertTransactionFun(
       'Notes',
-      flag ? 'Add' : 'Edit',
+      (id !== 0 && id !== null && id !== undefined ) ? 'Edit' : flag ? 'Add' : 'Edit' ,
       id, // Zero
       false,
       uuid, // Client-UUID

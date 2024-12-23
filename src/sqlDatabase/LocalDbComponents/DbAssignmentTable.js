@@ -206,3 +206,65 @@ export const insertAssignments = async asigData => {
     );
   });
 };
+
+
+
+export const updateAssignments = async (asigData, client_id) => {
+  console.log(asigData, "habibi");
+  console.log(client_id, "habibi");
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      (tx) => {
+        // Ensure asigData is handled as an array
+        const assignments = Array.isArray(asigData) ? asigData : [asigData];
+
+        // Iterate over the asigData array to update each record
+        assignments.forEach((assignment) => {
+          tx.executeSql(
+            `UPDATE assignment 
+             SET 
+               assignment_id = ?, 
+               sponsor_id = ?, 
+               status = ?, 
+               note = ?, 
+               scheduled = ?, 
+               scheduled_time = ?, 
+               transaction_id = ?, 
+               uuid_id = ?, 
+               technician_code = ?, 
+               interface_number = ?, 
+               work_order_id = ?
+             WHERE 
+               work_order_id = ?`,
+            [
+              assignment.assignment_id,
+              assignment.sponsor_id,
+              assignment.status,
+              assignment.note,
+              assignment.scheduled, // Assuming each assignment object has 'scheduled'
+              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.transaction_id,
+              'test', // Assuming uuid_id is a fixed value 'test'
+              assignment.technician_code,
+              assignment.interface_number,
+              assignment.work_order_id,
+              client_id, // WHERE condition
+            ],
+            () => {
+              // Success callback (optional, handle as needed)
+            },
+            (error) => {
+              console.error('Error updating record:', error);
+              reject(error);
+            }
+          );
+        });
+        resolve(); // Resolve promise after all updates
+      },
+      (error) => {
+        console.error('Transaction error:', error);
+        reject(error);
+      }
+    );
+  });
+};
