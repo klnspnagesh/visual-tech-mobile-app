@@ -53,7 +53,7 @@ const CustomerModal = ({
   const wonum = customerItem?.id;
   const status = customerItem?.status;
   const custName = customerItem?.Customer.name;
-
+  const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
   return (
@@ -243,12 +243,15 @@ const CustomerModal = ({
                           closeCustomerModal();
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
+                            pageName: 'Customer',
+
                             // closeCustomerModal,
                             // custModalVisible,
                             custItem,
                             wonum,
                             status,
                             custName,
+                            interface_number,
                             // customerName,
                             // customerdesc,
                             // custNo,
