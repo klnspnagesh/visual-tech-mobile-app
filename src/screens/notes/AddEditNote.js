@@ -151,7 +151,6 @@ setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     setNoteCannotBeSavedModal(false);
 
     if (!isConnected) {
-      console.log('note_id>>>>>', route.params);
       setNoteId(
         route.params?.item?.note_id
           ? route.params?.item?.note_id
@@ -1264,7 +1263,10 @@ setTitle(route.params?.item?.title ? route.params?.item?.title : '');
           {isDetailsNotes === true ? (
             <Text style={styles.headerWoText(fontSize, orientation)}>
               {Strings.WORKORDER3}{' '}
-              {sono || route?.params?.wonum || route?.params?.woObject?.id}
+              {sono ||
+                route?.params?.wonum ||
+                route?.params?.woObject?.id ||
+                item?.work_order_id}
             </Text>
           ) : (
             ''

@@ -6,15 +6,13 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
-  Alert,
-  Text,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {getMultiplePdfs, loginUserDataAsync} from '../../services/AuthService';
+import {loginUserDataAsync} from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
@@ -53,13 +51,9 @@ import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
-import {FontsFamily} from '../../utils/Values';
-import {localdbAllStatus} from '../../sqlDatabase/LocalDbComponents/DbAllStatus';
-import {localdbAllCallTypes} from '../../sqlDatabase/LocalDbComponents/DbAllCallTypes';
+
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
-
-const CompanyImg = '../../assets/Images/company1.png';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -137,7 +131,6 @@ const Login = ({navigation, EsLintIssues}) => {
 
   const createTable = async () => {
     try {
-      // Execute table creation queries
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
           const executeQuery = query =>
@@ -159,11 +152,9 @@ const Login = ({navigation, EsLintIssues}) => {
         });
       });
 
-      // Main functions (run sequentially)
       await insertWorkFlowlistFn();
       await localdbStepSummary();
 
-      // Navigate based on conditions after critical operations are done
       if (!hasPin) {
         SubNavigation({to: 'PinLogin', params: username, navigation});
       } else if (usePasswordLogin && hasPin) {
@@ -173,7 +164,6 @@ const Login = ({navigation, EsLintIssues}) => {
         SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
       }
 
-      // Background tasks (run concurrently)
       Promise.all([
         localdbAllTechnicians(),
         localEquipAndManufactureTypes(undefined),
@@ -184,7 +174,7 @@ const Login = ({navigation, EsLintIssues}) => {
         localdbSponsor(),
         localdbSponsorMaintanance(),
 
-        localdbMultiplePdfs(), // No need for setImmediate
+        localdbMultiplePdfs(),
       ])
         .then(() => {
           console.log('Background tasks completed successfully.');
@@ -240,7 +230,7 @@ const Login = ({navigation, EsLintIssues}) => {
             );
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
-            //keep tech date
+
             await saveUserInLocalStorageAsync(
               res?.data?.viewLimit,
               Strings.VIEWLIMIT,
@@ -397,48 +387,8 @@ const Login = ({navigation, EsLintIssues}) => {
                 </View>
               )}
 
-              {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <View
-                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-                <CustomText
-                  txtStyle={LoginStyles.remembertxt}
-                  text={Strings.REMEMBERME}
-                />
-                <Checkbox
-                  status={isChecked ? Strings.CHECKED : Strings.UNCHECKED}
-                  onPress={() => setIsChecked(!isChecked)}
-                  style={LoginStyles.checkboxStyle}
-                />
-              </View> */}
-
               <View
                 style={LoginStyles.pinforgot(orientation, usePasswordLogin)}>
-                {/* {storedPswd && storedCompanyId && storedUser && (<View>
-                  {hasPin ? <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: 'EnterPin',
-                        params: '',
-                        navigation: navigation,
-                      });
-                    }}>
-
-                    <CustomText txtStyle={LoginStyles.pin} text='Enter Pin' />
-                  </TouchableOpacity> :
-                    <TouchableOpacity
-                      onPress={() => {
-                        SubNavigation({
-                          to: 'PinLogin',
-                          params: '',
-                          navigation: navigation,
-                        });
-                      }}>
-
-                      <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
-                    </TouchableOpacity>
-                  }
-                </View>)} */}
-
                 {usePasswordLogin && (
                   <View>
                     <TouchableOpacity

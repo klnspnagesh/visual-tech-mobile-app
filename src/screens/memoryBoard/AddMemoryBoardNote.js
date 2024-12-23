@@ -30,7 +30,7 @@ import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
-import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -68,7 +68,6 @@ const AddMemoryBoardNote = ({
 
   const handleChange = text => {
     if (text.length > 200) {
-      // Trim the text to 200 characters
       text = text.slice(0, 200);
       setDescription(text);
       setDescriptionError(true); // Show error message
@@ -78,7 +77,7 @@ const AddMemoryBoardNote = ({
       );
     } else {
       setDescription(text);
-      setDescriptionError(false); // Hide error message
+      setDescriptionError(false);
     }
   };
 

@@ -6,8 +6,6 @@ import {
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
   GETEQUIPMENTMANUF_TYPE,
-  GETEQUIPMENT_TYPE,
-  GETMANUFACTORER_TYPE,
   TOKEN,
   allCallTypesAssignArr,
   allStatusAssignArr,

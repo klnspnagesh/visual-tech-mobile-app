@@ -1,16 +1,14 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {SafeAreaView, BackHandler, Alert} from 'react-native';
+import {SafeAreaView} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import Filters from '../workorder/filters/Filters';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   downloadAttachmentsAsync,
-  getMultiplePdfs,
   workorderListAsync,
 } from '../../services/AuthService';
-import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
+
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
@@ -28,8 +26,8 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
-import SelectDateModal from './workorder/modals/SelectDateModal';
-import {CreateEquipPage_values, DAYS, FilterDate} from '../../utils/constants';
+
+// import { DAYS, FilterDate} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -51,28 +49,25 @@ const Workorder = ({navigation, route}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
-  const [wOStatusList, setWOStatusList] = useState([]);
+
   const [woNumFilter, setWoNumFilter] = useState(false);
-  const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
-  const [selectDateModalVisible, setSelectDateModalVisible] =
-    React.useState(false);
+  // const [selectDateModalVisible, setSelectDateModalVisible] =
+  //   React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
-
-  const [processedTransactions, setProcessedTransactions] = useState(new Set());
-  const [start, setStart] = React.useState(
-    moment().subtract(7, DAYS).format(FilterDate),
-  );
-  const [end, setEnd] = React.useState(moment().format(FilterDate));
+  // const [start, setStart] = React.useState(
+  //   moment().subtract(7, DAYS).format(FilterDate),
+  // );
+  // const [end, setEnd] = React.useState(moment().format(FilterDate));
   const isFirstLoad = useRef(true);
 
-  const handleSelectedDates = (startDate, endDate) => {
-    filterWorkOrdersByDateRange(startDate, endDate);
-    setSelectDateModalVisible(false);
-  };
+  // const handleSelectedDates = (startDate, endDate) => {
+  //   filterWorkOrdersByDateRange(startDate, endDate);
+  //   setSelectDateModalVisible(false);
+  // };
 
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
@@ -132,7 +127,7 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    // const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
     filterWorkOrdersByDateRange();
   }, [filterWorkOrdersByDateRange]);
@@ -152,13 +147,13 @@ const Workorder = ({navigation, route}) => {
     });
     setWorkOrderList(sortedWList);
   };
-  const handleWOFilter = () => {
-    woNumFilter === false ? sortList(Strings.ASC) : sortList(Strings.DESC);
-  };
+  // const handleWOFilter = () => {
+  //   woNumFilter === false ? sortList(Strings.ASC) : sortList(Strings.DESC);
+  // };
 
-  const hideDatePicker = () => {
-    setSelectDateModalVisible(!selectDateModalVisible);
-  };
+  // const hideDatePicker = () => {
+  //   setSelectDateModalVisible(!selectDateModalVisible);
+  // };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const filterWorkOrdersByDateRange = useCallback(async () => {
@@ -224,13 +219,10 @@ const Workorder = ({navigation, route}) => {
     for (const input of inputList) {
       try {
         const attachments = await downloadAttachmentsAsync(input);
-        const conpanyId = await getUserFromStorageAsync('companyId');
+        // const conpanyId = await getUserFromStorageAsync('companyId');
 
         for (const attachment of attachments) {
           for (const operation of attachment) {
-            // Perform operations on each attachment
-            // For example:
-            // const result = await performOperation(operation, attachment);
             const localfileattachmentsthumbnail =
               await storeLocalDeviceAttachments(
                 operation.filename,
