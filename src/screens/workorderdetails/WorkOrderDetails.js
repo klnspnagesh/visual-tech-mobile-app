@@ -8,7 +8,6 @@ import {
   FlatList,
   Linking,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -36,9 +35,7 @@ import {
   EMAIL,
   PASSWORD,
   Status,
-  EMPTY,
   ADDEQUIPMENT,
-  BottomTabValues,
   WINDOWWIDTH,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -59,7 +56,7 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import TechnicianModal from '../technicians/TechnicianModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../../components/FontSizeContext';
-import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
+
 import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import {
@@ -74,8 +71,8 @@ import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrd
 import {useIsFocused} from '@react-navigation/native';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import {useUuid, Uuid} from '../../services/Uuid';
-import {postTagsAsync} from '../../services/TagService';
+import {useUuid} from '../../services/Uuid';
+
 import TagItems from '../workorder/workorder/tags/TagItems';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import Loader from '../../utils/Loader';
@@ -99,36 +96,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     interfacenumber,
   } = route?.params;
 
-  // const uuid = Uuid();
-
   const uuid = useUuid();
-
-  // useEffect(() => {
-  //   const insertData = async () => {
-  //     console.log("Route params:", route?.params);
-  //     if (route?.params?.duplicateWoData) {
-  //       try {
-  //         console.log("Duplicate Work Order Data:", route?.params?.duplicateWoData);
-  //         await insertEquipmentDuplicateWoCreate(
-  //           route?.params?.duplicateWoData?.equipmentsResponse || [],
-  //           [{ transaction_id: 0 }], // Ensure proper format
-  //           '',
-  //           route?.params?.duplicateWoData?.WorkOrderData?.data?.work_order_id || 0,
-  //           null
-  //         );
-  //       } catch (error) {
-  //         console.error("Error inserting equipment:", error.message, error.stack);
-  //       }
-  //     }
-  //   };
-
-  //   insertData();
-  // }, [route]);
 
   const {fontSize, iconSize} = useFontSize();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
-  //const [WoData, setWoData] = useState(null);
+
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [ContactsExpanded, setContactsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -136,7 +109,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
-  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
 
   const [workOrderAttachments] = React.useState('');
@@ -407,7 +379,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                   resolve(technician);
                 } else {
-                  resolve(null); // Resolve as null if no technician is found
+                  resolve(null);
                 }
               },
               error => {
@@ -530,9 +502,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     return new Client(Ttoken);
   };
 
-  const temporaryContactPush = item => {
-    setcontactDisplayObj(item);
-  };
+  // const temporaryContactPush = item => {
+  //   setcontactDisplayObj(item);
+  // };
 
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
@@ -553,7 +525,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
-            // Handle case when there are no results
           }
         },
         (_, error) => {
@@ -635,10 +606,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     flag && setIsInMemoryBoard(flag);
   };
 
-  // useEffect(() => {
-  //   const isInitialLoading = loading && !WoData;
-  //   setInitialLoading(isInitialLoading);
-  // }, [loading]);
   const triggerApiIfNeeded = () => {
     setServiceId('');
     setEquipmentId('');
@@ -649,23 +616,23 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedNoteId2(selectedNoteId);
   };
 
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
+  // function chunkArray(arr, size) {
+  //   const chunkedArr = [];
+  //   let index = 0;
 
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
+  //   while (index < arr.length) {
+  //     const chunk = arr.slice(index, index + size);
+  //     chunkedArr.push(chunk);
+  //     index += size;
+  //   }
 
-    return chunkedArr;
-  }
+  //   return chunkedArr;
+  // }
 
-  const contactModalOpen = async item => {
-    setContactObj(item);
-    setCreateContactModal(false);
-  };
+  // const contactModalOpen = async item => {
+  //   setContactObj(item);
+  //   setCreateContactModal(false);
+  // };
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
@@ -893,12 +860,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                               `${areaCode}-${prefix}-${lineNumber}`,
                           )}`
                         : ''}
-                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                        ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
-                            /(\d{3})(?=\d)/g,
-                            match => match + '-',
-                          )}`
-                        : ''} */}
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.servicedateView}>
@@ -978,9 +939,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
-                horizontal={false} // Allows vertical scrolling
-                showsVerticalScrollIndicator={false} // Hide the scroll indicator
-              >
+                horizontal={false}
+                showsVerticalScrollIndicator={false}>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -1069,9 +1029,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
-                        {/* {contactDisplayObj.length} */}
-                        {/* {WoData?.WorkOrderDetails?.contactDisplayObj?.length} */}
-                        {/* {Object?.keys(contactDisplayObj)?.length} */}
                       </Text>
                     </View>
                   </View>
@@ -1274,22 +1231,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View style={WoDetailsStyles.searchTop}>
-                {/* <Search
-                  onChangeText={text => searchFilterFunction(text)}
-                  placeholder={Strings.SEARCHEQPT}
-                  placeholderTextColor={Colors.detailsSearch}
-                  value={search}
-                  width={SearchDimensions.WIDTH2}
-                  height={SearchDimensions.HEIGHT}
-                  backgroundColor={Colors.searchbgColor}
-                  inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                  borderBottomWidth={2}
-                  borderBottomColor={Colors.shadowColor}
-                  isIconVisible={true}
-                  iconColor={Colors.iconColor}
-                /> */}
-              </View>
+              <View style={WoDetailsStyles.searchTop}></View>
               {WoData &&
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
@@ -1557,11 +1499,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             setNewContact={setNewContact}
             editContactModal={editContactModal}
           />
-
-          {/* <TagModal
-            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-            ColorModalVisible={ColorModalVisible}
-          /> */}
 
           <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}

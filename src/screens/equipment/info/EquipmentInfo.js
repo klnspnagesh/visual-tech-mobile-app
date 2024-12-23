@@ -497,7 +497,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
                       <View style={{marginTop: 3}}>
                         <Text style={styles.headingText(fontSize)}>
-                          Warrenty date :{' '}
+                          Warranty date :{' '}
                           {moment(equiObject?.warranty_date).format(
                             'DD-MM-YYYY',
                           )}
