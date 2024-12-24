@@ -245,7 +245,6 @@ const CustomerModal = ({
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
                             pageName: 'Customer',
-
                             // closeCustomerModal,
                             // custModalVisible,
                             custItem,

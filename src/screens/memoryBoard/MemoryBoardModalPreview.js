@@ -68,6 +68,7 @@ const MemoryBoardModalPreview = ({
   customermbnote,
   pageName,
 }) => {
+  console.log(mBoardProps, 'lineahsgdjhsd', preview);
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -298,7 +299,7 @@ const MemoryBoardModalPreview = ({
                               onChangeText={handleChange}
                               editable={false}
                               style={{
-                                marginTop: -10,
+                                margin: 5,
                                 padding: 10,
                                 fontSize: 16,
                                 // minHeight: '60%',
@@ -510,7 +511,7 @@ const MemoryBoardModalPreview = ({
                                   : memoryBoardNote?.note
                               }
                               editable={false}
-                              style={{marginTop: -10}}
+                              style={{margin: 5}}
                             />
                           </View>
                         </View>
@@ -717,7 +718,7 @@ const MemoryBoardModalPreview = ({
                             placeholder="Please enter description."
                             value={memoryBoardNote?.note}
                             editable={false}
-                            style={{marginTop: -10}}
+                            style={{margin: 5}}
                           />
                         </View>
 
@@ -799,15 +800,19 @@ const MemoryBoardModalPreview = ({
                                       id: preview?.equipment_id,
                                       equipObj: preview,
                                       editable: false,
+                                      route: route,
                                       custnum: preview?.customer_id,
                                       sono: mBoardProps?.sono,
                                       mBoardProps,
                                       status: 'To Do',
-                                      pageName: pageName,
+                                      pageName: route?.params?.pageName,
+                                      interfacenumber:
+                                        route?.params?.interfacenumber,
+                                      customerDesc: route?.params?.customerDesc,
+                                      custName: route?.params?.custName,
                                     },
                                   },
                                 );
-                                // }
                                 ModalVisible();
                               }}
                               style={styles.secondbtn}>
@@ -916,7 +921,7 @@ const MemoryBoardModalPreview = ({
                               placeholder="Please enter description."
                               value={preview?.note}
                               editable={false}
-                              style={{marginTop: -10}}
+                              style={{margin: 5}}
                             />
                           </View>
 

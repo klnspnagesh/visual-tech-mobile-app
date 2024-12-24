@@ -49,7 +49,7 @@ export const loginAsync = async (username, password, companyId) => {
             `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
           {
             'Content-Type': CONTENT_TYPE,
-            // Accept: ACCEPT,
+            Accept: ACCEPT,
           },
         )
         .then(resp => resp.json())
@@ -760,7 +760,7 @@ export const downloadAttachmentsAsync = async requestData => {
 
 export const getMultiplePdfs = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
- 
+
   // Fetch the list of PDFs
   const pdfres = await RNFetchBlob.config({
     trusty: true,
@@ -778,7 +778,7 @@ export const getMultiplePdfs = async () => {
       console.error('Error fetching PDFs:', _err);
       return []; // return an empty array in case of error
     });
- 
+
   // Now iterate over the array of PDFs and fetch data for each master_form_id
   const pdfDataPromises = pdfres.map(async it => {
     try {
@@ -793,7 +793,7 @@ export const getMultiplePdfs = async () => {
           Authorization: `${BEARER_VALUE} ${token}`,
         },
       );
- 
+
       const data = await response.json(); // Await the json() promise
       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
     } catch (err) {
@@ -801,10 +801,10 @@ export const getMultiplePdfs = async () => {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
   });
- 
+
   // Wait for all PDF fetches to complete
   const pdfDataResults = await Promise.all(pdfDataPromises);
- 
+
   // Return the data for each PDF
   return pdfDataResults;
 };

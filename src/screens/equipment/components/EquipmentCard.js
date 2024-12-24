@@ -262,10 +262,8 @@ const EquipmentCard = ({
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
-                      if (route?.params?.screen !== 'INFO_CUSTOMER') {
-                        setMemoryBoardPreview(!MemoryBoardPreview);
-                        setSelectedItem({...item, type: 'EQUIPMENT'});
-                      }
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem({...item, type: 'EQUIPMENT'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
