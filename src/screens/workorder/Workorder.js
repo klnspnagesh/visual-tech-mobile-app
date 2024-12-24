@@ -88,10 +88,13 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM technician ',
+          // 'SELECT * FROM technician ',
+          // 'SELECT * FROM note ',
+          'SELECT * FROM Transactions',
           [],
           (_, {rows}) => {
             const data = rows.raw();
+
             resolve(data);
           },
           (_, error) => {

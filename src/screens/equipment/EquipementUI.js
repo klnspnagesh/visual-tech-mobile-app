@@ -371,7 +371,6 @@ const EquipementUI = ({
 
   const handleAddDateConfirm = date => {
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-    console.log(formattedDate, 'lineasdsadsa');
     setAdditionalFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === selectedAddFieldDate?.item?.field_id) {

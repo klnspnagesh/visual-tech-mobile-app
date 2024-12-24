@@ -66,8 +66,8 @@ const MemoryBoardModalPreview = ({
   route,
   custtype,
   customermbnote,
+  pageName,
 }) => {
-  console.log(preview, 'lineahsgdjhsd');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -788,25 +788,26 @@ const MemoryBoardModalPreview = ({
                           {eqptinfo === true ? null : (
                             <TouchableOpacity
                               onPress={() => {
-                                if (route?.params?.screen !== 'INFO_CUSTOMER') {
-                                  navigation.navigate(
-                                    Strings.TOP_EQUIP_TABS_NAVIGATION,
-                                    {
-                                      screen: Strings.EQUIPMENT_INFO,
-                                      params: {
-                                        equipmentName: preview?.equipment_name,
-                                        equipmentId: preview?.equipment_id,
-                                        id: preview?.equipment_id,
-                                        equipObj: preview,
-                                        editable: false,
-                                        custnum: preview?.customer_id,
-                                        sono: mBoardProps?.sono,
-                                        mBoardProps,
-                                        status: 'To Do',
-                                      },
+                                // if (route?.params?.screen !== 'INFO_CUSTOMER') {
+                                navigation.navigate(
+                                  Strings.TOP_EQUIP_TABS_NAVIGATION,
+                                  {
+                                    screen: Strings.EQUIPMENT_INFO,
+                                    params: {
+                                      equipmentName: preview?.equipment_name,
+                                      equipmentId: preview?.equipment_id,
+                                      id: preview?.equipment_id,
+                                      equipObj: preview,
+                                      editable: false,
+                                      custnum: preview?.customer_id,
+                                      sono: mBoardProps?.sono,
+                                      mBoardProps,
+                                      status: 'To Do',
+                                      pageName: pageName,
                                     },
-                                  );
-                                }
+                                  },
+                                );
+                                // }
                                 ModalVisible();
                               }}
                               style={styles.secondbtn}>

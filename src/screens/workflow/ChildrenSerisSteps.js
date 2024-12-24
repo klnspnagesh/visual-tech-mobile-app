@@ -450,15 +450,20 @@ const ChildrenSerisSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
+
+    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+      updateStepComplete(item?.workorder_step_id, false);
+      item.step_complete = 1;
+    }
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
 
     await PostAttachMediaAsync(inpObj);
-    if (checkStepRules(item, true, replaceWorkflowStep, it)) {
-      updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
-    }
+    // if (checkStepRules(item, true, replaceWorkflowStep, it)) {
+    //   updateStepComplete(item?.workorder_step_id, false);
+    //   item.step_complete = 1;
+    // }
   };
 
   const handleTakeaPhoto = () => {
@@ -494,6 +499,11 @@ const ChildrenSerisSteps = ({
   ) => {
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
+
+    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+      updateStepComplete(item?.workorder_step_id, false);
+      item.step_complete = 1;
+    }
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -729,7 +739,7 @@ const ChildrenSerisSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it)) {
+    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -1606,9 +1616,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -1947,9 +1958,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -3311,9 +3323,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -3689,9 +3702,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4002,9 +4016,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4376,9 +4391,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4810,9 +4826,10 @@ const ChildrenSerisSteps = ({
                         true,
                         replaceWorkflowStep,
                         it,
-                        forciblyCompletesFalse,
-                        wWfId,
-                        softRelaodCheck,
+                        false,
+                        // forciblyCompletesFalse,
+                        // wWfId,
+                        // softRelaodCheck,
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}

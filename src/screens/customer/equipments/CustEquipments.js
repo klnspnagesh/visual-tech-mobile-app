@@ -71,6 +71,7 @@ const CustEquipments = ({route, navigation, data}) => {
         navigation={navigation}
         dynamicHeader={true}
         eqptData={eqptData}
+        pageName={'Customer'}
       />
     </View>
   );

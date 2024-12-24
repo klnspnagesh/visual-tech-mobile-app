@@ -26,6 +26,7 @@ import RequiredStepsExistModal from '../workflow/WorkFlowModals/RequiredStepsExi
 import RequiredStepsExistAllModal from './WorkFlowModals/RequiredStepsExistAllModal';
 import {
   deleteWorkFlowAsync,
+  UpdateWorkorderstep,
   workflowUpDateStep,
   // getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
@@ -70,6 +71,7 @@ import {
   getRequiredNonCompletedWorkflowStepsCount,
   getWorkOrderStepsBasedOnWorkflowId,
   updateAllStepCompleteAsOne,
+  updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import WoStatusUpdateModal2 from './WorkFlowModals/WoStatusUpdateModal2';
@@ -242,78 +244,219 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
 
-  EsLintIssues && rerender;
-  const handleCheckbox = item => {
-    console.log(item, 'linek267');
-    let AttachContentRules = [];
-    if (
-      item.note_required === 1 &&
-      item.notes.workorder_workflow_step_notes.length === 0
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-    }
-    if (item.image_required === 1 && item.attachment_list.length === 0) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-    }
-    if (
-      item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-      item.content_note === ''
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-      item.content_note === ''
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-      (item.choice_result === '' || item.choice_result === null)
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-      !item.choice_result
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    }
-    // else if (
-    //   item.type === EquipmentWorkFlows_Values.Attach_Content &&
-    //   item.attachment_list.length === 0
-    // ) {
-    //   setErrorMsgVisible(!ErrorMsgVisible);
-    //   AttachContentRules.push(EquipmentWorkFlows_Values.Attach_Content);
-    // }
-    else if (
-      item.type === ContentTypes.CREATESERIES &&
-      item?.children.length > 0
-    ) {
-      const incompleteChildren = item?.children?.filter(
-        child => child.step_complete !== 1,
-      );
+  const completeNonRequiredwoStep = async item => {
+    try {
+      await new Promise(async (resolve, reject) => {
+        if (internetConnection) {
+          await UpdateWorkorderstep({
+            workorder_step_id: item?.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: item?.work_order_workflow_id,
+            // content_note: item?.type === 'dropdown' ? '' : addInput,
+            // choice_result: item?.type === 'dropdown' ? addInput : '',
+          });
+        }
+        // 'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+        db.transaction(tx => {
+          tx.executeSql(
+            'UPDATE work_order_workflow_step  WHERE work_order_workflow_step_id = ?',
+            [item?.workorder_step_id],
+            (_tx, res2) => {
+              tx.executeSql(
+                'SELECT * from work_order_workflow_step',
+                [],
+                (_tx2, res) => {
+                  for (let i = 0; i < res.rows.length; i++) {}
+                  resolve();
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
 
-      if (incompleteChildren.length > 0) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-
-        // Generate a bullet list of incomplete steps
-        const incompleteSteps = incompleteChildren
-          .map(child => `* ${child.name}.`)
-          .join('\n');
-
-        AttachContentRules.push(
-          `Series Steps are incomplete:\n${incompleteSteps}`,
-        );
-      }
-    }
-
-    setErrorMsg(AttachContentRules);
+        // if (NonRequiredStepRules(item))
+        //   {
+        updateStepComplete(item?.workorder_step_id, false);
+        item.step_complete = 1;
+        // setSoftRelaodCheck(!softRelaodCheck);
+        // }
+        // else {
+        //   updateStepComplete(item?.workorder_step_id, true);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        // }
+      });
+    } catch (error) {}
   };
 
+  EsLintIssues && rerender;
+  // const handleCheckbox = item => {
+  //   console.log(item, 'linek267');
+  //   let AttachContentRules = [];
+  //   if (
+  //     item.note_required === 1 &&
+  //     item.notes.workorder_workflow_step_notes.length === 0
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+  //   }
+  //   if (item.image_required === 1 && item.attachment_list.length === 0) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+  //   }
+  //   if (
+  //     item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+  //     item.content_note === ''
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+  //     item.content_note === ''
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+  //     (item.choice_result === '' || item.choice_result === null)
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+  //     !item.choice_result
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+  //   }
+  //   // else if (
+  //   //   item.type === EquipmentWorkFlows_Values.Attach_Content &&
+  //   //   item.attachment_list.length === 0
+  //   // ) {
+  //   //   setErrorMsgVisible(!ErrorMsgVisible);
+  //   //   AttachContentRules.push(EquipmentWorkFlows_Values.Attach_Content);
+  //   // }
+  //   else if (
+  //     item.type === ContentTypes.CREATESERIES &&
+  //     item?.children.length > 0
+  //   ) {
+  //     const incompleteChildren = item?.children?.filter(
+  //       child => child.step_complete !== 1,
+  //     );
+
+  //     if (incompleteChildren.length > 0) {
+  //       setErrorMsgVisible(!ErrorMsgVisible);
+
+  //       // Generate a bullet list of incomplete steps
+  //       const incompleteSteps = incompleteChildren
+  //         .map(child => `* ${child.name}.`)
+  //         .join('\n');
+
+  //       AttachContentRules.push(
+  //         `Series Steps are incomplete:\n${incompleteSteps}`,
+  //       );
+  //     }
+  //   }
+
+  //   setErrorMsg(AttachContentRules);
+  // };
+
+  const handleCheckbox = item => {
+    let AttachContentRules = [];
+    console.log(item, 'line226');
+    if (item?.step_required === true) {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+      }
+      if (item.image_required === 1 && item.attachment_list.length === 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      }
+      if (
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === '') ||
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === null)
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+      }
+      if (
+        item.type === EquipmentWorkFlows_Values.Attach_Content &&
+        item?.attachment_list?.length === 0 &&
+        !AttachContentRules.includes(
+          EquipmentWorkFlows_Values.Attachment_Required,
+        )
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+        item.content_note === ''
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+        (item.choice_result === '' || item.choice_result === null)
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+        !item.choice_result
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (
+        item.type === ContentTypes.CREATESERIES &&
+        item?.children.length > 0
+      ) {
+        const incompleteChildren = item?.children?.filter(
+          child => child.step_complete !== 1,
+        );
+
+        if (incompleteChildren.length > 0) {
+          setErrorMsgVisible(!ErrorMsgVisible);
+
+          // Generate a bullet list of incomplete steps
+          const incompleteSteps = incompleteChildren
+            .map(child => `* ${child.name}.`)
+            .join('\n');
+
+          AttachContentRules.push(
+            `Series Steps are incomplete:\n${incompleteSteps}`,
+          );
+        }
+      }
+    } else {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+      }
+      if (item.image_required === 1 && item.attachment_list.length === 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      }
+      if (AttachContentRules?.length === 0) {
+        completeNonRequiredwoStep(item);
+      }
+    }
+    setErrorMsg(AttachContentRules);
+  };
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -1109,7 +1252,7 @@ const WorkFlow = ({
           {workflows?.length > 0 ? (
             <View>
               {loading && <OverlayLoader visible={true} />}
-              {console.log(workflows, 'lineakjsdasasdasd')}
+
               {workflows?.map((it, index) => (
                 <View
                   key={it?.workflow_id}
