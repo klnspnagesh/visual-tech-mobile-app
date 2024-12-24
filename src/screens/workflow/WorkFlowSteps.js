@@ -1878,6 +1878,7 @@ i: item,
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -3228,6 +3229,7 @@ i: item,
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
+                        sono={sono}
                       />
                     )}
                   />
@@ -3604,6 +3606,7 @@ i: item,
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -3980,6 +3983,7 @@ i: item,
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -4283,6 +4287,7 @@ i: item,
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -4698,6 +4703,7 @@ i: item,
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -5036,6 +5042,7 @@ i: item,
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
                       />
                     )}
                   />
@@ -5440,6 +5447,7 @@ i: item,
                           numberOfLinesTwo={true}
                           removeNoteForStep={removeNoteForStep}
                           editNoteForStepSoftReload={editNoteForStepSoftReload}
+                          sono={sono}
                         />
                       )}
                     />

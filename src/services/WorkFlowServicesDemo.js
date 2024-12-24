@@ -129,6 +129,7 @@ async function addWorkflow(data, token, uuid, sono) {
             modified_date: today,
             step_complete: '0',
             work_order_workflow_step_id: uuid_workflowstepresults,
+            uuid_id:uuid_workflowstepresults,
           };
         }),
       );
@@ -288,8 +289,8 @@ function insertSteps(stepEntries) {
       tx => {
         stepEntries.forEach(step => {
           tx.executeSql(
-            `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
+            `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId , uuid_id)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
             [
               step.sponsor_id,
               step.work_order_id,
@@ -305,6 +306,7 @@ function insertSteps(stepEntries) {
               step.step_complete,
               step.work_order_workflow_step_id,
               false,
+              step?.uuid_id,
             ],
             (_, result) => {},
             (_, error) => {

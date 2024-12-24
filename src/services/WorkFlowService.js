@@ -1215,7 +1215,7 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
           'Add',
           // id, // Zero
           false,
-          // uuid, // Client-UUID
+          uuid, // Client-UUID
           requestUrl,
           JSON.stringify(updateStepobj),
           0,

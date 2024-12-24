@@ -90,7 +90,8 @@ const Workorder = ({navigation, route}) => {
         tx.executeSql(
           // 'SELECT * FROM technician ',
           // 'SELECT * FROM note ',
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
+          'SELECT * FROM work_order_workflow_step',
           [],
           (_, {rows}) => {
             const data = rows.raw();
