@@ -106,15 +106,15 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          let uuid_workflowstepresults;
-          do {
-            uuid_workflowstepresults = await generateUuid();
-          } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
+          // let uuid_workflowstepresults;
+          // do {
+          //   uuid_workflowstepresults = await generateUuid();
+          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
-          uuidSet.add(uuid_workflowstepresults);
+          // uuidSet.add(uuid_workflowstepresults);
 
           // const uuid_workflowstepresults = await generateUuid();
-
+          const uuid_workflowstepresults = await generateUuid();
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,

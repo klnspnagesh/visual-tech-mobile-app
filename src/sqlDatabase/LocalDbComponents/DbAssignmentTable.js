@@ -207,19 +207,15 @@ export const insertAssignments = async asigData => {
   });
 };
 
-
-
 export const updateAssignments = async (asigData, client_id) => {
-  console.log(asigData, "habibi");
-  console.log(client_id, "habibi");
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         // Ensure asigData is handled as an array
         const assignments = Array.isArray(asigData) ? asigData : [asigData];
 
         // Iterate over the asigData array to update each record
-        assignments.forEach((assignment) => {
+        assignments.forEach(assignment => {
           tx.executeSql(
             `UPDATE assignment 
              SET 
@@ -253,18 +249,18 @@ export const updateAssignments = async (asigData, client_id) => {
             () => {
               // Success callback (optional, handle as needed)
             },
-            (error) => {
+            error => {
               console.error('Error updating record:', error);
               reject(error);
-            }
+            },
           );
         });
         resolve(); // Resolve promise after all updates
       },
-      (error) => {
+      error => {
         console.error('Transaction error:', error);
         reject(error);
-      }
+      },
     );
   });
 };

@@ -182,7 +182,7 @@ const DuplicateWoCreationModal = ({
         if (responseData?.success) {
           const newWoId = responseData?.data?.work_order_id;
           const duplicateRes = await workorderListAsync(newWoId);
-          console.log(duplicateRes, 'lineasjdh');
+
           const parsedRes = JSON.parse(duplicateRes);
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);

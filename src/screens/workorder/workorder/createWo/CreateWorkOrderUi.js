@@ -428,7 +428,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const handleAddDateConfirm = date => {
     // const formattedDate = date.toLocaleDateString(); // Format the date if needed
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-    console.log(formattedDate, 'line562');
+
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index

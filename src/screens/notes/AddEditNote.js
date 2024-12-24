@@ -127,20 +127,24 @@ const AddEditNote = ({navigation, route}) => {
     return color;
   };
 
-    useEffect(()=>{
-if (route?.params?.customerName === 'WorkflowStep'){
-setNoteIdForUrl(route?.params?.i?.workorder_step_id ? route?.params?.i?.workorder_step_id : route.params?.item?.reference_id);
-setNoteId(route.params?.item?.note_id ? route.params?.item?.note_id : route.params?.item?.id ? route.params?.item?.id  :  0);
-setDiscription(route.params?.item?.content || route.params?.item?.notes);
-setTitle(route.params?.item?.title ? route.params?.item?.title : '');
-}
-  },[flag, isConnected, route]);
-
-  console.log(noteIdForUrl,"kkkjjjj999ttt")
-  console.log(noteId,"kkkjjjj999ttt")
-  console.log(discription,"kkkjjjj999ttt")
-  console.log(title,"kkkjjjj999ttt")
-  console.log(route?.params,"kkkjjjj999ttt")
+  useEffect(() => {
+    if (route?.params?.customerName === 'WorkflowStep') {
+      setNoteIdForUrl(
+        route?.params?.i?.workorder_step_id
+          ? route?.params?.i?.workorder_step_id
+          : route.params?.item?.reference_id,
+      );
+      setNoteId(
+        route.params?.item?.note_id
+          ? route.params?.item?.note_id
+          : route.params?.item?.id
+          ? route.params?.item?.id
+          : 0,
+      );
+      setDiscription(route.params?.item?.content || route.params?.item?.notes);
+      setTitle(route.params?.item?.title ? route.params?.item?.title : '');
+    }
+  }, [flag, isConnected, route]);
 
   useEffect(() => {
     getWorkOrdersDetails();
@@ -154,10 +158,12 @@ setTitle(route.params?.item?.title ? route.params?.item?.title : '');
       setNoteId(
         route.params?.item?.note_id
           ? route.params?.item?.note_id
-          : route.params?.item?.id ? route.params?.item?.id : 0,
+          : route.params?.item?.id
+          ? route.params?.item?.id
+          : 0,
       );
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     flag,
     route.params?.item?.content,
@@ -174,7 +180,7 @@ setTitle(route.params?.item?.title ? route.params?.item?.title : '');
       if (
         isConnected === false &&
         route.params?.item !== undefined &&
-        flag === false && 
+        flag === false &&
         route?.params?.customerName !== 'WorkflowStep'
       ) {
         setNoteId(route.params?.item?.note_id);
@@ -429,7 +435,6 @@ setTitle(route.params?.item?.title ? route.params?.item?.title : '');
   //   }
   //   setNoteLoading(false);
   // };
-
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
