@@ -905,8 +905,8 @@ const WorkFlowSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      updateStepComplete(item?.workorder_step_id, false,uuid_id);
+    if (checkStepRules(item, true, replaceWorkflowStep, it , true)) {
+      updateStepComplete(item?.workorder_step_id, false , uuid_id);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
