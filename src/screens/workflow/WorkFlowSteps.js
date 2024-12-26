@@ -15,12 +15,6 @@ import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
-import {encode} from 'base64-arraybuffer';
-import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
 
 import {
   FlexProps,
@@ -849,8 +843,10 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    updateStepComplete(item?.workorder_step_id, true);
-    item.step_complete = 0;
+    if (item.step_required === true) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
@@ -1619,7 +1615,7 @@ const WorkFlowSteps = ({
     }
   }
 
-  //savingnote common function
+  //adding note common function for navigation
   const handleAddnoteSubNavigation = ({
     route,
     localdbnotes,
@@ -1651,6 +1647,37 @@ const WorkFlowSteps = ({
     });
     setNoteState(false);
   };
+
+  //editing note common function for navigation
+  const handleEditNoteSubNavigation = ({
+    item,
+    route,
+    navigation,
+    newFigmaScreens,
+    editNoteForStepSoftReload,
+    setNoteState,
+  }) => {
+    SubNavigation({
+      to: ADDEDITNOTE,
+      params: {
+        ...route.params,
+        item: item?.notes?.workorder_workflow_step_notes[0],
+        flag: false, // Add flag: true to params
+        isDetailsNotes: true,
+        navigateTwoStop: true,
+        handleDetailsSelectedNoteId: null,
+        newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+        when: () => {},
+        isWorkflows: true,
+        sono: item?.notes?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+        customerName: 'WorkflowStep',
+        editNoteForStepSoftReload: editNoteForStepSoftReload,
+      },
+      navigation,
+    });
+    setNoteState(true);
+  };
+
   return (
     <View
       key={item.name}
@@ -1763,32 +1790,43 @@ const WorkFlowSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
+                        }
+                        // onPress={() => {
+                        //   SubNavigation({
+                        //     to: ADDEDITNOTE,
+                        //     params: {
+                        //       ...route.params,
+                        //       item: item?.notes
+                        //         ?.workorder_workflow_step_notes[0],
+                        //       flag: false, // Add flag: true to params
+                        //       isDetailsNotes: true,
+                        //       navigateTwoStop: true,
+                        //       handleDetailsSelectedNoteId: null,
+                        //       newFigmaScreens:
+                        //         newFigmaScreens.NotesScreenVersion,
+                        //       when: () => {},
+                        //       isWorkflows: true,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                        //       customerName: 'WorkflowStep',
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
+                        //     },
 
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        //     navigation: navigation,
+                        //   });
+                        //   setNoteState(true);
+                        // }}
+                      >
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -2065,6 +2103,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -2081,54 +2138,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -3433,6 +3454,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -3449,54 +3489,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -3823,6 +3827,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -3839,54 +3862,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -4145,6 +4132,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -4161,54 +4167,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -4529,6 +4499,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -4545,54 +4534,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -4958,6 +4911,25 @@ const WorkFlowSteps = ({
                             addNoteForStepSoftReload,
                             setNoteState,
                           })
+                        }>
+                        <View style={WorkFlowStyles.pencilView}>
+                          <Image
+                            source={item?.note_required ? REDADDPENCIL : PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() =>
+                          handleEditNoteSubNavigation(
+                            item,
+                            route,
+                            navigation,
+                            newFigmaScreens,
+                            editNoteForStepSoftReload,
+                            setNoteState,
+                          )
                         }
                         // onPress={() => {
                         //   SubNavigation({
@@ -4974,54 +4946,18 @@ const WorkFlowSteps = ({
                         //         newFigmaScreens.NotesScreenVersion,
                         //       when: () => {},
                         //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
+                        //       sono: item?.notes
+                        //         ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                         //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
+                        //       editNoteForStepSoftReload:
+                        //         editNoteForStepSoftReload,
                         //     },
 
                         //     navigation: navigation,
                         //   });
-                        //   setNoteState(false);
+                        //   setNoteState(true);
                         // }}
                       >
-                        <View style={WorkFlowStyles.pencilView}>
-                          <Image
-                            source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
                         <View style={WorkFlowStyles.editIconView2}>
                           <Image
                             source={
@@ -5359,34 +5295,7 @@ const WorkFlowSteps = ({
                               addNoteForStepSoftReload,
                               setNoteState,
                             })
-                          }
-                          // onPress={() => {
-                          //   SubNavigation({
-                          //     to: ADDEDITNOTE,
-                          //     params: {
-                          //       ...route.params,
-                          //       item: localdbnotes,
-                          //       flag: false, // Add flag: true to params
-                          //       isDetailsNotes: true,
-                          //       navigateTwoStop: true,
-                          //       handleDetailsSelectedNoteId: null,
-                          //       newFigmaScreens:
-                          //         newFigmaScreens.NotesScreenVersion,
-                          //       when: () => {},
-                          //       isWorkflows: true,
-                          //       isWorkflowsAdd: true,
-                          //       sono: sono,
-                          //       i: item,
-                          //       customerName: 'WorkflowStep',
-                          //       addNoteForStepSoftReload:
-                          //         addNoteForStepSoftReload,
-                          //     },
-
-                          //     navigation: navigation,
-                          //   });
-                          //   setNoteState(false);
-                          // }}
-                        >
+                          }>
                           <View style={WorkFlowStyles.pencilView}>
                             <Image
                               source={
@@ -5398,33 +5307,44 @@ const WorkFlowSteps = ({
                         </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
-                          onPress={() => {
-                            SubNavigation({
-                              to: ADDEDITNOTE,
-                              params: {
-                                ...route.params,
-                                item: item?.notes
-                                  ?.workorder_workflow_step_notes[0],
-                                flag: false, // Add flag: true to params
-                                isDetailsNotes: true,
-                                navigateTwoStop: true,
-                                handleDetailsSelectedNoteId: null,
-                                newFigmaScreens:
-                                  newFigmaScreens.NotesScreenVersion,
-                                when: () => {},
-                                isWorkflows: true,
-                                sono: item?.notes
-                                  ?.workorder_workflow_step_notes[0]
-                                  ?.wrk_ord_nbr,
-                                customerName: 'WorkflowStep',
-                                editNoteForStepSoftReload:
-                                  editNoteForStepSoftReload,
-                              },
+                          onPress={() =>
+                            handleEditNoteSubNavigation(
+                              item,
+                              route,
+                              navigation,
+                              newFigmaScreens,
+                              editNoteForStepSoftReload,
+                              setNoteState,
+                            )
+                          }
+                          // onPress={() => {
+                          //   SubNavigation({
+                          //     to: ADDEDITNOTE,
+                          //     params: {
+                          //       ...route.params,
+                          //       item: item?.notes
+                          //         ?.workorder_workflow_step_notes[0],
+                          //       flag: false, // Add flag: true to params
+                          //       isDetailsNotes: true,
+                          //       navigateTwoStop: true,
+                          //       handleDetailsSelectedNoteId: null,
+                          //       newFigmaScreens:
+                          //         newFigmaScreens.NotesScreenVersion,
+                          //       when: () => {},
+                          //       isWorkflows: true,
+                          //       sono: item?.notes
+                          //         ?.workorder_workflow_step_notes[0]
+                          //         ?.wrk_ord_nbr,
+                          //       customerName: 'WorkflowStep',
+                          //       editNoteForStepSoftReload:
+                          //         editNoteForStepSoftReload,
+                          //     },
 
-                              navigation: navigation,
-                            });
-                            setNoteState(true);
-                          }}>
+                          //     navigation: navigation,
+                          //   });
+                          //   setNoteState(true);
+                          // }}
+                        >
                           <View style={WorkFlowStyles.editIconView2}>
                             <Image
                               source={
