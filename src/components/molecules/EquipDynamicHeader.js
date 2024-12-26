@@ -128,11 +128,59 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
+        pageName: params?.pageName,
         refreshnewEquipment: refreshnewEquipment,
+
         type: 'Edit',
       },
     });
   };
+
+  // const handleBackButton = () => {
+  //   const params = route?.route ? route?.route?.params : route?.params;
+
+  //   if (params?.pageName) {
+  //     if (params?.pageName === 'workorder') {
+  //       saveFlagForTabRender(true);
+  //       SubNavigation({
+  //         to: TOP_TABS_NAVIGATION,
+  //         screen: Strings.DETAILS,
+  //         params: {
+  //           sono: route?.params?.route?.params?.sono,
+  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
+  //           custNo: route?.params?.route?.params?.custNo,
+  //           customerName: route?.params?.route?.params?.customerName,
+  //           customerDesc: route?.params?.route?.params?.customerDesc,
+  //           jobStatus: route?.params?.route?.params?.jobStatus,
+  //           // cookies: params?.cookies,
+  //           // attachment: route?.params?.custItem?.attachments,
+  //           // woObject: route?.params?.custItem,
+  //         },
+  //         navigation: navigation,
+  //       });
+  //     } else if (route?.params?.pageName === 'workflows') {
+  //       saveFlagForTabRender(true);
+  //       SubNavigation({
+  //         to: TOP_TABS_NAVIGATION,
+  //         params: {
+  //           sono: route?.params?.route?.params?.sono,
+  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
+  //           custNo: route?.params?.route?.params?.custNo,
+  //           customerName: route?.params?.route?.params?.customerName,
+  //           customerDesc: route?.params?.route?.params?.customerDesc,
+  //           jobStatus: route?.params?.route?.params?.jobStatus,
+  //           screen: WORK_FLOW,
+  //           // cookies: params?.cookies,
+  //           // attachment: route?.params?.custItem?.attachments,
+  //           // woObject: route?.params?.custItem,
+  //         },
+  //         navigation: navigation,
+  //       });
+  //     }
+  //   } else {
+  //     navigation.goBack();
+  //   }
+  // };
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
@@ -174,12 +222,41 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           },
           navigation: navigation,
         });
+      } else if (params?.pageName === 'Customer') {
+        navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+          screen: Strings.TITLECUSTEQUIPMENTS,
+          custItem: params?.route?.custItem
+            ? params?.route?.custItem
+            : route?.params?.route?.params?.custNo,
+          wonum: params?.route?.wonum
+            ? params?.route?.wonum
+            : route?.params?.route?.params?.sono,
+          status: params?.route?.status
+            ? params?.route?.status
+            : route?.params?.route?.params?.jobStatus,
+          interfacenumber: params?.route?.interfacenumber
+            ? params?.route?.interfacenumber
+            : route?.params?.route?.params?.interfacenumber,
+          custName: params?.route?.custName
+            ? params?.route?.custName
+            : route?.params?.route?.params?.customerName,
+
+          // setCustName(route?.Customer?.name),
+          //    setCustDesc(route?.Customer?.description)
+          //    setcustPhone(route?.Customer?.phone)
+          //   setLatitude(route?.Customer?.latitude || '38.8951')
+          //    setLongitude(route?.Customer?.longitude || '-77.0364')
+          // params: {
+          //   ...props,
+          // },
+        });
+      } else {
+        navigation.goBack();
       }
     } else {
       navigation.goBack();
     }
   };
-
   return (
     <SafeAreaView style={{width: '100%'}}>
       <View style={{width: '100%'}}>

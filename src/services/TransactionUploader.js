@@ -152,7 +152,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
-    console.log(transactions,"jakson999t")
 
     // Filter out transactions that have already been processed
     const newTransactions = transactions?.filter(
@@ -268,9 +267,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             : 'Edit attachment');
     } else {
     }
-
-    console.log(bodyData,"kjkjkjkjkjkj999t")
-    console.log(transactions[0].request_uri,"kjkjkjkjkjkj999t")
 
     const response = await fetch(transactions[0].request_uri, {
       method: APIMETHODS.POST,

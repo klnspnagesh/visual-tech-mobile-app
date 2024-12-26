@@ -863,8 +863,6 @@ export const insertWorkflowDataOffline = (
                                 workflowsteparray.push(updatedStepResult);
                               }
 
-                              console.log(workflowsteparray, '<<<<pooooo');
-
                               const stepPromises = workflowsteparray.map(
                                 async workflowstepitem => {
                                   let workorder_step_id = 0;
@@ -1197,11 +1195,16 @@ export const getEquipmentLibrary = async equipmentId => {
   }
 };
 
-export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
+export const workflowUpDateStep = async (
+  woWorkflowid,
+  wostepId,
+  type,
+  uuid,
+) => {
   try {
     // await addTransactionInUUID(inpObj, uuid);
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl =  DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`
+    const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
@@ -1209,7 +1212,6 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
       type: type ? type : 0,
     };
 
-    
     await insertTransactionFun(
           'step complete',
           'Add',
@@ -1226,7 +1228,7 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
     })
       .fetch(
         APIMETHODS.POST,
-       requestUrl,
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

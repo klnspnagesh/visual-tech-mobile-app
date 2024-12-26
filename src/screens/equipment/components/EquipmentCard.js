@@ -32,7 +32,15 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
-const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+const EquipmentCard = ({
+  item,
+  index,
+  woId,
+  uId,
+  route,
+  mBoardProps,
+  pageName,
+}) => {
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -192,34 +200,42 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
-          if (route?.params?.screen !== 'INFO_CUSTOMER') {
-            // Navigate to the specified screen with the updated parameters
-            navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
-              screen: Strings.EQUIPMENT_INFO,
-              params: {
-                equipmentName: item?.equipment_type,
-                equipmentId: item?.equipment_id,
-                id: uId,
-                route: newBuildRoute,
-                equipObj: item,
-                editable: false,
-                // sono: woId,
-                sono: woId ? woId : route?.params?.sono,
-                mBoardProps,
-                status: route?.params?.jobStatus
-                  ? route?.params?.jobStatus
-                  : route?.params?.status,
-                custName: route?.params?.custName
-                  ? route?.params?.custName
-                  : route.params.customerName,
-                custNo: route?.params?.custNo ? route?.params?.custNo : null,
-                interfacenumber: route?.params?.interfacenumber
-                  ? route?.params?.interfacenumber
-                  : null,
-              },
-            });
-          }
-        }}>
+          // if (route?.params?.screen !== 'INFO_CUSTOMER') {
+          // Navigate to the specified screen with the updated parameters
+          navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+            screen: Strings.EQUIPMENT_INFO,
+            params: {
+              equipmentName: item?.equipment_type,
+              equipmentId: item?.equipment_id,
+              id: uId,
+              route: newBuildRoute,
+              equipObj: item,
+              editable: false,
+              pageName:
+                route?.params?.pageName === 'equipment'
+                  ? route?.params?.pageName
+                  : pageName,
+              // sono: woId,
+              sono: woId ? woId : route?.params?.sono,
+              mBoardProps,
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
+              // custNo: route?.params?.custNo ? route?.params?.custNo : null,
+              custNo: route?.params?.custNo
+                ? route?.params?.custNo
+                : route?.params?.custItem,
+              interfacenumber: route?.params?.interfacenumber
+                ? route?.params?.interfacenumber
+                : null,
+            },
+          });
+        }}
+        // }}
+      >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <TouchableOpacity
@@ -459,6 +475,11 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
+              pageName={
+                route?.params?.pageName === 'equipment'
+                  ? route?.params?.pageName
+                  : pageName
+              }
               // eqptType={true}
               route={route}
               removeItem={removeItem}

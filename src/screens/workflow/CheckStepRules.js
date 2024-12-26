@@ -7,10 +7,9 @@ export const checkStepRules = (
   flag,
   replaceWorkflowStep,
   it,
-  forciblyCompletesFalse,
-  wWfId,
-  softRelaodCheck,
+  autoCheck,
 ) => {
+  console.log(item, 'kasjdh', autoCheck);
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
@@ -27,14 +26,16 @@ export const checkStepRules = (
   // Main condition checks
   if (
     item.step_required &&
-    (item.note_required
+    (item.note_required === 1
       ? item.notes.workorder_workflow_step_notes.length > 0
       : true) &&
-    (item.image_required ? item.attachment_list.length > 0 : true) &&
-    ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
+    (item.image_required === 1 ? item.attachment_list.length > 0 : true) &&
+    ((item.type === ContentTypes.NUMERIC && item.content_note !== null) ||
+      (item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
         item.content_note !== '') ||
-      item.type === ContentTypes.CONTENT_TYPE ||
+      (item.type === ContentTypes.CONTENT_TYPE &&
+        item.attachment_list.length > 0) ||
       (item.type === ContentTypes.COMPLETEFORM &&
         item?.attachment_list?.length > 0 &&
         item?.notes?.workorder_workflow_step_notes.length > 0) ||
@@ -57,24 +58,25 @@ export const checkStepRules = (
       }
       replaceWorkflowStep(it, item);
     }
-    if (
-      item.notes.workorder_workflow_step_notes.length > 0 &&
-      item.attachment_list.length > 0
-    ) {
-      if (item.type === ContentTypes.NUMERIC) {
-        if (item.content_note === '' || item.content_note === null) {
-          return false;
-        }
-        return true;
+    // if (
+    //   item.notes.workorder_workflow_step_notes.length > 0 &&
+    //   item.attachment_list.length > 0
+    // ) {
+    if (item.type === ContentTypes.NUMERIC) {
+      if (item.content_note === '' || item.content_note === null) {
+        return false;
       }
-      // Check `item.content_note` only if it's non-empty
-      // if (!item.content_note) {
-      //   return false;
-      // }
-      return true;
     }
+    //     return true;
+    //   }
+    //   // Check `item.content_note` only if it's non-empty
+    //   // if (!item.content_note) {
+    //   //   return false;
+    //   // }
+    //   return true;
+    // }
 
-    return false;
+    return true;
 
     // return item.notes.workorder_workflow_step_notes.length > 0 &&
     //   item.attachment_list.length > 0 &&
@@ -90,22 +92,23 @@ export const checkStepRules = (
       ? item?.notes.workorder_workflow_step_notes?.length > 0
       : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
-    ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
-      (item.type === ContentTypes.CREATEEQUIPMENT &&
-        item.content_note !== '') ||
-      (item.type === ContentTypes.CONTENT_TYPE &&
-        item.attachment_list.length > 0) ||
+    (item.type === ContentTypes.NUMERIC ||
+      item.type === ContentTypes.CREATEEQUIPMENT ||
+      item.type === ContentTypes.CONTENT_TYPE ||
       (item.type === ContentTypes.CREATESERIES &&
         item?.attachment_list?.length > 0 &&
         item?.notes?.workorder_workflow_step_notes.length > 0) ||
-      (item.type === ContentTypes.COMPLETEFORM &&
-        item?.attachment_list?.length > 0 &&
-        item?.notes?.workorder_workflow_step_notes.length > 0) ||
-      (item.type === ContentTypes.TABLE &&
-        item?.attachment_list?.length > 0 &&
-        item?.notes?.workorder_workflow_step_notes.length > 0) ||
-      (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
-      (item.type === ContentTypes.YESNO && item.choice_result))
+      item.type === ContentTypes.COMPLETEFORM ||
+      //  &&
+      // item?.attachment_list?.length > 0 &&
+      // item?.notes?.workorder_workflow_step_notes.length > 0
+      item.type === ContentTypes.TABLE ||
+      // &&
+      // item?.attachment_list?.length > 0 &&
+      // item?.notes?.workorder_workflow_step_notes.length > 0
+      item.type === ContentTypes.MULTIPLECHOICE ||
+      // && item.choice_result
+      item.type === ContentTypes.YESNO)
   ) {
     if (
       item?.type === ContentTypes.CREATESERIES &&
@@ -114,7 +117,10 @@ export const checkStepRules = (
       // Recursively validate children
       return areChildrenValid(item.children);
     } else {
-      return true;
+      if (autoCheck) {
+        return true;
+      }
+      return false;
     }
   }
 
