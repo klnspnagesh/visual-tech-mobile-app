@@ -1195,14 +1195,85 @@ export const getEquipmentLibrary = async equipmentId => {
   }
 };
 
-export const workflowUpDateStep = async (
-  woWorkflowid,
-  wostepId,
-  type,
-  uuid,
-) => {
+// export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
+//   console.log(woWorkflowid,'stepsCompleterail')
+//   console.log(wostepId,'stepsCompleterail')
+//   console.log(type,'stepsCompleterail')
+//   console.log(uuid,'stepsCompleterail')
+//   try {
+//     await addTransactionInUUID('', uuid);
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const requestUrl =  DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`
+
+//     const updateStepobj = {
+//       woWorkflowid: woWorkflowid,
+//       wostepId: wostepId,
+//       type: type ? type : 0,
+//     };
+
+
+//     await insertTransactionFun(
+//           'step complete',
+//           'Add',
+//           wostepId, // Zero
+//           false,
+//           uuid, // Client-UUID
+//           requestUrl,
+//           JSON.stringify(updateStepobj),
+//           0,
+//         );
+
+//     const transId = await getTransactionIdFun(uuid);
+
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.POST,
+//        requestUrl,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//         JSON.stringify(updateStepobj),
+//       )
+//       .then(resp => resp.json())
+//       .then(async(resJson) => {
+//         console.log(resJson,'stepscompleteResult999t');
+//         if (resJson.success === true){
+//           await UpdateTransactionFun(
+//             resJson.data !== null ? true : false,
+//             wostepId,
+//             uuid, // Client-TransactionId
+//             JSON.stringify(resJson)
+//           );
+//         } else {
+//           console.log(`Failed to update step completed to the server with stepId:${wostepId}`)
+//         }
+//         return resJson;
+//       });
+//     return res;
+//   } catch (error) {
+//     console.log(error,' error in Api call stepscomplete');
+//   }
+// };
+
+
+export const workflowUpDateStep = async (woWorkflowid, wostepId, type, uuid) => {
+  if (!type) {
+    console.log('Type is not true; please complete the  remaining steps ');
+    return;
+  }
+
+  console.log(woWorkflowid, 'stepsCompleterail');
+  console.log(wostepId, 'stepsCompleterail');
+  console.log(type, 'stepsCompleterail');
+  console.log(uuid, 'stepsCompleterail');
+
   try {
-    // await addTransactionInUUID(inpObj, uuid);
+    await addTransactionInUUID('', uuid);
+
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
@@ -1213,15 +1284,17 @@ export const workflowUpDateStep = async (
     };
 
     await insertTransactionFun(
-          'step complete',
-          'Add',
-          // id, // Zero
-          false,
-          uuid, // Client-UUID
-          requestUrl,
-          JSON.stringify(updateStepobj),
-          0,
-        );
+      'step complete',
+      'Add',
+      wostepId, // Zero
+      false,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(updateStepobj),
+      0,
+    );
+
+    const transId = await getTransactionIdFun(uuid);
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -1236,13 +1309,27 @@ export const workflowUpDateStep = async (
         },
         JSON.stringify(updateStepobj),
       )
-      .then(resp => resp.json())
-      .then(resJson => {
+      .then((resp) => resp.json())
+      .then(async (resJson) => {
+        console.log(resJson, 'stepscompleteResult999t');
+        if (resJson.success === true) {
+          await UpdateTransactionFun(
+            resJson.data !== null ? true : false,
+            wostepId,
+            uuid, // Client-TransactionId
+            JSON.stringify(resJson),
+          );
+        } else {
+          console.log(`Failed to update step completed to the server with stepId:${wostepId}`);
+        }
         return resJson;
       });
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.log(error, ' error in Api call stepscomplete');
+  }
 };
+
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
   return new Promise((resolve, reject) => {

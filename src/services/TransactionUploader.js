@@ -262,9 +262,17 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       bodyData = jsonData;
       (clientUuid = await transactions[0].client_id),
         (transType =
-          transactions[0].transaction_type === 'Add'
+            transactions[0].transaction_type === 'Add'
             ? 'Add attachment'
             : 'Edit attachment');
+    } else if (transactions[0].table_name === 'step complete') {
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      (clientUuid = await transactions[0].client_id);
+        (transType =
+            transactions[0].transaction_type === 'Add'
+            ? 'Add step complete'
+            : 'Edit step complete');
     } else {
     }
 

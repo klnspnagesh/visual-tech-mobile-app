@@ -428,8 +428,8 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag) => {
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1);
+export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => {
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1 , uuid_id);
 
   return new Promise((resolve, reject) => {
     db.transaction(

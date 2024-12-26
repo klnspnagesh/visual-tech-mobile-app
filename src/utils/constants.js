@@ -740,6 +740,7 @@ export const transactionType = {
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
+  TYPE_ADD_STEP_COMPLETE: 'Add step complete',
 };
 
 export const transactionTypePriority = {

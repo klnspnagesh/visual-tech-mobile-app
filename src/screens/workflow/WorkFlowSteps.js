@@ -271,8 +271,8 @@ const WorkFlowSteps = ({
   });
 
   const isFocused = useIsFocused();
-  // const uuid_id = Uuid();
-  const uuid_id = useUuid();
+  const uuid_id = Uuid();
+  // const uuid_id = useUuid();
   // const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
@@ -317,11 +317,12 @@ const WorkFlowSteps = ({
       // );
 
       const res = await PostAttachMediaAsync(inpObj);
-      // if (checkStepRules(item)) {
-      //   console.log(item, 'linetestttt');
-      //   updateStepComplete(item?.workorder_step_id, false);
-      //   item.step_complete = 1;
-      // }
+
+      if (checkStepRules(item)) {
+        updateStepComplete(item?.workorder_step_id, false , uuid_id);
+        item.step_complete = 1;
+      }
+
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
         // const base64forpathUrl = await ReadFilesFromLocalStorage(
@@ -779,11 +780,11 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false);
+            updateStepComplete(item?.workorder_step_id, false ,uuid_id);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            updateStepComplete(item?.workorder_step_id, true);
+            updateStepComplete(item?.workorder_step_id, true , uuid_id);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -849,7 +850,7 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    updateStepComplete(item?.workorder_step_id, true);
+    updateStepComplete(item?.workorder_step_id, true , uuid_id);
     item.step_complete = 0;
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -905,7 +906,7 @@ const WorkFlowSteps = ({
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      updateStepComplete(item?.workorder_step_id, false);
+      updateStepComplete(item?.workorder_step_id, false,uuid_id);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
@@ -919,6 +920,7 @@ const WorkFlowSteps = ({
     if (item === 0) {
       fetchData();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function getShorterForm(inputField, unit) {
