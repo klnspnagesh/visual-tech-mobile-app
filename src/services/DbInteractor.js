@@ -1179,7 +1179,7 @@ const getUnsyncAttachmentData = async(clientUuid,serverId) =>{
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order' AND table_name != 'step complete'`,
         [],
         async (_, {rows}) => {
           const data = await rows.raw();
@@ -1213,7 +1213,9 @@ const getUnsyncAttachmentData = async(clientUuid,serverId) =>{
 
               transaction_data = JSON.stringify(UpdatedData);
             } else {
-              continue;
+               requestUrl = transData?.request_uri;
+               clientId = transData?.client_id;
+               transaction_data = transData?.transaction_data;
             }
 
             if (requestUrl) {
@@ -1326,14 +1328,14 @@ const UpdateStepCompleteForStepsInOffline = async () => {
         [],
         async (_, { rows }) => {
           const data = await rows.raw();
-          console.log(data, "data99999999t"); // Use data as needed
+          console.log(data, "data99999999tkkkkk"); // Use data as needed
           
           for (let transData of data) {
-            let requestUrl;
+            let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
 
-            console.log(transData, "data99999999t"); // Use data as needed
+            console.log(transData, "data99999999tkkkkk"); // Use data as needed
 
             if (transData?.transaction_data) {
               let json;
@@ -1348,14 +1350,14 @@ const UpdateStepCompleteForStepsInOffline = async () => {
               const setpId = await getStepIdBasedOnReferenceId(referenceId);
 
               if (setpId && setpId[0]?.work_order_workflow_step_id) {
-                console.log(setpId[0]?.work_order_workflow_step_id, 'ani2222');
+                console.log(setpId[0]?.work_order_workflow_step_id, 'ani2222639999');
                 
                 let Updatedtransaction_data = {
                   ...json, // Use the parsed JSON object
                   wostepId: setpId[0].work_order_workflow_step_id,
                 };
 
-                transaction_data = Updatedtransaction_data;
+                transaction_data = JSON.stringify(Updatedtransaction_data);
 
                 await updatedTransactionListForDependentEndPoint(
                   requestUrl,

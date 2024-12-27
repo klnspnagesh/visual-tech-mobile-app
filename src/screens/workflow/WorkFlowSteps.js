@@ -112,7 +112,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {useUuid, Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -125,6 +125,7 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
+let debounceTimer;
 
 const WorkFlowSteps = ({
   item,
@@ -319,7 +320,8 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       if (checkStepRules(item)) {
-        updateStepComplete(item?.workorder_step_id, false , uuid_id);
+        const uuidNo = await generateUuidGlobal();
+        updateStepComplete(item?.workorder_step_id, false , uuidNo);
         item.step_complete = 1;
       }
 
@@ -553,7 +555,8 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      updateStepComplete(item?.workorder_step_id, false);
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false , uuidNo);
       item.step_complete = 1;
     }
     setContentState(true);
@@ -593,7 +596,7 @@ const WorkFlowSteps = ({
     setWorkOrderAttachments(item.attachment_list);
   };
 
-  const handlenoteImageFun = (
+  const handlenoteImageFun = async(
     img,
     item,
     localfileattachmentscompressed,
@@ -604,7 +607,8 @@ const WorkFlowSteps = ({
     setWorkOrderAttachments(item?.attachment_list);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      updateStepComplete(item?.workorder_step_id, false);
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false , uuidNo);
       item.step_complete = 1;
     }
 
@@ -670,6 +674,17 @@ const WorkFlowSteps = ({
       }
     }
   };
+
+ 
+  const debouncedAddInputFunction = (item, text, extra) => {
+    console.log('callingiiiiiiiiiiii');
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async() => {
+      const uuidNo = await generateUuidGlobal();
+      addinputFunction(item, text, extra,uuidNo);
+    }, 1000);
+  };
+
 
   const onSpeechStartHandler = e => {
     setIsListening(true);
@@ -741,21 +756,20 @@ const WorkFlowSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom ,uuidNO) => {
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-        if (internetConnection) {
           await UpdateWorkorderstep({
             workorder_step_id: inputitem.workorder_step_id,
             workorder_id: sono,
             workorder_workflow_id: inputitem.work_order_workflow_id,
             content_note: inputFrom === 'dropdown' ? '' : addInput,
             choice_result: inputFrom === 'dropdown' ? addInput : '',
+            uuid_id:uuidNO,
           });
-        }
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
@@ -780,11 +794,13 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false ,uuid_id);
+            const uuidNo = await generateUuidGlobal();
+            updateStepComplete(item?.workorder_step_id, false , uuidNo);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            updateStepComplete(item?.workorder_step_id, true , uuid_id);
+            const uuidNo = await generateUuidGlobal();
+            updateStepComplete(item?.workorder_step_id, true , uuidNo);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -820,19 +836,21 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = choiceId => {
+  const handleRadioButtonPress = async(choiceId) => {
+    const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
+    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown' , uuidNo);
   };
 
-  const handleRadioYesNoButtonPress = choiceId => {
+  const handleRadioYesNoButtonPress = async(choiceId) => {
+    const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
+    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown' , uuidNo);
   };
 
-  const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
+  const removeNoteForStep = async(noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes?.filter(note => {
       const condition = !(
         note.workorder_workflow_id === WorkOrderWorkflowId &&
@@ -850,7 +868,8 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    updateStepComplete(item?.workorder_step_id, true , uuid_id);
+    const uuidNo = await generateUuidGlobal();
+    updateStepComplete(item?.workorder_step_id, true , uuidNo);
     item.step_complete = 0;
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
@@ -906,7 +925,8 @@ const WorkFlowSteps = ({
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it , true)) {
-      updateStepComplete(item?.workorder_step_id, false , uuid_id);
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false , uuidNo);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
@@ -3133,7 +3153,7 @@ const WorkFlowSteps = ({
                         item?.numeric_type === 'Text Field',
                       )}
                       editable={true}
-                      onChangeText={Inpttext =>
+                      onChangeText={(Inpttext) =>{
                         handleTextChange(
                           Inpttext,
                           item,
@@ -3141,12 +3161,13 @@ const WorkFlowSteps = ({
                             item?.numeric_type,
                             item?.numeric_unit,
                           ),
-                        )
-                      }
-                      value={item.content_note}
-                      onPressOut={() => {
-                        addinputFunction(item, text, '');
+                        );
+                        debouncedAddInputFunction(item, Inpttext, '');
                       }}
+                      value={item.content_note}
+                      // onPressOut={() => {
+                      //   addinputFunction(item, text, '');
+                      // }}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
                     />
