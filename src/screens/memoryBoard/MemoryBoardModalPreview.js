@@ -789,7 +789,6 @@ const MemoryBoardModalPreview = ({
                           {eqptinfo === true ? null : (
                             <TouchableOpacity
                               onPress={() => {
-                                // if (route?.params?.screen !== 'INFO_CUSTOMER') {
                                 navigation.navigate(
                                   Strings.TOP_EQUIP_TABS_NAVIGATION,
                                   {
@@ -807,12 +806,33 @@ const MemoryBoardModalPreview = ({
                                       status: 'To Do',
                                       pageName: route?.params?.pageName,
                                       interfacenumber:
-                                        route?.params?.interfacenumber,
-                                      customerDesc: route?.params?.customerDesc,
-                                      custName: route?.params?.custName,
+                                        mBoardProps?.interfacenumber,
+                                      customerDesc: mBoardProps?.customerDesc,
+                                      custName: mBoardProps?.customerName,
+                                      WoData: mBoardProps?.WoData,
                                     },
                                   },
                                 );
+                                // if (route?.params?.screen !== 'INFO_CUSTOMER') {
+                                // navigation.navigate(
+                                //   Strings.TOP_EQUIP_TABS_NAVIGATION,
+                                //   {
+                                //     screen: Strings.EQUIPMENT_INFO,
+                                //     params: {
+                                //       equipmentName: preview?.equipment_name,
+                                //       equipmentId: preview?.equipment_id,
+                                //       id: preview?.equipment_id,
+                                //       equipObj: preview,
+                                //       editable: false,
+                                //       custnum: preview?.customer_id,
+                                //       sono: mBoardProps?.sono,
+                                //       mBoardProps,
+                                //       status: 'To Do',
+                                //       pageName: pageName,
+                                //     },
+                                //   },
+                                // );
+                                // }
                                 ModalVisible();
                               }}
                               style={styles.secondbtn}>

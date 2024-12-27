@@ -137,6 +137,7 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 2,
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
   textView: {

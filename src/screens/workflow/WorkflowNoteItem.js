@@ -47,7 +47,9 @@ const WorkflowNoteItem = ({
   removeNoteForStep,
   EsLintIssue,
   editNoteForStepSoftReload,
+  sono,
 }) => {
+  console.log(sono,"direct999t")
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -129,7 +131,7 @@ const WorkflowNoteItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 isWorkflows: true,
-                sono: item?.work_order_id || item?.wrk_ord_nbr,
+                sono:sono,
                 customerName: 'WorkflowStep',
                 editNoteForStepSoftReload: editNoteForStepSoftReload,
               },

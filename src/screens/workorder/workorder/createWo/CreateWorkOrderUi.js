@@ -577,7 +577,7 @@ WHERE wo.work_order_id = ?`,
 
   const handleTimeConfirm = date => {
     // const formattedTime = moment(date).format('hh:mm A');
-    const formattedTime = moment(date).format('HH:mm');
+    const formattedTime = moment(date).format('HH:mm A');
     setvalidationErrors(prevState => ({
       ...prevState,
       time_Err: false,
@@ -1595,12 +1595,24 @@ WHERE wo.work_order_id = ?`,
                               }}
                             />
 
-                            <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                              Contacts
+                            <View style={{flexDirection: 'row', marginLeft: 5}}>
+                              <Text
+                                style={CreateWoUiStyles.headingText(fontSize)}>
+                                Contacts:
+                              </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
+                            </View>
+
+                            {/* <Text style={CreateWoUiStyles.InfoText(fontSize)}>
+                              Contacts:
                             </Text>
                             <View style={CreateWoUiStyles.MarginProp}>
                               <Text style={CreateWoUiStyles.starfields}>*</Text>
-                            </View>
+                            </View> */}
                           </View>
                         </TouchableOpacity>
 
@@ -1653,7 +1665,7 @@ WHERE wo.work_order_id = ?`,
                                     fontSize,
                                   )}>
                                   Please input a customer in order to pull up
-                                  any data here.
+                                  any data or input a new contact.
                                 </Text>
                               </View>
                             )}

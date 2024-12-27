@@ -218,6 +218,16 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                         uId={uId}
                         route={route}
                         pageName={pageName}
+                        mBoardProps={{
+                          sono: WoData?.WorkOrderDetails?.id,
+                          interfacenumber:
+                            WoData?.WorkOrderDetails?.interfacenumber,
+                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                          customerName:
+                            WoData?.WorkOrderDetails?.Customer?.name,
+                          customerDesc: WoData?.WorkOrderDetails?.description,
+                          WoData: WoData,
+                        }}
                       />
                     ))}
 
@@ -249,6 +259,16 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                         uId={uId}
                         route={route}
                         pageName={pageName}
+                        mBoardProps={{
+                          sono: WoData?.WorkOrderDetails?.id,
+                          interfacenumber:
+                            WoData?.WorkOrderDetails?.interfacenumber,
+                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                          customerName:
+                            WoData?.WorkOrderDetails?.Customer?.name,
+                          customerDesc: WoData?.WorkOrderDetails?.description,
+                          WoData: WoData,
+                        }}
                       />
                     ))}
 

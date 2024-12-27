@@ -97,7 +97,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {useUuid} from '../../services/Uuid';
+import {generateUuidGlobal, useUuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
@@ -108,6 +108,7 @@ const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
 const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
+let debounceTimer;
 
 const ChildrenSerisSteps = ({
   item,
@@ -554,6 +555,16 @@ const ChildrenSerisSteps = ({
       }
     }
   };
+
+
+   const debouncedAddInputFunction = (item, text, extra) => {
+      console.log('callingiiiiiiiiiiii');
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async() => {
+        const uuidNo = await generateUuidGlobal();
+        await addinputFunction(item, text, extra,uuidNo);
+      }, 1000);
+    };
 
   // const onSpeechStartHandler = e => {
   //   setIsListening(true);
@@ -2992,7 +3003,7 @@ const ChildrenSerisSteps = ({
                         item?.numeric_type === 'Text Field',
                       )}
                       editable={true}
-                      onChangeText={Inpttext =>
+                      onChangeText={Inpttext =>{
                         handleTextChange(
                           Inpttext,
                           item,
@@ -3001,7 +3012,8 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         )
-                      }
+                        debouncedAddInputFunction(item, Inpttext, '');
+                      }}
                       value={item.content_note}
                       // onBlur={() => addinputFunction(item, text, '')}
                       onEndEditing={() => addinputFunction(item, text, '')}

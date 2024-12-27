@@ -81,7 +81,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
   const closeModal = () => {
     requestClose();
-    close();
+    // close();
   };
 
   React.useEffect(() => {

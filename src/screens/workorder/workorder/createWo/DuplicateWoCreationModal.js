@@ -639,19 +639,24 @@ const DuplicateWoCreationModal = ({
                     {/* for Equipments */}
 
                     <View style={styles.checkBoxView1}>
-                      <CheckBox
-                        disabled={false}
-                        value={selectedEquip.length === equipments.length}
-                        onValueChange={value =>
-                          setSelectedEquip(value ? [...equipments] : [])
-                        }
-                        boxType="square"
-                        onCheckColor="#fff"
-                        onFillColor="#009988"
-                        onTintColor="#009988"
-                        style={{width: 20, height: 20, marginRight: 5}}
-                      />
-                      <Text>Equipments</Text>
+                      <View>
+                        <CheckBox
+                          disabled={false}
+                          value={selectedEquip.length === equipments.length}
+                          onValueChange={value =>
+                            setSelectedEquip(value ? [...equipments] : [])
+                          }
+                          boxType="square"
+                          onCheckColor="#fff"
+                          onFillColor="#009988"
+                          onTintColor="#009988"
+                          style={{width: 20, height: 20, marginRight: 5}}
+                        />
+                      </View>
+
+                      <View>
+                        <Text>Equipment</Text>
+                      </View>
                     </View>
 
                     {equipments.map((item, index) => {
@@ -834,7 +839,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     left: 15,
-    marginVertical: 2,
-    marginHorizontal: 2,
+    // top: -2,
   },
 });

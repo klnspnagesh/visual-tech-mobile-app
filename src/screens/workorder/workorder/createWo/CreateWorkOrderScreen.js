@@ -211,7 +211,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                       <Text
                         numberOfLines={1}
                         style={styles.customerTextHeading(fontSize)}>
-                        Customer Name :
+                        Customer Name:
                       </Text>
                       <Text
                         numberOfLines={1}
@@ -224,7 +224,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                   <View style={styles.woCustNameandstatusView}>
                     <View style={styles.wocustNameView}>
                       <Text style={styles.customerTextHeading(fontSize)}>
-                        Note :
+                        Note:
                         <Text
                           style={styles.customerText(fontSize)}
                           numberOfLines={2}>
@@ -362,6 +362,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     width: '60%',
     paddingHorizontal: 5,
+
     // width: 170,
     // marginLeft: 5,
     // backgroundColor: 'red',
