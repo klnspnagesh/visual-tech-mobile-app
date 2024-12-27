@@ -638,7 +638,7 @@ const DuplicateWoCreationModal = ({
                       </View>
 
                       <View>
-                        <Text>Equipments</Text>
+                        <Text>Equipment</Text>
                       </View>
                     </View>
 
@@ -814,6 +814,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     left: 15,
-    top: -8,
+    // top: -2,
   },
 });

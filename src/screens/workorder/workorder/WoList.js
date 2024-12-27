@@ -383,6 +383,7 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
+                    marginTop: 4,
                     // width: 80,
                   }}>
                   <CustomText
