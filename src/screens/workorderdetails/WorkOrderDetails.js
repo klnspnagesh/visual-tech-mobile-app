@@ -1253,6 +1253,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                         custNo: WoData?.WorkOrderDetails?.Customer?.id,
                         customerName: WoData?.WorkOrderDetails?.Customer?.name,
                         customerDesc: WoData?.WorkOrderDetails?.description,
+                        interfacenumber:
+                          WoData?.WorkOrderDetails?.interfacenumber,
+                        WoData: WoData,
                       }}
                     />
                   ))}

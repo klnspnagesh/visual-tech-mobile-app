@@ -261,10 +261,10 @@ const EquipmentCard = ({
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
-                      if (route?.params?.screen !== 'INFO_CUSTOMER') {
-                        setMemoryBoardPreview(!MemoryBoardPreview);
-                        setSelectedItem({...item, type: 'EQUIPMENT'});
-                      }
+                      // if (route?.params?.screen !== 'INFO_CUSTOMER') {
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem({...item, type: 'EQUIPMENT'});
+                      // }
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -489,7 +489,19 @@ const EquipmentCard = ({
                   : route?.params?.sono,
                 custNo: mBoardProps?.custNo,
                 customerName: mBoardProps?.customerName,
+                customerDesc: mBoardProps?.customerDesc,
+                WoData: mBoardProps?.WoData,
+                interfacenumber: mBoardProps?.interfacenumber,
               }}
+              // mBoardProps={{
+              //   sono: mBoardProps?.sono
+              //     ? mBoardProps?.sono
+              //     : route?.params?.sono,
+              //   custNo: mBoardProps?.custNo,
+              //   customerName: mBoardProps?.customerName,
+              //   interfacenumber: mBoardProps?.interfacenumber,
+
+              // }}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}

@@ -120,7 +120,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       params: {
         sono: params?.sono,
         jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
-        custNo: params?.custNo,
+        custNo: params?.custNo ? params?.custNo : params?.custnum,
+        // custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
           ? params?.customerName
@@ -200,10 +201,26 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
             jobStatus: route?.params?.route?.params?.jobStatus,
             // cookies: params?.cookies,
             // attachment: route?.params?.custItem?.attachments,
-            // woObject: route?.params?.custItem,
+            woObject: route?.params?.custItem,
           },
           navigation: navigation,
         });
+        // SubNavigation({
+        //   to: TOP_TABS_NAVIGATION,
+        //   screen: Strings.DETAILS,
+        //   params: {
+        //     sono: route?.params?.route?.params?.sono,
+        //     interfacenumber: route?.params?.route?.params?.interfacenumber,
+        //     custNo: route?.params?.route?.params?.custNo,
+        //     customerName: route?.params?.route?.params?.customerName,
+        //     customerDesc: route?.params?.route?.params?.customerDesc,
+        //     jobStatus: route?.params?.route?.params?.jobStatus,
+        //     // cookies: params?.cookies,
+        //     // attachment: route?.params?.custItem?.attachments,
+        //     // woObject: route?.params?.custItem,
+        //   },
+        //   navigation: navigation,
+        // });
       } else if (route?.params?.pageName === 'workflows') {
         saveFlagForTabRender(true);
         SubNavigation({
@@ -226,7 +243,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
           custItem: params?.route?.custItem
-            ? params?.route?.custItem
+            ? params?.route?.custNo
+              ? params?.route?.custNo
+              : params?.route?.custItem
             : route?.params?.route?.params?.custNo,
           wonum: params?.route?.wonum
             ? params?.route?.wonum
@@ -240,7 +259,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           custName: params?.route?.custName
             ? params?.route?.custName
             : route?.params?.route?.params?.customerName,
-
+          pageName: 'Customer',
           // setCustName(route?.Customer?.name),
           //    setCustDesc(route?.Customer?.description)
           //    setcustPhone(route?.Customer?.phone)
@@ -250,6 +269,35 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           //   ...props,
           // },
         });
+        // navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+        //   screen: Strings.TITLECUSTEQUIPMENTS,
+        //   custItem: params?.route?.custItem
+        //     ? params?.route?.custItem
+        //     : route?.params?.route?.params?.custNo,
+        //   wonum: params?.route?.wonum
+        //     ? params?.route?.wonum
+        //     : route?.params?.route?.params?.sono,
+        //   status: params?.route?.status
+        //     ? params?.route?.status
+        //     : route?.params?.route?.params?.jobStatus,
+        //   interfacenumber: params?.route?.interfacenumber
+        //     ? params?.route?.interfacenumber
+        //     : route?.params?.route?.params?.interfacenumber,
+        //   custName: params?.route?.custName
+        //     ? params?.route?.custName
+        //     : route?.params?.route?.params?.customerName,
+        //   pageName: 'Customer',
+
+        //   // setCustName(route?.Customer?.name),
+        //   //    setCustDesc(route?.Customer?.description)
+        //   //    setcustPhone(route?.Customer?.phone)
+        //   //   setLatitude(route?.Customer?.latitude || '38.8951')
+        //   //    setLongitude(route?.Customer?.longitude || '-77.0364')
+        //   // params: {
+        //   //   ...props,
+        //   // },
+        // }
+        // );
       } else {
         navigation.goBack();
       }
