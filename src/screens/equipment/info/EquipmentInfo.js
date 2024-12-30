@@ -490,7 +490,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         <Text style={styles.headingText(fontSize)}>
                           Installed date :{' '}
                           {moment(equiObject?.installed_date).format(
-                            'DD-MM-YYYY',
+                            'MM/DD/YY',
                           )}
                         </Text>
                       </View>
@@ -498,9 +498,10 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View style={{marginTop: 3}}>
                         <Text style={styles.headingText(fontSize)}>
                           Warranty date :{' '}
-                          {moment(equiObject?.warranty_date).format(
+                          {/* {moment(equiObject?.warranty_date).format(
                             'DD-MM-YYYY',
-                          )}
+                          )} */}
+                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
                         </Text>
                       </View>
                     </View>

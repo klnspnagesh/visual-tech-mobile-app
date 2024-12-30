@@ -167,6 +167,13 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
+      name={RESET_PASSWORD}
+      component={ResetPassword}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
       name={ADDEDITNOTE}
       component={AddEditNote}
       options={{

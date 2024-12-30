@@ -556,15 +556,14 @@ const ChildrenSerisSteps = ({
     }
   };
 
-
-   const debouncedAddInputFunction = (item, text, extra) => {
-      console.log('callingiiiiiiiiiiii');
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(async() => {
-        const uuidNo = await generateUuidGlobal();
-        await addinputFunction(item, text, extra,uuidNo);
-      }, 1000);
-    };
+  const debouncedAddInputFunction = (item, text, extra) => {
+    console.log('callingiiiiiiiiiiii');
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      const uuidNo = await generateUuidGlobal();
+      await addinputFunction(item, text, extra, uuidNo);
+    }, 1000);
+  };
 
   // const onSpeechStartHandler = e => {
   //   setIsListening(true);
@@ -1637,8 +1636,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -1989,8 +1990,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3003,7 +3006,7 @@ const ChildrenSerisSteps = ({
                         item?.numeric_type === 'Text Field',
                       )}
                       editable={true}
-                      onChangeText={Inpttext =>{
+                      onChangeText={Inpttext => {
                         handleTextChange(
                           Inpttext,
                           item,
@@ -3011,7 +3014,7 @@ const ChildrenSerisSteps = ({
                             item?.numeric_type,
                             item?.numeric_unit,
                           ),
-                        )
+                        );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
@@ -3366,8 +3369,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -3758,8 +3763,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4083,8 +4090,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4470,8 +4479,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,
@@ -4917,8 +4928,10 @@ const ChildrenSerisSteps = ({
                                 newFigmaScreens.NotesScreenVersion,
                               when: () => {},
                               isWorkflows: true,
-                              sono: item?.notes
-                                ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                              sono: sono,
+                              i: item,
+                              // sono: item?.notes
+                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
                               customerName: 'WorkflowStep',
                               editNoteForStepSoftReload:
                                 editNoteForStepSoftReload,

@@ -16,6 +16,15 @@ import Toast from 'react-native-simple-toast';
 // Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseIconSize,
+} from '../../../../utils/Values';
+import CustomIcon from '../../../../components/atoms/CustomIcon';
+import {useFontSize} from '../../../../components/FontSizeContext';
+
+const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 // Define your static URL for QR code generation
 // const Url =
@@ -28,6 +37,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
   const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
+
+  const {fontSize, iconSize} = useFontSize();
 
   const downloadQRCode = async () => {
     try {
@@ -84,6 +95,23 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
       <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
         <View style={styles.mainView}>
           <View style={styles.modalView}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <View>
+                <Text style={styles.textStyleHeading}>QR Code Generation</Text>
+              </View>
+
+              <TouchableOpacity onPress={closeModal}>
+                <CustomIcon
+                  imageUrl={CloseImg}
+                  imageStyle={styles.closeImg(iconSize)}
+                />
+              </TouchableOpacity>
+              {/* </View> */}
+            </View>
             <View ref={qrRef} style={styles.qrImageView}>
               {/* Display the QR code */}
               <SvgQRCode value={qrCodeValue} size={200} />
@@ -112,13 +140,13 @@ const styles = StyleSheet.create({
   },
   mainView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 260,
+    height: 290,
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 260,
+    height: 290,
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,
@@ -135,6 +163,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'space-between',
   },
+
+  textStyleHeading: {
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: FontsValues.SEMIMEDIUM,
+    letterSpacing: 0.5,
+  },
   btnView: {
     width: '45%',
     backgroundColor: Colors.blue7,
@@ -146,6 +180,11 @@ const styles = StyleSheet.create({
   textStyle: {
     color: Colors.white,
   },
+  closeImg: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+    marginLeft: 5,
+  }),
 });
 
 export default QRGenerateModal;

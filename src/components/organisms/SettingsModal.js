@@ -204,6 +204,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <TouchableOpacity
                     // onPress={() => setchangePswdModalVisible(true)}>
                     onPress={() => {
+                      ModalVisible();
                       SubNavigation({
                         to: RESET_PASSWORD,
                         params: '',
@@ -326,7 +327,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 27-12-2024 Final
+                    App Version : 27-12-2024 Final APK
                   </Text>
                 </View>
               </View>
