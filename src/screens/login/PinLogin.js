@@ -48,6 +48,7 @@ const PinLogin = ({navigation}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+      console.log(user,"pincheck999t")
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
       setStoredPswd(pswd);
@@ -93,6 +94,7 @@ const PinLogin = ({navigation}) => {
   const finishProcess = async () => {
     const hasPinApp = await hasUserSetPinCode();
     if (hasPinApp) {
+      console.log('called999t')
       SubNavigation({
         to: 'Homepage',
         params: storedUser,

@@ -143,8 +143,6 @@ const DuplicateWoCreationModal = ({
   
 
   const handleConform = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const Today = new Date();
     const data = {
       workorder_id: `${cID}`,
       workorders_workflow: woWf,
@@ -153,12 +151,6 @@ const DuplicateWoCreationModal = ({
     };
 
     console.log(data,"wings999t")
-    // {
-    //   "workorder_id": "2546",
-    //   "workorders_workflow": ["4372"],
-    //   "technician_id": "124",
-    //    "equipments": ["17705"]
-    // }
 
     const network = await InternetConnectionCheck();
 

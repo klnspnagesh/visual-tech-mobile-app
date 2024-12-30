@@ -651,7 +651,7 @@ export const insertWorkflowData = (dataArray, steps) => {
             ],
             (tx, result) => {
               if (result.rowsAffected > 0) {
-                insertWorkOrderStepData(data?.Steps)
+                   insertWorkOrderStepData(data?.Steps)
                   .then(() => {
                     resolve('Workflow inserted successfully');
                   })
