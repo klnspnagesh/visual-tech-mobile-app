@@ -37,7 +37,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   const handleCopyToClipboard = url => {
     Clipboard.setString(url);
     setIsCopied(true); // Update the state to show the icon
-    Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
+    // Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
   };
 
   return (

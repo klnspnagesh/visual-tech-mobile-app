@@ -81,7 +81,7 @@ const WorkFlowHeaderModal = ({
   const handleShowOpenSteps = async () => {
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
 
   React.useEffect(() => {

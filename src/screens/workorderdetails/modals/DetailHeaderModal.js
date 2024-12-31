@@ -32,6 +32,7 @@ import {
   Status,
   notesTagsTypes,
   DocumentPickerTabs,
+  AZURE_SHAREURL,
 } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 import {RNCamera} from 'react-native-camera';
@@ -55,6 +56,8 @@ import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
 import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import CryptoJS from 'crypto-js';
+import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -80,10 +83,12 @@ const DetailHeaderModal = ({
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route.sono, custNo: route.custNo},
   });
+  const [shareURL, setShareURL] = React.useState('');
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [RecVideo, setRecVideo] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
+  const [sharingModal, setSharingModal] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
   );
@@ -364,6 +369,29 @@ const DetailHeaderModal = ({
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
     setattachpickerRoute(routeObj);
   }, [route]);
+
+  const shareOptionModalFun = async item => {
+    console.log(item, 'LINEASLKD');
+    const User = await getUserFromStorageAsync('EmpID');
+    const Password = await getUserFromStorageAsync('pswd');
+    const Company = await getUserFromStorageAsync('companyId');
+
+    console.log(User, Password, Company, 'lasdkasd');
+    const secretKeyforPin = '1234';
+    const encryptedPin = CryptoJS.AES.encrypt(
+      Password,
+      secretKeyforPin,
+    ).toString();
+
+    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
+    const Url =
+      AZURE_SHAREURL +
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
+    console.log(Url, 'lineajsdh');
+    http: setShareURL(Url);
+    setSharingModal(!sharingModal);
+  };
   return (
     <View>
       <Modal
@@ -435,7 +463,8 @@ const DetailHeaderModal = ({
                 <View style={DetailModalStyles.headerModal}>
                   <TouchableOpacity
                     onPress={() => {
-                      shareFun(item);
+                      // shareFun(item);
+                      shareOptionModalFun(item);
                       handleWorkFlowHeaderModal();
                     }}
                     style={DetailModalStyles.headerModal}>
@@ -550,6 +579,13 @@ const DetailHeaderModal = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+      />
+
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
       />
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}

@@ -51,6 +51,8 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
+let previousDate = new Date();
+let previousWarrentyDate = new Date();
 const EquipementUI = ({
   data,
   params,
@@ -103,10 +105,10 @@ const EquipementUI = ({
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
 
-  const [previousDate, setPreviousDate] = React.useState(new Date());
-  const [previousWarrentyDate, setpreviousWarrentyDate] = React.useState(
-    new Date(),
-  );
+  // const [previousDate, setPreviousDate] = React.useState(new Date());
+  // const [previousWarrentyDate, setpreviousWarrentyDate] = React.useState(
+  //   new Date(),
+  // );
 
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
@@ -129,7 +131,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
-    setPreviousDate(dateVal);
+    // setPreviousDate(dateVal);
+    previousDate = dateVal;
     handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
@@ -145,7 +148,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
-    setpreviousWarrentyDate(dateVal);
+    previousWarrentyDate = dateVal;
+    // setpreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,

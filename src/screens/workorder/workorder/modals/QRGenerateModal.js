@@ -6,6 +6,7 @@ import {
   Text,
   StyleSheet,
   Platform,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import SvgQRCode from 'react-native-qrcode-svg';
 import {captureRef} from 'react-native-view-shot';
@@ -93,39 +94,45 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
       visible={isVisible}
       onRequestClose={closeModal}>
       <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
-        <View style={styles.mainView}>
-          <View style={styles.modalView}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <View>
-                <Text style={styles.textStyleHeading}>QR Code Generation</Text>
-              </View>
+        <TouchableWithoutFeedback>
+          <View style={styles.mainView}>
+            <View style={styles.modalView}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}>
+                <View>
+                  <Text style={styles.textStyleHeading}>
+                    QR Code Generation
+                  </Text>
+                </View>
 
-              <TouchableOpacity onPress={closeModal}>
-                <CustomIcon
-                  imageUrl={CloseImg}
-                  imageStyle={styles.closeImg(iconSize)}
-                />
-              </TouchableOpacity>
-              {/* </View> */}
-            </View>
-            <View ref={qrRef} style={styles.qrImageView}>
-              {/* Display the QR code */}
-              <SvgQRCode value={qrCodeValue} size={200} />
-            </View>
-            <View style={styles.buttonsView}>
-              <TouchableOpacity style={styles.btnView} onPress={closeModal}>
-                <Text style={styles.textStyle}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.btnView} onPress={downloadQRCode}>
-                <Text style={styles.textStyle}>Download</Text>
-              </TouchableOpacity>
+                <TouchableOpacity onPress={closeModal}>
+                  <CustomIcon
+                    imageUrl={CloseImg}
+                    imageStyle={styles.closeImg(iconSize)}
+                  />
+                </TouchableOpacity>
+                {/* </View> */}
+              </View>
+              <View ref={qrRef} style={styles.qrImageView}>
+                {/* Display the QR code */}
+                <SvgQRCode value={qrCodeValue} size={200} />
+              </View>
+              <View style={styles.buttonsView}>
+                <TouchableOpacity style={styles.btnView} onPress={closeModal}>
+                  <Text style={styles.textStyle}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnView}
+                  onPress={downloadQRCode}>
+                  <Text style={styles.textStyle}>Download</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </TouchableOpacity>
     </Modal>
   );

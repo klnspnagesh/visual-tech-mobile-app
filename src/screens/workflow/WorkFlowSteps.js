@@ -875,8 +875,10 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
     const uuidNo = await generateUuidGlobal();
-    updateStepComplete(item?.workorder_step_id, true, uuidNo);
-    item.step_complete = 0;
+    if (item?.step_required === true) {
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      item.step_complete = 0;
+    }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
