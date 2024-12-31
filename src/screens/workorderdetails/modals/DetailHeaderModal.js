@@ -371,12 +371,10 @@ const DetailHeaderModal = ({
   }, [route]);
 
   const shareOptionModalFun = async item => {
-    console.log(item, 'LINEASLKD');
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
     const Company = await getUserFromStorageAsync('companyId');
 
-    console.log(User, Password, Company, 'lasdkasd');
     const secretKeyforPin = '1234';
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -388,7 +386,7 @@ const DetailHeaderModal = ({
     const Url =
       AZURE_SHAREURL +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
-    console.log(Url, 'lineajsdh');
+
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };

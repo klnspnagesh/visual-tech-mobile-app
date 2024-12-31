@@ -670,7 +670,6 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = (item, text, extra) => {
-    console.log('callingiiiiiiiiiiii');
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
