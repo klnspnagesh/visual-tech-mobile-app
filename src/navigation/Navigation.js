@@ -87,10 +87,17 @@ const AuthStack = () => {
 
   return (
     <Stack.Navigator>
-      {hasPin === true && usePasswordLogin === true ? (
+      <Stack.Screen
+        name={ENTERPIN}
+        component={HomepageStack}
+        options={{
+          headerShown: false,
+        }}
+      />
+      {/* {hasPin === true && usePasswordLogin === true ? (
         <Stack.Screen
           name={ENTERPIN}
-          component={EnterPin}
+          component={HomepageStack}
           options={{
             headerShown: false,
           }}
@@ -98,7 +105,7 @@ const AuthStack = () => {
       ) : hasPin === false && usePasswordLogin === true ? (
         <Stack.Screen
           name={ENTERPIN}
-          component={EnterPin}
+          component={HomepageStack}
           options={{
             headerShown: false,
           }}
@@ -106,12 +113,12 @@ const AuthStack = () => {
       ) : hasPin === true && usePasswordLogin === false ? (
         <Stack.Screen
           name={ENTERPIN}
-          component={EnterPin}
+          component={HomepageStack}
           options={{
             headerShown: false,
           }}
         />
-      ) : null}
+      ) : null} */}
 
       {usePasswordLogin === true && hasPin === false ? (
         <Stack.Screen

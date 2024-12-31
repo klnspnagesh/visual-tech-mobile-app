@@ -48,7 +48,7 @@ const PinLogin = ({navigation}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      console.log(user,"pincheck999t")
+      console.log(user, 'pincheck999t');
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
       setStoredPswd(pswd);
@@ -79,28 +79,37 @@ const PinLogin = ({navigation}) => {
   //   }, [isLandscape]);
 
   useEffect(() => {
-    const handleOrientationChange = () => {
-      setIsLandscape(
-        Dimensions.get('window').width > Dimensions.get('window').height,
-      );
+    const handleOrientationChange = ({window}) => {
+      setIsLandscape(window.width > window.height);
     };
 
-    Dimensions.addEventListener('change', handleOrientationChange);
+    const subscription = Dimensions.addEventListener(
+      'change',
+      handleOrientationChange,
+    );
+
     return () => {
-      Dimensions.removeEventListener('change', handleOrientationChange);
+      subscription?.remove();
     };
   }, []);
 
   const finishProcess = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    if (hasPinApp) {
-      console.log('called999t')
-      SubNavigation({
-        to: 'Homepage',
-        params: storedUser,
-        navigation: navigation,
-      });
-      handleSetPassword();
+    console.log('called999t');
+
+    try {
+      const hasPinApp = await hasUserSetPinCode();
+      console.log('haspin', hasPinApp);
+
+      if (hasPinApp) {
+        SubNavigation({
+          to: 'Homepage',
+          params: storedUser,
+          navigation: navigation,
+        });
+        handleSetPassword();
+      }
+    } catch (e) {
+      console.log(e);
     }
   };
 
@@ -161,13 +170,24 @@ const PinLogin = ({navigation}) => {
           status={PINCodeStatus}
           touchIDDisabled={true}
           finishProcess={finishProcess}
-          buttonDeleteComponent={(eraseCharacter) => ( 
-            <TouchableOpacity style={[{ position: 'absolute', zIndex: 100, top: 60}, styles.LeftComponentText(fontSize)]} onPress={() => {eraseCharacter()}}>  
-            <Text style={[
-              styles.PinCodeColumnDeleteButton,
-              isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
-            ]}>Delete</Text> 
-            </TouchableOpacity> )}
+          buttonDeleteComponent={eraseCharacter => (
+            <TouchableOpacity
+              style={[
+                {position: 'absolute', zIndex: 100, top: 60},
+                styles.LeftComponentText(fontSize),
+              ]}
+              onPress={() => {
+                eraseCharacter();
+              }}>
+              <Text
+                style={[
+                  styles.PinCodeColumnDeleteButton,
+                  isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+                ]}>
+                Delete
+              </Text>
+            </TouchableOpacity>
+          )}
           stylePinCodeButtonCircle={styles.CodeButtonCircle}
           styleMainContainer={
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer

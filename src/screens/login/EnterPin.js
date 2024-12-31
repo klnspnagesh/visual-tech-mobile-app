@@ -104,20 +104,20 @@ const EnterPin = ({navigation, route}) => {
     setAttempts(0);
   }, [isFocused]);
 
-
   useEffect(() => {
-    const handleOrientationChange = () => {
-      setIsLandscape(
-        Dimensions.get('window').width > Dimensions.get('window').height,
-      );
+    const handleOrientationChange = ({window}) => {
+      setIsLandscape(window.width > window.height);
     };
 
-    Dimensions.addEventListener('change', handleOrientationChange);
+    const subscription = Dimensions.addEventListener(
+      'change',
+      handleOrientationChange,
+    );
+
     return () => {
-      Dimensions.removeEventListener('change', handleOrientationChange);
+      subscription?.remove();
     };
   }, []);
-
 
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();
@@ -151,30 +151,36 @@ const EnterPin = ({navigation, route}) => {
   };
 
   const finishProcess = async () => {
-    const hasPin = await hasUserSetPinCode();
-    if (hasPin) {
-      if (
-        storedPswd &&
-        storedCompanyId &&
-        route?.params === `${Strings.PIN_MANAGER}`
-      ) {
-        await deleteUserPinCode();
-        refreshTokenFunction();
-        SubNavigation({
-          to: 'PinLogin',
-          params: storedUser,
-          navigation: navigation,
-        });
-      } else if (storedPswd && storedCompanyId) {
-        refreshTokenFunction();
-        SubNavigation({
-          to: 'Homepage',
-          params: storedUser,
-          navigation: navigation,
-        });
-      } else {
-        navigation.navigate('Login');
+    try {
+      const hasPin = await hasUserSetPinCode();
+      console.log('haspin', hasPin);
+      if (hasPin) {
+        if (
+          storedPswd &&
+          storedCompanyId &&
+          route?.params === `${Strings.PIN_MANAGER}`
+        ) {
+          await deleteUserPinCode();
+          refreshTokenFunction();
+          SubNavigation({
+            to: 'PinLogin',
+            params: storedUser,
+            navigation: navigation,
+          });
+        } else if (storedPswd && storedCompanyId) {
+          refreshTokenFunction();
+
+          SubNavigation({
+            to: 'Homepage',
+            params: storedUser,
+            navigation: navigation,
+          });
+        } else {
+          navigation.navigate('Login');
+        }
       }
+    } catch (error) {
+      console.log('error :::::::::::', error);
     }
   };
 
@@ -259,13 +265,24 @@ const EnterPin = ({navigation, route}) => {
           status="enter"
           touchIDDisabled={true}
           finishProcess={finishProcess}
-          buttonDeleteComponent={(eraseCharacter) => ( 
-          <TouchableOpacity style={[{ position: 'absolute', zIndex: 100, top: 60}, styles.LeftComponentText(fontSize)]} onPress={() => {eraseCharacter()}}>  
-          <Text style={[
-            styles.PinCodeColumnDeleteButton,
-            isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
-          ]}>Delete</Text> 
-          </TouchableOpacity> )}
+          buttonDeleteComponent={eraseCharacter => (
+            <TouchableOpacity
+              style={[
+                {position: 'absolute', zIndex: 100, top: 60},
+                styles.LeftComponentText(fontSize),
+              ]}
+              onPress={() => {
+                eraseCharacter();
+              }}>
+              <Text
+                style={[
+                  styles.PinCodeColumnDeleteButton,
+                  isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+                ]}>
+                Delete
+              </Text>
+            </TouchableOpacity>
+          )}
           stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
           styleMainContainer={
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer
