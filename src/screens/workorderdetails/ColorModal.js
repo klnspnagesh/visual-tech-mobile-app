@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   Image,
+  Platform,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -32,6 +33,7 @@ import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
+import DeviceInfo from 'react-native-device-info';
 
 const ColorModal = ({
   handlecolorModal,
@@ -66,8 +68,25 @@ const ColorModal = ({
     setOldColor(color);
   };
 
+  const generateUuid = async () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    let res = await DeviceInfo.getUniqueId();
+    // UUID format: device id, dd-mm-yy, hr-min-sec
+    if (Platform.OS === 'ios') {
+      res = res.replace(/-/g, '');
+    }
+    return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+  };
+
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
 

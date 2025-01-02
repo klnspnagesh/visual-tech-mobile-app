@@ -137,6 +137,7 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 2,
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
   textView: {
@@ -210,6 +211,13 @@ const Workorderstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.Icon_black,
+  }),
+  reqONDate: fontSize => ({
+    marginRight: 8,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   }),
   addresstext: fontSize => ({

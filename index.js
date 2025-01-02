@@ -1,28 +1,10 @@
-// /**
-//  * @format
-//  */
-
-// import {AppRegistry} from 'react-native';
-// import App from './App';
-// import { AppProvider } from './src/screens/AppContextLogin/LoginAppContext';
-// import {name as appName} from './app.json';
-
-// const AppWithProvider = () => (
-//   <AppProvider>
-//     <App />
-//   </AppProvider>
-// );
-
-// AppRegistry.registerComponent(appName, () => AppWithProvider);
-
-
 /**
  * @format
  */
 
 import {AppRegistry, PermissionsAndroid} from 'react-native';
 import App from './App';
-import { AppProvider } from './src/screens/AppContextLogin/LoginAppContext';
+import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
 import PushNotification, {Importance} from 'react-native-push-notification';
 import {
@@ -52,7 +34,3 @@ const AppWithProvider = () => (
 );
 
 AppRegistry.registerComponent(appName, () => AppWithProvider);
-
-
-
-

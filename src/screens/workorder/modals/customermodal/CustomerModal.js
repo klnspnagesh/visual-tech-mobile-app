@@ -53,7 +53,7 @@ const CustomerModal = ({
   const wonum = customerItem?.id;
   const status = customerItem?.status;
   const custName = customerItem?.Customer.name;
-
+  const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
   return (
@@ -82,7 +82,14 @@ const CustomerModal = ({
                           fontSize,
                           orientation,
                         )}
-                        text={customerItem?.Customer?.name}
+                        text={
+                          customerItem?.contact?.name
+                            ? customerItem.contact.name
+                            : customerItem?.contact?.first_name &&
+                              customerItem?.contact?.last_name
+                            ? `${customerItem.contact.first_name} ${customerItem.contact.last_name}`
+                            : ''
+                        }
                       />
                     </View>
 
@@ -112,6 +119,16 @@ const CustomerModal = ({
                       </Text>
                     </View>
                   )} */}
+
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                    }}>
+                    <Text
+                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
+                      {customerItem?.contact?.note}
+                    </Text>
+                  </View>
 
                   <View>
                     <View
@@ -226,12 +243,15 @@ const CustomerModal = ({
                           closeCustomerModal();
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
+                            pageName: 'Customer',
+
                             // closeCustomerModal,
                             // custModalVisible,
                             custItem,
                             wonum,
                             status,
                             custName,
+                            interface_number,
                             // customerName,
                             // customerdesc,
                             // custNo,

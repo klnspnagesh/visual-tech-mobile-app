@@ -37,6 +37,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
+import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
 const CreateEQHeader = ({
   route,
@@ -47,8 +48,24 @@ const CreateEQHeader = ({
   handleScanDataFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const [custNameFromdb, setcustNameFromdb] = React.useState('');
   let orientation = HandleModeChange();
 
+  const getcustName = async () => {
+    try {
+      const customerNameFromDb = await getCustomerDataFromDb(
+        route?.equipObj?.customer_id,
+      );
+
+      setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
+    } catch (error) {
+      console.error('Error fetching customer name:', error);
+    }
+  };
+
+  React.useEffect(() => {
+    getcustName();
+  }, []);
   return (
     <SafeAreaView style={{width: '100%'}}>
       <View style={styles.headerDetails(orientation)}>
@@ -74,7 +91,7 @@ const CreateEQHeader = ({
             </Text>
           </View>
           <View style={styles.rightSideView(orientation)}>
-            <View style={styles.rightSideButton}>
+            {/* <View style={styles.rightSideButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
                 // onPress={() => {
@@ -89,7 +106,7 @@ const CreateEQHeader = ({
                   style={styles.backbutton(iconSize)}
                 />
               </TouchableOpacity>
-            </View>
+            </View> */}
             <View style={styles.rightSideButton}>
               {!spinnerSave ? (
                 <TouchableOpacity onPress={handleSaveFun}>
@@ -106,7 +123,7 @@ const CreateEQHeader = ({
         </View>
         <View style={styles.eqinfoDetails}>
           <Text style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName}
+            {route?.customerName ? route?.customerName : custNameFromdb}
           </Text>
         </View>
         <View style={styles.bottomLine(orientation)} />

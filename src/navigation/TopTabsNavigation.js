@@ -32,12 +32,7 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
-import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
-import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import {getDownloadData} from '../services/WorkOrderService';
-import {insertWorkorderWorkflows} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import Loader from '../utils/Loader';
-import db from '../sqlDatabase/SqliteMainDb';
+
 import {Varaitions} from '../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -49,8 +44,6 @@ const UnFilledWrench = '../assets/Images/WrenchImg.png';
 const FilledLibrary = '../assets/Images/bookmark.png';
 const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 
-import RNFS from 'react-native-fs';
-import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 import {useFontSize} from '../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -84,8 +77,7 @@ const renderLibrary = (route, navigation, _title) =>
 
 const TopTabsNavigation = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
-  const [focusEffectCompleted, setFocusEffectCompleted] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
+
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState({});
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
@@ -137,30 +129,6 @@ const TopTabsNavigation = ({route, navigation}) => {
       ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
       : null;
   };
-
-  // const LibraryComponent = () => {
-  //   const isFocused = useIsFocused();
-  //   return isFocused ? renderLibrary(route, navigation, _title) : null;
-  // };
-
-  // const WorkdetailsComponent = () => {
-  //   const isFocused = useIsFocused();
-  //   return isFocused ? renderWoDetails(route, navigation, _title) : null;
-  // };
-
-  // const WorkFlowCompoenent = () => {
-  //   const isFocused = useIsFocused();
-  //   return isFocused
-  //     ? renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun)
-  //     : null;
-  // };
-
-  // const LibraryComponent = () => renderLibrary(route, navigation, _title);
-
-  // const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
-
-  // const WorkFlowCompoenent = () =>
-  //   renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun);
 
   const [orientation, setOrientation] = React.useState(null);
 

@@ -22,6 +22,17 @@ export const WorkflowLatestStyles = StyleSheet.create({
     // backgroundColor: 'yellow',
     width: '100%',
   },
+  SubmainBorderView: {
+    // borderWidth: 1,
+    // borderColor: '#f9f5f5',
+    marginTop: 5,
+    paddingHorizontal: 5,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+    // backgroundColor: 'yellow',
+    width: '100%',
+  },
+
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     // paddingHorizontal: ,

@@ -56,18 +56,26 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+    externalNativeBuild {
+        cmake {
+            version "3.30.4" // Specify the CMake version installed in your SDK
+        }
+    }
+
 
 }
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    implementation platform('com.google.firebase:firebase-bom:32.2.0')
+    //implementation platform('com.google.firebase:firebase-bom:32.2.0')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
     implementation project(':react-native-vector-icons')
 
     // Camera capabilities with fallback to general
     implementation project(':react-native-camera')
+      implementation ('com.compdf:compdfkit:2.1.0')
+  implementation ('com.compdf:compdfkit-ui:2.1.0')
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

@@ -6,6 +6,7 @@
 //   Text,
 //   StyleSheet,
 //   Platform,
+//   TouchableWithoutFeedback,
 // } from 'react-native';
 // import SvgQRCode from 'react-native-qrcode-svg';
 // import {captureRef} from 'react-native-view-shot';
@@ -16,6 +17,15 @@
 // // Adjust these imports based on your project structure
 // import Colors from '../../../../utils/Colors';
 // import {WINDOWWIDTH} from '../../../../utils/constants';
+// import {
+//   FontsFamily,
+//   FontsValues,
+//   increaseIconSize,
+// } from '../../../../utils/Values';
+// import CustomIcon from '../../../../components/atoms/CustomIcon';
+// import {useFontSize} from '../../../../components/FontSizeContext';
+
+// const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 // // Define your static URL for QR code generation
 // // const Url =
@@ -28,6 +38,8 @@
 //   const [qrCodeValue, setQRCodeValue] = useState('');
 //   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
 //   const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
+
+//   const {fontSize, iconSize} = useFontSize();
 
 //   const downloadQRCode = async () => {
 //     try {
@@ -69,12 +81,12 @@
 
 //   const closeModal = () => {
 //     requestClose();
-//     close();
+//     // close();
 //   };
 
 //   React.useEffect(() => {
 //     setQRCodeValue(url);
-//   }, [url]);
+//   }, []);
 //   return (
 //     <Modal
 //       animationType="fade"
@@ -82,22 +94,45 @@
 //       visible={isVisible}
 //       onRequestClose={closeModal}>
 //       <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
-//         <View style={styles.mainView}>
-//           <View style={styles.modalView}>
-//             <View ref={qrRef} style={styles.qrImageView}>
-//               {/* Display the QR code */}
-//               <SvgQRCode value={qrCodeValue} size={200} />
-//             </View>
-//             <View style={styles.buttonsView}>
-//               <TouchableOpacity style={styles.btnView} onPress={closeModal}>
-//                 <Text style={styles.textStyle}>Cancel</Text>
-//               </TouchableOpacity>
-//               <TouchableOpacity style={styles.btnView} onPress={downloadQRCode}>
-//                 <Text style={styles.textStyle}>Download</Text>
-//               </TouchableOpacity>
+//         <TouchableWithoutFeedback>
+//           <View style={styles.mainView}>
+//             <View style={styles.modalView}>
+//               <View
+//                 style={{
+//                   flexDirection: 'row',
+//                   justifyContent: 'space-between',
+//                 }}>
+//                 <View>
+//                   <Text style={styles.textStyleHeading}>
+//                     QR Code Generation
+//                   </Text>
+//                 </View>
+
+//                 <TouchableOpacity onPress={closeModal}>
+//                   <CustomIcon
+//                     imageUrl={CloseImg}
+//                     imageStyle={styles.closeImg(iconSize)}
+//                   />
+//                 </TouchableOpacity>
+//                 {/* </View> */}
+//               </View>
+//               <View ref={qrRef} style={styles.qrImageView}>
+//                 {/* Display the QR code */}
+//                 <SvgQRCode value={qrCodeValue} size={200} />
+//               </View>
+//               <View style={styles.buttonsView}>
+//                 <TouchableOpacity style={styles.btnView} onPress={closeModal}>
+//                   <Text style={styles.textStyle}>Cancel</Text>
+//                 </TouchableOpacity>
+//                 <TouchableOpacity
+//                   style={styles.btnView}
+//                   onPress={downloadQRCode}>
+//                   <Text style={styles.textStyle}>Download</Text>
+//                 </TouchableOpacity>
+//               </View>
 //             </View>
 //           </View>
-//         </View>
+//         </TouchableWithoutFeedback>
 //       </TouchableOpacity>
 //     </Modal>
 //   );
@@ -112,13 +147,13 @@
 //   },
 //   mainView: {
 //     width: (WINDOWWIDTH * 90) / 100,
-//     height: 260,
+//     height: 290,
 //     justifyContent: 'center',
 //     alignItems: 'center',
 //   },
 //   modalView: {
 //     width: (WINDOWWIDTH * 90) / 100,
-//     height: 260,
+//     height: 290,
 //     backgroundColor: Colors.white,
 //     borderRadius: 8,
 //     padding: 8,
@@ -135,6 +170,12 @@
 //     alignSelf: 'center',
 //     justifyContent: 'space-between',
 //   },
+
+//   textStyleHeading: {
+//     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+//     fontSize: FontsValues.SEMIMEDIUM,
+//     letterSpacing: 0.5,
+//   },
 //   btnView: {
 //     width: '45%',
 //     backgroundColor: Colors.blue7,
@@ -146,22 +187,25 @@
 //   textStyle: {
 //     color: Colors.white,
 //   },
+//   closeImg: iconSize => ({
+//     height: increaseIconSize(20, iconSize),
+//     width: increaseIconSize(20, iconSize),
+//     marginLeft: 5,
+//   }),
 // });
 
 // export default QRGenerateModal;
-
-
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import {StyleSheet, Text, View} from 'react-native';
+import React from 'react';
 
 const QRGenerateModal = () => {
   return (
     <View>
       <Text>QRGenerateModal</Text>
     </View>
-  )
-}
+  );
+};
 
-export default QRGenerateModal
+export default QRGenerateModal;
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({});

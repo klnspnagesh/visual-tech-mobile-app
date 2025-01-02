@@ -116,6 +116,7 @@ export const ContentTypes = {
   YESNO: 'Yes/No Selection',
   TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
+  CREATESERIES: 'Create Series',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
@@ -478,6 +479,7 @@ export const EquipmentWorkFlows_Values = {
   YesNo_Selection: 'Yes/No Selection',
   Static_SONO: '1752',
   Static_custNo: '135',
+  Attach_Content: 'Attach Content',
 };
 
 export const Mediacenter_values = {
@@ -738,6 +740,7 @@ export const transactionType = {
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
+  TYPE_ADD_STEP_COMPLETE: 'Add step complete',
 };
 
 export const transactionTypePriority = {

@@ -25,7 +25,7 @@ import {
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
 import {TOKEN} from '../../utils/constants';
-import {loginAsync} from '../../services/AuthService';
+import {getmaintenanceData, loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -84,7 +84,7 @@ const EnterPin = ({navigation, route}) => {
         Strings.USE_PASSCODE_LOGIN,
       );
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
       const token = await getUserFromStorageAsync(TOKEN);
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
@@ -113,74 +113,84 @@ const EnterPin = ({navigation, route}) => {
       'change',
       handleOrientationChange,
     );
-
     return () => {
       subscription?.remove();
     };
   }, []);
 
   const refreshTokenFunction = async () => {
-    const network = await InternetConnectionCheck();
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync(Strings.PSWD);
-    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-    if (user && pswd && company_Id) {
-      const res = await loginAsync(user, pswd, company_Id);
-      if (network) {
-        if (res.success === true) {
-          await insertWorkFlowlistFn();
-          await localdbStepSummary();
-          await localdbStepChoice();
-          await localEquipAndManufactureTypes();
-          await localdbSponsor();
-          await localdbSponsorMaintanance();
-          // Continue with the rest of your code here
-        }
-      }
-
-      // } else {
-      if (res.user_name === user && res.password === pswd) {
-        SubNavigation({
-          to: Strings.HOMEPAGE,
-          params: user,
-          navigation: navigation,
-        });
-      }
-    }
-    // }
-  };
-
-  const finishProcess = async () => {
     try {
-      const hasPin = await hasUserSetPinCode();
-      console.log('haspin', hasPin);
-      if (hasPin) {
-        if (
-          storedPswd &&
-          storedCompanyId &&
-          route?.params === `${Strings.PIN_MANAGER}`
-        ) {
-          await deleteUserPinCode();
-          refreshTokenFunction();
-          SubNavigation({
-            to: 'PinLogin',
-            params: storedUser,
-            navigation: navigation,
-          });
-        } else if (storedPswd && storedCompanyId) {
-          refreshTokenFunction();
+      const network = await InternetConnectionCheck();
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
 
+      if (user && pswd && company_Id) {
+        const res = await loginAsync(user, pswd, company_Id);
+        // const loginTime = await getUserFromStorageAsync(
+        //   Strings.LOGIN_TIME_STAMP,
+        // );
+        // console.log(loginTime, 'linelogintime');
+
+        if (network && res.success === true) {
+          const maintenanceData = await getmaintenanceData();
+
+          // Execute these methods in the background
+          Promise.all([
+            insertWorkFlowlistFn(maintenanceData?.workflows),
+            localdbStepSummary(maintenanceData?.workflowSteps),
+            localdbStepChoice(maintenanceData?.workflowStepsChoices),
+            localEquipAndManufactureTypes(maintenanceData?.maintenanceData),
+            localdbSponsor(),
+            localdbSponsorMaintanance(),
+          ])
+            .then(() => {
+              console.log('Background tasks completed successfully.');
+            })
+            .catch(error => {
+              console.error('Error in background tasks:', error);
+            });
+        }
+
+        // Proceed with navigation immediately
+        if (res.user_name === user && res.password === pswd) {
           SubNavigation({
-            to: 'Homepage',
-            params: storedUser,
+            to: Strings.HOMEPAGE,
+            params: user,
             navigation: navigation,
           });
-        } else {
-          navigation.navigate('Login');
         }
       }
     } catch (error) {
-      console.log('error :::::::::::', error);
+      console.error('Error in refreshTokenFunction:', error);
+    }
+  };
+
+  const finishProcess = async () => {
+    const hasPin = await hasUserSetPinCode();
+    if (hasPin) {
+      if (
+        storedPswd &&
+        storedCompanyId &&
+        route?.params === `${Strings.PIN_MANAGER}`
+      ) {
+        await deleteUserPinCode();
+        refreshTokenFunction();
+        SubNavigation({
+          to: 'PinLogin',
+          params: storedUser,
+          navigation: navigation,
+        });
+      } else if (storedPswd && storedCompanyId) {
+        refreshTokenFunction();
+        SubNavigation({
+          to: 'Homepage',
+          params: storedUser,
+          navigation: navigation,
+        });
+      } else {
+        navigation.navigate('Login');
+      }
     }
   };
 

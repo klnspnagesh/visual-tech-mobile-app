@@ -32,7 +32,15 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
-const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+const EquipmentCard = ({
+  item,
+  index,
+  woId,
+  uId,
+  route,
+  mBoardProps,
+  pageName,
+}) => {
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -192,6 +200,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
+          // if (route?.params?.screen !== 'INFO_CUSTOMER') {
           // Navigate to the specified screen with the updated parameters
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
@@ -202,7 +211,12 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               route: newBuildRoute,
               equipObj: item,
               editable: false,
-              sono: woId,
+              pageName:
+                route?.params?.pageName === 'equipment'
+                  ? route?.params?.pageName
+                  : pageName,
+              // sono: woId,
+              sono: woId ? woId : route?.params?.sono,
               mBoardProps,
               status: route?.params?.jobStatus
                 ? route?.params?.jobStatus
@@ -210,13 +224,18 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              custNo: route?.params?.custNo ? route?.params?.custNo : null,
+              // custNo: route?.params?.custNo ? route?.params?.custNo : null,
+              custNo: route?.params?.custNo
+                ? route?.params?.custNo
+                : route?.params?.custItem,
               interfacenumber: route?.params?.interfacenumber
                 ? route?.params?.interfacenumber
                 : null,
             },
           });
-        }}>
+        }}
+        // }}
+      >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <TouchableOpacity
@@ -233,13 +252,19 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-            <View style={EquipmentStyles.srNoView}>
+            <View
+              style={EquipmentStyles.srNoView}
+              pointerEvents={
+                route?.params?.jobStatus === 'Completed' ? 'none' : 'auto'
+              }>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
+                      // if (route?.params?.screen !== 'INFO_CUSTOMER') {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem({...eqItem, type: 'EQUIPMENT'});
+                      setSelectedItem({...item, type: 'EQUIPMENT'});
+                      // }
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -265,7 +290,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <TouchableOpacity
                 onPress={() => {
                   setColorModalVisible(true);
-                  setServiceId(woId);
+                  // setServiceId(woId);
+                  setServiceId(woId ? woId : route?.params?.sono);
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
@@ -314,7 +340,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                     flexWrap: 'wrap',
                     padding: 3,
                   }}>
-                  {tagsArr.map(it => (
+                  {tagsArr?.map(it => (
                     <TagItems
                       key={it.id}
                       it={it}
@@ -449,7 +475,13 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
+              pageName={
+                route?.params?.pageName === 'equipment'
+                  ? route?.params?.pageName
+                  : pageName
+              }
               // eqptType={true}
+              route={route}
               removeItem={removeItem}
               mBoardProps={{
                 sono: mBoardProps?.sono
@@ -457,7 +489,19 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   : route?.params?.sono,
                 custNo: mBoardProps?.custNo,
                 customerName: mBoardProps?.customerName,
+                customerDesc: mBoardProps?.customerDesc,
+                WoData: mBoardProps?.WoData,
+                interfacenumber: mBoardProps?.interfacenumber,
               }}
+              // mBoardProps={{
+              //   sono: mBoardProps?.sono
+              //     ? mBoardProps?.sono
+              //     : route?.params?.sono,
+              //   custNo: mBoardProps?.custNo,
+              //   customerName: mBoardProps?.customerName,
+              //   interfacenumber: mBoardProps?.interfacenumber,
+
+              // }}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}

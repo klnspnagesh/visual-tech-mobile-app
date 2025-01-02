@@ -79,6 +79,8 @@ import CurrentMembers from '../screens/workorder/workorder/createWo/CurrentMembe
 import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerContacts';
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
+import PdfViewer from '../../PdfViewer';
+
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => {
@@ -87,14 +89,7 @@ const AuthStack = () => {
 
   return (
     <Stack.Navigator>
-      <Stack.Screen
-        name={ENTERPIN}
-        component={HomepageStack}
-        options={{
-          headerShown: false,
-        }}
-      />
-      {/* {hasPin === true && usePasswordLogin === true ? (
+      {hasPin === true && usePasswordLogin === true ? (
         <Stack.Screen
           name={ENTERPIN}
           component={HomepageStack}
@@ -118,7 +113,7 @@ const AuthStack = () => {
             headerShown: false,
           }}
         />
-      ) : null} */}
+      ) : null}
 
       {usePasswordLogin === true && hasPin === false ? (
         <Stack.Screen
@@ -155,7 +150,7 @@ const AuthStack = () => {
 
       <Stack.Screen
         name="PinLogin"
-        component={PinLogin}
+        component={HomepageStack}
         options={{
           headerShown: false,
         }}
@@ -169,6 +164,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={NOTES}
       component={Notes}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={RESET_PASSWORD}
+      component={ResetPassword}
       options={{
         headerShown: false,
       }}
@@ -448,6 +450,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={CREATEEQUIPMENT}
       component={CreateEquipment}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'pdfViewer'}
+      component={PdfViewer}
       options={{
         headerShown: false,
       }}

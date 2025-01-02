@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
 
@@ -25,4 +25,54 @@ export const Uuid = () => {
     setUUid(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
   };
   return uuid;
+};
+
+export const useUuid = () => {
+  const uuidRef = useRef(null);
+
+  useEffect(() => {
+    const fetchUuid = async () => {
+      if (uuidRef.current === null) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+
+        let res = await DeviceInfo.getUniqueId();
+        if (Platform.OS === 'ios') {
+          res = res.replace(/-/g, '');
+        }
+
+        uuidRef.current = `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+      }
+    };
+
+    fetchUuid();
+  }, []); // Empty dependency array ensures this effect runs only once
+
+  return uuidRef.current;
+};
+
+
+export const generateUuidGlobal = async () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+  // const milliseconds = now.getMilliseconds();
+  let res = await DeviceInfo.getUniqueId();
+  // UUID format: device id, dd-mm-yy, hr-min-sec
+  if (Platform.OS === 'ios') {
+    res = res.replace(/-/g, '');
+  }
+  return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+
+  // const baseUuid = uuidv4();
+  // return `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };

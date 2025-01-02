@@ -45,9 +45,8 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?sponsor_id=1&ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
           {
-            // https://vtapi-dev.azurewebsites.net/auth/124/124/company/2?ip_address=1&os=1&device=1&app_type=virtual%20tech%20mobile
             'Content-Type': CONTENT_TYPE,
             // Accept: ACCEPT,
           },
@@ -65,6 +64,10 @@ export const loginAsync = async (username, password, companyId) => {
               'PHONENBR',
             );
             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
+            await saveUserInLocalStorageAsync(
+              resJson?.data?.techcode,
+              'USERNAME',
+            );
           }
 
           return resJson;
@@ -136,6 +139,58 @@ export const loginUserDataAsync = async () => {
 
     return res;
   } catch (error) {}
+};
+
+export const resetPasswordApi = async (email, newName, resetLink) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/auth/validateUser/${email}/${newName}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          content: resetLink,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      throw new Error(errorDetails.message || 'Something went wrong!');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const forgetPasswordAPI = async userEmail => {
+  const url = 'https://vtapi-dev.azurewebsites.net/auth/forgetPassword';
+  const headers = {'Content-Type': 'application/json'};
+  const body = JSON.stringify({user_email: userEmail.toLowerCase()});
+
+  try {
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers,
+      body,
+    });
+
+    if (!response.ok) {
+      throw new Error('Invalid email. User data not found in the database.');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const UsersDataAsync = async () => {
@@ -240,7 +295,7 @@ const getDateRelativeToToday = viewLimitStatus => {
   }
 };
 
-export const workorderListAsync = async () => {
+export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -264,8 +319,8 @@ export const workorderListAsync = async () => {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
     CallingType: 'TechCall',
-    // WorkOrderNo: '',
     SponsorId: Sponsor,
+    WoNo: workOrderNum ? workOrderNum : 0,
     // CompanyId: CompanyID,
   };
 
@@ -293,6 +348,38 @@ export const workorderListAsync = async () => {
     const responseData = await response.json(); // Parse response data
 
     return responseData; // Return parsed data
+  } catch (error) {
+    throw error; // Propagate the error
+  }
+};
+
+export const getmaintenanceData = async () => {
+  const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+
+  let formattedLoginDateTime = moment(loginTime, 'YYYY-MM-DD HH:mm:ss').format(
+    'DD-MM-YY',
+  );
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+    if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
   }
@@ -668,7 +755,7 @@ export const downloadAttachmentsAsync = async requestData => {
   }
 };
 
-export const getMultiplePdfs = async user => {
+export const getMultiplePdfs = async () => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
@@ -703,6 +790,7 @@ export const getMultiplePdfs = async user => {
           Authorization: `${BEARER_VALUE} ${token}`,
         },
       );
+
       const data = await response.json(); // Await the json() promise
       return {master_form_id: it.master_form_id, pdfData: data}; // Return structured data
     } catch (err) {

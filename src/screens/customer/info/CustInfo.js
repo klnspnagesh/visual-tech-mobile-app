@@ -17,7 +17,6 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
   ADDEDITNOTE,
-  BOTTOM_TAB_NAVIGATION,
   NOTES,
   STATIC_EMIAL,
   Varaitions,
@@ -62,13 +61,12 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Uuid} from '../../../services/Uuid';
+import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
 
-  // const custItem = route?.params.custNumber
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -100,17 +98,32 @@ const CustInfo = ({route, navigation, data}) => {
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
-  const [selectedItem, setSelectedItem] = React.useState(null);
-  const [custViewExpanded, setcustViewExpanded] = React.useState(true);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
-  const uuid = Uuid();
+  // const uuid = Uuid();
+  const uuid = useUuid();
 
   let orientation = HandleModeChange();
 
-  const handleCustomerSelectedNoteId = noteId => {
-    setSelectedNoteId2(noteId);
+  const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+    const targetObj = {
+      work_order_id: noteObj?.workorder_id,
+      reference_id: noteObj?.reference_id,
+      reference_type: noteObj?.reference_type,
+      uuid_id: noteObj?.uuid_id,
+      created_date: noteObj?.created_date,
+      title: noteObj?.title,
+      modified_date: noteObj?.modified_date,
+      modified_by: noteObj?.modified_by,
+      transaction_id: noteObj?.transaction_id,
+      created_by: noteObj?.created_by,
+      notes: noteObj?.notes,
+      type: noteObj?.type,
+      note_id: noteObj?.id,
+    };
+    setSelectedNoteId2(noteObj?.id);
+    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
   };
 
   const funExpand = item => {
@@ -141,15 +154,10 @@ const CustInfo = ({route, navigation, data}) => {
 
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
-      // await saveUserInLocalStorageAsync(!woViewExpanded, 'SHOW_OPEN_WORKORDERS');
-
       setDetailsExpanded(newStatus);
       setContactExpanded(newStatus);
       setAdditionalFields(newStatus);
       setNotesExpanded(newStatus);
-
-      // setCommunicationsExpanded(!CommunicationsExpanded);
-      // setTechniciansExpanded(!TechniciansExpanded);
     },
     [DetailsExpanded, ContactExpanded, additionalFields, NotesExpanded],
   );
@@ -199,6 +207,7 @@ const CustInfo = ({route, navigation, data}) => {
 
     try {
       const res = await getContactList(route?.params?.custItem);
+
       setcustomerAllContactsList(res);
     } catch (error) {}
 
@@ -274,10 +283,6 @@ const CustInfo = ({route, navigation, data}) => {
     });
   };
 
-  // React.useEffect(() => {
-  //   getMemoryInfo();
-  // }, [getMemoryInfo]);
-
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes;
@@ -291,13 +296,6 @@ const CustInfo = ({route, navigation, data}) => {
         route?.params?.custItem,
         notesTagsTypes.customer,
       );
-
-      // const flag = await findByRecordeRcentViewExists(
-      //   10,
-      //   route?.params?.custItem,
-      //   notesTagsTypes.customer,
-      //   route?.params?.wonum,
-      // );
 
       setIsInMemoryBoard(flag);
     };
@@ -317,8 +315,21 @@ const CustInfo = ({route, navigation, data}) => {
   );
 
   const setNewContact = item => {
-    setcustomerAllContactsList(contactList => [item, ...contactList]);
+    setcustomerAllContactsList(contactList => {
+      const contactExists = contactList.some(
+        contact => contact.contact_id === item.contact_id,
+      );
+
+      if (contactExists) {
+        return contactList.map(contact =>
+          contact.contact_id === item.contact_id ? item : contact,
+        );
+      } else {
+        return [item, ...contactList];
+      }
+    });
   };
+
   const openEmailApp = () => {
     const email = STATIC_EMIAL;
     Linking.openURL(email)
@@ -359,12 +370,6 @@ const CustInfo = ({route, navigation, data}) => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
   };
-  // React.useEffect(() => {
-  //   const checkMemoryBoard = async () => {
-
-  //   };
-  //   checkMemoryBoard();
-  // }, [route.params.custNo]);
 
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes =>
@@ -408,9 +413,6 @@ const CustInfo = ({route, navigation, data}) => {
                         customerData[0]?.longitude ? (
                           <TouchableOpacity
                             onPress={() =>
-                              // Linking.openURL(
-                              //   `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                              // )
                               Linking.openURL(
                                 `https://www.google.com/maps?q=${customerData[0]?.latitude},${customerData[0]?.longitude}`,
                               )
@@ -420,12 +422,6 @@ const CustInfo = ({route, navigation, data}) => {
                                 source={require('../../../assets/Images/Locimg.png')}
                                 style={styles.locImageStyle(iconSize)}
                               />
-                              {/* <Icon
-                            name={'location'}
-                            size={IconSizes.MEDIUM}
-                            color={Colors.shadow}
-                            style={WoDetailsStyles.iconsView}
-                          /> */}
                             </View>
                           </TouchableOpacity>
                         ) : (
@@ -461,16 +457,6 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <TouchableOpacity
                               onPress={() => {
-                                // // setSelectedItem(customerData);
-                                // const combinedData = {
-                                //   ...item,
-                                //   ...customerData[0],
-                                // };
-
-                                // setmemoryBoardNote({
-                                //   ...combinedData[0],
-                                //   type: 'CUSTOMER',
-                                // });
                                 setMemoryBoardPreview(!MemoryBoardPreview);
                               }}>
                               <Image
@@ -493,24 +479,6 @@ const CustInfo = ({route, navigation, data}) => {
                             </View>
                           </TouchableOpacity>
                         )}
-
-                        {/* <TouchableOpacity
-                      <TouchableOpacity
-                        onPress={() => {
-                          setAddMemoryBoardModalVisible(true);
-                        }}>
-                        <View style={styles.imageicons}>
-                          <Image
-                            source={require('../../../assets/Images/MBoardimg.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              tintColor: 'black',
-                              marginTop: 1,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity> */}
                       </View>
                     </View>
                   </View>
@@ -526,9 +494,6 @@ const CustInfo = ({route, navigation, data}) => {
                         width: '100%',
                         // backgroundColor: 'yellow',
                       }}>
-                      {/* <View>
-                        <Text>hi</Text>
-                      </View> */}
                       {customerData?.map((item, index) => (
                         <View>
                           <View>
@@ -618,9 +583,12 @@ const CustInfo = ({route, navigation, data}) => {
                           <View>
                             {/* {item?.zip_code && ( */}
                             <Text style={styles.addressView(fontSize)}>
-                              {item?.telephone}
+                              {item?.telephone.replace(
+                                /(\d{3})(\d{3})(\d{4})/,
+                                (_, areaCode, prefix, lineNumber) =>
+                                  `${areaCode}-${prefix}-${lineNumber}`,
+                              )}
                             </Text>
-                            {/* )} */}
                           </View>
                         </View>
                       ))}
@@ -629,21 +597,10 @@ const CustInfo = ({route, navigation, data}) => {
                   <View
                     style={{alignItems: 'flex-end', paddingRight: 8}}></View>
                   <View style={Workorderstyles.tagView}>
-                    {/* {equipTags?.slice(0, 4).map((it, index2) => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        item={data}
-                        handlerClick={handlerClick}
-                        handlerLongClick={handlerLongClick}
-                        isEquipmentTag={true}
-                      />
-                    ))} */}
                     <ScrollView
                       contentContainerStyle={{flexGrow: 1}}
-                      horizontal={false} // Allows vertical scrolling
-                      showsVerticalScrollIndicator={false} // Hide the scroll indicator
-                    >
+                      horizontal={false}
+                      showsVerticalScrollIndicator={false}>
                       <View
                         style={{
                           flexDirection: 'row',
@@ -785,23 +742,34 @@ const CustInfo = ({route, navigation, data}) => {
 
                                         <View>
                                           <View>
-                                            {it?.name && (
-                                              <View>
-                                                <Text
-                                                  style={CreateWoUiStyles.headingTextNAME(
-                                                    fontSize,
-                                                  )}>
-                                                  {it?.name}
-                                                </Text>
-                                              </View>
-                                            )}
+                                            {/* {it?.name && ( */}
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingTextNAME(
+                                                  fontSize,
+                                                )}>
+                                                {it?.name
+                                                  ? it?.name
+                                                  : `${it.first_name} ${it.last_name}`}
+                                              </Text>
+                                            </View>
+                                            {/* )} */}
                                           </View>
                                           <View>
                                             <Text
                                               style={CreateWoUiStyles.headingPhoneText(
                                                 fontSize,
                                               )}>
-                                              {it?.telephone}
+                                              {it?.telephone.replace(
+                                                /(\d{3})(\d{3})(\d{4})/,
+                                                (
+                                                  _,
+                                                  areaCode,
+                                                  prefix,
+                                                  lineNumber,
+                                                ) =>
+                                                  `${areaCode}-${prefix}-${lineNumber}`,
+                                              )}
                                             </Text>
                                           </View>
                                           <View>
@@ -965,9 +933,9 @@ const CustInfo = ({route, navigation, data}) => {
                         sono={route?.params?.wonum}
                         custNo={route?.params?.custItem}
                         customerName={route?.params?.custName}
-                        // handleCustomerSelectedNoteId={
-                        //   handleCustomerSelectedNoteId
-                        // }
+                        handleCustomerSelectedNoteId={
+                          handleCustomerSelectedNoteId
+                        }
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
                       />
@@ -996,11 +964,6 @@ const CustInfo = ({route, navigation, data}) => {
               editContactModal={editContactModal}
               editData={editData}
             />
-
-            {/* <TagModal
-            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-            ColorModalVisible={ColorModalVisible}
-          /> */}
 
             <ColorModal
               handlecolorModal={() => setColorModalVisible(false)}

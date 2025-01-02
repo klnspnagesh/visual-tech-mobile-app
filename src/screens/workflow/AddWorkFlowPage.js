@@ -86,6 +86,8 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import {woFlowResponse} from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
@@ -93,6 +95,8 @@ import {
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
+  // const {saveFlagForTabRender} = useTabData();
+  const {updateNotesByWkflwIdFun, workflows, setworkflows} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -150,6 +154,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setIndicatorLoad(true);
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
+
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
       setPreviousSelecetedWorkflows(prev);
@@ -349,26 +354,77 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
 
+  // const PostWorkFlows = async () => {
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   let workFlowArr = [];
+  //   willBeRemovedWorkflows.map(workflow => {
+  //     // Optionally, you can transform the filtered workflows here
+  //     forEachRemoveWorkflows(workflow);
+  //     return workflow; // You can modify the return value as needed
+  //   });
+  //   await selectedWorkflows.forEach(async option => {
+  //     const workflowObj = {
+  //       workflow: option.workflow_id,
+  //       note: option.workflow_name,
+  //       label: option.workflow_name,
+  //     };
+  //     workFlowArr = [...workFlowArr, workflowObj];
+  //   });
+
+  //   const Today = new Date();
+
+  //   insertData(selectedWorkflows, sono, user, Today).then(() => {
+  //     setSelectedOptions([]);
+  //   }, [
+  //     navigation,
+  //     route.custNo,
+  //     route.customerName,
+  //     route.jobStatus,
+  //     route.sono,
+  //     selectedOptions,
+  //     sono,
+  //   ]);
+  // };
+
   const PostWorkFlows = async () => {
+    // let dupwoflows = [...workflows];
+    // let dltWorkflow = [];
+
+    let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
-    willBeRemovedWorkflows.map(workflow => {
-      // Optionally, you can transform the filtered workflows here
-      forEachRemoveWorkflows(workflow);
-      return workflow; // You can modify the return value as needed
+
+    const removalPromises = willBeRemovedWorkflows.map(async workflow => {
+      await forEachRemoveWorkflows(workflow);
+      // Filter out the workflow being removed
+      updatedWorkflows = updatedWorkflows.filter(
+        item =>
+          item?.work_order_workflow_id !== workflow?.work_order_workflow_id,
+      );
     });
-    await selectedWorkflows.forEach(async option => {
-      const workflowObj = {
-        workflow: option.workflow_id,
-        note: option.workflow_name,
-        label: option.workflow_name,
-      };
-      workFlowArr = [...workFlowArr, workflowObj];
-    });
+    await Promise.all(removalPromises);
+
+    // Process selectedWorkflows and create workFlowArr
+    await Promise.all(
+      selectedWorkflows.map(async option => {
+        const workflowObj = {
+          workflow: option.workflow_id,
+          note: option.workflow_name,
+          label: option.workflow_name,
+        };
+        workFlowArr.push(workflowObj); // Add to workFlowArr
+      }),
+    );
 
     const Today = new Date();
 
-    insertData(selectedWorkflows, sono, user, Today).then(() => {
+    insertData(
+      selectedWorkflows,
+      sono,
+      user,
+      Today,
+      updatedWorkflows,
+    ).then(() => {
       setSelectedOptions([]);
     }, [
       navigation,
@@ -379,6 +435,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       selectedOptions,
       sono,
     ]);
+    setworkflows(updatedWorkflows);
   };
 
   const getMaxWoworkflowId = async () => {
@@ -425,12 +482,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       });
     });
   };
-
-  const insertData = async (selOptions, wono, user, Today) => {
-    console.log(selOptions, 'pressurerrr9999t');
+  const insertData = async (
+    selOptions,
+    wono,
+    user,
+    Today,
+    updatedWorkflows,
+  ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
-    // const sponsor = getUserFromStorageAsync
-    console.log(techcode, 'lllll999t');
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl =
@@ -446,6 +505,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             workflows: [], // Initialize once outside the loop
           },
         };
+
+        // Add workflows from selOptions to the request body
         for (const data of selOptions) {
           const workflow_object = {
             workflow: data?.workflow_id,
@@ -482,23 +543,36 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-            console.log(response, 'moved999t');
+
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
                   response?.data?.workflowData,
                   response?.data?.workflowData,
                 );
+                await Promise.all(
+                  response?.data?.workflowData.map(async workflowData => {
+                    try {
+                      const addedWorkflow = await woFlowResponse(
+                        sono,
+                        workflowData?.WoWorkflow?.work_order_workflow_id,
+                      );
+
+                      if (addedWorkflow?.length > 0) {
+                        updatedWorkflows.push(addedWorkflow[0]);
+                      }
+                    } catch (err) {
+                      console.error('Error processing workflow:', err);
+                    }
+                  }),
+                );
                 resolve(result);
-                console.log('Insert result:', result);
               } catch (err) {
-                console.error('Insert failed:', err);
                 reject(err);
               }
             }
           } else {
             try {
-              console.log(selOptions, '999t');
               //  const result = await insertWorkflowDataOffline(selOptions, wono, user, Today, isConnected, generateUuid,request_body?.uuid);
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
@@ -506,19 +580,36 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 sono,
                 selOptions,
               );
-              console.log(result, '999toffline');
+
+              await Promise.all(
+                result?.workflowData.map(async workflowData => {
+                  try {
+                    const addedWorkflow = await woFlowResponse(
+                      sono,
+                      workflowData?.work_order_workflow_id,
+                    );
+
+                    if (addedWorkflow?.length > 0) {
+                      updatedWorkflows.push(addedWorkflow[0]);
+                    }
+                  } catch (err) {
+                    console.error('Error processing workflow:', err);
+                  }
+                }),
+              );
             } catch (err) {
               console.error('Insert failed:', err);
               reject(err);
             }
           }
         }
+
         setSpinnerSave(false);
         navigation.goBack();
         resolve('All operations completed successfully.');
       } catch (error) {
         console.error('Error in insertData function:', error);
-        reject(error);
+        reject(error); // Reject on any other error
       }
     });
   };
@@ -583,14 +674,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       if (foundRecords?.length !== 0) {
         performActionIfRecordsFound();
       }
-      if (willBeRemovedWorkflows.length > 0) {
-        await Promise.all(
-          willBeRemovedWorkflows.map(async workflow => {
-            await forEachRemoveWorkflows(workflow);
-            return workflow;
-          }),
-        );
-      }
+      // if (willBeRemovedWorkflows.length > 0) {
+      //   await Promise.all(
+      //     willBeRemovedWorkflows.map(async workflow => {
+      //       await forEachRemoveWorkflows(workflow);
+      //       return workflow;
+      //     }),
+      //   );
+      // }
       await PostWorkFlows();
     }
     return;
@@ -680,7 +771,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const trimmedQuery = query.trim().toLowerCase();
     const filteredOptions = trimmedQuery
       ? specificWorkFlow.filter(option =>
-          option.workflow_name.toLowerCase().includes(trimmedQuery),
+          option?.workflow_name?.toLowerCase().includes(trimmedQuery),
         )
       : specificWorkFlow;
     setFilteredWorkflows(filteredOptions);
@@ -748,7 +839,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
-        if (workflow.workflow_id2 === workflowId) {
+        if (workflow.workflow_id === workflowId) {
           return {...workflow, [flag ? 'notes' : 'note']: note};
         }
         return workflow;
@@ -780,6 +871,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           : workflow,
       ),
     );
+    updateNotesByWkflwIdFun(newNotes, workOrderWorkflowId);
+
     editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
       workOrderWorkflowId,
       newNotes,
@@ -857,7 +950,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               //   40 + Math.round(inputHeights[selectedOption.workflow_id2]),
               height: Math.max(
                 40,
-                5 + inputHeights[selectedOption.workflow_id2] || 40,
+                // 5 + inputHeights[selectedOption.workflow_id2] || 40,
+                5 + inputHeights[selectedOption.workflow_id] || 40,
               ),
               // Adjust height based on content
               marginBottom: 5,
@@ -869,11 +963,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             placeholderTextColor={Colors.TXTINPT}
             value={selectedOption?.note}
             onChangeText={e =>
-              addNoteToWorkflow2(selectedOption?.workflow_id2, e, false)
+              addNoteToWorkflow2(selectedOption?.workflow_id, e, false)
             }
             onContentSizeChange={e =>
               handleContentSizeChange(
-                selectedOption.workflow_id2,
+                selectedOption.workflow_id,
                 e.nativeEvent.contentSize.width,
                 e.nativeEvent.contentSize.height,
               )
@@ -1483,18 +1577,3 @@ const styles = StyleSheet.create({
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });
-
-// import { StyleSheet, Text, View } from 'react-native'
-// import React from 'react'
-
-// const AddWorkFlowPage = () => {
-//   return (
-//     <View>
-//       <Text>AddWorkFlowPage</Text>
-//     </View>
-//   )
-// }
-
-// export default AddWorkFlowPage
-
-// const styles = StyleSheet.create({})

@@ -14,7 +14,7 @@ export const storeLocalDeviceAttachments = async (
 
   try {
     // Check if the folder exists; if not, create it
-    await RNFS.mkdir(folderPath);
+    const test = await RNFS.mkdir(folderPath);
 
     // Check if the file exists
     const fileExists = await RNFS.exists(filePath);
@@ -22,6 +22,7 @@ export const storeLocalDeviceAttachments = async (
     if (!fileExists) {
       // Write the base64 image data to the file
       const stream = await RNFetchBlob.fs.writeStream(filePath, 'base64');
+
       await stream.write(base64ImageData, 'base64');
       await stream.close();
     }

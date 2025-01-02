@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,14 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import {
   Collapse,
   CollapseHeader,
   CollapseBody,
 } from 'accordion-collapse-react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+
 import MediacenterStyles from './MediacenterStyles';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 
@@ -28,37 +28,27 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import Loader from '../../utils/Loader';
-import {
-  getPreviousWoList,
-  getWorkorderAttachments,
-} from '../../services/WorkOrderService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getWorkorderAttachments} from '../../services/WorkOrderService';
+
 import {LibraryCategories} from '../../utils/Values';
-import {workorderListAsync} from '../../services/AuthService';
+
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import moment from 'moment';
+
 import {
   DocumentPickerTabs,
-  FilterDate,
   Mediacenter_values,
   PDFVIEW,
   PICK_MEDIA,
-  ViewType,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
-import WoListAttachments from '../workorder/workorder/WoListAttachments';
-import WorkorderList from '../workorder/workorder/WorkorderList';
+
 import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -73,11 +63,9 @@ const Mediacenter = ({route, navigation}) => {
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState('');
-  const [docAttachments, setDocAttachments] = React.useState('');
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [docViewExpanded, setdocViewExpanded] = React.useState(false);
-  const [singeEntity, setSingeEntity] = React.useState([]);
+
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -135,39 +123,28 @@ const Mediacenter = ({route, navigation}) => {
               memoryNoteData.push(results.rows.item(i));
             }
 
-            // Filter memoryNoteData to remove items with reference_type equal to 100
-            // const filteredData = memoryNoteData.filter(
-            //   item => item.reference_type !== 100,
-            // );
             setLoading(true);
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
 
-            // setSingeEntity(res);
-
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
-            // Handle case when there are no results
           }
         },
-        (_, error) => {
-          // Handle SQL error
-        },
+        (_, error) => {},
       );
     });
   }, []);
 
   useFocusEffect(
     React.useCallback(() => {
-      getMemoryInfo();
+      if (memoryBoardNote?.length === 0) {
+        getMemoryInfo();
+      }
     }, [getMemoryInfo]),
   );
-
-  // React.useEffect(() => {
-  //   getMemoryInfo();
-  // }, [getMemoryInfo]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -201,12 +178,16 @@ const Mediacenter = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
           note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await getMemoryInfo();
+
+    setRefreshing(false);
   };
 
   return (
@@ -223,7 +204,10 @@ const Mediacenter = ({route, navigation}) => {
       {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
 
-      <ScrollView>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
         <Collapse
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
@@ -245,11 +229,12 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {loading ? (
+            {/* {loading && memoryBoardNote?.length === 0 ? (
               <View>
                 <WorkOrderSkeleton />
               </View>
-            ) : memoryBoardNote.length > 0 ? (
+            ) :  */}
+            {memoryBoardNote?.length > 0 ? (
               <View style={{flex: 1, alignItems: 'center'}}>
                 {memoryBoardNote?.map((item, index) => (
                   <MemoryBoardNoteItem
@@ -271,182 +256,7 @@ const Mediacenter = ({route, navigation}) => {
               </View>
             )}
           </CollapseBody>
-
-          {/* <CollapseBody>
-            {loading === false ? (
-              memoryBoardNote.length > 0 ? (
-                <View style={{flex: 1, alignItems: 'center'}}>
-                  {memoryBoardNote?.map((item, index) => (
-                    <MemoryBoardNoteItem
-                      key={index}
-                      item={item}
-                      removeItem={removeItem}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <View
-                  style={{
-                    flex: 1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginTop: (WINDOWWIDTH * 80) / 100,
-                  }}>
-                  <Text>No Memory Board data</Text>
-                </View>
-              )
-            ) : (
-              <View
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: (WINDOWWIDTH * 80) / 100,
-                }}>
-                <Text>No Memory Board data</Text>
-              </View>
-            )}
-          </CollapseBody> */}
         </Collapse>
-        {/*
-          <Collapse
-            isExpanded={dExpanded}
-            onToggle={isExpanded => setdExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.DOCS)}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-                  <View style={MediacenterStyles.iconTxt}>
-                    <Image
-                      source={require('../../assets/Images/DocumentLib.png')}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                    <Text style={MediacenterStyles.typeText}>
-                      {Strings.DOCUMENTS} ({docAttachments?.length})
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
-                {dExpanded && (
-                  <View style={Workorderstyles.imagesView}>
-                    {docAttachments?.length > 0 && (
-                      <View style={Workorderstyles.apiImage}>
-                        {docAttachments.map((docitem, index) => (
-                          <View style={styles.documentView} key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(docitem, index)}>
-                              <WoListAttachments
-                                key={docitem}
-                                data={docitem}
-                                navigation={navigation}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    )}
-                  </View>
-                )}
-                {docViewExpanded && docAttachments.length > 6 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(docAttachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((docitem, index) => (
-                            <View style={styles.documentSubView} key={index}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(docitem, index)}>
-                                <WoListAttachments
-                                  key={docitem}
-                                  data={docitem}
-                                  navigation={navigation}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                    {docViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setdocViewExpanded(false)}
-                        style={Workorderstyles.newView}>
-                        <Icon
-                          name={Mediacenter_values.chevron_up_outline}
-                          size={IconSizes.MEDIUM}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
-              </View>
-            </CollapseBody>
-          </Collapse>
- 
-          <Collapse
-            isExpanded={wExpanded}
-            onToggle={isExpanded => setwExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(Mediacenter_values.WORKORDERHIST)}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-                  <View style={MediacenterStyles.iconTxt}>
-                    <Image
-                      source={require('../../assets/Images/DocumentLib.png')}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                    <Text style={MediacenterStyles.typeText}>
-                      {Mediacenter_values.Work_Order_History} (
-                      {historyOfWos?.length})
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={Workorderstyles.newViewTop2}>
-                {loading === false ? (
-                  <WorkorderList
-                    workorderList={historyOfWos}
-                    params={{...route?.params, cookies: true}}
-                    navigation={navigation}
-                  />
-                ) : (
-                  <Loader />
-                )}
-              </View>
-            </CollapseBody>
-          </Collapse>
- 
-          <Collapse
-            isExpanded={!pExpanded}
-            onToggle={isExpanded => setpExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.PHOTOS)}
-                style={MediacenterStyles.innerView}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-                  <View style={MediacenterStyles.iconTxt}>
-                    <Image
-                      source={require('../../assets/Images/recent.png')}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                    <Text style={MediacenterStyles.typeText}>
-                      {Strings.RECENTLYVIEWD}
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody />
-          </Collapse> */}
 
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>

@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -73,38 +74,7 @@ const WoStatusUpdateModal2 = ({
   let orientation = HandleModeChange();
   React.useEffect(() => {
     setSelectedStatus(prvS);
-    // setPrvStatus(prvS);
-
-    // let open = false;
-    // let inProgress = false;
-    // let hold = false;
-    // let completed = false;
-
-    // switch (prvS) {
-    //   case 'To Do':
-    //     setPrvStatus('To Do');
-    //     open = !open;
-    //     break;
-    //   case 'In Progress':
-    //     setPrvStatus('In Progress');
-    //     inProgress = !inProgress;
-    //     break;
-    //   case 'Hold':
-    //     setPrvStatus('Hold');
-    //     hold = !hold;
-    //     break;
-    //   case 'Completed':
-    //     setPrvStatus('Completed');
-    //     completed = !completed;
-    //     break;
-    //   default:
-    //     break;
-    // }
-
-    // setOpenStatus(open);
-    // setInProgressStatus(inProgress);
-    // setHoldStatus(hold);
-    // setCompletedStatus(completed);
+    setPrvStatus(prvS);
   }, [prvS]);
 
   NetInfo.fetch().then(state => {
@@ -115,55 +85,26 @@ const WoStatusUpdateModal2 = ({
     const updatedStatus = allStatus.find(it => it.status === newstatus);
 
     if (updatedStatus) {
-      // Set the new status based on the selection
       setSelectedStatus(updatedStatus.status);
       setPrvStatus(updatedStatus.status);
-      // setStatusUpdagte(updatedStatus.status);
-      // setStatusUpdate(updatedStatus.status);
     } else {
       console.error('Status not found!');
     }
     let res = null;
-    // let open = false;
-    // let inProgress = false;
-    // let hold = false;
-    // let completed = false;
-
-    // switch (newstatus) {
-    //   case 'To Do':
-    //     setPrvStatus('To Do');
-    //     open = !open;
-    //     break;
-    //   case 'In Progress':
-    //     setPrvStatus('In Progress');
-    //     inProgress = !inProgress;
-    //     break;
-    //   case 'Hold':
-    //     setPrvStatus('Hold');
-    //     hold = !hold;
-    //     break;
-    //   case 'Completed':
-    //     setPrvStatus('Completed');
-    //     completed = !completed;
-    //     break;
-    //   default:
-    //     break;
-    // }
-
-    // setOpenStatus(open);
-    // setInProgressStatus(inProgress);
-    // setHoldStatus(hold);
-    // setCompletedStatus(completed);
 
     if (action) {
       setLoading(true);
       if (newstatus === 'COMPL') {
         handleModal(!modalVisible);
+        setLoading(false);
         handleCloseModal();
         EventRegister.emit(
           'EventListener for work order status change',
           newstatus,
         );
+        // res = await wostatusasync(params?.sono, newstatus);
+
+        // updateOfflineStatus(params?.sono, newstatus);
       }
 
       if (newstatus !== 'COMPL') {
@@ -264,60 +205,6 @@ const WoStatusUpdateModal2 = ({
                     ]}
                   /> */}
                 </View>
-
-                {/* <View style={styles.statusView}>
-                  <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>To Do</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleStatusChange('In Progress')}
-                    style={{marginTop: 5}}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>In Progress</Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => handleStatusChange('Hold')}
-                    style={{marginTop: 5}}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>Hold</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{marginTop: 5}}
-                    onPress={() => handleStatusChange('Completed')}>
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>Completed</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View> */}
 
                 <View
                   pointerEvents={loading ? 'none' : 'auto'}

@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   FlatList,
-  ToastAndroid,
   Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -41,19 +40,19 @@ import Colors from '../../utils/Colors';
 
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from './components/EquipDropDownAPI';
+
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {RNCamera} from 'react-native-camera';
-import CameraModal from '../workflow/CameraModal';
-import CustomDropdown from './CustomDropDown';
+
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+
+let previousDate = new Date();
+let previousWarrentyDate = new Date();
 const EquipementUI = ({
   data,
   params,
@@ -68,19 +67,12 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
+  const ContextData = WorkOrderUseContext();
+  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
-  // const equipObject = React.useMemo(() => {
-  //   if (data?.equipObj) {
-  //     const Obj = CommonEquipObj(data?.equipObj);
-  //     setGetData(data?.equipObj);
-  //     return Obj;
-  //   } else {
-  //     setGetData({});
-  //     return {};
-  //   }
-  // }, [data?.equipObj]);
+
   const waran_date =
     equipObject?.warranty_date &&
     moment(equipObject?.warranty_date).format('YYYY-MM-DD');
@@ -112,7 +104,14 @@ const EquipementUI = ({
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
+
+  // const [previousDate, setPreviousDate] = React.useState(new Date());
+  // const [previousWarrentyDate, setpreviousWarrentyDate] = React.useState(
+  //   new Date(),
+  // );
+
   const [warrantyDate, setWarrantyDate] = useState('');
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
@@ -132,6 +131,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
+    // setPreviousDate(dateVal);
+    previousDate = dateVal;
     handleDatePickerModal();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Install_Date,
@@ -147,6 +148,8 @@ const EquipementUI = ({
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
+    previousWarrentyDate = dateVal;
+    // setpreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
@@ -162,51 +165,6 @@ const EquipementUI = ({
   const handleDatePickerModalWarranty = () => {
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
-
-  // useEffect(()=>{
-  //   if (IsConnected === true && params.type === 'Add') {
-  //     setEquipID(0);
-  //   } else if (IsConnected === false && params.type === 'Add') {
-  //     setEquipID(uuid);
-  //   } else {
-  //     setEquipID(params.equipment_id);
-  //   }
-  // },[IsConnected, equipID, params, uuid]);
-
-  // useEffect(() => {
-  //   if (IsConnected === true && params?.type === 'Add') {
-  //     setEquipID(0);
-  //   } else if (
-  //     IsConnected === false &&
-  //     params?.type === 'Add' &&
-  //     params?.equipObj?.equipment_id === undefined
-  //   ) {
-  //     setEquipID(uuid);
-  //   } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
-  //     setEquipID(params?.equipObj?.equipment_id);
-  //   } else if (
-  //     IsConnected === false &&
-  //     clientId !== '' &&
-  //     params?.type === 'Edit'
-  //   ) {
-  //     setEquipID(clientId);
-  //   } else if (
-  //     IsConnected === true &&
-  //     data?.equipObj?.equipment_id !== '' &&
-  //     params?.type === 'Edit'
-  //   ) {
-  //     setEquipID(data?.equipObj?.equipment_id);
-  //   } else {
-  //     setEquipID(params?.equipment_id);
-  //   }
-  // }, [
-  //   IsConnected,
-  //   clientId,
-  //   data?.equipObj?.equipment_id,
-  //   equipID,
-  //   params,
-  //   uuid,
-  // ]);
 
   useEffect(() => {
     if (IsConnected === true && params?.type === 'Add') {
@@ -242,14 +200,6 @@ const EquipementUI = ({
     params,
     uuid,
   ]);
-
-  console.log(equipID,"<<<<<<<<9999t")
-
-  // const handleDropdownChange = value => {
-  //   // const higlitField = highlightedFields.filter(it => it !== equipment_code);
-  //   // setHighlightedFields(higlitField);
-  //   setEquipType(value);
-  // };
 
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
@@ -307,7 +257,7 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-console.log(inpObj,"lotus999tt")
+
       parametersFun(inpObj);
     }
   }, [
@@ -350,7 +300,19 @@ console.log(inpObj,"lotus999tt")
       setInstallDate(equipObject?.installed_date);
       setselectedStatus(equipObject?.active);
     }
-  }, [data?.equipObj, equipObject?.equipment_id, equipObject?.location, equipObject?.model_number, equipObject?.serial_number, equipObject?.note, equipObject?.manufacturer, equipObject?.name, equipObject?.warranty_date, equipObject?.installed_date, equipObject?.active]);
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.location,
+    equipObject?.model_number,
+    equipObject?.serial_number,
+    equipObject?.note,
+    equipObject?.manufacturer,
+    equipObject?.name,
+    equipObject?.warranty_date,
+    equipObject?.installed_date,
+    equipObject?.active,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
@@ -414,13 +376,41 @@ console.log(inpObj,"lotus999tt")
     );
   };
 
+  const showDatePicker = (index, field_id, item) => {
+    setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
+    setTimeout(() => handleAddFieldDateModal(), 100);
+    // handleAddFieldDateModal();
+  };
+
+  const handleAddDateConfirm = date => {
+    const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
+    setAdditionalFields(prevValues => {
+      const updatedFields = prevValues.map(field => {
+        if (field.field_id === selectedAddFieldDate?.item?.field_id) {
+          return {
+            ...field,
+            value: formattedDate,
+          };
+        }
+        return field;
+      });
+      const higlitField = emptyRequiredFields.filter(
+        it => it !== selectedAddFieldDate?.item?.field_id,
+      );
+
+      setEmptyRequiredFields(higlitField);
+      handleAddFieldDateModal();
+      return updatedFields;
+    });
+  };
+
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.name} </Text>
+            <Text>{item?.name}: </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -429,29 +419,68 @@ console.log(inpObj,"lotus999tt")
               )}
             </View>
           </View>
-
-          {/* <View>
-            <Text style={{textAlign: 'center'}}>:</Text>
-          </View> */}
         </View>
-        {/* <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.required && (
-            <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
-          )}
-          {item?.name} :
-        </Text> */}
-        <TextInput
-          style={styles.addInputStyle(
-            emptyRequiredFields,
-            item?.field_id,
-            fontSize,
-          )}
-          // placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          keyboardType={item.control_type === 'numeric' ? 'numeric' : 'default'}
-          value={item?.value}
-          onChangeText={text => onChangeTextHandler(text, item)}
-        />
+        {item.control_type !== 'date' ? (
+          <TextInput
+            style={styles.addInputStyle(
+              emptyRequiredFields,
+              item?.field_id,
+              fontSize,
+            )}
+            placeholder={
+              item.control_type === 'numeric'
+                ? 'Enter Numeric Value'
+                : item.control_type === 'integer'
+                ? 'Enter Numbers'
+                : item.control_type === 'string'
+                ? 'Enter Text'
+                : item.control_type === 'date'
+                ? 'Select Date'
+                : 'Enter Value'
+            }
+            keyboardType={
+              item.control_type === 'numeric'
+                ? 'numeric'
+                : item.control_type === 'integer'
+                ? 'phone-pad'
+                : 'default'
+            }
+            value={item?.value}
+            onChangeText={text => onChangeTextHandler(text, item)}
+          />
+        ) : (
+          <View>
+            <TouchableOpacity
+              onPress={() =>
+                showDatePicker(
+                  index,
+                  item.field_id,
+                  // text,
+                  item,
+                )
+              }
+              style={styles.addInputStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  height: 36,
+                  marginTop: 5,
+                  width: (WINDOWWIDTH * 95) / 100,
+                }}>
+                <Icon name="calendar" size={18} color="gray" />
+                <Text style={{marginRight: 8}}>
+                  {' '}
+                  {/* Add margin for spacing */}
+                  {item?.value ? item.value : 'Select Date'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
@@ -470,8 +499,6 @@ console.log(inpObj,"lotus999tt")
       </View>
     );
   };
-
-  // renderStatusitem
 
   const renderStatusitem = (item, index, isSelected) => {
     return (
@@ -495,9 +522,7 @@ console.log(inpObj,"lotus999tt")
 
       setImage(true);
       setscanData(dataI.uri);
-      // await recognizeText(dataI.uri);
       handleclose();
-      // ToastAndroid.show('Picture taken:', ToastAndroid.SHORT);
       return (
         <View>
           <Image source={{uri: data.uri}} />
@@ -505,37 +530,17 @@ console.log(inpObj,"lotus999tt")
       );
     } catch (error) {}
   };
+  const convertToDateFormat = date => {
+    if (!date) return '';
 
-  // const recognizeText = async imageUri => {
-  //   try {
-  //     const result = await TextRecognition.recognize(imageUri);
+    const parsedDate = moment(
+      date,
+      ['YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'],
+      true,
+    );
 
-  //     const recognizedText = result.blocks.map(block => block.text).join('\n');
-  //     setText(recognizedText);
-  //     const modelMatch = result.text.match(
-  //       /(?:MODEL|MODEL #|MODEL NUM|MODEL N|MODEL NM|MODEL NO|MODEL NUMBER|M\/N|M -|M :|M |M\/NUM)\s*[:\-]?\s*(.*)/i,
-  //     );
-  //     if (modelMatch && modelMatch[1]) {
-  //       const modelValue = modelMatch[1].trim();
-
-  //       setModel(modelValue);
-  //     } else {
-  //     }
-  //     const serialMatch = result.text.match(
-  //       /(?:Serial\s*No\.?|S(?:I|N)?No\.?)\s*[:\-\.]?\s*([A-Z0-9\-]+)/i,
-  //     );
-  //     if (serialMatch && serialMatch[1]) {
-  //       const serialValue = serialMatch[1].trim();
-
-  //       setSerial(serialValue);
-  //     } else {
-  //     }
-  //     // ToastAndroid.show('Text: ' + recognizedText, ToastAndroid.LONG);
-  //     // ToastAndroid.show('Text: Additional', ToastAndroid.LONG);
-  //   } catch (error) {
-  //     // ToastAndroid.show('text...', ToastAndroid.SHORT);
-  //   }
-  // };
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
+  };
 
   return (
     <View style={EquipmentInfoStyles.container}>
@@ -591,24 +596,6 @@ console.log(inpObj,"lotus999tt")
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    {/* <Dropdown
-                      style={styles.dropdown(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Type,
-                      )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      labelField={equipementUI_keys.EquipDropdownlabel}
-                      valueField={equipementUI_keys.EquipDropdownvalue}
-                      iconStyle={styles.iconStyle}
-                      data={equipTypeArr}
-                      value={equipType}
-                      maxHeight={180}
-                      placeholder={'Please select type'}
-                      onChange={handleDropdownChange}
-                      renderItem={renderItemPartNum}
-                    /> */}
-
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
@@ -685,32 +672,6 @@ console.log(inpObj,"lotus999tt")
                     </Text>
                   </View>
                   <TouchableOpacity>
-                    {/* <Dropdown
-                      style={styles.dropdown(
-                        highlightedFields,
-                        equipementUI_keys.Equipment_Manufacturer_Code,
-                      )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      iconStyle={styles.iconStyle}
-                      data={manfArr}
-                      maxHeight={180}
-                      labelField={equipementUI_keys.Manufacturelabel}
-                      valueField={equipementUI_keys.Manufacturevalue}
-                      value={manufactureID}
-                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      onChange={item => {
-                        const higlitField = highlightedFields.filter(
-                          it =>
-                            it !==
-                            equipementUI_keys.Equipment_Manufacturer_Code,
-                        );
-                        setHighlightedFields(higlitField);
-                        setManfactureID(item);
-                      }}
-                      renderItem={renderManufactureitem}
-                    /> */}
-
                     <Dropdown
                       style={styles.dropdown(
                         highlightedFields,
@@ -742,16 +703,6 @@ console.log(inpObj,"lotus999tt")
               </View>
 
               {openCamera && (
-                // <CameraModal
-                //   handleCameraModal={() => openCamera}
-                //   handleCameraCloseModal={openCamera}
-                //   // navigation={navigation}
-                //   // route={route}
-                //   scandata={true}
-                //   takePicture={takePicture}
-                //   // switchCameraFun={switchCameraFun}
-                //   // cameraFlip={cameraSwitch}
-                // />
                 <RNCamera
                   style={styles.fullScreenCamera}
                   type={RNCamera.Constants.Type.back}
@@ -777,21 +728,6 @@ console.log(inpObj,"lotus999tt")
                   }}
                 </RNCamera>
               )}
-              {/* <TouchableOpacity onPress={() => setCameraVisible(true)}>
-                <View
-                  style={{
-                    height: 30,
-                    width: (WINDOWWIDTH * 90) / 100,
-                    borderWidth: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginLeft: 20,
-                    marginTop: 20,
-                    // paddingHorizontal: 20,
-                  }}>
-                  <Text>Camera</Text>
-                </View>
-              </TouchableOpacity> */}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -881,25 +817,6 @@ console.log(inpObj,"lotus999tt")
                       equipementUI_keys.Note,
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
-                      {/* <TextInput
-                        style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: equipNote.length > 0 ? 18+inputHeight : 36},
-                        ]}
-                        placeholder={equipementUI_keys.Note_Placeholder}
-                        value={equipNote}
-                        multiline={true}
-                        onContentSizeChange={e =>
-                          setInputHeight(e.nativeEvent.contentSize.height)
-                        }
-                        onChangeText={text => {
-                          const higlitField = highlightedFields.filter(
-                            it => it !== equipementUI_keys.Note,
-                          );
-                          setHighlightedFields(higlitField);
-                          setEquipNote(text);
-                        }}
-                      /> */}
                       <TextInput
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
@@ -927,7 +844,7 @@ console.log(inpObj,"lotus999tt")
                             setEquipNote(text);
                           }
                         }}
-                        maxLength={480} // Optional: Can still use this as a soft limit
+                        maxLength={480}
                       />
                     </View>
                   </View>
@@ -938,7 +855,7 @@ console.log(inpObj,"lotus999tt")
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Install Date
+                      Install Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -962,7 +879,8 @@ console.log(inpObj,"lotus999tt")
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
-                        value={String(installDate)}
+                        // value={String(installDate)}
+                        value={convertToDateFormat(String(installDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
@@ -990,7 +908,7 @@ console.log(inpObj,"lotus999tt")
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Warranty Date
+                      Warranty Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *
@@ -1014,7 +932,8 @@ console.log(inpObj,"lotus999tt")
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}
-                        value={String(warrantyDate)}
+                        // value={String(warrantyDate)}
+                        value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,
@@ -1104,6 +1023,7 @@ console.log(inpObj,"lotus999tt")
           isVisible={datePickerModalVisible}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
+          date={new Date(previousDate)}
           // maximumDate={maxDate}
           onCancel={() => handleDatePickerModal()}
         />
@@ -1113,7 +1033,15 @@ console.log(inpObj,"lotus999tt")
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
           // maximumDate={maxDate}
+          date={new Date(previousWarrentyDate)}
           onCancel={() => handleDatePickerModalWarranty()}
+        />
+        <DateTimePickerModal
+          isVisible={addfieldsDatePickerStatus}
+          mode={Strings.DATEE}
+          // date={new Date()} // Set the current time as default
+          onConfirm={handleAddDateConfirm}
+          onCancel={() => handleAddFieldDateModal()}
         />
       </ScrollView>
     </View>
@@ -1185,8 +1113,10 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '70%',
+    width: '65%',
     height: 36,
+    marginLeft: 10,
+    // paddingHorizontal: 30,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,

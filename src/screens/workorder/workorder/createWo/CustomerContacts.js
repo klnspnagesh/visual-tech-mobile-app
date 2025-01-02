@@ -41,7 +41,7 @@ const CHAT_DETAILS = require('../../../../assets/Images/Chatbubbleimg.png');
 const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
-const CustomerContacts = ({route, navigation}) => {
+const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   const contextData = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [data, setData] = useState(contextData?.data);
@@ -53,7 +53,7 @@ const CustomerContacts = ({route, navigation}) => {
   // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
 
-  let orientation = HandleModeChange();
+  // let orientation = HandleModeChange();
 
   // useEffect(() => {
   //   setData(contextData?.data);
@@ -66,17 +66,17 @@ const CustomerContacts = ({route, navigation}) => {
     if (searchQuery.trim() === '') {
       // If search query is empty, sort all customerAllContactsList
       sortedData = [...customerAllContactsList].sort((a, b) =>
-        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+        a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
       );
     } else {
       // If search query is not empty, filter and then sort the filtered data
       const filtered = customerAllContactsList.filter(
         item =>
-          item.name &&
-          item.name.toLowerCase().includes(searchQuery.toLowerCase()),
+          item?.name &&
+          item?.name?.toLowerCase().includes(searchQuery.toLowerCase()),
       );
       sortedData = [...filtered].sort((a, b) =>
-        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+        a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
       );
     }
 
@@ -140,7 +140,9 @@ const CustomerContacts = ({route, navigation}) => {
 
   const renderItem = ({item}) => (
     <TouchableOpacity
-      onPress={() => handleContactPress(item)}
+      onPress={() => !route.params.custinfoParam && handleContactPress(item)}
+      disabled={!!route.params.custinfoParam}
+      // onPress={() => handleContactPress(item)}
       style={{
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
@@ -157,7 +159,7 @@ const CustomerContacts = ({route, navigation}) => {
           borderRadius: 4,
           marginTop: 7,
           // marginBottom: 2,
-          width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+          width: '98%',
           // width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
@@ -180,7 +182,9 @@ const CustomerContacts = ({route, navigation}) => {
                   // height: 40,
                 }}>
                 <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                  {item.name}
+                  {item?.name
+                    ? item?.name
+                    : `${item.first_name} ${item.last_name}`}
                 </Text>
                 <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
                   {item.telephone}
@@ -255,11 +259,16 @@ const CustomerContacts = ({route, navigation}) => {
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        // ListEmptyComponent={() => (
-        //   <View style={styles.noResultsContainer}>
-        //     <Text>No results found</Text>
-        //   </View>
-        // )}
+        ListEmptyComponent={() => (
+          <View
+            style={{
+              flex: 1, // To occupy the full space
+              justifyContent: 'center', // Centers vertically
+              alignItems: 'center', // Centers horizontally}}>
+            }}>
+            <Text style={{textAlign: 'center'}}>No Contacts found</Text>
+          </View>
+        )}
       />
 
       <CreateContactModal
@@ -317,6 +326,7 @@ const styles = StyleSheet.create({
   }),
   borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   noResultsContainer: {
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },

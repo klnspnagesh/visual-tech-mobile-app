@@ -46,7 +46,6 @@ export const getTagsAsync = async inputObj => {
 };
 
 export const postTagsAsync = async (inputObj, uuid) => {
-  console.log(inputObj,"tagtesting999ttt")
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -88,7 +87,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);
-      console.log(res,"tagtesting999ttt")
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);

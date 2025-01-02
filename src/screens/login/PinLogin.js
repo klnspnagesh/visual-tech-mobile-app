@@ -48,9 +48,8 @@ const PinLogin = ({navigation}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      console.log(user, 'pincheck999t');
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
+      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
       setStoredPswd(pswd);
       setStoredCompanyId(company_Id);
       setStoredUser(user);
@@ -87,29 +86,20 @@ const PinLogin = ({navigation}) => {
       'change',
       handleOrientationChange,
     );
-
     return () => {
       subscription?.remove();
     };
   }, []);
 
   const finishProcess = async () => {
-    console.log('called999t');
-
-    try {
-      const hasPinApp = await hasUserSetPinCode();
-      console.log('haspin', hasPinApp);
-
-      if (hasPinApp) {
-        SubNavigation({
-          to: 'Homepage',
-          params: storedUser,
-          navigation: navigation,
-        });
-        handleSetPassword();
-      }
-    } catch (e) {
-      console.log(e);
+    const hasPinApp = await hasUserSetPinCode();
+    if (hasPinApp) {
+      SubNavigation({
+        to: 'Homepage',
+        params: storedUser,
+        navigation: navigation,
+      });
+      handleSetPassword();
     }
   };
 

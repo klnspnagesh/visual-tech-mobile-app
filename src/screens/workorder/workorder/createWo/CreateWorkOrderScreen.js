@@ -38,12 +38,15 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleton';
 import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
+import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [workOrderList, setWorkOrderList] = React.useState([]);
   const [data, setData] = useState([]);
+  const [selectedObj, setselectedObj] = useState(null);
   const [cID, setCID] = useState(data?.work_order_id);
+  const [custID, setCustID] = useState(data?.customer_id);
   let orientation = HandleModeChange();
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
@@ -67,16 +70,39 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     const fetchData = async () => {
       try {
         const res = await getWODuplicateList();
-        // Handle the response here
-        setData(res);
+
         if (res) {
-          setCID(res?.work_order_id);
+          const updatedData = await Promise.all(
+            res.map(async item => {
+              const customerNameFromDb = await getCustomerDataFromDb(
+                item.customer_id,
+              );
+
+              return {...item, customer_name: customerNameFromDb.name};
+            }),
+          );
+
+          setData(updatedData);
+          setCID(updatedData?.work_order_id);
         }
+
+        // setData(updatedData);
+
+        // if (res) {
+        //   setCID(res?.work_order_id);
+        // }
       } catch (error) {}
     };
 
-    fetchData(); // Call the async function
+    fetchData();
   }, []);
+
+  const DuplicateWo = item => {
+    handleDuplicateModal();
+    setselectedObj(item);
+    setCID(item?.work_order_id);
+    setCustID(item?.customer_id);
+  };
 
   return (
     <SafeAreaView>
@@ -168,16 +194,15 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               <TouchableOpacity
                 key={item.id}
                 style={[styles.centeredView]}
-                onPress={() => {
-                  handleDuplicateModal();
-                  setCID(item?.work_order_id);
-                }}>
+                onPress={() => DuplicateWo(item)}>
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
                       <CustomText
                         txtStyle={styles.woNameText(fontSize)}
-                        text={Strings.WORKORDERNAME + item?.work_order_id}
+                        text={`${item?.name || ''} #${
+                          item?.work_order_id || ''
+                        }`}
                       />
                     </View>
                   </View>
@@ -187,20 +212,20 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                       <Text
                         numberOfLines={1}
                         style={styles.customerTextHeading(fontSize)}>
-                        Customer Name :
+                        Customer Name:
                       </Text>
                       <Text
                         numberOfLines={1}
-                        style={styles.customerText(fontSize)}>
+                        style={styles.customerText(fontSize, orientation)}>
                         {''}
-                        {item?.name}
+                        {item?.customer_name}
                       </Text>
                     </View>
                   </View>
                   <View style={styles.woCustNameandstatusView}>
                     <View style={styles.wocustNameView}>
                       <Text style={styles.customerTextHeading(fontSize)}>
-                        Note :
+                        Note:
                         <Text
                           style={styles.customerText(fontSize)}
                           numberOfLines={2}>
@@ -223,6 +248,8 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           cID={cID}
           navigation={navigation}
           route={route}
+          customerId={custID}
+          totalItem={selectedObj}
         />
       )}
     </SafeAreaView>
@@ -330,13 +357,18 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
-  customerText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  customerText: (fontSize, orientation) => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black,
-    width: 170,
+    marginTop: 2,
+    width: '60%',
+    paddingHorizontal: 5,
+
+    // width: 170,
     // marginLeft: 5,
+    // backgroundColor: 'red',
     letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

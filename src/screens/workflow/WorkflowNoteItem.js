@@ -25,10 +25,11 @@ import Colors from '../../utils/Colors';
 // import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEDITNOTE} from '../../utils/constants';
+import {ADDEDITNOTE, EMP_NAME} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import {useFontSize} from '../../components/FontSizeContext';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const WorkflowNoteItem = ({
   item,
@@ -46,7 +47,9 @@ const WorkflowNoteItem = ({
   removeNoteForStep,
   EsLintIssue,
   editNoteForStepSoftReload,
+  sono,
 }) => {
+  console.log(sono,"direct999t")
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -56,10 +59,21 @@ const WorkflowNoteItem = ({
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
+  const [techname, settechName] = React.useState('');
+
   const navigation = useNavigation();
+
+  const getTechName = async () => {
+    const name = await getUserFromStorageAsync(EMP_NAME);
+    settechName(name);
+  };
+  useEffect(() => {
+    getTechName();
+  }, []);
 
   useEffect(() => {
     setSelectedItemId('');
+
     setNotesHistoryModalVisible(false);
   }, [refresh]);
 
@@ -117,7 +131,7 @@ const WorkflowNoteItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 isWorkflows: true,
-                sono: item?.work_order_id || item?.wrk_ord_nbr,
+                sono:sono,
                 customerName: 'WorkflowStep',
                 editNoteForStepSoftReload: editNoteForStepSoftReload,
               },
@@ -137,15 +151,15 @@ const WorkflowNoteItem = ({
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
                 />
-
                 <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
-                    {item?.title}
+                    {item?.title ? item.title : techname}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}>
-                    {+item?.owner === +id && <Text>(You)</Text>}
+                    {/* {+item?.owner === +id && <Text>(You)</Text>} */}
+                    {+item?.owner === +id}
                   </Text>
                 </View>
                 {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
@@ -169,6 +183,7 @@ const WorkflowNoteItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
+                      style={{marginTop: 5}}
                     />
                   </TouchableOpacity>
                 )}

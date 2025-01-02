@@ -60,6 +60,51 @@ export const getCustomersOnlineAsync = async () => {
   }
 };
 
+export const getCustomerPrimaryContactbyId = async Id => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  try {
+    if (isConnected) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const response = await fetch(DEV_NINEPACK_URL + `/customer/${Id}`, {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${token}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+
+      const resJson = await response.json();
+
+      return resJson;
+    }
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM customer where customer_id=?',
+          [Id],
+          (_, {rows}) => {
+            const customersContactArray = [];
+            for (let i = 0; i < rows.length; i++) {
+              customersContactArray.push(rows.item(i));
+            }
+
+            resolve(customersContactArray);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const CustomerContactAsyn = async data => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -87,7 +132,6 @@ export const CustomerContactAsyn = async data => {
 };
 
 export const CreateDuplicateAsyn = async data => {
-  console.log(data,"strong wind999t")
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -102,17 +146,39 @@ export const CreateDuplicateAsyn = async data => {
       headers: headers,
       body: JSON.stringify(data),
     });
-
-    if (!response.ok) {
-      throw new Error('error create Wo');
-    }
     const responseData = await response.json();
-  console.log(responseData,"strong wind999t")
+
     return responseData;
   } catch (error) {
     throw error;
   }
 };
+
+// export const CreateDuplicateAsyn = async data => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const headers = {
+//       'Content-Type': 'application/json',
+//       Accept: 'application/json',
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url =
+//       'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
+//     const response = await fetch(url, {
+//       method: 'POST',
+//       headers: headers,
+//       body: JSON.stringify(data),
+//     });
+
+//     if (!response.ok) {
+//       throw new Error('error create Wo');
+//     }
+//     const responseData = await response.json();
+//     return responseData;
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);

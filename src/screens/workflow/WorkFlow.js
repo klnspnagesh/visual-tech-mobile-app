@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Image,
   Alert,
   StyleSheet,
+  RefreshControl,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -25,16 +26,19 @@ import RequiredStepsExistModal from '../workflow/WorkFlowModals/RequiredStepsExi
 import RequiredStepsExistAllModal from './WorkFlowModals/RequiredStepsExistAllModal';
 import {
   deleteWorkFlowAsync,
+  UpdateWorkorderstep,
   workflowUpDateStep,
   // getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
 import {
   ADDEQUIPMENT,
+  ContentTypes,
   CREATEEQUIPMENT,
   EquipmentWorkFlows_Values,
   notesTagsTypes,
   Status,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
@@ -67,6 +71,7 @@ import {
   getRequiredNonCompletedWorkflowStepsCount,
   getWorkOrderStepsBasedOnWorkflowId,
   updateAllStepCompleteAsOne,
+  updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import WoStatusUpdateModal2 from './WorkFlowModals/WoStatusUpdateModal2';
@@ -83,7 +88,10 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {Uuid} from '../../services/Uuid';
+import {useUuid, Uuid} from '../../services/Uuid';
+import ChildrenSerisSteps from './ChildrenSerisSteps';
+import OverlayLoader from '../../utils/OverlayLoader';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -105,13 +113,31 @@ const WorkFlow = ({
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-  const [workflows, setworkflows] = React.useState([]);
+  // const [workflows, setworkflows] = React.useState([]);
+  const {
+    setExpandedLabel,
+    expandedLabel,
+    workflows,
+    setworkflows,
+    loading,
+    setLoading,
+    initialLoading,
+    setInitialLoading,
+    getFlagForTabRender,
+    resetFlagForTabRender,
+    frwdworkflowfun,
+    forciblyCompletesFun,
+    refreshnewEquipmentFun,
+    tagUpdatedFun,
+    handleNewTagPushFun,
+  } = useTabData();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
-  const [expandedLabel, setExpandedLabel] = React.useState([]);
+  // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-
-  const [loading, setLoading] = React.useState(true);
+  // const [loading, setLoading] = React.useState(true);
+  //const [initialLoading, setInitialLoading] = useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -170,10 +196,30 @@ const WorkFlow = ({
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const uuid = Uuid();
+  const [refreshing, setRefreshing] = useState(false);
+  // const uuid = Uuid();
+  // NetInfo.fetch().then(state => {
+  //   setinternetConnection(!state.isConnected);
+  // });
+
   NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
+    if (state.isConnected === false) {
+      setinternetConnection(state.isConnected);
+    }
   });
+
+  const uuid = useUuid();
+
+  const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
+
+  const toggleStep = (stepName, hasChildren) => {
+    if (hasChildren) {
+      setExpandedSteps(prevState => ({
+        ...prevState,
+        [stepName]: !prevState[stepName], // Toggle the state only if there are children
+      }));
+    }
+  };
 
   useEffect(() => {
     // Alert.alert('workflows');
@@ -183,56 +229,234 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
+  // const tagUpdated = value => {
+  //   let tagId = value?.id ? value?.id : value?.tag_id;
+  //   const updatedWorkflows = workflows.map(workflow => {
+  //     const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+  //     return {...workflow, tags: updatedTags};
+  //   });
+  //   setworkflows(updatedWorkflows);
+  //   setWorkorderworkflowId('');
+  // };
+
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
-    const updatedWorkflows = workflows.map(workflow => {
-      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-      return {...workflow, tags: updatedTags};
-    });
-    setworkflows(updatedWorkflows);
+    tagUpdatedFun(value);
     setWorkorderworkflowId('');
   };
 
-  EsLintIssues && rerender;
-  const handleCheckbox = item => {
-    let AttachContentRules = [];
-    if (item.notes.workorder_workflow_step_notes.length === 0) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-    }
-    if (item.attachment_list.length === 0) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-    }
-    if (
-      item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-      item.content_note === ''
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-      item.content_note === ''
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-      (item.choice_result === '' || item.choice_result === null)
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    } else if (
-      item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-      !item.choice_result
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-    }
+  const completeNonRequiredwoStep = async item => {
+    try {
+      await new Promise(async (resolve, reject) => {
+        if (internetConnection) {
+          await UpdateWorkorderstep({
+            workorder_step_id: item?.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: item?.work_order_workflow_id,
+            // content_note: item?.type === 'dropdown' ? '' : addInput,
+            // choice_result: item?.type === 'dropdown' ? addInput : '',
+          });
+        }
+        // 'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+        db.transaction(tx => {
+          tx.executeSql(
+            'UPDATE work_order_workflow_step  WHERE work_order_workflow_step_id = ?',
+            [item?.workorder_step_id],
+            (_tx, res2) => {
+              tx.executeSql(
+                'SELECT * from work_order_workflow_step',
+                [],
+                (_tx2, res) => {
+                  for (let i = 0; i < res.rows.length; i++) {}
+                  resolve();
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
 
-    setErrorMsg(AttachContentRules);
+        // if (NonRequiredStepRules(item))
+        //   {
+        updateStepComplete(item?.workorder_step_id, false);
+        item.step_complete = 1;
+        // setSoftRelaodCheck(!softRelaodCheck);
+        // }
+        // else {
+        //   updateStepComplete(item?.workorder_step_id, true);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        // }
+      });
+    } catch (error) {}
   };
 
+  EsLintIssues && rerender;
+  // const handleCheckbox = item => {
+  //   console.log(item, 'linek267');
+  //   let AttachContentRules = [];
+  //   if (
+  //     item.note_required === 1 &&
+  //     item.notes.workorder_workflow_step_notes.length === 0
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+  //   }
+  //   if (item.image_required === 1 && item.attachment_list.length === 0) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+  //   }
+  //   if (
+  //     item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+  //     item.content_note === ''
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+  //     item.content_note === ''
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+  //     (item.choice_result === '' || item.choice_result === null)
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+  //   } else if (
+  //     item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+  //     !item.choice_result
+  //   ) {
+  //     setErrorMsgVisible(!ErrorMsgVisible);
+  //     AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+  //   }
+  //   // else if (
+  //   //   item.type === EquipmentWorkFlows_Values.Attach_Content &&
+  //   //   item.attachment_list.length === 0
+  //   // ) {
+  //   //   setErrorMsgVisible(!ErrorMsgVisible);
+  //   //   AttachContentRules.push(EquipmentWorkFlows_Values.Attach_Content);
+  //   // }
+  //   else if (
+  //     item.type === ContentTypes.CREATESERIES &&
+  //     item?.children.length > 0
+  //   ) {
+  //     const incompleteChildren = item?.children?.filter(
+  //       child => child.step_complete !== 1,
+  //     );
+
+  //     if (incompleteChildren.length > 0) {
+  //       setErrorMsgVisible(!ErrorMsgVisible);
+
+  //       // Generate a bullet list of incomplete steps
+  //       const incompleteSteps = incompleteChildren
+  //         .map(child => `* ${child.name}.`)
+  //         .join('\n');
+
+  //       AttachContentRules.push(
+  //         `Series Steps are incomplete:\n${incompleteSteps}`,
+  //       );
+  //     }
+  //   }
+
+  //   setErrorMsg(AttachContentRules);
+  // };
+
+  const handleCheckbox = item => {
+    let AttachContentRules = [];
+    console.log(item, 'line226');
+    if (item?.step_required === true) {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+      }
+      if (item.image_required === 1 && item.attachment_list.length === 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      }
+      if (
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === '') ||
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === null)
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+      }
+      if (
+        item.type === EquipmentWorkFlows_Values.Attach_Content &&
+        item?.attachment_list?.length === 0 &&
+        !AttachContentRules.includes(
+          EquipmentWorkFlows_Values.Attachment_Required,
+        )
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+        item.content_note === ''
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+        (item.choice_result === '' || item.choice_result === null)
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+        !item.choice_result
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+      } else if (
+        item.type === ContentTypes.CREATESERIES &&
+        item?.children.length > 0
+      ) {
+        const incompleteChildren = item?.children?.filter(
+          child => child.step_complete !== 1,
+        );
+
+        if (incompleteChildren.length > 0) {
+          setErrorMsgVisible(!ErrorMsgVisible);
+
+          // Generate a bullet list of incomplete steps
+          const incompleteSteps = incompleteChildren
+            .map(child => `* ${child.name}.`)
+            .join('\n');
+
+          AttachContentRules.push(
+            `Series Steps are incomplete:\n${incompleteSteps}`,
+          );
+        }
+      }
+    } else {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
+      }
+      if (item.image_required === 1 && item.attachment_list.length === 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
+      }
+      if (AttachContentRules?.length === 0) {
+        completeNonRequiredwoStep(item);
+      }
+    }
+    setErrorMsg(AttachContentRules);
+  };
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -240,14 +464,7 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
   const handleNewTagPush = tag => {
-    const updatedWorkflows = workflows?.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
+    handleNewTagPushFun(tag, workorderworkflowId);
     setWorkorderworkflowId('');
   };
   //code is required
@@ -283,8 +500,9 @@ const WorkFlow = ({
         setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
       } catch (error) {}
     }
-
-    fetchData();
+    if (workflows?.length === 0) {
+      fetchData();
+    }
   }, []);
 
   const removeItem = (woId, recentViewId) => {
@@ -298,6 +516,32 @@ const WorkFlow = ({
       );
     });
   };
+
+  // const toggleIconExpand = async item => {
+  //   // Avoid unnecessary state changes or local storage updates if not needed
+  //   const isExpanded = expandedLabel?.includes(item.work_order_workflow_id);
+
+  //   if (isExpanded) {
+  //     setExpandedLabel(prevState =>
+  //       prevState.filter(it => it !== item.work_order_workflow_id),
+  //     );
+  //   } else {
+  //     setExpandedLabel(prevState => [
+  //       ...prevState,
+  //       item.work_order_workflow_id,
+  //     ]);
+  //   }
+
+  //   // Only save to localStorage if data actually changed
+  //   const newExpandedLabel = isExpanded
+  //     ? expandedLabel?.filter(it => it !== item.work_order_workflow_id)
+  //     : [...expandedLabel, item.work_order_workflow_id];
+
+  //   await saveUserInLocalStorageAsync(
+  //     newExpandedLabel,
+  //     EquipmentWorkFlows_Values.ExpandedLabel,
+  //   );
+  // };
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -355,53 +599,92 @@ const WorkFlow = ({
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   const getWoResponse = React.useCallback(async () => {
-    const ifExist = await countByServiceOrderId(sono);
-    if (ifExist > 0) {
-      await woresponse(sono)
-        .then(woresult => {
-          setworkflows(woresult[0]);
-          setWWflowsMain(woresult[0]);
-          setLoading(false);
-        })
-        .catch(error => {});
-    } else {
-      await woresponse(sono)
-        .then(woresult => {
-          setworkflows([]);
-          setWWflowsMain([]);
-          setLoading(false);
-        })
-        .catch(error => {});
+    try {
+      const ifExist = await countByServiceOrderId(sono);
+
+      const response = await woresponse(sono);
+
+      if (ifExist > 0) {
+        setworkflows(response[0]);
+        setWWflowsMain(response[0]);
+      } else {
+        setworkflows([]);
+        setWWflowsMain([]);
+      }
+
+      setLoading(false);
+      setInitialLoading(false);
+    } catch (error) {
+      console.error('Error in getWoResponse:', error);
+      setLoading(false);
+      setInitialLoading(false);
     }
   }, [sono]);
 
-  console.log(workflows,"fff999t")
+  const triggerApiIfNeeded = useCallback(() => {
+    checkMemoryBoard();
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
 
-  // const getWorkFlows = React.useCallback(async () => {
-  //   getWorkFlowsAsync(sono)
-  //     .then(woresult => {
-  //       setworkflows(woresult?.data?.workorder_workflow);
-  //       setLoading(false);
-  //     })
-  //     .catch(error => {});
-  // }, [sono]);
+    // const getWorkFlows = React.useCallback(async () => {
+    //   getWorkFlowsAsync(sono)
+    //     .then(woresult => {
+    //       setworkflows(woresult?.data?.workorder_workflow);
+    //       setLoading(false);
+    //     })
+    //     .catch(error => {});
+    // }, [sono]);
 
-  //route?.params?.isRefresh
+    if (softRefersh) {
+      getWoResponse();
+    }
+  }, [softRefersh, getWoResponse]);
+
+  const checkAndUpdateData = useCallback(async () => {
+    if (loading || initialLoading) return;
+
+    const parsedReturnFlag = await getFlagForTabRender();
+
+    if (
+      (workflows?.length === 0 || parsedReturnFlag) &&
+      !loading &&
+      !initialLoading
+    ) {
+      setInitialLoading(true);
+      triggerApiIfNeeded();
+    }
+
+    if (parsedReturnFlag) {
+      setLoading(true);
+      resetFlagForTabRender();
+    }
+  }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
 
   useFocusEffect(
-    React.useCallback(() => {
-      checkMemoryBoard();
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-
-      softRefersh && getWoResponse();
-      return () => {};
-      // getWorkFlows();
-      // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getWoResponse, softRefersh]),
+    useCallback(() => {
+      checkAndUpdateData();
+    }, [workflows]),
   );
+  // useEffect(() => {
+  //   const isInitialLoading = loading && workflows.length === 0;
+  //   setInitialLoading(isInitialLoading);
+  // }, [loading, workflows.length]);
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     checkMemoryBoard();
+  //     setServiceId('');
+  //     setEquipmentId('');
+  //     setWorkflowId('');
+
+  //     softRefersh && getWoResponse();
+  //     return () => {};
+  //     // getWorkFlows();
+  //     // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
+  //     // eslint-disable-next-line react-hooks/exhaustive-deps
+  //   }, [getWoResponse, softRefersh]),
+  // );
 
   const checkMemoryBoard = async () => {
     workflows.map(async (it, index) => {
@@ -574,12 +857,15 @@ const WorkFlow = ({
             false,
             val,
           );
+
           setWorkflowIds(extractIds(workflowRes));
+
           setworkflows(workflowRes[0]);
           setSoftRefersh(false);
         } else if (type === 'all') {
           const WwflowsRes = [];
           const woresult = await woresponse(sono);
+
           for (const workflow of woresult[0]) {
             let workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
               sono,
@@ -600,7 +886,10 @@ const WorkFlow = ({
           //     setworkflows(woresult[0]);
           //   })
           //   .catch(error => {});
-          setSoftRefersh(true);
+          // setSoftRefersh(true);
+          // checkAndUpdateData();
+          await getWoResponse();
+          // setLoading(false);
         } else if (type === 'header' && val === false) {
           await woresponseNonComplited(sono, false)
             .then(woresult => {
@@ -657,7 +946,7 @@ const WorkFlow = ({
   // }, [sono]);
 
   function areAllRequiredStepsCompleted(workflow) {
-    workflow.Workflows_steps.map(step => {});
+    // workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
       step => !step.step_required || checkStepRules(step),
@@ -665,17 +954,8 @@ const WorkFlow = ({
   }
 
   const forwardworkflowfun = workflow => {
-    setworkflows(prevWorkflows => {
-      const updatedWorkflows = prevWorkflows.map(item => {
-        if (item.workflow_id === workflow.workflow_id) {
-          return workflow;
-        }
-        return item;
-      });
-      return updatedWorkflows;
-    });
+    frwdworkflowfun(workflow);
   };
-
   function areAllCompeted(workflow) {
     if (softRefersh) {
       return (
@@ -701,28 +981,37 @@ const WorkFlow = ({
   }
 
   const forciblyCompletes = key => {
-    setworkflows(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        if (workflow.work_order_workflow_id === key) {
-          const updatedSteps = workflow.Workflows_steps.map(step => ({
-            ...step,
-            step_complete: 1,
-          }));
-          return {
-            ...workflow,
-            Workflows_steps: updatedSteps,
-          };
-        }
-        return workflow;
-      });
-    });
-
+    forciblyCompletesFun(key);
     setIsforciblyCompletesPrevious(prevState => ({
       ...prevState,
       [key]: true,
     }));
     setSoftRefersh(true);
   };
+
+  // const forciblyCompletes = key => {
+  //   setworkflows(prevWorkflows => {
+  //     return prevWorkflows.map(workflow => {
+  //       if (workflow.work_order_workflow_id === key) {
+  //         const updatedSteps = workflow.Workflows_steps.map(step => ({
+  //           ...step,
+  //           step_complete: 1,
+  //         }));
+  //         return {
+  //           ...workflow,
+  //           Workflows_steps: updatedSteps,
+  //         };
+  //       }
+  //       return workflow;
+  //     });
+  //   });
+
+  //   setIsforciblyCompletesPrevious(prevState => ({
+  //     ...prevState,
+  //     [key]: true,
+  //   }));
+  //   setSoftRefersh(true);
+  // };
   const forciblyCompletesFalse = key => {
     if (isforciblyCompletesPrevious.hasOwnProperty(key)) {
       const updatedState = {...isforciblyCompletesPrevious};
@@ -745,41 +1034,102 @@ const WorkFlow = ({
   //   });
   // }, [workflows]);
 
+  // const forciblyCompletesAll = async (wflows, work_order_id, status) => {
+  //   let res;
+  //   setRequiredStepExistAllModalVisible(false);
+  //   wflows.forEach(async workflow => {
+  //     if (internetConnection) {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //     } else {
+  //       updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+  //       try {
+  //         await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
+  //       } catch (error) {}
+  //     }
+
+  //     getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
+  //       .then(
+  //         flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
+  //       )
+  //       .catch();
+  //   });
+
+  //   if (internetConnection) {
+  //     await updateOfflineStatus(work_order_id, status);
+  //     res = {
+  //       success: true,
+  //       data: {wrk_ord_nbr: work_order_id, status: status},
+  //       reason: '',
+  //     };
+  //   } else {
+  //     res = await wostatusasync(work_order_id, status);
+  //     updateOfflineStatus(work_order_id, status);
+  //   }
+  //   if (res?.success) {
+  //     saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+  //     saveUserInLocalStorageAsync(status, 'PrevS');
+  //     handleWoStatusFun(res);
+  //   }
+  // };
+
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
     let res;
     setRequiredStepExistAllModalVisible(false);
-    wflows.forEach(async workflow => {
-      if (internetConnection) {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-      } else {
-        updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
-        try {
+
+    // Use a for...of loop for proper handling of async operations
+    for (const workflow of wflows) {
+      try {
+        if (internetConnection) {
+          // Mark all steps complete online
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
+        } else {
+          // Mark steps complete offline
+          await updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
           await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
-        } catch (error) {}
+        }
+
+        // Fetch and process steps
+        const flag = await getWorkOrderStepsBasedOnWorkflowId(
+          workflow.work_order_workflow_id,
+        );
+        if (flag) {
+          await forciblyCompletes(workflow.work_order_workflow_id);
+        }
+      } catch (error) {
+        console.error(
+          `Error processing workflow ${workflow.work_order_workflow_id}:`,
+          error,
+        );
+      }
+    }
+
+    try {
+      if (internetConnection) {
+        // Call wostatusasync in online mode
+        res = await wostatusasync(work_order_id, status);
+
+        await updateOfflineStatus(work_order_id, status); // Ensure offline status is updated too
+      } else {
+        // Handle offline case
+        await updateOfflineStatus(work_order_id, status);
+        res = {
+          success: true,
+          data: {wrk_ord_nbr: work_order_id, status: status},
+          reason: '',
+        };
       }
 
-      getWorkOrderStepsBasedOnWorkflowId(workflow.work_order_workflow_id)
-        .then(
-          flag => flag && forciblyCompletes(workflow.work_order_workflow_id),
-        )
-        .catch();
-    });
-
-    if (internetConnection) {
-      await updateOfflineStatus(work_order_id, status);
-      res = {
-        success: true,
-        data: {wrk_ord_nbr: work_order_id, status: status},
-        reason: '',
-      };
-    } else {
-      res = await wostatusasync(work_order_id, status);
-      updateOfflineStatus(work_order_id, status);
-    }
-    if (res?.success) {
-      saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-      saveUserInLocalStorageAsync(status, 'PrevS');
-      handleWoStatusFun(res);
+      // Process the result
+      if (res?.success) {
+        saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+        saveUserInLocalStorageAsync(status, 'PrevS');
+        handleWoStatusFun(res);
+      }
+    } catch (error) {
+      console.error(
+        `Error updating work order ${work_order_id} status:`,
+        error,
+      );
     }
   };
 
@@ -821,30 +1171,34 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  // const refreshnewEquipment = equipment => {
+  //   setworkflows(prevWorkflows => {
+  //     return prevWorkflows.map(workflow => {
+  //       const equipmentIndex = workflow.Equipments.findIndex(
+  //         eq => eq.equipment_id === equipment?.data?.equipment_id,
+  //       );
+
+  //       // If the equipment is found, replace it with the new equipment
+  //       if (equipmentIndex !== -1) {
+  //         const updatedWorkflow = {
+  //           ...workflow,
+  //           Equipments: [
+  //             ...workflow.Equipments.slice(0, equipmentIndex),
+  //             equipment,
+  //             ...workflow.Equipments.slice(equipmentIndex + 1),
+  //           ],
+  //         };
+
+  //         return updatedWorkflow;
+  //       }
+  //       // If equipment not found, return the original workflow
+  //       return workflow;
+  //     });
+  //   });
+  // };
+
   const refreshnewEquipment = equipment => {
-    setworkflows(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        const equipmentIndex = workflow.Equipments.findIndex(
-          eq => eq.equipment_id === equipment?.data?.equipment_id,
-        );
-
-        // If the equipment is found, replace it with the new equipment
-        if (equipmentIndex !== -1) {
-          const updatedWorkflow = {
-            ...workflow,
-            Equipments: [
-              ...workflow.Equipments.slice(0, equipmentIndex),
-              equipment,
-              ...workflow.Equipments.slice(equipmentIndex + 1),
-            ],
-          };
-
-          return updatedWorkflow;
-        }
-        // If equipment not found, return the original workflow
-        return workflow;
-      });
-    });
+    refreshnewEquipmentFun(equipment);
   };
 
   const handleCreateButton = item => {
@@ -868,9 +1222,21 @@ const WorkFlow = ({
     });
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    // await checkAndUpdateData();
+    await getWoResponse();
+    setRefreshing(false);
+  };
+
   return (
-    <ScrollView style={WorkFlowStyles.mainView}>
-      {loading ? (
+    <ScrollView
+      style={WorkFlowStyles.mainView}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
+      {/* {loading ? ( */}
+      {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
@@ -878,11 +1244,13 @@ const WorkFlow = ({
         <View>
           {workflows?.length > 0 ? (
             <View>
-              {workflows.map((it, index) => (
+              {loading && <OverlayLoader visible={true} />}
+
+              {workflows?.map((it, index) => (
                 <View
-                  key={it.workflow_id}
+                  key={it?.workflow_id}
                   style={
-                    workflows.length - 1 === index ? Colors.INWHITE : null
+                    workflows?.length - 1 === index ? Colors.INWHITE : null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
@@ -979,7 +1347,7 @@ const WorkFlow = ({
                                     interfacenumber:
                                       route.params.interfacenumber,
                                     customerDesc: route.params.customerDesc,
-                                    // type: 'Add',
+                                    type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,
                                   },
@@ -1054,7 +1422,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGS}
+                              Tag
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}
@@ -1193,7 +1561,7 @@ const WorkFlow = ({
                     )} */}
                   </View>
 
-                  {expandedLabel.includes(it?.work_order_workflow_id) && (
+                  {expandedLabel?.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       <View>
                         {it?.Equipments?.map((item, eindex) => (
@@ -1206,59 +1574,125 @@ const WorkFlow = ({
                           />
                         ))}
                       </View>
+                      <View
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          width: '100%',
+                          paddingHorizontal: 5,
+                        }}>
+                        {it?.Workflows_steps?.map(item => {
+                          const hasChildren = item?.children?.length > 0; // Check if there are children
 
-                      {it.Workflows_steps.map(item => (
-                        <View key={item?.name} style={{paddingHorizontal: 10}}>
-                          {!showInstructions ? (
-                            <WorkFlowSteps
-                              key={item}
-                              item={item}
-                              route={route}
-                              forwardworkflowfun={forwardworkflowfun}
-                              customerNum={customerNum}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          ) : (
-                            <WorkFlowSteps
-                              key={item}
-                              item={{
-                                ...item,
-                                step_instructions: undefined, // Remove step_instructions
-                              }}
-                              route={route}
-                              customerNum={customerNum}
-                              forwardworkflowfun={forwardworkflowfun}
-                              onChange={handleWorkflowData}
-                              handleCheckbox={handleCheckbox}
-                              navigation={navigation}
-                              workorder_workflow_step_notes={
-                                item.notes.workorder_workflow_step_notes
-                              }
-                              itemEquipmets={it?.Equipments}
-                              sono={sono}
-                              jobStatus={jobStatus}
-                              it={it}
-                              replaceWorkflowStep={replaceWorkflowStep}
-                              forciblyCompletesFalse={forciblyCompletesFalse}
-                              wWfId={it?.work_order_workflow_id}
-                            />
-                          )}
+                          return (
+                            <View
+                              key={item?.name}
+                              style={{
+                                paddingHorizontal: 5,
+                                width: '100%',
+                                borderWidth:
+                                  item.type === ContentTypes.CREATESERIES
+                                    ? 3
+                                    : 0,
+                                borderColor:
+                                  item.type === ContentTypes.CREATESERIES
+                                    ? '#d9d9d9'
+                                    : '',
+                                borderRadius: 10,
+                                marginBottom: 5,
+                              }}>
+                              {/* Parent Workflow Step */}
+                              <TouchableOpacity
+                                // onPress={() =>
+                                //   toggleStep(item?.name, hasChildren)
+                                // }
+                                onPress={
+                                  hasChildren
+                                    ? () => toggleStep(item?.name, hasChildren)
+                                    : null
+                                }
+                                disabled={!hasChildren}>
+                                <WorkFlowSteps
+                                  // item={item}
+                                  item={
+                                    showInstructions
+                                      ? {...item, step_instructions: undefined}
+                                      : item
+                                  }
+                                  route={route}
+                                  forwardworkflowfun={forwardworkflowfun}
+                                  customerNum={customerNum}
+                                  onChange={handleWorkflowData}
+                                  handleCheckbox={handleCheckbox}
+                                  navigation={navigation}
+                                  workorder_workflow_step_notes={
+                                    item?.notes?.workorder_workflow_step_notes
+                                  }
+                                  itemEquipmets={it?.Equipments}
+                                  sono={sono}
+                                  jobStatus={jobStatus}
+                                  it={it}
+                                  replaceWorkflowStep={replaceWorkflowStep}
+                                  forciblyCompletesFalse={
+                                    forciblyCompletesFalse
+                                  }
+                                  wWfId={it?.work_order_workflow_id}
+                                />
+                              </TouchableOpacity>
 
-                          <View style={WorkFlowStyles.labelGap} />
-                        </View>
-                      ))}
+                              {/* Children Series Steps (Expanded/Collapsed) */}
+                              {hasChildren && expandedSteps[item?.name] && (
+                                <View>
+                                  {item?.children.map(childItem => (
+                                    <View
+                                      key={childItem?.name}
+                                      style={{
+                                        width: '100%',
+                                        alignItems: 'flex-end',
+                                        alignSelf: 'flex-end',
+                                      }}>
+                                      <ChildrenSerisSteps
+                                        // item={childItem}
+                                        item={
+                                          showInstructions
+                                            ? {
+                                                ...childItem,
+                                                step_instructions: undefined,
+                                              }
+                                            : childItem
+                                        }
+                                        route={route}
+                                        forwardworkflowfun={forwardworkflowfun}
+                                        customerNum={customerNum}
+                                        onChange={handleWorkflowData}
+                                        handleCheckbox={handleCheckbox}
+                                        navigation={navigation}
+                                        workorder_workflow_step_notes={
+                                          childItem?.notes
+                                            ?.workorder_workflow_step_notes
+                                        }
+                                        itemEquipmets={it?.Equipments}
+                                        sono={sono}
+                                        jobStatus={jobStatus}
+                                        it={it}
+                                        replaceWorkflowStep={
+                                          replaceWorkflowStep
+                                        }
+                                        forciblyCompletesFalse={
+                                          forciblyCompletesFalse
+                                        }
+                                        wWfId={it?.work_order_workflow_id}
+                                      />
+                                      <View style={WorkFlowStyles.labelGap} />
+                                    </View>
+                                  ))}
+                                </View>
+                              )}
+                              <View style={WorkFlowStyles.labelGap} />
+                            </View>
+                          );
+                        })}
+                      </View>
                     </View>
                   )}
                 </View>

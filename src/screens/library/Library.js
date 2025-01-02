@@ -34,22 +34,19 @@ import {
   SMALLVIDEO,
   SMALLAUDIO,
 } from '../../utils/constants';
-//the code is required for api call
-// import {getWorkorderAttachments} from '../../services/WorkOrderService';
+
 import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
-import {workorderListAsync} from '../../services/AuthService';
+
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import moment from 'moment';
-import {FilterDate, PDFVIEW} from '../../utils/constants';
-import {SubNavigation} from '../../navigation/SubNavigation';
+
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
-import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
+
 import {EventRegister} from 'react-native-event-listeners';
 
 const Library = ({route, navigation}) => {
@@ -119,42 +116,7 @@ const Library = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
-    /** the below code is required for document viewer API its necessary*/
-    // const res = await getWorkorderAttachments(
-    //   data.id,
-    //   data.workorder_step_id,
-    //   data.workorder_workflow_id,
-    //   data.customer_id,
-    //   data.workorder_id,
-    //   data.equipment_id,
-    //   data.created_by,
-    // );
-    // if (res.success) {
-    //   if (data.file_type.includes('pdf')) {
-    //     SubNavigation({
-    //       to: PDFVIEW,
-    //       params: {
-    //         uri: res.data?.attachment,
-    //         file_type: res.data?.file_type,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   } else {
-    //     FileViewer.open(res.data.attachment)
-    //       .then(() => {})
-    //       .catch(error => {});
-    //   }
-    // }
     if (data.file_type.includes(PDF)) {
-      //   SubNavigation({
-      //     to: PDFVIEW,
-      //     params: {
-      //       uri: data?.thumbnail,
-      //       file_type: data?.file_type,
-      //     },
-      //     navigation: navigation,
-      //   });
-      // } else {
       FileViewer.open(data.original_file_path)
         .then(() => {})
         .catch(error => {});
@@ -167,15 +129,6 @@ const Library = ({route, navigation}) => {
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route.params.sono);
-    // const response = await workorderListAsync(
-    //   user,
-    //   LSDateL ? LSDateL : moment().format(FilterDate),
-    //   EWDateL ? EWDateL : moment().format(FilterDate),
-    // );
-    // let attachments = response?.WorkOrderList?.find(
-    //   order => order?.id === route?.params?.sono,
-    // )?.attachments;
-    /* above attachments variable is required when api is enabled */
 
     let galleryAttach = attachmentList?.filter(
       attachment =>
@@ -354,24 +307,12 @@ const Library = ({route, navigation}) => {
                         </TouchableOpacity>
                       </View>
                     ))}
-                    {/* Render three dots if the number of images is greater than five */}
-
-                    {/* {galleryAttachments.length > 5 && !imageViewExpanded && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(true)}>
-                        <Image
-                          source={EllipseHorizontal}
-                          style={Workorderstyles.imgthreedots(iconSize)}
-                        />
-                      </TouchableOpacity>
-                    )} */}
                   </View>
                 )}
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => {
-                        // Calculate the starting index for the current row
                         const startIndex = 5 + rowIndex * 5;
 
                         return (

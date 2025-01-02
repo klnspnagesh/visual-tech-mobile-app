@@ -3,12 +3,11 @@ import {View, Text, ScrollView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
-import Loader from '../../utils/Loader';
+
 import Strings from '../../utils/Strings';
 import {SearchDimensions, FontsFamily} from '../../utils/Values';
 import Search from '../workorder/search/Search';
-import NotesStyles from '../notes/notesStyles';
-import ColorModal from '../workorderdetails/ColorModal';
+
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
@@ -21,7 +20,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
+const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
   const woId = route?.params?.custId
     ? route?.params.woId
@@ -64,9 +63,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
               .includes(lowercaseText) ||
             item?.serial_number?.toLowerCase().includes(lowercaseText) ||
             item?.model_number?.toLowerCase().includes(lowercaseText),
-          // item?.model_number?.some(tag =>
-          //   tag.name?.toLowerCase().includes(lowercaseText),
-          //     ),
         )
       : woListforFilter;
     setWorkOrderList(searchResults);
@@ -94,10 +90,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
 
     setWoData(res);
 
-    // Delay setLoading(false) for 500 milliseconds
     setTimeout(() => {
       setLoading(false);
-    }, 20); // Adjust the delay time as needed
+    }, 20);
   }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {
@@ -113,9 +108,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
       setSearch('');
       getWorkOrdersDetails();
 
-      return () => {
-        // Cleanup code here (if necessary)
-      };
+      return () => {};
     }, [getWorkOrdersDetails]),
   );
 
@@ -142,7 +135,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   };
 
   const modelSort = typeofSort => {
-    // Sorting for types
     const sortedWList = [...woListforFilter].sort((a, b) => {
       return typeofSort === 'asc'
         ? a.equipment_type.localeCompare(b.equipment_type)
@@ -153,7 +145,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   };
 
   const handleModelfilter = bool => {
-    // Sorting by type
     bool === true ? modelSort('asc') : modelSort('desc');
   };
 
@@ -226,6 +217,17 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                         woId={woId}
                         uId={uId}
                         route={route}
+                        pageName={pageName}
+                        mBoardProps={{
+                          sono: WoData?.WorkOrderDetails?.id,
+                          interfacenumber:
+                            WoData?.WorkOrderDetails?.interfacenumber,
+                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                          customerName:
+                            WoData?.WorkOrderDetails?.Customer?.name,
+                          customerDesc: WoData?.WorkOrderDetails?.description,
+                          WoData: WoData,
+                        }}
                       />
                     ))}
 
@@ -256,6 +258,17 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                         woId={woId}
                         uId={uId}
                         route={route}
+                        pageName={pageName}
+                        mBoardProps={{
+                          sono: WoData?.WorkOrderDetails?.id,
+                          interfacenumber:
+                            WoData?.WorkOrderDetails?.interfacenumber,
+                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                          customerName:
+                            WoData?.WorkOrderDetails?.Customer?.name,
+                          customerDesc: WoData?.WorkOrderDetails?.description,
+                          WoData: WoData,
+                        }}
                       />
                     ))}
 
@@ -271,17 +284,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           </View>
         )}
         <View style={EquipmentStyles.gapView} />
-
-        {/* <ColorModal
-          handlecolorModal={() => setColorModalVisible(false)}
-          handleCloseModal={ColorModalVisible}
-          navigation={navigation}
-          serviceId={serviceId}
-          equipmentId={equipmentId}
-          workflowId={workflowId}
-          onNewTagPush={''}
-          handleClearAction={handleClearAction}
-        /> */}
 
         <TagModal
           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}

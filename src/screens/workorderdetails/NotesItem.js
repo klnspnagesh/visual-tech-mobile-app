@@ -50,6 +50,8 @@ const NotesItem = ({
   postEditGoBack,
   custNo,
   customerName,
+  handleinstantNotePush,
+  handleCustomerSelectedNoteId,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -125,6 +127,7 @@ const NotesItem = ({
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
+          delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;
@@ -145,6 +148,9 @@ const NotesItem = ({
                 isCustomerNotes: isCustomerNotes,
                 custNo: custNo,
                 customerName: customerName,
+                isEdited: true,
+                handleinstantNotePush: handleinstantNotePush,
+                handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
               },
               navigation: navigation,
             });
@@ -194,6 +200,7 @@ const NotesItem = ({
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
+                      style={{marginTop: 4}}
                     />
                   </TouchableOpacity>
                 )}

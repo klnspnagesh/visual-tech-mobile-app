@@ -48,6 +48,7 @@ import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const DynamicHeader = ({
   route,
@@ -77,6 +78,7 @@ const DynamicHeader = ({
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
+  const {resetState} = useTabData();
   let orientation;
 
   EsLintIssue && CustName;
@@ -267,6 +269,7 @@ const DynamicHeader = ({
         <View style={styles.direction}>
           <TouchableOpacity
             onPress={() => {
+              resetState();
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo,

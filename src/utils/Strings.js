@@ -52,10 +52,20 @@ export default {
   PLACEHOLDER: 'No value here...',
   CAPS: 'capitalize',
   USERNAMEEMAIL: 'Username/Email',
+  USER_NAME: 'Username',
+  USEREMAIL: 'USEREMAIL',
+  USERNAME: 'USERNAME',
+  ENTERUSERNAME: 'Enter User Name',
+  ENTEREMAIL: 'Enter Email',
+  ENTERNEWPASSWORD: 'Enter New Password',
+  CONFIRMNEWPASSWORD: 'Confirm Password',
   FORGOTEMAIL: 'Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
+  SEND: 'Send',
+  SUBMIT: 'Submit',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
+  PLEASEFILLYOUREMAILBELOWFORGOT: 'Input username and email  below.',
   PLEASEFILLYOUREMAILBELOWFORUPDATE:
     'Please fill details below for updating password.',
   RESETPASSWORD: 'Reset Password',
@@ -161,7 +171,7 @@ export default {
   NOTECONNOTBESAVEDDESC2: 'description. Please enter description or discard',
   NOTECONNOTBESAVEDDESC3: 'the note to continue.',
 
-  ECONNOTBESAVEDDESC1: 'This euipment cannot be saved without entering all',
+  ECONNOTBESAVEDDESC1: 'This equipment cannot be saved without entering all',
   ECONNOTBESAVEDDESC2: 'required fields. Please enter all or discard',
   ECONNOTBESAVEDDESC3: 'the equipment to continue.',
 
@@ -304,6 +314,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
+  FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
 
@@ -478,5 +489,18 @@ export default {
   MEDIA_LAST_NAME: 'Please enter last name',
   MEDIA_PHONE_NUMBER: 'Please enter phone number',
   MEDIA_EMAIL: 'Please enter email',
+  MEDIA_DESCRIPTION: 'Please enter description',
   SPONSOR: 'Sponsor',
+
+  //Validation Messages
+  USERNAME_REQUIRED: 'Username field is required.',
+  USERNAME_MISMATCH: 'The usernames do not match.',
+  EMAIL_REQUIRED: 'Email field is required.',
+  EMAIL_INVALID: 'Invalid email address.',
+  EMAIL_MISMATCH: 'The emails do not match.',
+  PASSWORDS_REQUIRED: 'Both password fields are required.',
+  PASSWORDS_MISMATCH: 'Passwords do not match.',
+  REQUIRED_FIELDS: 'Please Enter All Required Fields!',
+  VALID_EMAIL: 'Please enter a valid email address',
+  VALID_USERNAME: 'Please enter a valid username',
 };

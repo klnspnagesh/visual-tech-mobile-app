@@ -4,7 +4,7 @@ import {insertWOinAssignmentTable} from './DbAssignmentTable';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { error } from 'pdf-lib';
+import {error} from 'pdf-lib';
 
 export const DbWorkOrderDuplicate = (data, cID) => {
   return new Promise((resolve, reject) => {
@@ -93,53 +93,40 @@ export const DbWorkOrderDuplicate = (data, cID) => {
 
                   resolve(data);
                 },
-                (_, error) => {
-                  console.error(
-                    'Error fetching data from work_order table:',
-                    error,
-                  );
-                },
+                (_, error) => {},
               );
             }
           },
           // Error callback for INSERT
           (_, error) => {
-            console.error('Error inserting data:', error);
             reject(error); // Reject if there's an error inserting data
           },
         );
       },
       // Error callback for transaction
       error => {
-        console.error('Transaction error:', error);
         reject(error); // Reject if there's a transaction error
       },
     );
   });
 };
 
-
 export const insertEquipmentDuplicateWoCreate = async (
   items, // Expecting `items` to be an array
   transID,
   technician,
   workorder,
-  workOrderWorkflowid
+  workOrderWorkflowid,
 ) => {
-  console.log("Starting equipment insert process...",items); // Log at the start
-
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log("Sponsor ID fetched:", sponcer_id); // Log sponsor ID
 
   try {
-    const promises = items.map(item =>
-      new Promise((resolve, reject) => {
-        console.log("Inserting item:", item); // Log each item being processed
-        console.log("Inserting item:", item?.equipmentData?.equipment_id); // Log each item being processed
-
-        db.transaction(tx => {
-          tx.executeSql(
-            `INSERT INTO equipment (
+    const promises = items.map(
+      item =>
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              `INSERT INTO equipment (
               equipment_id,
               transaction_id,
               customer_id,
@@ -190,112 +177,103 @@ export const insertEquipmentDuplicateWoCreate = async (
               extra_field_30,
               note
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              item?.equipmentData?.equipment_id || 0,
-              transID[0].transaction_id || 0,
-              item?.equipmentData?.customer_id || 0,
-              item?.equipmentData?.equipment_type || 0,
-              item?.equipmentData?.install_date ||
-                item?.equipmentData?.installed_date ||
-                '',
-              item?.equipmentData?.manufacturer_code || 0,
-              item?.equipmentData?.model_number || '',
-              item?.equipmentData?.serial_number || '',
-              item?.equipmentData?.warranty_date || '',
-              item?.equipmentData?.location || '',
-              item?.equipmentData?.created_by || 0,
-              item?.equipmentData?.modified_by || 0,
-              item?.equipmentData?.created_date || '',
-              item?.equipmentData?.modified_date || '',
-              item?.equipmentData?.sequence_id || 0,
-              sponcer_id || 0,
-              item?.equipmentData?.active === '0' ? 0 : 1,
-              item?.equipmentData?.unit_reference || '',
-              item?.equipmentData?.extra_field_1 || '',
-              item?.equipmentData?.extra_field_2 || '',
-              item?.equipmentData?.extra_field_3 || '',
-              item?.equipmentData?.extra_field_4 || '',
-              item?.equipmentData?.extra_field_5 || '',
-              item?.equipmentData?.extra_field_6 || '',
-              item?.equipmentData?.extra_field_7 || '',
-              item?.equipmentData?.extra_field_8 || '',
-              item?.equipmentData?.extra_field_9 || '',
-              item?.equipmentData?.extra_field_10 || '',
-              item?.equipmentData?.extra_field_11 || '',
-              item?.equipmentData?.extra_field_12 || '',
-              item?.equipmentData?.extra_field_13 || '',
-              item?.equipmentData?.extra_field_14 || '',
-              item?.equipmentData?.extra_field_15 || '',
-              item?.equipmentData?.extra_field_16 || '',
-              item?.equipmentData?.extra_field_17 || '',
-              item?.equipmentData?.extra_field_18 || '',
-              item?.equipmentData?.extra_field_19 || '',
-              item?.equipmentData?.extra_field_20 || '',
-              item?.equipmentData?.extra_field_21 || '',
-              item?.equipmentData?.extra_field_22 || '',
-              item?.equipmentData?.extra_field_23 || '',
-              item?.equipmentData?.extra_field_24 || '',
-              item?.equipmentData?.extra_field_25 || '',
-              item?.equipmentData?.extra_field_26 || '',
-              item?.equipmentData?.extra_field_27 || '',
-              item?.equipmentData?.extra_field_28 || '',
-              item?.equipmentData?.extra_field_29 || '',
-              item?.equipmentData?.extra_field_30 || '',
-              item?.equipmentData?.note || '',
-            ],
-            async (txx, results) => {
-              console.log(results,"name999t")
-              if (results && results.insertId) {
-                console.log(`Inserted equipment with ID: ${results.insertId}`); // Log successful insert
-                await insertWorkorderEquipment(
-                  item,
-                  workorder,
-                  transID[0].transaction_id
-                );
-                console.log(`Workorder equipment inserted for equipment ID: ${item.equipment_id}`); // Log workorder equipment insertion
-
-                if (workOrderWorkflowid > 0) {
-                  await updateWorkFlowEquipment(
-                    item.equipment_id,
-                    workOrderWorkflowid,
-                    workorder
+              [
+                item?.equipmentData?.equipment_id || 0,
+                transID[0].transaction_id || 0,
+                item?.equipmentData?.customer_id || 0,
+                item?.equipmentData?.equipment_type || 0,
+                item?.equipmentData?.install_date ||
+                  item?.equipmentData?.installed_date ||
+                  '',
+                item?.equipmentData?.manufacturer_code || 0,
+                item?.equipmentData?.model_number || '',
+                item?.equipmentData?.serial_number || '',
+                item?.equipmentData?.warranty_date || '',
+                item?.equipmentData?.location || '',
+                item?.equipmentData?.created_by || 0,
+                item?.equipmentData?.modified_by || 0,
+                item?.equipmentData?.created_date || '',
+                item?.equipmentData?.modified_date || '',
+                item?.equipmentData?.sequence_id || 0,
+                sponcer_id || 0,
+                item?.equipmentData?.active === '0' ? 0 : 1,
+                item?.equipmentData?.unit_reference || '',
+                item?.equipmentData?.extra_field_1 || '',
+                item?.equipmentData?.extra_field_2 || '',
+                item?.equipmentData?.extra_field_3 || '',
+                item?.equipmentData?.extra_field_4 || '',
+                item?.equipmentData?.extra_field_5 || '',
+                item?.equipmentData?.extra_field_6 || '',
+                item?.equipmentData?.extra_field_7 || '',
+                item?.equipmentData?.extra_field_8 || '',
+                item?.equipmentData?.extra_field_9 || '',
+                item?.equipmentData?.extra_field_10 || '',
+                item?.equipmentData?.extra_field_11 || '',
+                item?.equipmentData?.extra_field_12 || '',
+                item?.equipmentData?.extra_field_13 || '',
+                item?.equipmentData?.extra_field_14 || '',
+                item?.equipmentData?.extra_field_15 || '',
+                item?.equipmentData?.extra_field_16 || '',
+                item?.equipmentData?.extra_field_17 || '',
+                item?.equipmentData?.extra_field_18 || '',
+                item?.equipmentData?.extra_field_19 || '',
+                item?.equipmentData?.extra_field_20 || '',
+                item?.equipmentData?.extra_field_21 || '',
+                item?.equipmentData?.extra_field_22 || '',
+                item?.equipmentData?.extra_field_23 || '',
+                item?.equipmentData?.extra_field_24 || '',
+                item?.equipmentData?.extra_field_25 || '',
+                item?.equipmentData?.extra_field_26 || '',
+                item?.equipmentData?.extra_field_27 || '',
+                item?.equipmentData?.extra_field_28 || '',
+                item?.equipmentData?.extra_field_29 || '',
+                item?.equipmentData?.extra_field_30 || '',
+                item?.equipmentData?.note || '',
+              ],
+              async (txx, results) => {
+                if (results && results.insertId) {
+                  await insertWorkorderEquipment(
+                    item,
+                    workorder,
+                    transID[0].transaction_id,
                   );
-                  console.log(`Workflow equipment updated for workflow ID: ${workOrderWorkflowid}`); // Log workflow update
-                }
 
-                resolve({
-                  data: item,
-                  success: true,
-                });
-              } else {
-                console.error('Insert failed for item:', item); // Log insert failure
-                reject(new Error('Insert failed'));
-              }
-            },
-            error => {
-              console.error('Transaction error for item:', item, error); // Log transaction error
-              reject(error);
-            }
-          );
-        });
-      })
+                  if (workOrderWorkflowid > 0) {
+                    await updateWorkFlowEquipment(
+                      item.equipment_id,
+                      workOrderWorkflowid,
+                      workorder,
+                    );
+                  }
+
+                  resolve({
+                    data: item,
+                    success: true,
+                  });
+                } else {
+                  reject(new Error('Insert failed'));
+                }
+              },
+              error => {
+                reject(error);
+              },
+            );
+          });
+        }),
     );
 
     const results = await Promise.all(promises); // Wait for all inserts to complete
-    console.log("All items inserted successfully:", results); // Log when all items are inserted
+
     return results;
   } catch (error) {
-    console.error("Error during equipment insert:", error); // Log any error during the insert process
     throw error; // Propagate errors
   }
 };
 
-
-
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
-console.log(dataObj,"lll999t")
+
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -304,7 +282,7 @@ console.log(dataObj,"lll999t")
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             dataObj?.work_order_equipmentData?.equipment_id || 0,
-            dataObj?.work_order_equipmentData?.work_order_id  || 0,
+            dataObj?.work_order_equipmentData?.work_order_id || 0,
             sponcer_id || 0,
             dataObj?.work_order_equipmentData?.created_date || 'not available',
             dataObj?.work_order_equipmentData?.modified_date || '',
@@ -320,18 +298,15 @@ console.log(dataObj,"lll999t")
             }
           },
           (_tx, error) => {
-            console.error('Error inserting data: ', error.message);
             reject(error); // Reject on SQL error
           },
         );
       });
     } catch (error) {
-      console.error('Unexpected error: ', error.message);
       reject(error); // Reject on unexpected errors
     }
   });
 };
-
 
 export const updateWorkFlowEquipment = async (
   equipmentId,
@@ -360,4 +335,3 @@ export const updateWorkFlowEquipment = async (
     throw error; // Rethrow the error to propagate it upwards
   }
 };
-

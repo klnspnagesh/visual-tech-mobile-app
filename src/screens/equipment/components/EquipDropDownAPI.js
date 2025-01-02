@@ -6,8 +6,6 @@ import {
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
   GETEQUIPMENTMANUF_TYPE,
-  GETEQUIPMENT_TYPE,
-  GETMANUFACTORER_TYPE,
   TOKEN,
   allCallTypesAssignArr,
   allStatusAssignArr,
@@ -20,29 +18,33 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 
-export const localEquipAndManufactureTypes = async () => {
-  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+export const localEquipAndManufactureTypes = async manufactureTypes => {
+  if (manufactureTypes === undefined) {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-  const token = await getUserFromStorageAsync(TOKEN);
-  try {
-    if (isConnected) {
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GETEQUIPMENTMANUF_TYPE, {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+    const token = await getUserFromStorageAsync(TOKEN);
+    try {
+      if (isConnected) {
+        const res = await RNFetchBlob.config({
+          trusty: true,
         })
-        .then(resp => resp.json())
-        .then(resJson => {
-          return resJson;
-        })
-        .catch(_err => {});
-      await insertOrReplaceBulkObjects(res.data);
+          .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GETEQUIPMENTMANUF_TYPE, {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          })
+          .then(resp => resp.json())
+          .then(resJson => {
+            return resJson;
+          })
+          .catch(_err => {});
+        await insertOrReplaceBulkObjects(res.data);
+      }
+    } catch (error) {
+      throw error;
     }
-  } catch (error) {
-    throw error;
+  } else {
+    await insertOrReplaceBulkObjects(manufactureTypes);
   }
 };
 

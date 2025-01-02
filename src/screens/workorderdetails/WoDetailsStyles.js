@@ -567,7 +567,7 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    marginTop: 1,
+    marginTop: 5,
   }),
   imagesView: {
     paddingHorizontal: 8,

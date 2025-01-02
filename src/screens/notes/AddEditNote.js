@@ -61,6 +61,7 @@ import {Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -87,9 +88,10 @@ const AddEditNote = ({navigation, route}) => {
     when,
     identifier,
     handleinstantNotePush,
+    isEdited,
     params,
   } = route.params;
-
+  const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -124,6 +126,26 @@ const AddEditNote = ({navigation, route}) => {
     const color = getStatusColor(prevStatus);
     return color;
   };
+
+  useEffect(() => {
+    if (route?.params?.customerName === 'WorkflowStep') {
+      setNoteIdForUrl(
+        route?.params?.i?.workorder_step_id
+          ? route?.params?.i?.workorder_step_id
+          : route.params?.item?.reference_id,
+      );
+      setNoteId(
+        route.params?.item?.note_id
+          ? route.params?.item?.note_id
+          : route.params?.item?.id
+          ? route.params?.item?.id
+          : 0,
+      );
+      setDiscription(route.params?.item?.content || route.params?.item?.notes);
+      setTitle(route.params?.item?.title ? route.params?.item?.title : '');
+    }
+  }, [flag, isConnected, route]);
+
   useEffect(() => {
     getWorkOrdersDetails();
     setDiscription(
@@ -131,6 +153,17 @@ const AddEditNote = ({navigation, route}) => {
     );
     setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     setNoteCannotBeSavedModal(false);
+
+    if (!isConnected) {
+      setNoteId(
+        route.params?.item?.note_id
+          ? route.params?.item?.note_id
+          : route.params?.item?.id
+          ? route.params?.item?.id
+          : 0,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     flag,
     route.params?.item?.content,
@@ -147,14 +180,16 @@ const AddEditNote = ({navigation, route}) => {
       if (
         isConnected === false &&
         route.params?.item !== undefined &&
-        flag === false
+        flag === false &&
+        route?.params?.customerName !== 'WorkflowStep'
       ) {
         setNoteId(route.params?.item?.note_id);
         setNoteIdForUrl(route.params?.item?.note_id);
       } else if (
         isConnected === false &&
         route.params?.item === undefined &&
-        flag === true
+        flag === true &&
+        route?.params?.customerName !== 'WorkflowStep'
       ) {
         setNoteId(uuid);
         setNoteIdForUrl(0);
@@ -162,6 +197,244 @@ const AddEditNote = ({navigation, route}) => {
       }
     }
   }, [flag, isConnected, route, uuid]);
+
+  // const addEditNoteFun = async () => {
+  //   setNoteLoading(true);
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+  //   let error = '';
+
+  //   // if (flag && !title) {
+  //   //   error = Strings.TITLEERROR;
+  //   // }
+
+  //   if (!discription) {
+  //     error = Strings.DESCRIPTIONERROR;
+  //   }
+
+  //   if (!title && !discription) {
+  //     error = Strings.TILEDESCRIPTIONERROR;
+  //   }
+
+  //   if (!error) {
+  //     try {
+  //       let res;
+  //       // if (flag) {
+  //       if (flag || isEdited) {
+  //         const requestBody = {
+  //           content: discription,
+  //           title: '',
+  //           // technician: user,
+  //         };
+  //         const response = await addWorkFlowNotesAsync(
+  //           noteId,
+  //           isCustomerNotes === true ? custNo : sono,
+
+  //           sono ? sono : 0,
+  //           isCustomerNotes === true
+  //             ? notesTagsTypes.customer
+  //             : notesTagsTypes.work_order,
+
+  //           requestBody,
+  //           isCustomerNotes,
+  //           custNo,
+  //           identifier,
+  //           uuid,
+  //           isConnected,
+  //           flag,
+  //           item,
+  //           noteIdForUrl,
+  //         );
+
+  //         const {data} = response;
+
+  //         res = {
+  //           data: {
+  //             note: {
+  //               id: data?.notesResponse?.note_id,
+  //               type: '',
+  //               notes: data?.notesResponse?.notes,
+  //               title: data?.notesResponse?.title,
+  //               reference_type: data?.notesResponse?.reference_type,
+  //               reference_id: data?.notesResponse?.reference_id,
+  //               transaction_id: data?.notesResponse?.transaction_id,
+  //               uuid_id: data?.notesResponse?.uuid_id,
+  //               workorder_id: data?.notesResponse?.work_order_id,
+  //             },
+  //           },
+
+  //           reason: Mediacenter_values.Req_success,
+  //           success: true,
+  //         };
+  //       } else {
+  //         if (discription !== item.content) {
+  //           const requestBody = {
+  //             content: discription,
+  //             title: title,
+  //             technician: user,
+  //           };
+
+  //           const offlineData = await addWorkFlowNotesAsync(
+  //             noteId,
+  //             isCustomerNotes === true ? custNo : sono,
+  //             // isCustomerNotes === true ? sono : sono,
+  //             sono ? sono : 0,
+  //             isCustomerNotes === true
+  //               ? notesTagsTypes.customer
+  //               : notesTagsTypes.work_order,
+
+  //             requestBody,
+  //             isCustomerNotes,
+  //             custNo,
+  //             identifier,
+  //             uuid,
+  //             isConnected,
+  //             flag,
+  //             item,
+  //             noteIdForUrl,
+  //           );
+
+  //           res = {
+  //             data: {
+  //               note: {
+  //                 id: offlineData?.data?.note_id,
+  //                 type: '',
+  //                 notes: offlineData?.data?.notes,
+  //                 title: offlineData?.data?.title,
+  //                 reference_type: offlineData?.data?.reference_type,
+  //                 reference_id: offlineData?.data?.reference_id,
+  //                 transaction_id: offlineData?.data?.transaction_id,
+  //                 uuid_id: offlineData?.data?.uuid_id,
+  //                 workorder_id: offlineData?.data?.work_order_id,
+  //               },
+  //             },
+  //             reason: Mediacenter_values.Req_success,
+  //             success: true,
+  //           };
+
+  //           if (route.params?.postEditGoBack) {
+  //             navigation.goBack();
+  //           }
+  //         } else {
+  //           // Show alert
+  //           Alert.alert('Please edit the note before saving.');
+  //           setNoteLoading(false);
+  //           return;
+  //         }
+  //       }
+
+  //       if (isEquipmentNotes) {
+  //         if (res?.success) {
+  //           [res.data.note.owner] = [res.data.note.owner_id];
+
+  //           let target = {
+  //             content: null,
+  //             date_created: null,
+  //             id: null,
+  //             owner: null,
+  //             title: null,
+  //           };
+
+  //           target.content = res?.data?.note?.content;
+  //           target.date_created = res?.data?.note?.last_modified; // Assuming you want to use last_modified for date_created
+  //           target.id = parseInt(res?.data?.note?.id, 10);
+  //           target.owner = parseInt(res?.data?.note?.owner, 10);
+  //           target.title = res?.data?.note?.title;
+
+  //           newNotePush(target);
+  //           newHighlightedNoteIdPush(target?.id);
+
+  //           setDiscription('');
+  //           setTitle('');
+  //           SubNavigation({
+  //             navigation: navigation.goBack(),
+  //           });
+  //         }
+  //       } else if (isDetailsNotes) {
+  //         if (res?.success) {
+  //           // handleDetailsSelectedNoteId(+res?.data?.note?.id);
+  //           await saveUserInLocalStorageAsync(
+  //             +res?.data?.note?.id,
+  //             'SelectedNoteId',
+  //           );
+  //           setDiscription('');
+  //           setTitle('');
+  //           // saveFlagForTabRender(true);
+  //           handleinstantNotePush(res, isEdited);
+  //           SubNavigation({
+  //             navigation: navigation.goBack(),
+  //           });
+  //         }
+  //       } else if (isCustomerNotes) {
+  //         if (res?.success) {
+  //           // handleCustomerSelectedNoteId(res?.data?.note);
+
+  //           // await saveUserInLocalStorageAsync(
+  //           //   +res?.data?.note?.id,
+  //           //   'SelectedNoteId',
+  //           // );
+
+  //           setDiscription('');
+  //           setTitle('');
+  //           handleCustomerSelectedNoteId(res?.data?.note, isEdited);
+  //           SubNavigation({
+  //             navigation: navigation.goBack(),
+  //           });
+  //           // SubNavigation({
+  //           //   to: NOTES,
+  //           //   params: {
+  //           //     sono: sono,
+  //           //     jobStatus: prevStatus,
+  //           //     custNo: custNo,
+  //           //     customerName: customerName,
+  //           //     action: Strings.WORKORDERNOTE,
+  //           //     work_order_workflow_id: work_order_workflow_id,
+  //           //     workorder_step_id: workorder_step_id,
+  //           //     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+  //           //     navigateTwoStop: navigateTwoStop,
+  //           //     navFalsey: true,
+  //           //     custnotes: true,
+  //           //     isCustomerNotes: true,
+  //           //     // action: action,
+  //           //   },
+
+  //           //   navigation: navigation,
+  //           // });
+  //         }
+  //       } else {
+  //         if (res?.success) {
+  //           setDiscription('');
+  //           setTitle('');
+  //           navBack
+  //             ? SubNavigation({
+  //                 navigation: navigation.goBack(),
+  //               })
+  //             : SubNavigation({
+  //                 to: NOTES,
+  //                 params: {
+  //                   sono: sono,
+  //                   jobStatus: prevStatus,
+  //                   custNo: custNo,
+  //                   customerName: customerName,
+  //                   action: Strings.WORKORDERNOTE,
+  //                   work_order_workflow_id: work_order_workflow_id,
+  //                   workorder_step_id: workorder_step_id,
+  //                   selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+  //                   navigateTwoStop: navigateTwoStop,
+  //                   custnotes: false,
+  //                   // action: action,
+  //                 },
+
+  //                 navigation: navigation,
+  //               });
+  //         }
+  //       }
+  //     } catch (err) {}
+  //   } else {
+  //     setNoteCannotBeSavedModal(true);
+  //   }
+  //   setNoteLoading(false);
+  // };
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -184,7 +457,8 @@ const AddEditNote = ({navigation, route}) => {
     if (!error) {
       try {
         let res;
-        if (flag) {
+        // if (flag) {
+        if (flag || isEdited) {
           const requestBody = {
             content: discription,
             title: '',
@@ -205,7 +479,7 @@ const AddEditNote = ({navigation, route}) => {
             identifier,
             uuid,
             isConnected,
-            flag,
+            noteId,
             item,
             noteIdForUrl,
           );
@@ -253,7 +527,7 @@ const AddEditNote = ({navigation, route}) => {
               identifier,
               uuid,
               isConnected,
-              flag,
+              noteId,
               item,
               noteIdForUrl,
             );
@@ -323,40 +597,46 @@ const AddEditNote = ({navigation, route}) => {
             );
             setDiscription('');
             setTitle('');
+            // saveFlagForTabRender(true);
+            handleinstantNotePush(res, isEdited);
             SubNavigation({
               navigation: navigation.goBack(),
             });
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            // handleCustomerSelectedNoteId(+res?.data?.note?.id);
+            handleCustomerSelectedNoteId(res?.data?.note);
+
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
             //   'SelectedNoteId',
             // );
+
             setDiscription('');
             setTitle('');
             SubNavigation({
               navigation: navigation.goBack(),
             });
-            SubNavigation({
-              to: NOTES,
-              params: {
-                sono: sono,
-                jobStatus: prevStatus,
-                custNo: custNo,
-                customerName: customerName,
-                action: Strings.WORKORDERNOTE,
-                work_order_workflow_id: work_order_workflow_id,
-                workorder_step_id: workorder_step_id,
-                selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                navigateTwoStop: navigateTwoStop,
-                custnotes: true,
-                // action: action,
-              },
+            // SubNavigation({
+            //   to: NOTES,
+            //   params: {
+            //     sono: sono,
+            //     jobStatus: prevStatus,
+            //     custNo: custNo,
+            //     customerName: customerName,
+            //     action: Strings.WORKORDERNOTE,
+            //     work_order_workflow_id: work_order_workflow_id,
+            //     workorder_step_id: workorder_step_id,
+            //     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+            //     navigateTwoStop: navigateTwoStop,
+            //     navFalsey: true,
+            //     custnotes: true,
+            //     isCustomerNotes: true,
+            //     // action: action,
+            //   },
 
-              navigation: navigation,
-            });
+            //   navigation: navigation,
+            // });
           }
         } else {
           if (res?.success) {
@@ -418,7 +698,7 @@ const AddEditNote = ({navigation, route}) => {
         title: name,
         technician: user,
       };
-
+      setNoteLoading(true);
       if (isConnected) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
@@ -446,7 +726,7 @@ const AddEditNote = ({navigation, route}) => {
           isConnected,
           false, //flag is false for edit
           item,
-          noteIdForUrl,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
           route?.params?.i?.workorder_step_id
             ? route?.params?.i?.workorder_step_id
@@ -459,7 +739,8 @@ const AddEditNote = ({navigation, route}) => {
           item.reference_type,
           // item.workorder_workflow_id,
           // item.workorder_step_id,
-          discription,
+          // discription,
+          res?.data?.notesResponse,
         );
         navigation.goBack();
       } else {
@@ -489,7 +770,7 @@ const AddEditNote = ({navigation, route}) => {
           isConnected,
           false, //flag is false for edit
           item,
-          noteIdForUrl,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
           route?.params?.i?.workorder_step_id
             ? route?.params?.i?.workorder_step_id
@@ -504,16 +785,17 @@ const AddEditNote = ({navigation, route}) => {
           //   discription,
           // );
 
+          const target = res?.data?.notesResponse;
           route.params.editNoteForStepSoftReload(
-            item.note_id,
+            target,
             item.reference_id,
             item.reference_type,
             discription,
           );
-
           navigation.goBack();
         }
       }
+      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }
@@ -583,14 +865,14 @@ const AddEditNote = ({navigation, route}) => {
           isConnected,
           true, //flag is true for Add
           item,
-          noteIdForUrl,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
           route?.params?.i?.workorder_step_id
             ? route?.params?.i?.workorder_step_id
             : route?.params?.item?.reference_id, //refID
         );
 
-        route.params.addNoteForStepSoftReload(responseBody);
+        route.params.addNoteForStepSoftReload(res?.data?.notesResponse);
         navigation.goBack();
       } else {
         // const res = await addWorkFlowNotesAsyncV2(
@@ -625,7 +907,7 @@ const AddEditNote = ({navigation, route}) => {
           isConnected,
           true, //flag is true for Add
           item,
-          noteIdForUrl,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
           route?.params?.i?.workorder_step_id
             ? route?.params?.i?.workorder_step_id
@@ -941,16 +1223,34 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.headerPadding}>
         {isCustomerNotes === true && (
           <View style={NotesStyles.headerFlex}>
-            <Text
-              numberOfLines={1}
-              style={styles.headerWoText(fontSize, orientation)}>
-              {customerName} #{route?.params?.custNo}
-              {/* {isCustomerNotes === true
-            ? `${customerName} #${route?.params?.custNo}`
-            : `${Strings.WORKORDER3}${
-                sono || route?.params?.wonum || route?.params?.woObject?.id
-              }`} */}
-            </Text>
+            {isCustomerNotes === true ? (
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  numberOfLines={1}
+                  style={styles.headerCustText(
+                    fontSize,
+                    orientation,
+                  )}>{`${customerName}`}</Text>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROBOLD,
+                    fontStyle: FontStyle.NORMAL,
+                    fontWeight: FontWeight.WEIGHT_800,
+                    color: Colors.INBLACK,
+                    marginTop: 1,
+                  }}>{`#${route?.params?.custNo}`}</Text>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  numberOfLines={1}
+                  style={styles.headerWoText(fontSize, orientation)}>{`${
+                  Strings.WORKORDER3
+                }${
+                  sono || route?.params?.wonum || route?.params?.woObject?.id
+                }`}</Text>
+              </View>
+            )}
           </View>
         )}
 
@@ -968,7 +1268,10 @@ const AddEditNote = ({navigation, route}) => {
           {isDetailsNotes === true ? (
             <Text style={styles.headerWoText(fontSize, orientation)}>
               {Strings.WORKORDER3}{' '}
-              {sono || route?.params?.wonum || route?.params?.woObject?.id}
+              {sono ||
+                route?.params?.wonum ||
+                route?.params?.woObject?.id ||
+                item?.work_order_id}
             </Text>
           ) : (
             ''
@@ -1052,6 +1355,24 @@ const styles = StyleSheet.create({
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
+  }),
+  headerCustText: (fontSize, orientation) => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    display: FlexProps.FLEX,
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    // width: (WINDOWWIDTH * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 80) / 100
+        : (WINDOWWIDTH * 50) / 100,
+
+    // marginTop: 5,
   }),
   headerWoText: (fontSize, orientation) => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,

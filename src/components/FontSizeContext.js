@@ -32,19 +32,27 @@ export const FontSizeProvider = ({children}) => {
     getPreviousSizes();
   }, []);
 
+  const fontChnageSaveFun = async () => {
+    await saveUserInLocalStorageAsync(fontSize, fontContext_values.FontSize);
+    await saveUserInLocalStorageAsync(iconSize, fontContext_values.IconSize);
+  };
   const updateFontSize = async newSize => {
-    await saveUserInLocalStorageAsync(newSize, fontContext_values.FontSize);
     setFontSize(newSize);
   };
 
   const updateIconSize = async newSize => {
-    await saveUserInLocalStorageAsync(newSize, fontContext_values.IconSize);
     setIconSize(newSize);
   };
 
   return (
     <FontSizeContext.Provider
-      value={{fontSize, updateFontSize, iconSize, updateIconSize}}>
+      value={{
+        fontSize,
+        updateFontSize,
+        iconSize,
+        updateIconSize,
+        fontChnageSaveFun,
+      }}>
       {children}
     </FontSizeContext.Provider>
   );

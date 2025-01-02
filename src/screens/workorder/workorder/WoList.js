@@ -5,8 +5,6 @@ import {
   Image,
   TouchableHighlight,
   Text,
-  Alert,
-  FlatList,
   ScrollView,
 } from 'react-native';
 import React from 'react';
@@ -14,16 +12,14 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {shareFun} from '../../../services/WorkOrderService';
+
 import {
-  Status,
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
   MEDIA,
   WORK_FLOW,
   APPLICATIONSLASH,
-  DEV_NINEPACK_URL_SHARE,
   AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
@@ -96,30 +92,29 @@ const WoList = ({item, params, navigation}) => {
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [woScheduledDate, setwoScheduledDate] = React.useState([]);
-  const [isNavigating, setIsNavigating] = React.useState(false);
 
-  const statusStyles = () => {
-    if (item.status === Status.COMPLETED) {
-      return Workorderstyles.statusCompleted;
-    } else if (item.status === Status.IN_PROGRESS) {
-      return Workorderstyles.statusInProgress;
-    } else if (item.status === Status.TO_DO) {
-      return Workorderstyles.statusToDo;
-    } else {
-      return Workorderstyles.statusHold;
-    }
-  };
-  const statusTxtStyle = () => {
-    if (item.status === Status.COMPLETED) {
-      return Workorderstyles.statusCompletedtxt(fontSize);
-    } else if (item.status === Status.IN_PROGRESS) {
-      return Workorderstyles.statusInProgresstxt(fontSize);
-    } else if (item.status === Status.TO_DO) {
-      return Workorderstyles.statusToDotxt(fontSize);
-    } else {
-      return Workorderstyles.statusHoldtxt(fontSize);
-    }
-  };
+  // const statusStyles = () => {
+  //   if (item.status === Status.COMPLETED) {
+  //     return Workorderstyles.statusCompleted;
+  //   } else if (item.status === Status.IN_PROGRESS) {
+  //     return Workorderstyles.statusInProgress;
+  //   } else if (item.status === Status.TO_DO) {
+  //     return Workorderstyles.statusToDo;
+  //   } else {
+  //     return Workorderstyles.statusHold;
+  //   }
+  // };
+  // const statusTxtStyle = () => {
+  //   if (item.status === Status.COMPLETED) {
+  //     return Workorderstyles.statusCompletedtxt(fontSize);
+  //   } else if (item.status === Status.IN_PROGRESS) {
+  //     return Workorderstyles.statusInProgresstxt(fontSize);
+  //   } else if (item.status === Status.TO_DO) {
+  //     return Workorderstyles.statusToDotxt(fontSize);
+  //   } else {
+  //     return Workorderstyles.statusHoldtxt(fontSize);
+  //   }
+  // };
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -134,31 +129,9 @@ const WoList = ({item, params, navigation}) => {
     networkConnection();
   }, [networkConnection]);
   const showPdfFun = async data => {
-    // const res = await getWorkorderAttachments(
-    //   data.id,
-    //   data.workorder_step_id,
-    //   data.workorder_workflow_id,
-    //   data.customer_id,
-    //   data.workorder_id,
-    //   data.equipment_id,
-    //   data.created_by,
-    // );
-    // if (res.success) {
-    //   if (res.data.file_type.includes(Strings.PDF)) {
-    //     SubNavigation({
-    //       to: PDFVIEW,
-    //       params: {
-    //         uri: res.data?.attachment,
-    //         file_type: res.data?.file_type,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   } else {
     FileViewer.open(data?.file_path)
       .then(() => {})
       .catch(error => {});
-    //   }
-    // }
   };
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -177,22 +150,17 @@ const WoList = ({item, params, navigation}) => {
 
             let res = await fetchSingeResultSet(filteredData);
 
-            // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
-            // Handle case when there are no results
           }
         },
-        (_, error) => {
-          // Handle SQL error
-        },
+        (_, error) => {},
       );
     });
   }, []);
 
   React.useEffect(() => {
     selectassignment();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectassignment]);
 
   const selectassignment = () => {
@@ -205,7 +173,6 @@ const WoList = ({item, params, navigation}) => {
             const data = rows.raw();
 
             setwoScheduledDate(data[0]);
-            // resolve(data);
           },
           (_, error) => {
             reject(error);
@@ -301,7 +268,9 @@ const WoList = ({item, params, navigation}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, [item?.id]);
+
+    setTagsArr(item?.tags);
+  }, [item?.id, item?.tags]);
 
   const shareOptionModalFun = async item => {
     const User = await getUserFromStorageAsync('EmpID');
@@ -317,9 +286,9 @@ const WoList = ({item, params, navigation}) => {
 
     const Url =
       AZURE_SHAREURL +
-      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
 
-    setShareURL(Url);
+    http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
   return (
@@ -363,11 +332,12 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
                   #{item?.id}
-                  {/* #{item?.interfacenumber} */}
                 </Text>
               </View>
 
-              <View style={Workorderstyles.mBordView}>
+              <View
+                style={Workorderstyles.mBordView}
+                pointerEvents={item.status === 'Completed' ? 'none' : 'auto'}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     onPress={() => {
@@ -413,6 +383,7 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
+                    marginTop: 4,
                     // width: 80,
                   }}>
                   <CustomText
@@ -455,18 +426,38 @@ const WoList = ({item, params, navigation}) => {
               />
             </View>
 
+            {item?.Customer?.address?.zip && (
+              <View style={Workorderstyles.addressView}>
+                <CustomText
+                  txtStyle={Workorderstyles.reqDate(fontSize)}
+                  text={`${
+                    item?.Customer?.address?.zip
+                      ? `${item.Customer.address.zip}, `
+                      : ''
+                  }`}
+                />
+              </View>
+            )}
+
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={woScheduledDate?.scheduled}
-                  />
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                       .format('h:mm A')
                       .replace(':00', '')}
+                  />
+                  <View>
+                    <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                  </View>
+                  <CustomText
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
+                    // text={woScheduledDate?.scheduled}
+                    text={moment(
+                      woScheduledDate?.scheduled,
+                      'YYYY-MM-DD',
+                    ).format('MM/DD/YYYY')}
                   />
                 </View>
               </View>
@@ -524,9 +515,8 @@ const WoList = ({item, params, navigation}) => {
               <View>
                 <ScrollView
                   contentContainerStyle={{flexGrow: 1}}
-                  horizontal={false} // Allows vertical scrolling
-                  showsVerticalScrollIndicator={false} // Hide the scroll indicator
-                >
+                  horizontal={false}
+                  showsVerticalScrollIndicator={false}>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -702,7 +692,6 @@ const WoList = ({item, params, navigation}) => {
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(item?.attachments?.slice(6), 6).map(
                       (chunk, rowIndex) => {
-                        // Calculate the starting index for the current row
                         const startIndex = 6 + rowIndex * 6;
 
                         return (
