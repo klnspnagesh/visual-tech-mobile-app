@@ -142,6 +142,8 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'kjhvgj999t');
+
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -269,6 +271,7 @@ const WorkFlowSteps = ({
   const uuid_id = Uuid();
   // const uuid_id = useUuid();
   // const isConnected = useIsConnected();
+  console.log(localdbnotes, 'kjhvgj999t');
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -1956,6 +1959,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -1967,7 +1972,6 @@ const WorkFlowSteps = ({
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
-                        sono={sono}
                       />
                     )}
                   />
@@ -3304,6 +3308,8 @@ const WorkFlowSteps = ({
                       <WorkflowNoteItem
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -3675,6 +3681,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4047,6 +4055,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4347,6 +4357,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -4758,6 +4770,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -5091,6 +5105,8 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
+                        sono={sono}
+                        note_id={item?.note_id ? item?.note_id : item?.id}
                         // params={route.params}
                         action={false}
                         refresh={isFocused}
@@ -5492,6 +5508,8 @@ const WorkFlowSteps = ({
                         // />
                         <WorkflowNoteItem
                           item={item}
+                          sono={sono}
+                          note_id={item?.note_id ? item?.note_id : item?.id}
                           // params={route.params}
                           action={false}
                           refresh={isFocused}

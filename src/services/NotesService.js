@@ -66,9 +66,29 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
+    console.log(
+      id,
+      wo,
+      sono,
+      type,
+      inpObj,
+      cutomerFlag,
+      customerId,
+      identifier,
+      uuid,
+      isConnected,
+      flag,
+      item,
+      noteId_url,
+      refType,
+      refId,
+      '999ghgjhgj',
+    );
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
-    const noteID_exit = noteId_url ? noteId_url : 0;
+    const noteID_exit = item?.notes?.workorder_workflow_step_notes[0]?.note_id
+      ? item?.notes?.workorder_workflow_step_notes[0]?.note_id
+      : 0;
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
@@ -81,7 +101,8 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-
+    console.log(requestUrl, 'requestqrl999t');
+    console.log(obj, 'requestqrl999t');
     await insertTransactionFun(
       'Notes',
       // id !== 0 && id !== null && id !== undefined
@@ -162,7 +183,18 @@ export const addWorkFlowNotesAsync = async (
       return resJson;
     } else {
       // Offline mode
-
+      console.log(
+        sono,
+        inpObj,
+        transId[0].transaction_id,
+        identifier,
+        customerId,
+        uuid,
+        id,
+        referenceType,
+        referenceId,
+        'inputdata',
+      );
       const res = await offlinenote(
         sono,
         inpObj,
@@ -174,6 +206,7 @@ export const addWorkFlowNotesAsync = async (
         referenceType,
         referenceId,
       );
+      console.log(res, 'ooflline');
       return res;
     }
   } catch (error) {}

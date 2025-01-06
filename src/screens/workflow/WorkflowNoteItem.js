@@ -33,6 +33,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const WorkflowNoteItem = ({
   item,
+  sono,
   stepItem,
   params,
   action,
@@ -47,7 +48,7 @@ const WorkflowNoteItem = ({
   removeNoteForStep,
   EsLintIssue,
   editNoteForStepSoftReload,
-  sono,
+  note_id,
 }) => {
   console.log(sono,"direct999t")
   const {fontSize, iconSize} = useFontSize();
@@ -60,6 +61,7 @@ const WorkflowNoteItem = ({
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const [techname, settechName] = React.useState('');
+  console.log(params, 'fctyguhijk9999', note_id);
 
   const navigation = useNavigation();
 
@@ -124,6 +126,7 @@ const WorkflowNoteItem = ({
               params: {
                 ...params,
                 item: newItem,
+                note_id: note_id,
                 flag: false, // Add flag: true to params
                 isDetailsNotes: isDetailsNotes,
                 navigateTwoStop: true,
@@ -132,6 +135,13 @@ const WorkflowNoteItem = ({
                 when: when,
                 isWorkflows: true,
                 sono:sono,
+                // sono: item?.work_order_id
+                //   ? item?.work_order_id
+                //   : item?.wrk_ord_nbr
+                //   ? item?.wrk_ord_nbr
+                //   : sono
+                //   ? sono
+                //   : '',
                 customerName: 'WorkflowStep',
                 editNoteForStepSoftReload: editNoteForStepSoftReload,
               },
@@ -254,7 +264,7 @@ const WorkflowNoteItem = ({
         referenceType={item?.reference_type}
         // workOrderWorkflowId={item?.workorder_workflow_id}
         // workOrderStepId={item?.workorder_step_id}
-        noteId={item?.note_id}
+        noteId={note_id}
         removeNoteForStep={removeNoteForStep}
       />
     </View>
