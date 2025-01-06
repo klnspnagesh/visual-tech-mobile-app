@@ -381,7 +381,7 @@ const woresponse = async sono => {
 
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, woworkflowitem.workflow_id),
+          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,

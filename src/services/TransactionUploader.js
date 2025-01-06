@@ -181,6 +181,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
+
     if (transactions[0].table_name === 'Notes') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -191,11 +192,9 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         reference_type: 0,
         data: jsonData,
       };
-      (clientUuid = await transactions[0].client_id),
-        (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add Notes'
-            : 'Edit Notes');
+      // eslint-disable-next-line no-sequences
+      clientUuid = await transactions[0].client_id,
+      transType = transactions[0].transaction_type === 'Add' ? 'Add Notes' : 'Edit Notes';
     } else if (transactions[0].table_name === 'work_order') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
@@ -273,26 +272,41 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             transactions[0].transaction_type === 'Add'
             ? 'Add step complete'
             : 'Edit step complete');
+    } else if (transactions[0].table_name === 'Notes Delete') {
+      clientUuid = await transactions[0].client_id,
+      transType = transactions[0].transaction_type === 'Delete'
+    ? 'Notes Delete'
+    : 'Unknown Action';
     } else {
     }
+    const apiMethod = transType === 'Notes Delete' ? APIMETHODS.DELETE : APIMETHODS.POST;
 
-    const response = await fetch(transactions[0].request_uri, {
-      method: APIMETHODS.POST,
+    const fetchOptions = {
+      method: apiMethod,
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `${BEARER_VALUE} ${token}`,
       },
-      body: JSON.stringify(bodyData),
-    });
+    };
+
+    if (apiMethod !== APIMETHODS.DELETE) {
+      fetchOptions.body = JSON.stringify(bodyData);
+    }
+
+    const response = await fetch(transactions[0].request_uri,fetchOptions);
 
     if (!response.ok) {
       throw new Error(
         `Failed to upload transaction with ID: ${transactions[0].transaction_id}`,
       );
     }
-
+    console.log(bodyData,"kkkk999ttt")
+    console.log(transType,"kkkk999ttt")
+    console.log(clientUuid,"kkkk999ttt")
     const result = await response.json();
+    console.log(result,"kkkk999ttt")
+
 
     // GconsoleLog('Transaction uploaded successfully:', result);
 

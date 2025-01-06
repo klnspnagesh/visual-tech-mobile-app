@@ -39,7 +39,7 @@ import {
 } from '../../../components/organisms/CompressFunction';
 import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Uuid} from '../../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
@@ -106,6 +106,7 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
+    const uuidNo = await generateUuidGlobal();
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -181,6 +182,7 @@ const AttachPickerModal = ({
       //     ? base64Content_original?.base64_original
       //     : '',
       // };
+
       const inpObj = {
         file_type: item?.type,
         filename: selectedStep?.workorder_step_id + '_' + item.name,
@@ -191,8 +193,8 @@ const AttachPickerModal = ({
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
-        uuid_uuid: uuid_id,
-        id: uuid_id,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
         isConnected: isConnected,
       };
 

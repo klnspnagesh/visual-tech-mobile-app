@@ -152,7 +152,7 @@ const CreateEquipment = ({route, navigation}) => {
     ) {
       return;
     }
-    createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    await createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
   const createEquipFun = React.useCallback(

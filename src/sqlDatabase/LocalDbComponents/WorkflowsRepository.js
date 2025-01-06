@@ -454,6 +454,36 @@ export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => 
 };
 
 
+export const updateStepCompleteOffline = async (data) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      (tx) => {
+        if (data?.work_order_workflow_step_id) {
+          tx.executeSql(
+            `UPDATE work_order_workflow_step 
+             SET content_note = ?, step_complete = ?, choice_result = ? 
+             WHERE work_order_workflow_step_id = ?`,
+            [data.content_note, true, data.choice_result, data.work_order_workflow_step_id],
+            (_, resultSet) => {
+              console.log(`Updated row with work_order_workflow_step_id: ${data.work_order_workflow_step_id}`);
+            },
+            (_, error) => console.error(`Error updating row:`, error),
+          );
+        } else {
+          console.log("No work_order_workflow_step_id provided, skipping update.");
+        }
+      },
+      (error) => reject(error),
+      () => {
+        resolve(true); // Resolve after the transaction is complete
+      },
+    );
+  });
+};
+
+
+
+
 
 
 export const getAllWorkOrderSteps = async work_order_workflow_id => {
