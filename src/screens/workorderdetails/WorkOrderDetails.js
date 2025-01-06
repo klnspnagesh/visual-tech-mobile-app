@@ -8,6 +8,7 @@ import {
   FlatList,
   Linking,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -81,6 +82,7 @@ import OverlayLoader from '../../utils/OverlayLoader';
 import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {RefreshControl} from 'react-native';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -168,6 +170,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+
+  const [AddEditNoteModal, setAddEditNoteModal] = React.useState(false);
+
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
@@ -404,6 +410,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
 
@@ -1299,6 +1308,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
+                          {/* <TouchableOpacity
+                            onPress={() => {
+                              setNoteModalVisible(!isNoteModalVisible); // Open modal
+                            }}>
+                            <Text style={{marginTop: 5, marginRight: 4}}>
+                              HI
+                            </Text>
+                          </TouchableOpacity> */}
                           <TouchableOpacity
                             onPress={() => {
                               SubNavigation({
@@ -1553,12 +1570,20 @@ const WorkOrderDetails = ({route, navigation}) => {
             techItem={WoTechinicians}
             selectedId={techId}
             woId={sono}
-            // customerName={custName}
-            // customerdesc={CustDesc}
-            // custNo={CustNo}
-            // Phone={custPhone}
-            // latitude={latitude}
-            // longitude={longitude}
+          />
+
+          <AddEditNoteNewModal
+            // propsNote={() => setAddEditNoteModal(false)}
+            // props3={AddEditNoteModal}
+
+            NoteModalVisible={isNoteModalVisible}
+            // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+            handleNoteModal={toggleModal}
+            //  technicianName={techName}
+            //  techItem={WoTechinicians}
+            //  selectedId={techId}
+            //  woId={sono}
+            //  deleteTechFormDetails={deleteTechFormDetails}
           />
 
           <AddMemoryBoardNote

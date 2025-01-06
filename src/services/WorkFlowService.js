@@ -204,11 +204,11 @@ export const PostAttachMediaAsync = async inpObj => {
 // };
 
 export const UpdateWorkorderstep = async inpObj => {
-  console.log(inpObj,"content999t")
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
+    const requestUrl =
+      DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
       workorder_step_id: inpObj.workorder_step_id,
@@ -217,9 +217,6 @@ export const UpdateWorkorderstep = async inpObj => {
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
-
-  console.log(UpdatedObject,"content999t")
-
 
     await insertTransactionFun(
       'step complete',
@@ -246,9 +243,8 @@ export const UpdateWorkorderstep = async inpObj => {
         JSON.stringify(UpdatedObject),
       )
       .then(resp => resp.json())
-      .then(async(resJson) => {
+      .then(async resJson => {
         if (resJson.success === true) {
-          console.log(resJson,"content999t");
           await UpdateTransactionFun(
             resJson?.data !== null ? true : false,
             inpObj?.workorder_step_id,
@@ -256,14 +252,12 @@ export const UpdateWorkorderstep = async inpObj => {
             JSON.stringify(resJson?.data),
           );
         } else {
-          console.log(`Failed to update step completed to the server with stepId:${inpObj.workorder_step_id}`);
         }
         return resJson;
       });
     return res;
   } catch (error) {}
 };
-
 
 export const deleteWorkFlowAsync = async (
   workflow_id,
@@ -1279,7 +1273,6 @@ export const getEquipmentLibrary = async equipmentId => {
 //       type: type ? type : 0,
 //     };
 
-
 //     await insertTransactionFun(
 //           'step complete',
 //           'Add',
@@ -1327,17 +1320,15 @@ export const getEquipmentLibrary = async equipmentId => {
 //   }
 // };
 
-
-export const workflowUpDateStep = async (woWorkflowid, wostepId, type, uuid) => {
+export const workflowUpDateStep = async (
+  woWorkflowid,
+  wostepId,
+  type,
+  uuid,
+) => {
   if (!type) {
-    console.log('Type is not true; please complete the  remaining steps ');
     return;
   }
-
-  console.log(woWorkflowid, 'stepsCompleterail');
-  console.log(wostepId, 'stepsCompleterail');
-  console.log(type, 'stepsCompleterail');
-  console.log(uuid, 'stepsCompleterail');
 
   try {
     await addTransactionInUUID('', uuid);
@@ -1377,9 +1368,8 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type, uuid) => 
         },
         JSON.stringify(updateStepobj),
       )
-      .then((resp) => resp.json())
-      .then(async (resJson) => {
-        console.log(resJson, 'stepscompleteResult999t');
+      .then(resp => resp.json())
+      .then(async resJson => {
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
@@ -1388,16 +1378,12 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type, uuid) => 
             JSON.stringify(resJson),
           );
         } else {
-          console.log(`Failed to update step completed to the server with stepId:${wostepId}`);
         }
         return resJson;
       });
     return res;
-  } catch (error) {
-    console.log(error, ' error in Api call stepscomplete');
-  }
+  } catch (error) {}
 };
-
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {
   return new Promise((resolve, reject) => {

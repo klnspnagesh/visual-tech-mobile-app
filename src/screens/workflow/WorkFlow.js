@@ -297,7 +297,6 @@ const WorkFlow = ({
 
   EsLintIssues && rerender;
   // const handleCheckbox = item => {
-  //   console.log(item, 'linek267');
   //   let AttachContentRules = [];
   //   if (
   //     item.note_required === 1 &&
@@ -369,7 +368,7 @@ const WorkFlow = ({
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
-    console.log(item, 'line226');
+
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&

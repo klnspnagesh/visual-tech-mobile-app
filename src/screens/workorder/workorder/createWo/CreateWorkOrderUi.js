@@ -65,6 +65,9 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 const AI_ICON = require('../../../../assets/Images/AI.png');
 
+let previousDate = new Date();
+let previousTime = new Date();
+
 const CreateWorkOrderUi = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -103,6 +106,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  // const [previousDate, setPreviousDate] = React.useState(new Date());
+  // const [previousTime, setPreviousTime] = React.useState(new Date());
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
@@ -572,6 +577,8 @@ WHERE wo.work_order_id = ?`,
       // selectedDate: formattedDate,
       scheduled: formattedDate,
     });
+    previousDate = date;
+    // setPreviousDate(date);
     handleDatePickerModal();
   };
 
@@ -587,6 +594,8 @@ WHERE wo.work_order_id = ?`,
       // selectedTime: formattedTime,
       scheduled_time: formattedTime,
     });
+    previousTime = date;
+    // setPreviousTime(date);
     handleTimePickerModal();
   };
 
@@ -1921,12 +1930,15 @@ WHERE wo.work_order_id = ?`,
         isVisible={datePickerStatus}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
+        date={new Date(previousDate)}
+        // date={workOrderData?.scheduled ? workOrderData?.scheduled : new Date()}
         // maximumDate={maxDate}
         onCancel={() => handleDatePickerModal()}
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
         mode={'time'}
+        date={new Date(previousTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}
       />

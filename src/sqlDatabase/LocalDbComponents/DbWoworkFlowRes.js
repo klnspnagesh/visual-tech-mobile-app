@@ -105,11 +105,19 @@ export const getRequiredNonCompletedWorkflowSteps = (
   stepChoice,
   steprequired,
 ) => {
+  // 'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? or step.note_required=? or step.image_required=? ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
-        [sono, work_order_workflow_id, stepChoice, steprequired],
+        'SELECT * FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id = ? AND wostep.work_order_workflow_id = ? AND wostep.step_complete = ? AND (step.step_required = ? OR step.note_required = ? OR step.image_required = ?) ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
+        [
+          sono,
+          work_order_workflow_id,
+          stepChoice,
+          steprequired,
+          steprequired,
+          steprequired,
+        ],
         (_tx, RES) => {
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {

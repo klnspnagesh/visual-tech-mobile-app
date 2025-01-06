@@ -22,17 +22,22 @@ import {
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
 import {shareFun} from '../../../services/WorkOrderService';
-import {Status, TAGSEARCH} from '../../../utils/constants';
+import {AZURE_SHAREURL, Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+import CryptoJS from 'crypto-js';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -58,6 +63,8 @@ const WorkFlowHeaderModal = ({
     React.useState(false);
   const [enableInstructions, setenableInstructions] = React.useState(false);
   const [showOpenSteps, setShowOpenSteps] = React.useState(false);
+  const [shareURL, setShareURL] = React.useState('');
+  const [sharingModal, setSharingModal] = React.useState(false);
   EsLintIssues && handleClick;
   const handleClick = () => {
     // SetAddWorkFlowModalVisible(true);
@@ -76,7 +83,7 @@ const WorkFlowHeaderModal = ({
   const handleShowOpenSteps = async () => {
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
 
   React.useEffect(() => {
@@ -89,6 +96,27 @@ const WorkFlowHeaderModal = ({
       setenableInstructions(false);
     }
   }, [title]);
+
+  const shareOptionModalFun = async item => {
+    const User = await getUserFromStorageAsync('EmpID');
+    const Password = await getUserFromStorageAsync('pswd');
+    const Company = await getUserFromStorageAsync('companyId');
+
+    const secretKeyforPin = '1234';
+    const encryptedPin = CryptoJS.AES.encrypt(
+      Password,
+      secretKeyforPin,
+    ).toString();
+
+    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
+    const Url =
+      AZURE_SHAREURL +
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
+
+    http: setShareURL(Url);
+    setSharingModal(!sharingModal);
+  };
 
   return (
     <View>
@@ -171,7 +199,8 @@ const WorkFlowHeaderModal = ({
 
                 <TouchableOpacity
                   onPress={() => {
-                    shareFun(item);
+                    shareOptionModalFun(item);
+                    // shareFun(item);
                     handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
@@ -226,6 +255,19 @@ const WorkFlowHeaderModal = ({
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
+      />
+      {/* <AddWorkFlowModal
+        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
+        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        navigation={navigation}
+        route={route}
+      /> */}
     </View>
   );
 };

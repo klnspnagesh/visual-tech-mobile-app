@@ -31,7 +31,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPIN} from '../../utils/constants';
+import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -77,7 +77,7 @@ const LogoutModal = ({
       //     StackActions.replace('Authpage', '')
       // )
       SubNavigation({
-        to: Strings.AUTHPAGE,
+        to: ENTERPASSCODE,
         params: '',
         navigation: navigation,
       });

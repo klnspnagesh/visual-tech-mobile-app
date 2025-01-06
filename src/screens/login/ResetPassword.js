@@ -20,11 +20,16 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Loginstyles from './LoginStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
+import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {AZURE_SHAREURL, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {
+  AZURE_SHAREURL,
+  BOTTOM_TAB_NAVIGATION,
+  Varaitions,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {Buffer} from 'buffer';
 
 const ResetPassword = ({navigation}) => {
@@ -343,7 +348,19 @@ const ResetPassword = ({navigation}) => {
           {renderSubmitContent()}
 
           <View>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            <TouchableOpacity
+              onPress={() => {
+                try {
+                  SubNavigation({
+                    to: BOTTOM_TAB_NAVIGATION,
+                    params: '',
+                    navigation: navigation,
+                  });
+                } catch (error) {
+                  console.error('Error in navigation:', error);
+                  // Optionally, show a toast or alert to inform the user of the error
+                }
+              }}>
               <CustomText
                 txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
                 text={Strings.CANCEL}
