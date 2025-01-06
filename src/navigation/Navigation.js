@@ -39,6 +39,7 @@ import {
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
   RESET_PASSWORD,
+  ENTERPASSCODE,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -79,41 +80,37 @@ import CurrentMembers from '../screens/workorder/workorder/createWo/CurrentMembe
 import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerContacts';
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
+import EnterPassCode from '../screens/login/EnterPassCode';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
 
+  const [storedPassCode, setstoredPassCode] = React.useState('');
+
+  React.useEffect(() => {
+    PassCodeChecking();
+  }, []);
+
+  const PassCodeChecking = async () => {
+    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+    setstoredPassCode(storedPassCode);
+  };
+
   return (
     <Stack.Navigator>
-      {hasPin === true && usePasswordLogin === true ? (
+      {storedPassCode?.length > 0 ? (
         <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
+          // name={ENTERPIN}
+          // component={EnterPin}
+          name={ENTERPASSCODE}
+          component={EnterPassCode}
           options={{
             headerShown: false,
           }}
         />
-      ) : hasPin === false && usePasswordLogin === true ? (
-        <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : hasPin === true && usePasswordLogin === false ? (
-        <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : null}
-
-      {usePasswordLogin === true && hasPin === false ? (
+      ) : (
         <Stack.Screen
           name={LOGIN}
           component={Login}
@@ -121,15 +118,7 @@ const AuthStack = () => {
             headerShown: false,
           }}
         />
-      ) : usePasswordLogin === false && hasPin === false ? (
-        <Stack.Screen
-          name={LOGIN}
-          component={Login}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : null}
+      )}
 
       <Stack.Screen
         name={FORGET_PASSWORD}

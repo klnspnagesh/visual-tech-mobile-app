@@ -50,6 +50,7 @@
     "react-native-blob-util": "^0.19.1",
     "react-native-camera": "^4.2.1",
     "react-native-compressor": "^1.8.17",
+    "react-native-confirmation-code-field": "^7.4.0",
     "react-native-datepicker": "^1.7.2",
     "react-native-device-info": "^10.7.0",
     "react-native-document-picker": "^9.0.1",

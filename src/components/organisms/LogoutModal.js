@@ -30,7 +30,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPIN} from '../../utils/constants';
+import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
@@ -52,7 +52,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 
     if (hasPin && usePasswordLogin) {
       SubNavigation({
-        to: ENTERPIN,
+        to: ENTERPASSCODE,
         params: '',
         navigation: navigation,
       });

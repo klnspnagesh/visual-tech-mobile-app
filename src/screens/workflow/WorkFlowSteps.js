@@ -612,7 +612,7 @@ const WorkFlowSteps = ({
     setvideoModalVisible(false);
 
     // if (checkStepRules(item)) {
-    //   console.log(item, 'linetestttt');
+
     //   updateStepComplete(item?.workorder_step_id, false);
     //   item.step_complete = 1;
     // }

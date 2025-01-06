@@ -178,14 +178,18 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: Colors.blue7,
+    backgroundColor: '#E9EBEC',
+    // backgroundColor: Colors.blue7,
+    borderWidth: 1,
+    borderColor: 'black',
     height: 35,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
   },
   textStyle: {
-    color: Colors.white,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),

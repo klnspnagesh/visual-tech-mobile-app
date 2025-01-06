@@ -99,23 +99,23 @@ const EnterPin = ({navigation, route}) => {
     getUserId();
   }, []);
 
-  useEffect(() => {
-    resetPinCodeInternalStates();
-    setAttempts(0);
-  }, [isFocused]);
+  // useEffect(() => {
+  //   resetPinCodeInternalStates();
+  //   setAttempts(0);
+  // }, [isFocused]);
 
-  useEffect(() => {
-    const handleOrientationChange = () => {
-      setIsLandscape(
-        Dimensions.get('window').width > Dimensions.get('window').height,
-      );
-    };
+  // useEffect(() => {
+  //   const handleOrientationChange = () => {
+  //     setIsLandscape(
+  //       Dimensions.get('window').width > Dimensions.get('window').height,
+  //     );
+  //   };
 
-    Dimensions.addEventListener('change', handleOrientationChange);
-    return () => {
-      Dimensions.removeEventListener('change', handleOrientationChange);
-    };
-  }, []);
+  //   Dimensions.addEventListener('change', handleOrientationChange);
+  //   return () => {
+  //     Dimensions.removeEventListener('change', handleOrientationChange);
+  //   };
+  // }, []);
 
   const refreshTokenFunction = async () => {
     try {
