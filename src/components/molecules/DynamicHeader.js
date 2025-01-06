@@ -78,6 +78,7 @@ const DynamicHeader = ({
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
+
   const {resetState} = useTabData();
   let orientation;
 

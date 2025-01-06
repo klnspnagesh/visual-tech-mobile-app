@@ -194,6 +194,7 @@ export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
+export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Details';

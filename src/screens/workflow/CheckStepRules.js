@@ -15,6 +15,7 @@ export const checkStepRules = (
       // child => checkStepRules(child, false) && child.step_complete === 1,
       child => child.step_complete === 1,
     );
+
     childrenStepCheck === true
       ? updateStepComplete(item?.workorder_step_id, false)
       : updateStepComplete(item?.workorder_step_id, true);

@@ -14,6 +14,7 @@ import {
 import {
   EMP_NAME,
   ENTERPIN,
+  ENTERPASSCODE,
   FORGET_PASSWORD,
   RESET_PASSWORD,
   settingsTechName,
@@ -128,7 +129,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const hasPinApp = await hasUserSetPinCode();
     if (hasPinApp) {
       SubNavigation({
-        to: ENTERPIN,
+        to: ENTERPASSCODE,
         params: Strings.PINMANAGER,
         navigation: navigation,
       });
@@ -327,7 +328,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 27-12-2024 Final APK
+                    App Version : 03-01-2025 V1
                   </Text>
                 </View>
               </View>

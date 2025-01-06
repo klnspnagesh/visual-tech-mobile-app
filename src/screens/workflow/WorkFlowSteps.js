@@ -612,7 +612,7 @@ const WorkFlowSteps = ({
     setvideoModalVisible(false);
 
     // if (checkStepRules(item)) {
-    //   console.log(item, 'linetestttt');
+
     //   updateStepComplete(item?.workorder_step_id, false);
     //   item.step_complete = 1;
     // }
@@ -670,7 +670,6 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = (item, text, extra) => {
-    console.log('callingiiiiiiiiiiii');
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
@@ -1325,20 +1324,7 @@ const WorkFlowSteps = ({
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
       // Open the updated PDF with the "Open with" dialog
-      // await FileViewer.open(filePath);
-      console.log('PDF updated successfully:', filePath);
-      SubNavigation({
-        to: 'pdfViewer',
-        params: {
-          filePath: filePath,
-          // field_values: response.data[0]?.field_values,
-          workorder: sono,
-          workflow_step_id: stepId,
-          workorder_workflow: woworkflowId,
-          workflow_id: workFlowId,
-        },
-        navigation: navigation,
-      });
+      await FileViewer.open(filePath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {

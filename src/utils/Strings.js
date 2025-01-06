@@ -476,6 +476,7 @@ export default {
   INVALID_TEXT: 'Invalid Pin. Please try again.',
   REMAINING: 'Remaining',
   PIN_MANAGER: 'PinManager',
+  PASSCODE: 'PassCode',
 
   //LOGOUT MODAL
   CONFIRM: 'Confirm',
