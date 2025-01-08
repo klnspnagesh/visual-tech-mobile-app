@@ -23,6 +23,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
+  ENTERPASSCODE,
   ENTERPIN,
   FORGET_PASSWORD,
   TOKEN_EXP_TIME,
@@ -230,7 +231,10 @@ const Login = ({navigation, EsLintIssues}) => {
             );
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
-
+            await saveUserInLocalStorageAsync(
+              res?.data?.email,
+              Strings.TECHEMAIL,
+            );
             await saveUserInLocalStorageAsync(
               res?.data?.viewLimit,
               Strings.VIEWLIMIT,
@@ -395,7 +399,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       onPress={() => {
                         handleHideResetPin();
                         SubNavigation({
-                          to: ENTERPIN,
+                          to: ENTERPASSCODE,
                           params: '',
                           navigation: navigation,
                         });

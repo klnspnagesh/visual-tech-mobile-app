@@ -136,33 +136,33 @@ const CreateContactModal = ({
 
     let isValid = true;
 
-    // // Validate First Name
-    // if (firstName.trim() === '') {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     FirstNamErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     FirstNamErr: false,
-    //   }));
-    // }
+    // Validate First Name
+    if (firstName.trim() === '') {
+      setvalidationErrors(prev => ({
+        ...prev,
+        FirstNamErr: true,
+      }));
+      isValid = false;
+    } else {
+      setvalidationErrors(prev => ({
+        ...prev,
+        FirstNamErr: false,
+      }));
+    }
 
-    // // Validate Last Name
-    // if (lastName.trim() === '') {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     LastNamErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     LastNamErr: false,
-    //   }));
-    // }
+    // Validate Last Name
+    if (lastName.trim() === '') {
+      setvalidationErrors(prev => ({
+        ...prev,
+        LastNamErr: true,
+      }));
+      isValid = false;
+    } else {
+      setvalidationErrors(prev => ({
+        ...prev,
+        LastNamErr: false,
+      }));
+    }
 
     if (description.trim() === '') {
       setvalidationErrors(prev => ({
@@ -300,12 +300,8 @@ const CreateContactModal = ({
       );
 
       setNewContact(custdata);
+      resetFields();
 
-      setFirstName('');
-      setLastName('');
-      setPhNum('');
-      setEmail('');
-      setdescription('');
       closeModalAndNavigateBack();
     } catch (error) {
       console.error('Error during save operation:', error);
@@ -364,7 +360,24 @@ const CreateContactModal = ({
     setPhNum('');
     setEmail('');
     setdescription('');
+    setvalidationErrors({
+      FirstNamErr: false,
+      LastNamErr: false,
+      PhoneErr: false,
+      EmailErr: false,
+      descriptionErr: false,
+    });
   };
+
+  // const resetErrFields = () => {
+  //   setvalidationErrors({
+  //     FirstNamErr: false,
+  //     LastNamErr: false,
+  //     PhoneErr: false,
+  //     EmailErr: false,
+  //     descriptionErr: false,
+  //   });
+  // };
 
   return (
     <View>

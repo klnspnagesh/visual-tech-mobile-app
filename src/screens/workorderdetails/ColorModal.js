@@ -8,6 +8,8 @@ import {
   Text,
   TextInput,
   Image,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -32,6 +34,7 @@ import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
+import DeviceInfo from 'react-native-device-info';
 
 const ColorModal = ({
   handlecolorModal,
@@ -57,7 +60,7 @@ const ColorModal = ({
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
-  // const [errTxt, setErrTxt] = React.useState('');
+  const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setInternetConnection] = React.useState(true);
@@ -66,8 +69,26 @@ const ColorModal = ({
     setOldColor(color);
   };
 
+  const generateUuid = async () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    let res = await DeviceInfo.getUniqueId();
+    // UUID format: device id, dd-mm-yy, hr-min-sec
+    if (Platform.OS === 'ios') {
+      res = res.replace(/-/g, '');
+    }
+    return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+  };
+
   const handleSaveColor = async () => {
+    setIsTagSaving(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
 
@@ -176,10 +197,14 @@ const ColorModal = ({
         ) {
           await handleSuccessCase(res?.data);
         }
-      } catch (err) {}
+        setIsTagSaving(false);
+      } catch (err) {
+        setIsTagSaving(false);
+      }
     } else {
       setisvalid(true);
       seterrTxt(error);
+      setIsTagSaving(false);
     }
     title && setOldColor(Colors.gray_7);
   };
@@ -190,6 +215,7 @@ const ColorModal = ({
     setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
+    setIsTagSaving(false);
   };
 
   return (
@@ -287,12 +313,18 @@ const ColorModal = ({
                     onClick={handleCancelColor}
                   />
 
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveColor}
-                  />
+                  {isTagSaving ? (
+                    <View style={styles.saveButton}>
+                      <ActivityIndicator size={'small'} color={Colors.white} />
+                    </View>
+                  ) : (
+                    <CustomButton
+                      btnStyle={styles.saveButton}
+                      text={Strings.SAVE}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={handleSaveColor}
+                    />
+                  )}
                 </View>
               </View>
             </View>

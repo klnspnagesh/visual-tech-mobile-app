@@ -83,7 +83,12 @@ export const addWorkFlowNotesAsync = async (
 
     await insertTransactionFun(
       'Notes',
-      flag ? 'Add' : 'Edit',
+      // id !== 0 && id !== null && id !== undefined
+      //   ? 'Edit'
+      //   : flag
+      //   ? 'Add'
+      //   : 'Edit',
+      noteID_exit ? 'Edit' : 'Add' ,
       id, // Zero
       false,
       uuid, // Client-UUID

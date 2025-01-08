@@ -194,6 +194,7 @@ export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
+export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Details';
@@ -740,6 +741,7 @@ export const transactionType = {
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
+  TYPE_ADD_STEP_COMPLETE: 'Add step complete',
 };
 
 export const transactionTypePriority = {

@@ -1,4 +1,5 @@
 import {
+  Alert,
   Modal,
   StyleSheet,
   Text,
@@ -7,22 +8,36 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import React from 'react';
-import {alignProps, ModalPositions} from '../../../../utils/Values';
-import {SelectDateModalStyles} from './SelectDateModalStyles';
+import React, {useState} from 'react';
+import {
+  alignProps,
+  FontsFamily,
+  FontsValues,
+  increaseIconSize,
+  ModalPositions,
+} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import QRGenerateModal from './QRGenerateModal';
 import {shareFun} from '../../../../services/WorkOrderService';
+import Clipboard from '@react-native-clipboard/clipboard';
+import Icon from 'react-native-vector-icons/MaterialIcons'; // Add your preferred icon library
+import CustomIcon from '../../../../components/atoms/CustomIcon';
+import {useFontSize} from '../../../../components/FontSizeContext';
+const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
-  const [qrModal, setQRModal] = React.useState(false);
-
+  const [qrModal, setQRModal] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
+  const {fontSize, iconSize} = useFontSize();
   const generateQRFun = () => {
     setQRModal(!qrModal);
   };
-  const generateCustomQRFun = () => {
-    setQRModal(!qrModal);
+
+  const handleCopyToClipboard = url => {
+    Clipboard.setString(url);
+    setIsCopied(true); // Update the state to show the icon
+    // Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
   };
 
   return (
@@ -37,10 +52,38 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           <TouchableWithoutFeedback>
             <View style={styles.mainView}>
               <View style={styles.modalView}>
-                {/* <Text style={styles.SharelinkTextinput}> {url}</Text> */}
-                <TextInput editable={false} style={styles.SharelinkTextinput}>
-                  {url}
-                </TextInput>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <View>
+                    <Text style={styles.textStyleHeading}>Share</Text>
+                  </View>
+
+                  <TouchableOpacity onPress={close}>
+                    <CustomIcon
+                      imageUrl={CloseImg}
+                      imageStyle={styles.closeImg(iconSize)}
+                    />
+                  </TouchableOpacity>
+                  {/* </View> */}
+                </View>
+                <View style={styles.copyContainer}>
+                  <TextInput
+                    editable={false}
+                    value={url}
+                    style={styles.SharelinkTextinput}
+                  />
+                  <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
+                    <Icon
+                      name={isCopied ? 'check-circle' : 'content-copy'}
+                      size={24}
+                      color={isCopied ? 'green' : 'black'}
+                      style={styles.clipboardIcon}
+                    />
+                  </TouchableOpacity>
+                </View>
                 <View style={styles.buttonsView}>
                   <TouchableOpacity
                     style={styles.btnView}
@@ -53,15 +96,6 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     <Text style={styles.textStyle}>Generate QR Code</Text>
                   </TouchableOpacity>
                 </View>
-                {/* <View style={{marginTop: 5}}>
-                  <TouchableOpacity
-                    style={styles.btnView}
-                    onPress={generateCustomQRFun}>
-                    <Text style={styles.textStyle}>
-                      Generate custom QR Code
-                    </Text>
-                  </TouchableOpacity>
-                </View> */}
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -106,12 +140,19 @@ const styles = StyleSheet.create({
     borderColor: Colors.black2,
     borderWidth: 1,
     borderRadius: 8,
-
-    // backgroundColor: Colors.bgColor,
-    width: '95%',
-    alignSelf: 'center',
+    width: '85%',
     height: 40,
     paddingLeft: 10,
+  },
+  copyContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '95%',
+    alignSelf: 'center',
+    marginVertical: 10,
+  },
+  clipboardIcon: {
+    marginLeft: 10,
   },
   buttonsView: {
     flexDirection: 'row',
@@ -121,13 +162,26 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: Colors.blue7,
+    backgroundColor: '#E9EBEC',
     height: 35,
+    borderWidth: 1,
+    borderColor: 'black',
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
   },
   textStyle: {
-    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
+
+  textStyleHeading: {
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: FontsValues.SEMIMEDIUM,
+    letterSpacing: 0.5,
+  },
+  closeImg: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+    marginLeft: 5,
+  }),
 });

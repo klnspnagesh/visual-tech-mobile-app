@@ -14,6 +14,7 @@ import {
 import {
   EMP_NAME,
   ENTERPIN,
+  ENTERPASSCODE,
   FORGET_PASSWORD,
   RESET_PASSWORD,
   settingsTechName,
@@ -50,6 +51,7 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import db from '../../sqlDatabase/SqliteMainDb';
+import EnterPassCode from '../../screens/login/EnterPassCode';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -128,7 +130,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const hasPinApp = await hasUserSetPinCode();
     if (hasPinApp) {
       SubNavigation({
-        to: ENTERPIN,
+        to: ENTERPASSCODE,
         params: Strings.PINMANAGER,
         navigation: navigation,
       });
@@ -204,6 +206,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <TouchableOpacity
                     // onPress={() => setchangePswdModalVisible(true)}>
                     onPress={() => {
+                      ModalVisible();
                       SubNavigation({
                         to: RESET_PASSWORD,
                         params: '',
@@ -326,7 +329,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 20-12-2024 V1
+                    App Version : 08-01-2025 Final
                   </Text>
                 </View>
               </View>

@@ -65,6 +65,9 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 const AI_ICON = require('../../../../assets/Images/AI.png');
 
+let previousDate = new Date();
+let previousTime = new Date();
+
 const CreateWorkOrderUi = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -103,6 +106,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  // const [previousDate, setPreviousDate] = React.useState(new Date());
+  // const [previousTime, setPreviousTime] = React.useState(new Date());
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
@@ -282,6 +287,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
+      setSpinnerSave(false);
       Alert.alert('Error creating work order. Please try again.');
     }
   };
@@ -428,7 +434,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const handleAddDateConfirm = date => {
     // const formattedDate = date.toLocaleDateString(); // Format the date if needed
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
-    console.log(formattedDate, 'line562');
+
     setSelectedDate(formattedDate);
     const updatedFields = getAddFields?.map((field, i) => {
       return i === selectedAddFieldDate?.index
@@ -572,12 +578,14 @@ WHERE wo.work_order_id = ?`,
       // selectedDate: formattedDate,
       scheduled: formattedDate,
     });
+    previousDate = date;
+    // setPreviousDate(date);
     handleDatePickerModal();
   };
 
   const handleTimeConfirm = date => {
     // const formattedTime = moment(date).format('hh:mm A');
-    const formattedTime = moment(date).format('HH:mm');
+    const formattedTime = moment(date).format('HH:mm A');
     setvalidationErrors(prevState => ({
       ...prevState,
       time_Err: false,
@@ -587,6 +595,8 @@ WHERE wo.work_order_id = ?`,
       // selectedTime: formattedTime,
       scheduled_time: formattedTime,
     });
+    previousTime = date;
+    // setPreviousTime(date);
     handleTimePickerModal();
   };
 
@@ -1296,7 +1306,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'work_order_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={getWoType}
-                            maxHeight={180}
+                            searchPlaceholder="Search Work Order Type"
+                            search={getWoType?.length > 5}
+                            maxHeight={250}
                             placeholder={
                               WorkOrderTypeObj?.work_order_type_code ||
                               createworkorderUI_keys.Select_WoType
@@ -1349,7 +1361,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'status'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={statusType}
-                            maxHeight={180}
+                            search={statusType?.length > 5}
+                            searchPlaceholder="Search Work Order Status"
+                            maxHeight={250}
                             placeholder={
                               StatusTypeObj?.status ||
                               createworkorderUI_keys.Select_WoStatus
@@ -1401,7 +1415,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'call_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={woCallType}
-                            maxHeight={180}
+                            search={woCallType?.length > 5}
+                            searchPlaceholder="Search Work Order Type"
+                            maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
                               createworkorderUI_keys.Select_WoCallType
@@ -1594,12 +1610,24 @@ WHERE wo.work_order_id = ?`,
                               }}
                             />
 
-                            <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                              Contacts
+                            <View style={{flexDirection: 'row', marginLeft: 5}}>
+                              <Text
+                                style={CreateWoUiStyles.headingText(fontSize)}>
+                                Contacts:
+                              </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
+                            </View>
+
+                            {/* <Text style={CreateWoUiStyles.InfoText(fontSize)}>
+                              Contacts:
                             </Text>
                             <View style={CreateWoUiStyles.MarginProp}>
                               <Text style={CreateWoUiStyles.starfields}>*</Text>
-                            </View>
+                            </View> */}
                           </View>
                         </TouchableOpacity>
 
@@ -1652,7 +1680,7 @@ WHERE wo.work_order_id = ?`,
                                     fontSize,
                                   )}>
                                   Please input a customer in order to pull up
-                                  any data here.
+                                  any data or input a new contact.
                                 </Text>
                               </View>
                             )}
@@ -1908,12 +1936,15 @@ WHERE wo.work_order_id = ?`,
         isVisible={datePickerStatus}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
+        date={new Date(previousDate)}
+        // date={workOrderData?.scheduled ? workOrderData?.scheduled : new Date()}
         // maximumDate={maxDate}
         onCancel={() => handleDatePickerModal()}
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
         mode={'time'}
+        date={new Date(previousTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}
       />

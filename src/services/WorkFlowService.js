@@ -179,24 +179,80 @@ export const PostAttachMediaAsync = async inpObj => {
   } catch (error) {}
 };
 
+// export const UpdateWorkorderstep = async inpObj => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.POST,
+//         DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update',
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//         JSON.stringify(inpObj),
+//       )
+//       .then(resp => resp.json())
+//       .then(resJson => {
+//         return resJson;
+//       });
+//     return res;
+//   } catch (error) {}
+// };
+
 export const UpdateWorkorderstep = async inpObj => {
   try {
+    await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl =
+      DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
+
+    const UpdatedObject = {
+      workorder_step_id: inpObj.workorder_step_id,
+      workorder_id: inpObj?.workorder_id,
+      workorder_workflow_id: inpObj?.workorder_workflow_id,
+      content_note: inpObj?.content_note,
+      choice_result: inpObj?.choice_result,
+    };
+
+    await insertTransactionFun(
+      'step complete',
+      'Add',
+      inpObj.workorder_step_id, // Zero
+      false,
+      inpObj?.uuid_id, // Client-UUID
+      requestUrl,
+      JSON.stringify(UpdatedObject),
+      0,
+    );
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update',
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${token}`,
         },
-        JSON.stringify(inpObj),
+        JSON.stringify(UpdatedObject),
       )
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async resJson => {
+        if (resJson.success === true) {
+          await UpdateTransactionFun(
+            resJson?.data !== null ? true : false,
+            inpObj?.workorder_step_id,
+            inpObj?.uuid_id, // Client-TransactionId
+            JSON.stringify(resJson?.data),
+          );
+        } else {
+        }
         return resJson;
       });
     return res;
@@ -557,23 +613,25 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
-          const res = resJson?.data?.workflowData.map(async (data, index) => {
-            await UpdateTransactionFun(
-              isConnected,
-              data?.WoWorkflow != null &&
-                data?.WoWorkflow?.work_order_workflow_id != null
-                ? Number(data?.WoWorkflow?.work_order_workflow_id)
-                : 0, // zero
-              request_body?.uuid, // Client-TransactionId
-              data ? JSON.stringify(data) : null,
-            );
+          const res = resJson?.workflow?.workflowData.map(
+            async (data, index) => {
+              await UpdateTransactionFun(
+                isConnected,
+                data?.WoWorkflow != null &&
+                  data?.WoWorkflow?.work_order_workflow_id != null
+                  ? Number(data?.WoWorkflow?.work_order_workflow_id)
+                  : 0, // zero
+                request_body?.uuid, // Client-TransactionId
+                data ? JSON.stringify(data) : null,
+              );
 
-            await UpdateTransactionInUUID(
-              data,
-              transId[0].transaction_id, // Client-TransactionId
-              request_body?.uuid,
-            );
-          });
+              await UpdateTransactionInUUID(
+                data,
+                transId[0].transaction_id, // Client-TransactionId
+                request_body?.uuid,
+              );
+            },
+          );
         }
 
         return resJson;
@@ -634,7 +692,7 @@ export const insertWorkflowData = (dataArray, steps) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray.map(data => {
+      const promises = dataArray?.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -862,8 +920,6 @@ export const insertWorkflowDataOffline = (
 
                                 workflowsteparray.push(updatedStepResult);
                               }
-
-                              console.log(workflowsteparray, '<<<<pooooo');
 
                               const stepPromises = workflowsteparray.map(
                                 async workflowstepitem => {
@@ -1197,20 +1253,110 @@ export const getEquipmentLibrary = async equipmentId => {
   }
 };
 
-export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
+// export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
+//   console.log(woWorkflowid,'stepsCompleterail')
+//   console.log(wostepId,'stepsCompleterail')
+//   console.log(type,'stepsCompleterail')
+//   console.log(uuid,'stepsCompleterail')
+//   try {
+//     await addTransactionInUUID('', uuid);
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const requestUrl =  DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`
+
+//     const updateStepobj = {
+//       woWorkflowid: woWorkflowid,
+//       wostepId: wostepId,
+//       type: type ? type : 0,
+//     };
+
+//     await insertTransactionFun(
+//           'step complete',
+//           'Add',
+//           wostepId, // Zero
+//           false,
+//           uuid, // Client-UUID
+//           requestUrl,
+//           JSON.stringify(updateStepobj),
+//           0,
+//         );
+
+//     const transId = await getTransactionIdFun(uuid);
+
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.POST,
+//        requestUrl,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//         JSON.stringify(updateStepobj),
+//       )
+//       .then(resp => resp.json())
+//       .then(async(resJson) => {
+//         console.log(resJson,'stepscompleteResult999t');
+//         if (resJson.success === true){
+//           await UpdateTransactionFun(
+//             resJson.data !== null ? true : false,
+//             wostepId,
+//             uuid, // Client-TransactionId
+//             JSON.stringify(resJson)
+//           );
+//         } else {
+//           console.log(`Failed to update step completed to the server with stepId:${wostepId}`)
+//         }
+//         return resJson;
+//       });
+//     return res;
+//   } catch (error) {
+//     console.log(error,' error in Api call stepscomplete');
+//   }
+// };
+
+export const workflowUpDateStep = async (
+  woWorkflowid,
+  wostepId,
+  type,
+  uuid,
+) => {
+  if (!type) {
+    return;
+  }
+
   try {
+    await addTransactionInUUID('', uuid);
+
     const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
+
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: wostepId,
       type: type ? type : 0,
     };
+
+    await insertTransactionFun(
+      'step complete',
+      'Add',
+      wostepId, // Zero
+      false,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(updateStepobj),
+      0,
+    );
+
+    const transId = await getTransactionIdFun(uuid);
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`,
+        requestUrl,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1219,7 +1365,16 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
         JSON.stringify(updateStepobj),
       )
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async resJson => {
+        if (resJson.success === true) {
+          await UpdateTransactionFun(
+            resJson.data !== null ? true : false,
+            wostepId,
+            uuid, // Client-TransactionId
+            JSON.stringify(resJson),
+          );
+        } else {
+        }
         return resJson;
       });
     return res;

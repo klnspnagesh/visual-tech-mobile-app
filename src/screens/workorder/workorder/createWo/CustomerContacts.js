@@ -42,7 +42,6 @@ const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CustomerContacts = ({route, navigation, CustomerContacts}) => {
-  console.log(CustomerContacts, 'line77676', route);
   const contextData = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [data, setData] = useState(contextData?.data);
