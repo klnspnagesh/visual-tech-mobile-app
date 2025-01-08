@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -59,7 +60,7 @@ const ColorModal = ({
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
-  // const [errTxt, setErrTxt] = React.useState('');
+  const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setInternetConnection] = React.useState(true);
@@ -85,6 +86,7 @@ const ColorModal = ({
   };
 
   const handleSaveColor = async () => {
+    setIsTagSaving(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const uuid = await generateUuid();
     let res;
@@ -196,10 +198,14 @@ const ColorModal = ({
         ) {
           await handleSuccessCase(res?.data);
         }
-      } catch (err) {}
+        setIsTagSaving(false);
+      } catch (err) {
+        setIsTagSaving(false);
+      }
     } else {
       setisvalid(true);
       seterrTxt(error);
+      setIsTagSaving(false);
     }
     title && setOldColor(Colors.gray_7);
   };
@@ -210,6 +216,7 @@ const ColorModal = ({
     setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
+    setIsTagSaving(false);
   };
 
   return (
@@ -308,12 +315,18 @@ const ColorModal = ({
                     onClick={handleCancelColor}
                   />
 
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveColor}
-                  />
+                  {isTagSaving ? (
+                    <View style={styles.saveButton}>
+                      <ActivityIndicator size={'small'} color={Colors.white} />
+                    </View>
+                  ) : (
+                    <CustomButton
+                      btnStyle={styles.saveButton}
+                      text={Strings.SAVE}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={handleSaveColor}
+                    />
+                  )}
                 </View>
               </View>
             </View>
