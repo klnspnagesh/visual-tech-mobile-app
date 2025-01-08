@@ -287,6 +287,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
+      setSpinnerSave(false);
       Alert.alert('Error creating work order. Please try again.');
     }
   };
@@ -1305,7 +1306,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'work_order_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={getWoType}
-                            maxHeight={180}
+                            searchPlaceholder="Search Work Order Type"
+                            search={getWoType?.length > 5}
+                            maxHeight={250}
                             placeholder={
                               WorkOrderTypeObj?.work_order_type_code ||
                               createworkorderUI_keys.Select_WoType
@@ -1358,7 +1361,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'status'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={statusType}
-                            maxHeight={180}
+                            search={statusType?.length > 5}
+                            searchPlaceholder="Search Work Order Status"
+                            maxHeight={250}
                             placeholder={
                               StatusTypeObj?.status ||
                               createworkorderUI_keys.Select_WoStatus
@@ -1410,7 +1415,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'call_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={woCallType}
-                            maxHeight={180}
+                            search={woCallType?.length > 5}
+                            searchPlaceholder="Search Work Order Type"
+                            maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
                               createworkorderUI_keys.Select_WoCallType
