@@ -18,8 +18,6 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import Loginstyles from './LoginStyles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {resetPasswordApi} from '../../services/AuthService';
@@ -28,9 +26,11 @@ import {
   AZURE_SHAREURL,
   BOTTOM_TAB_NAVIGATION,
   Varaitions,
-  WINDOWWIDTH,
 } from '../../utils/constants';
 import {Buffer} from 'buffer';
+import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import PasswordResetModal from './PasswordResetModal';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -48,15 +48,13 @@ const ResetPassword = ({navigation}) => {
   const [loading, setLoading] = React.useState(false);
   const [pwdEye, setPwdEye] = React.useState(true);
   const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
-
+  const [passwordModalVisible, setPasswordModalVisible] = React.useState(false);
+  const [techEmailId, setTechEmailId] = React.useState('');
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!newName?.trim()) {
-      return Strings.USERNAME_REQUIRED;
-    }
-    if (newName.trim().toLowerCase() !== realName.trim().toLowerCase()) {
-      return Strings.USERNAME_MISMATCH;
+      return Strings.PASSWORDS_REQUIRED;
     }
     if (!newEmail?.trim()) {
       return Strings.EMAIL_REQUIRED;
@@ -93,7 +91,7 @@ const ResetPassword = ({navigation}) => {
     setLoading(true);
 
     try {
-      setValidate(false);
+      setisValid(false);
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
     } finally {
@@ -102,9 +100,11 @@ const ResetPassword = ({navigation}) => {
   };
 
   const handleSendPress = async () => {
-    const {newName, newEmail} = userVerifyRef.current;
+    const {newName} = userVerifyRef.current;
+    const TechEmail = await getUserFromStorageAsync(Strings.TECHEMAIL);
+    setTechEmailId(TechEmail);
 
-    if (!newName?.trim() && !newEmail?.trim()) {
+    if (!newName?.trim() && !TechEmail?.trim()) {
       setisValid(true);
       return;
     }
@@ -113,7 +113,7 @@ const ResetPassword = ({navigation}) => {
     //   return;
     // }
 
-    const validationError = validateInputs(newName, newEmail);
+    const validationError = validateInputs(newName, TechEmail);
 
     if (validationError) {
       setEmailError(validationError);
@@ -122,26 +122,34 @@ const ResetPassword = ({navigation}) => {
 
     setLoading(true);
 
-    const encryptedEmail = Buffer.from(newEmail).toString('base64');
+    const encryptedEmail = Buffer.from(TechEmail).toString('base64');
     const encryptedUserId = Buffer.from(newName).toString('base64');
 
     const resetLink = `${AZURE_SHAREURL}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
-    const emailContent = `<p>Please click the following link to reset your password:</p><a href="${resetLink}" target="_blank">${resetLink}</a>`;
+    const emailContent = `<p>Please click the following link to change your password:</p><a href="${resetLink}" target="_blank">${resetLink}</a>`;
 
     try {
       // Call API
       const responce = await resetPasswordApi(
-        newEmail.toLowerCase(),
-        newName.toLowerCase(),
+        encryptedEmail,
+        encryptedUserId,
         emailContent,
       );
-      Alert.alert(responce.reason);
+
       handleClearPassword();
-      AsyncStorage.clear();
-      LogoutNavigation({
-        to: Strings.AUTHPAGE,
-        navigation: navigation,
-      });
+      // Alert.alert(Strings.PASSWORDRESET, Strings.PSWDTXT(TechEmail), [
+      //   {
+      //     text: 'Return to Login Screen',
+      //     onPress: () => {
+      //       AsyncStorage.clear();
+      //       LogoutNavigation({
+      //         to: Strings.AUTHPAGE,
+      //         navigation: navigation,
+      //       });
+      //     },
+      //   },
+      // ]);
+      setPasswordModalVisible(true);
       handleHideResetPin();
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
@@ -180,22 +188,25 @@ const ResetPassword = ({navigation}) => {
           <View
             style={{
               paddingHorizontal: 20,
-              // justifyContent: 'center',
-              // alignItems: 'center',
             }}>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.ENTERUSERNAME}
+                placeholder={Strings.CONFIRMOLDPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 onChangeText={text => {
                   userVerifyRef.current.newName = text;
                   setisValid(false);
                 }}
-                imageurl={require('../../assets/Images/user.png')}
+                imageurl={require('../../assets/Images/lock1.png')}
+                secureText={pwdEye}
+                pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                pwdSize={20}
+                pwdIconColor={Colors.gray3}
+                handlePwdSecure={handlePwdEyeIcon}
               />
             </View>
-            <View style={LoginStyles.loginInputBox}>
+            {/* <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.ENTEREMAIL}
@@ -206,7 +217,7 @@ const ResetPassword = ({navigation}) => {
                 }}
                 imageurl={require('../../assets/Images/user.png')}
               />
-            </View>
+            </View> */}
           </View>
         </View>
 
@@ -372,6 +383,12 @@ const ResetPassword = ({navigation}) => {
             />
           </View>
         </View>
+        <PasswordResetModal
+          visible={passwordModalVisible}
+          closeModal={() => setPasswordModalVisible(false)}
+          navigation={navigation}
+          TechEmail={techEmailId}
+        />
       </KeyboardAvoidingView>
     </ScrollView>
   );

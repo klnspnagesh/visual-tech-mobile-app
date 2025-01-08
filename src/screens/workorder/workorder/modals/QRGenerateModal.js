@@ -7,15 +7,14 @@ import {
   StyleSheet,
   Platform,
   TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
-import SvgQRCode from 'react-native-qrcode-svg';
+import RNQRGenerator from 'rn-qr-generator';
 import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
 import { CameraRoll } from "@react-native-camera-roll/camera-roll";
-
-// Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import {
@@ -97,7 +96,17 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   };
 
   React.useEffect(() => {
-    setQRCodeValue(url);
+    RNQRGenerator.generate({
+      value: url,
+      height: 200,
+      width: 200,
+    })
+      .then(response => {
+        const {uri, width, height, base64} = response;
+
+        setQRCodeValue(uri);
+      })
+      .catch(error => console.log('Cannot create QR code', error));
   }, []);
   return (
     <Modal
@@ -131,7 +140,12 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
               </View>
               <View ref={qrRef} style={styles.qrImageView}>
                 {/* Display the QR code */}
-                <SvgQRCode value={qrCodeValue} size={200} />
+                <Image
+                  source={{uri: qrCodeValue}}
+                  style={{width: 200, height: 200}}
+                  resizeMode="cover"
+                />
+                {/* <QRCode value={qrCodeValue} size={200} /> */}
               </View>
               <View style={styles.buttonsView}>
                 <TouchableOpacity style={styles.btnView} onPress={closeModal}>

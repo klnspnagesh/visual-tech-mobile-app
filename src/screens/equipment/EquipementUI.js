@@ -606,12 +606,12 @@ const EquipementUI = ({
                       iconStyle={styles.iconStyle}
                       data={equipTypeArr}
                       value={equipType}
-                      search
-                      maxHeight={300}
+                      search={equipTypeArr.length > 5}
+                      maxHeight={260}
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
                       placeholder={'Please select type'}
-                      searchPlaceholder="Search..."
+                      searchPlaceholder="Search type"
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}
                     />
@@ -681,12 +681,12 @@ const EquipementUI = ({
                       inputSearchStyle={styles.inputSearchStyle}
                       iconStyle={styles.iconStyle}
                       data={manfArr}
-                      search
-                      maxHeight={300}
+                      search={manfArr?.length > 5}
+                      maxHeight={260}
                       labelField={equipementUI_keys.Manufacturelabel}
                       valueField={equipementUI_keys.Manufacturevalue}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      searchPlaceholder="Search..."
+                      searchPlaceholder="Search Manufacturer"
                       value={manufactureID}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(

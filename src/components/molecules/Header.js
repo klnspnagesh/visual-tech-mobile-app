@@ -315,8 +315,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 4,
-    height: 50,
+    marginTop: 2,
+    height: 54,
   },
   container: orientation => ({
     width:
