@@ -613,23 +613,25 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
-          const res = resJson?.data?.workflowData.map(async (data, index) => {
-            await UpdateTransactionFun(
-              isConnected,
-              data?.WoWorkflow != null &&
-                data?.WoWorkflow?.work_order_workflow_id != null
-                ? Number(data?.WoWorkflow?.work_order_workflow_id)
-                : 0, // zero
-              request_body?.uuid, // Client-TransactionId
-              data ? JSON.stringify(data) : null,
-            );
+          const res = resJson?.workflow?.workflowData.map(
+            async (data, index) => {
+              await UpdateTransactionFun(
+                isConnected,
+                data?.WoWorkflow != null &&
+                  data?.WoWorkflow?.work_order_workflow_id != null
+                  ? Number(data?.WoWorkflow?.work_order_workflow_id)
+                  : 0, // zero
+                request_body?.uuid, // Client-TransactionId
+                data ? JSON.stringify(data) : null,
+              );
 
-            await UpdateTransactionInUUID(
-              data,
-              transId[0].transaction_id, // Client-TransactionId
-              request_body?.uuid,
-            );
-          });
+              await UpdateTransactionInUUID(
+                data,
+                transId[0].transaction_id, // Client-TransactionId
+                request_body?.uuid,
+              );
+            },
+          );
         }
 
         return resJson;
@@ -690,7 +692,7 @@ export const insertWorkflowData = (dataArray, steps) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray.map(data => {
+      const promises = dataArray?.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',

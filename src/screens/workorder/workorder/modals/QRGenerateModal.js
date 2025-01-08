@@ -7,12 +7,14 @@ import {
   StyleSheet,
   Platform,
   TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
-import SvgQRCode from 'react-native-qrcode-svg';
+import RNQRGenerator from 'rn-qr-generator';
 import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 
 // Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
@@ -49,28 +51,39 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
       });
 
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      await RNFS.moveFile(uri, path);
 
-      // Trigger the media scanner
+      // For Android
       if (Platform.OS === 'android') {
-        RNFetchBlob.fs
-          .scanFile([{path: path, mime: 'image/png'}])
-          .then(() => {
-            Toast.showWithGravity(
-              'File downloaded successfully.',
-              Toast.LONG,
-              Toast.TOP,
-            );
+        await RNFS.moveFile(uri, path);
 
-            // Increment count after successful download
-            setQRCodeCount(prevCount => prevCount + 1);
+        // Trigger the media scanner
+        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
 
-            requestClose();
-            close();
-          })
-          .catch(err => {
-            console.error('File scan error:', err);
-          });
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+
+        requestClose();
+        close();
+      }
+      // For iOS
+      else if (Platform.OS === 'ios') {
+        await CameraRoll.save(uri, {type: 'photo'});
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
+
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+
+        requestClose();
+        close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);
@@ -85,11 +98,22 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   };
 
   React.useEffect(() => {
-    setQRCodeValue(url);
+    RNQRGenerator.generate({
+      value: url,
+      height: 200,
+      width: 200,
+    })
+      .then(response => {
+        const {uri, width, height, base64} = response;
+
+        setQRCodeValue(uri);
+      })
+      .catch(error => console.log('Cannot create QR code', error));
   }, []);
   return (
     <Modal
       animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>
@@ -118,7 +142,12 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
               </View>
               <View ref={qrRef} style={styles.qrImageView}>
                 {/* Display the QR code */}
-                <SvgQRCode value={qrCodeValue} size={200} />
+                <Image
+                  source={{uri: qrCodeValue}}
+                  style={{width: 200, height: 200}}
+                  resizeMode="cover"
+                />
+                {/* <QRCode value={qrCodeValue} size={200} /> */}
               </View>
               <View style={styles.buttonsView}>
                 <TouchableOpacity style={styles.btnView} onPress={closeModal}>
