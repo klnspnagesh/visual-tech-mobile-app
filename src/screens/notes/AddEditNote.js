@@ -91,8 +91,6 @@ const AddEditNote = ({navigation, route}) => {
     isEdited,
     params,
   } = route.params;
-
-  console.log(route.params, 'routeparams');
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
@@ -466,8 +464,6 @@ const AddEditNote = ({navigation, route}) => {
             title: '',
             // technician: user,
           };
-
-          console.log(sono, 'sono');
           const response = await addWorkFlowNotesAsync(
             noteId,
             isCustomerNotes === true ? custNo : sono,

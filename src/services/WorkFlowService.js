@@ -619,6 +619,7 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success) {
+          console.log(resJson,"lkjhgfdsertyuiokjnbv9876543")
           const res = resJson?.data?.workflowData.map(async (data, index) => {
             await UpdateTransactionFun(
               isConnected,

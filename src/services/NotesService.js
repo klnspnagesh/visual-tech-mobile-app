@@ -66,29 +66,9 @@ export const addWorkFlowNotesAsync = async (
   refId,
 ) => {
   try {
-    console.log(
-      id,
-      wo,
-      sono,
-      type,
-      inpObj,
-      cutomerFlag,
-      customerId,
-      identifier,
-      uuid,
-      isConnected,
-      flag,
-      item,
-      noteId_url,
-      refType,
-      refId,
-      '999ghgjhgj',
-    );
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
-    const noteID_exit = item?.notes?.workorder_workflow_step_notes[0]?.note_id
-      ? item?.notes?.workorder_workflow_step_notes[0]?.note_id
-      : 0;
+    const noteID_exit = noteId_url ? noteId_url : 0;
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
@@ -101,8 +81,7 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-    console.log(requestUrl, 'requestqrl999t');
-    console.log(obj, 'requestqrl999t');
+
     await insertTransactionFun(
       'Notes',
       // id !== 0 && id !== null && id !== undefined
@@ -183,18 +162,7 @@ export const addWorkFlowNotesAsync = async (
       return resJson;
     } else {
       // Offline mode
-      console.log(
-        sono,
-        inpObj,
-        transId[0].transaction_id,
-        identifier,
-        customerId,
-        uuid,
-        id,
-        referenceType,
-        referenceId,
-        'inputdata',
-      );
+
       const res = await offlinenote(
         sono,
         inpObj,
@@ -206,7 +174,6 @@ export const addWorkFlowNotesAsync = async (
         referenceType,
         referenceId,
       );
-      console.log(res, 'ooflline');
       return res;
     }
   } catch (error) {}
@@ -419,29 +386,28 @@ export const deleteNoteAsync = async (noteId,uuidNo) => {
 
 
 export const deleteNoteOffline = async noteId => {
+  console.log(noteId,"mnjhcg999ttt")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order' AND transaction_type != 'Delete'`,
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
         async (_, {rows}) => {
           const data = await rows.raw();
+          console.log('deleteNoteOffline09090900',data);
 
           const updatePromises = []; // Store promises for updates
           for (let transData of data) {
-            let requestUrl;
-            let clientId = transData?.client_id;
-            let transaction_data;
-
-           if (transData?.table_name === 'Notes') {
-              // requestUrl = transData?.request_uri
-              // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
-              // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
-              requestUrl = await transData?.request_uri.replace(
-                new RegExp(clientUuid, 'g'),
-                serverId,
-              );
-            } else {
+              if (transData?.client_id === noteId && !transData?.request_uri?.includes(noteId) ) {
+                console.log('called09090900',transData);
+                await DeleteTransaction(transData?.client_id);
+                await DeleteNotesFromDb(noteId);
+              } else if (transData?.request_uri?.includes(noteId)){
+                console.log('called09090900Add',transData);
+                await DeleteTransaction(transData?.client_id);
+                await DeleteNotesFromDb(noteId);
+              }
+            else {
               continue;
             }
           }
@@ -461,6 +427,52 @@ export const deleteNoteOffline = async noteId => {
     });
   });
 };
+
+export const DeleteNotesFromDb = noteId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'DELETE FROM note WHERE note_id = ?', // SQL query to delete a note by its ID
+        [noteId], // Replace the placeholder with the actual noteId
+        async (innertx, results) => {
+          if (results && results.rowsAffected > 0) {
+            resolve(true); // Successfully deleted
+          } else {
+            resolve(false); // No rows were deleted (note might not exist)
+          }
+        },
+        error => {
+          reject(error); // Reject the promise if there is an error
+        }
+      );
+    });
+  });
+};
+
+
+export const DeleteTransaction = (clientId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM Transactions
+         WHERE server_sync = 0 
+           AND client_id = ?`,
+        [clientId], // Pass the clientId as a parameter
+        (tx, result) => {
+          console.log('Rows affected:', result.rowsAffected);
+          resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+        },
+        (tx, error) => {
+          console.error('Error deleting records:', error.message);
+          reject(error); // Reject the promise with the error
+        }
+      );
+    });
+  });
+};
+
+
+
 
 export const getNotesBasedOnIds = async (
   sono,

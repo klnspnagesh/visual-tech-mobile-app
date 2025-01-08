@@ -24,7 +24,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
   const deleteNote = async noteId => {
     const uuidNo = await generateUuidGlobal();
     let res = await deleteNoteAsync(noteId , uuidNo);
-    // let resOffline = await deleteNoteOffline(noteId);
+    let resOffline = await deleteNoteOffline(noteId);
 
     props?.navBack && props?.navigation.goBack();
 
@@ -32,6 +32,9 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
     props.props(false);
     when(noteId);
   };
+
+
+  
 
   return (
     // <Modal

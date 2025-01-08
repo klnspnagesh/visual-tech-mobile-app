@@ -216,13 +216,20 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         break;
 
     case transactionType.TYPE_DELETE_NOTES:
-         await UpdateTransactionFun(
-                    data !== null ? true : false,
+         await UpdateTransactionFunOfflineDelete(
                     transID, // zero
-                    clientId, // Client-TransactionId
                     JSON.stringify(data),
                   );
-      break;
+    break;
+
+    case transactionType.TYPE_DELETE_TAG:
+        await UpdateTransactionFunOfflineDelete(
+                   transID, // zero
+                   JSON.stringify(data),
+                 );
+     break;
+
+
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -274,6 +281,31 @@ export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
         tx.executeSql(
           'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
           [true, indexID, data, serverId, transId],
+          (_, results) => {
+            GconsoleLog('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            GconsoleError('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        GconsoleError('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+};
+
+export const UpdateTransactionFunOfflineDelete = (transId, data) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET  server_sync = ? ,transaction_data = ? WHERE transaction_id = ?',
+          [true, data,  transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -1985,3 +2017,33 @@ const getStepIdBasedOnReferenceIdWorkflow = (refId) =>{
       });
     });
 }
+
+
+export const DeleteTransactionTransactionUploader = (clientId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `DELETE FROM Transactions
+         WHERE server_sync = 0 
+           AND client_id = ?`,
+        [clientId], // Pass the clientId as a parameter
+        async(tx, result) => {
+          console.log('Rows affected:', result.rowsAffected);
+
+          if (result.rowsAffected > 0) {
+            console.log("Records deleted successfully.");
+            await uploadTransactions();
+          } else {
+            console.log("No records matched the criteria for deletion.");
+          }
+
+          resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+        },
+        (tx, error) => {
+          console.error('Error deleting records:', error.message);
+          reject(error); // Reject the promise with the error
+        }
+      );
+    });
+  });
+};

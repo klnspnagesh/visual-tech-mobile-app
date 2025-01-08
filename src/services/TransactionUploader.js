@@ -129,6 +129,7 @@ import {
   transactionType,
 } from '../utils/constants';
 import {
+  DeleteTransactionTransactionUploader,
   EditTransactionFun,
   getTransactions,
   UpdateDependentTransactionFun,
@@ -136,6 +137,7 @@ import {
 } from './DbInteractor';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
+import { DeleteTransaction } from './NotesService';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
@@ -181,6 +183,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let bodyData;
     let transType;
     let clientUuid;
+
+    console.log(transactions,"nane99999")
 
     if (transactions[0].table_name === 'Notes') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
@@ -277,10 +281,15 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       transType = transactions[0].transaction_type === 'Delete'
     ? 'Notes Delete'
     : 'Unknown Action';
+    } else if (transactions[0].table_name === 'Tag Delete') {
+      clientUuid = await transactions[0].client_id,
+      transType = transactions[0].transaction_type === 'Delete'
+    ? 'Tag Delete'
+    : 'Unknown Action';
     } else {
     }
-    const apiMethod = transType === 'Notes Delete' ? APIMETHODS.DELETE : APIMETHODS.POST;
-
+    const apiMethod = (transType === 'Notes Delete' || transType === 'Tag Delete') ? APIMETHODS.DELETE : APIMETHODS.POST;
+console.log(apiMethod,"lkjhgfdstyuhjb")
     const fetchOptions = {
       method: apiMethod,
       headers: {
@@ -295,7 +304,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const response = await fetch(transactions[0].request_uri,fetchOptions);
-
+    if (response.status === 400 &&  transType === 'Tag Delete' ){
+      await DeleteTransactionTransactionUploader(clientUuid);
+    }
+    console.log(response,'kkkk999ttt');
     if (!response.ok) {
       throw new Error(
         `Failed to upload transaction with ID: ${transactions[0].transaction_id}`,

@@ -741,7 +741,8 @@ export const transactionType = {
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
-  TYPE_DELETE_NOTES:'Notes Delete'
+  TYPE_DELETE_NOTES:'Notes Delete',
+  TYPE_DELETE_TAG:'Tag Delete',
 };
 
 export const transactionTypePriority = {
