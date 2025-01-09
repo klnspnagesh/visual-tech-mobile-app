@@ -90,7 +90,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const getSpecificUserDetails = React.useCallback(id => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM technician where id=?',
+        'SELECT * FROM user where technician_code=?',
         [id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -98,7 +98,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-
             setTechData(techDetails[0]);
           } else {
           }
@@ -172,7 +171,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={settingsTechName(techname)}
+                    // text={settingsTechName(techname)}
+                    text={settingsTechName(
+                      `${techData?.first_name} ${techData?.last_name?.trim()}`,
+                    )}
                   />
                   <View>
                     <TouchableOpacity
@@ -186,7 +188,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </View>
 
-                {techData &&
+                {/* {techData &&
                 Object.keys(techData).length > 0 &&
                 techData.phone ? (
                   <View style={styles.profileView}>
@@ -195,6 +197,17 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
                       Email: {techData?.email}
+                    </Text>
+                  </View>
+                ) : null} */}
+
+                {techData && Object.keys(techData).length > 0 ? (
+                  <View style={styles.profileView}>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Phone Number: {techData?.telephone}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Email: {techData?.email_id}
                     </Text>
                   </View>
                 ) : null}
@@ -329,7 +342,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 08-01-2025 Final V1
+                    App Version : 09-01-2025 V2
                   </Text>
                 </View>
               </View>

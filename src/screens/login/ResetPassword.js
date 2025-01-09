@@ -323,12 +323,8 @@ const ResetPassword = ({navigation}) => {
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
-              text={'Change  Password'}
+              text={'Change Password'}
               // text={Strings.WELCOME}
-            />
-            <CustomText
-              txtStyle={LoginStyles.signintocontinue(fontSize)}
-              text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
             />
           </View>
           <View />
