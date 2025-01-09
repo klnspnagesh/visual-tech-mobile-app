@@ -63,6 +63,7 @@ import {insertAssignments} from '../../../../sqlDatabase/LocalDbComponents/DbAss
 import {workorderListAsync} from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
+import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -130,7 +131,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
-        console.log(res, 'line133');
+
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
 
@@ -180,28 +181,167 @@ const DuplicateWoCreationModal = ({
         const responseData = await CreateDuplicateAsyn(data);
 
         if (responseData?.success) {
-          const newWoId = responseData?.data?.work_order_id;
+          const newWoId =
+            responseData?.data?.WorkOrderData?.data?.work_order_id;
           const duplicateRes = await workorderListAsync(newWoId);
 
           const parsedRes = JSON.parse(duplicateRes);
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
 
+          const res = {
+            WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
+          };
+
+          const workOrderDetails = {
+            sono: newWoId,
+            interfacenumber: newWoId,
+            custNo: customerId,
+            customerName: 'YOSHINO AMERICA CORP PVT LTD US',
+            customerDesc: '',
+            jobStatus: 'To Do',
+            attachment: [],
+            woObject: res.WorkOrderDetails,
+            // woObject: {
+            //   id: '3525',
+            //   interfacenumber: '3525',
+            //   contact_id: 807,
+            //   description: 'Testttt',
+            //   reason: 'Te\nStttt',
+            //   name: 'Testtttt',
+            //   request_date: '2025-01-03T04:56:46.751+00:00',
+            //   problem_code: 'Te\nStttt',
+            //   status: 'To Do',
+            //   branch: '',
+            //   equipment_count: 0,
+            //   library_count: 0,
+            //   workflow_count: 0,
+            //   Customer: {
+            //     id: 341,
+            //     name: 'YOSHINO AMERICA CORP PVT LTD US',
+            //     phone: '708-534-1149',
+            //     email: 'Yashino121@gmail.com',
+            //     longitude: '-87.751',
+            //     latitude: '41.4333',
+            //     address: {
+            //       street_1: '2500 PALMER AVE',
+            //       street_2: '',
+            //       city: 'UNIVERSITY PARK',
+            //       state: '',
+            //       zip: '',
+            //     },
+            //   },
+            //   attachments: [],
+            //   tags: [],
+            //   equipments: [],
+            //   notes: [],
+            //   Technician: [
+            //     {
+            //       status: 'To Do',
+            //       technician_code: '101',
+            //       uuid_id: null,
+            //       sponsor_id: 1,
+            //       scheduled_time: '04:56:46.751+00',
+            //       assignment_id: 4283,
+            //       scheduled: '2025-01-03',
+            //       note: '',
+            //       modified_by: 1098,
+            //       work_order_id: '3525',
+            //       transaction_id: null,
+            //       interface_number: '3525',
+            //     },
+            //   ],
+            //   additional_fields: [
+            //     {
+            //       field_id: 1,
+            //       control_type: 'numeric',
+            //       name: 'Numeric Additional field',
+            //       value: '5',
+            //       required: true,
+            //       order: 1,
+            //     },
+            //     {
+            //       field_id: 2,
+            //       control_type: 'string',
+            //       name: 'String Additional field',
+            //       value: 'Ftt',
+            //       required: true,
+            //       order: 2,
+            //     },
+            //   ],
+            //   contact: {
+            //     last_name: 'Mellow',
+            //     first_name: 'Sad',
+            //     customer_id: 341,
+            //     country: '',
+            //     telephone_2: '',
+            //     extra_field_20: null,
+            //     extra_field_19: null,
+            //     extra_field_18: null,
+            //     extra_field_14: null,
+            //     picture: '',
+            //     extra_field_16: null,
+            //     extra_field_12: null,
+            //     extra_field_10: null,
+            //     extra_field_17: null,
+            //     email: 'sad@mellow.com',
+            //     extra_field_5: null,
+            //     name: 'Sad Mellow',
+            //     extra_field_4: null,
+            //     extra_field_3: null,
+            //     extra_field_9: null,
+            //     extra_field_2: null,
+            //     extra_field_1: null,
+            //     extra_field_11: null,
+            //     extra_field_7: null,
+            //     extra_field_8: null,
+            //     sponsor_id: 1,
+            //     telephone: '155-555-5555',
+            //     active: null,
+            //     contact_id: 807,
+            //     modified_by: 101,
+            //     address: '',
+            //     state: '',
+            //     extra_field_6: null,
+            //     modified_date: '2024-12-26T06:51:35.718+00:00',
+            //     extra_field_15: null,
+            //     address_2: '',
+            //     note: 'Sad Mellow Man',
+            //     zip_code: '',
+            //     created_by: 101,
+            //     email_unsubscribe: null,
+            //     city: '',
+            //     extra_field_13: null,
+            //     created_date: '2024-12-26T06:50:19.279+00:00',
+            //   },
+            //   work_order_type: 'EM',
+            // },
+            // screen: 'Details',
+          };
+
           if (respr) {
             handleDuplicateModal();
+
+            //  onPress={() => {
             SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              screen: Strings.DETAILS,
-              params: {
-                sono: newWoId,
-                interfacenumber: newWoId,
-                custNo: customerId,
-                customerName: customerDetails.name,
-                customerDesc: totalItem.description,
-                jobStatus: 'To Do',
-              },
+              to: 'CreateWorkOrderUi',
+              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
               navigation: navigation,
             });
+            // }}
+            // SubNavigation({
+            //   to: TOP_TABS_NAVIGATION,
+            //   screen: Strings.DETAILS,
+            //   params: {
+            //     sono: newWoId,
+            //     interfacenumber: newWoId,
+            //     custNo: customerId,
+            //     customerName: customerDetails.name,
+            //     customerDesc: totalItem.description,
+            //     jobStatus: 'To Do',
+            //   },
+            //   navigation: navigation,
+            // });
           }
         } else {
           console.error('Failed to create duplicate work order', responseData);

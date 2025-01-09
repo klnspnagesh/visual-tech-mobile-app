@@ -99,23 +99,23 @@ const EnterPin = ({navigation, route}) => {
     getUserId();
   }, []);
 
-  useEffect(() => {
-    resetPinCodeInternalStates();
-    setAttempts(0);
-  }, [isFocused]);
+  // useEffect(() => {
+  //   resetPinCodeInternalStates();
+  //   setAttempts(0);
+  // }, [isFocused]);
 
-  useEffect(() => {
-    const handleOrientationChange = () => {
-      setIsLandscape(
-        Dimensions.get('window').width > Dimensions.get('window').height,
-      );
-    };
+  // useEffect(() => {
+  //   const handleOrientationChange = () => {
+  //     setIsLandscape(
+  //       Dimensions.get('window').width > Dimensions.get('window').height,
+  //     );
+  //   };
 
-    Dimensions.addEventListener('change', handleOrientationChange);
-    return () => {
-      Dimensions.removeEventListener('change', handleOrientationChange);
-    };
-  }, []);
+  //   Dimensions.addEventListener('change', handleOrientationChange);
+  //   return () => {
+  //     Dimensions.removeEventListener('change', handleOrientationChange);
+  //   };
+  // }, []);
 
   const refreshTokenFunction = async () => {
     try {
@@ -129,7 +129,6 @@ const EnterPin = ({navigation, route}) => {
         // const loginTime = await getUserFromStorageAsync(
         //   Strings.LOGIN_TIME_STAMP,
         // );
-        // console.log(loginTime, 'linelogintime');
 
         if (network && res.success === true) {
           const maintenanceData = await getmaintenanceData();
@@ -143,9 +142,7 @@ const EnterPin = ({navigation, route}) => {
             localdbSponsor(),
             localdbSponsorMaintanance(),
           ])
-            .then(() => {
-              console.log('Background tasks completed successfully.');
-            })
+            .then(() => {})
             .catch(error => {
               console.error('Error in background tasks:', error);
             });

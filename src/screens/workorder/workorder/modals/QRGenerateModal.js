@@ -6,12 +6,15 @@ import {
   Text,
   StyleSheet,
   Platform,
+  TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
-import SvgQRCode from 'react-native-qrcode-svg';
+import RNQRGenerator from 'rn-qr-generator';
 import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 
 // Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
@@ -48,28 +51,39 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
       });
 
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      await RNFS.moveFile(uri, path);
 
-      // Trigger the media scanner
+      // For Android
       if (Platform.OS === 'android') {
-        RNFetchBlob.fs
-          .scanFile([{path: path, mime: 'image/png'}])
-          .then(() => {
-            Toast.showWithGravity(
-              'File downloaded successfully.',
-              Toast.LONG,
-              Toast.TOP,
-            );
+        await RNFS.moveFile(uri, path);
 
-            // Increment count after successful download
-            setQRCodeCount(prevCount => prevCount + 1);
+        // Trigger the media scanner
+        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
 
-            requestClose();
-            close();
-          })
-          .catch(err => {
-            console.error('File scan error:', err);
-          });
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+
+        requestClose();
+        close();
+      }
+      // For iOS
+      else if (Platform.OS === 'ios') {
+        await CameraRoll.save(uri, {type: 'photo'});
+        Toast.showWithGravity(
+          'File downloaded successfully.',
+          Toast.LONG,
+          Toast.TOP,
+        );
+
+        // Increment count after successful download
+        setQRCodeCount(prevCount => prevCount + 1);
+
+        requestClose();
+        close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);
@@ -84,48 +98,70 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   };
 
   React.useEffect(() => {
-    setQRCodeValue(url);
+    RNQRGenerator.generate({
+      value: url,
+      height: 200,
+      width: 200,
+    })
+      .then(response => {
+        const {uri, width, height, base64} = response;
+
+        setQRCodeValue(uri);
+      })
+      .catch(error => console.log('Cannot create QR code', error));
   }, []);
   return (
     <Modal
       animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>
       <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
-        <View style={styles.mainView}>
-          <View style={styles.modalView}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <View>
-                <Text style={styles.textStyleHeading}>QR Code Generation</Text>
-              </View>
+        <TouchableWithoutFeedback>
+          <View style={styles.mainView}>
+            <View style={styles.modalView}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}>
+                <View>
+                  <Text style={styles.textStyleHeading}>
+                    QR Code Generation
+                  </Text>
+                </View>
 
-              <TouchableOpacity onPress={closeModal}>
-                <CustomIcon
-                  imageUrl={CloseImg}
-                  imageStyle={styles.closeImg(iconSize)}
+                <TouchableOpacity onPress={closeModal}>
+                  <CustomIcon
+                    imageUrl={CloseImg}
+                    imageStyle={styles.closeImg(iconSize)}
+                  />
+                </TouchableOpacity>
+                {/* </View> */}
+              </View>
+              <View ref={qrRef} style={styles.qrImageView}>
+                {/* Display the QR code */}
+                <Image
+                  source={{uri: qrCodeValue}}
+                  style={{width: 200, height: 200}}
+                  resizeMode="cover"
                 />
-              </TouchableOpacity>
-              {/* </View> */}
-            </View>
-            <View ref={qrRef} style={styles.qrImageView}>
-              {/* Display the QR code */}
-              <SvgQRCode value={qrCodeValue} size={200} />
-            </View>
-            <View style={styles.buttonsView}>
-              <TouchableOpacity style={styles.btnView} onPress={closeModal}>
-                <Text style={styles.textStyle}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.btnView} onPress={downloadQRCode}>
-                <Text style={styles.textStyle}>Download</Text>
-              </TouchableOpacity>
+                {/* <QRCode value={qrCodeValue} size={200} /> */}
+              </View>
+              <View style={styles.buttonsView}>
+                <TouchableOpacity style={styles.btnView} onPress={closeModal}>
+                  <Text style={styles.textStyle}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnView}
+                  onPress={downloadQRCode}>
+                  <Text style={styles.textStyle}>Download</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </TouchableOpacity>
     </Modal>
   );
@@ -171,14 +207,18 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: Colors.blue7,
+    backgroundColor: '#E9EBEC',
+    // backgroundColor: Colors.blue7,
+    borderWidth: 1,
+    borderColor: 'black',
     height: 35,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
   },
   textStyle: {
-    color: Colors.white,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),

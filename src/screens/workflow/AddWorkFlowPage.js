@@ -506,7 +506,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         // Add workflows from selOptions to the request body
         for (const data of selOptions) {
           const workflow_object = {
-            workflow: data?.workflow_id,
+            workflow_id: data?.workflow_id,
             label: data?.workflow_name,
             note: data?.note,
           };
@@ -544,11 +544,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
-                  response?.data?.workflowData,
-                  response?.data?.workflowData,
+                  response?.workflow?.workflowData,
+                  response?.workflow?.workflowData,
                 );
                 await Promise.all(
-                  response?.data?.workflowData.map(async workflowData => {
+                  response?.workflow?.workflowData?.map(async workflowData => {
                     try {
                       const addedWorkflow = await woFlowResponse(
                         sono,
@@ -563,6 +563,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     }
                   }),
                 );
+
                 resolve(result);
               } catch (err) {
                 reject(err);

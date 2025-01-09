@@ -557,7 +557,6 @@ const ChildrenSerisSteps = ({
   };
 
   const debouncedAddInputFunction = (item, text, extra) => {
-    console.log('callingiiiiiiiiiiii');
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
@@ -717,8 +716,11 @@ const ChildrenSerisSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    updateStepComplete(item?.workorder_step_id, true);
-    item.step_complete = 0;
+
+    if (item?.note_required === 1) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);

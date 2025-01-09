@@ -104,7 +104,7 @@ export const shareFun = async item => {
   Share.share({
     message:
       AZURE_SHAREURL +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`,
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
   }).catch();
 };
 

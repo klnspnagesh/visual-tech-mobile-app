@@ -37,6 +37,7 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  TECHEMAIL: 'TechEmail',
   MIDDLEWARETOKEN2: 'MiddlewareToken',
   VIEWLIMIT: 'viewLimit',
   //keep techdate
@@ -59,6 +60,7 @@ export default {
   ENTEREMAIL: 'Enter Email',
   ENTERNEWPASSWORD: 'Enter New Password',
   CONFIRMNEWPASSWORD: 'Confirm Password',
+  CONFIRMOLDPASSWORD: 'Enter old passwprd',
   FORGOTEMAIL: 'Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
@@ -117,8 +119,8 @@ export default {
   LOGOUTDESIGN: 'Logout !',
   SUBTITLELOGOUT: 'Are you sure? you want to logout?',
 
-  PSWDTXT:
-    'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
+  PSWDTXT: emailId =>
+    `An email has been sent to ${emailId}. If this is a valid email, you should receive instructions on how to change your password. Check your Spam or Junk folder if you do not find it in your inbox.`,
   FORGOTPSWDTXT:
     'Check your junk or spam for the email.The verification was sent to',
   DETAILSDESC:
@@ -476,6 +478,7 @@ export default {
   INVALID_TEXT: 'Invalid Pin. Please try again.',
   REMAINING: 'Remaining',
   PIN_MANAGER: 'PinManager',
+  PASSCODE: 'PassCode',
 
   //LOGOUT MODAL
   CONFIRM: 'Confirm',

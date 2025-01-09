@@ -9,13 +9,13 @@ export const checkStepRules = (
   it,
   autoCheck,
 ) => {
-  console.log(item, 'kasjdh', autoCheck);
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
       // child => checkStepRules(child, false) && child.step_complete === 1,
       child => child.step_complete === 1,
     );
+
     childrenStepCheck === true
       ? updateStepComplete(item?.workorder_step_id, false)
       : updateStepComplete(item?.workorder_step_id, true);

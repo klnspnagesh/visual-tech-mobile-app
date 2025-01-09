@@ -81,7 +81,7 @@ const WorkFlowHeaderModal = ({
   const handleShowOpenSteps = async () => {
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
 
   React.useEffect(() => {
@@ -96,12 +96,10 @@ const WorkFlowHeaderModal = ({
   }, [title]);
 
   const shareOptionModalFun = async item => {
-    console.log(item, 'LINEASLKD');
     const User = await getUserFromStorageAsync('EmpID');
     const Password = await getUserFromStorageAsync('pswd');
     const Company = await getUserFromStorageAsync('companyId');
 
-    console.log(User, Password, Company, 'lasdkasd');
     const secretKeyforPin = '1234';
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -112,8 +110,8 @@ const WorkFlowHeaderModal = ({
 
     const Url =
       AZURE_SHAREURL +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
-    console.log(Url, 'lineajsdh');
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };

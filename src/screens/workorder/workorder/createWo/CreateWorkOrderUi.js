@@ -65,6 +65,9 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 const AI_ICON = require('../../../../assets/Images/AI.png');
 
+let previousDate = new Date();
+let previousTime = new Date();
+
 const CreateWorkOrderUi = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -103,8 +106,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
-  const [previousDate, setPreviousDate] = React.useState(new Date());
-  const [previousTime, setPreviousTime] = React.useState(new Date());
+  // const [previousDate, setPreviousDate] = React.useState(new Date());
+  // const [previousTime, setPreviousTime] = React.useState(new Date());
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
@@ -284,6 +287,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
+      setSpinnerSave(false);
       Alert.alert('Error creating work order. Please try again.');
     }
   };
@@ -574,7 +578,8 @@ WHERE wo.work_order_id = ?`,
       // selectedDate: formattedDate,
       scheduled: formattedDate,
     });
-    setPreviousDate(date);
+    previousDate = date;
+    // setPreviousDate(date);
     handleDatePickerModal();
   };
 
@@ -590,7 +595,8 @@ WHERE wo.work_order_id = ?`,
       // selectedTime: formattedTime,
       scheduled_time: formattedTime,
     });
-    setPreviousTime(date);
+    previousTime = date;
+    // setPreviousTime(date);
     handleTimePickerModal();
   };
 
@@ -1300,7 +1306,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'work_order_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={getWoType}
-                            maxHeight={180}
+                            searchPlaceholder="Search Work Order Type"
+                            search={getWoType?.length > 5}
+                            maxHeight={250}
                             placeholder={
                               WorkOrderTypeObj?.work_order_type_code ||
                               createworkorderUI_keys.Select_WoType
@@ -1353,7 +1361,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'status'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={statusType}
-                            maxHeight={180}
+                            search={statusType?.length > 5}
+                            searchPlaceholder="Search Work Order Status"
+                            maxHeight={250}
                             placeholder={
                               StatusTypeObj?.status ||
                               createworkorderUI_keys.Select_WoStatus
@@ -1405,7 +1415,9 @@ WHERE wo.work_order_id = ?`,
                             valueField={'call_type_code'}
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={woCallType}
-                            maxHeight={180}
+                            search={woCallType?.length > 5}
+                            searchPlaceholder="Search Work Order Type"
+                            maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
                               createworkorderUI_keys.Select_WoCallType

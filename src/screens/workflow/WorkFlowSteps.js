@@ -613,7 +613,7 @@ const WorkFlowSteps = ({
     setvideoModalVisible(false);
 
     // if (checkStepRules(item)) {
-    //   console.log(item, 'linetestttt');
+
     //   updateStepComplete(item?.workorder_step_id, false);
     //   item.step_complete = 1;
     // }
@@ -671,7 +671,6 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = (item, text, extra) => {
-    console.log('callingiiiiiiiiiiii');
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
@@ -876,8 +875,10 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
     const uuidNo = await generateUuidGlobal();
-    updateStepComplete(item?.workorder_step_id, true, uuidNo);
-    item.step_complete = 0;
+    if (item?.step_required === true) {
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      item.step_complete = 0;
+    }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
