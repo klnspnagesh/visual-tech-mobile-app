@@ -461,16 +461,17 @@ const WoList = ({item, params, navigation}) => {
                   />
                 </View>
               </View>
+              {console.log(item, 'liahsdaksjdh')}
               <View style={Workorderstyles.threeIconsRow}>
-                {item?.Customer?.id === undefined ||
-                item?.Customer?.id === 0 ||
-                item?.Customer?.id === '' ? (
-                  <TouchableOpacity>
-                    <Image
-                      source={UserMainFill}
-                      style={Workorderstyles.personIconFigmablur(iconSize)}
-                    />
-                  </TouchableOpacity>
+                {item?.contact_id === undefined ||
+                item?.contact_id === 0 ||
+                item?.contact_id === '' ||
+                (Array.isArray(item?.contact_id) &&
+                  item?.contact_id.length === 0) ? (
+                  <Image
+                    source={UserMainFill}
+                    style={Workorderstyles.personIconFigmablur(iconSize)}
+                  />
                 ) : (
                   <TouchableOpacity
                     onPress={() => {
