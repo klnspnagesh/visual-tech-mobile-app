@@ -831,13 +831,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //     });
   //   });
   // };
-  const addNoteToWorkflow2 = (workflowId, note, flag) => {
+  const addNoteToWorkflow2 = (workflowId, note, flag, uuidid) => {
     // Alert.alert(workflowId, note, flag);
 
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
-        if (workflow.workflow_id === workflowId) {
+        if (workflow.uuid_id === uuidid) {
           return {...workflow, [flag ? 'notes' : 'note']: note};
         }
         return workflow;
@@ -961,7 +961,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             placeholderTextColor={Colors.TXTINPT}
             value={selectedOption?.note}
             onChangeText={e =>
-              addNoteToWorkflow2(selectedOption?.workflow_id, e, false)
+              addNoteToWorkflow2(
+                selectedOption?.workflow_id,
+                e,
+                false.selectedOption?.uuid_id,
+              )
             }
             onContentSizeChange={e =>
               handleContentSizeChange(
