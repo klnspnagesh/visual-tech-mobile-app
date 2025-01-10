@@ -105,6 +105,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [assignmentsarary, setassignmentsarary] = useState([]);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
+  const [inputHeight, setInputHeight] = React.useState(40); // Default height
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   // const [previousDate, setPreviousDate] = React.useState(new Date());
   // const [previousTime, setPreviousTime] = React.useState(new Date());
@@ -284,7 +285,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
+      console.log(createWorkOrderData, 'line28888');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+      console.log(res, 'lineaksgjhagsd');
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -1289,7 +1292,7 @@ WHERE wo.work_order_id = ?`,
                               <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
                           </View>
-
+                          {/* 
                           <Dropdown
                             style={EquipmentInfoStyles.dropdown(
                               validationErrors.workOrder_TypeErr,
@@ -1328,6 +1331,77 @@ WHERE wo.work_order_id = ?`,
                               setdropDownError(false);
                             }}
                             renderItem={renderItemPartNum}
+                          /> */}
+
+                          <Dropdown
+                            style={EquipmentInfoStyles.dropdown(
+                              validationErrors.workOrder_TypeErr,
+                              orientation,
+                            )}
+                            placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                              fontSize,
+                            )}
+                            selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                              fontSize,
+                            )}
+                            labelField={'work_order_type_code'}
+                            valueField={'work_order_type_code'}
+                            iconStyle={CreateWoUiStyles.iconStyle}
+                            data={getWoType}
+                            searchPlaceholder="Search Work Order Type"
+                            search={getWoType?.length > 5}
+                            maxHeight={250}
+                            placeholder={
+                              WorkOrderTypeObj?.work_order_type_code ||
+                              createworkorderUI_keys.Select_WoType
+                            }
+                            onChange={item => {
+                              setWorkOrderTypeObj(item);
+                              setWorkOrderData({
+                                ...workOrderData,
+                                work_order_type:
+                                  item?.work_order_type_code || '',
+                              });
+                              setvalidationErrors({
+                                ...validationErrors,
+                                workOrder_TypeErr: false,
+                              });
+                              setdropDownError(false);
+                            }}
+                            renderItem={renderItemPartNum}
+                            renderSearch={() => (
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  borderWidth: 1,
+                                  borderColor: '#ccc',
+                                  borderRadius: 8,
+                                  paddingHorizontal: 10,
+                                  paddingVertical: 5,
+                                  backgroundColor: '#f8f8f8',
+                                }}>
+                                <TextInput
+                                  style={{
+                                    flex: 1,
+                                    fontSize: 14,
+                                    color: '#333',
+                                    paddingVertical: 0,
+                                    paddingHorizontal: 5,
+                                    backgroundColor: 'transparent',
+                                  }}
+                                  placeholder="Search Work Order Type"
+                                />
+                                <Icon
+                                  name="search" // Name of the icon (e.g., FontAwesome's "search")
+                                  size={18} // Icon size
+                                  color="#333" // Icon color
+                                  style={{
+                                    marginLeft: 10,
+                                  }}
+                                />
+                              </View>
+                            )}
                           />
                         </View>
 
@@ -1439,6 +1513,7 @@ WHERE wo.work_order_id = ?`,
                           />
                         </View>
 
+                        {/* //Description */}
                         <View style={CreateWoUiStyles.custEquipNbrView}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
@@ -1564,11 +1639,28 @@ WHERE wo.work_order_id = ?`,
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
+                                    {
+                                      height: inputHeight,
+                                    }, // Dynamic height
                                   ]}
+                                  // style={[
+                                  //   CreateWoUiStyles.custEquipNbrInput(
+                                  //     fontSize,
+                                  //   ),
+                                  // ]}
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
                                   }
                                   value={Technicianname}
+                                  onContentSizeChange={e => {
+                                    if (Technicianname.length > 0) {
+                                      setInputHeight(
+                                        17 + e.nativeEvent.contentSize.height,
+                                      );
+                                    } else {
+                                      setInputHeight(36);
+                                    }
+                                  }}
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon

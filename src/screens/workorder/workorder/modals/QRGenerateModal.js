@@ -68,7 +68,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        close();
+        // close();
       }
       // For iOS
       else if (Platform.OS === 'ios') {
@@ -83,7 +83,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        close();
+        // close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);
