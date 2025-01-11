@@ -283,7 +283,6 @@ const Workorder = ({navigation, route}) => {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
       console.log(LoginDate, 'Login Date:', newLoginDate);
       if (LoginDate !== newLoginDate) {
-        Alert.alert(newLoginDate);
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
         console.log(refreshWores, 'Refreshed Work Orders');
@@ -309,7 +308,6 @@ const Workorder = ({navigation, route}) => {
         // Update the filter data
         setWoListforFilter(Wores);
       } else {
-        // Alert.alert(LoginDate);
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
         console.log(refreshWores, 'Refreshed Work Orders');

@@ -1232,7 +1232,7 @@ const WorkFlow = ({
     await getWoResponse();
     setRefreshing(false);
   };
-
+  console.log('workflows', workflows);
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
