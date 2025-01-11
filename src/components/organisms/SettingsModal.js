@@ -194,6 +194,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </View>
 
+                {/* {techData &&
+                Object.keys(techData).length > 0 &&
+                techData.phone ? (
+                  <View style={styles.profileView}>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Phone Number: {techData?.telephone}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Email: {techData?.email_id}
+                    </Text>
+                  </View>
+                ) : null} */}
+
                 {techData && Object.keys(techData).length > 0 ? (
                   <View style={styles.profileView}>
                     <Text style={styles.profileInfo(fontSize)}>
