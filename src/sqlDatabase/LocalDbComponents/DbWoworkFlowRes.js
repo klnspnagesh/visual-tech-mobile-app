@@ -105,13 +105,6 @@ export const getRequiredNonCompletedWorkflowSteps = (
   stepChoice,
   steprequired,
 ) => {
-  console.log(
-    sono,
-    work_order_workflow_id,
-    stepChoice,
-    steprequired,
-    'line10909',
-  );
   // 'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? or step.note_required=? or step.image_required=? ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
@@ -130,7 +123,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log(workordersteparray, 'testline127');
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -818,7 +811,13 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         workordworkflowarray = result;
       })
       .catch(error => {});
-
+    console.log(
+      workOrderID,
+      workflowItemID,
+      stepCompleted,
+      stepRequired,
+      'line989898',
+    );
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];

@@ -1312,6 +1312,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     combinedWorkflowsRef.current = updatedData;
 
     dragOccurredRef.current = true;
+    setDummyState(prev => !prev);
   };
 
   const existById = workflowId => {

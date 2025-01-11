@@ -547,6 +547,14 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   stepChoice,
   steprequired,
 ) => {
+  Alert.alert('clicked');
+  console.log(
+    sono,
+    work_order_workflow_id,
+    stepChoice,
+    steprequired,
+    'line8787',
+  );
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -561,7 +569,7 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
             stepChoice,
             steprequired,
           );
-
+          console.log(rec, 'line5454');
           resolve(count); // Resolve the promise with the count
         },
         (_tx, error) => {
@@ -623,13 +631,11 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         resp.json();
       })
       .catch(err => {
-        console.error('Error in fetch:', err);
         throw err;
       });
 
     return res;
   } catch (error) {
-    console.error('Error in updateWorkflowNote:', error);
     throw error;
   }
 };
@@ -717,7 +723,6 @@ export const checkStepCompletion = async workOrderId => {
     const completeCount = await getCount(workOrderId, true); // Count completed steps
     return totalCount === completeCount; // Return true if counts are the same
   } catch (error) {
-    console.error('Error:', error);
     return false;
   }
 };
