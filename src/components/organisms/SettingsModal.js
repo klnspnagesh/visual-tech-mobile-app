@@ -41,7 +41,7 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import TextManagerModal from './TextManagerModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
@@ -126,11 +126,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // };
 
   const handlePinManager = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    if (hasPinApp) {
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: Strings.PINMANAGER,
+    // const hasPinApp = await hasUserSetPinCode();
+    // if (hasPinApp) {
+    //   SubNavigation({
+    //     to: ENTERPASSCODE,
+    //     params: Strings.PINMANAGER,
+    //     navigation: navigation,
+    //   });
+    // }
+
+    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+
+    if (storedPassCode?.length > 0) {
+      ModalVisible();
+
+      LogoutNavigation({
+        to: Strings.AUTHPAGE,
+        params: storedPassCode,
         navigation: navigation,
       });
     }
@@ -342,7 +354,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 09-01-2025 V2
+                    App Version : 11-01-2025 V1
                   </Text>
                 </View>
               </View>

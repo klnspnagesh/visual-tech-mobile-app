@@ -728,6 +728,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         Info
                       </Text>
                     </View>
+                    {console.log(woDetails?.Customer, 'line9839')}
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
@@ -889,7 +890,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 }}>
                 <View>
                   {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                    <View style={{paddingHorizontal: 10}}>
+                    <View style={{paddingHorizontal: 10, width: '93%'}}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                         {WoData?.WorkOrderDetails?.Customer?.address.street_1}
                       </Text>
