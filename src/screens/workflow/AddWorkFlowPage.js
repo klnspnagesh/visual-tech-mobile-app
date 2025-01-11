@@ -162,7 +162,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setIndicatorLoad(true);
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
-
+      console.log(basicInfo, 'linetest');
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
       setPreviousSelecetedWorkflows(prev);
