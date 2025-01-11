@@ -14,7 +14,7 @@ import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
-import { CameraRoll } from "@react-native-camera-roll/camera-roll";
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import {
@@ -47,41 +47,41 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         format: 'png',
         quality: 1.0,
       });
-  
+
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      
+
       // For Android
       if (Platform.OS === 'android') {
         await RNFS.moveFile(uri, path);
-  
+
         // Trigger the media scanner
-        await RNFetchBlob.fs.scanFile([{ path: path, mime: 'image/png' }]);
+        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
         Toast.showWithGravity(
           'File downloaded successfully.',
           Toast.LONG,
           Toast.TOP,
         );
-  
+
         // Increment count after successful download
         setQRCodeCount(prevCount => prevCount + 1);
-  
+
         requestClose();
-        close();
+        // close();
       }
       // For iOS
       else if (Platform.OS === 'ios') {
-        await CameraRoll.save(uri, { type: 'photo' });
+        await CameraRoll.save(uri, {type: 'photo'});
         Toast.showWithGravity(
           'File downloaded successfully.',
           Toast.LONG,
           Toast.TOP,
         );
-  
+
         // Increment count after successful download
         setQRCodeCount(prevCount => prevCount + 1);
-  
+
         requestClose();
-        close();
+        // close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);

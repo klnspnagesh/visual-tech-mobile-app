@@ -455,7 +455,6 @@ const AddEditNote = ({navigation, route}) => {
     }
 
     if (!error) {
-      console.log('not error');
       try {
         let res;
         // if (flag) {
@@ -482,7 +481,6 @@ const AddEditNote = ({navigation, route}) => {
             item,
             noteIdForUrl,
           );
-          console.log(response, 'noteIdForUrlnoteIdForUrl');
           const {data} = response;
 
           res = {
@@ -504,7 +502,6 @@ const AddEditNote = ({navigation, route}) => {
             success: true,
           };
         } else {
-          console.log('else Part');
           if (discription !== item.content) {
             const requestBody = {
               content: discription,
@@ -531,7 +528,6 @@ const AddEditNote = ({navigation, route}) => {
               item,
               noteIdForUrl,
             );
-            console.log(offlineData, 'offlineDataofflineData');
             res = {
               data: {
                 note: {
@@ -563,7 +559,6 @@ const AddEditNote = ({navigation, route}) => {
           }
         }
         if (isEquipmentNotes) {
-          console.log('isEquipmentNotes');
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
 
@@ -591,7 +586,6 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isDetailsNotes) {
-          console.log('isDetailsNotes');
           if (res?.success) {
             // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
@@ -642,7 +636,6 @@ const AddEditNote = ({navigation, route}) => {
             // });
           }
         } else {
-          console.log('iselserNotes');
           if (res?.success) {
             setDiscription('');
             setTitle('');
@@ -714,7 +707,6 @@ const AddEditNote = ({navigation, route}) => {
         //   // item.workorder_step_id,
         //   discription,
         // );
-        console.log(item, 'itemitemitemitem');
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,

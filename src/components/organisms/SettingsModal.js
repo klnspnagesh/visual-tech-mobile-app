@@ -41,7 +41,7 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import TextManagerModal from './TextManagerModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
@@ -90,7 +90,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const getSpecificUserDetails = React.useCallback(id => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM technician where id=?',
+        'SELECT * FROM user where technician_code=?',
         [id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -98,7 +98,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-
             setTechData(techDetails[0]);
           } else {
           }
@@ -113,8 +112,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, [getUserFromStorage]);
 
   const handleLogoutModal = () => {
-    console.log('lsdjflksjdflkj');
-
     handleOpenLogoutModal();
     handleUsePasswordLogin();
   };
@@ -129,14 +126,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // };
 
   const handlePinManager = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    ModalVisible();
-    if (hasPinApp) {
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: Strings.PINMANAGER,
-        navigation: navigation,
-      });
+    try {
+      const hasPinApp = await hasUserSetPinCode();
+      const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+      if (storedPassCode?.length > 0) {
+        ModalVisible();
+        LogoutNavigation({
+          to: Strings.AUTHPAGE,
+          params: storedPassCode,
+          navigation: navigation,
+        });
+      }
+    } catch (error) {
+      console.error('An error occurred in handlePinManager:', error);
     }
   };
 
@@ -176,7 +178,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={settingsTechName(techname)}
+                    text={settingsTechName(
+                      `${techData?.first_name} ${techData?.last_name?.trim()}`,
+                    )}
                   />
                   <View>
                     <TouchableOpacity
@@ -190,15 +194,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </View>
 
-                {techData &&
-                Object.keys(techData).length > 0 &&
-                techData.phone ? (
+                {techData && Object.keys(techData).length > 0 ? (
                   <View style={styles.profileView}>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Phone Number: {techData?.phone}
+                      Phone Number: {techData?.telephone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Email: {techData?.email}
+                      Email: {techData?.email_id}
                     </Text>
                   </View>
                 ) : null}
@@ -334,7 +336,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 08-01-2025 Final V1
+                    App Version : 09-01-2025
                   </Text>
                 </View>
               </View>

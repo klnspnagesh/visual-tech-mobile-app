@@ -602,6 +602,12 @@ const DetailHeaderModal = ({
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
+      />
     </View>
   );
 };

@@ -11,11 +11,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
+  const state = UseAppContext();
+  const {handleUsePasswordLoginHide} = state;
   const handleLogout = async () => {
     await AsyncStorage.clear();
     closeModal();
+    handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
       navigation: navigation,

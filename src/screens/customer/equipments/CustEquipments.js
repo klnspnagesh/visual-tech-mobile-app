@@ -5,7 +5,6 @@ import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const CustEquipments = ({route, navigation, data}) => {
-  console.log(route, 'asdkfjsdlkfj');
   const [eqptData, seteqptData] = React.useState([]);
 
   const getCustomerEquipmentList = React.useCallback(async () => {

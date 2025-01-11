@@ -39,7 +39,7 @@ const EnterPassCode = ({navigation, route}) => {
     handleUsePasswordLoginHide,
   } = UseAppContext();
   const {fontSize, iconSize} = useFontSize();
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(route?.params?.route || '');
   const [isVerified, setIsVerified] = useState(false);
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
@@ -99,50 +99,67 @@ const EnterPassCode = ({navigation, route}) => {
     const handlePinCodeText = async () => {
       try {
         const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-
-        if (value.length === codeLength) {
-          if (storedPassCode.length > 0 && value === storedPassCode) {
-            setStoredPin(value);
-            setIsPinSet(true);
-            setShowNewPinMessage(true);
-            refreshTokenFunction();
-            SubNavigation({
-              to: 'Homepage',
-              params: storedUser,
-              navigation: navigation,
-            });
-            setValue('');
-          } else {
-            if (attempts === 3) {
-              if (storedPswd && storedCompanyId) {
-                await AsyncStorage.removeItem(Strings.PASSCODE);
+        console.log(route?.params?.route, 'EnterPassCode');
+        if (!route?.params?.route?.length > 0) {
+          if (value.length === codeLength) {
+            if (storedPassCode.length > 0 && value === storedPassCode) {
+              try {
+                setStoredPin(value);
+                setIsPinSet(true);
+                setShowNewPinMessage(true);
                 refreshTokenFunction();
                 SubNavigation({
-                  to: 'PinLogin',
+                  to: 'Homepage',
                   params: storedUser,
                   navigation: navigation,
                 });
-              } else {
-                navigation.navigate('Login');
+                setValue('');
+              } catch (error) {
+                console.log(error, 'ajdfioweungds');
               }
+            } else {
+              if (attempts === 3) {
+                if (storedPassCode.length > 0) {
+                  console.log('PinLogin');
+                  await AsyncStorage.removeItem(Strings.PASSCODE);
+                  refreshTokenFunction();
+                  SubNavigation({
+                    to: 'PinLogin',
+                    params: storedUser,
+                    navigation: navigation,
+                  });
+                } else {
+                  console.log('Login');
+                  navigation.navigate('Login');
+                }
+              }
+              setAttempts(prevAttemts => prevAttemts + 1);
+              seterrTxt('Invalid PIN, please try again');
+              setTimeout(() => {
+                seterrTxt('');
+              }, 5000);
+
+              // seterrTxt('Passcode did not match');
+              // Set timeout for 2 seconds (2000ms)
+              // setTimeout(() => {
+              //   seterrTxt('Enter new passcode');
+              // }, 2000);
+
+              setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
+              setValue('');
             }
-            setAttempts(prevAttemts => prevAttemts + 1);
-            seterrTxt('Invalid PIN, please try again');
-            setTimeout(() => {
-              seterrTxt('');
-            }, 5000);
-
-            // seterrTxt('Passcode did not match');
-            // Set timeout for 2 seconds (2000ms)
-            // setTimeout(() => {
-            //   seterrTxt('Enter new passcode');
-            // }, 2000);
-
-            setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
-            setValue('');
+          } else {
+            console.log('else');
+            setValue(value);
           }
         } else {
-          setValue(value);
+          await AsyncStorage.removeItem(Strings.PASSCODE);
+          refreshTokenFunction();
+          SubNavigation({
+            to: 'PinLogin',
+            params: storedUser,
+            navigation: navigation,
+          });
         }
       } catch (error) {
         console.error('Error in handlePinCodeText:', error);
@@ -255,49 +272,50 @@ const EnterPassCode = ({navigation, route}) => {
             navigation: navigation,
           });
         }
+        console.log('refreshTokenFunctionnSubNavigation', res);
       }
     } catch (error) {
       console.error('Error in refreshTokenFunction:', error);
     }
   };
 
-  const handlePinCodeText = async text => {
-    try {
-      const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+  // const handlePinCodeText = async text => {
+  //   try {
+  //     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
-      if (text.length === codeLength) {
-        if (storedPassCode.length > 0 && text === storedPassCode) {
-          setStoredPin(text);
-          setIsPinSet(true);
-          setShowNewPinMessage(true);
-          refreshTokenFunction();
-          SubNavigation({
-            to: 'Homepage',
-            params: storedUser,
-            navigation: navigation,
-          });
-          setValue('');
-        } else if (storedPswd && storedCompanyId) {
-          await AsyncStorage.removeItem(Strings.PASSCODE);
-          refreshTokenFunction();
-          SubNavigation({
-            to: 'PinLogin',
-            params: storedUser,
-            navigation: navigation,
-          });
-        } else {
-          navigation.navigate('Login');
-        }
-      } else {
-        setValue(text);
-      }
-    } catch (error) {
-      console.error('Error in handlePinCodeText:', error);
-      // Optionally, you can set an error state or display a user-friendly message
-      // Example:
-      // setError('An error occurred. Please try again.');
-    }
-  };
+  //     if (text.length === codeLength) {
+  //       if (storedPassCode.length > 0 && text === storedPassCode) {
+  //         setStoredPin(text);
+  //         setIsPinSet(true);
+  //         setShowNewPinMessage(true);
+  //         refreshTokenFunction();
+  //         SubNavigation({
+  //           to: 'Homepage',
+  //           params: storedUser,
+  //           navigation: navigation,
+  //         });
+  //         setValue('');
+  //       } else if (storedPswd && storedCompanyId) {
+  //         await AsyncStorage.removeItem(Strings.PASSCODE);
+  //         refreshTokenFunction();
+  //         SubNavigation({
+  //           to: 'PinLogin',
+  //           params: storedUser,
+  //           navigation: navigation,
+  //         });
+  //       } else {
+  //         navigation.navigate('Login');
+  //       }
+  //     } else {
+  //       setValue(text);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in handlePinCodeText:', error);
+  //     // Optionally, you can set an error state or display a user-friendly message
+  //     // Example:
+  //     // setError('An error occurred. Please try again.');
+  //   }
+  // };
 
   return (
     <View style={{flex: 1}}>

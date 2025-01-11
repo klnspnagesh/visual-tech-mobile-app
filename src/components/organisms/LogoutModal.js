@@ -28,6 +28,7 @@ import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
+  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -63,35 +64,35 @@ const LogoutModal = ({
   };
 
   const logoutFun = async () => {
-    console.log('lsdjflksjdflkj');
     await removeUserFromStorageAsync('DownloadCount');
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
 
     if (hasPin && usePasswordLogin) {
+      console.log('ENTERPASSCODE');
       handleCloseLogoutModal();
       ModalVisible();
-      handleHideResetPin();
-      //   navigation.dispatch(
-      //     StackActions.replace('Authpage', '')
-      // )
       SubNavigation({
         to: ENTERPASSCODE,
         params: '',
         navigation: navigation,
       });
+      handleHideResetPin();
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {
           tx.executeSql(query, [], (_, resultSet) => {});
         });
       });
+      console.log('AUTHPAGE');
+      handleCloseLogoutModal();
+      ModalVisible();
       LogoutNavigation({
         to: Strings.AUTHPAGE,
+        params: '',
         navigation: navigation,
       });
-      handleCloseLogoutModal();
     }
   };
 

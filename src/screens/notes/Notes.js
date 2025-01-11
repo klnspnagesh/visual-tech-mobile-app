@@ -284,7 +284,6 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            console.log(detailnotes, 'kdjfklsdffrtipreudetailnotes');
             setNoteListforFilter(detailnotes);
             setServiceOrderNotes(detailnotes);
             // setLoading(false);
@@ -340,7 +339,6 @@ const Notes = ({route, navigation}) => {
 
   const getcustomerpageNotes = React.useCallback(() => {
     setLoading(true);
-    console.log(custNo, 'lkajdflksdjflkjsdlkfj');
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',

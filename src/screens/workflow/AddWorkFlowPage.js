@@ -775,9 +775,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setFilteredWorkflows(filteredOptions);
   };
 
-  function filterWorkflowById(workflowList, targetId) {
+  function filterWorkflowById(workflowList, targetId, uuidid) {
     const filterLock = workflowList.filter(
-      workflow => workflow.workflow_id !== targetId,
+      workflow => workflow.uuid_id !== uuidid,
     );
     // const target = workflowList.filter(workflow => {
     //   if (workflow.workflow_id === targetId) {
@@ -831,14 +831,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //     });
   //   });
   // };
-  const addNoteToWorkflow2 = (workflowId, note, flag) => {
-    console.log(workflowId, note, flag, 'workflowId, note, flag');
+  const addNoteToWorkflow2 = (workflowId, note, flag, uuidid) => {
     // Alert.alert(workflowId, note, flag);
-
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
-        if (workflow.workflow_id === workflowId) {
+        if (workflow.uuid_id === uuidid) {
           return {...workflow, [flag ? 'notes' : 'note']: note};
         }
         return workflow;
@@ -920,14 +918,17 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   const selected = ({item: selectedOption}) => {
-    console.log(selectedOption, 'selectedOptionselectedOption');
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
           <TouchableOpacity
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() =>
-              filterWorkflowById(selectedWorkflows, selectedOption?.workflow_id)
+              filterWorkflowById(
+                selectedWorkflows,
+                selectedOption?.workflow_id,
+                selectedOption?.uuid_id,
+              )
             }>
             <Icon
               name={'trash'}
@@ -965,7 +966,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             placeholderTextColor={Colors.TXTINPT}
             value={selectedOption?.note}
             onChangeText={e =>
-              addNoteToWorkflow2(selectedOption?.workflow_id, e, false)
+              addNoteToWorkflow2(
+                selectedOption?.workflow_id,
+                e,
+                false,
+                selectedOption?.uuid_id,
+              )
             }
             onContentSizeChange={e =>
               handleContentSizeChange(

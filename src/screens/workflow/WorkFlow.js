@@ -1153,7 +1153,6 @@ const WorkFlow = ({
         return workflow;
       }
     });
-    console.log(updatedWorkflows, 'lkajfkljsdkfjksd');
     setworkflows(updatedWorkflows);
   };
 
@@ -1207,7 +1206,6 @@ const WorkFlow = ({
   };
 
   const handleCreateButton = item => {
-    console.log(item, 'work_order_workflow_iditem');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -1492,7 +1490,6 @@ const WorkFlow = ({
                         horizontal={false} // Allows vertical scrolling
                         showsVerticalScrollIndicator={false} // Hide the scroll indicator
                       >
-                        {console.log(it.tags, 'alksfittags')}
                         <View
                           style={{
                             flexDirection: 'row',

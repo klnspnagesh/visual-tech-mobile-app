@@ -25,7 +25,6 @@ const EquipmentCannotBeSavedModal = ({
   route,
   navigation,
 }) => {
-  console.log(route.params, 'route.params');
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
 

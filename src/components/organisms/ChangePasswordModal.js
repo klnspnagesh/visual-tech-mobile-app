@@ -40,7 +40,6 @@ const ChangePasswordModal = ({
   const {fontSize, iconSize} = useFontSize();
 
   const closeModalAndNavigateBack = () => {
-    console.log(handlePswdModal(),'sshfjshdfjhsd');
     handlePswdModal(); // Close the current modal
 
     if (when === Strings.FORGETPASSWORD) {

@@ -385,7 +385,6 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const handleEditDetails = data => {
-    console.log(data, 'handleEditDetails');
     setEditData(data);
   };
 
@@ -734,7 +733,6 @@ const CustInfo = ({route, navigation, data}) => {
                                       <View style={{flexDirection: 'row'}}>
                                         <TouchableOpacity
                                           onPress={() => {
-                                            console.log(it, 'customerDataaa');
                                             handleEditDetails(it);
                                             setEditContactModal(
                                               !editContactModal,

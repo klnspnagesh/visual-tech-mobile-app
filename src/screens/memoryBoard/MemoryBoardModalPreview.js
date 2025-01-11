@@ -68,7 +68,6 @@ const MemoryBoardModalPreview = ({
   customermbnote,
   pageName,
 }) => {
-  console.log(mBoardProps, 'lineahsgdjhsd', preview);
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);

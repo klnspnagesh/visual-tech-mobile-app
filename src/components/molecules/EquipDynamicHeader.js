@@ -52,7 +52,6 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
-  console.log(route, 'EquipDynamicHeaderEquipDynamicHeader');
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
@@ -116,7 +115,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-    console.log(params, 'handleCreateButtonparams');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -188,8 +186,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-    console.log(params, 'handleBackButtonparams');
-
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);

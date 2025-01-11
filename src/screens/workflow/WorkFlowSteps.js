@@ -1181,7 +1181,6 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    console.log(textObj?.constructor?.name, 'textObj?.constructor?.name');
     if (!textObj || !field_values) {
       return;
     }
@@ -1211,7 +1210,6 @@ const WorkFlowSteps = ({
 
   const HandleUpdateCheckBox = useCallback(
     (checkBoxObj, checkBoxName, field_values) => {
-      console.log(checkBoxObj.constructor?.name, 'textObj?.constructor?.name');
       if (!checkBoxObj || !field_values) return;
 
       const isValidCheckBox =
@@ -1265,7 +1263,6 @@ const WorkFlowSteps = ({
           : RNFS.DocumentDirectoryPath; // For iOS
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
-      console.log(filePath, 'DocumentDirectoryPath');
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
@@ -1315,7 +1312,6 @@ const WorkFlowSteps = ({
 
       // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-      console.log(updatedPdfBase64, 'updatedPdfBase64');
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
@@ -1536,7 +1532,6 @@ const WorkFlowSteps = ({
         }
 
         for (const field of pdfMappingFields) {
-          console.log(field, 'filedsfads');
           let fieldValue = '';
           const fieldName = field?.name || field;
 
@@ -1578,18 +1573,12 @@ const WorkFlowSteps = ({
               } else if (field.step_type_field === 'Comment') {
                 let note;
                 if (woStep) {
-                  console.log(
-                    noteSummary,
-                    'note.reference_id',
-                    woStep?.work_order_workflow_step_id,
-                  );
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
                       String(Math.trunc(woStep?.work_order_workflow_step_id)),
                   );
                 }
-                console.log(note?.notes, 'note?.notes');
                 fieldValue = note?.notes;
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
@@ -1620,7 +1609,6 @@ const WorkFlowSteps = ({
                 }
               }
           }
-          console.log(fieldValue, 'afjjdfkjfieldValue');
           field.value = fieldValue === undefined ? '' : fieldValue;
         }
         try {
@@ -1940,7 +1928,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -3287,7 +3274,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 && (
               <View>
                 <View>
@@ -3658,7 +3644,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
@@ -4032,7 +4017,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4333,7 +4317,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4744,7 +4727,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -5078,7 +5060,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {console.log(localdbnotes, 'localnotessssjfafdsf')}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>

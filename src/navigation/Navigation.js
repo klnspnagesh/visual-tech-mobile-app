@@ -83,7 +83,7 @@ import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
 const Stack = createNativeStackNavigator();
 
-const AuthStack = () => {
+const AuthStack = ({route}) => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
 
@@ -94,20 +94,21 @@ const AuthStack = () => {
   }, []);
 
   const PassCodeChecking = async () => {
-    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-    setstoredPassCode(storedPassCode);
+    const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+    setstoredPassCode(storeddPassCode);
   };
-
   return (
     <Stack.Navigator>
+      {console.log(route, 'storedPassCodeinNavigationJS')}
       {storedPassCode?.length > 0 ? (
         <Stack.Screen
-          // name={ENTERPIN}
-          // component={EnterPin}
           name={ENTERPASSCODE}
           component={EnterPassCode}
           options={{
             headerShown: false,
+          }}
+          initialParams={{
+            route: route?.params,
           }}
         />
       ) : (
@@ -442,13 +443,14 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-    {/* <Stack.Screen
-      name={ENTERPIN}
-      component={EnterPin}
+    <Stack.Screen
+      name={ENTERPASSCODE}
+      component={EnterPassCode}
       options={{
         headerShown: false,
       }}
     />
+    {/* 
     <Stack.Screen
       name={LOGIN}
       component={Login}
@@ -463,13 +465,6 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     /> */}
-    <Stack.Screen
-      name={RESET_PASSWORD}
-      component={ResetPassword}
-      options={{
-        headerShown: false,
-      }}
-    />
   </Stack.Navigator>
 );
 const Navigation = () => {

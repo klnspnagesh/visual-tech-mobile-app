@@ -89,17 +89,7 @@ const EnterPin = ({navigation, route}) => {
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
       );
-      console.log(
-        user,
-        use_passcode,
-        pswd,
-        company_Id,
-        token,
-        timeStampAsync,
-        'enterpinpage',
-      );
       if (user !== undefined) {
-        console.log(user, 'usererwerwe');
         setStoredPswd(pswd);
         setStoredCompanyId(company_Id);
         setStoredUser(user);
@@ -107,7 +97,6 @@ const EnterPin = ({navigation, route}) => {
         setTokenAsync(token);
         setUsePswLogin(use_passcode);
       } else {
-        console.log(user, 'elseelse');
         handleClearPassword();
         navigation.navigate(LOGIN);
       }

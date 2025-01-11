@@ -79,6 +79,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       editable={false}
                       value={url}
                       style={styles.SharelinkTextinput}
+                      pointerEvents="none"
                     />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
@@ -107,15 +108,14 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           </TouchableWithoutFeedback>
         </TouchableOpacity>
         {url.length > 0 && (
-        <QRGenerateModal
-          isVisible={qrModal}
-          requestClose={() => setQRModal(false)}
-          url={url}
-          close={close}
-        />
-      )}
+          <QRGenerateModal
+            isVisible={qrModal}
+            requestClose={() => setQRModal(false)}
+            url={url}
+            close={close}
+          />
+        )}
       </Modal>
-     
     </View>
   );
 };
