@@ -95,6 +95,7 @@ import {
   UpdateTransactionIdInUUID,
 } from '../../services/uuidOperations';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   // const {saveFlagForTabRender} = useTabData();
@@ -115,6 +116,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     React.useState(false);
   const [previousSelecetedWorkflows, setPreviousSelecetedWorkflows] =
     React.useState([]);
+  const [dummyState, setDummyState] = React.useState(false);
+
   const [previousSelecetedWorkflows2, setPreviousSelecetedWorkflows2] =
     React.useState([]);
   const [willBeRemovedWorkflows, setWillBeRemovedWorkflows] = React.useState(
@@ -201,13 +204,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const hours = now.getHours();
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
+    const milliseconds = now.getMilliseconds(); // Get milliseconds
     let res = await DeviceInfo.getUniqueId();
-    // UUID format: device id, dd-mm-yy, hr-min-sec
+
+    // Format device ID for iOS if needed
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
-    setUuidNum(`${res}${day}${month}${year}${hours}${minutes}${seconds}`);
-    return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+
+    // UUID format: device id, dd-mm-yy, hr-min-sec-milliseconds
+    const uuid = `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}`;
+    setUuidNum(uuid);
+
+    return uuid;
   };
 
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
@@ -518,7 +527,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         work_order_workflow_id: item.work_order_workflow_id,
         line_number: item.line_number,
       }));
-    await bulkUpdateUsers(filteredLines);
+    bulkUpdateUsers(filteredLines);
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl =
@@ -698,10 +707,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const handleButtonClick = async () => {
     setSpinnerSave(true);
     const dragOccurred = dragOccurredRef.current;
-    const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
-      preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    // const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
+    //   preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    // );
+    const foundRecords = combinedWorkflowsRef.current?.filter(
+      workflow =>
+        workflow.type === 'selected' ||
+        preNotesEdit.hasOwnProperty(
+          workflow.work_order_workflow_id?.toString(),
+        ),
     );
-
     setModalVisible2(
       !dragOccurred &&
         selectedWorkflows.length === 0 &&
@@ -733,10 +748,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const performActionIfRecordsFound = () => {
-    const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
-      preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    // const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
+    //   preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    // );
+    const foundRecords = combinedWorkflowsRef.current?.filter(
+      workflow =>
+        workflow.type === 'selected' ||
+        preNotesEdit.hasOwnProperty(
+          workflow.work_order_workflow_id?.toString(),
+        ),
     );
-
     if (foundRecords?.length > 0) {
       foundRecords.forEach(workflow => {
         const noteValue = getNotes(workflow?.work_order_workflow_id);
@@ -828,6 +849,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setFilteredWorkflows(filteredOptions);
   };
 
+<<<<<<< HEAD
   function filterWorkflowById(workflowList, targetId, uuidid) {
     const filterLock = workflowList.filter(
       workflow => workflow.uuid_id !== uuidid,
@@ -838,12 +860,45 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     //     return workflow;
     //   }
     // });
+=======
+  // function filterWorkflowById(workflowList, targetId, uuidid) {
+  //   const filterLock = workflowList.filter(
+  //     workflow => workflow.uuid_id !== uuidid,
+  //   );
+  //   // const target = workflowList.filter(workflow => {
+  //   //   if (workflow.workflow_id === targetId) {
+  //   //     workflow.note = '';
+  //   //     return workflow;
+  //   //   }
+  //   // });
+>>>>>>> origin/VTM-Updated-main-duplicate
 
-    combinedWorkflowsRef.current = filterLock;
+  //   combinedWorkflowsRef.current = filterLock;
+  //   setselectedWorkFlow(filterLock);
+
+  //   // setFilteredWorkflows(prev => [...prev, ...target]);
+  //   return filterLock;
+  // }
+
+  function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
+    // Filter the workflowList based on uuid_id
+    const filterLock = workflowList.filter(
+      workflow => workflow.uuid_id !== uuid_id,
+    );
+
+    // Filter the combinedList based on uuid_id
+    const target = combinedList.filter(
+      workflow => workflow.uuid_id !== uuid_id,
+    );
+
+    // Update the selectedWorkFlow state with the filtered workflowList
     setselectedWorkFlow(filterLock);
 
-    // setFilteredWorkflows(prev => [...prev, ...target]);
-    return filterLock;
+    // Update combinedWorkflowsRef with the filtered combinedList
+    combinedWorkflowsRef.current = target;
+
+    // Toggle dummyState to force re-render
+    setDummyState(prev => !prev);
   }
   const takeAction = React.useCallback(
     action => {
@@ -1196,11 +1251,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           <View style={styles.mapSelectedworkflows}>
             <View style={styles.findByIdView}>
               <TouchableOpacity
-                onPress={() =>
-                  filterWorkflowById(
-                    combinedWorkflowsRef.current,
-                    item?.workflow_id,
-                  )
+                onPress={
+                  () =>
+                    filterWorkflowById(
+                      selectedWorkflows,
+                      item?.workflow_id,
+                      item?.uuid_id,
+                      combinedWorkflowsRef.current,
+                    )
+                  // filterWorkflowById(
+                  //   combinedWorkflowsRef.current,
+                  //   item?.workflow_id,
+                  //   item?.uuid_id,
+                  // )
                 }>
                 <Icon
                   name={'trash'}
@@ -1477,17 +1540,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         style={{flexGrow: 0}}
                       />
                     </ScrollView> */}
-                    <DraggableFlatList
-                      data={combinedWorkflowsRef.current}
-                      renderItem={renderItem}
-                      keyExtractor={(item, index) =>
-                        item.work_order_workflow_id
-                          ? item.work_order_workflow_id.toString()
-                          : index + 1
-                      }
-                      onDragEnd={onDragEnd}
-                      style={{flexGrow: 1}}
-                    />
+                    <GestureHandlerRootView style={{flex: 1}}>
+                      <DraggableFlatList
+                        data={combinedWorkflowsRef.current}
+                        renderItem={renderItem}
+                        keyExtractor={(item, index) =>
+                          item.work_order_workflow_id
+                            ? item.work_order_workflow_id.toString()
+                            : item?.uuid_id.toString()
+                        }
+                        onDragEnd={onDragEnd}
+                        style={{flexGrow: 1}}
+                      />
+                    </GestureHandlerRootView>
                   </View>
                 </View>
               </View>
@@ -1629,17 +1694,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       height: (WINDOWHEIGHT * 38) / 100,
                       // backgroundColor: 'red',
                     }}>
-                    <DraggableFlatList
-                      data={combinedWorkflowsRef.current}
-                      renderItem={renderItem}
-                      keyExtractor={(item, index) =>
-                        item.work_order_workflow_id
-                          ? item.work_order_workflow_id.toString()
-                          : index + 1
-                      }
-                      onDragEnd={onDragEnd}
-                      style={{flexGrow: 1}}
-                    />
+                    <GestureHandlerRootView style={{flex: 1}}>
+                      <DraggableFlatList
+                        data={combinedWorkflowsRef.current}
+                        renderItem={renderItem}
+                        keyExtractor={(item, index) =>
+                          item.work_order_workflow_id
+                            ? item.work_order_workflow_id.toString()
+                            : item?.uuid_id.toString()
+                        }
+                        onDragEnd={onDragEnd}
+                        style={{flexGrow: 1}}
+                      />
+                    </GestureHandlerRootView>
                   </View>
                 </View>
               </View>

@@ -386,7 +386,7 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
-                    marginTop: 4,
+                    // marginTop: 4,
                     // width: 80,
                   }}>
                   <CustomText
@@ -464,7 +464,7 @@ const WoList = ({item, params, navigation}) => {
                   />
                 </View>
               </View>
-              {console.log(item, 'liahsdaksjdh')}
+
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.contact_id === undefined ||
                 item?.contact_id === 0 ||

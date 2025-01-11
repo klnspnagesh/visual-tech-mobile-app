@@ -202,6 +202,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: 0.5,
+    color: 'black',
   },
   btnView: {
     width: '45%',

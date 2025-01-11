@@ -185,12 +185,14 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: 'black',
   },
 
   textStyleHeading: {
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: 0.5,
+    color: 'black',
   },
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),

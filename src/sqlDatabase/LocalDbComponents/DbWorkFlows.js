@@ -70,20 +70,12 @@ export const bulkUpdateUsers = async ln_nmbrs => {
         tx.executeSql(
           'UPDATE work_order_workflow SET line_number = ? WHERE work_order_workflow_id = ?',
           [line_number, work_order_workflow_id],
-          (tx, result) => {
-            console.log(`Updated user with ID: ${work_order_workflow_id}`);
-          },
-          (tx, error) => {
-            console.log(
-              `Failed to update user with ID: ${work_order_workflow_id}. Error: ${error.message}`,
-            );
-          },
+          (tx, result) => {},
+          (tx, error) => {},
         );
       });
     });
-  } catch (error) {
-    console.log('Error in bulk update:', error);
-  }
+  } catch (error) {}
 };
 
 export const insertWorkorderWorkflows = async () => {

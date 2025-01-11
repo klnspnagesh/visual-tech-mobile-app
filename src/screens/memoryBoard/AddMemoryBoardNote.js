@@ -96,6 +96,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: Math.trunc(mBoardProps.sono),
+            recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
@@ -105,6 +106,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: Math.trunc(mBoardProps.sono),
+            recent_view_id: 0,
           };
         } else if (customer) {
           InpObj = {
@@ -113,7 +115,8 @@ const AddMemoryBoardNote = ({
             reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.workordno,
+            work_order_id: Math.trunc(mBoardProps.sono),
+            recent_view_id: 0,
           };
         } else {
           InpObj = {
@@ -123,6 +126,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: Math.trunc(mBoardProps.sono),
+            recent_view_id: 0,
           };
         }
 
