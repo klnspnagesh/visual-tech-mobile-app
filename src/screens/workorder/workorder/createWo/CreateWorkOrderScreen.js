@@ -225,7 +225,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                   <View style={styles.woCustNameandstatusView}>
                     <View style={styles.wocustNameView}>
                       <Text style={styles.customerTextHeading(fontSize)}>
-                        Note:
+                        Description:
                         <Text
                           style={styles.customerText(fontSize)}
                           numberOfLines={2}>

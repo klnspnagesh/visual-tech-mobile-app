@@ -11,7 +11,7 @@ import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { generateUuidGlobal } from '../../services/Uuid';
+import {generateUuidGlobal} from '../../services/Uuid';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -90,7 +90,7 @@ export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,notes FROM work_order_workflow WHERE work_order_id=?',
+          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,notes,line_number FROM work_order_workflow WHERE work_order_id=? order by line_number asc',
           [id],
           async (_, res) => {
             const woWorkflowResponse = [];
@@ -429,9 +429,9 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => {
-    const uuidNo = await generateUuidGlobal();
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1 , uuidNo);
+export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
+  const uuidNo = await generateUuidGlobal();
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -452,9 +452,6 @@ export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => 
     );
   });
 };
-
-
-
 
 export const getAllWorkOrderSteps = async work_order_workflow_id => {
   return new Promise((resolve, reject) => {
@@ -626,13 +623,11 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         resp.json();
       })
       .catch(err => {
-        console.error('Error in fetch:', err);
         throw err;
       });
 
     return res;
   } catch (error) {
-    console.error('Error in updateWorkflowNote:', error);
     throw error;
   }
 };
@@ -720,7 +715,6 @@ export const checkStepCompletion = async workOrderId => {
     const completeCount = await getCount(workOrderId, true); // Count completed steps
     return totalCount === completeCount; // Return true if counts are the same
   } catch (error) {
-    console.error('Error:', error);
     return false;
   }
 };

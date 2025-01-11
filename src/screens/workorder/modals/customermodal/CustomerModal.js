@@ -56,6 +56,10 @@ const CustomerModal = ({
   const interface_number = customerItem?.interfacenumber;
   let orientation = HandleModeChange();
 
+  const handleCustomerCloseModal = () => {
+    closeCustomerModal();
+  };
+
   return (
     <View>
       <Modal
@@ -95,7 +99,7 @@ const CustomerModal = ({
 
                     <View>
                       <TouchableOpacity
-                        onPress={closeCustomerModal}
+                        onPress={handleCustomerCloseModal}
                         style={{
                           // backgroundColor: 'orange',
                           height: 40,

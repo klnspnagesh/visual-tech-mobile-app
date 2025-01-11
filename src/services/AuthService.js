@@ -141,6 +141,37 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
+export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      JSON.stringify({
+        TechCode: techId,
+        TechDate: loginDate,
+      }),
+    );
+
+    let resJson = await res.json(); // Parse JSON
+
+    resJson = JSON.parse(resJson);
+
+    return resJson.data;
+  } catch (err) {
+    console.error(err, 'Error'); // Log the error
+    return {success: false, error: err.message}; // Provide a clear response for errors
+  }
+};
+
 export const resetPasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);

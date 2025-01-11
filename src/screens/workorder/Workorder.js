@@ -1,11 +1,12 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import {Alert, SafeAreaView} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   downloadAttachmentsAsync,
+  refreshWorkOrdersAsync,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -171,7 +172,7 @@ const Workorder = ({navigation, route}) => {
         const res = await workorderListAsync();
 
         const parseData = JSON.parse(res);
-
+        console.log(parseData, 'line873387');
         const item = parseData;
 
         const respr = await insertOrReplaceBulkObjects(item.data);
@@ -254,14 +255,88 @@ const Workorder = ({navigation, route}) => {
     }
   };
 
+  const getUTCDate = () => {
+    const now = new Date();
+    const utcDate = now.toISOString();
+    const formattedDate = utcDate.replace('T', ' ').split('.')[0] + '+00:00';
+
+    return formattedDate;
+  };
+
+  // const onRefresh = async (startDate, endDate) => {
+  //   setisRefreshing(true);
+  //   isFirstLoad.current = true;
+  //   filterWorkOrdersByDateRange(startDate, endDate);
+  //   // const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+  //   // // const Wores = await fetchWoList(techId);
+
+  //   setisRefreshing(false);
+  // };
+
   const onRefresh = async (startDate, endDate) => {
     setisRefreshing(true);
-    isFirstLoad.current = true;
-    filterWorkOrdersByDateRange(startDate, endDate);
-    // const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-    // // const Wores = await fetchWoList(techId);
+    try {
+      const LoginDate = await getUserFromStorageAsync(
+        Strings.FORMATTEDLOGINDATE,
+      );
 
-    setisRefreshing(false);
+      const newLoginDate = getUTCDate();
+      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+      console.log(LoginDate, 'Login Date:', newLoginDate);
+      if (LoginDate !== newLoginDate) {
+        isFirstLoad.current = true;
+        const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
+        console.log(refreshWores, 'Refreshed Work Orders');
+
+        await saveUserInLocalStorageAsync(
+          newLoginDate,
+          Strings.FORMATTEDLOGINDATE,
+        );
+        await insertOrReplaceBulkObjects(refreshWores);
+
+        const Wores = await fetchWoList(TechId, newLoginDate);
+
+        if (
+          Array.isArray(Wores.WorkOrderList) &&
+          Wores.WorkOrderList.length > 0
+        ) {
+          setWorkOrderList(Wores.WorkOrderList);
+          await saveUserInLocalStorageAsync(1, 'DownloadCount');
+        } else {
+          setWorkOrderList([]);
+        }
+
+        // Update the filter data
+        setWoListforFilter(Wores);
+      } else {
+        // Alert.alert(LoginDate);
+        isFirstLoad.current = true;
+        const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
+        console.log(refreshWores, 'Refreshed Work Orders');
+
+        await saveUserInLocalStorageAsync(
+          LoginDate,
+          Strings.FORMATTEDLOGINDATE,
+        );
+        await insertOrReplaceBulkObjects(refreshWores);
+        const Wores = await fetchWoList(TechId, LoginDate);
+        if (
+          Array.isArray(Wores.WorkOrderList) &&
+          Wores.WorkOrderList.length > 0
+        ) {
+          setWorkOrderList(Wores.WorkOrderList);
+          await saveUserInLocalStorageAsync(1, 'DownloadCount');
+        } else {
+          setWorkOrderList([]);
+        }
+        // Update the filter data
+        setWoListforFilter(Wores);
+      }
+    } catch (error) {
+      console.error('Error during refresh:', error);
+    } finally {
+      setisRefreshing(false);
+    }
   };
   return (
     <SafeAreaView style={Workorderstyles.mainView}>

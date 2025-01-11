@@ -94,6 +94,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
+            recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
@@ -103,6 +104,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
+            recent_view_id: 0,
           };
         } else if (customer) {
           InpObj = {
@@ -112,6 +114,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.workordno,
+            recent_view_id: 0,
           };
         } else {
           InpObj = {
@@ -121,6 +124,7 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
+            recent_view_id: 0,
           };
         }
 
@@ -133,8 +137,8 @@ const AddMemoryBoardNote = ({
 
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj);
-
-          if (result?.data?.success) {
+          console.log(result, 'sldjgeoiprugdnfv');
+          if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
             await localdbAllMemoryBoardData(result);

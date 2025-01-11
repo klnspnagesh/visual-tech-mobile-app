@@ -62,6 +62,22 @@ export const insertWorkFlowlistFn = async workflows => {
   return Promise.all(workflowPromises);
 };
 
+export const bulkUpdateUsers = async ln_nmbrs => {
+  try {
+    await db.transaction(tx => {
+      ln_nmbrs.forEach(user => {
+        const {work_order_workflow_id, line_number} = user;
+        tx.executeSql(
+          'UPDATE work_order_workflow SET line_number = ? WHERE work_order_workflow_id = ?',
+          [line_number, work_order_workflow_id],
+          (tx, result) => {},
+          (tx, error) => {},
+        );
+      });
+    });
+  } catch (error) {}
+};
+
 export const insertWorkorderWorkflows = async () => {
   const woWorkflowsSummary = await getwoWorkflowSummary();
   const workflowSummaryPromises = woWorkflowsSummary.data.woWorkflowSummary.map(
@@ -75,7 +91,7 @@ export const insertWorkorderWorkflows = async () => {
               (innertx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, line_number) VALUES (?,?,?,?,?,?,?,?,?)',
                     [
                       item.workflow_id,
                       item.work_order_workflow_id,
@@ -85,6 +101,7 @@ export const insertWorkorderWorkflows = async () => {
                       item.notes,
                       item.created_by,
                       item.created_date,
+                      item.line_number,
                     ],
                     async (_tx, woresults) => {
                       resolve(woresults);
