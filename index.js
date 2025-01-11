@@ -2,11 +2,12 @@
  * @format
  */
 
-import {AppRegistry, PermissionsAndroid,Platform} from 'react-native';
+import {AppRegistry, PermissionsAndroid, Platform} from 'react-native';
 import App from './App';
 import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
 import PushNotification, {Importance} from 'react-native-push-notification';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {
   CHANNEL_DES,
   CHANNEL_ID,
@@ -15,11 +16,15 @@ import {
 } from './src/utils/constants';
 
 // PermissionsAndroid.request(PermissionsAndroid.READ_PHONE_STATE);
-Platform.OS === 'ios'?   PushNotification.requestPermissions({
-  alert: true,
-  badge: true,
-  sound: true,
-}):PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+Platform.OS === 'ios'
+  ? PushNotification.requestPermissions({
+      alert: true,
+      badge: true,
+      sound: true,
+    })
+  : PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
 
 PushNotification.createChannel(
   {
@@ -33,10 +38,11 @@ PushNotification.createChannel(
   created => {},
 );
 
-
 const AppWithProvider = () => (
   <AppProvider>
-    <App />
+    <GestureHandlerRootView style={{flex: 1}}>
+      <App />
+    </GestureHandlerRootView>
   </AppProvider>
 );
 

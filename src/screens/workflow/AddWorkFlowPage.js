@@ -141,6 +141,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [uuidNum, setUuidNum] = React.useState();
   const [trigger, setTrigger] = React.useState(false);
   const [orientation, setOrientation] = React.useState(false);
+
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
@@ -849,37 +850,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setFilteredWorkflows(filteredOptions);
   };
 
-<<<<<<< HEAD
-  function filterWorkflowById(workflowList, targetId, uuidid) {
-    const filterLock = workflowList.filter(
-      workflow => workflow.uuid_id !== uuidid,
-    );
-    // const target = workflowList.filter(workflow => {
-    //   if (workflow.workflow_id === targetId) {
-    //     workflow.note = '';
-    //     return workflow;
-    //   }
-    // });
-=======
-  // function filterWorkflowById(workflowList, targetId, uuidid) {
-  //   const filterLock = workflowList.filter(
-  //     workflow => workflow.uuid_id !== uuidid,
-  //   );
-  //   // const target = workflowList.filter(workflow => {
-  //   //   if (workflow.workflow_id === targetId) {
-  //   //     workflow.note = '';
-  //   //     return workflow;
-  //   //   }
-  //   // });
->>>>>>> origin/VTM-Updated-main-duplicate
-
-  //   combinedWorkflowsRef.current = filterLock;
-  //   setselectedWorkFlow(filterLock);
-
-  //   // setFilteredWorkflows(prev => [...prev, ...target]);
-  //   return filterLock;
-  // }
-
   function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
     // Filter the workflowList based on uuid_id
     const filterLock = workflowList.filter(
@@ -890,7 +860,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const target = combinedList.filter(
       workflow => workflow.uuid_id !== uuid_id,
     );
-
     // Update the selectedWorkFlow state with the filtered workflowList
     setselectedWorkFlow(filterLock);
 
