@@ -284,11 +284,10 @@ const Workorder = ({navigation, route}) => {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
       console.log(LoginDate, 'Login Date:', newLoginDate);
       if (LoginDate !== newLoginDate) {
-        Alert.alert(newLoginDate);
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
         console.log(refreshWores, 'Refreshed Work Orders');
-        console.log(newLoginDate, 'Updated Login Date');
+
         await saveUserInLocalStorageAsync(
           newLoginDate,
           Strings.FORMATTEDLOGINDATE,
@@ -314,7 +313,7 @@ const Workorder = ({navigation, route}) => {
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
         console.log(refreshWores, 'Refreshed Work Orders');
-        console.log(LoginDate, 'Updated Login Date');
+
         await saveUserInLocalStorageAsync(
           LoginDate,
           Strings.FORMATTEDLOGINDATE,

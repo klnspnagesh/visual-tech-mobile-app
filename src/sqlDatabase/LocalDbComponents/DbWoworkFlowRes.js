@@ -811,13 +811,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         workordworkflowarray = result;
       })
       .catch(error => {});
-    console.log(
-      workOrderID,
-      workflowItemID,
-      stepCompleted,
-      stepRequired,
-      'line989898',
-    );
+
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];

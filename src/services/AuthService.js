@@ -143,7 +143,7 @@ export const loginUserDataAsync = async () => {
 
 export const refreshWorkOrdersAsync = async (techId, loginDate) => {
   const token = await getUserFromStorageAsync(TOKEN);
-  console.log(techId, loginDate, 'line41999');
+
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -160,11 +160,11 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
         TechDate: loginDate,
       }),
     );
-    console.log(res, 'Raw Response'); // Log the raw response
+
     let resJson = await res.json(); // Parse JSON
 
     resJson = JSON.parse(resJson);
-    console.log(resJson.data, 'line441');
+
     return resJson.data;
   } catch (err) {
     console.error(err, 'Error'); // Log the error

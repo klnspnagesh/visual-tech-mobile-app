@@ -162,7 +162,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setIndicatorLoad(true);
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
-      console.log(basicInfo, 'linetest');
+
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
       setPreviousSelecetedWorkflows(prev);
@@ -527,6 +527,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         work_order_workflow_id: item.work_order_workflow_id,
         line_number: item.line_number,
       }));
+    console.log('filtered', filteredLines);
     bulkUpdateUsers(filteredLines);
     return new Promise(async (resolve, reject) => {
       try {
@@ -902,11 +903,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setModalVisible(true);
   }, []);
 
-  const removeWorkflows = React.useCallback(rec => {
+  const removeWorkflows = React.useCallback((rec, combined) => {
     // Filter out the workflow to be removed
-    const deletedWFArr = combinedWorkflowsRef.current.filter(
-      item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
-    );
+    const deletedWFArr = combined
+      .filter(
+        item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
+      )
+      .map((item, index) => ({
+        ...item,
+        line_number: combined.length + 1 + index,
+      }));
 
     // Find the removed workflows
     const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
@@ -1172,7 +1178,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <TouchableOpacity
                 onPress={() =>
                   !item?.isAttachContent
-                    ? removeWorkflows(item)
+                    ? removeWorkflows(item, combinedWorkflowsRef.current)
                     : worningBeforeDeleteWorkflow(item)
                 }>
                 <Icon

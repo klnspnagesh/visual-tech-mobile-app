@@ -350,7 +350,7 @@ async function fetchWoListBasedOnTech(techcode, date) {
   try {
     const presentDate = formatDate(new Date());
     console.log(presentDate, 'kaskdashdsh');
-    console.log(presentDate, 'line35222');
+
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
