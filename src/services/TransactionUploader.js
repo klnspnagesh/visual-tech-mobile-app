@@ -277,18 +277,23 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
             ? 'Add step complete'
             : 'Edit step complete');
     } else if (transactions[0].table_name === 'Notes Delete') {
-      clientUuid = await transactions[0].client_id,
+      clientUuid = await transactions[0].client_id;
       transType = transactions[0].transaction_type === 'Delete'
     ? 'Notes Delete'
     : 'Unknown Action';
     } else if (transactions[0].table_name === 'Tag Delete') {
-      clientUuid = await transactions[0].client_id,
+      clientUuid = await transactions[0].client_id;
       transType = transactions[0].transaction_type === 'Delete'
     ? 'Tag Delete'
     : 'Unknown Action';
+    } else if (transactions[0].table_name === 'workorder_workflow Delete') {
+      clientUuid = await transactions[0].client_id;
+      transType = transactions[0].transaction_type === 'Delete'
+    ? 'Workflow Delete'
+    : 'Unknown Action';
     } else {
     }
-    const apiMethod = (transType === 'Notes Delete' || transType === 'Tag Delete') ? APIMETHODS.DELETE : APIMETHODS.POST;
+    const apiMethod = (transType === 'Notes Delete' || transType === 'Tag Delete' || transType === 'Workflow Delete' ) ? APIMETHODS.DELETE : APIMETHODS.POST;
 console.log(apiMethod,"lkjhgfdstyuhjb")
     const fetchOptions = {
       method: apiMethod,
@@ -327,7 +332,7 @@ console.log(apiMethod,"lkjhgfdstyuhjb")
     updateMobileClientOnSuccessfulServerRequest(
       transactions[0].transaction_id,
       clientUuid,
-      result?.data,
+      result?.data ?? result ?? null,
       clientUuid,
       transType,
       transactions[0].table_name,

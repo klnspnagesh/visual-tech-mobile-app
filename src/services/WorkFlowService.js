@@ -259,27 +259,119 @@ export const UpdateWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
+
+export const deleteTagAsync = async (tagId, isConnected, tagData ,uuidNo) => {
+  try {
+    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+                'Tag Delete',
+                'Delete',
+                tagId,
+                false,
+                uuidNo,
+                requestUrl,
+                JSON.stringify({Tag:`Delete${tagId}`}),
+                isConnected,
+              );
+    const transId = await getTransactionIdFun(uuidNo);
+    if (isConnected) {
+      // Online mode
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async(resJson) => {
+          if (resJson.success){
+            await UpdateTransactionFun(
+              isConnected,
+              tagId, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+
+          }
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to delete tag online');
+        });
+
+      return res;
+    } else {
+      // Offline mode
+      // await insertTransactionFun(
+      //   'tags',
+      //   'Delete',
+      //   tagId, //TODO: index id must  decide based on future requirement
+      //   isConnected,
+      //   tagId, // Client-UUID
+      //   requestUrl,
+      //   JSON.stringify(tagData),
+      //   isConnected,
+      // );
+
+      // Assuming you have a function to handle offline delete operations
+      return {success: true, offline: true};
+    }
+  } catch (error) {
+    console.error('Error in deleteTagAsync:', error);
+    return {success: false, error: error.message};
+  }
+};
+
 export const deleteWorkFlowAsync = async (
   workflow_id,
   work_order_workflow_id,
   sono,
+  uuidNo,
+  isConnected
 ) => {
+
+  console.log(workflow_id,"deleteWorkFlowAsync");
+  console.log(work_order_workflow_id,"deleteWorkFlowAsync");
+  console.log(sono,"deleteWorkFlowAsync");
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+                'workorder_workflow Delete',
+                'Delete',
+                work_order_workflow_id,
+                false,
+                uuidNo,
+                requestUrl,
+                JSON.stringify({work_order_workflow:`Delete${work_order_workflow_id}`}),
+                isConnected,
+              );
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url =
-      DEV_NINEPACK_URL +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.DELETE, url, headers)
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async(resJson) => {
+        if (resJson.success){
+          await UpdateTransactionFun(
+            isConnected,
+            work_order_workflow_id, // zero
+            uuidNo, // Client-TransactionId
+            JSON.stringify(resJson),
+          );
+
+        }
         return resJson;
       })
       .catch(_err => {});

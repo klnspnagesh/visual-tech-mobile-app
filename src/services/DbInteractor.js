@@ -42,7 +42,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
-
+console.log(transID,"myid999")
+console.log(clientId,"myid999")
+console.log(data,"myid999")
+console.log(type,"myid999")
+console.log(tableName,"myid999")
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
       await UpdateTransactionFun(
@@ -152,16 +156,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_WORK_FLOW:
       await UpdateTransactionFun(
         transID,
-        data?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
         JSON.stringify(data),
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       // await UpdateWork_Order_Workflow(data, clientId);
-       await UpdateWorkFlowAfterServerDataSync(data?.workflowData);
-       await UpdateWorkFlowStepsAfterServerDataSync(data?.workflowData);
+       await UpdateWorkFlowAfterServerDataSync(data?.workflow?.workflowData);
+       await UpdateWorkFlowStepsAfterServerDataSync(data?.workflow?.workflowData);
        await UpdateWork_Order_WorkflowDependency(
         clientId,
-        data?.workflowData,
+        data?.workflow?.workflowData,
       );
        await UpdateNotesForStepsInOffline();
        await UpdateStepCompleteForStepsInOffline();
@@ -222,6 +226,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     break;
 
     case transactionType.TYPE_DELETE_TAG:
+        await UpdateTransactionFunOfflineDelete(
+                   transID, // zero
+                   JSON.stringify(data),
+                 );
+     break;
+
+    case transactionType.TYPE_DELETE_WORKFLOW:
         await UpdateTransactionFunOfflineDelete(
                    transID, // zero
                    JSON.stringify(data),

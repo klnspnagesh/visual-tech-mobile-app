@@ -181,7 +181,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM technician ',
           // 'SELECT * FROM work_order ',
           // 'SELECT * FROM note ',
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step',
@@ -189,7 +189,8 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM tag',
         // `SELECT workflow_step_id, step_type FROM workflow_step WHERE workflow_id = ?`,
-          [],
+        `SELECT * FROM workflow_step  WHERE workflow_id = ?`,
+          [61],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data,'lllliiiiiyyy999t');

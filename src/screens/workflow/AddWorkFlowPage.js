@@ -82,7 +82,7 @@ import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderMo
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
@@ -613,20 +613,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const forEachRemoveWorkflows = React.useCallback(
-    rec => {
+    async(rec) => {
       try {
         const {workflow_id, work_order_workflow_id} = rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-
-        if (internetConnection) {
+          const uuidNo = await generateUuidGlobal();
           const response = deleteWorkFlowAsync(
             workflow_id,
             work_order_workflow_id,
             sono,
+            uuidNo,
+            isConnected
           );
-        }
 
         // Execute all deletions in parallel
         Promise.all([
