@@ -368,7 +368,7 @@ export const equipementUI_keys = {
   Equipment_Manufacturer: 'Manufacturer',
   Equipment_Manufacturer_Code: 'manufacturer_code',
   Equipment_Status: 'Status',
-  Manufacturer_Placeholder: 'Please select Manufacturer.',
+  Manufacturer_Placeholder: 'Please select Manufacturers.',
   Model_Number: 'Model Number',
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',

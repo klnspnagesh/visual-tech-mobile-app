@@ -22,6 +22,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
     handleUsePasswordLoginHide();
     LogoutNavigation({
       to: Strings.AUTHPAGE,
+      params: '',
       navigation: navigation,
     });
   };

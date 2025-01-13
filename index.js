@@ -4,7 +4,7 @@
 
 import {AppRegistry, PermissionsAndroid} from 'react-native';
 import App from './App';
-import { AppProvider } from './src/screens/AppContextLogin/LoginAppContext';
+import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
 import PushNotification, {Importance} from 'react-native-push-notification';
 import {
@@ -13,6 +13,7 @@ import {
   CHANNEL_NAME,
   CHANNEL_SOUND,
 } from './src/utils/constants';
+
 // PermissionsAndroid.request(PermissionsAndroid.READ_PHONE_STATE);
 PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
 PushNotification.createChannel(

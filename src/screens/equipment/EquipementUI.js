@@ -961,7 +961,7 @@ const EquipementUI = ({
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      Status :
+                      Status:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
                         *

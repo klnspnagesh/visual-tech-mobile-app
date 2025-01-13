@@ -22,14 +22,14 @@ export const getCustomerDataFromDb = async customerId => {
           },
           (_tx, error) => {
             // Reject the promise if there is an error
-            console.error('Error selecting customer data:', error);
+
             reject(error);
           },
         );
       });
     } catch (error) {
       // Reject the promise if there is an unexpected error
-      console.error('Unexpected error:', error);
+
       reject(error);
     }
   });
