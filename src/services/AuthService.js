@@ -144,7 +144,7 @@ export const loginUserDataAsync = async () => {
 
 export const refreshWorkOrdersAsync = async (techId, loginDate) => {
   const token = await getUserFromStorageAsync(TOKEN);
-  console.log(techId, loginDate, 'line41999');
+
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -161,11 +161,11 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
         TechDate: loginDate,
       }),
     );
-    console.log(res, 'Raw Response'); // Log the raw response
+
     let resJson = await res.json(); // Parse JSON
 
     resJson = JSON.parse(resJson);
-    console.log(resJson.data, 'line441');
+
     return resJson.data;
   } catch (err) {
     console.error(err, 'Error'); // Log the error
@@ -470,6 +470,36 @@ export const generateTokenAsync = async user => {
       return err.success;
     });
   return res;
+};
+
+export const changePasswordApi = async (email, newName) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_email: email,
+          new_pass: newName,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      console.log(errorDetails, 'adsjferrorDetails');
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const getContactsAsync = async () => {

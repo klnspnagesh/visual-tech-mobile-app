@@ -3179,11 +3179,17 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item.content_note}
+                      // value={item.content_note}
+                      value={item?.content_note !== 'Add Input Field'}
+                      placeholder={
+                        item?.content_note === 'Add Input Field'
+                          ? 'Add Input Field'
+                          : 'Enter value'
+                      }
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      placeholder="Enter value"
+                      // placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>

@@ -38,7 +38,7 @@ const EnterPassCode = ({navigation, route}) => {
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
   } = UseAppContext();
-  console.log(route, 'ajfhuewjdsncnv');
+
   const {fontSize, iconSize} = useFontSize();
   const [value, setValue] = useState(route?.params?.route || '');
   const [isVerified, setIsVerified] = useState(false);
@@ -159,7 +159,7 @@ const EnterPassCode = ({navigation, route}) => {
     const handlePinCodeText = async () => {
       try {
         const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-        console.log(route?.params?.route, 'EnterPassCode');
+
         if (!route?.params?.route?.length > 0) {
           if (value.length === codeLength) {
             if (storedPassCode.length > 0 && value === storedPassCode) {
@@ -174,13 +174,10 @@ const EnterPassCode = ({navigation, route}) => {
                   navigation: navigation,
                 });
                 setValue('');
-              } catch (error) {
-                console.log(error, 'ajdfioweungds');
-              }
+              } catch (error) {}
             } else {
               if (attempts === 3) {
                 if (storedPassCode.length > 0) {
-                  console.log('PinLogin');
                   await AsyncStorage.removeItem(Strings.PASSCODE);
                   refreshTokenFunction();
                   SubNavigation({
@@ -189,7 +186,6 @@ const EnterPassCode = ({navigation, route}) => {
                     navigation: navigation,
                   });
                 } else {
-                  console.log('Login');
                   navigation.navigate('Login');
                 }
               }
@@ -209,7 +205,6 @@ const EnterPassCode = ({navigation, route}) => {
               setValue('');
             }
           } else {
-            console.log('else');
             setValue(value);
           }
         } else {

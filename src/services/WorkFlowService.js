@@ -655,7 +655,7 @@ export const insertWorkflowData = (dataArray, steps) => {
       const promises = dataArray?.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
@@ -834,7 +834,7 @@ export const insertWorkflowDataOffline = (
                 db.transaction(
                   tx => {
                     tx.executeSql(
-                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
                       [
                         data?.data?.workflow?.mobileTranslog?.data?.workflow_id,
                         data?.data?.workflow?.workflowId,
@@ -971,7 +971,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
       const promises = dataArray.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,

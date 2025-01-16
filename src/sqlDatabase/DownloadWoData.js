@@ -10,7 +10,7 @@ const insertOrReplaceBulkObjects = async tableData => {
     // Loop through each table data object and insert or replace it in the table
     for (let i = 0; i < tableData.length; i++) {
       const {tableName, objects} = tableData[i];
-      console.log(tableName, objects, 'line91898');
+
       if (objects) {
         for (let j = 0; j < objects.length; j++) {
           if (objects[j]) {
