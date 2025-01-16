@@ -25,9 +25,10 @@ const insertOrReplaceBulkObjects = async tableData => {
             // Prepare the INSERT OR REPLACE statement
             const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
+            console.log(insertOrReplaceQuery, 'lineQuery');
             // Execute the INSERT OR REPLACE statement with the object values
             try {
-              if (tableName !== 'attachment') {
+              if (tableName !== 'attachment' && tableName !== 'master_field') {
                 await executeSql(insertOrReplaceQuery, Object.values(object));
               }
             } catch (executionError) {
@@ -63,6 +64,7 @@ const executeSql = (query, params = []) => {
           resolve(result);
         },
         (_, error) => {
+          console.log(error.message, 'line88787');
           reject(error);
         },
       );

@@ -44,6 +44,11 @@ const Field = ({field}) => {
           <View style={styles.extraField(orientation)}>
             {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
             <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
+
+            <View>
+              <Text> : </Text>
+            </View>
+
             <View>
               {field.required === true ? (
                 <View style={{flexDirection: 'row'}}>
@@ -52,9 +57,6 @@ const Field = ({field}) => {
               ) : (
                 <Text>{'  '}</Text>
               )}
-            </View>
-            <View>
-              <Text> : </Text>
             </View>
           </View>
           <View style={styles.selfTextField(orientation)}>

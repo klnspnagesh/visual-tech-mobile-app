@@ -14,6 +14,7 @@ import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addMemoryBoardNoteAsync = async InpObj => {
+  console.log(InpObj, 'linekasjdhasdas');
   const network = await InternetConnectionCheck();
 
   try {
@@ -43,14 +44,16 @@ export const addMemoryBoardNoteAsync = async InpObj => {
           console.log(_err, 'linerer');
           throw new Error('Error fetching data');
         });
+      console.log(res, 'lineskdh47');
       response = res;
+      console.log(response, 'line4999');
     }
     // if (!internetConnection) {
 
     // Handle offline scenario
     return new Promise((resolve, reject) => {
-      let maxRecentViewId = response?.data?.message?.recent_view_id
-        ? response?.data?.message?.recent_view_id
+      let maxRecentViewId = response?.data?.recent_view_id
+        ? response?.data?.recent_view_id
         : 0;
 
       // Get maximum recent_view_id from the local database
@@ -59,8 +62,8 @@ export const addMemoryBoardNoteAsync = async InpObj => {
           'SELECT MAX(recent_view_id) AS maxRecentViewId FROM recent_view',
           [],
           (_tx, result) => {
-            maxRecentViewId = response?.data?.message?.recent_view_id
-              ? response?.data?.message?.recent_view_id
+            maxRecentViewId = response?.data?.recent_view_id
+              ? response?.data?.recent_view_id
               : result?.rows?.item(0)?.maxRecentViewId
               ? result?.rows?.item(0)?.maxRecentViewId
               : 0; // Handle case where no rows are found

@@ -3,6 +3,7 @@ import {getTechnicianAync} from '../../services/TechnicianService';
 import {Alert} from 'react-native';
 
 export const localdbAllMemoryBoardData = async result => {
+  console.log(result, 'linerererere');
   let item = result.data.message;
   console.log(item, 'line9898');
   try {

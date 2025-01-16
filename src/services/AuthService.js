@@ -141,36 +141,36 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
-export const refreshWorkOrdersAsync = async (techId, loginDate) => {
-  const token = await getUserFromStorageAsync(TOKEN);
+// export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+//   const token = await getUserFromStorageAsync(TOKEN);
 
-  try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    }).fetch(
-      APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      },
-      JSON.stringify({
-        TechCode: techId,
-        TechDate: loginDate,
-      }),
-    );
+//   try {
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     }).fetch(
+//       APIMETHODS.POST,
+//       `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+//       {
+//         'Content-Type': CONTENT_TYPE,
+//         Accept: ACCEPT,
+//         Authorization: `Bearer ${token}`,
+//       },
+//       JSON.stringify({
+//         TechCode: techId,
+//         TechDate: loginDate,
+//       }),
+//     );
 
-    let resJson = await res.json(); // Parse JSON
+//     let resJson = await res.json(); // Parse JSON
 
-    resJson = JSON.parse(resJson);
+//     resJson = JSON.parse(resJson);
 
-    return resJson.data;
-  } catch (err) {
-    console.error(err, 'Error'); // Log the error
-    return {success: false, error: err.message}; // Provide a clear response for errors
-  }
-};
+//     return resJson.data;
+//   } catch (err) {
+//     console.error(err, 'Error'); // Log the error
+//     return {success: false, error: err.message}; // Provide a clear response for errors
+//   }
+// };
 
 export const resetPasswordApi = async (email, newName) => {
   try {
@@ -441,7 +441,39 @@ export const getmaintenanceData = async () => {
     const responseData = await response.json(); // Parse response data
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
-    throw error; // Propagate the error
+    throw error;
+  }
+};
+
+//added newly
+export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  console.log(techId, loginDate, 'line41999');
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      JSON.stringify({
+        TechCode: techId,
+        TechDate: loginDate,
+      }),
+    );
+    console.log(res, 'Raw Response'); // Log the raw response
+    let resJson = await res.json(); // Parse JSON
+
+    resJson = JSON.parse(resJson);
+    console.log(resJson.data, 'line441');
+    return resJson.data;
+  } catch (err) {
+    console.error(err, 'Error'); // Log the error
+    return {success: false, error: err.message}; // Provide a clear response for errors
   }
 };
 

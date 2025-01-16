@@ -63,6 +63,7 @@ import {CommunicationStatusModalStyle} from '../../communication/modals/Communic
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
+import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -98,6 +99,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
@@ -106,25 +108,25 @@ const CustInfo = ({route, navigation, data}) => {
 
   let orientation = HandleModeChange();
 
-  const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
-    const targetObj = {
-      work_order_id: noteObj?.workorder_id,
-      reference_id: noteObj?.reference_id,
-      reference_type: noteObj?.reference_type,
-      uuid_id: noteObj?.uuid_id,
-      created_date: noteObj?.created_date,
-      title: noteObj?.title,
-      modified_date: noteObj?.modified_date,
-      modified_by: noteObj?.modified_by,
-      transaction_id: noteObj?.transaction_id,
-      created_by: noteObj?.created_by,
-      notes: noteObj?.notes,
-      type: noteObj?.type,
-      note_id: noteObj?.id,
-    };
-    setSelectedNoteId2(noteObj?.id);
-    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
-  };
+  // const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+  //   const targetObj = {
+  //     work_order_id: noteObj?.workorder_id,
+  //     reference_id: noteObj?.reference_id,
+  //     reference_type: noteObj?.reference_type,
+  //     uuid_id: noteObj?.uuid_id,
+  //     created_date: noteObj?.created_date,
+  //     title: noteObj?.title,
+  //     modified_date: noteObj?.modified_date,
+  //     modified_by: noteObj?.modified_by,
+  //     transaction_id: noteObj?.transaction_id,
+  //     created_by: noteObj?.created_by,
+  //     notes: noteObj?.notes,
+  //     type: noteObj?.type,
+  //     note_id: noteObj?.id,
+  //   };
+  //   setSelectedNoteId2(noteObj?.id);
+  //   setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
+  // };
 
   const funExpand = item => {
     switch (item) {
@@ -252,6 +254,7 @@ const CustInfo = ({route, navigation, data}) => {
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
+
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
       tx.executeSql(
@@ -302,6 +305,10 @@ const CustInfo = ({route, navigation, data}) => {
     checkMemoryBoard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
 
   useFocusEffect(
     React.useCallback(() => {
@@ -864,6 +871,15 @@ const CustInfo = ({route, navigation, data}) => {
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>
+
+                    <View>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible); // Open modal
+                        }}>
+                        <Text>customer</Text>
+                      </TouchableOpacity>
+                    </View>
                     <TouchableOpacity
                       onPress={() => {
                         SubNavigation({
@@ -933,9 +949,10 @@ const CustInfo = ({route, navigation, data}) => {
                         sono={route?.params?.wonum}
                         custNo={route?.params?.custItem}
                         customerName={route?.params?.custName}
-                        handleCustomerSelectedNoteId={
-                          handleCustomerSelectedNoteId
-                        }
+                        // handleCustomerSelectedNoteId={
+                        //   handleCustomerSelectedNoteId
+                        // }
+                        noteIdUrl={route?.params?.custItem} //referenceid
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
                       />
@@ -993,6 +1010,31 @@ const CustInfo = ({route, navigation, data}) => {
               }}
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+            />
+
+            <AddEditNoteNewModal
+              // propsNote={() => setAddEditNoteModal(false)}
+              // props3={AddEditNoteModal}
+              // params={addEditNoteParams}
+              // flag={true}
+              NoteModalVisible={isNoteModalVisible}
+              // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+              handleNoteModal={toggleModal}
+              sono={route?.params?.wonum}
+              jobStatus={route?.params?.status}
+              interfacenumber={route?.params?.interfacenumber}
+              custNo={route?.params?.custItem}
+              customerName={route?.params?.custName}
+              // work_order_workflow_id: 0,
+              // workorder_step_id: 0,
+              action={Strings.WORKORDERNOTE}
+              flag={true}
+              isCustomerNotes={true}
+              isWorkflowsAdd={true}
+              isCustNote={true}
+              newFigmaScreens={true}
+              isdetailsDel={true}
+              // handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
             />
 
             {Object.keys(memoryBoardNote).length > 0 && (

@@ -31,6 +31,7 @@ import {useNavigation} from '@react-navigation/native';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const NotesItem = ({
   item,
@@ -52,7 +53,9 @@ const NotesItem = ({
   customerName,
   handleinstantNotePush,
   handleCustomerSelectedNoteId,
+  // route,
 }) => {
+  console.log(params, 'lineasd');
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -63,6 +66,8 @@ const NotesItem = ({
   const [selectedItemId, setSelectedItemId] = useState('');
   const [name, setname] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
+  const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -79,6 +84,10 @@ const NotesItem = ({
     setTimeout(() => {
       setShowDeleteIcon(false);
     }, 5000); // 10 seconds in milliseconds
+  };
+
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
   };
 
   // useEffect(() => {
@@ -132,28 +141,29 @@ const NotesItem = ({
           onPress={() => {
             const {date_created, ...newItem} = item;
             // Alert.alert(item);
-
-            SubNavigation({
-              to: ADDEDITNOTE,
-              params: {
-                ...params,
-                item: newItem,
-                flag: false, // Add flag: true to params
-                isDetailsNotes: isDetailsNotes,
-                navigateTwoStop: true,
-                handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
-                newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-                when: when,
-                postEditGoBack: postEditGoBack,
-                isCustomerNotes: isCustomerNotes,
-                custNo: custNo,
-                customerName: customerName,
-                isEdited: true,
-                handleinstantNotePush: handleinstantNotePush,
-                handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
-              },
-              navigation: navigation,
-            });
+            setNoteModalVisible(!isNoteModalVisible);
+            setselectedNoteItem(item);
+            // SubNavigation({
+            //   to: ADDEDITNOTE,
+            //   params: {
+            //     ...params,
+            //     item: newItem,
+            //     flag: false, // Add flag: true to params
+            //     isDetailsNotes: isDetailsNotes,
+            //     navigateTwoStop: true,
+            //     handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
+            //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+            //     when: when,
+            //     postEditGoBack: postEditGoBack,
+            //     isCustomerNotes: isCustomerNotes,
+            //     custNo: custNo,
+            //     customerName: customerName,
+            //     isEdited: true,
+            //     handleinstantNotePush: handleinstantNotePush,
+            //     handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
+            //   },
+            //   navigation: navigation,
+            // });
           }}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
@@ -282,6 +292,33 @@ const NotesItem = ({
         navigation={navigation}
         params={params}
         onClose={handleCloseModal}
+      />
+
+      <AddEditNoteNewModal
+        // propsNote={() => setAddEditNoteModal(false)}
+        // props3={AddEditNoteModal}
+        // params={addEditNoteParams}
+        // flag={true}
+        NoteModalVisible={isNoteModalVisible}
+        // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        handleNoteModal={toggleModal}
+        sono={params?.sono}
+        route={params}
+        params={params}
+        item={selectedNoteItem}
+        flag={false} // Add flag: true to params
+        isDetailsNotes={isDetailsNotes}
+        navigateTwoStop={true}
+        handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+        when={when}
+        postEditGoBack={postEditGoBack}
+        isCustomerNotes={isCustomerNotes}
+        custNo={custNo}
+        customerName={customerName}
+        isEdited={true}
+        handleinstantNotePush={handleinstantNotePush}
+        handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
       />
     </View>
   );

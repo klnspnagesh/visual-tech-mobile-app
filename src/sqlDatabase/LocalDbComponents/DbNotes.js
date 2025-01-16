@@ -118,8 +118,10 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.transaction_id,
                   ],
                   (txinsert, insertResults) => {
+                    console.log(insertResults, 'testtete');
                     if (insertResults.rowsAffected > 0) {
                     }
+                    console.log(it, 'linasdlasdsa');
                     resolve(it);
                   },
                   error => {

@@ -110,6 +110,7 @@ import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -150,6 +151,7 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
   const [serisStepsToggle, setserisStepsToggle] = React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
@@ -255,6 +257,7 @@ const WorkFlowSteps = ({
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
+  const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(state.isConnected);
   // });
@@ -930,7 +933,7 @@ const WorkFlowSteps = ({
     // Set localdbnotes to the updated value
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
-
+    console.log(localdbnotes, 'linasdjashkhg');
     if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1648,6 +1651,22 @@ const WorkFlowSteps = ({
     }
   }
 
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
+
+  // const handleAddnoteSubNavigation = ({
+  //   route,
+  //   localdbnotes,
+  //   navigation,
+  //   sono,
+  //   item,
+  //   addNoteForStepSoftReload,
+  //   setNoteState,
+  // }) => {
+
+  // })
+
   //adding note common function for navigation
   const handleAddnoteSubNavigation = ({
     route,
@@ -1805,17 +1824,22 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -1826,31 +1850,33 @@ const WorkFlowSteps = ({
                     ) : (
                       <TouchableOpacity
                         onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                          // SubNavigation({
+                          //   to: ADDEDITNOTE,
+                          //   params: {
+                          //     ...route.params,
+                          //     item: item?.notes
+                          //       ?.workorder_workflow_step_notes[0],
+                          //     flag: false, // Add flag: true to params
+                          //     isDetailsNotes: true,
+                          //     navigateTwoStop: true,
+                          //     handleDetailsSelectedNoteId: null,
+                          //     newFigmaScreens:
+                          //       newFigmaScreens.NotesScreenVersion,
+                          //     when: () => {},
+                          //     isWorkflows: true,
+                          //     sono: sono,
+                          //     i: item,
+                          //     // sono: item?.notes
+                          //     //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
+                          //     customerName: 'WorkflowStep',
+                          //     editNoteForStepSoftReload:
+                          //       editNoteForStepSoftReload,
+                          //   },
 
-                            navigation: navigation,
-                          });
+                          //   navigation: navigation,
+                          // });
                           setNoteState(true);
                         }}>
                         <View style={WorkFlowStyles.editIconView2}>
@@ -2120,17 +2146,22 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -3474,17 +3505,22 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -3849,17 +3885,22 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4156,17 +4197,22 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item);
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4525,17 +4571,31 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }>
+                        onPress={() => {
+                          setNoteModalVisible(!isNoteModalVisible);
+                          setselectedWorkflowstepItem(item); // Open modal
+                          // handleAddnoteSubNavigation({
+                          //   route,
+                          //   localdbnotes,
+                          //   navigation,
+                          //   sono,
+                          //   item,
+                          //   addNoteForStepSoftReload,
+                          //   setNoteState,
+                          // });
+                        }}
+                        // onPress={() =>
+                        //   handleAddnoteSubNavigation({
+                        //     route,
+                        //     localdbnotes,
+                        //     navigation,
+                        //     sono,
+                        //     item,
+                        //     addNoteForStepSoftReload,
+                        //     setNoteState,
+                        //   })
+                        // }
+                      >
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4939,16 +4999,20 @@ const WorkFlowSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
+                        onPress={
+                          () => {
+                            setNoteModalVisible(!isNoteModalVisible);
+                            setselectedWorkflowstepItem(item);
+                          }
+                          // handleAddnoteSubNavigation({
+                          //   route,
+                          //   localdbnotes,
+                          //   navigation,
+                          //   sono,
+                          //   item,
+                          //   addNoteForStepSoftReload,
+                          //   setNoteState,
+                          // })
                         }>
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
@@ -5325,17 +5389,22 @@ const WorkFlowSteps = ({
                     <View>
                       {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
-                          onPress={() =>
-                            handleAddnoteSubNavigation({
-                              route,
-                              localdbnotes,
-                              navigation,
-                              sono,
-                              item,
-                              addNoteForStepSoftReload,
-                              setNoteState,
-                            })
-                          }>
+                          onPress={() => {
+                            setNoteModalVisible(!isNoteModalVisible);
+                            setselectedWorkflowstepItem(item);
+                          }}
+                          // onPress={() =>
+                          //   handleAddnoteSubNavigation({
+                          //     route,
+                          //     localdbnotes,
+                          //     navigation,
+                          //     sono,
+                          //     item,
+                          //     addNoteForStepSoftReload,
+                          //     setNoteState,
+                          //   })
+                          // }
+                        >
                           <View style={WorkFlowStyles.pencilView}>
                             <Image
                               source={
@@ -5679,9 +5748,35 @@ const WorkFlowSteps = ({
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');
-
           setEndDateModalIsVisible(false);
         }}
+      />
+
+      <AddEditNoteNewModal
+        // propsNote={() => setAddEditNoteModal(false)}
+        // props3={AddEditNoteModal}
+        // params={addEditNoteParams}
+        // flag={true}
+        NoteModalVisible={isNoteModalVisible}
+        route={route}
+        params={route.params}
+        item={selectedWorkflowstepItem}
+        flag={false} // Add flag: true to params
+        isDetailsNotes={true}
+        navigateTwoStop={true}
+        handleDetailsSelectedNoteId={null}
+        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+        when={() => {}}
+        isWorkflows={true}
+        isWorkflowsAdd={true}
+        sono={sono}
+        i={item}
+        customerName={'WorkflowStep'}
+        addNoteForStepSoftReload={addNoteForStepSoftReload}
+        selectedWorkflowstepItem={selectedWorkflowstepItem}
+        handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        editNoteForStepSoftReload={editNoteForStepSoftReload}
+        // handleNoteModal={toggleModal}
       />
     </View>
   );

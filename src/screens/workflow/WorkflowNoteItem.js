@@ -30,6 +30,7 @@ import {useNavigation} from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const WorkflowNoteItem = ({
   item,
@@ -59,6 +60,8 @@ const WorkflowNoteItem = ({
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const [techname, settechName] = React.useState('');
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
+  const [selectedNoteItem, setselectedNoteItem] = useState('');
 
   const navigation = useNavigation();
 
@@ -91,6 +94,10 @@ const WorkflowNoteItem = ({
     setNoteDeleteModal(true);
   };
 
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
+
   const handleOpenModal = (itemId, position) => {
     setSelectedItemId(itemId);
     setIconPosition(position);
@@ -118,25 +125,29 @@ const WorkflowNoteItem = ({
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;
-            SubNavigation({
-              to: ADDEDITNOTE,
-              params: {
-                ...params,
-                item: newItem,
-                flag: false, // Add flag: true to params
-                isDetailsNotes: isDetailsNotes,
-                navigateTwoStop: true,
-                handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
-                newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-                when: when,
-                isWorkflows: true,
-                sono: sono,
-                customerName: 'WorkflowStep',
-                editNoteForStepSoftReload: editNoteForStepSoftReload,
-              },
 
-              navigation: navigation,
-            });
+            setNoteModalVisible(!isNoteModalVisible);
+            setselectedNoteItem(item);
+
+            // SubNavigation({
+            //   to: ADDEDITNOTE,
+            //   params: {
+            //     ...params,
+            //     item: newItem,
+            //     flag: false, // Add flag: true to params
+            //     isDetailsNotes: isDetailsNotes,
+            //     navigateTwoStop: true,
+            //     handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
+            //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+            //     when: when,
+            //     isWorkflows: true,
+            //     sono: sono,
+            //     customerName: 'WorkflowStep',
+            //     editNoteForStepSoftReload: editNoteForStepSoftReload,
+            //   },
+
+            //   navigation: navigation,
+            // });
           }}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
@@ -255,6 +266,29 @@ const WorkflowNoteItem = ({
         // workOrderStepId={item?.workorder_step_id}
         noteId={item?.note_id}
         removeNoteForStep={removeNoteForStep}
+      />
+
+      <AddEditNoteNewModal
+        // propsNote={() => setAddEditNoteModal(false)}
+        // props3={AddEditNoteModal}
+        // params={addEditNoteParams}
+        // flag={true}
+        NoteModalVisible={isNoteModalVisible}
+        // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        handleNoteModal={toggleModal}
+        sono={sono}
+        route={params}
+        params={params}
+        item={selectedNoteItem}
+        flag={false} // Add flag: true to params
+        isDetailsNotes={isDetailsNotes}
+        navigateTwoStop={true}
+        handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+        when={when}
+        isWorkflows={true}
+        customerName={'WorkflowStep'}
+        editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
     </View>
   );

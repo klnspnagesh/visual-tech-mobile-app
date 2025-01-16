@@ -53,17 +53,18 @@ export const addWorkFlowNotesAsync = async (
   sono,
   type,
   inpObj,
-  cutomerFlag,
+  refType,
   customerId,
   identifier,
   uuid,
   isConnected,
-  flag,
-  item,
+  // flag,
+  // item,
   noteId_url,
-  refType,
+  item,
   refId,
 ) => {
+  console.log(inpObj, sono, noteId_url, refId, 'line8878');
   try {
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
@@ -80,7 +81,7 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-
+    console.log(obj, '83lineee', requestUrl);
     await insertTransactionFun(
       'Notes',
       // id !== 0 && id !== null && id !== undefined
@@ -88,7 +89,7 @@ export const addWorkFlowNotesAsync = async (
       //   : flag
       //   ? 'Add'
       //   : 'Edit',
-      noteID_exit ? 'Edit' : 'Add' ,
+      noteID_exit ? 'Edit' : 'Add',
       id, // Zero
       false,
       uuid, // Client-UUID
@@ -115,7 +116,7 @@ export const addWorkFlowNotesAsync = async (
         disableCache: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(obj));
       const resJson = await response.json();
-
+      console.log(resJson, 'LIBE111222');
       // Return the response immediately after a successful API call
       if (resJson.success && isConnected === true) {
         // Execute other methods in background

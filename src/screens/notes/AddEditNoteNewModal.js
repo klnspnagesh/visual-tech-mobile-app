@@ -9,7 +9,14 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
-import {Varaitions, ViewType, referenceType} from '../../utils/constants';
+import {
+  EMP_NAME,
+  Mediacenter_values,
+  Varaitions,
+  ViewType,
+  notesTagsTypes,
+  referenceType,
+} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
@@ -29,20 +36,96 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-
+import {Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import NoteSaveLoader from './NoteSaveLoader';
+import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import moment from 'moment';
+import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
-const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
+const AddEditNoteNewModal = ({
+  NoteModalVisible,
+  handleNoteModal,
+  sono,
+  jobStatus,
+  interfacenumber,
+  custNo,
+  customerName,
+  work_order_workflow_id,
+  workorder_step_id,
+  action,
+  flag,
+  isDetailsNotes,
+  isWorkflowsAdd,
+  newFigmaScreens,
+  isdetailsDel,
+  handleDetailsSelectedNoteId,
+  handleinstantNotePush,
+  isCustomerNotes,
+  identifier,
+  item,
+  noteIdForUrl,
+  isEquipmentNotes,
+  isEdited,
+  handleCustomerSelectedNoteId,
+  addNoteForStepSoftReload,
+  navigation,
+  isWorkflows,
+  selectedWorkflowstepItem,
+  route,
+  params,
+  postEditGoBack,
+}) => {
+  console.log(
+    item,
+    route,
+    sono,
+    noteIdForUrl,
+
+    // NoteModalVisible,
+    // handleNoteModal,
+    'asdbasn',
+    // selectedWorkflowstepItem,
+  );
   const {fontSize, iconSize} = useFontSize();
-  const [description, setDescription] = React.useState('');
+  // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
-  const [discription, setDiscription] = React.useState('');
+  const [discription, setDiscription] = React.useState(item?.notes);
+  const [title, setTitle] = React.useState('nagesh');
+  const [noteId, setNoteId] = React.useState(0);
+  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
+    React.useState(false);
 
   let orientation = HandleModeChange();
+  const uuid = Uuid();
+  const isConnected = useIsConnected();
+
+  const getWorkOrdersDetails = React.useCallback(async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const res = await getWorkorderDetailsasync(sono, user, custNo);
+  }, [sono, custNo]);
+
+  React.useEffect(() => {
+    console.log(item, 'aksasasjdhajks');
+    getWorkOrdersDetails();
+    setDiscription(flag ? '' : item?.content || item?.notes);
+    setTitle(item?.title ? item?.title : '');
+    setNoteCannotBeSavedModal(false);
+
+    if (!isConnected) {
+      setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flag, item?.content, getWorkOrdersDetails, item]);
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -61,12 +144,13 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
     if (!title && !discription) {
       error = Strings.TILEDESCRIPTIONERROR;
     }
-
+    console.log(error, 'aksjdh');
     if (!error) {
       try {
         let res;
         // if (flag) {
         if (flag || isEdited) {
+          console.log(flag, 'lskjdgfkjs');
           const requestBody = {
             content: discription,
             title: '',
@@ -82,15 +166,19 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
               : notesTagsTypes.work_order,
 
             requestBody,
-            isCustomerNotes,
+            isCustomerNotes === true
+              ? notesTagsTypes.customer
+              : notesTagsTypes.work_order,
+            // isCustomerNotes,
             custNo,
             identifier,
             uuid,
             isConnected,
-            noteId,
+            item?.note_id ? item.note_id : 0,
             item,
             noteIdForUrl,
           );
+          console.log(response, 'lineakjsdhajsgdjashdas');
 
           const {data} = response;
 
@@ -192,12 +280,14 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
 
             setDiscription('');
             setTitle('');
+            handleNoteModal();
             SubNavigation({
               navigation: navigation.goBack(),
             });
           }
         } else if (isDetailsNotes) {
           if (res?.success) {
+            console.log(res, 'linejkjk');
             // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
               +res?.data?.note?.id,
@@ -207,13 +297,15 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
             setTitle('');
             // saveFlagForTabRender(true);
             handleinstantNotePush(res, isEdited);
-            SubNavigation({
-              navigation: navigation.goBack(),
-            });
+            handleNoteModal();
+            // SubNavigation({
+            //   navigation: navigation.goBack(),
+            // });
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            handleCustomerSelectedNoteId(res?.data?.note);
+            console.log(res, 'lineasdas');
+            // handleCustomerSelectedNoteId(res?.data?.note);
 
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
@@ -222,9 +314,10 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
 
             setDiscription('');
             setTitle('');
-            SubNavigation({
-              navigation: navigation.goBack(),
-            });
+            handleNoteModal();
+            // SubNavigation({
+            //   navigation: navigation.goBack(),
+            // });
             // SubNavigation({
             //   to: NOTES,
             //   params: {
@@ -250,6 +343,7 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
           if (res?.success) {
             setDiscription('');
             setTitle('');
+            handleNoteModal();
             navBack
               ? SubNavigation({
                   navigation: navigation.goBack(),
@@ -274,18 +368,315 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
                 });
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        console.log(err, 'askjdhsakjh');
+      }
     } else {
       setNoteCannotBeSavedModal(true);
     }
     setNoteLoading(false);
   };
+
+  const forWorkflowEditNote = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const name = await getUserFromStorageAsync(EMP_NAME);
+
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    let error = '';
+
+    if (flag && !title) {
+      error = Strings.TITLEERROR;
+    }
+
+    if (!discription) {
+      error = Strings.DESCRIPTIONERROR;
+    }
+
+    if (!title && !discription) {
+      error = Strings.TILEDESCRIPTIONERROR;
+    }
+
+    if (!error) {
+      const requestBody = {
+        content: discription,
+        title: name,
+        technician: user,
+      };
+      setNoteLoading(true);
+      if (isConnected) {
+        // await editWorkflowStepNoteByIdsInLocal(
+        //   item?.note_id,
+        //   item?.reference_id,
+        //   item.reference_type,
+        //   // item.workorder_workflow_id,
+        //   // item.workorder_step_id,
+        //   discription,
+        // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          false, //flag is false for edit
+          item,
+          noteId,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
+        );
+
+        route.params.editNoteForStepSoftReload(
+          item?.note_id,
+          route?.params?.i?.workorder_step_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
+          // discription,
+          res?.data?.notesResponse,
+        );
+        navigation.goBack();
+      } else {
+        // const res = await addWorkFlowNotesAsyncV2(
+        //   sono,
+        //   // item?.workorder_workflow_id,
+        //   item?.note_id,
+        //   item?.reference_id,
+        //   notesTagsTypes.work_order_step, //company
+        //   requestBody,
+        // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          false, //flag is false for edit
+          item,
+          noteId,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
+        );
+
+        if (res.success) {
+          // await updateNoteByIdsInLocal(
+          //   item.id,
+          //   item.workorder_workflow_id,
+          //   item.workorder_step_id,
+          //   discription,
+          // );
+
+          const target = res?.data?.notesResponse;
+          route.params.editNoteForStepSoftReload(
+            target,
+            item.reference_id,
+            item.reference_type,
+            discription,
+          );
+          navigation.goBack();
+        }
+      }
+      setNoteLoading(false);
+    } else {
+      setNoteCannotBeSavedModal(true);
+    }
+  };
+
+  const forWorkflowAddNote = async () => {
+    Alert.alert('note added');
+    console.log(selectedWorkflowstepItem, 'akshdassjh');
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const name = await getUserFromStorageAsync(EMP_NAME);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    let error = '';
+
+    if (flag && !title) {
+      error = Strings.TITLEERROR;
+    }
+
+    if (!discription) {
+      error = Strings.DESCRIPTIONERROR;
+    }
+
+    if (!error) {
+      const requestBody = {
+        content: discription,
+        title: name,
+        technician: user,
+      };
+
+      const moment = require('moment');
+      setNoteLoading(true);
+      if (isConnected) {
+        // let maxId_here;
+        // await findLocalMaxNoteIdPlusOne()
+        //   .then(maxId => {
+        //     maxId_here = maxId;
+        //   })
+        //   .catch();
+        console.log(selectedWorkflowstepItem, 'lineaksjdh');
+        const responseBody = {
+          content: discription || '',
+          date_created: moment().toDate(),
+          id: isConnected ? noteId : uuid, //need to add noteId uudi changes
+          owner: user || null,
+          step_id: null,
+          technician_id: user || null,
+          title: name || '',
+          workflow_id: route?.params?.i?.workflow_id || null,
+          workorder_step_id: route?.params?.i?.workorder_step_id || null,
+          workorder_workflow_id:
+            route?.params?.i?.work_order_workflow_id || null,
+          wrk_ord_nbr: sono || null,
+        };
+        // await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+        console.log(
+          noteId,
+          isCustomerNotes,
+          sono,
+          isCustomerNotes,
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          true, //flag is true for Add
+          item,
+          noteId,
+          notesTagsTypes,
+          route?.params?.i?.workorder_step_id,
+          'test434',
+        );
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          notesTagsTypes.work_order_step,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          // true, //flag is true for Add
+          noteId,
+          item,
+          // notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
+        );
+        console.log(res, 'linasjdgjahsgajgsda');
+        // route?.params?.addNoteForStepSoftReload(res?.data?.notesResponse);
+        addNoteForStepSoftReload(res?.data?.notesResponse);
+        handleNoteModal();
+        // navigation.goBack();
+      } else {
+        // const res = await addWorkFlowNotesAsyncV2(
+        //   sono,
+        //   0,
+        //   route?.params?.i?.workorder_step_id, //refId
+        //   // 0, //equipmentid
+        //   // user, //technician
+        //   // sono,
+        //   // route?.params?.i?.work_order_workflow_id,
+        //   notesTagsTypes.work_order_step,
+        //   // 0, //workflowid
+        //   // custNo,
+        //   // companyId, //company
+        //   requestBody,
+        // );
+
+        const res = await addWorkFlowNotesAsync(
+          noteId,
+          isCustomerNotes === true ? custNo : sono,
+
+          sono ? sono : 0,
+          isCustomerNotes === true
+            ? notesTagsTypes.customer
+            : notesTagsTypes.work_order,
+
+          requestBody,
+          isCustomerNotes,
+          custNo,
+          identifier,
+          uuid,
+          isConnected,
+          true, //flag is true for Add
+          item,
+          noteId,
+          notesTagsTypes.work_order_step, //reftype
+          route?.params?.i?.workorder_step_id
+            ? route?.params?.i?.workorder_step_id
+            : route?.params?.item?.reference_id, //refID
+        );
+
+        if (res?.success) {
+          let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
+
+          // await addNoteByIdsInLocal(target);
+          route.params.addNoteForStepSoftReload(target);
+          navigation.goBack();
+        }
+      }
+      setNoteLoading(false);
+    } else {
+      setNoteCannotBeSavedModal(true);
+    }
+  };
+
+  function mapNotesOnlineToOffline(res) {
+    return {
+      content: res.notes || '', // Map 'notes' to 'content'
+      date_created: res.created_date || null, // Add 'date_created'
+      id: res.note_id || null, // Add 'id'
+      // owner: res.technician_id || null, // Map 'technician_id' to 'owner'
+      // step_id: res.step_id || null,
+      // technician_id: res.technician_id || null,
+      title: res.title || '', // Map 'title' directly
+      reference_id: res.reference_id || '',
+      reference_type: res.reference_type || '',
+      // workflow_id: res.workflow_id || null,
+      // workorder_step_id: res.workorder_step_id || null,
+      // workorder_workflow_id: res.workorder_workflow_id || null,
+      wrk_ord_nbr: res.work_order_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+    };
+  }
+
   return (
     <Modal
       animationType={Strings.FADE}
       transparent={true}
       propagateSwipe={true}
       visible={NoteModalVisible}>
+      {console.log(discription, 'linaskdjhaskjdha')}
       <TouchableOpacity onPress={handleNoteModal} style={styles.modalfirst}>
         <View style={styles.centeredView}>
           <TouchableWithoutFeedback
@@ -322,7 +713,8 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
                   <TextInput
                     multiline
                     placeholder="Please enter description."
-                    value={description}
+                    value={discription}
+                    onChangeText={text => setDiscription(text)}
 
                     // onChangeText={handleChange}
                   />
@@ -338,7 +730,7 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
                 <View style={styles.btnsView}>
                   <TouchableOpacity
                     style={styles.firstBtn}
-                    onPress={NoteModalVisible}>
+                    onPress={handleNoteModal}>
                     <View style={{flexDirection: 'row'}}>
                       <Icon
                         name={'close'}
@@ -361,25 +753,33 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
 
                   <TouchableOpacity
                     style={styles.secondbtn}
-                    onPress={addEditNoteFun}>
-                    <View style={{flexDirection: 'row'}}>
-                      <Icon
-                        name={IconNames.SAVE}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        style={styles.IconStyle}
-                      />
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SMALLSEMI,
-                            fontSize,
-                          ),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          color: Colors.black3,
-                        }}>
-                        {Strings.SAVE}
-                      </Text>
-                    </View>
+                    onPress={
+                      isWorkflowsAdd && isWorkflows
+                        ? forWorkflowAddNote
+                        : addEditNoteFun
+                    }>
+                    {!noteLoading ? (
+                      <View style={{flexDirection: 'row'}}>
+                        <Icon
+                          name={IconNames.SAVE}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={styles.IconStyle}
+                        />
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
+                            fontFamily: FontsFamily.SOFIAPRO,
+                            color: Colors.black3,
+                          }}>
+                          {Strings.SAVE}
+                        </Text>
+                      </View>
+                    ) : (
+                      <NoteSaveLoader />
+                    )}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -387,6 +787,12 @@ const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
           </TouchableWithoutFeedback>
         </View>
       </TouchableOpacity>
+
+      <NoteCannotBeSavedModal
+        props={() => setNoteCannotBeSavedModal(false)}
+        props3={noteCannotBeSavedModal}
+        navigation={navigation}
+      />
     </Modal>
   );
 };

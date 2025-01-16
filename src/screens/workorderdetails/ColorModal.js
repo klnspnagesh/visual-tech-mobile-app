@@ -23,6 +23,7 @@ import {
   ModalPositions,
   SearchDimensions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -35,7 +36,8 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-
+import Icon from 'react-native-vector-icons/Ionicons';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -313,12 +315,27 @@ const ColorModal = ({
                   </View>
                 </View>
                 <View style={styles.buttons}>
-                  <CustomButton
+                  {/* <CustomButton
                     btnStyle={styles.cancelButton}
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
-                  />
+                  /> */}
+                  <TouchableOpacity
+                    style={styles.cancelButton}
+                    onPress={handleCancelColor}>
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={styles.buttonText2(fontSize)}>Cancel</Text>
+                      <Icon
+                        name={'close'}
+                        // size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={Colors.black2}
+                        size={18}
+                        // style={{marginTop: 1}}
+                        // style={Workorderstyles.img/
+                      />
+                    </View>
+                  </TouchableOpacity>
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
@@ -423,7 +440,7 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginTop: 2,
+    // paddingVertical: 10,
     // marginBottom: 5,
   },
   saveButton: {
@@ -445,6 +462,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.black3,
     borderWidth: 1,
+    flexDirection: 'row',
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

@@ -1884,24 +1884,23 @@ WHERE wo.work_order_id = ?`,
                                     {item?.name}
                                   </Text>
                                 )}
-                                <View style={{marginBottom: 5, marginLeft: 3}}>
-                                  {item?.required === true ? (
-                                    <View style={CreateWoUiStyles.MarginProp}>
-                                      <Text
-                                        style={CreateWoUiStyles.StarMandate}>
-                                        *
-                                      </Text>
-                                    </View>
-                                  ) : (
-                                    <View>
-                                      <Text>{'   '}</Text>
-                                    </View>
-                                  )}
-                                </View>
                               </View>
                             </View>
                             <View>
                               <Text>:</Text>
+                            </View>
+                            <View style={{marginBottom: 5, marginLeft: 3}}>
+                              {item?.required === true ? (
+                                <View style={CreateWoUiStyles.MarginProp}>
+                                  <Text style={CreateWoUiStyles.StarMandate}>
+                                    *
+                                  </Text>
+                                </View>
+                              ) : (
+                                <View>
+                                  <Text>{'   '}</Text>
+                                </View>
+                              )}
                             </View>
                             <View>
                               {item?.name && (

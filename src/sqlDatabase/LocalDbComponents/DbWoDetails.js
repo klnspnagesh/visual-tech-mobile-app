@@ -3,7 +3,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 
 const insertWorkorderDetails = async () => {
   const woDetails = WoDetailsScriptList;
-
+  console.log(woDetails, 'line423232');
   const woDetailsPromises = woDetails.map(async (item, index) => {
     return new Promise((resolve, reject) => {
       try {
