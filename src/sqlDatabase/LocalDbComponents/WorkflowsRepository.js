@@ -90,7 +90,7 @@ export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,notes,line_number FROM work_order_workflow WHERE work_order_id=? order by line_number asc',
+          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,note,line_number FROM work_order_workflow WHERE work_order_id=? order by line_number asc',
           [id],
           async (_, res) => {
             const woWorkflowResponse = [];
@@ -184,7 +184,7 @@ export const updateNoteByIdsInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
+          'UPDATE note SET note = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
           [content, noteId, reference_type, reference_id],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -697,7 +697,7 @@ export const insertAttachmentIfNeeded = async attachment => {
         tx.executeSql(
           `
             INSERT INTO attachment 
-            (work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+            (work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
               SELECT 1 FROM attachment 

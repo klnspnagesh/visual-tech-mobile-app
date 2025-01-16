@@ -130,7 +130,7 @@ async function addWorkflow(data, token, uuid, sono) {
             modified_date: today,
             step_complete: '0',
             work_order_workflow_step_id: uuid_workflowstepresults,
-            uuid_id:uuid_workflowstepresults,
+            uuid_id: uuid_workflowstepresults,
           };
         }),
       );
