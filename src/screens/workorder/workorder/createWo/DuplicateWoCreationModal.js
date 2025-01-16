@@ -503,7 +503,7 @@ const DuplicateWoCreationModal = ({
               db.transaction(
                 tx => {
                   tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
                     [
                       it.workflow_id,
                       workorder_workflow_id,
@@ -678,21 +678,24 @@ const DuplicateWoCreationModal = ({
 
                   <View style={styles.checkBoxMain}>
                     {/* for workFlows */}
+                    {selectedWork?.length > 0 ? (
+                      <View style={styles.checkBoxView1}>
+                        <View>
+                          <CheckBox
+                            value={selectedWork.length === work.length}
+                            onValueChange={value =>
+                              setSelectedWork(value ? [...work] : [])
+                            }
+                          />
+                        </View>
 
-                    <View style={styles.checkBoxView1}>
-                      <View>
-                        <CheckBox
-                          value={selectedWork.length === work.length}
-                          onValueChange={value =>
-                            setSelectedWork(value ? [...work] : [])
-                          }
-                        />
+                        <View>
+                          <Text>Workflows</Text>
+                        </View>
                       </View>
-
-                      <View>
-                        <Text>Workflows</Text>
-                      </View>
-                    </View>
+                    ) : (
+                      ''
+                    )}
 
                     {work.map((item, index) => {
                       return (
@@ -766,21 +769,25 @@ const DuplicateWoCreationModal = ({
 
                     {/* for Equipments */}
 
-                    <View style={styles.checkBoxView1}>
-                      <View>
-                        <CheckBox
-                          disabled={false}
-                          value={selectedEquip.length === equipments.length}
-                          onValueChange={value =>
-                            setSelectedEquip(value ? [...equipments] : [])
-                          }
-                        />
-                      </View>
+                    {selectedEquip?.length > 0 ? (
+                      <View style={styles.checkBoxView1}>
+                        <View>
+                          <CheckBox
+                            disabled={false}
+                            value={selectedEquip.length === equipments.length}
+                            onValueChange={value =>
+                              setSelectedEquip(value ? [...equipments] : [])
+                            }
+                          />
+                        </View>
 
-                      <View>
-                        <Text>Equipment</Text>
+                        <View>
+                          <Text>Equipment</Text>
+                        </View>
                       </View>
-                    </View>
+                    ) : (
+                      ''
+                    )}
 
                     {equipments.map((item, index) => {
                       return (

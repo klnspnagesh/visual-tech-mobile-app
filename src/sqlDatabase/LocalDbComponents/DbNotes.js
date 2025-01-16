@@ -10,7 +10,7 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO note (note_id,work_order_id,type,notes,title,reference_type,reference_id,created_by,created_date,modified_by,modified_date,uuid_id,transaction_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO note (note_id,work_order_id,type,note,title,reference_type,reference_id,created_by,created_date,modified_by,modified_date,uuid_id,transaction_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [
               it.id,
               it.workorder_id,
@@ -72,12 +72,12 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               if (selectResults.rows.length > 0) {
                 // note_id exists, perform an update
                 tx.executeSql(
-                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
+                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
                   [
                     it.note_id,
                     it.workorder_id,
                     it.type,
-                    it.notes,
+                    it.note,
                     it.title,
                     identifier ? 10 : it.reference_type,
                     identifier ? customerId : it.reference_id,
@@ -101,12 +101,12 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               } else {
                 // note_id does not exist, perform an insert
                 tx.executeSql(
-                  'INSERT INTO note (note_id, work_order_id, type, notes, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                  'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                   [
                     it.note_id,
                     it.workorder_id,
                     it.type,
-                    it.notes,
+                    it.note,
                     it.title,
                     identifier ? 10 : it.reference_type,
                     identifier ? customerId : it.reference_id,
@@ -163,12 +163,12 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
             if (selectResults.rows.length > 0) {
               // note_id exists, perform an update
               tx.executeSql(
-                'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
+                'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
                 [
                   item.note_id,
                   item.workorder_id,
                   item.type,
-                  item.notes,
+                  item.note,
                   item.title,
                   identifier ? 10 : item.reference_type,
                   identifier ? customerId : item.reference_id,
@@ -192,12 +192,12 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
             } else {
               // note_id does not exist, perform an insert
               tx.executeSql(
-                'INSERT INTO note (note_id, work_order_id, type, notes, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                   item.note_id,
                   item.workorder_id,
                   item.type,
-                  item.notes,
+                  item.note,
                   item.title,
                   identifier ? 10 : item.reference_type,
                   identifier ? customerId : item.reference_id,
@@ -237,8 +237,8 @@ export const upDateNotes = async item => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE note SET notes=? WHERE note_id=?',
-          [item[0].notes, item[0].id],
+          'UPDATE note SET note=? WHERE note_id=?',
+          [item[0].note, item[0].id],
           async (_, results) => {
             if (results.rowsAffected > 0) {
               // Rows were updated
@@ -274,12 +274,12 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ?',
+          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ?',
           [
             data?.note_id,
             data?.work_order_id,
             data?.type,
-            data?.notes,
+            data?.note,
             data?.title,
             data?.reference_type,
             data?.reference_id,
@@ -328,6 +328,7 @@ export const getnotesDetails = async (
             }
 
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
+
             resolve(NotesObj); // Assuming resolve and reject are available in the scope
           },
           (tx, error) => {

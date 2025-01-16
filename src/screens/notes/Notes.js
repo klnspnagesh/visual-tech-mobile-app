@@ -140,7 +140,7 @@ const Notes = ({route, navigation}) => {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
-          return {...note, notes: noteData?.notes}; // Replace the old note with the edited instantNote
+          return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
         } else {
           return note;
         }
@@ -169,7 +169,7 @@ const Notes = ({route, navigation}) => {
       modified_by: noteData.modified_by,
       transaction_id: noteData.transaction_id,
       created_by: noteData.created_by,
-      notes: noteData.notes,
+      note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
     };
@@ -188,7 +188,7 @@ const Notes = ({route, navigation}) => {
       modified_by: 1, // Assuming modified_by is always 1
       transaction_id: 0, // Assuming transaction_id is always 0
       created_by: sourceObj.data.created_by || 1, // Assuming created_by defaults to 1 if not provided
-      notes: sourceObj.data.notes,
+      note: sourceObj.data.note,
       type: '', // Assuming type is always an empty string
       note_id: sourceObj.data.id, // Assuming id corresponds to note_id
     };
@@ -310,7 +310,7 @@ const Notes = ({route, navigation}) => {
       modified_by: noteObj?.modified_by,
       transaction_id: noteObj?.transaction_id,
       created_by: noteObj?.created_by,
-      notes: noteObj?.notes,
+      note: noteObj?.note,
       type: noteObj?.type,
       note_id: noteObj?.id,
     };
@@ -318,7 +318,7 @@ const Notes = ({route, navigation}) => {
     if (isEdited) {
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteObj?.id.toString()) {
-          return {...note, notes: noteObj?.notes}; // Replace the old note with the edited instantNote
+          return {...note, note: noteObj?.note}; // Replace the old note with the edited instantNote
         } else {
           return note;
         }

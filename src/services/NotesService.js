@@ -88,7 +88,7 @@ export const addWorkFlowNotesAsync = async (
       //   : flag
       //   ? 'Add'
       //   : 'Edit',
-      noteID_exit ? 'Edit' : 'Add' ,
+      noteID_exit ? 'Edit' : 'Add',
       id, // Zero
       false,
       uuid, // Client-UUID
@@ -124,7 +124,7 @@ export const addWorkFlowNotesAsync = async (
           {
             id: resJson?.data?.notesResponse?.note_id,
             type: resJson?.data?.notesResponse?.type,
-            notes: resJson?.data?.notesResponse?.notes,
+            note: resJson?.data?.notesResponse?.note,
             title: resJson?.data?.notesResponse?.title,
             reference_type: resJson?.data?.notesResponse?.reference_type,
             reference_id: resJson?.data?.notesResponse?.reference_id,
@@ -139,6 +139,7 @@ export const addWorkFlowNotesAsync = async (
             note_id: resJson?.data?.notesResponse?.note_id,
           },
         ];
+
         await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
         await UpdateTransactionFun(
           resJson.data !== null ? true : false,
@@ -196,7 +197,7 @@ export const offlinenote = async (
           id: uuid,
           workorder_id: sono,
           created_date: new Date().toDateString(),
-          notes: inpObj.content,
+          note: inpObj.content,
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
           uuid_id: uuid,
@@ -216,7 +217,7 @@ export const offlinenote = async (
         success: true,
         data: {
           notesResponse: {
-            notes: res[0]?.notes,
+            note: res[0]?.note,
             note_id: res[0]?.note_id,
             created_date: res[0]?.created_date,
             title: res[0]?.title,
@@ -269,7 +270,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
       {
         id: noteId,
         type: type,
-        notes: inpObj.content,
+        note: inpObj.content,
         title: inpObj.title,
         reference_type: type,
         reference_id: wo,
@@ -291,7 +292,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 
     const response = {
       data: {
-        notes: res[0]?.notes,
+        note: res[0]?.note,
         modified_date: res[0]?.created_date,
         note_id: res[0]?.id,
         created_by: Number(res[0]?.technician_id),

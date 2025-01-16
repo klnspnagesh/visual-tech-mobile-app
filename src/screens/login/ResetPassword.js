@@ -20,7 +20,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {resetPasswordApi} from '../../services/AuthService';
+import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
 import {
   AZURE_SHAREURL,
@@ -31,6 +31,7 @@ import {Buffer} from 'buffer';
 import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PasswordResetModal from './PasswordResetModal';
+import Loginstyles from './LoginStyles';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
@@ -41,6 +42,8 @@ const ResetPassword = ({navigation}) => {
 
   const userVerifyRef = useRef({newName: '', newEmail: ''});
   const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
+  const [newPassword, setNewPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
   const [email, setEmail] = React.useState('');
   let orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
@@ -50,21 +53,23 @@ const ResetPassword = ({navigation}) => {
   const [pwdEyeConfirm, setPwdEyeConfirm] = React.useState(true);
   const [passwordModalVisible, setPasswordModalVisible] = React.useState(false);
   const [techEmailId, setTechEmailId] = React.useState('');
+  const [changePWDpage, setCHnagePWDpage] = React.useState(false);
+
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!newName?.trim()) {
       return Strings.PASSWORDS_REQUIRED;
     }
-    if (!newEmail?.trim()) {
-      return Strings.EMAIL_REQUIRED;
-    }
-    if (!emailRegex.test(newEmail.trim())) {
-      return Strings.EMAIL_INVALID;
-    }
-    if (newEmail.trim().toLowerCase() !== email.trim().toLowerCase()) {
-      return Strings.EMAIL_MISMATCH;
-    }
+    // if (!newEmail?.trim()) {
+    //   return Strings.EMAIL_REQUIRED;
+    // }
+    // if (!emailRegex.test(newEmail.trim())) {
+    //   return Strings.EMAIL_INVALID;
+    // }
+    // if (newEmail.trim().toLowerCase() !== email.trim().toLowerCase()) {
+    //   return Strings.EMAIL_MISMATCH;
+    // }
     // if (!newPassword?.trim() || !confirmPassword?.trim()) {
     //   return Strings.PASSWORDS_REQUIRED;
     // }
@@ -73,6 +78,16 @@ const ResetPassword = ({navigation}) => {
     // }
 
     return null;
+  };
+
+  const handlePasswordChange = text => {
+    setNewPassword(text);
+    newUserPassRef.current.newPassword = text;
+  };
+
+  const handleConfirmPasswordChange = text => {
+    setConfirmPassword(text);
+    newUserPassRef.current.confirmPassword = text;
   };
 
   const handleSubmitPress = async () => {
@@ -135,8 +150,10 @@ const ResetPassword = ({navigation}) => {
         encryptedUserId,
         emailContent,
       );
-
-      handleClearPassword();
+      if (responce.success) {
+        setCHnagePWDpage(true);
+      }
+      // handleClearPassword();
       // Alert.alert(Strings.PASSWORDRESET, Strings.PSWDTXT(TechEmail), [
       //   {
       //     text: 'Return to Login Screen',
@@ -149,8 +166,8 @@ const ResetPassword = ({navigation}) => {
       //     },
       //   },
       // ]);
-      setPasswordModalVisible(true);
-      handleHideResetPin();
+      // setPasswordModalVisible(true);
+      // handleHideResetPin();
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
     } finally {
@@ -176,6 +193,63 @@ const ResetPassword = ({navigation}) => {
 
   const handlePwdEyeIconConfirm = () => {
     setPwdEyeConfirm(!pwdEyeConfirm);
+  };
+
+  const validatePasswords = (newPass, confirmPass) => {
+    if (!newPass || !newPass.trim()) {
+      return Strings.PASSWORDS_REQUIRED; // Error: Password is required
+    }
+
+    if (!confirmPass || !confirmPass.trim()) {
+      return Strings.CONFIRM_NEW_PASSWORD; // Error: Confirm password is required
+    }
+
+    if (newPass !== confirmPass) {
+      return Strings.PASSWORDS_MISMATCH; // Error: Passwords do not match
+    }
+
+    // Optionally, you can add more checks here for password strength
+    const passwordStrengthRegex =
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordStrengthRegex.test(newPass)) {
+      return Strings.PASSWORD_WEAK; // Error: Password is too weak (optional)
+    }
+
+    return null; // No errors
+  };
+
+  const handleChangePassword = async () => {
+    console.log('handleChangePassword');
+
+    // Validate the new password and confirm password
+    const passwordValidationError = validatePasswords(
+      newUserPassRef.current.newPassword,
+      newUserPassRef.current.confirmPassword,
+    );
+    if (passwordValidationError) {
+      // If there's an error, show the validation error message
+      setEmailError(passwordValidationError);
+      return;
+    }
+
+    // If validation passes, proceed with the password change
+    try {
+      const response = await changePasswordApi(
+        techEmailId,
+        newUserPassRef.current.newPassword,
+      );
+      console.log(response, 'response');
+
+      if (response?.authResponse?.success) {
+        // Clear password fields and close reset pin modal on success
+        handleClearPassword();
+        handleHideResetPin();
+        setPasswordModalVisible(true);
+      }
+    } catch (error) {
+      console.log(error, 'error');
+      Alert.alert('Error', error.message || 'Network error, please try again.');
+    }
   };
 
   const renderSubmitContent = () => {
@@ -250,62 +324,72 @@ const ResetPassword = ({navigation}) => {
     );
   };
 
-  // const renderSendContent = () => {
-  //   return (
-  //     <>
-  //       <View style={Loginstyles.resetPasswordInput}>
-  //         <CustomTextInput
-  //           style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
-  //           placeholder={Strings.ENTERNEWPASSWORD}
-  //           inputStyle={LoginStyles.inputStyle(fontSize)}
-  //           onChangeText={text => {
-  //             newUserPassRef.current.newPassword = text;
-  //           }}
-  //           imageurl={require('../../assets/Images/lock1.png')}
-  //           secureText={pwdEye}
-  //           pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-  //           pwdSize={20}
-  //           handlePwdSecure={handlePwdEyeIcon}
-  //         />
-  //       </View>
+  const renderSendContent = () => {
+    return (
+      <>
+        <View
+          style={{
+            width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+          }}>
+          <View
+            style={{
+              paddingHorizontal: 20,
+            }}>
+            <View style={Loginstyles.resetPasswordInput}>
+              <CustomTextInput
+                style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+                placeholder={Strings.ENTERNEWPASSWORD}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                value={newPassword}
+                onChangeText={handlePasswordChange}
+                imageurl={require('../../assets/Images/lock1.png')}
+                secureText={pwdEye}
+                pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                pwdSize={20}
+                handlePwdSecure={handlePwdEyeIcon}
+              />
+            </View>
 
-  //       <View style={Loginstyles.resetPasswordInput}>
-  //         <CustomTextInput
-  //           style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
-  //           placeholder={Strings.CONFIRMNEWPASSWORD}
-  //           inputStyle={LoginStyles.inputStyle(fontSize)}
-  //           onChangeText={text => {
-  //             newUserPassRef.current.confirmPassword = text;
-  //           }}
-  //           imageurl={require('../../assets/Images/lock1.png')}
-  //           secureText={pwdEyeConfirm}
-  //           pwdIcon={pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF}
-  //           pwdSize={20}
-  //           handlePwdSecure={handlePwdEyeIconConfirm}
-  //         />
-  //       </View>
+            <View style={Loginstyles.resetPasswordInput}>
+              <CustomTextInput
+                style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+                placeholder={Strings.CONFIRMNEWPASSWORD}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                value={confirmPassword}
+                onChangeText={handleConfirmPasswordChange}
+                imageurl={require('../../assets/Images/lock1.png')}
+                secureText={pwdEyeConfirm}
+                pwdIcon={
+                  pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
+                }
+                pwdSize={20}
+                handlePwdSecure={handlePwdEyeIconConfirm}
+              />
+            </View>
 
-  //       <View>
-  //         {loading ? (
-  //           <ActivityIndicator
-  //             size="large"
-  //             color={Colors.blue7}
-  //             style={{marginTop: 4}}
-  //           />
-  //         ) : (
-  //           <View style={LoginStyles.signinbutton}>
-  //             <CustomButton
-  //               btnStyle={LoginStyles.customButton}
-  //               text={Strings.SEND}
-  //               textStyle={LoginStyles.buttonText(fontSize)}
-  //               onClick={handleSendPress}
-  //             />
-  //           </View>
-  //         )}
-  //       </View>
-  //     </>
-  //   );
-  // };
+            <View>
+              {loading ? (
+                <ActivityIndicator
+                  size="large"
+                  color={Colors.blue7}
+                  style={{marginTop: 4}}
+                />
+              ) : (
+                <View style={LoginStyles.signinbutton}>
+                  <CustomButton
+                    btnStyle={LoginStyles.customButton}
+                    text={Strings.SEND}
+                    textStyle={LoginStyles.buttonText(fontSize)}
+                    onClick={handleChangePassword}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+        </View>
+      </>
+    );
+  };
 
   return (
     <ScrollView>
@@ -352,7 +436,7 @@ const ResetPassword = ({navigation}) => {
               />
             ) : null}
           </View>
-          {renderSubmitContent()}
+          {changePWDpage ? renderSendContent() : renderSubmitContent()}
 
           <View>
             <TouchableOpacity

@@ -645,47 +645,6 @@ export const workflowApiCall = async (
   }
 };
 
-//   return new Promise((resolve, reject) => {
-//     for(const workflowDatamain of data){
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-//           [
-//             workflowDatamain?.workflow_id,
-//             workflowDatamain?.work_order_workflow_id,
-//             workflowDatamain?.work_order_id,
-//             workflowDatamain?.sponsor_id,
-//             workflowDatamain?.label_workflow,
-//             workflowDatamain?.notes || null,
-//             workflowDatamain?.created_by,
-//             workflowDatamain?.created_date,
-//           ],
-//           async (_tx, result) => {
-//             if (result.rowsAffected > 0) {
-//               for (const workflowData of steps) {
-//                 try {
-//                   console.log('Insert steps:', workflowData);
-//                   const addStepsToDb = await insertWorkOrderStepData(workflowData);
-//                   resolve(addStepsToDb);
-//                 } catch (err) {
-//                   console.error('steps insert failed:', err);
-//                   reject(err);
-//                 }
-//               }
-//               resolve(result);
-//             } else {
-//               reject(new Error('No rows were affected by the insert operation.'));
-//             }
-//           },
-//           (_tx, error) => {
-//             reject(error); // Reject if there is an error during the execution
-//           }
-//         );
-//       });
-//     }
-//   });
-// };
-
 export const insertWorkflowData = (dataArray, steps) => {
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
@@ -694,7 +653,7 @@ export const insertWorkflowData = (dataArray, steps) => {
       const promises = dataArray?.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
@@ -873,7 +832,7 @@ export const insertWorkflowDataOffline = (
                 db.transaction(
                   tx => {
                     tx.executeSql(
-                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
                       [
                         data?.data?.workflow?.mobileTranslog?.data?.workflow_id,
                         data?.data?.workflow?.workflowId,
@@ -1010,7 +969,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
       const promises = dataArray.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
@@ -1306,69 +1265,6 @@ export const getEquipmentLibrary = async equipmentId => {
     throw error;
   }
 };
-
-// export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
-//   console.log(woWorkflowid,'stepsCompleterail')
-//   console.log(wostepId,'stepsCompleterail')
-//   console.log(type,'stepsCompleterail')
-//   console.log(uuid,'stepsCompleterail')
-//   try {
-//     await addTransactionInUUID('', uuid);
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const requestUrl =  DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`
-
-//     const updateStepobj = {
-//       woWorkflowid: woWorkflowid,
-//       wostepId: wostepId,
-//       type: type ? type : 0,
-//     };
-
-//     await insertTransactionFun(
-//           'step complete',
-//           'Add',
-//           wostepId, // Zero
-//           false,
-//           uuid, // Client-UUID
-//           requestUrl,
-//           JSON.stringify(updateStepobj),
-//           0,
-//         );
-
-//     const transId = await getTransactionIdFun(uuid);
-
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
-//         APIMETHODS.POST,
-//        requestUrl,
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//         JSON.stringify(updateStepobj),
-//       )
-//       .then(resp => resp.json())
-//       .then(async(resJson) => {
-//         console.log(resJson,'stepscompleteResult999t');
-//         if (resJson.success === true){
-//           await UpdateTransactionFun(
-//             resJson.data !== null ? true : false,
-//             wostepId,
-//             uuid, // Client-TransactionId
-//             JSON.stringify(resJson)
-//           );
-//         } else {
-//           console.log(`Failed to update step completed to the server with stepId:${wostepId}`)
-//         }
-//         return resJson;
-//       });
-//     return res;
-//   } catch (error) {
-//     console.log(error,' error in Api call stepscomplete');
-//   }
-// };
 
 export const workflowUpDateStep = async (
   woWorkflowid,
