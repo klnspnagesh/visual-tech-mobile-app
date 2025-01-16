@@ -84,7 +84,69 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     selectUUID();
     deleteNoteOffline("81ff508124498938612025131155");
+    DeleteOfflineCreatedWorkflow();
+    
   }, [route]);
+
+ const DeleteOfflineCreatedWorkflow = async(workflow_id,sono) =>{
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
+          [],
+          async (_, { rows }) => {
+            const data = await rows.raw();
+            console.log(data, "data99999999tkkkkk"); // Use data as needed
+            
+            for (let transData of data) {
+              let requestUrl = transData?.request_uri;
+              let clientId = transData?.client_id;
+              let transaction_data;
+  
+              console.log(transData, "data99999999tkkkkk"); // Use data as needed
+  
+              if (transData?.transaction_data) {
+                let json;
+                try {
+                  json = JSON.parse(transData?.transaction_data);
+                } catch (error) {
+                  console.error("Failed to parse transaction_data:", error);
+                  continue; // Skip this iteration
+                }
+  
+  
+  
+                if ( json?.data?.workorder_id === sono) {
+                  let UpdatedData = json?.data?.workflows.filter((item,index)=>{
+                    item.workflow_id !== workflow_id;
+                  });
+    console.log(UpdatedData,"mmmmmuuuuu999t")
+                  transaction_data = JSON.stringify();
+  
+                  // await updatedTransactionListForDependentEndPoint(
+                  //   requestUrl,
+                  //   clientId,
+                  //   transaction_data,
+                  // );
+                } else {
+                  console.log("work_order_workflow_step_id is undefined");
+                  continue; // Skip this iteration
+                }
+              } else {
+                console.log('transaction_data not found');
+              }
+            }
+  
+            resolve(data); // Resolve the Promise with the data if needed
+          },
+          (_, error) => {
+            console.error("SQL Execution Error:", error);
+            reject(error);
+          }
+        );
+      });
+    });
+  }
 
   const deleteNoteOffline = async noteId => {
     return new Promise((resolve, reject) => {
@@ -182,7 +244,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM technician ',
           // 'SELECT * FROM work_order ',
           // 'SELECT * FROM note ',
-          // 'SELECT * FROM Transactions',
+          'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step',
@@ -190,8 +252,8 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM tag',
         // `SELECT workflow_step_id, step_type FROM workflow_step WHERE workflow_id = ?`,
-        `SELECT * FROM workflow_step  WHERE workflow_id = ?`,
-          [61],
+        // `SELECT * FROM workflow_step  WHERE workflow_id = ?`,
+          [],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data,'lllliiiiiyyy999t');

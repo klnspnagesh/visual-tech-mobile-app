@@ -26,6 +26,7 @@ const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
+  DeleteOfflineCreatedWorkflow,
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
   deleteWorkFlowAsync,
@@ -681,6 +682,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             isConnected
           );
 
+         const resDelete = await DeleteOfflineCreatedWorkflow(
+          workflow_id,
+          sono,
+         );
+
         // Execute all deletions in parallel
         Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
@@ -904,6 +910,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, []);
 
   const removeWorkflows = React.useCallback((rec, combined) => {
+    console.log(rec,"lkjhgfds")
+    console.log(combined,"lkjhgfds")
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
@@ -1161,6 +1169,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //   );
   // };
 
+  console.log(combinedWorkflowsRef,"nbhvgft7yuj")
+
   const renderItem = ({item, drag, isActive}) => {
     if (item?.work_order_workflow_id) {
       return (
@@ -1178,7 +1188,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <TouchableOpacity
                 onPress={() =>
                   !item?.isAttachContent
-                    ? removeWorkflows(item, combinedWorkflowsRef.current)
+                    ? removeWorkflows(item, combinedWorkflowsRef?.current)
                     : worningBeforeDeleteWorkflow(item)
                 }>
                 <Icon

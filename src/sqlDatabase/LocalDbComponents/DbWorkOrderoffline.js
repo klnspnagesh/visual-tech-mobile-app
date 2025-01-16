@@ -354,7 +354,7 @@ async function fetchWoListBasedOnTech(techcode, date) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
+          'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? ORDER BY wo.work_order_id DESC',
           [presentDate],
           (techtx, woresults) => {
             const wolist = [];
