@@ -378,7 +378,7 @@ const ResetPassword = ({navigation}) => {
                 <View style={LoginStyles.signinbutton}>
                   <CustomButton
                     btnStyle={LoginStyles.customButton}
-                    text={Strings.SEND}
+                    text={'Reset Password'}
                     textStyle={LoginStyles.buttonText(fontSize)}
                     onClick={handleChangePassword}
                   />
