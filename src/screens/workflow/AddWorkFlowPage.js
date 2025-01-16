@@ -27,6 +27,7 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
   DeleteOfflineCreatedWorkflow,
+  DeleteTransactionforWorkFlowDelete,
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
   deleteWorkFlowAsync,
@@ -681,11 +682,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             uuidNo,
             isConnected
           );
-
+console.log(work_order_workflow_id,"crftgyubhtgy998765")
          const resDelete = await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
          );
+
+        const resDelete2 = await  DeleteTransactionforWorkFlowDelete(work_order_workflow_id);
+
+
 
         // Execute all deletions in parallel
         Promise.all([
@@ -897,7 +902,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const takeAction = React.useCallback(
     action => {
       if (action === 'DELETE') {
-        removeWorkflows(optDelete);
+        removeWorkflows(optDelete , combinedWorkflowsRef.current);
       }
       setModalVisible(false);
     },

@@ -415,11 +415,11 @@ export const DeleteOfflineCreatedWorkflow = async(workflow_id,sono) =>{
                 });
 
                let  UpdatedData = {
-                  ...data,
+                  ...json,
                   data: {
-                      ...data.data,
-                      workflows: upda,
-                  }
+                    ...json?.data,
+                    workflows:upda,
+                  },
               };
                 console.log(UpdatedData,"mmmmmuuuuu999t")
                 transaction_data = JSON.stringify(UpdatedData);
@@ -447,7 +447,29 @@ export const DeleteOfflineCreatedWorkflow = async(workflow_id,sono) =>{
       );
     });
   });
-}
+};
+
+export const DeleteTransactionforWorkFlowDelete = (index_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `DELETE FROM Transactions
+         WHERE server_sync = 0 
+           AND index_id = ?`,
+        [index_id], // Pass the clientId as a parameter
+        async(tx, result) => {
+          console.log('Rows affected:', result.rowsAffected);
+
+          resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+        },
+        (tx, error) => {
+          console.error('Error deleting records:', error.message);
+          reject(error); // Reject the promise with the error
+        }
+      );
+    });
+  });
+};
 
 export const updateWorkFlowAsync = async inpObj => {
   try {

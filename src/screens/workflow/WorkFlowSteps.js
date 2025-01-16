@@ -2230,7 +2230,7 @@ const WorkFlowSteps = ({
             {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Instructions:
+                 Instructions
                 </Text>
                 <Text style={WorkflowLatestStyles.descTxt(fontSize)}>
                   {item.step_instructions}
@@ -3191,11 +3191,11 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item.content_note}
+                      value={item?.content_note !== 'Add Input Field'}
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      placeholder="Enter value"
+                      placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>
