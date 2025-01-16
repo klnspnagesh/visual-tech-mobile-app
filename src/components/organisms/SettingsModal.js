@@ -219,7 +219,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       Phone Number: {techData?.telephone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Email: {techData?.email_id}
+                      Email: {techData?.email}
                     </Text>
                   </View>
                 ) : null}
@@ -354,7 +354,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 11-01-2025 Final V2
+                    App Version : 16-01-2025 V1
                   </Text>
                 </View>
               </View>

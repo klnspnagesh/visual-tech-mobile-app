@@ -31,7 +31,7 @@ export const addWorkflowStepNoteByIdsInLocal = (res, isServerOff) => {
 const executeInsert = (resolve, reject, res, isServerOff, maxId_here) => {
   db.transaction(txnotes => {
     txnotes.executeSql(
-      'INSERT INTO note(note_id, notes, work_order_id, technician_id, equipment_id, created_date, title, workflow_id, workflow_step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+      'INSERT INTO note(note_id, note, work_order_id, technician_id, equipment_id, created_date, title, workflow_id, workflow_step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
       [
         maxId_here || res?.id,
         res?.content,

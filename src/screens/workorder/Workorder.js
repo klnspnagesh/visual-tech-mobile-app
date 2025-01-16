@@ -282,7 +282,7 @@ const Workorder = ({navigation, route}) => {
 
       const newLoginDate = getUTCDate();
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-      console.log(LoginDate, 'Login Date:', newLoginDate);
+
       if (LoginDate !== newLoginDate) {
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);

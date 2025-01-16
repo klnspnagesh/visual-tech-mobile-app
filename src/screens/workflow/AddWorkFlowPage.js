@@ -222,7 +222,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
-        const {label, work_order_workflow_id, notes, workflow_id} = item;
+        const {label, work_order_workflow_id, note, workflow_id} = item;
         const [
           notesCount,
           attachmentsCount,
@@ -244,7 +244,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         return {
           label,
           work_order_workflow_id,
-          notes,
+          note,
           workflow_id,
           isAttachContent,
         };
@@ -527,7 +527,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         work_order_workflow_id: item.work_order_workflow_id,
         line_number: item.line_number,
       }));
-    console.log('filtered', filteredLines);
+
     bulkUpdateUsers(filteredLines);
     return new Promise(async (resolve, reject) => {
       try {
@@ -891,7 +891,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const takeAction = React.useCallback(
     action => {
       if (action === 'DELETE') {
-        removeWorkflows(optDelete);
+        removeWorkflows(optDelete, combinedWorkflowsRef.current);
       }
       setModalVisible(false);
     },
@@ -977,13 +977,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     updateNotes(workOrderWorkflowId, newNotes);
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(workflow =>
       workflow.work_order_workflow_id === workOrderWorkflowId
-        ? {...workflow, notes: newNotes}
+        ? {...workflow, note: newNotes}
         : workflow,
     );
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
         workflow.work_order_workflow_id === workOrderWorkflowId
-          ? {...workflow, notes: newNotes}
+          ? {...workflow, note: newNotes}
           : workflow,
       ),
     );
@@ -1212,7 +1212,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 multiline={true}
                 placeholder={'Input Note'}
                 placeholderTextColor={Colors.TXTINPT}
-                value={item?.notes}
+                value={item?.note}
                 onChangeText={newNotes =>
                   updateNotesByWorkflowId(item.work_order_workflow_id, newNotes)
                 }

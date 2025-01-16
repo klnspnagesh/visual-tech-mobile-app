@@ -659,7 +659,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
-          return {...note, notes: noteData?.notes}; // Replace the old note with the edited instantNote
+          return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
         }
@@ -688,7 +688,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       modified_by: noteData.modified_by,
       transaction_id: noteData.transaction_id,
       created_by: noteData.created_by,
-      notes: noteData.notes,
+      note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
     };
@@ -728,7 +728,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         Info
                       </Text>
                     </View>
-                    {console.log(woDetails?.Customer, 'line9839')}
+
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
@@ -916,6 +916,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
               </View>
+              {console.log(WoData, 'linerereasdas')}
               <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
                   <View style={{paddingHorizontal: 10}}>
@@ -927,17 +928,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                 )}
-                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                  <View>
-                    <Text
-                      style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
-                      {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                        <Text>, </Text>
-                      )}
-                    </Text>
-                  </View>
-                )}
+                {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
+                <View>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    state {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View>
+                {/* )} */}
                 {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -947,6 +944,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                 )}
               </View>
 
+              <View>
+                <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                  state {WoData?.WorkOrderDetails?.Customer?.address?.zip}
+                </Text>
+              </View>
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
                 horizontal={false}

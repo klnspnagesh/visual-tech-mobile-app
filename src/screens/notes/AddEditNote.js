@@ -141,7 +141,7 @@ const AddEditNote = ({navigation, route}) => {
           ? route.params?.item?.id
           : 0,
       );
-      setDiscription(route.params?.item?.content || route.params?.item?.notes);
+      setDiscription(route.params?.item?.content || route.params?.item?.note);
       setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     }
   }, [flag, isConnected, route]);
@@ -149,7 +149,7 @@ const AddEditNote = ({navigation, route}) => {
   useEffect(() => {
     getWorkOrdersDetails();
     setDiscription(
-      flag ? '' : route.params?.item?.content || route.params?.item?.notes,
+      flag ? '' : route.params?.item?.content || route.params?.item?.note,
     );
     setTitle(route.params?.item?.title ? route.params?.item?.title : '');
     setNoteCannotBeSavedModal(false);
@@ -174,7 +174,7 @@ const AddEditNote = ({navigation, route}) => {
   useEffect(() => {
     if (!isConnected) {
       setDiscription(
-        flag ? false : route.params?.item?.content || route.params?.item?.notes,
+        flag ? false : route.params?.item?.content || route.params?.item?.note,
       );
       setTitle(route.params?.item?.title ? route.params?.item?.title : '');
       if (
@@ -491,7 +491,7 @@ const AddEditNote = ({navigation, route}) => {
               note: {
                 id: data?.notesResponse?.note_id,
                 type: '',
-                notes: data?.notesResponse?.notes,
+                note: data?.notesResponse?.note,
                 title: data?.notesResponse?.title,
                 reference_type: data?.notesResponse?.reference_type,
                 reference_id: data?.notesResponse?.reference_id,
@@ -537,7 +537,7 @@ const AddEditNote = ({navigation, route}) => {
                 note: {
                   id: offlineData?.data?.note_id,
                   type: '',
-                  notes: offlineData?.data?.notes,
+                  note: offlineData?.data?.note,
                   title: offlineData?.data?.title,
                   reference_type: offlineData?.data?.reference_type,
                   reference_id: offlineData?.data?.reference_id,
@@ -592,7 +592,7 @@ const AddEditNote = ({navigation, route}) => {
           if (res?.success) {
             // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
-              +res?.data?.note?.id,
+              res?.data?.note?.id,
               'SelectedNoteId',
             );
             setDiscription('');
@@ -930,7 +930,7 @@ const AddEditNote = ({navigation, route}) => {
 
   function mapNotesOnlineToOffline(res) {
     return {
-      content: res.notes || '', // Map 'notes' to 'content'
+      content: res.note || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'
       id: res.note_id || null, // Add 'id'
       // owner: res.technician_id || null, // Map 'technician_id' to 'owner'
