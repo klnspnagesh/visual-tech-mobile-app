@@ -235,7 +235,7 @@ const ResetPassword = ({navigation}) => {
     // If validation passes, proceed with the password change
     try {
       const response = await changePasswordApi(
-        'sudheer6056@gmail.com',
+        techEmailId,
         newUserPassRef.current.newPassword,
       );
       console.log(response, 'response');

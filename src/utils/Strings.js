@@ -502,6 +502,7 @@ export default {
   EMAIL_INVALID: 'Invalid email address.',
   EMAIL_MISMATCH: 'The emails do not match.',
   PASSWORDS_REQUIRED: 'Password is required.',
+  CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
   PASSWORDS_MISMATCH: 'Passwords do not match.',
   CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
   REQUIRED_FIELDS: 'Please Enter All Required Fields!',
