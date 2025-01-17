@@ -537,6 +537,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
+          // onRefresh={onRefresh}
           // workflowpreview={true}
           // // flag={workflowflag === true ? workflowpreview === true : ''}
           // // flag={eqptflag === true ? eqptType === true : ''}

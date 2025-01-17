@@ -286,7 +286,6 @@ const Workorder = ({navigation, route}) => {
       if (LoginDate !== newLoginDate) {
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
-        console.log(refreshWores, 'Refreshed Work Orders');
 
         await saveUserInLocalStorageAsync(
           newLoginDate,
@@ -312,7 +311,6 @@ const Workorder = ({navigation, route}) => {
         // Alert.alert(LoginDate);
         isFirstLoad.current = true;
         const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
-        console.log(refreshWores, 'Refreshed Work Orders');
 
         await saveUserInLocalStorageAsync(
           LoginDate,

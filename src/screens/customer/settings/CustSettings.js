@@ -134,6 +134,7 @@ const CustSettings = ({route, navigation, data}) => {
                         customerName: route?.params?.custName,
                         customerDesc: item.description,
                         jobStatus: item.status,
+                        screen: Strings.CUSTOMER,
                       },
                       navigation: navigation,
                     });
