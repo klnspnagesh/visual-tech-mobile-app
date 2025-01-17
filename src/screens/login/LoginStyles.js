@@ -82,7 +82,7 @@ const Loginstyles = StyleSheet.create({
     paddingHorizontal: 0,
     marginRight: 0,
     marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
-    marginTop: 10,
+    marginVertical: 5,
     borderBottomColor: Colors.inptContainerColor,
   }),
   welcomeText: fontSize => ({

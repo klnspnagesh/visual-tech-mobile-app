@@ -14,7 +14,6 @@ import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addMemoryBoardNoteAsync = async InpObj => {
-  
   const network = await InternetConnectionCheck();
   try {
     let response = {};
@@ -22,7 +21,8 @@ export const addMemoryBoardNoteAsync = async InpObj => {
       const token = await getUserFromStorageAsync(TOKEN);
       const res = await RNFetchBlob.config({
         trusty: true,
-      }).fetch(
+      })
+        .fetch(
           'POST',
           DEV_NINEPACK_URL + `/customer/recent/view`,
           {
@@ -131,7 +131,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
 };
 
 export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
-  
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

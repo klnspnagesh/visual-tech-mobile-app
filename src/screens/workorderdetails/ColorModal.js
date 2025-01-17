@@ -320,6 +320,13 @@ const ColorModal = ({
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
+                    imageUrl={require('../../assets/Images/Cancel.png')}
+                    imageStyle={{
+                      width: 20,
+                      height: 20,
+                      marginLeft: 8,
+                      resizeMode: 'contain',
+                    }}
                   />
 
                   {isTagSaving ? (
@@ -332,6 +339,13 @@ const ColorModal = ({
                       text={Strings.SAVE}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={handleSaveColor}
+                      imageUrl={require('../../assets/Images/saveLarge.png')}
+                      imageStyle={{
+                        width: 20,
+                        height: 20,
+                        marginLeft: 10,
+                        resizeMode: 'contain',
+                      }}
                     />
                   )}
                 </View>
@@ -429,6 +443,7 @@ const styles = StyleSheet.create({
     // marginBottom: 5,
   },
   saveButton: {
+    flexDirection: 'row',
     width: '48%',
     backgroundColor: Colors.white,
     height: 38,
@@ -439,6 +454,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   cancelButton: {
+    flexDirection: 'row',
     width: '48%',
     backgroundColor: Colors.white,
     height: 38,

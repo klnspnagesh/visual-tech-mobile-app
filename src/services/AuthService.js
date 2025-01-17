@@ -134,6 +134,7 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'aslkfsdlkfj');
         return resJson;
       })
       .catch(_err => {});
@@ -202,6 +203,35 @@ export const resetPasswordApi = async (email, newName) => {
   }
 };
 
+// export const changePasswordApi = async (email, newName) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const response = await fetch(
+//       `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
+//       {
+//         method: 'PUT',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           Accept: 'application/json',
+//           Authorization: `Bearer ${token}`,
+//         },
+//         body: JSON.stringify({
+//           user_email: email,
+//           new_pass: newName,
+//         }),
+//       },
+//     );
+
+//     if (!response.ok) {
+//       const errorDetails = await response.json();
+//       console.log(errorDetails, 'adsjferrorDetails');
+//       throw new Error(errorDetails.reason || 'Something went wrong!');
+//     }
+//     return await response.json();
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 // export const resetPasswordApi = async (email, newName, resetLink) => {
 //   try {
 //     const token = await getUserFromStorageAsync(TOKEN);
@@ -493,8 +523,10 @@ export const changePasswordApi = async (email, newName) => {
 
     if (!response.ok) {
       const errorDetails = await response.json();
-      console.log(errorDetails, 'adsjferrorDetails');
-      throw new Error(errorDetails.reason || 'Something went wrong!');
+      console.log(errorDetails.authResponse, 'adsjferrorDetails');
+      throw new Error(
+        errorDetails.authResponse.reason || 'Something went wrong!',
+      );
     }
     return await response.json();
   } catch (error) {
