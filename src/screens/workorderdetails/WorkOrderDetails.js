@@ -930,7 +930,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
                 {/* <View>
                   <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                    state {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>
                 </View> */}
                 {/* )} */}
