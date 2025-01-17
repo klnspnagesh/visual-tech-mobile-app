@@ -99,7 +99,7 @@ const AddEditNoteNewModal = ({
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
-  const [discription, setDiscription] = React.useState(item?.notes);
+  const [discription, setDiscription] = React.useState(item?.note);
   const [title, setTitle] = React.useState('nagesh');
   const [noteId, setNoteId] = React.useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
@@ -117,7 +117,7 @@ const AddEditNoteNewModal = ({
   React.useEffect(() => {
     console.log(item, 'aksasasjdhajks');
     getWorkOrdersDetails();
-    setDiscription(flag ? '' : item?.content || item?.notes);
+    setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
     setNoteCannotBeSavedModal(false);
 
@@ -187,7 +187,7 @@ const AddEditNoteNewModal = ({
               note: {
                 id: data?.notesResponse?.note_id,
                 type: '',
-                notes: data?.notesResponse?.notes,
+                note: data?.notesResponse?.note,
                 title: data?.notesResponse?.title,
                 reference_type: data?.notesResponse?.reference_type,
                 reference_id: data?.notesResponse?.reference_id,
@@ -233,7 +233,7 @@ const AddEditNoteNewModal = ({
                 note: {
                   id: offlineData?.data?.note_id,
                   type: '',
-                  notes: offlineData?.data?.notes,
+                  note: offlineData?.data?.note,
                   title: offlineData?.data?.title,
                   reference_type: offlineData?.data?.reference_type,
                   reference_id: offlineData?.data?.reference_id,
@@ -654,7 +654,7 @@ const AddEditNoteNewModal = ({
 
   function mapNotesOnlineToOffline(res) {
     return {
-      content: res.notes || '', // Map 'notes' to 'content'
+      content: res.note || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'
       id: res.note_id || null, // Add 'id'
       // owner: res.technician_id || null, // Map 'technician_id' to 'owner'
