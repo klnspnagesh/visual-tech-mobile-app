@@ -318,11 +318,17 @@ const ColorModal = ({
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
+                    imageUrl={require('../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{rotate: '45deg'}],
+                      height: 20,
+                      width: 20,
+                    }}
                   />
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.white} />
+                      <ActivityIndicator size={'small'} color={Colors.black} />
                     </View>
                   ) : (
                     <CustomButton
@@ -330,6 +336,12 @@ const ColorModal = ({
                       text={Strings.SAVE}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={handleSaveColor}
+                      imageUrl={require('../../assets/Images/saveLarge.png')}
+                      imageStyle={{
+                        height: 20,
+                        width: 20,
+                        marginLeft: 5,
+                      }}
                     />
                   )}
                 </View>
@@ -435,6 +447,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: 'black',
     borderWidth: 1,
+    flexDirection: 'row',
   },
   cancelButton: {
     width: '48%',
@@ -445,6 +458,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.black3,
     borderWidth: 1,
+    flexDirection: 'row',
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

@@ -492,7 +492,7 @@ export const changePasswordApi = async (email, newName) => {
 
     if (!response.ok) {
       const errorDetails = await response.json();
-      console.log(errorDetails, 'adsjferrorDetails');
+
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     return await response.json();
