@@ -67,6 +67,7 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
   pageName,
+  // onRefresh,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
@@ -104,7 +105,8 @@ const MemoryBoardModalPreview = ({
 
               let mNote = memoryNoteDataPreview[0];
 
-              const descText = preview?.note ? preview?.note : mNote?.note;
+              const descText = mNote?.note;
+              // const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
 
               setmemoryBoardNote(mNote);
@@ -186,6 +188,22 @@ const MemoryBoardModalPreview = ({
   }, []);
 
   const editmbnote = async memoryBoardNote => {
+    const EditInpObj = {
+      view_type: memoryBoardNote?.view_type,
+      reference_type: memoryBoardNote?.reference_type,
+      reference_id: memoryBoardNote?.reference_id,
+      resolve: memoryBoardNote?.resolve,
+      note: description,
+      work_order_id: memoryBoardNote?.work_order_id,
+      recent_view_id: memoryBoardNote?.recent_view_id,
+    };
+
+    const result = await addMemoryBoardNoteAsync(EditInpObj);
+
+    if (result.success) {
+      // onRefresh();
+      ModalVisible();
+    }
     // try {
     // Log the note data for debugging
     //   const apiEndpoint = 'https://your-api-url.com/notes';
@@ -296,7 +314,7 @@ const MemoryBoardModalPreview = ({
                                 //   : memoryBoardNote?.note
                               }
                               onChangeText={handleChange}
-                              editable={false}
+                              editable={true}
                               style={{
                                 margin: 5,
                                 padding: 10,
@@ -410,12 +428,11 @@ const MemoryBoardModalPreview = ({
 
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
-                              {/* onPress={editmbnote(memoryBoardNote)}> */}
-
+                              // onPress={ModalVisible}
+                              onPress={() => editmbnote(memoryBoardNote)}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
-                                  name={'close'}
+                                  name={'save'}
                                   color={Colors.INBLACK}
                                   size={increaseIconSize(
                                     IconSizes.VERYSMALL,
@@ -432,7 +449,7 @@ const MemoryBoardModalPreview = ({
                                     fontFamily: FontsFamily.SOFIAPRO,
                                     color: Colors.black3,
                                   }}>
-                                  {'Cancel'}
+                                  {'save'}
                                 </Text>
                               </View>
                             </TouchableOpacity>
@@ -504,13 +521,10 @@ const MemoryBoardModalPreview = ({
                             <TextInput
                               multiline={true}
                               placeholder="Please enter description."
-                              value={
-                                preview?.note
-                                  ? preview?.note
-                                  : memoryBoardNote?.note
-                              }
-                              editable={false}
-                              style={{margin: 5}}
+                              value={description}
+                              onChangeText={handleChange}
+                              editable={true}
+                              style={{marginTop: 5}}
                             />
                           </View>
                         </View>
@@ -561,10 +575,12 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              onPress={() => editmbnote(memoryBoardNote)}
+                              // onPress={ModalVisible}
+                            >
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
-                                  name={'close'}
+                                  name={'save'}
                                   color={Colors.INBLACK}
                                   size={increaseIconSize(
                                     IconSizes.VERYSMALL,
@@ -581,7 +597,7 @@ const MemoryBoardModalPreview = ({
                                     fontFamily: FontsFamily.SOFIAPRO,
                                     color: Colors.black3,
                                   }}>
-                                  {'Close'}
+                                  {'Save'}
                                 </Text>
                               </View>
                             </TouchableOpacity>
@@ -715,9 +731,10 @@ const MemoryBoardModalPreview = ({
                           <TextInput
                             multiline={true}
                             placeholder="Please enter description."
-                            value={memoryBoardNote?.note}
-                            editable={false}
-                            style={{margin: 5}}
+                            value={description}
+                            editable={true}
+                            onChangeText={handleChange}
+                            style={{marginTop: 5}}
                           />
                         </View>
 
@@ -760,6 +777,33 @@ const MemoryBoardModalPreview = ({
                         <View style={styles.btnsView}>
                           <TouchableOpacity
                             style={styles.firstBtn}
+                            // onPress={ModalVisible}
+                            onPress={() => editmbnote(memoryBoardNote)}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Icon
+                                name={'save'}
+                                color={Colors.INBLACK}
+                                size={increaseIconSize(
+                                  IconSizes.VERYSMALL,
+                                  iconSize,
+                                )}
+                                style={styles.IconStyle}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: Colors.black3,
+                                }}>
+                                {'Save'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                          {/* <TouchableOpacity
+                            style={styles.firstBtn}
                             onPress={ModalVisible}>
                             <View style={{flexDirection: 'row'}}>
                               <Icon
@@ -783,7 +827,7 @@ const MemoryBoardModalPreview = ({
                                 {'Close'}
                               </Text>
                             </View>
-                          </TouchableOpacity>
+                          </TouchableOpacity> */}
 
                           {eqptinfo === true ? null : (
                             <TouchableOpacity
@@ -938,9 +982,10 @@ const MemoryBoardModalPreview = ({
                             <TextInput
                               multiline={true}
                               placeholder="Please enter description."
-                              value={preview?.note}
-                              editable={false}
-                              style={{margin: 5}}
+                              value={description}
+                              editable={true}
+                              onChangeText={handleChange}
+                              style={{marginTop: 5}}
                             />
                           </View>
 
@@ -985,10 +1030,11 @@ const MemoryBoardModalPreview = ({
                           <View style={styles.btnsView}>
                             <TouchableOpacity
                               style={styles.firstBtn}
-                              onPress={ModalVisible}>
+                              // onPress={ModalVisible}
+                              onPress={() => editmbnote(memoryBoardNote)}>
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
-                                  name={'close'}
+                                  name={'save'}
                                   color={Colors.INBLACK}
                                   size={increaseIconSize(
                                     IconSizes.VERYSMALL,
@@ -1005,7 +1051,7 @@ const MemoryBoardModalPreview = ({
                                     fontFamily: FontsFamily.SOFIAPRO,
                                     color: Colors.black3,
                                   }}>
-                                  {'Close'}
+                                  {'Save'}
                                 </Text>
                               </View>
                             </TouchableOpacity>

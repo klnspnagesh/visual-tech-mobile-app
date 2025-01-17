@@ -320,18 +320,17 @@ const ColorModal = ({
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
-                    imageUrl={require('../../assets/Images/Cancel.png')}
+                    imageUrl={require('../../assets/Images/AddMain.png')}
                     imageStyle={{
-                      width: 20,
+                      transform: [{rotate: '45deg'}],
                       height: 20,
-                      marginLeft: 8,
-                      resizeMode: 'contain',
+                      width: 20,
                     }}
                   />
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.white} />
+                      <ActivityIndicator size={'small'} color={Colors.black} />
                     </View>
                   ) : (
                     <CustomButton
@@ -341,10 +340,9 @@ const ColorModal = ({
                       onClick={handleSaveColor}
                       imageUrl={require('../../assets/Images/saveLarge.png')}
                       imageStyle={{
-                        width: 20,
                         height: 20,
-                        marginLeft: 10,
-                        resizeMode: 'contain',
+                        width: 20,
+                        marginLeft: 5,
                       }}
                     />
                   )}

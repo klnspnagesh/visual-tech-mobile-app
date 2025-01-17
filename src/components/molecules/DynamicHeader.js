@@ -146,20 +146,23 @@ const DynamicHeader = ({
         <View style={styles.backButtonView}>
           <TouchableOpacity
             onPress={() => {
-              // navigation.goBack();
-              // SubNavigation({
-              //   to: Strings.WORKORDERS,
-              //   screen: Strings.WORKORDERS,
-              //   params: {},
-              //   navigation: navigation,
-              // });
-
-              navigation.navigate('BottomtabsNavigation', {
-                screen: 'work order',
-                params: {},
-                navigation: navigation,
-              });
-            }}>
+              if (route.screen === Strings.CUSTOMER) {
+                navigation.goBack();
+              } else {
+                navigation.navigate('BottomtabsNavigation', {
+                  screen: 'work order',
+                  params: {},
+                  navigation: navigation,
+                });
+              }
+            }}
+            // SubNavigation({
+            //   to: Strings.WORKORDERS,
+            //   screen: Strings.WORKORDERS,
+            //   params: {},
+            //   navigation: navigation,
+            // });
+          >
             <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
           </TouchableOpacity>
         </View>

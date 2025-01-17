@@ -160,6 +160,16 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
+
+    marginTop: 1,
+  }),
+  servicetypeTextstreet: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    marginLeft: 5,
+    width: '90%',
     marginTop: 1,
   }),
   servicetypecityText: fontSize => ({

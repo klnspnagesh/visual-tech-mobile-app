@@ -154,7 +154,7 @@ export const deleteWorkflowNoteByIdsInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE id = ? and workorder_workflow_id = ? and workorder_step_id = ?',
+          'DELETE FROM note WHERE id = ? and workorder_workflow_id = ? and workorder_step_id = ?',
           [noteId, workOrderWorkflowId, workOrderStepId],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -258,7 +258,7 @@ export const addNoteByIdsInLocal = async res => {
             if (result.rows.length > 0) {
               // If note_id exists, update the existing note
               txnotes.executeSql(
-                'UPDATE note SET work_order_id = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_date = ? WHERE note_id = ?',
+                'UPDATE note SET work_order_id = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_date = ? WHERE note_id = ?',
                 [
                   res?.wrk_ord_nbr,
                   res?.content,
@@ -286,7 +286,7 @@ export const addNoteByIdsInLocal = async res => {
             } else {
               // If note_id doesn't exist, insert a new note
               txnotes.executeSql(
-                'INSERT INTO note(note_id,work_order_id,notes,title,reference_type,reference_id,created_date) VALUES (?,?,?,?,?,?,?)',
+                'INSERT INTO note(note_id,work_order_id,note,title,reference_type,reference_id,created_date) VALUES (?,?,?,?,?,?,?)',
                 [
                   res?.id,
                   res?.wrk_ord_nbr,
@@ -640,7 +640,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_workflow SET notes=? WHERE work_order_workflow_id=?',
+          'UPDATE work_order_workflow SET note=? WHERE work_order_workflow_id=?',
           [newNotes, workOrderWorkflowId],
           (_, res) => {
             resolve(res);
