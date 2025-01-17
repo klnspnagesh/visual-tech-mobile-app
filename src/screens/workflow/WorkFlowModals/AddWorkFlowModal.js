@@ -187,7 +187,7 @@ const AddWorkFlowModal = ({
       });
     } catch (error) {}
   };
-  
+
   function insertData(selOptions, wono, user, Today) {
     return new Promise((resolve, reject) => {
       // const promises = [];
@@ -236,7 +236,7 @@ const AddWorkFlowModal = ({
         try {
           db.transaction(tx => {
             tx.executeSql(
-              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
               [
                 it.workflow_id,
                 workorder_workflow_id,

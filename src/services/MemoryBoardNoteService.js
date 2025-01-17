@@ -37,11 +37,9 @@ export const addMemoryBoardNoteAsync = async InpObj => {
         )
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'linerer');
           return resJson;
         })
         .catch(_err => {
-          console.log(_err, 'linerer');
           throw new Error('Error fetching data');
         });
       console.log(res, 'lineskdh47');

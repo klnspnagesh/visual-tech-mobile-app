@@ -242,11 +242,11 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                     numberOfLines={2}>
-                    {item?.notes}
+                    {item?.note}
                   </Text>
                 ) : (
                   <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                    {item?.notes}
+                    {item?.note}
                   </Text>
                 )}
               </View>
@@ -288,7 +288,7 @@ const NotesItem = ({
         when={when}
         owner={item?.owner}
         noteId={item?.note_id}
-        content={item?.notes}
+        content={item?.note}
         navigation={navigation}
         params={params}
         onClose={handleCloseModal}

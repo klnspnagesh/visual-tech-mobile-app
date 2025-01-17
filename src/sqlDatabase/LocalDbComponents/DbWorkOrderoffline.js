@@ -349,7 +349,6 @@ function formatDate(date) {
 async function fetchWoListBasedOnTech(techcode, date) {
   try {
     const presentDate = formatDate(new Date());
-    console.log(presentDate, 'kaskdashdsh');
 
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -363,11 +362,10 @@ async function fetchWoListBasedOnTech(techcode, date) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'lineded');
+
             resolve(wolist);
           },
           error => {
-            console.log(error, 'line367');
             reject(error);
           },
         );
@@ -376,7 +374,6 @@ async function fetchWoListBasedOnTech(techcode, date) {
 
     return results;
   } catch (error) {
-    console.log(error, 'line375');
     throw error;
   }
 }
@@ -761,8 +758,8 @@ export async function fetchDetails(techcode, workorder, customer) {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
           city: customers?.city || '',
-          state: customers[0]?.state || '',
-          zip: customers[0]?.zip_code || '',
+          state: customers?.country || '',
+          zip: customers?.zip_code || '',
         },
       },
       attachments: attachmentsResponse,

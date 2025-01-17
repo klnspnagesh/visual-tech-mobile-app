@@ -824,7 +824,12 @@ const WorkFlow = ({
     const showInst = EventRegister.addEventListener(
       'SHOW_INSTUCTIONS',
       async () => {
+        setInitialLoading(true);
         setShowInstructions(!showInstructions);
+        const timer = setTimeout(() => {
+          setInitialLoading(false);
+        }, 3000); // 3 seconds
+        // setShowInstructions(!showInstructions);
       },
     );
     return () => {

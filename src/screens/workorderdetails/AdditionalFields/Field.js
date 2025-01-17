@@ -50,6 +50,9 @@ const Field = ({field}) => {
             </View>
 
             <View>
+              <Text> : </Text>
+            </View>
+            <View>
               {field.required === true ? (
                 <View style={{flexDirection: 'row'}}>
                   <Text style={{color: 'red', marginLeft: 3}}>* </Text>

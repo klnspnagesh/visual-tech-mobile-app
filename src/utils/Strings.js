@@ -503,6 +503,7 @@ export default {
   EMAIL_MISMATCH: 'The emails do not match.',
   PASSWORDS_REQUIRED: 'Password is required.',
   PASSWORDS_MISMATCH: 'Passwords do not match.',
+  CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
   REQUIRED_FIELDS: 'Please Enter All Required Fields!',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',

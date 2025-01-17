@@ -5,7 +5,6 @@ import {Alert} from 'react-native';
 export const localdbAllMemoryBoardData = async result => {
   console.log(result, 'linerererere');
   let item = result.data.message;
-  console.log(item, 'line9898');
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -71,7 +70,6 @@ export const localdbAllMemoryBoardData = async result => {
                 item.work_order_id,
               ],
               (_tx, insertResults) => {
-                console.log(insertResults, 'lineaksjdjashgd');
                 if (insertResults.rowsAffected > 0) {
                   // Alert.alert('inserted success fully');
                 }
