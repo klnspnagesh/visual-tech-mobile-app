@@ -3191,7 +3191,7 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item?.content_note !== 'Add Input Field'}
+                      value={item?.content_note !== ('Add Input Field' || 'Enter value') ? item?.content_note : '' }
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
