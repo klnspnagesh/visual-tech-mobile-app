@@ -122,12 +122,9 @@ const Mediacenter = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-
             setLoading(true);
             const filteredData = memoryNoteData;
-
             let res = await fetchSingeResultSet(filteredData);
-
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
@@ -183,11 +180,16 @@ const Mediacenter = ({route, navigation}) => {
     });
   };
 
-  const onRefresh = async () => {
+  const onMediaCenterRefresh = () => {
     setRefreshing(true);
-    await getMemoryInfo();
-
+    getMemoryInfo();
     setRefreshing(false);
+  };
+
+  const onRefresh = () => {
+    // setRefreshing(true);
+    getMemoryInfo();
+    // setRefreshing(false);
   };
 
   return (
@@ -206,7 +208,10 @@ const Mediacenter = ({route, navigation}) => {
 
       <ScrollView
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onMediaCenterRefresh}
+          />
         }>
         <Collapse
           isExpanded={GalleryExpanded}
@@ -241,6 +246,7 @@ const Mediacenter = ({route, navigation}) => {
                     key={index}
                     item={item}
                     removeItem={removeItem}
+                    // onRefresh={onRefresh}
                   />
                 ))}
               </View>

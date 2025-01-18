@@ -1837,6 +1837,7 @@ const WorkFlow = ({
               preview={selectedItem}
               workflowpreview={true}
               removeInMemoryBoard={removeInMemoryBoard}
+              onRefresh={onRefresh}
               // removeItem={removeItem}
               mBoardProps={{
                 sono: route.params.sono,

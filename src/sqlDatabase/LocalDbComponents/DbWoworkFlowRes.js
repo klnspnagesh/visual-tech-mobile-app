@@ -400,7 +400,7 @@ const woresponse = async sono => {
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
           work_order_label: woworkflowitem.label_workflow,
-          workflow_note: woworkflowitem.notes,
+          workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,
           line_number: woworkflowitem?.line_number,
           tags: workflowtagdetails.map(tagdetail => ({
@@ -559,7 +559,7 @@ export const woFlowResponse = async (sono, workflowId) => {
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
           work_order_label: woworkflowitem.label_workflow,
-          workflow_note: woworkflowitem.notes,
+          workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,
           line_number: woworkflowitem?.line_number,
           tags: workflowtagdetails.map(tagdetail => ({
@@ -984,7 +984,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             workflow_team_id_list: workflows.team_id_list,
             workflow_category: workflows.category,
             work_order_label: woworkflowitem.label,
-            workflow_note: woworkflowitem.notes,
+            workflow_note: woworkflowitem.note,
             isInMemoryBoard: flag,
             // eslint-disable-next-line no-undef
             tags: workflowtagdetails.map(tagdetail => ({

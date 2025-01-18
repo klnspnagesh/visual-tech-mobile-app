@@ -299,7 +299,7 @@ export const insertAttachment = async (
 
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND filename = ?;`;
+  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ?;`;
 
   const selectValues = [attachmentData.work_order_id, attachmentData.filename];
 

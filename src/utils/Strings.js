@@ -118,7 +118,7 @@ export default {
   FORGOTOTPRESET: 'Email Instructions Sent',
   LOGOUTDESIGN: 'Logout !',
   SUBTITLELOGOUT: 'Are you sure? you want to logout?',
-
+  CUSTOMER: 'CUSTOMER',
   PSWDTXT: emailId =>
     `An email has been sent to ${emailId}. If this is a valid email, you should receive instructions on how to change your password. Check your Spam or Junk folder if you do not find it in your inbox.`,
   FORGOTPSWDTXT:
