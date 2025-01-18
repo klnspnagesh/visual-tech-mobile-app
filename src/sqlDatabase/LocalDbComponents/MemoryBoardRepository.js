@@ -33,7 +33,7 @@ const fetchSingeResultSet = request => {
 
             if (referenceType === 'WORKFLOW') {
               query =
-                'SELECT wow.work_order_id, wow.label_workflow, wow.notes, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
+                'SELECT wow.work_order_id, wow.label_workflow, wow.note, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
             } else if (referenceType === 'EQUIPMENT') {
               query =
                 'SELECT rv.*, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
@@ -71,7 +71,7 @@ const fetchSingeResultSet = request => {
                     response.type = 'WORKORDER';
                   } else if (referenceType === 'WORKFLOW') {
                     response.label = rowItem.label_workflow;
-                    response.desc = rowItem.notes;
+                    response.desc = rowItem.note;
                     response.work_order_id = rowItem.work_order_id;
                     response.customer_id = rowItem.customer_id;
                     response.customer_name = rowItem.customer_name;
