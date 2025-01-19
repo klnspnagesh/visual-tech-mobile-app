@@ -41,7 +41,7 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import TextManagerModal from './TextManagerModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
@@ -51,6 +51,7 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import db from '../../sqlDatabase/SqliteMainDb';
+import EnterPassCode from '../../screens/login/EnterPassCode';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -89,7 +90,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const getSpecificUserDetails = React.useCallback(id => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM technician where id=?',
+        'SELECT * FROM user where technician_code=?',
         [id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -97,7 +98,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
-
             setTechData(techDetails[0]);
           } else {
           }
@@ -126,11 +126,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // };
 
   const handlePinManager = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    if (hasPinApp) {
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: Strings.PINMANAGER,
+    // const hasPinApp = await hasUserSetPinCode();
+    // if (hasPinApp) {
+    //   SubNavigation({
+    //     to: ENTERPASSCODE,
+    //     params: Strings.PINMANAGER,
+    //     navigation: navigation,
+    //   });
+    // }
+
+    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+
+    if (storedPassCode?.length > 0) {
+      ModalVisible();
+
+      LogoutNavigation({
+        to: Strings.AUTHPAGE,
+        params: storedPassCode,
         navigation: navigation,
       });
     }
@@ -171,7 +183,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={settingsTechName(techname)}
+                    // text={settingsTechName(techname)}
+                    text={settingsTechName(
+                      `${techData?.first_name} ${techData?.last_name?.trim()}`,
+                    )}
                   />
                   <View>
                     <TouchableOpacity
@@ -185,12 +200,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </View>
 
-                {techData &&
+                {/* {techData &&
                 Object.keys(techData).length > 0 &&
                 techData.phone ? (
                   <View style={styles.profileView}>
                     <Text style={styles.profileInfo(fontSize)}>
                       Phone Number: {techData?.phone}
+                    </Text>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Email: {techData?.email}
+                    </Text>
+                  </View>
+                ) : null} */}
+
+                {techData && Object.keys(techData).length > 0 ? (
+                  <View style={styles.profileView}>
+                    <Text style={styles.profileInfo(fontSize)}>
+                      Phone Number: {techData?.telephone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
                       Email: {techData?.email}
@@ -328,7 +354,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 03-01-2025 V1
+                    App Version : 18-01-2025 Final
                   </Text>
                 </View>
               </View>

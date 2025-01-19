@@ -36,7 +36,6 @@ import {addWorkFlowNotesAsync} from '../../services/NotesService';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddEditNoteNewModal = ({NoteModalVisible, handleNoteModal}) => {
-  console.log(NoteModalVisible, handleNoteModal, 'asdbasn');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);

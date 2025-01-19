@@ -4,7 +4,6 @@ import {Alert} from 'react-native';
 
 export const localdbAllMemoryBoardData = async result => {
   let item = result.data.message;
-
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -25,7 +24,8 @@ export const localdbAllMemoryBoardData = async result => {
                 reference_type = ?,
                 reference_id = ?,
                 resolve = ?,
-                note = ?
+                note = ?,
+                recent_view_id= ?,
               WHERE id = ?`,
               [
                 item.created_date,
@@ -40,6 +40,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.resolve,
                 item.note,
                 item.id,
+                item.recent_view_id,
               ],
               (_tx, updateResults) => {
                 if (updateResults.rowsAffected > 0) {

@@ -207,7 +207,7 @@ const WorkflowNoteItem = ({
                   )
                 ) : (
                   <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                    {item?.notes}
+                    {item?.note}
                   </Text>
                 )}
               </View>
@@ -246,7 +246,7 @@ const WorkflowNoteItem = ({
       <WorkflowNoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        content={item?.content || item?.notes}
+        content={item?.content || item?.note}
         navigation={navigation}
         onClose={handleCloseModal}
         referenceId={item?.reference_id}

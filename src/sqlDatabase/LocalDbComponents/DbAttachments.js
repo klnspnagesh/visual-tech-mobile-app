@@ -9,7 +9,7 @@ const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
 
 const insertAttachments =
-  'INSERT INTO attachment(filename, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
+  'INSERT INTO attachment(file_name, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
 const selectAttachmentByWoId =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
@@ -63,7 +63,7 @@ export const insertOrUpdateAttachment = async attachment => {
                       path_url = ?, 
                       original_path_url = ?, 
                       type = ?, 
-                      filename = ?, 
+                      file_name = ?, 
                       file_type = ?, 
                       created_by = ?, 
                       modified_by = ?, 
@@ -104,7 +104,7 @@ export const insertOrUpdateAttachment = async attachment => {
               tx.executeSql(
                 `
                   INSERT INTO attachment 
-                  (id,work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+                  (id,work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `,
                 [
@@ -152,7 +152,7 @@ export const updateAttachment = async (attachment, uuid_id) => {
           `
             UPDATE attachment
             SET work_order_id = ?,   
-                filename = ?, 
+                file_name = ?, 
                 file_type = ?, 
                 reference_type = ?, 
                 reference_id = ?, 
@@ -299,7 +299,7 @@ export const insertAttachment = async (
 
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND filename = ?;`;
+  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ?;`;
 
   const selectValues = [attachmentData.work_order_id, attachmentData.filename];
 
@@ -318,7 +318,7 @@ export const insertAttachment = async (
           path_url,
           original_path_url,
           type,
-          filename,
+          file_name,
           file_type,
           work_order_id,
           created_by,

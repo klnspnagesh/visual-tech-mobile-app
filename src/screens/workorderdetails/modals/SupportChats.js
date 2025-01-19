@@ -34,7 +34,7 @@ import {
   ADDTECHNICIAN,
 } from '../../../utils/constants';
 import {readMailsFromCust} from '../../../services/AuthService';
-// import ActionButton from 'react-native-action-button';
+import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -239,7 +239,7 @@ const SupportChats = ({route, navigation}) => {
       ) : (
         <Loader />
       )}
-      {/* <ActionButton
+      <ActionButton
         buttonColor={Colors.FAB_BTNCOLOR}
         useNativeFeedback={true}
         fixNativeFeedbackRadius={true}
@@ -302,7 +302,7 @@ const SupportChats = ({route, navigation}) => {
             style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
-      </ActionButton> */}
+      </ActionButton>
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode={Strings.DATE}

@@ -66,6 +66,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
       });
       LogoutNavigation({
         to: Strings.AUTHPAGE,
+        params: '',
         navigation: navigation,
       });
       handleCloseLogoutModal();

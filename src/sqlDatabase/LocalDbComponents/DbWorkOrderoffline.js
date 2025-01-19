@@ -338,15 +338,23 @@ export const getwoAttachmentDetails = async work_order_id => {
 //   }
 // }
 
-async function fetchWoListBasedOnTech(techcode, userId) {
+function formatDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  const day = String(date.getDate()).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${year}-${month}-${day}`;
+  // return `${month}-${day}-${year}`;
+}
+
+async function fetchWoListBasedOnTech(techcode, date) {
   try {
+    const presentDate = formatDate(new Date());
+    // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          //remove techId it will work
-          'SELECT * FROM work_order  ORDER BY work_order_id DESC',
-          // 'SELECT * FROM work_order',
-          [],
+          'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? ORDER BY wo.work_order_id DESC',
+          [presentDate],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -367,6 +375,35 @@ async function fetchWoListBasedOnTech(techcode, userId) {
     throw error;
   }
 }
+// async function fetchWoListBasedOnTech(techcode, userId) {
+//   try {
+//     const results = await new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           //remove techId it will work
+//           'SELECT * FROM work_order  ORDER BY work_order_id DESC',
+//           // 'SELECT * FROM work_order',
+//           [],
+//           (techtx, woresults) => {
+//             const wolist = [];
+//             for (let i = 0; i < woresults.rows.length; i++) {
+//               wolist.push(woresults.rows.item(i));
+//             }
+
+//             resolve(wolist);
+//           },
+//           error => {
+//             reject(error);
+//           },
+//         );
+//       });
+//     });
+
+//     return results;
+//   } catch (error) {
+//     throw error;
+//   }
+// }
 //further functionality need to be implemented
 // async function fetchEquipAttachments(db, equipmentId, workorder) {
 //   return new Promise((resolve, reject) => {
@@ -570,9 +607,9 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 //   }
 // }
 
-export async function fetchWoList(techcode, userId) {
+export async function fetchWoList(techcode, date) {
   try {
-    const wolist = await fetchWoListBasedOnTech(techcode, userId);
+    const wolist = await fetchWoListBasedOnTech(techcode, date);
 
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
@@ -715,8 +752,8 @@ export async function fetchDetails(techcode, workorder, customer) {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
           city: customers?.city || '',
-          state: customers?.country || '',
-          zip: customers?.postal_code || '',
+          state: customers?.state || '',
+          zip: customers?.zip_code || '',
         },
       },
       attachments: attachmentsResponse,

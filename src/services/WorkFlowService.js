@@ -501,7 +501,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         data: {
           work_order_id: inpObj?.work_order_id,
           label: data?.label,
-          note: data?.notes,
+          note: data?.note,
           workflow_id: data?.workflow,
         },
       };
@@ -564,7 +564,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
               workflowId: data?.uuid_id,
               mobileTranslog: {
                 data: {
-                  note: data?.notes,
+                  note: data?.note,
                   label: data?.label,
                   workflow_id: data?.workflow,
                   work_order_id: inpObj?.work_order_id,
@@ -645,67 +645,26 @@ export const workflowApiCall = async (
   }
 };
 
-//   console.log(steps,"sudhu999t")
-//   return new Promise((resolve, reject) => {
-//     for(const workflowDatamain of data){
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-//           [
-//             workflowDatamain?.workflow_id,
-//             workflowDatamain?.work_order_workflow_id,
-//             workflowDatamain?.work_order_id,
-//             workflowDatamain?.sponsor_id,
-//             workflowDatamain?.label_workflow,
-//             workflowDatamain?.notes || null,
-//             workflowDatamain?.created_by,
-//             workflowDatamain?.created_date,
-//           ],
-//           async (_tx, result) => {
-//             if (result.rowsAffected > 0) {
-//               for (const workflowData of steps) {
-//                 try {
-//                   console.log('Insert steps:', workflowData);
-//                   const addStepsToDb = await insertWorkOrderStepData(workflowData);
-//                   resolve(addStepsToDb);
-//                 } catch (err) {
-//                   console.error('steps insert failed:', err);
-//                   reject(err);
-//                 }
-//               }
-//               resolve(result);
-//             } else {
-//               reject(new Error('No rows were affected by the insert operation.'));
-//             }
-//           },
-//           (_tx, error) => {
-//             reject(error); // Reject if there is an error during the execution
-//           }
-//         );
-//       });
-//     }
-//   });
-// };
-
 export const insertWorkflowData = (dataArray, steps) => {
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray.map(data => {
+      const promises = dataArray?.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
               data?.WoWorkflow?.work_order_id,
               data?.WoWorkflow?.sponsor_id,
               data?.WoWorkflow?.label_workflow,
-              data?.WoWorkflow?.notes || null,
+              data?.WoWorkflow?.note || null,
               data?.WoWorkflow?.created_by,
               data?.WoWorkflow?.created_date,
               true,
+              data?.WoWorkflow?.line_number,
             ],
             (tx, result) => {
               if (result.rowsAffected > 0) {
@@ -873,7 +832,7 @@ export const insertWorkflowDataOffline = (
                 db.transaction(
                   tx => {
                     tx.executeSql(
-                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+                      'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date,exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
                       [
                         data?.data?.workflow?.mobileTranslog?.data?.workflow_id,
                         data?.data?.workflow?.workflowId,
@@ -1010,14 +969,14 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
       const promises = dataArray.map(data => {
         return new Promise((resolve, reject) => {
           tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
               data?.WoWorkflow?.work_order_id,
               data?.WoWorkflow?.sponsor_id,
               data?.WoWorkflow?.label_workflow,
-              data?.WoWorkflow?.notes || null,
+              data?.WoWorkflow?.note || null,
               data?.WoWorkflow?.created_by,
               data?.WoWorkflow?.created_date,
               true,
@@ -1056,58 +1015,112 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
   });
 };
 
-export const insertWorkOrderStepData = async dataArray => {
-  // Create an array to hold promises for each insertion
-  const promises = dataArray.map(data => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id,exchangeId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )',
-          [
-            data?.work_order_workflow_step_id,
-            data?.work_order_id,
-            data?.workflow_step_id,
-            data?.content_note,
-            data?.attachment_id_list,
-            data?.created_by,
-            data?.modified_by,
-            data?.created_date,
-            data?.modified_date,
-            data?.sponsor_id,
-            data?.work_order_workflow_id,
-            data?.choice_result,
-            data?.step_complete,
-            data?.line_number,
-            data?.workflow_id,
-            true,
-          ],
-          (_tx, result) => {
-            if (result.rowsAffected > 0) {
-              resolve(result); // Resolve promise on successful insertion
-            } else {
-              reject(
-                new Error('No rows were affected by the insert operation.'),
-              );
-            }
-          },
-          (_tx, error) => {
-            reject(error); // Reject promise on error
-          },
-        );
-      });
-    });
-  });
+// export const insertWorkOrderStepData = async dataArray => {
+//   // Create an array to hold promises for each insertion
+//   const promises = dataArray.map(data => {
+//     return new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id,exchangeId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )',
+//           [
+//             data?.work_order_workflow_step_id,
+//             data?.work_order_id,
+//             data?.workflow_step_id,
+//             data?.content_note,
+//             data?.attachment_id_list,
+//             data?.created_by,
+//             data?.modified_by,
+//             data?.created_date,
+//             data?.modified_date,
+//             data?.sponsor_id,
+//             data?.work_order_workflow_id,
+//             data?.choice_result,
+//             data?.step_complete,
+//             data?.line_number,
+//             data?.workflow_id,
+//             true,
+//           ],
+//           (_tx, result) => {
+//             if (result.rowsAffected > 0) {
+//               resolve(result); // Resolve promise on successful insertion
+//             } else {
+//               reject(
+//                 new Error('No rows were affected by the insert operation.'),
+//               );
+//             }
+//           },
+//           (_tx, error) => {
+//             reject(error); // Reject promise on error
+//           },
+//         );
+//       });
+//     });
+//   });
 
-  // Wait for all insertions to complete
-  return Promise.all(promises)
-    .then(results => {
-      return results; // Return results of all insertions
+//   // Wait for all insertions to complete
+//   return Promise.all(promises)
+//     .then(results => {
+//       return results; // Return results of all insertions
+//     })
+//     .catch(err => {
+//       throw err; // Rethrow the error for further handling if needed
+//     });
+// };
+
+export const insertWorkOrderStepData = async dataArray => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // Construct the bulk insert query
+      const insertQuery =
+        'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete, line_number, workflow_id, exchangeId) VALUES ' +
+        dataArray
+          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .join(', ');
+
+      // Flatten the data array for the query parameters
+      const insertParams = dataArray.flatMap(data => [
+        data?.work_order_workflow_step_id,
+        data?.work_order_id,
+        data?.workflow_step_id,
+        data?.content_note,
+        data?.attachment_id_list,
+        data?.created_by,
+        data?.modified_by,
+        data?.created_date,
+        data?.modified_date,
+        data?.sponsor_id,
+        data?.work_order_workflow_id,
+        data?.choice_result,
+        data?.step_complete,
+        data?.line_number,
+        data?.workflow_id,
+        true,
+      ]);
+
+      // Execute the bulk insert query
+      tx.executeSql(
+        insertQuery,
+        insertParams,
+        (_tx, result) => {
+          if (result.rowsAffected > 0) {
+            resolve(result); // Resolve promise on successful insertion
+          } else {
+            reject(new Error('No rows were affected by the insert operation.'));
+          }
+        },
+        (_tx, error) => {
+          reject(error); // Reject promise on error
+        },
+      );
+    });
+  })
+    .then(result => {
+      return result; // Return result of the bulk insertion
     })
     .catch(err => {
       throw err; // Rethrow the error for further handling if needed
     });
 };
-
 export const InsertWorkorderstep = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1253,69 +1266,6 @@ export const getEquipmentLibrary = async equipmentId => {
   }
 };
 
-// export const workflowUpDateStep = async (woWorkflowid, wostepId, type,uuid) => {
-//   console.log(woWorkflowid,'stepsCompleterail')
-//   console.log(wostepId,'stepsCompleterail')
-//   console.log(type,'stepsCompleterail')
-//   console.log(uuid,'stepsCompleterail')
-//   try {
-//     await addTransactionInUUID('', uuid);
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const requestUrl =  DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`
-
-//     const updateStepobj = {
-//       woWorkflowid: woWorkflowid,
-//       wostepId: wostepId,
-//       type: type ? type : 0,
-//     };
-
-//     await insertTransactionFun(
-//           'step complete',
-//           'Add',
-//           wostepId, // Zero
-//           false,
-//           uuid, // Client-UUID
-//           requestUrl,
-//           JSON.stringify(updateStepobj),
-//           0,
-//         );
-
-//     const transId = await getTransactionIdFun(uuid);
-
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
-//         APIMETHODS.POST,
-//        requestUrl,
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//         JSON.stringify(updateStepobj),
-//       )
-//       .then(resp => resp.json())
-//       .then(async(resJson) => {
-//         console.log(resJson,'stepscompleteResult999t');
-//         if (resJson.success === true){
-//           await UpdateTransactionFun(
-//             resJson.data !== null ? true : false,
-//             wostepId,
-//             uuid, // Client-TransactionId
-//             JSON.stringify(resJson)
-//           );
-//         } else {
-//           console.log(`Failed to update step completed to the server with stepId:${wostepId}`)
-//         }
-//         return resJson;
-//       });
-//     return res;
-//   } catch (error) {
-//     console.log(error,' error in Api call stepscomplete');
-//   }
-// };
-
 export const workflowUpDateStep = async (
   woWorkflowid,
   wostepId,
@@ -1386,7 +1336,7 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_workflow SET  workflow_id = ?,work_order_workflow_id = ? ,work_order_id = ?,sponsor_id = ?,label_workflow = ?, notes = ?,created_by = ?, created_date = ? , modified_by = ? , modified_date = ? WHERE work_order_workflow_id = ?',
+          'UPDATE work_order_workflow SET  workflow_id = ?,work_order_workflow_id = ? ,work_order_id = ?,sponsor_id = ?,label_workflow = ?, note = ?,created_by = ?, created_date = ? , modified_by = ? , modified_date = ? WHERE work_order_workflow_id = ?',
           [
             data?.workflow?.mobileTranslog?.data?.workflow_id,
             data?.workflow?.workflowId,

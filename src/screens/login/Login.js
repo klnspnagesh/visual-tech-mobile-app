@@ -213,9 +213,15 @@ const Login = ({navigation, EsLintIssues}) => {
           const Logindate = new Date();
 
           // Format Logindate using moment
+          // const formattedLoginDate = moment(Logindate)
+          //   .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
+          //   .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+
           const formattedLoginDate = moment(Logindate)
-            .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
-            .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+            // .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
+            // .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ssZ');
 
           await saveUserInLocalStorageAsync(
             formattedLoginDate,
@@ -231,7 +237,10 @@ const Login = ({navigation, EsLintIssues}) => {
             );
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
-
+            await saveUserInLocalStorageAsync(
+              res?.data?.email,
+              Strings.TECHEMAIL,
+            );
             await saveUserInLocalStorageAsync(
               res?.data?.viewLimit,
               Strings.VIEWLIMIT,

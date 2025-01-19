@@ -37,6 +37,7 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  TECHEMAIL: 'TechEmail',
   MIDDLEWARETOKEN2: 'MiddlewareToken',
   VIEWLIMIT: 'viewLimit',
   //keep techdate
@@ -59,6 +60,7 @@ export default {
   ENTEREMAIL: 'Enter Email',
   ENTERNEWPASSWORD: 'Enter New Password',
   CONFIRMNEWPASSWORD: 'Confirm Password',
+  CONFIRMOLDPASSWORD: 'Enter old password',
   FORGOTEMAIL: 'Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
@@ -116,9 +118,9 @@ export default {
   FORGOTOTPRESET: 'Email Instructions Sent',
   LOGOUTDESIGN: 'Logout !',
   SUBTITLELOGOUT: 'Are you sure? you want to logout?',
-
-  PSWDTXT:
-    'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
+  CUSTOMER: 'CUSTOMER',
+  PSWDTXT: emailId =>
+    `An email has been sent to ${emailId}. If this is a valid email, you should receive instructions on how to change your password. Check your Spam or Junk folder if you do not find it in your inbox.`,
   FORGOTPSWDTXT:
     'Check your junk or spam for the email.The verification was sent to',
   DETAILSDESC:
@@ -439,10 +441,10 @@ export default {
   SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
   SCHEDULED_DATEE: 'scheduled_date',
-  TEXTTAG: 'Tag Creation - WorkOrder',
-  TEXTCUSTTAG: 'Tag Creation - Customer',
-  TEXTEQUIPTAG: 'Tag Creation - Equipment',
-  TEXTWORKFLOWTAG: 'Tag Creation - Workflow',
+  TEXTTAG: 'Add Tag - WorkOrder',
+  TEXTCUSTTAG: 'Add Tag - Customer',
+  TEXTEQUIPTAG: 'Add Tag - Equipment',
+  TEXTWORKFLOWTAG: 'Add Tag - Workflow',
   CREATEMODIFYDATE: '29-12-2023',
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
@@ -499,8 +501,9 @@ export default {
   EMAIL_REQUIRED: 'Email field is required.',
   EMAIL_INVALID: 'Invalid email address.',
   EMAIL_MISMATCH: 'The emails do not match.',
-  PASSWORDS_REQUIRED: 'Both password fields are required.',
+  PASSWORDS_REQUIRED: 'Password is required.',
   PASSWORDS_MISMATCH: 'Passwords do not match.',
+  CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
   REQUIRED_FIELDS: 'Please Enter All Required Fields!',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',

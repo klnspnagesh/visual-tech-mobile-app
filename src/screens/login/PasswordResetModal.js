@@ -1,0 +1,116 @@
+import React, {useState} from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {LogoutNavigation} from '../../navigation/SubNavigation';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+
+const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
+  const state = UseAppContext();
+  const {handleUsePasswordLoginHide} = state;
+  const handleLogout = async () => {
+    await AsyncStorage.clear();
+    closeModal();
+    handleUsePasswordLoginHide();
+    LogoutNavigation({
+      to: Strings.AUTHPAGE,
+      params: '',
+      navigation: navigation,
+    });
+  };
+  // const handleLogout = async () => {
+  //   await AsyncStorage.clear();
+  //   closeModal();
+  //   LogoutNavigation({
+  //     to: Strings.AUTHPAGE,
+  //     navigation: navigation,
+  //   });
+  // };
+
+  return (
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={() => closeModal()}>
+      <View style={styles.overlay}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.title}>Password Reset</Text>
+          <Text style={styles.message}>
+            An email has been sent to {TechEmail}. If this is a valid email, you
+            should receive instructions on how to reset your password. Check
+            your Spam or Junk folder if you do not find it in your inbox.
+          </Text>
+          <TouchableOpacity style={styles.button} onPress={handleLogout}>
+            <Text style={styles.buttonText}>Return to Login Screen</Text>
+            <Image
+              source={require('../../assets/Images/Sign_in_circle.png')}
+              style={{width: 15, height: 15}}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export default PasswordResetModal;
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    width: '85%',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5, // Adds shadow for Android
+    alignItems: 'flex-start',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 15,
+    textAlign: 'left',
+    color: Colors.black,
+  },
+  message: {
+    fontSize: 14,
+    color: '#555',
+    textAlign: 'left',
+    marginBottom: 20,
+    lineHeight: 20, // Adds better readability
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.white,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+    borderWidth: 0.2,
+  },
+  buttonText: {
+    color: Colors.black2,
+    fontSize: 14,
+    marginRight: 5,
+  },
+});

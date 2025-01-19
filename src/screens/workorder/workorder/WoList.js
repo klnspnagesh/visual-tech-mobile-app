@@ -159,28 +159,28 @@ const WoList = ({item, params, navigation}) => {
     });
   }, []);
 
-  React.useEffect(() => {
-    selectassignment();
-  }, [selectassignment]);
+  // React.useEffect(() => {
+  //   selectassignment();
+  // }, [selectassignment]);
 
-  const selectassignment = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM assignment where work_order_id=?',
-          [item.id],
-          (_, {rows}) => {
-            const data = rows.raw();
+  // const selectassignment = () => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         'SELECT * FROM assignment where work_order_id=?',
+  //         [item.id],
+  //         (_, {rows}) => {
+  //           const data = rows.raw();
 
-            setwoScheduledDate(data[0]);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
+  //           setwoScheduledDate(data[0]);
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //         },
+  //       );
+  //     });
+  //   });
+  // };
 
   React.useEffect(() => {
     getMemoryInfo();
@@ -286,7 +286,7 @@ const WoList = ({item, params, navigation}) => {
 
     const Url =
       AZURE_SHAREURL +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}/1`;
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -383,7 +383,7 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
-                    marginTop: 4,
+                    // marginTop: 4,
                     // width: 80,
                   }}>
                   <CustomText
@@ -444,7 +444,11 @@ const WoList = ({item, params, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                    // text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                    text={moment(
+                      item?.Technician[0]?.scheduled_time,
+                      'HH:mm:ss',
+                    )
                       .format('h:mm A')
                       .replace(':00', '')}
                   />
@@ -455,22 +459,27 @@ const WoList = ({item, params, navigation}) => {
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={woScheduledDate?.scheduled}
                     text={moment(
-                      woScheduledDate?.scheduled,
+                      item?.Technician[0]?.scheduled,
                       'YYYY-MM-DD',
                     ).format('MM/DD/YYYY')}
+                    // text={moment(
+                    //   woScheduledDate?.scheduled,
+                    //   'YYYY-MM-DD',
+                    // ).format('MM/DD/YYYY')}
                   />
                 </View>
               </View>
+
               <View style={Workorderstyles.threeIconsRow}>
-                {item?.Customer?.id === undefined ||
-                item?.Customer?.id === 0 ||
-                item?.Customer?.id === '' ? (
-                  <TouchableOpacity>
-                    <Image
-                      source={UserMainFill}
-                      style={Workorderstyles.personIconFigmablur(iconSize)}
-                    />
-                  </TouchableOpacity>
+                {item?.contact_id === undefined ||
+                item?.contact_id === 0 ||
+                item?.contact_id === '' ||
+                (Array.isArray(item?.contact_id) &&
+                  item?.contact_id.length === 0) ? (
+                  <Image
+                    source={UserMainFill}
+                    style={Workorderstyles.personIconFigmablur(iconSize)}
+                  />
                 ) : (
                   <TouchableOpacity
                     onPress={() => {

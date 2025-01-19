@@ -141,12 +141,42 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
-export const resetPasswordApi = async (email, newName, resetLink) => {
+export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      JSON.stringify({
+        TechCode: techId,
+        TechDate: loginDate,
+      }),
+    );
+
+    let resJson = await res.json(); // Parse JSON
+
+    resJson = JSON.parse(resJson);
+
+    return resJson.data;
+  } catch (err) {
+    console.error(err, 'Error'); // Log the error
+    return {success: false, error: err.message}; // Provide a clear response for errors
+  }
+};
+
+export const resetPasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/validateUser/${email}/${newName}`,
+      `https://vtapi-dev.azurewebsites.net/auth/invite`,
       {
         method: 'POST',
         headers: {
@@ -155,21 +185,51 @@ export const resetPasswordApi = async (email, newName, resetLink) => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          content: resetLink,
+          email_id: email,
+          password: newName,
         }),
       },
     );
 
     if (!response.ok) {
       const errorDetails = await response.json();
-      throw new Error(errorDetails.message || 'Something went wrong!');
+      throw new Error(errorDetails.reason || 'Something went wrong!');
     }
-
     return await response.json();
   } catch (error) {
     throw error;
   }
 };
+
+// export const resetPasswordApi = async (email, newName, resetLink) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+
+//     const response = await fetch(
+//       `https://vtapi-dev.azurewebsites.net/auth/validateUser/${email}/${newName}`,
+//       {
+//         method: 'POST',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           Accept: 'application/json',
+//           Authorization: `Bearer ${token}`,
+//         },
+//         body: JSON.stringify({
+//           content: resetLink,
+//         }),
+//       },
+//     );
+
+//     if (!response.ok) {
+//       const errorDetails = await response.json();
+//       throw new Error(errorDetails.message || 'Something went wrong!');
+//     }
+
+//     return await response.json();
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 export const forgetPasswordAPI = async userEmail => {
   const url = 'https://vtapi-dev.azurewebsites.net/auth/forgetPassword';
@@ -409,6 +469,36 @@ export const generateTokenAsync = async user => {
       return err.success;
     });
   return res;
+};
+
+export const changePasswordApi = async (email, newName) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_email: email,
+          new_pass: newName,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const getContactsAsync = async () => {

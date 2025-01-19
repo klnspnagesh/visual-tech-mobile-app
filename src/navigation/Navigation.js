@@ -81,10 +81,9 @@ import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerCo
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
-import PdfViewer from '../../PdfViewer';
 const Stack = createNativeStackNavigator();
 
-const AuthStack = () => {
+const AuthStack = ({route}) => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
 
@@ -95,21 +94,20 @@ const AuthStack = () => {
   }, []);
 
   const PassCodeChecking = async () => {
-    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-    setstoredPassCode(storedPassCode);
+    const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+    setstoredPassCode(storeddPassCode);
   };
 
   return (
     <Stack.Navigator>
       {storedPassCode?.length > 0 ? (
         <Stack.Screen
-          // name={ENTERPIN}
-          // component={EnterPin}
           name={ENTERPASSCODE}
           component={EnterPassCode}
           options={{
             headerShown: false,
           }}
+          initialParams={{route: route?.params}}
         />
       ) : (
         <Stack.Screen
@@ -438,13 +436,6 @@ const HomepageStack = () => (
     <Stack.Screen
       name={CREATEEQUIPMENT}
       component={CreateEquipment}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'pdfViewer'}
-      component={PdfViewer}
       options={{
         headerShown: false,
       }}

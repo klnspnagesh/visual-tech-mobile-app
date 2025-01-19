@@ -38,6 +38,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     Clipboard.setString(url);
     setIsCopied(true); // Update the state to show the icon
     // Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
+    setTimeout(() => setIsCopied(false), 2000);
   };
 
   return (
@@ -70,11 +71,15 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                   {/* </View> */}
                 </View>
                 <View style={styles.copyContainer}>
-                  <TextInput
-                    editable={false}
-                    value={url}
-                    style={styles.SharelinkTextinput}
-                  />
+                  <TouchableOpacity
+                    onPress={() => handleCopyToClipboard(url)}
+                    style={styles.textclipStyle}>
+                    <TextInput
+                      editable={false}
+                      value={url}
+                      style={styles.SharelinkTextinput}
+                    />
+                  </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
                     <Icon
                       name={isCopied ? 'check-circle' : 'content-copy'}
@@ -140,9 +145,15 @@ const styles = StyleSheet.create({
     borderColor: Colors.black2,
     borderWidth: 1,
     borderRadius: 8,
-    width: '85%',
+    width: '90%',
     height: 40,
     paddingLeft: 10,
+  },
+  textclipStyle: {
+    // borderRadius: 8,
+    width: '90%',
+    height: 40,
+    // paddingLeft: 10,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -152,7 +163,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   clipboardIcon: {
-    marginLeft: 10,
+    // marginLeft: 10,
   },
   buttonsView: {
     flexDirection: 'row',
@@ -172,12 +183,14 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: 'black',
   },
 
   textStyleHeading: {
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: 0.5,
+    color: 'black',
   },
   closeImg: iconSize => ({
     height: increaseIconSize(20, iconSize),

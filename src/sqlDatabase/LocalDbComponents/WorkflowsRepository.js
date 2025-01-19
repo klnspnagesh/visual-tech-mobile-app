@@ -11,7 +11,7 @@ import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { generateUuidGlobal } from '../../services/Uuid';
+import {generateUuidGlobal} from '../../services/Uuid';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -90,7 +90,7 @@ export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,notes FROM work_order_workflow WHERE work_order_id=?',
+          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,note,line_number FROM work_order_workflow WHERE work_order_id=? order by line_number asc',
           [id],
           async (_, res) => {
             const woWorkflowResponse = [];
@@ -154,7 +154,7 @@ export const deleteWorkflowNoteByIdsInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE id = ? and workorder_workflow_id = ? and workorder_step_id = ?',
+          'DELETE FROM note WHERE id = ? and workorder_workflow_id = ? and workorder_step_id = ?',
           [noteId, workOrderWorkflowId, workOrderStepId],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -184,7 +184,7 @@ export const updateNoteByIdsInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
+          'UPDATE note SET note = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
           [content, noteId, reference_type, reference_id],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -258,7 +258,7 @@ export const addNoteByIdsInLocal = async res => {
             if (result.rows.length > 0) {
               // If note_id exists, update the existing note
               txnotes.executeSql(
-                'UPDATE note SET work_order_id = ?, notes = ?, title = ?, reference_type = ?, reference_id = ?, created_date = ? WHERE note_id = ?',
+                'UPDATE note SET work_order_id = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_date = ? WHERE note_id = ?',
                 [
                   res?.wrk_ord_nbr,
                   res?.content,
@@ -286,7 +286,7 @@ export const addNoteByIdsInLocal = async res => {
             } else {
               // If note_id doesn't exist, insert a new note
               txnotes.executeSql(
-                'INSERT INTO note(note_id,work_order_id,notes,title,reference_type,reference_id,created_date) VALUES (?,?,?,?,?,?,?)',
+                'INSERT INTO note(note_id,work_order_id,note,title,reference_type,reference_id,created_date) VALUES (?,?,?,?,?,?,?)',
                 [
                   res?.id,
                   res?.wrk_ord_nbr,
@@ -429,9 +429,9 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => {
-    const uuidNo = await generateUuidGlobal();
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1 , uuidNo);
+export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
+  const uuidNo = await generateUuidGlobal();
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -452,9 +452,6 @@ export const updateStepComplete = async (work_order_step_id, flag , uuid_id) => 
     );
   });
 };
-
-
-
 
 export const getAllWorkOrderSteps = async work_order_workflow_id => {
   return new Promise((resolve, reject) => {
@@ -626,13 +623,11 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         resp.json();
       })
       .catch(err => {
-        console.error('Error in fetch:', err);
         throw err;
       });
 
     return res;
   } catch (error) {
-    console.error('Error in updateWorkflowNote:', error);
     throw error;
   }
 };
@@ -645,7 +640,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_workflow SET notes=? WHERE work_order_workflow_id=?',
+          'UPDATE work_order_workflow SET note=? WHERE work_order_workflow_id=?',
           [newNotes, workOrderWorkflowId],
           (_, res) => {
             resolve(res);
@@ -669,7 +664,7 @@ export const insertAttachmentIfNeeded = async attachment => {
         tx.executeSql(
           `
             INSERT INTO attachment 
-            (work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+            (work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
               SELECT 1 FROM attachment 
@@ -720,7 +715,6 @@ export const checkStepCompletion = async workOrderId => {
     const completeCount = await getCount(workOrderId, true); // Count completed steps
     return totalCount === completeCount; // Return true if counts are the same
   } catch (error) {
-    console.error('Error:', error);
     return false;
   }
 };

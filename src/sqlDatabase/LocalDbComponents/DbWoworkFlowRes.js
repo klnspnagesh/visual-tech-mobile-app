@@ -11,7 +11,7 @@ export const getWoWorkFlow = sono => {
 
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE work_order_id = ? ORDER BY work_order_workflow_id ASC',
+        'SELECT * FROM work_order_workflow WHERE work_order_id = ? ORDER BY line_number ASC',
         [sono],
         (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
@@ -34,7 +34,7 @@ export const getWoWorkFlowbasedonId = (sono, WoWorkflowId) => {
 
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE work_order_id=? and work_order_workflow_id=? ORDER BY work_order_workflow_id ASC',
+        'SELECT * FROM work_order_workflow WHERE work_order_id=? and work_order_workflow_id=? ORDER BY line_number ASC',
         [sono, WoWorkflowId],
         (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
@@ -400,8 +400,9 @@ const woresponse = async sono => {
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
           work_order_label: woworkflowitem.label_workflow,
-          workflow_note: woworkflowitem.notes,
+          workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,
+          line_number: woworkflowitem?.line_number,
           tags: workflowtagdetails.map(tagdetail => ({
             id: tagdetail.tag_id || '',
             workorder_id: sono || '',
@@ -558,8 +559,9 @@ export const woFlowResponse = async (sono, workflowId) => {
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
           work_order_label: woworkflowitem.label_workflow,
-          workflow_note: woworkflowitem.notes,
+          workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,
+          line_number: woworkflowitem?.line_number,
           tags: workflowtagdetails.map(tagdetail => ({
             id: tagdetail.tag_id || '',
             workorder_id: sono || '',
@@ -982,7 +984,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             workflow_team_id_list: workflows.team_id_list,
             workflow_category: workflows.category,
             work_order_label: woworkflowitem.label,
-            workflow_note: woworkflowitem.notes,
+            workflow_note: woworkflowitem.note,
             isInMemoryBoard: flag,
             // eslint-disable-next-line no-undef
             tags: workflowtagdetails.map(tagdetail => ({

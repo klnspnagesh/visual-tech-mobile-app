@@ -659,7 +659,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
-          return {...note, notes: noteData?.notes}; // Replace the old note with the edited instantNote
+          return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
         }
@@ -688,7 +688,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       modified_by: noteData.modified_by,
       transaction_id: noteData.transaction_id,
       created_by: noteData.created_by,
-      notes: noteData.notes,
+      note: noteData.note,
       type: noteData.type,
       note_id: noteData.id,
     };
@@ -728,6 +728,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         Info
                       </Text>
                     </View>
+
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
                       woDetails?.Customer?.longitude ? (
@@ -886,13 +887,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                   flex: 1,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
+                  width: '100%',
                 }}>
-                <View>
+                <View style={{width: '80%'}}>
                   {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                    <View style={{paddingHorizontal: 10}}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address.street_1}
-                      </Text>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+
+                        // backgroundColor: 'red',
+                      }}>
+                      <View>
+                        <Text
+                          style={WoDetailsStyles.servicetypeTextstreet(
+                            fontSize,
+                          )}
+                          numberOfLines={1}>
+                          {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                        </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -915,36 +928,61 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city}{' '}
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                      {WoData?.WorkOrderDetails?.Customer?.address?.city}
+                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
                         <Text>, </Text>
-                      )}
+                      )} */}
                     </Text>
                   </View>
                 )}
-                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                  <View>
-                    <Text
-                      style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
-                      {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                        <Text>, </Text>
-                      )}
-                    </Text>
-                  </View>
-                )}
-                {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+
+                {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
+                {/* <View>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    state {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View> */}
+                {/* )} */}
+                {/* {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.zip}{' '}
                     </Text>
                   </View>
+                )} */}
+              </View>
+
+              <View>
+                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                  <View style={{paddingHorizontal: 10}}>
+                    <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
+                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                        <Text>, </Text>
+                      )} */}
+                    </Text>
+                  </View>
                 )}
               </View>
+              {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                <View style={{paddingHorizontal: 13}}>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View>
+              )} */}
+              {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                <View style={{paddingHorizontal: 13}}>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.zip}
+                  </Text>
+                </View>
+              )}
 
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}

@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -59,7 +60,7 @@ const ColorModal = ({
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
-  // const [errTxt, setErrTxt] = React.useState('');
+  const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setInternetConnection] = React.useState(true);
@@ -85,6 +86,7 @@ const ColorModal = ({
   };
 
   const handleSaveColor = async () => {
+    setIsTagSaving(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const uuid = await generateUuid();
     let res;
@@ -195,10 +197,14 @@ const ColorModal = ({
         ) {
           await handleSuccessCase(res?.data);
         }
-      } catch (err) {}
+        setIsTagSaving(false);
+      } catch (err) {
+        setIsTagSaving(false);
+      }
     } else {
       setisvalid(true);
       seterrTxt(error);
+      setIsTagSaving(false);
     }
     title && setOldColor(Colors.gray_7);
   };
@@ -209,6 +215,7 @@ const ColorModal = ({
     setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
+    setIsTagSaving(false);
   };
 
   return (
@@ -238,6 +245,10 @@ const ColorModal = ({
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={styles.headerText(fontSize)}
+                    text={'Add Tag'}
+                  />
+                  {/* <CustomText
+                    txtStyle={styles.headerText(fontSize)}
                     text={
                       customertag
                         ? Strings.TEXTCUSTTAG
@@ -247,7 +258,19 @@ const ColorModal = ({
                         ? Strings.TEXTWORKFLOWTAG
                         : Strings.TEXTTAG
                     }
-                  />
+                  /> */}
+
+                  <View>
+                    {/* <CustomText
+                      txtStyle={styles.headerText(fontSize)}
+                      // text={`#${equipmentId ? equipmentId : serviceId}`}
+                      text={`${
+                        customertag
+                          ? `#${custNo}`
+                          : `#${equipmentId ? equipmentId : serviceId}`
+                      }`}
+                    /> */}
+                  </View>
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
@@ -263,40 +286,31 @@ const ColorModal = ({
                   </View>
                 </TouchableOpacity>
               </View>
-              <View>
-                <CustomText
-                  txtStyle={styles.headerText(fontSize)}
-                  // text={`#${equipmentId ? equipmentId : serviceId}`}
-                  text={`${
-                    customertag
-                      ? `#${custNo}`
-                      : `#${equipmentId ? equipmentId : serviceId}`
-                  }`}
-                />
-              </View>
 
               <View>
                 <View style={styles.inputContainer}>
-                  <Text style={styles.labelText(fontSize)}>
+                  {/* <Text style={styles.labelText(fontSize)}>
                     {Strings.TAGNAME}
-                  </Text>
+                  </Text> */}
                   {isValid && !title && (
                     <CustomText
                       txtStyle={styles.errorText(fontSize)}
                       text={errTxt}
                     />
                   )}
-                  <CustomTextInput
-                    style={styles.textInput(fontSize)}
-                    placeholder={Strings.TAGNAMEPLACEHOLDER}
-                    inputStyle={styles.inputStyle(fontSize)}
-                    value={title}
-                    multiline={true}
-                    onChangeText={text => {
-                      setTitle(text);
-                      setIsValid(false);
-                    }}
-                  />
+                  <View style={{marginTop: 10}}>
+                    <CustomTextInput
+                      style={styles.textInput(fontSize)}
+                      placeholder={Strings.TAGNAMEPLACEHOLDER}
+                      inputStyle={styles.inputStyle(fontSize)}
+                      value={title}
+                      multiline={true}
+                      onChangeText={text => {
+                        setTitle(text);
+                        setIsValid(false);
+                      }}
+                    />
+                  </View>
                 </View>
                 <View style={styles.buttons}>
                   <CustomButton
@@ -304,14 +318,32 @@ const ColorModal = ({
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
+                    imageUrl={require('../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{rotate: '45deg'}],
+                      height: 20,
+                      width: 20,
+                    }}
                   />
 
-                  <CustomButton
-                    btnStyle={styles.saveButton}
-                    text={Strings.SAVE}
-                    textStyle={styles.buttonText(fontSize)}
-                    onClick={handleSaveColor}
-                  />
+                  {isTagSaving ? (
+                    <View style={styles.saveButton}>
+                      <ActivityIndicator size={'small'} color={Colors.black} />
+                    </View>
+                  ) : (
+                    <CustomButton
+                      btnStyle={styles.saveButton}
+                      text={Strings.SAVE}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={handleSaveColor}
+                      imageUrl={require('../../assets/Images/saveLarge.png')}
+                      imageStyle={{
+                        height: 20,
+                        width: 20,
+                        marginLeft: 5,
+                      }}
+                    />
+                  )}
                 </View>
               </View>
             </View>
@@ -345,12 +377,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 10,
-    padding: 20,
+    padding: 10,
   },
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginBottom: 10,
+    // marginBottom: 10,
   },
   headerText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -368,25 +400,31 @@ const styles = StyleSheet.create({
   labelText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    marginBottom: 5,
+    // marginBottom: 5,
+    marginTop: 5,
   }),
   textInput: fontSize => ({
     height: 'auto', // Allows height to adjust based on content
-    backgroundColor: '#E9EBEC',
+    // backgroundColor: '#E9EBEC',
+    borderWidth: 1.5,
+    // paddingVertical: 4,
+    borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     // paddingHorizontal: 10,
-    borderBottomColor: Colors.inptContainerColor,
+    // borderBottomColor: Colors.inptContainerColor,
     borderRadius: 5,
+    alignItems: 'center',
   }),
   inputStyle: fontSize => ({
-    paddingVertical: 0,
+    paddingVertical: 5,
     paddingHorizontal: 0,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginBottom: 5,
+
+    // marginBottom: 5,
   }),
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -397,29 +435,35 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginTop: 2,
+    // marginBottom: 5,
   },
   saveButton: {
-    width: SearchDimensions.WIDTH40,
-    backgroundColor: Colors.black3,
-    height: 30,
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderColor: 'black',
+    borderWidth: 1,
+    flexDirection: 'row',
   },
   cancelButton: {
-    width: SearchDimensions.WIDTH40,
+    width: '48%',
     backgroundColor: Colors.white,
-    height: 30,
+    height: 38,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderColor: Colors.black3,
     borderWidth: 1,
+    flexDirection: 'row',
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.white,
+    color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
   }),

@@ -94,7 +94,7 @@ const WorkorderHistory = ({navigation, route}) => {
             if (results.rowsAffected > 0) {
               item.attachments.map(attachment => {
                 txn.executeSql(
-                  'INSERT INTO attachment(id,type,filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,thumbnail,workorder_step_id,workorder_workflow_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
+                  'INSERT INTO attachment(id,type,file_name, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,thumbnail,workorder_step_id,workorder_workflow_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
                   [
                     attachment.id,
                     attachment.attachment_type,
