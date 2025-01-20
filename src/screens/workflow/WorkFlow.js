@@ -851,8 +851,8 @@ const WorkFlow = ({
 
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
-      setLoading(true);
-
+      // setLoading(true);
+      setInitialLoading(true);
       try {
         if (type === 'single') {
           const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
@@ -904,7 +904,8 @@ const WorkFlow = ({
         } else {
         }
       } catch (error) {}
-      setLoading(false);
+      // setLoading(false);
+      setInitialLoading(false);
     },
     [sono, setworkflows, setSoftRefersh],
   );

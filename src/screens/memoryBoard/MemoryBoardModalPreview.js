@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   Image,
+  Keyboard,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -67,7 +68,7 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
   pageName,
-  // onRefresh,
+  onRefresh,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
@@ -106,6 +107,7 @@ const MemoryBoardModalPreview = ({
               let mNote = memoryNoteDataPreview[0];
 
               const descText = mNote?.note;
+
               // const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
 
@@ -125,9 +127,11 @@ const MemoryBoardModalPreview = ({
   React.useEffect(() => {
     if (preview && preview.id) {
       getMemoryInfoPreview(preview.id, notesTagsTypes.work_order);
-    } else if (preview && preview.work_order_workflow_id) {
+    } else if (preview && preview.type === 'WORKFLOW') {
       getMemoryInfoPreview(
-        preview.work_order_workflow_id,
+        preview?.work_order_workflow_id
+          ? preview?.work_order_workflow_id
+          : preview?.reference_id,
         notesTagsTypes.work_order_work_flow, //50
       );
     } else if (preview && preview.equipment_id) {
@@ -201,7 +205,9 @@ const MemoryBoardModalPreview = ({
     const result = await addMemoryBoardNoteAsync(EditInpObj);
 
     if (result.success) {
-      // onRefresh();
+      if (pageName === 'MediaCenter') {
+        onRefresh(result?.data);
+      }
       ModalVisible();
     }
     // try {
@@ -244,7 +250,8 @@ const MemoryBoardModalPreview = ({
           style={styles.modalfirst(orientation)}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
-              style={styles.settingsmodalView(orientation)}>
+              style={styles.settingsmodalView(orientation)}
+              onPress={() => Keyboard.dismiss()}>
               <View style={styles.settingsmodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   {preview?.type === 'WORKORDER' && (
@@ -470,7 +477,9 @@ const MemoryBoardModalPreview = ({
                         }}>
                         <View style={{flexDirection: 'row'}}>
                           <View>
-                            <Text style={styles.headertext(fontSize)}>
+                            <Text
+                              style={styles.headertext(fontSize)}
+                              numberOfLines={1}>
                               {preview?.workflow_name
                                 ? preview?.workflow_name
                                 : preview?.label}
@@ -1194,7 +1203,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     // padding: 8,
-    height: '55%',
+    height: '50%',
   },
 
   closeImg: iconSize => ({
