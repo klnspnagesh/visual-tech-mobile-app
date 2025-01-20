@@ -38,9 +38,9 @@ const EnterPassCode = ({navigation, route}) => {
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
   } = UseAppContext();
-
+  console.log(route, 'alkhfldskjflkiewore');
   const {fontSize, iconSize} = useFontSize();
-  const [value, setValue] = useState(route?.params?.route || '');
+  const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
   const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN

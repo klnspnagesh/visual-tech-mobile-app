@@ -535,11 +535,7 @@ const CustInfo = ({route, navigation, data}) => {
 
                           <View>
                             {item?.zip_code && (
-                              <Text
-                                style={[
-                                  WoDetailsStyles.techdescTxt(fontSize),
-                                  {fontFamily: FontsFamily.SOFIAPROBOLD},
-                                ]}>
+                              <Text style={styles.addressView(fontSize)}>
                                 {item?.zip_code}
                               </Text>
                             )}

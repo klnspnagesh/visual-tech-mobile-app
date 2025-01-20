@@ -174,8 +174,8 @@ const ColorModal = ({
           referenceType: referenceType,
           referenceId: equipmentId
             ? equipmentId
-            : workflowId
-            ? workflowId
+            : workorderworkflowId
+            ? workorderworkflowId
             : custNo
             ? custNo
             : serviceId,
@@ -211,12 +211,12 @@ const ColorModal = ({
   };
 
   const handleCancelColor = () => {
-    handlecolorModal();
     setTitle('');
     setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
     setIsTagSaving(false);
+    handlecolorModal();
   };
 
   return (

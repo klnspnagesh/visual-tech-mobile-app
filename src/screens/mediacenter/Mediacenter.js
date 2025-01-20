@@ -125,6 +125,7 @@ const Mediacenter = ({route, navigation}) => {
             }
             setLoading(true);
             const filteredData = memoryNoteData;
+
             let res = await fetchSingeResultSet(filteredData);
             setmemoryBoardNote(res);
             setLoading(false);
@@ -187,10 +188,14 @@ const Mediacenter = ({route, navigation}) => {
     setRefreshing(false);
   };
 
-  const onRefresh = () => {
-    // setRefreshing(true);
-    getMemoryInfo();
-    // setRefreshing(false);
+  const onRefresh = async editedNote => {
+    setmemoryBoardNote(prevNotes =>
+      prevNotes.map(note =>
+        note.recent_view_id === editedNote.recent_view_id
+          ? {...note, ...editedNote}
+          : note,
+      ),
+    );
   };
 
   return (
@@ -247,7 +252,7 @@ const Mediacenter = ({route, navigation}) => {
                     key={index}
                     item={item}
                     removeItem={removeItem}
-                    // onRefresh={onRefresh}
+                    onRefresh={onRefresh}
                   />
                 ))}
               </View>

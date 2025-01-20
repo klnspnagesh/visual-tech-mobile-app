@@ -36,6 +36,8 @@ import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import Loader from '../../utils/Loader';
+import {ActivityIndicator} from 'react-native';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -54,6 +56,7 @@ const AddMemoryBoardNote = ({
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
+  const [loading, setLoading] = React.useState(false); // State for loading
 
   // const handleChange = text => {
 
@@ -86,6 +89,7 @@ const AddMemoryBoardNote = ({
   const saveMemoryBoardNote = async () => {
     try {
       if (description.trim() !== '') {
+        setLoading(true); // Start loading
         let InpObj = {};
 
         if (EQUIPMENTINFO) {
@@ -146,6 +150,7 @@ const AddMemoryBoardNote = ({
             await localdbAllMemoryBoardData(result);
 
             setDescription('');
+            setLoading(false);
             ModalVisible(false);
           } else {
             Alert.alert(
@@ -160,7 +165,9 @@ const AddMemoryBoardNote = ({
         setDescriptionError(true);
         Alert.alert('Error', 'Please enter a description.');
       }
-    } catch (error) {}
+    } catch (error) {
+      setLoading(false);
+    }
   };
 
   const clearDescription = () => {
@@ -177,119 +184,167 @@ const AddMemoryBoardNote = ({
         propagateSwipe={true}
         visible={handleModal}
         onRequestClose={clearDescription}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
-          <KeyboardAvoidingView
-            style={{flex: 1, justifyContent: 'center'}}
-            behavior={Platform.OS === 'ios' ? 'padding' : null}>
-            <View style={styles.centeredView}>
-              <TouchableWithoutFeedback
-                style={styles.settingsmodalView(orientation)}>
-                <View style={styles.settingsmodalView(orientation)}>
-                  <View style={styles.settingstxtView}>
-                    <CustomText
-                      txtStyle={styles.headertext(fontSize)}
-                      text={`Add Memory Board Note`}
+        <TouchableOpacity
+          onPress={ModalVisible}
+          style={styles.modalfirst}
+          disabled={loading}>
+          <View style={styles.centeredView}>
+            <TouchableWithoutFeedback
+              style={styles.settingsmodalView(orientation)}>
+              <View
+                style={styles.settingsmodalView(orientation)}
+                pointerEvents={loading === true ? 'none' : 'auto'}>
+                <View style={styles.settingstxtView}>
+                  <CustomText
+                    txtStyle={styles.headertext(fontSize)}
+                    text={`Add Memory Board Note`}
+                  />
+                  <TouchableOpacity onPress={ModalVisible}>
+                    <CustomIcon
+                      imageUrl={CloseImg}
+                      imageStyle={styles.closeImg(iconSize)}
                     />
+                  </TouchableOpacity>
+                </View>
 
-                    <TouchableOpacity onPress={ModalVisible}>
-                      <CustomIcon
-                        imageUrl={CloseImg}
-                        imageStyle={styles.closeImg(iconSize)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-
+                <View>
+                  <Text
+                    style={{
+                      marginRight: 10,
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                      letterSpacing: LettersSpacing.NORMAL,
+                      color: Colors.Icon_black,
+                    }}>
+                    Note :
+                  </Text>
+                </View>
+                <View style={styles.memorycontainer}>
                   <View>
-                    <Text
-                      style={{
-                        marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
-                        color: Colors.Icon_black,
-                      }}>
-                      Note :
-                    </Text>
-                  </View>
-                  <View style={styles.memorycontainer}>
-                    <View>
-                      <TextInput
-                        multiline
-                        placeholder="Please enter description."
-                        value={description}
-                        onChangeText={handleChange}
-                        style={{margin: 5}}
-                      />
-                      {/* {descriptionError && (
+                    <TextInput
+                      multiline
+                      placeholder="Please enter description."
+                      value={description}
+                      onChangeText={handleChange}
+                      style={{margin: 5}}
+                    />
+                    {/* {descriptionError && (
                       <Text style={{color: 'red'}}>
                         Description exceeds 200 characters.
                       </Text>
                     )} */}
-                    </View>
-                  </View>
-
-                  <View>
-                    <View style={styles.btnsView}>
-                      <TouchableOpacity
-                        style={styles.firstBtn}
-                        onPress={ModalVisible}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                        <View style={{flexDirection: 'row'}}>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={styles.IconStyle}
-                          />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALLSEMI,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {'Cancel'}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.secondbtn}
-                        onPress={saveMemoryBoardNote}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                        <View
-                          style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <Icon
-                            name={IconNames.SAVE}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={styles.IconStyle}
-                          />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALLSEMI,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {Strings.SAVE}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </View>
                   </View>
                 </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </KeyboardAvoidingView>
+
+                <View>
+                  <View style={styles.btnsView}>
+                    <TouchableOpacity
+                      style={styles.firstBtn}
+                      onPress={ModalVisible}
+                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                      <View style={{flexDirection: 'row'}}>
+                        <Icon
+                          name={'close'}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={styles.IconStyle}
+                        />
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
+                            fontFamily: FontsFamily.SOFIAPRO,
+                            color: Colors.black3,
+                          }}>
+                          {'Cancel'}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.secondbtn}
+                      onPress={saveMemoryBoardNote}
+                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center'}}>
+                        <Icon
+                          name={IconNames.SAVE}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={styles.IconStyle}
+                        />
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
+                            fontFamily: FontsFamily.SOFIAPRO,
+                            color: Colors.black3,
+                          }}>
+                          {Strings.SAVE}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              <View>
+                <View style={styles.btnsView}>
+                  <TouchableOpacity
+                    style={styles.firstBtn}
+                    onPress={ModalVisible}>
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'close'}
+                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                        style={styles.IconStyle}
+                      />
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALLSEMI,
+                            fontSize,
+                          ),
+                          fontFamily: FontsFamily.SOFIAPRO,
+                          color: Colors.black3,
+                        }}>
+                        {'Cancel'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.secondbtn}
+                    onPress={saveMemoryBoardNote}>
+                    {loading ? (
+                      <ActivityIndicator />
+                    ) : (
+                      <View style={{flexDirection: 'row'}}>
+                        <Icon
+                          name={IconNames.SAVE}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={styles.IconStyle}
+                        />
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
+                            fontFamily: FontsFamily.SOFIAPRO,
+                            color: Colors.black3,
+                          }}>
+                          {Strings.SAVE}
+                        </Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
         </TouchableOpacity>
       </Modal>
     </View>
