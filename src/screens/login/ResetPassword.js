@@ -219,8 +219,6 @@ const ResetPassword = ({navigation}) => {
   };
 
   const handleChangePassword = async () => {
-    console.log('handleChangePassword');
-
     // Validate the new password and confirm password
     const passwordValidationError = validatePasswords(
       newUserPassRef.current.newPassword,
@@ -238,18 +236,27 @@ const ResetPassword = ({navigation}) => {
         techEmailId,
         newUserPassRef.current.newPassword,
       );
-      console.log(response, 'response');
 
       if (response?.authResponse?.success) {
         // Clear password fields and close reset pin modal on success
         handleClearPassword();
         handleHideResetPin();
-        setPasswordModalVisible(true);
+        // setPasswordModalVisible(true);
+        handleLogout();
       }
     } catch (error) {
       console.log(error, 'error');
       Alert.alert('Error', error.message || 'Network error, please try again.');
     }
+  };
+
+  const handleLogout = async () => {
+    await AsyncStorage.clear();
+    LogoutNavigation({
+      to: Strings.AUTHPAGE,
+      params: '',
+      navigation: navigation,
+    });
   };
 
   const renderSubmitContent = () => {
@@ -463,12 +470,12 @@ const ResetPassword = ({navigation}) => {
             />
           </View>
         </View>
-        <PasswordResetModal
+        {/* <PasswordResetModal
           visible={passwordModalVisible}
           closeModal={() => setPasswordModalVisible(false)}
           navigation={navigation}
           TechEmail={techEmailId}
-        />
+        /> */}
       </KeyboardAvoidingView>
     </ScrollView>
   );

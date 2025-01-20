@@ -69,7 +69,7 @@ const AIModal = ({
         const res = await axios.post(
           `https://api.sapling.ai/api/v1/rephrase`,
           {
-            key: '6LMOODZP93651YI09AKKC6GP3J4HA9F3',
+            key: 'K5GSDNM1PB5A0EIY1RLDK6TQS7VOUHYO',
             text: description,
             mapping: 'informal_to_formal',
           },
@@ -123,7 +123,7 @@ const AIModal = ({
           const res = await axios.post(
             `https://api.sapling.ai/api/v1/rephrase`,
             {
-              key: '6LMOODZP93651YI09AKKC6GP3J4HA9F3',
+              key: 'K5GSDNM1PB5A0EIY1RLDK6TQS7VOUHYO',
               text: value[aux],
               mapping: 'informal_to_formal',
             },
