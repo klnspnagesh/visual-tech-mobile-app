@@ -18,7 +18,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {TOKEN} from '../../utils/constants';
-import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getmaintenanceData, loginAsync} from '../../services/AuthService';

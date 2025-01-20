@@ -39,10 +39,10 @@ import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {
-  resetPinCodeInternalStates,
-  deleteUserPinCode,
-} from '@haskkor/react-native-pincode';
+// import {
+//   resetPinCodeInternalStates,
+//   deleteUserPinCode,
+// } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
@@ -103,8 +103,8 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   const clearPin = async () => {
-    await deleteUserPinCode();
-    await resetPinCodeInternalStates();
+    // await deleteUserPinCode();
+    // await resetPinCodeInternalStates();
     handleClearPassword();
   };
 

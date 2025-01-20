@@ -58,7 +58,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            version "3.30.4" // Specify the CMake version installed in your SDK
+            version "3.31.0" // Specify the CMake version installed in your SDK
         }
     }
 
