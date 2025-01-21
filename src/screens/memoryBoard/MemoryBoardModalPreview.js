@@ -485,14 +485,14 @@ const MemoryBoardModalPreview = ({
                                 : preview?.label}
                             </Text>
                           </View>
-                          <View style={{marginLeft: 5}}>
+                          {/* <View style={{marginLeft: 5}}>
                             <Text style={styles.headertextid(fontSize)}>
                               #
                               {mBoardProps.sono
                                 ? mBoardProps.sono
                                 : preview?.work_order_id}
                             </Text>
-                          </View>
+                          </View> */}
                         </View>
 
                         <View>
