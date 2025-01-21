@@ -785,91 +785,158 @@ export const workflowApiCall = async (
 //   });
 // };
 
-export const insertWorkflowData = async (dataArray, steps) => {
-  console.log(dataArray, 'line694444');
-  try {
-    return new Promise((resolve, reject) => {
-      let updatedWorkflows = []; // Initialize the updatedWorkflows array
-      db.transaction(tx => {
-        // Directly map dataArray and execute SQL inside the map
-        const promises = dataArray?.map(data => {
-          return new Promise((resolve, reject) => {
-            try {
-              tx.executeSql(
-                'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId,line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
-                [
-                  data?.WoWorkflow?.workflow_id,
-                  data?.WoWorkflow?.work_order_workflow_id,
-                  data?.WoWorkflow?.work_order_id,
-                  data?.WoWorkflow?.sponsor_id,
-                  data?.WoWorkflow?.label_workflow,
-                  data?.WoWorkflow?.notes || null,
-                  data?.WoWorkflow?.created_by,
-                  data?.WoWorkflow?.created_date,
-                  true,
-                  data?.WoWorkflow?.line_number,
-                ],
-                async (tx, result) => {
-                  try {
-                    if (result.rowsAffected > 0) {
-                      insertWorkOrderStepData(data?.Steps)
-                        .then(async () => {
-                          const addedWorkflow = await woFlowResponse(
-                            data?.WoWorkflow?.work_order_id,
-                            data?.WoWorkflow?.work_order_workflow_id,
-                          );
+// export const insertWorkflowData = async (dataArray, steps) => {
+//   console.log(dataArray, 'line694444');
+//   try {
+//     return new Promise((resolve, reject) => {
+//       let updatedWorkflows = []; // Initialize the updatedWorkflows array
+//       db.transaction(tx => {
+//         // Directly map dataArray and execute SQL inside the map
+//         const promises = dataArray?.map(data => {
+//           return new Promise((resolve, reject) => {
+//             try {
+//               tx.executeSql(
+//                 'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date, exchangeId,line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+//                 [
+//                   data?.WoWorkflow?.workflow_id,
+//                   data?.WoWorkflow?.work_order_workflow_id,
+//                   data?.WoWorkflow?.work_order_id,
+//                   data?.WoWorkflow?.sponsor_id,
+//                   data?.WoWorkflow?.label_workflow,
+//                   data?.WoWorkflow?.notes || null,
+//                   data?.WoWorkflow?.created_by,
+//                   data?.WoWorkflow?.created_date,
+//                   true,
+//                   data?.WoWorkflow?.line_number,
+//                 ],
+//                 async (tx, result) => {
+//                   try {
+//                     if (result.rowsAffected > 0) {
+//                       insertWorkOrderStepData(data?.Steps)
+//                         .then(async () => {
+//                           const addedWorkflow = await woFlowResponse(
+//                             data?.WoWorkflow?.work_order_id,
+//                             data?.WoWorkflow?.work_order_workflow_id,
+//                           );
 
-                          // If addedWorkflow has data, push it to updatedWorkflows
-                          if (addedWorkflow?.length > 0) {
-                            updatedWorkflows.push(addedWorkflow[0]);
-                          }
-                          resolve('Workflow inserted successfully');
-                        })
-                        .catch(error => {
-                          console.error('Error inserting steps:', error);
-                          reject(error);
-                        });
-                    } else {
-                      reject('No rows were affected by the insert operation.');
-                    }
-                  } catch (error) {
-                    console.error(
-                      'Error during workflow step processing:',
-                      error,
+//                           // If addedWorkflow has data, push it to updatedWorkflows
+//                           if (addedWorkflow?.length > 0) {
+//                             updatedWorkflows.push(addedWorkflow[0]);
+//                           }
+//                           resolve('Workflow inserted successfully');
+//                         })
+//                         .catch(error => {
+//                           console.error('Error inserting steps:', error);
+//                           reject(error);
+//                         });
+//                     } else {
+//                       reject('No rows were affected by the insert operation.');
+//                     }
+//                   } catch (error) {
+//                     console.error(
+//                       'Error during workflow step processing:',
+//                       error,
+//                     );
+//                     reject(error);
+//                   }
+//                 },
+//                 (tx, error) => {
+//                   console.error('Error during workflow insert:', error);
+//                   reject(error);
+//                 },
+//               );
+//             } catch (error) {
+//               console.error('Error in SQL transaction:', error);
+//               reject(error);
+//             }
+//           });
+//         });
+
+//         // Wait for all insert operations to complete
+//         Promise.all(promises)
+//           .then(() => {
+//             resolve({
+//               message: 'All data inserted successfully!',
+//               updatedWorkflows,
+//             });
+//           })
+//           .catch(err => {
+//             console.error('Error during promise execution:', err);
+//             reject(err);
+//           });
+//       });
+//     });
+//   } catch (error) {
+//     console.error('Error in insertWorkflowData:', error);
+//     throw error;
+//   }
+// };
+
+export const insertWorkflowData = (dataArray, steps) => {
+  return new Promise((resolve, reject) => {
+    let updatedWorkflows = []; // Initialize the updatedWorkflows array
+    db.transaction(tx => {
+      // Directly map dataArray and execute SQL inside the map
+      const promises = dataArray?.map(data => {
+        return new Promise((resolve, reject) => {
+          tx.executeSql(
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            [
+              data?.WoWorkflow?.workflow_id,
+              data?.WoWorkflow?.work_order_workflow_id,
+              data?.WoWorkflow?.work_order_id,
+              data?.WoWorkflow?.sponsor_id,
+              data?.WoWorkflow?.label_workflow,
+              data?.WoWorkflow?.note || null,
+              data?.WoWorkflow?.created_by,
+              data?.WoWorkflow?.created_date,
+              true,
+              data?.WoWorkflow?.line_number,
+            ],
+            (tx, result) => {
+              if (result.rowsAffected > 0) {
+                insertWorkOrderStepData(data?.Steps)
+                  .then(async () => {
+                    const addedWorkflow = await woFlowResponse(
+                      data?.WoWorkflow?.work_order_id,
+                      data?.WoWorkflow?.work_order_workflow_id,
                     );
-                    reject(error);
-                  }
-                },
-                (tx, error) => {
-                  console.error('Error during workflow insert:', error);
-                  reject(error);
-                },
-              );
-            } catch (error) {
-              console.error('Error in SQL transaction:', error);
-              reject(error);
-            }
-          });
-        });
 
-        // Wait for all insert operations to complete
-        Promise.all(promises)
-          .then(() => {
-            resolve({
-              message: 'All data inserted successfully!',
-              updatedWorkflows,
-            });
-          })
-          .catch(err => {
-            console.error('Error during promise execution:', err);
-            reject(err);
-          });
+                    // If addedWorkflow has data, push it to updatedWorkflows
+                    if (addedWorkflow?.length > 0) {
+                      updatedWorkflows.push(addedWorkflow[0]);
+                    }
+                    resolve('Workflow inserted successfully');
+                  })
+                  .catch(error => {
+                    console.error('Error inserting steps:', error);
+                    reject(error);
+                  });
+              } else {
+                reject('No rows were affected by the insert operation.');
+              }
+            },
+            (tx, error) => {
+              console.error('Error during workflow insert:', error);
+              reject(error);
+            },
+          );
+        });
       });
+
+      // Wait for all insert operations to complete
+      Promise.all(promises)
+        .then(() => {
+          resolve({
+            message: 'All data inserted successfully!',
+            updatedWorkflows,
+          });
+        })
+        .catch(err => {
+          reject(err);
+        });
     });
-  } catch (error) {
-    console.error('Error in insertWorkflowData:', error);
-    throw error;
-  }
+  });
 };
 
 export const insertworkorderstep = async (

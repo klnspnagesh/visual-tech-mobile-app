@@ -288,6 +288,7 @@ const WorkflowNoteItem = ({
         when={when}
         isWorkflows={true}
         customerName={'WorkflowStep'}
+        selectedWorkflowstepItem={selectedNoteItem}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
     </View>

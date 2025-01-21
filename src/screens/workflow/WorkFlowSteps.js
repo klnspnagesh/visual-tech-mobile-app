@@ -933,7 +933,7 @@ const WorkFlowSteps = ({
     // Set localdbnotes to the updated value
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
-    console.log(localdbnotes, 'linasdjashkhg');
+
     if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1851,7 +1851,9 @@ const WorkFlowSteps = ({
                       <TouchableOpacity
                         onPress={() => {
                           setNoteModalVisible(!isNoteModalVisible);
-                          setselectedWorkflowstepItem(item);
+                          setselectedWorkflowstepItem(
+                            item?.notes?.workorder_workflow_step_notes[0],
+                          );
                           // SubNavigation({
                           //   to: ADDEDITNOTE,
                           //   params: {
@@ -1958,6 +1960,7 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </TouchableOpacity>
+
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -1982,7 +1985,7 @@ const WorkFlowSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -5763,6 +5766,7 @@ const WorkFlowSteps = ({
         // props3={AddEditNoteModal}
         // params={addEditNoteParams}
         // flag={true}
+        isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
         route={route}
         params={route.params}
@@ -5774,7 +5778,7 @@ const WorkFlowSteps = ({
         newFigmaScreens={newFigmaScreens.NotesScreenVersion}
         when={() => {}}
         isWorkflows={true}
-        isWorkflowsAdd={true}
+        isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
         sono={sono}
         i={item}
         customerName={'WorkflowStep'}

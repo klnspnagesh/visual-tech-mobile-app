@@ -574,6 +574,7 @@ const Notes = ({route, navigation}) => {
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
               isDetailsNotes={isDetailsNotes}
+              isEdited={true}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               handleCustomerSelectedNoteId={handleCustSelectedNoteId}
               numberOfLinesTwo={false}

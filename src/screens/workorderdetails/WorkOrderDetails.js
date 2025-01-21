@@ -438,7 +438,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       ]);
 
       const res = await getWorkorderDetailsasync(sono, user, custNo);
-      console.log(res, 'linere');
+
       if (res) {
         const workordertechs = await wolinkedTechs(res);
         const uniqueArray = Array.from(
@@ -712,7 +712,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           }>
           {loading && <OverlayLoader visible={true} />}
 
-          {console.log(woDetails, 'linetesttt')}
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -1428,6 +1427,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       // refresh={isFocused}
                       selectedNoteId={selectedNoteId2}
                       id={id}
+                      isEdited={true}
                       when={handleDeletedNotePush}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}

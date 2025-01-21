@@ -41,6 +41,7 @@ const NotesItem = ({
   selectedNoteId,
   isCustomerName,
   isCustomerNotes,
+  isEdited,
   lock,
   id,
   when,
@@ -55,7 +56,6 @@ const NotesItem = ({
   handleCustomerSelectedNoteId,
   // route,
 }) => {
-  console.log(params, 'lineasd');
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -316,7 +316,7 @@ const NotesItem = ({
         isCustomerNotes={isCustomerNotes}
         custNo={custNo}
         customerName={customerName}
-        isEdited={true}
+        isEdited={isEdited}
         handleinstantNotePush={handleinstantNotePush}
         handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
       />

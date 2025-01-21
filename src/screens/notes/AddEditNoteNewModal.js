@@ -77,6 +77,7 @@ const AddEditNoteNewModal = ({
   isEdited,
   handleCustomerSelectedNoteId,
   addNoteForStepSoftReload,
+  editNoteForStepSoftReload,
   navigation,
   isWorkflows,
   selectedWorkflowstepItem,
@@ -84,17 +85,6 @@ const AddEditNoteNewModal = ({
   params,
   postEditGoBack,
 }) => {
-  console.log(
-    item,
-    route,
-    sono,
-    noteIdForUrl,
-
-    // NoteModalVisible,
-    // handleNoteModal,
-    'asdbasn',
-    // selectedWorkflowstepItem,
-  );
   const {fontSize, iconSize} = useFontSize();
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -115,7 +105,6 @@ const AddEditNoteNewModal = ({
   }, [sono, custNo]);
 
   React.useEffect(() => {
-    console.log(item, 'aksasasjdhajks');
     getWorkOrdersDetails();
     setDiscription(flag ? '' : item?.content || item?.note);
     setTitle(item?.title ? item?.title : '');
@@ -144,13 +133,12 @@ const AddEditNoteNewModal = ({
     if (!title && !discription) {
       error = Strings.TILEDESCRIPTIONERROR;
     }
-    console.log(error, 'aksjdh');
+
     if (!error) {
       try {
         let res;
         // if (flag) {
         if (flag || isEdited) {
-          console.log(flag, 'lskjdgfkjs');
           const requestBody = {
             content: discription,
             title: '',
@@ -178,7 +166,6 @@ const AddEditNoteNewModal = ({
             item,
             noteIdForUrl,
           );
-          console.log(response, 'lineakjsdhajsgdjashdas');
 
           const {data} = response;
 
@@ -287,7 +274,6 @@ const AddEditNoteNewModal = ({
           }
         } else if (isDetailsNotes) {
           if (res?.success) {
-            console.log(res, 'linejkjk');
             // handleDetailsSelectedNoteId(+res?.data?.note?.id);
             await saveUserInLocalStorageAsync(
               +res?.data?.note?.id,
@@ -304,8 +290,7 @@ const AddEditNoteNewModal = ({
           }
         } else if (isCustomerNotes) {
           if (res?.success) {
-            console.log(res, 'lineasdas');
-            // handleCustomerSelectedNoteId(res?.data?.note);
+            handleCustomerSelectedNoteId(res?.data?.note, isEdited);
 
             // await saveUserInLocalStorageAsync(
             //   +res?.data?.note?.id,
@@ -368,9 +353,7 @@ const AddEditNoteNewModal = ({
                 });
           }
         }
-      } catch (err) {
-        console.log(err, 'askjdhsakjh');
-      }
+      } catch (err) {}
     } else {
       setNoteCannotBeSavedModal(true);
     }
@@ -437,7 +420,7 @@ const AddEditNoteNewModal = ({
             : route?.params?.item?.reference_id, //refID
         );
 
-        route.params.editNoteForStepSoftReload(
+        editNoteForStepSoftReload(
           item?.note_id,
           route?.params?.i?.workorder_step_id,
           item.reference_type,
@@ -446,7 +429,6 @@ const AddEditNoteNewModal = ({
           // discription,
           res?.data?.notesResponse,
         );
-        navigation.goBack();
       } else {
         // const res = await addWorkFlowNotesAsyncV2(
         //   sono,
@@ -490,24 +472,22 @@ const AddEditNoteNewModal = ({
           // );
 
           const target = res?.data?.notesResponse;
-          route.params.editNoteForStepSoftReload(
+          editNoteForStepSoftReload(
             target,
             item.reference_id,
             item.reference_type,
             discription,
           );
-          navigation.goBack();
         }
       }
       setNoteLoading(false);
+      handleNoteModal();
     } else {
       setNoteCannotBeSavedModal(true);
     }
   };
 
   const forWorkflowAddNote = async () => {
-    Alert.alert('note added');
-    console.log(selectedWorkflowstepItem, 'akshdassjh');
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -537,7 +517,7 @@ const AddEditNoteNewModal = ({
         //     maxId_here = maxId;
         //   })
         //   .catch();
-        console.log(selectedWorkflowstepItem, 'lineaksjdh');
+
         const responseBody = {
           content: discription || '',
           date_created: moment().toDate(),
@@ -553,24 +533,7 @@ const AddEditNoteNewModal = ({
           wrk_ord_nbr: sono || null,
         };
         // await addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
-        console.log(
-          noteId,
-          isCustomerNotes,
-          sono,
-          isCustomerNotes,
-          requestBody,
-          isCustomerNotes,
-          custNo,
-          identifier,
-          uuid,
-          isConnected,
-          true, //flag is true for Add
-          item,
-          noteId,
-          notesTagsTypes,
-          route?.params?.i?.workorder_step_id,
-          'test434',
-        );
+
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -589,11 +552,12 @@ const AddEditNoteNewModal = ({
           noteId,
           item,
           // notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id
-            ? route?.params?.i?.workorder_step_id
-            : route?.params?.item?.reference_id, //refID
+          selectedWorkflowstepItem?.workorder_step_id,
+          // route?.params?.i?.workorder_step_id
+          //   ? route?.params?.i?.workorder_step_id
+          //   : route?.params?.item?.reference_id, //refID
         );
-        console.log(res, 'linasjdgjahsgajgsda');
+
         // route?.params?.addNoteForStepSoftReload(res?.data?.notesResponse);
         addNoteForStepSoftReload(res?.data?.notesResponse);
         handleNoteModal();
@@ -676,7 +640,6 @@ const AddEditNoteNewModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={NoteModalVisible}>
-      {console.log(discription, 'linaskdjhaskjdha')}
       <TouchableOpacity onPress={handleNoteModal} style={styles.modalfirst}>
         <View style={styles.centeredView}>
           <TouchableWithoutFeedback
@@ -756,6 +719,8 @@ const AddEditNoteNewModal = ({
                     onPress={
                       isWorkflowsAdd && isWorkflows
                         ? forWorkflowAddNote
+                        : isWorkflows
+                        ? forWorkflowEditNote
                         : addEditNoteFun
                     }>
                     {!noteLoading ? (

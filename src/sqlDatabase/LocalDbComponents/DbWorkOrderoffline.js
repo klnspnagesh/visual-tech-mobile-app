@@ -722,16 +722,16 @@ export async function fetchDetails(techcode, workorder, customer) {
         : [];
 
     const contactDetailItem =
-      woDetails[0].contact_id > 0
-        ? await customerContactDetail(woDetails[0].contact_id)
+      woDetails[0]?.contact_id > 0
+        ? await customerContactDetail(woDetails[0]?.contact_id)
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];
 
     const resAdditional = await getadditionalFields(workorder, resAddFields);
-    console.log(woDetails[0], 'line090909');
-    console.log(customers, 'line090909070707');
-    console.log(customers[0], 'linecusotme');
+
+    // console.log(customers, 'line090909070707');
+    // console.log(customers[0], 'linecusotme');
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',
