@@ -22,7 +22,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
-const MemoryBoardNoteItem = ({item, removeItem}) => {
+const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
 
@@ -39,7 +39,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE  reference_type=?',
-        [11],
+        [notesTagsTypes.equipment],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteDataPreview = [];
@@ -69,7 +69,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
 
   React.useEffect(() => {
     getMemoryInfoPreview();
-  }, []);
+  }, [item]);
 
   // const getMemoryBoardEqptPreview = async () => {
   //   if (item?.type === 'EQUIPMENT') {
@@ -537,6 +537,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
+          pageName={'MediaCenter'}
+          onRefresh={onRefresh}
           // workflowpreview={true}
           // // flag={workflowflag === true ? workflowpreview === true : ''}
           // // flag={eqptflag === true ? eqptType === true : ''}

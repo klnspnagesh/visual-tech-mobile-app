@@ -34,6 +34,8 @@ import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import Loader from '../../utils/Loader';
+import {ActivityIndicator} from 'react-native';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -52,6 +54,7 @@ const AddMemoryBoardNote = ({
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
+  const [loading, setLoading] = React.useState(false); // State for loading
 
   // const handleChange = text => {
 
@@ -84,6 +87,7 @@ const AddMemoryBoardNote = ({
   const saveMemoryBoardNote = async () => {
     try {
       if (description.trim() !== '') {
+        setLoading(true); // Start loading
         let InpObj = {};
 
         if (EQUIPMENTINFO) {
@@ -144,6 +148,7 @@ const AddMemoryBoardNote = ({
             const localdb = await localdbAllMemoryBoardData(result);
             console.log(localdb, 'line145555');
             setDescription('');
+            setLoading(false);
             ModalVisible(false);
           } else {
             Alert.alert(
@@ -158,7 +163,9 @@ const AddMemoryBoardNote = ({
         setDescriptionError(true);
         Alert.alert('Error', 'Please enter a description.');
       }
-    } catch (error) {}
+    } catch (error) {
+      setLoading(false);
+    }
   };
 
   const clearDescription = () => {
@@ -174,11 +181,16 @@ const AddMemoryBoardNote = ({
         propagateSwipe={true}
         visible={handleModal}
         onRequestClose={clearDescription}>
-        <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
+        <TouchableOpacity
+          onPress={ModalVisible}
+          style={styles.modalfirst}
+          disabled={loading}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
-              <View style={styles.settingsmodalView(orientation)}>
+              <View
+                style={styles.settingsmodalView(orientation)}
+                pointerEvents={loading === true ? 'none' : 'auto'}>
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
@@ -249,24 +261,31 @@ const AddMemoryBoardNote = ({
                     <TouchableOpacity
                       style={styles.secondbtn}
                       onPress={saveMemoryBoardNote}>
-                      <View style={{flexDirection: 'row'}}>
-                        <Icon
-                          name={IconNames.SAVE}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={styles.IconStyle}
-                        />
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALLSEMI,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPRO,
-                            color: Colors.black3,
-                          }}>
-                          {Strings.SAVE}
-                        </Text>
-                      </View>
+                      {loading ? (
+                        <ActivityIndicator />
+                      ) : (
+                        <View style={{flexDirection: 'row'}}>
+                          <Icon
+                            name={IconNames.SAVE}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
+                            style={styles.IconStyle}
+                          />
+                          <Text
+                            style={{
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALLSEMI,
+                                fontSize,
+                              ),
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: Colors.black3,
+                            }}>
+                            {Strings.SAVE}
+                          </Text>
+                        </View>
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>

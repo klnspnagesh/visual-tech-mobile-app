@@ -102,7 +102,6 @@ export const postTagsAsync = async (inputObj, uuid) => {
       });
 
       const responseData = await response.json();
-
       if (responseData?.success === true) {
         const res = await createandUpdateTagFn(
           responseData?.data?.tag?.tagsResponse,

@@ -176,8 +176,8 @@ const ColorModal = ({
           referenceType: referenceType,
           referenceId: equipmentId
             ? equipmentId
-            : workflowId
-            ? workflowId
+            : workorderworkflowId
+            ? workorderworkflowId
             : custNo
             ? custNo
             : serviceId,
@@ -212,12 +212,12 @@ const ColorModal = ({
   };
 
   const handleCancelColor = () => {
-    handlecolorModal();
     setTitle('');
     setIsValid(false);
     setOldColor(Colors.gray_7);
     handleClearAction();
     setIsTagSaving(false);
+    handlecolorModal();
   };
 
   return (
@@ -315,31 +315,22 @@ const ColorModal = ({
                   </View>
                 </View>
                 <View style={styles.buttons}>
-                  {/* <CustomButton
+                  <CustomButton
                     btnStyle={styles.cancelButton}
                     text={Strings.CANCEL}
                     textStyle={styles.buttonText2(fontSize)}
                     onClick={handleCancelColor}
-                  /> */}
-                  <TouchableOpacity
-                    style={styles.cancelButton}
-                    onPress={handleCancelColor}>
-                    <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.buttonText2(fontSize)}>Cancel</Text>
-                      <Icon
-                        name={'close'}
-                        // size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={Colors.black2}
-                        size={18}
-                        // style={{marginTop: 1}}
-                        // style={Workorderstyles.img/
-                      />
-                    </View>
-                  </TouchableOpacity>
+                    imageUrl={require('../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{rotate: '45deg'}],
+                      height: 20,
+                      width: 20,
+                    }}
+                  />
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.white} />
+                      <ActivityIndicator size={'small'} color={Colors.black} />
                     </View>
                   ) : (
                     <CustomButton
@@ -347,6 +338,12 @@ const ColorModal = ({
                       text={Strings.SAVE}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={handleSaveColor}
+                      imageUrl={require('../../assets/Images/saveLarge.png')}
+                      imageStyle={{
+                        height: 20,
+                        width: 20,
+                        marginLeft: 5,
+                      }}
                     />
                   )}
                 </View>
@@ -452,6 +449,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: 'black',
     borderWidth: 1,
+    flexDirection: 'row',
   },
   cancelButton: {
     width: '48%',

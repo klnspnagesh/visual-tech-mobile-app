@@ -49,7 +49,6 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-            console.log(customers[0], 'line939393');
             resolve(customers[0]);
           },
           (_, error) => {
@@ -349,7 +348,7 @@ function formatDate(date) {
 async function fetchWoListBasedOnTech(techcode, date) {
   try {
     const presentDate = formatDate(new Date());
-
+    // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -758,7 +757,7 @@ export async function fetchDetails(techcode, workorder, customer) {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
           city: customers?.city || '',
-          state: customers?.country || '',
+          state: customers?.state || '',
           zip: customers?.zip_code || '',
         },
       },

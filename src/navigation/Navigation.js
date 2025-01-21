@@ -97,7 +97,7 @@ const AuthStack = ({route}) => {
     const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
     setstoredPassCode(storeddPassCode);
   };
-
+  console.log(route, 'ashflsdh');
   return (
     <Stack.Navigator>
       {storedPassCode?.length > 0 ? (

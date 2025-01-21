@@ -285,9 +285,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-      console.log(createWorkOrderData, 'line28888');
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'lineaksgjhagsd');
+
       return res;
     } catch (error) {
       setSpinnerSave(false);

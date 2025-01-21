@@ -124,12 +124,23 @@ const DeleteTagModal = ({
                       text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={DeleteTag}
+                      imageUrl={require('../../../../assets/Images/trash.png')}
+                      imageStyle={{
+                        height: 20,
+                        width: 20,
+                      }}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={handleDeleteTagModal}
+                      imageUrl={require('../../../../assets/Images/AddMain.png')}
+                      imageStyle={{
+                        transform: [{rotate: '45deg'}],
+                        height: 20,
+                        width: 20,
+                      }}
                     />
                   </View>
                 </View>

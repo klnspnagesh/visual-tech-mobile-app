@@ -136,7 +136,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     // }
 
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-
+    console.log(storedPassCode, 'handlePinManager');
     if (storedPassCode?.length > 0) {
       ModalVisible();
 
@@ -354,7 +354,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 16-01-2025 V1
+                    App Version : 20-01-2025 Final
                   </Text>
                 </View>
               </View>

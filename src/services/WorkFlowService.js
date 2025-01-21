@@ -501,7 +501,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         data: {
           work_order_id: inpObj?.work_order_id,
           label: data?.label,
-          note: data?.notes,
+          note: data?.note,
           workflow_id: data?.workflow,
         },
       };
@@ -564,7 +564,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
               workflowId: data?.uuid_id,
               mobileTranslog: {
                 data: {
-                  note: data?.notes,
+                  note: data?.note,
                   label: data?.label,
                   workflow_id: data?.workflow,
                   work_order_id: inpObj?.work_order_id,
@@ -1136,7 +1136,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
               data?.WoWorkflow?.work_order_id,
               data?.WoWorkflow?.sponsor_id,
               data?.WoWorkflow?.label_workflow,
-              data?.WoWorkflow?.notes || null,
+              data?.WoWorkflow?.note || null,
               data?.WoWorkflow?.created_by,
               data?.WoWorkflow?.created_date,
               true,
@@ -1496,7 +1496,7 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_workflow SET  workflow_id = ?,work_order_workflow_id = ? ,work_order_id = ?,sponsor_id = ?,label_workflow = ?, notes = ?,created_by = ?, created_date = ? , modified_by = ? , modified_date = ? WHERE work_order_workflow_id = ?',
+          'UPDATE work_order_workflow SET  workflow_id = ?,work_order_workflow_id = ? ,work_order_id = ?,sponsor_id = ?,label_workflow = ?, note = ?,created_by = ?, created_date = ? , modified_by = ? , modified_date = ? WHERE work_order_workflow_id = ?',
           [
             data?.workflow?.mobileTranslog?.data?.workflow_id,
             data?.workflow?.workflowId,

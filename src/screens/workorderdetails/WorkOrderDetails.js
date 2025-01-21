@@ -890,13 +890,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                   flex: 1,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
+                  width: '100%',
                 }}>
-                <View>
+                <View style={{width: '80%'}}>
                   {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                    <View style={{paddingHorizontal: 10, width: '93%'}}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {WoData?.WorkOrderDetails?.Customer?.address.street_1}
-                      </Text>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+
+                        // backgroundColor: 'red',
+                      }}>
+                      <View>
+                        <Text
+                          style={WoDetailsStyles.servicetypeTextstreet(
+                            fontSize,
+                          )}
+                          numberOfLines={1}>
+                          {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                        </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -919,39 +931,62 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
               </View>
-              {console.log(WoData, 'linerereasdas')}
+
               <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                 {WoData?.WorkOrderDetails?.Customer?.address?.city && (
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city}{' '}
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                      {WoData?.WorkOrderDetails?.Customer?.address?.city}
+                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
                         <Text>, </Text>
-                      )}
+                      )} */}
                     </Text>
                   </View>
                 )}
+
                 {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
-                <View>
+                {/* <View>
                   <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
                     state {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>
-                </View>
+                </View> */}
                 {/* )} */}
-                {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                {/* {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.zip}{' '}
                     </Text>
                   </View>
-                )}
+                )} */}
               </View>
 
               <View>
-                <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                  state {WoData?.WorkOrderDetails?.Customer?.address?.zip}
-                </Text>
+                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                  <View style={{paddingHorizontal: 10}}>
+                    <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
+                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                        <Text>, </Text>
+                      )} */}
+                    </Text>
+                  </View>
+                )}
               </View>
+              {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                <View style={{paddingHorizontal: 13}}>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View>
+              )} */}
+              {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                <View style={{paddingHorizontal: 13}}>
+                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.zip}
+                  </Text>
+                </View>
+              )}
+
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
                 horizontal={false}
