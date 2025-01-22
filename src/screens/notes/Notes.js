@@ -431,58 +431,9 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
 
-          <View style={{marginTop: 4}}>
-            <TouchableOpacity
-              onPress={() => {
-                setNoteModalVisible(!isNoteModalVisible); // Open modal
-              }}>
-              <Text>hiiii</Text>
-            </TouchableOpacity>
-          </View>
           <TouchableOpacity
             onPress={() => {
-              // SubNavigation({
-              //   to: ADDEDITNOTE,
-              //   params: {
-              //     ...route?.params,
-              //     work_order_workflow_id,
-              //     workorder_step_id,
-              //     flag: true,
-              //     action: action,
-              //     isWorkflowsAdd: true,
-              //     newFigmaScreens: true,
-              //   }, // Add flag: true to params
-              //   navigation: navigation,
-              // });
-              SubNavigation({
-                to: ADDEDITNOTE,
-                params: {
-                  sono: sono,
-                  jobStatus: jobStatus,
-                  interfacenumber: sono,
-                  custNo: custNo,
-
-                  customerName: route?.params?.custItem?.Customer?.name
-                    ? route?.params?.custItem?.Customer?.name
-                    : customerName,
-                  // work_order_workflow_id: 0,
-                  // workorder_step_id: 0,
-
-                  action: Strings.WORKORDERNOTE,
-                  flag: true,
-                  isCustomerNotes: isCustomerNotes,
-                  isWorkflowsAdd: true,
-                  newFigmaScreens: true,
-                  isdetailsDel: true,
-                  handleinstantNotePush: handleinstantNotePush,
-                  isEdited: false,
-                  identifier: isCustomerNotes,
-                  isDetailsNotes: isDetailsNotes,
-                  // custnotes: true,
-                  handleCustomerSelectedNoteId: handleCustSelectedNoteId,
-                },
-                navigation: navigation,
-              });
+              setNoteModalVisible(!isNoteModalVisible); // Open modal
             }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <Icon
@@ -644,7 +595,7 @@ export default Notes;
 
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
-    // width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 80) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,

@@ -1364,37 +1364,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <View style={WoDetailsStyles.communicationadd}>
                           <TouchableOpacity
                             onPress={() => {
-                              setNoteModalVisible(!isNoteModalVisible); // Open modal
-                            }}>
-                            <Text style={{marginTop: 5, marginRight: 4}}>
-                              HI
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            onPress={() => {
-                              SubNavigation({
-                                to: ADDEDITNOTE,
-                                params: {
-                                  sono: sono,
-                                  jobStatus: prevStatus,
-                                  interfacenumber: interfacenumber,
-                                  custNo: custNo,
-                                  customerName: customerName,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  action: Strings.WORKORDERNOTE,
-                                  flag: true,
-                                  isDetailsNotes: true,
-                                  isWorkflowsAdd: true,
-                                  newFigmaScreens: true,
-                                  isdetailsDel: true,
-                                  handleDetailsSelectedNoteId:
-                                    handleDetailsSelectedNoteId,
-                                  handleinstantNotePush: handleinstantNotePush,
-                                  isEdited: false,
-                                },
-                                navigation: navigation,
-                              });
+                              setNoteModalVisible(!isNoteModalVisible);
                             }}>
                             <Icon
                               name={Strings.ADDPLUS}

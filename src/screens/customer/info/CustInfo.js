@@ -109,7 +109,7 @@ const CustInfo = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
 
   // const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
-  //   console.log(noteObj, 'linejahsgdjhsagdhsa');
+
   //   const targetObj = {
   //     work_order_id: noteObj?.workorder_id,
   //     reference_id: noteObj?.reference_id,
@@ -901,38 +901,9 @@ const CustInfo = ({route, navigation, data}) => {
                       </Text>
                     </View>
 
-                    <View>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setNoteModalVisible(!isNoteModalVisible); // Open modal
-                        }}>
-                        <Text>customer</Text>
-                      </TouchableOpacity>
-                    </View>
                     <TouchableOpacity
                       onPress={() => {
-                        SubNavigation({
-                          to: ADDEDITNOTE,
-                          params: {
-                            sono: route?.params?.wonum,
-                            jobStatus: route?.params?.status,
-                            interfacenumber: route?.params?.interfacenumber,
-                            custNo: route?.params?.custItem,
-                            customerName: route?.params?.custName,
-                            // work_order_workflow_id: 0,
-                            // workorder_step_id: 0,
-                            action: Strings.WORKORDERNOTE,
-                            flag: true,
-                            isCustomerNotes: true,
-                            isWorkflowsAdd: true,
-                            isCustNote: true,
-                            newFigmaScreens: true,
-                            isdetailsDel: true,
-                            handleCustomerSelectedNoteId:
-                              handleCustomerSelectedNoteId,
-                          },
-                          navigation: navigation,
-                        });
+                        setNoteModalVisible(!isNoteModalVisible); // Open modal
                       }}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <View style={WoDetailsStyles.servicedateView}>

@@ -126,7 +126,7 @@ const AddEditNoteNewModal = ({
     //   error = Strings.TITLEERROR;
     // }
 
-    if (!discription) {
+    if (!discription || discription?.trim() === '') {
       error = Strings.DESCRIPTIONERROR;
     }
 
@@ -355,7 +355,8 @@ const AddEditNoteNewModal = ({
         }
       } catch (err) {}
     } else {
-      setNoteCannotBeSavedModal(true);
+      setNoteLoading(false);
+      Alert.alert('Description should not be empty.');
     }
     setNoteLoading(false);
   };
@@ -371,7 +372,7 @@ const AddEditNoteNewModal = ({
       error = Strings.TITLEERROR;
     }
 
-    if (!discription) {
+    if (!discription || discription?.trim() === '') {
       error = Strings.DESCRIPTIONERROR;
     }
 
@@ -483,7 +484,7 @@ const AddEditNoteNewModal = ({
       setNoteLoading(false);
       handleNoteModal();
     } else {
-      setNoteCannotBeSavedModal(true);
+      Alert.alert('Description should not be empty.');
     }
   };
 
@@ -497,7 +498,7 @@ const AddEditNoteNewModal = ({
       error = Strings.TITLEERROR;
     }
 
-    if (!discription) {
+    if (!discription || discription?.trim() === '') {
       error = Strings.DESCRIPTIONERROR;
     }
 
@@ -612,7 +613,9 @@ const AddEditNoteNewModal = ({
       }
       setNoteLoading(false);
     } else {
-      setNoteCannotBeSavedModal(true);
+      setNoteLoading(false);
+      Alert.alert('Description should not be empty.');
+      // setNoteCannotBeSavedModal(true);
     }
   };
 
@@ -634,24 +637,39 @@ const AddEditNoteNewModal = ({
     };
   }
 
+  const handleCancelButton = () => {
+    console.log(discription?.length, 'laskjdh', item, isEdited);
+    if (isEdited) {
+      setDiscription(item?.note);
+    } else {
+      setDiscription('');
+    }
+    handleNoteModal();
+  };
+
   return (
     <Modal
       animationType={Strings.FADE}
       transparent={true}
       propagateSwipe={true}
       visible={NoteModalVisible}>
-      <TouchableOpacity onPress={handleNoteModal} style={styles.modalfirst}>
+      <TouchableOpacity
+        onPress={handleCancelButton}
+        style={styles.modalfirst}
+        disabled={noteLoading}>
         <View style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}>
-            <View style={styles.settingsmodalView(orientation)}>
+            <View
+              style={styles.settingsmodalView(orientation)}
+              pointerEvents={noteLoading ? 'none' : 'auto'}>
               <View style={styles.settingstxtView}>
                 <CustomText
                   txtStyle={styles.headertext(fontSize)}
-                  text={`Add Edit Note`}
+                  text={isEdited ? `Edit Note` : `Add Note`}
                 />
 
-                <TouchableOpacity onPress={handleNoteModal}>
+                <TouchableOpacity onPress={handleCancelButton}>
                   <CustomIcon
                     imageUrl={CloseImg}
                     imageStyle={styles.closeImg(iconSize)}
@@ -693,7 +711,7 @@ const AddEditNoteNewModal = ({
                 <View style={styles.btnsView}>
                   <TouchableOpacity
                     style={styles.firstBtn}
-                    onPress={handleNoteModal}>
+                    onPress={handleCancelButton}>
                     <View style={{flexDirection: 'row'}}>
                       <Icon
                         name={'close'}

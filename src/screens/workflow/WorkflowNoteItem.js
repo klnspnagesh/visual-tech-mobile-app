@@ -49,6 +49,7 @@ const WorkflowNoteItem = ({
   EsLintIssue,
   editNoteForStepSoftReload,
   sono,
+  isEdited,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -274,6 +275,7 @@ const WorkflowNoteItem = ({
         // params={addEditNoteParams}
         // flag={true}
         NoteModalVisible={isNoteModalVisible}
+        refreshdiscription={selectedNoteItem?.note}
         // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
         handleNoteModal={toggleModal}
         sono={sono}
@@ -290,6 +292,7 @@ const WorkflowNoteItem = ({
         customerName={'WorkflowStep'}
         selectedWorkflowstepItem={selectedNoteItem}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
+        isEdited={isEdited}
       />
     </View>
   );

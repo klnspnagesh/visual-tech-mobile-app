@@ -84,8 +84,9 @@ const NoteCannotBeSavedModal = ({...props}) => {
                 <View>
                   <View style={NoteCannotBeSavedModalStyles.iconTop}>
                     <View style={NoteCannotBeSavedModalStyles.button1}>
-                      <TouchableOpacity>
-                        {/* onPress={() => props.navigation.goBack()}> */}
+                      <TouchableOpacity
+                      // onPress={() => props.navigation.goBack()}
+                      >
                         <View
                           style={NoteCannotBeSavedModalStyles.buttonDiscard}>
                           <Text

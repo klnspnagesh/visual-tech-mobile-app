@@ -135,7 +135,6 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 // };
 
 export const addMemoryBoardNoteAsync = async InpObj => {
-  console.log(InpObj, 'linekasjdhasdas');
   const network = await InternetConnectionCheck();
 
   // addobj
@@ -191,9 +190,8 @@ export const addMemoryBoardNoteAsync = async InpObj => {
         .catch(_err => {
           throw new Error('Error fetching data');
         });
-      console.log(res, 'lineskdh47');
+
       response = res;
-      console.log(response, 'line4999');
     }
 
     return new Promise((resolve, reject) => {

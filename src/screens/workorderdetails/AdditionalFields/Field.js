@@ -49,9 +49,9 @@ const Field = ({field}) => {
               <Text> : </Text>
             </View>
 
-            <View>
+            {/* <View>
               <Text> : </Text>
-            </View>
+            </View> */}
             <View>
               {field.required === true ? (
                 <View style={{flexDirection: 'row'}}>
