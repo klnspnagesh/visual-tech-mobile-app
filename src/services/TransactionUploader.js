@@ -129,6 +129,12 @@ import {
   transactionType,
 } from '../utils/constants';
 import {
+  checkAttachmentInLocalDb,
+  checkWorkFlowDb,
+  DeleteTransactionClientIdNotPresentAttachmentTable,
+  DeleteTransactionClientIdNotPresentNotesTable,
+  DeleteTransactionClientIdNotPresentTable,
+  DeleteTransactionClientIdNotPresentTagTable,
   DeleteTransactionTransactionUploader,
   EditTransactionFun,
   getTransactions,
@@ -178,7 +184,25 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       return;
     }
 
-    // await EditTransactionFun(client_id,table_name);
+    if (transactions[0].table_name === 'attachment') {
+      // Check if the attachment ID exists in the local DB
+      const isAttachmentPresent = await checkAttachmentInLocalDb(transactions[0].client_id);
+      console.log(isAttachmentPresent,"attachoffloineDelete999t")
+      if (!isAttachmentPresent) {
+        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        return;
+      }
+    }
+
+    if (transactions[0].table_name === 'workorder_workflow Delete') {
+      // Check if the attachment ID exists in the local DB
+      const isWorkFlowPresent = await checkWorkFlowDb(transactions[0].client_id,transactions[0].index_id);
+      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      if (!isWorkFlowPresent) {
+        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        return;
+      }
+    }
 
     let bodyData;
     let transType;
@@ -294,7 +318,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else {
     }
     const apiMethod = (transType === 'Notes Delete' || transType === 'Tag Delete' || transType === 'Workflow Delete' ) ? APIMETHODS.DELETE : APIMETHODS.POST;
-console.log(apiMethod,"lkjhgfdstyuhjb")
+    console.log(apiMethod,"lkjhgfdstyuhjb")
+    console.log(bodyData,"lkjhgfdstyuhjb")
     const fetchOptions = {
       method: apiMethod,
       headers: {
@@ -309,20 +334,35 @@ console.log(apiMethod,"lkjhgfdstyuhjb")
     }
 
     const response = await fetch(transactions[0].request_uri,fetchOptions);
-    if (response.status === 400 &&  transType === 'Tag Delete' ){
-      await DeleteTransactionTransactionUploader(clientUuid);
-    }
-    console.log(response,'kkkk999ttt');
+
     if (!response.ok) {
       throw new Error(
         `Failed to upload transaction with ID: ${transactions[0].transaction_id}`,
       );
     }
+    console.log(response,"lkjhgf09876")
     console.log(bodyData,"kkkk999ttt")
     console.log(transType,"kkkk999ttt")
     console.log(clientUuid,"kkkk999ttt")
     const result = await response.json();
     console.log(result,"kkkk999ttt")
+
+    if (response.status === 400 &&  transType === 'Tag Delete' ){
+      await DeleteTransactionTransactionUploader(clientUuid);
+      return;
+    }
+
+    if (response.status === 400 &&  (transType === 'Add Notes' || transType ===  'Edit Notes')){
+      await DeleteTransactionClientIdNotPresentNotesTable(clientUuid);
+      return;
+    }
+
+    if ((transType === 'Add Notes' || transType ===  'Edit Notes') && result?.data?.notesResponse?.error){
+      await DeleteTransactionClientIdNotPresentNotesTable(clientUuid);
+      return;
+    }
+
+
 
 
     // GconsoleLog('Transaction uploaded successfully:', result);

@@ -28,6 +28,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {
   DeleteOfflineCreatedWorkflow,
   DeleteTransactionforWorkFlowDelete,
+  DeleteTransactionforWorkFlowDeleteTag,
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
   deleteWorkFlowAsync,
@@ -57,9 +58,11 @@ import {
   bulkUpdateUsers,
   deleteWorkorderWorkflow2,
   deleteWorkorderWorkflowBasedOnId,
+  deleteWorkorderWorkflowBasedOnIdTag,
   deleteWorkorderWorkflows,
   deleteWorkorderWorkflowsData,
   deleteWorkorderWorkflowsData2,
+  deleteWorkorderWorkflowsDataOffline,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {
   deleteAttachmentsBasedOnWorkOrderWorkflowId,
@@ -682,13 +685,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             uuidNo,
             isConnected
           );
-console.log(work_order_workflow_id,"crftgyubhtgy998765")
+         console.log(work_order_workflow_id,"crftgyubhtgy998765")
          const resDelete = await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
          );
 
-        const resDelete2 = await  DeleteTransactionforWorkFlowDelete(work_order_workflow_id);
+        const resDelete2 = await  DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
 
 
@@ -706,6 +709,9 @@ console.log(work_order_workflow_id,"crftgyubhtgy998765")
             work_order_workflow_id,
           ),
           deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
+
+          deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
+          
         ]).catch(error => {
           console.error('Error in parallel deletions:', error);
         });

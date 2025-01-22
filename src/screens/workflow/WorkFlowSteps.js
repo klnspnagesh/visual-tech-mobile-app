@@ -844,7 +844,7 @@ const WorkFlowSteps = ({
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(
+    await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',

@@ -1410,7 +1410,7 @@ const UpdateWorkFlowFunction = data => {
                    label_workflow = ?, 
                    modified_by = ?, 
                    modified_date = ?, 
-                   notes = ?, 
+                   note = ?, 
                    sponsor_id = ?, 
                    work_order_id = ?, 
                    workflow_id = ? 
@@ -2036,3 +2036,120 @@ export const DeleteTransactionTransactionUploader = (clientId) => {
     });
   });
 };
+
+export const DeleteTransactionClientIdNotPresentNotesTable = (clientId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM note WHERE note_id = ?',
+        [clientId],
+        async(_, { rows }) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            await DeleteTransactionTransactionUploader(clientId);
+            console.log(`No data found for clientId: ${clientId}`);
+          } else {
+            console.log(data, "getStepIdBasedOnReferenceId");
+          }
+          resolve(data);
+        },
+        (_, error) => {
+          console.error(`Error fetching data for clientId: ${clientId}`, error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+export const DeleteTransactionClientIdNotPresentTagTable = (clientId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM tag WHERE tag_id = ?',
+        [clientId],
+        async(_, { rows }) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            await DeleteTransactionTransactionUploader(clientId);
+            await uploadTransactions();
+            console.log(`No data found for clientId: ${clientId}`);
+          } else {
+            console.log(data, "getStepIdBasedOnReferenceId");
+          }
+          resolve(data);
+        },
+        (_, error) => {
+          console.error(`Error fetching data for clientId: ${clientId}`, error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+
+
+export const checkAttachmentInLocalDb = (clientId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM attachment WHERE id = ?',
+        [clientId],
+        async(_, { rows }) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            resolve(false);
+            await DeleteTransactionTransactionUploader(clientId);
+            await uploadTransactions();
+            console.log(`No data found for clientId: ${clientId}`);
+          } else {
+            resolve(true);
+            console.log(data, "getStepIdBasedOnReferenceId");
+          }
+        },
+        (_, error) => {
+          console.error(`Error fetching data for clientId: ${clientId}`, error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+export const checkWorkFlowDb = (clientId,indexID) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow WHERE work_order_workflow_id = ?',
+        [indexID],
+        async(_, { rows }) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            resolve(false);
+            await DeleteTransactionTransactionUploader(clientId);
+            await uploadTransactions();
+            console.log(`No data found for clientId: ${clientId}`);
+          } else {
+            resolve(true);
+            console.log(data, "getStepIdBasedOnReferenceId");
+          }
+        },
+        (_, error) => {
+          console.error(`Error fetching data for clientId: ${clientId}`, error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+
+
+
+
+
+

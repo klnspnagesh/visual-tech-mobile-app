@@ -315,6 +315,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async (noteId,uuidNo) => {
+  console.log(noteId,"jbvgyuhjvgyhjn09876543")
   try {
     // Check for internet connection
     const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
@@ -407,6 +408,43 @@ export const deleteNoteOffline = async noteId => {
                 console.log('called09090900Add',transData);
                 await DeleteTransaction(transData?.client_id);
                 await DeleteNotesFromDb(noteId);
+              }
+            else {
+              continue;
+            }
+          }
+
+          try {
+            // Wait for all update operations to complete
+            await Promise.all(updatePromises);
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const UpdateForDeleteNote = async (noteId) => {
+return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes Delete'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          console.log('deleteNoteOffline09090900',data);
+
+          const updatePromises = []; // Store promises for updates
+          for (let transData of data) {
+              if (transData?.request_uri?.includes(noteId)) {
+                console.log('called09090900',transData);
+                await DeleteTransaction(transData?.client_id);
               }
             else {
               continue;

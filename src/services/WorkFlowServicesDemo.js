@@ -243,7 +243,7 @@ function insertWorkflow(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id)
+        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
         [
           workflow_id,
