@@ -309,7 +309,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                           styles.firstView,
                           transData.length > 0
                             ? {backgroundColor: '#ffcccb'}
-                            : {backgroundColor: '#CAF7B7'},
+                            : {backgroundColor: '#ffffff'},
                         ]}>
                         {/* place a icon to show green or red such transaction syc status */}
                         <CustomText

@@ -232,9 +232,11 @@ export const resetPasswordApi = async (email, newName) => {
 // };
 
 export const forgetPasswordAPI = async userEmail => {
-  const url = 'https://vtapi-dev.azurewebsites.net/auth/forgetPassword';
+  const url = DEV_NINEPACK_URL + `/auth/forgotPassword`;
   const headers = {'Content-Type': 'application/json'};
-  const body = JSON.stringify({user_email: userEmail.toLowerCase()});
+  const body = JSON.stringify({
+    email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+  });
 
   try {
     const response = await fetch(url, {
@@ -242,13 +244,14 @@ export const forgetPasswordAPI = async userEmail => {
       headers,
       body,
     });
-
     if (!response.ok) {
-      throw new Error('Invalid email. User data not found in the database.');
+      throw new Error('Invalid Username or Email or Phone number!');
     }
 
-    return await response.json();
+    const data = await response.json();
+    return data;
   } catch (error) {
+    console.error('Error:', error);
     throw error;
   }
 };
