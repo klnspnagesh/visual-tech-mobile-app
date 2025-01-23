@@ -136,7 +136,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     // }
 
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-    console.log(storedPassCode, 'handlePinManager');
+
     if (storedPassCode?.length > 0) {
       ModalVisible();
 

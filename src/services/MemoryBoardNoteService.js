@@ -14,7 +14,7 @@ import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 // export const addMemoryBoardNoteAsync = async InpObj => {
-//   console.log(InpObj, 'line983937837');
+
 //   const network = await InternetConnectionCheck();
 
 //   try {

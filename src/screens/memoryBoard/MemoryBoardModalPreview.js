@@ -243,8 +243,6 @@ const MemoryBoardModalPreview = ({
   };
 
   const handleCancelButton = () => {
-    console.log('laskjdhpreview', preview);
-
     setDescription('');
     ModalVisible();
   };

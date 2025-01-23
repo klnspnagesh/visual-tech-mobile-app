@@ -401,7 +401,9 @@ export const WoListImageModal = ({
                         <View style={styles.webViewStyle(orientation)}>
                           <Video
                             source={{
-                              uri: activeObject?.original_file_path,
+                              uri: activeObject?.original_file_path
+                                ? activeObject?.original_file_path
+                                : activeObject?.original_path_url,
                             }}
                             style={styles.video}
                             resizeMode={'contain'}
@@ -531,17 +533,17 @@ export const WoListImageModal = ({
                               <FastImage
                                 source={{
                                   priority: FastImage.priority.normal,
-                                  uri: activeObject?.original_file_path?.includes(
-                                    'storage',
-                                  )
-                                    ? `file://${activeObject?.original_file_path}`
-                                    : activeObject?.original_file_path,
+                                  // uri: activeObject?.original_file_path?.includes(
+                                  //   'storage',
+                                  // )
+                                  //   ? `file://${activeObject?.original_file_path}`
+                                  //   : activeObject?.original_file_path,
 
-                                  //   activeObject?.thumbnail?.includes(
-                                  //     Strings.BASE64,
-                                  //   )
-                                  // ? activeObject?.file_path
-                                  // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  uri: activeObject?.thumbnail?.includes(
+                                    Strings.BASE64,
+                                  )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
                                 }}
                                 resizeMode={
                                   AttachmentDimensions.AttachmentDimensions

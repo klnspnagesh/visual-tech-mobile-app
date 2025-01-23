@@ -400,14 +400,12 @@ const AddEditNoteNewModal = ({
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
-
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order,
-
           requestBody,
-          isCustomerNotes,
+          notesTagsTypes.work_order_step,
           custNo,
           identifier,
           uuid,
@@ -443,12 +441,10 @@ const AddEditNoteNewModal = ({
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
-
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order,
-
           requestBody,
           isCustomerNotes,
           custNo,
@@ -459,9 +455,7 @@ const AddEditNoteNewModal = ({
           item,
           noteId,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id
-            ? route?.params?.i?.workorder_step_id
-            : route?.params?.item?.reference_id, //refID
+          selectedWorkflowstepItem?.workorder_step_id,
         );
 
         if (res.success) {
@@ -638,7 +632,6 @@ const AddEditNoteNewModal = ({
   }
 
   const handleCancelButton = () => {
-    console.log(discription?.length, 'laskjdh', item, isEdited);
     if (isEdited) {
       setDiscription(item?.note);
     } else {

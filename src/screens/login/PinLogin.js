@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {CodeField, Cursor} from 'react-native-confirmation-code-field';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import {StackActions, useIsFocused} from '@react-navigation/native';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
@@ -36,6 +37,7 @@ const PinLogin = ({navigation}) => {
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
+  const [suberrText, setSubterrTxt] = useState('');
 
   const codeLength = 4;
 
@@ -130,10 +132,11 @@ const PinLogin = ({navigation}) => {
             setAttempts(prevAttempts => prevAttempts + 1); // Increment the incorrect attempt counter
 
             seterrTxt('Passcode did not match');
-
+            setSubterrTxt('Please try again.');
             // Set timeout for 2 seconds (2000ms)
             setTimeout(() => {
               seterrTxt('Enter new passcode');
+              setSubterrTxt('');
             }, 2000);
 
             setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
@@ -223,6 +226,10 @@ const PinLogin = ({navigation}) => {
         <View style={{marginTop: 5}}>
           <Text style={styles.PinCodeTextTitle(fontSize)}>
             {errText}
+            {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
+          </Text>
+          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
+            {suberrText}
             {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
           </Text>
           <CodeField
@@ -359,6 +366,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
     fontWeight: '500',
+  }),
+  PinCodeTextSubTitle: fontSize => ({
+    textAlign: 'center',
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontWeight: '300',
+    marginTop: 5,
   }),
   deleteButtonText: {
     fontSize: 18,
