@@ -145,8 +145,7 @@ const AddMemoryBoardNote = ({
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            const localdb = await localdbAllMemoryBoardData(result);
-
+            await localdbAllMemoryBoardData(result);
             setDescription('');
             setLoading(false);
             ModalVisible(false);
