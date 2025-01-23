@@ -149,7 +149,6 @@ const AddMemoryBoardNote = ({
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
             await localdbAllMemoryBoardData(result);
-
             setDescription('');
             setLoading(false);
             ModalVisible(false);
@@ -175,6 +174,13 @@ const AddMemoryBoardNote = ({
     setDescription('');
   };
 
+  const handleCancelButton = () => {
+    // console.log(isEdited, 'laskjdh', item);
+
+    setDescription('');
+    ModalVisible();
+  };
+
   let orientation = HandleModeChange();
   return (
     <View>
@@ -185,7 +191,7 @@ const AddMemoryBoardNote = ({
         visible={handleModal}
         onRequestClose={clearDescription}>
         <TouchableOpacity
-          onPress={ModalVisible}
+          onPress={handleCancelButton}
           style={styles.modalfirst}
           disabled={loading}>
           <View style={styles.centeredView}>
@@ -201,7 +207,7 @@ const AddMemoryBoardNote = ({
                     text={`Add Memory Board Note`}
                   />
 
-                  <TouchableOpacity onPress={ModalVisible}>
+                  <TouchableOpacity onPress={handleCancelButton}>
                     <CustomIcon
                       imageUrl={CloseImg}
                       imageStyle={styles.closeImg(iconSize)}
@@ -241,7 +247,7 @@ const AddMemoryBoardNote = ({
                   <View style={styles.btnsView}>
                     <TouchableOpacity
                       style={styles.firstBtn}
-                      onPress={ModalVisible}>
+                      onPress={handleCancelButton}>
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={'close'}

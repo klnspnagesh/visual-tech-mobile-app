@@ -176,7 +176,7 @@ const Workorder = ({navigation, route}) => {
         const item = parseData;
 
         const respr = await insertOrReplaceBulkObjects(item.data);
-
+        console.log(respr, 'lineasdasda');
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
@@ -270,6 +270,48 @@ const Workorder = ({navigation, route}) => {
   //   // // const Wores = await fetchWoList(techId);
 
   //   setisRefreshing(false);
+
+  //   try {
+  //     const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+  //     const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+  //     console.log(LoginDate, 'Login Date:', TechId);
+
+  //     isFirstLoad.current = true;
+
+  //     const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
+  //     console.log(refreshWores, 'Refreshed Work Orders');
+
+  //     const newLoginDate = getUTCDate();
+  //     console.log(newLoginDate, 'Updated Login Date');
+  //     await saveUserInLocalStorageAsync(newLoginDate, Strings.FORMATTEDLOGINDATE);
+
+  //     // Filter work orders to include only those with a date after the current login date
+  //     // const filteredWores = refreshWores.filter((wo) => {
+  //     //   const workOrderDate = new Date(wo.date); // Replace 'date' with the correct field name from your data
+  //     //   const currentLoginDate = new Date(LoginDate);
+  //     //   return workOrderDate > currentLoginDate;
+  //     // });
+
+  //     // console.log(filteredWores, 'Filtered Work Orders');
+
+  //     await insertOrReplaceBulkObjects(filteredWores);
+
+  //     const Wores = await fetchWoList(TechId, newLoginDate);
+
+  //     if (Array.isArray(Wores.WorkOrderList) && Wores.WorkOrderList.length > 0) {
+  //       setWorkOrderList(Wores.WorkOrderList);
+  //       await saveUserInLocalStorageAsync(1, 'DownloadCount');
+  //     } else {
+  //       setWorkOrderList([]);
+  //     }
+
+  //     // Update the filter data
+  //     setWoListforFilter(Wores);
+  //   } catch (error) {
+  //     console.error('Error during refresh:', error);
+  //   } finally {
+  //     setisRefreshing(false);
+  //   }
   // };
 
   const onRefresh = async (startDate, endDate) => {
@@ -325,6 +367,7 @@ const Workorder = ({navigation, route}) => {
         } else {
           setWorkOrderList([]);
         }
+
         // Update the filter data
         setWoListforFilter(Wores);
       }
@@ -334,6 +377,7 @@ const Workorder = ({navigation, route}) => {
       setisRefreshing(false);
     }
   };
+
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header

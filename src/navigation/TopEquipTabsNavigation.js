@@ -60,6 +60,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       : route?.params?.params?.equipmentName;
   const [scrName, setScrName] = React.useState(false);
   const [orientation, setOrientation] = React.useState(null);
+  const [libraryProp, setlibraryProp] = React.useState('');
 
   const EquipmentInfoComponent = () => {
     const isFocused = useIsFocused();
@@ -98,8 +99,10 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     React.useEffect(() => {
       if (isFocused) {
         setShouldRender(true);
+        setlibraryProp('Library');
       } else {
         setShouldRender(false);
+        setlibraryProp('');
       }
     }, [isFocused]);
 
@@ -168,6 +171,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         navigation={navigation}
         reload={''}
         scrName={scrName}
+        libraryProp={libraryProp}
       />
 
       <Tab.Navigator

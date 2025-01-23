@@ -99,6 +99,7 @@ import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {generateUuidGlobal, useUuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
+import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -207,6 +208,8 @@ const ChildrenSerisSteps = ({
     item?.attachment_list,
   );
 
+  const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
@@ -1468,6 +1471,17 @@ const ChildrenSerisSteps = ({
     setNoteState(false);
   };
 
+  const handleNoteModalToggle = item => {
+    setNoteModalVisible(prev => !prev);
+    setselectedWorkflowstepItem(item);
+  };
+
+  const handleNoteEditPress = item => {
+    setNoteModalVisible(prev => !prev);
+    setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
+    setNoteState(true);
+  };
+
   return (
     <View
       key={item.name}
@@ -1574,44 +1588,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: localdbnotes,
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -1623,34 +1600,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -1759,7 +1709,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -1770,6 +1720,8 @@ const ChildrenSerisSteps = ({
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -1927,45 +1879,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -1977,34 +1891,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -3136,7 +3023,7 @@ const ChildrenSerisSteps = ({
                       <WorkflowNoteItem
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -3146,6 +3033,8 @@ const ChildrenSerisSteps = ({
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -3306,45 +3195,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -3356,34 +3207,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -3528,7 +3352,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -3539,6 +3363,8 @@ const ChildrenSerisSteps = ({
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -3700,45 +3526,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -3750,34 +3538,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -3920,7 +3681,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -3931,6 +3692,8 @@ const ChildrenSerisSteps = ({
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -4027,45 +3790,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4077,34 +3802,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -4240,7 +3938,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -4250,6 +3948,8 @@ const ChildrenSerisSteps = ({
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -4416,45 +4116,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4466,34 +4128,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -4683,7 +4318,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -4693,6 +4328,8 @@ const ChildrenSerisSteps = ({
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -4865,45 +4502,7 @@ const ChildrenSerisSteps = ({
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
-                        onPress={() =>
-                          handleAddnoteSubNavigation({
-                            route,
-                            localdbnotes,
-                            navigation,
-                            sono,
-                            item,
-                            addNoteForStepSoftReload,
-                            setNoteState,
-                          })
-                        }
-                        // onPress={() => {
-                        //   SubNavigation({
-                        //     to: ADDEDITNOTE,
-                        //     params: {
-                        //       ...route.params,
-                        //       item: item?.notes
-                        //         ?.workorder_workflow_step_notes[0],
-                        //       flag: false, // Add flag: true to params
-                        //       isDetailsNotes: true,
-                        //       navigateTwoStop: true,
-                        //       handleDetailsSelectedNoteId: null,
-                        //       newFigmaScreens:
-                        //         newFigmaScreens.NotesScreenVersion,
-                        //       when: () => {},
-                        //       isWorkflows: true,
-                        //       isWorkflowsAdd: true,
-                        //       sono: sono,
-                        //       i: item,
-                        //       customerName: 'WorkflowStep',
-                        //       addNoteForStepSoftReload:
-                        //         addNoteForStepSoftReload,
-                        //     },
-
-                        //     navigation: navigation,
-                        //   });
-                        //   setNoteState(false);
-                        // }}
-                      >
+                        onPress={() => handleNoteModalToggle(item)}>
                         <View style={ChildrenworkflowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
@@ -4915,34 +4514,7 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
-                              flag: false, // Add flag: true to params
-                              isDetailsNotes: true,
-                              navigateTwoStop: true,
-                              handleDetailsSelectedNoteId: null,
-                              newFigmaScreens:
-                                newFigmaScreens.NotesScreenVersion,
-                              when: () => {},
-                              isWorkflows: true,
-                              sono: sono,
-                              i: item,
-                              // sono: item?.notes
-                              //   ?.workorder_workflow_step_notes[0]?.wrk_ord_nbr,
-                              customerName: 'WorkflowStep',
-                              editNoteForStepSoftReload:
-                                editNoteForStepSoftReload,
-                            },
-
-                            navigation: navigation,
-                          });
-                          setNoteState(true);
-                        }}>
+                        onPress={() => handleNoteEditPress(item)}>
                         <View style={ChildrenworkflowStyles.editIconView2}>
                           <Image
                             source={
@@ -5039,7 +4611,7 @@ const ChildrenSerisSteps = ({
                       // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
+                        params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -5050,6 +4622,8 @@ const ChildrenSerisSteps = ({
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
                       />
                     )}
                   />
@@ -5303,7 +4877,7 @@ const ChildrenSerisSteps = ({
                             // />
                             <WorkflowNoteItem
                               item={obj}
-                              // params={route.params}
+                              params={route.params}
                               action={false}
                               refresh={isFocused}
                               selectedNoteId={selectedNoteId2}
@@ -5316,6 +4890,8 @@ const ChildrenSerisSteps = ({
                               editNoteForStepSoftReload={
                                 editNoteForStepSoftReload
                               }
+                              sono={sono}
+                              isEdited={true}
                             />
                           )}
                         />
@@ -5545,6 +5121,34 @@ const ChildrenSerisSteps = ({
 
           setEndDateModalIsVisible(false);
         }}
+      />
+
+      <AddEditNoteNewModal
+        // propsNote={() => setAddEditNoteModal(false)}
+        // props3={AddEditNoteModal}
+        // params={addEditNoteParams}
+        // flag={true}
+        isEdited={localdbnotes?.length === 0 ? false : true}
+        NoteModalVisible={isNoteModalVisible}
+        route={route}
+        params={route.params}
+        item={selectedWorkflowstepItem}
+        flag={false} // Add flag: true to params
+        isDetailsNotes={true}
+        navigateTwoStop={true}
+        handleDetailsSelectedNoteId={null}
+        newFigmaScreens={newFigmaScreens.NotesScreenVersion}
+        when={() => {}}
+        isWorkflows={true}
+        isWorkflowsAdd={localdbnotes?.length === 0 ? true : false}
+        sono={sono}
+        i={item}
+        customerName={'WorkflowStep'}
+        addNoteForStepSoftReload={addNoteForStepSoftReload}
+        selectedWorkflowstepItem={selectedWorkflowstepItem}
+        handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        editNoteForStepSoftReload={editNoteForStepSoftReload}
+        // handleNoteModal={toggleModal}
       />
     </View>
   );

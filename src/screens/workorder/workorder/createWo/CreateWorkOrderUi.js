@@ -1814,19 +1814,24 @@ WHERE wo.work_order_id = ?`,
                                             ? customerContact?.name
                                             : `${customerContact.first_name} ${customerContact.last_name}`}
                                         </Text>
-                                        <Text
-                                          style={CreateWoUiStyles.headingPhoneText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.telephone}
-                                        </Text>
-                                        <Text
-                                          numberOfLines={1}
-                                          style={CreateWoUiStyles.headingEmailText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.email}
-                                        </Text>
+                                        {customerContact?.telephone && (
+                                          <Text
+                                            style={CreateWoUiStyles.headingPhoneText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.telephone}
+                                          </Text>
+                                        )}
+
+                                        {customerContact?.email && (
+                                          <Text
+                                            numberOfLines={1}
+                                            style={CreateWoUiStyles.headingEmailText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.email}
+                                          </Text>
+                                        )}
                                       </View>
                                     </View>
                                     <View
@@ -1885,24 +1890,23 @@ WHERE wo.work_order_id = ?`,
                                     {item?.name}
                                   </Text>
                                 )}
-                                <View style={{marginBottom: 5, marginLeft: 3}}>
-                                  {item?.required === true ? (
-                                    <View style={CreateWoUiStyles.MarginProp}>
-                                      <Text
-                                        style={CreateWoUiStyles.StarMandate}>
-                                        *
-                                      </Text>
-                                    </View>
-                                  ) : (
-                                    <View>
-                                      <Text>{'   '}</Text>
-                                    </View>
-                                  )}
-                                </View>
                               </View>
                             </View>
                             <View>
                               <Text>:</Text>
+                            </View>
+                            <View style={{marginBottom: 5, marginLeft: 3}}>
+                              {item?.required === true ? (
+                                <View style={CreateWoUiStyles.MarginProp}>
+                                  <Text style={CreateWoUiStyles.StarMandate}>
+                                    *
+                                  </Text>
+                                </View>
+                              ) : (
+                                <View>
+                                  <Text>{'   '}</Text>
+                                </View>
+                              )}
                             </View>
                             <View>
                               {item?.name && (

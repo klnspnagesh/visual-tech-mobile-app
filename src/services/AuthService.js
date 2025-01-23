@@ -143,36 +143,36 @@ export const loginUserDataAsync = async () => {
   } catch (error) {}
 };
 
-export const refreshWorkOrdersAsync = async (techId, loginDate) => {
-  const token = await getUserFromStorageAsync(TOKEN);
+// export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+//   const token = await getUserFromStorageAsync(TOKEN);
 
-  try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    }).fetch(
-      APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      },
-      JSON.stringify({
-        TechCode: techId,
-        TechDate: loginDate,
-      }),
-    );
+//   try {
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     }).fetch(
+//       APIMETHODS.POST,
+//       `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+//       {
+//         'Content-Type': CONTENT_TYPE,
+//         Accept: ACCEPT,
+//         Authorization: `Bearer ${token}`,
+//       },
+//       JSON.stringify({
+//         TechCode: techId,
+//         TechDate: loginDate,
+//       }),
+//     );
 
-    let resJson = await res.json(); // Parse JSON
+//     let resJson = await res.json(); // Parse JSON
 
-    resJson = JSON.parse(resJson);
+//     resJson = JSON.parse(resJson);
 
-    return resJson.data;
-  } catch (err) {
-    console.error(err, 'Error'); // Log the error
-    return {success: false, error: err.message}; // Provide a clear response for errors
-  }
-};
+//     return resJson.data;
+//   } catch (err) {
+//     console.error(err, 'Error'); // Log the error
+//     return {success: false, error: err.message}; // Provide a clear response for errors
+//   }
+// };
 
 export const resetPasswordApi = async (email, newName) => {
   try {
@@ -263,9 +263,11 @@ export const resetPasswordApi = async (email, newName) => {
 // };
 
 export const forgetPasswordAPI = async userEmail => {
-  const url = 'https://vtapi-dev.azurewebsites.net/auth/forgetPassword';
+  const url = DEV_NINEPACK_URL + `/auth/forgotPassword`;
   const headers = {'Content-Type': 'application/json'};
-  const body = JSON.stringify({user_email: userEmail.toLowerCase()});
+  const body = JSON.stringify({
+    email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+  });
 
   try {
     const response = await fetch(url, {
@@ -273,13 +275,14 @@ export const forgetPasswordAPI = async userEmail => {
       headers,
       body,
     });
-
     if (!response.ok) {
-      throw new Error('Invalid email. User data not found in the database.');
+      throw new Error('Invalid Username or Email or Phone number!');
     }
 
-    return await response.json();
+    const data = await response.json();
+    return data;
   } catch (error) {
+    console.error('Error:', error);
     throw error;
   }
 };
@@ -472,7 +475,39 @@ export const getmaintenanceData = async () => {
     const responseData = await response.json(); // Parse response data
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
-    throw error; // Propagate the error
+    throw error;
+  }
+};
+
+//added newly
+export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      },
+      JSON.stringify({
+        TechCode: techId,
+        TechDate: loginDate,
+      }),
+    );
+
+    let resJson = await res.json(); // Parse JSON
+
+    resJson = JSON.parse(resJson);
+
+    return resJson.data;
+  } catch (err) {
+    console.error(err, 'Error'); // Log the error
+    return {success: false, error: err.message}; // Provide a clear response for errors
   }
 };
 

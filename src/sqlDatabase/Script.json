@@ -57,7 +57,7 @@
 
     "CREATE TABLE IF NOT EXISTS status(sponsor_id INTEGER,status_id INTEGER PRIMARY KEY,status character varying(250))",
 
-    "CREATE TABLE IF NOT EXISTS call_type(sponsor_id INTEGER,call_type_code character varying(20),call_type_description character varying(100),call_type_id INTEGER PRIMARY KEY)",
+    "CREATE TABLE IF NOT EXISTS call_type(sponsor_id INTEGER,call_type_code character varying(20),call_type_name character varying(100),call_type_id INTEGER PRIMARY KEY)",
 
     "CREATE TABLE IF NOT EXISTS work_order_type(sponsor_id INTEGER,work_order_type_code character varying(20),work_order_type_description character varying(100),work_order_type_id INTEGER PRIMARY KEY)",
 

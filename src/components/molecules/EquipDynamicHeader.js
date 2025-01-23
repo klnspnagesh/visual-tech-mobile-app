@@ -24,6 +24,7 @@ import {
 import {
   CREATEEQUIPMENT,
   ENTERPIN,
+  DocumentPickerTabs,
   Status,
   TOP_TABS_NAVIGATION,
   Varaitions,
@@ -32,6 +33,7 @@ import {
   WORK_FLOW,
   equipement_type,
   equipmentHeader_values,
+  notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import SoStatusModal from './SoStatusModal';
@@ -50,10 +52,33 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
+import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import CameraModal from '../../screens/workflow/CameraModal';
+import VideoModal from '../../screens/workflow/VideoModal';
+import {compressImagefun} from '../organisms/CompressFunction';
+import {RNCamera} from 'react-native-camera';
+import {EventRegister} from 'react-native-event-listeners';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import useIsConnected from '../atoms/useIsConnected';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {Video} from 'react-native-compressor';
+import RNFS from 'react-native-fs';
 
-const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+const EquipDynamicHeader = ({
+  route,
+  navigation,
+  title,
+  onSave,
+  scrName,
+  libraryProp,
+}) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+
+  const [attachpickerRoute, setattachpickerRoute] = React.useState({
+    params: {sono: route?.params?.id, eqptId: route?.params?.equipmentId},
+  });
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route?.params?.status,
@@ -68,11 +93,25 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
+
+  const [RecVideo, setRecVideo] = React.useState(false);
+
+  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
+  const [videoModalVisible, setvideoModalVisible] = React.useState(false);
+
+  const [cameraSwitch, setcameraSwitch] = React.useState(false);
+  const [videoSwitch, setVideoSwitch] = React.useState(false);
+
   const isFocused = useIsFocused();
-  const uuid = Uuid();
+
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
+
+  const uuid_id = Uuid();
+  const isConnected = useIsConnected();
   const getEquipType = value => {
     return equipement_type?.find(item => item.equipment_type_id === value)
       ?.equipment_type_name;
@@ -81,6 +120,13 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const getColor = () => {
     return getStatusColor(prevStatus);
   };
+
+  React.useEffect(() => {
+    let routeObj = {
+      params: {sono: route?.params?.id, eqptId: route?.params?.equipmentId},
+    };
+    setattachpickerRoute(routeObj);
+  }, [route]);
 
   const handlePinManager = async () => {
     const hasPinApp = await hasUserSetPinCode();
@@ -136,6 +182,69 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         type: 'Edit',
       },
     });
+  };
+
+  const Submit = async camera => {
+    if (camera) {
+      try {
+        setRecVideo(!RecVideo);
+        const options = {
+          maxFileSize: 20 * 1024 * 1024,
+          quality: RNCamera.Constants.VideoQuality['480p'],
+        };
+        const {uri} = await camera.current.recordAsync(options);
+
+        const fileInfo = await RNFS.stat(uri);
+        const fileSizeInBytes = fileInfo.size;
+
+        if (fileSizeInBytes > options.maxFileSize) {
+          Alert.alert(
+            'File Size Exceeded',
+            'Video file size exceeds the limit. Please record a shorter video.',
+            [{text: 'OK', onPress: () => setRecVideo(false)}],
+          );
+          return;
+        }
+
+        const base64Original = await RNFS.readFile(uri, 'base64');
+        const compressedUri = await Video.compress(uri, {
+          compressionMethod: 'manual',
+          // maxSize: 1080,
+        });
+
+        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+
+        const data = {
+          base64Original: base64Original,
+          base64Compressed: base64Compressed,
+          base64: base64Original,
+          uri: uri,
+        };
+
+        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+
+        // if (res) {
+        //   setvideoModalVisible(false);
+        // }
+        //Commented code required
+        // VESDK.openEditor(uri)
+        //   .then(async result => {
+        //     try {
+        //       setPhotoObj(result);
+        //       setvideoModalVisible(false);
+        //     } catch (error) {
+        //       setPhotoObj({});
+        //       setVideoObj({});
+        //       setcameraModalVisible(false);
+        //     }
+        //   })
+        //   .catch(error => {});
+      } catch (error) {}
+    }
+  };
+  const Stop = camera => {
+    setRecVideo(!RecVideo);
+    camera.current.stopRecording();
   };
 
   // const handleBackButton = () => {
@@ -305,38 +414,294 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       navigation.goBack();
     }
   };
+
+  const handleAttachModal = () => {
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const handleTakeaPhoto = () => {
+    setcameraModalVisible(!cameraModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const handleTakeaVideo = () => {
+    setvideoModalVisible(!videoModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
+    EventRegister.emit('EventListener for Equipment Library add', inpObj);
+    setSelectedDocPickerModalVisible(false);
+    // handleWorkFlowHeaderModal();
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
+    await PostAttachMediaAsync(inpObj);
+  };
+
+  const handlenoteImageFun = async (
+    img,
+    // item,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    // const res = await getWorkOrderAttachments(route.sono);
+    // // item?.attachment_list?.push(img);
+    // setWorkOrderAttachments(item?.attachment_list);
+    // item.resallowAttachment = true;
+    // setContentState(true);
+
+    executeInBackground(
+      {},
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+
+    // setcameraModalVisible(false);
+  };
+
+  const executeInBackground = async (
+    {},
+    inpObj,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    try {
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      // handleWorkFlowHeaderModal();
+      EventRegister.emit('EventListener for Equipment Library add', inpObj);
+      // let localAttachFun = await insertattachmentlistFn(
+      //   {},
+      //   inpObj,
+      //   localfileattachmentscompressed,
+      //   localfileattachmentsoriginal,
+      //   conpanyId,
+      // );
+
+      const res = await PostAttachMediaAsync(inpObj);
+
+      // if (checkStepRules(item)) {
+      //   updateStepComplete(item?.workorder_step_id, false);
+      //   item.step_complete = 1;
+      // }
+
+      if (res.success) {
+        // setcameraModalVisible(false);
+        // setvideoModalVisible(false);
+        // handleWorkFlowHeaderModal();
+
+        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
+        // const base64forpathUrl = await ReadFilesFromLocalStorage(
+        //   localAttachFun.path_url,
+        // );
+        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+        //   localAttachFun.original_path_url,
+        // );
+
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const takePicture = async function (camera) {
+    // setLoading(true);
+
+    // const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: true, fixOrientation: true};
+    const data = await camera.takePictureAsync(options);
+
+    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
+    //  let metaDataaa = await getImageMetaData(data.uri);
+
+    const base64Compressed = await compressImagefun(data.uri);
+
+    const reqBody = {
+      ...data,
+      base64Original: data.base64,
+      base64Compressed: base64Compressed?.base64,
+      uri: data.uri,
+    };
+
+    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+
+    setcameraModalVisible(false);
+  };
+
+  const PostAttachmentMedia = async (data, type) => {
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+
+    const conpanyId = await getUserFromStorageAsync('companyId');
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: uuid_id + '_' + imageObj.fileName,
+      content: imageObj.base64,
+      work_order_id: route?.params?.id,
+      reference_id: route?.params?.equipmentId,
+      reference_type: notesTagsTypes.equipment,
+      uuid_uuid: uuid_id,
+      isConnected: isConnected,
+      id: uuid_id,
+    };
+
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
+    );
+
+    let attachmentData = {
+      ...inpObj,
+      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+      'thumbnail-name': inpObj.filename,
+      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+      attachment_name: inpObj.filename,
+      file_path: localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
+
+    handlenoteImageFun(
+      attachmentData,
+      // item,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+    // Execute in background
+  };
+
+  const switchCameraFun = () => {
+    setcameraSwitch(!cameraSwitch);
+  };
+  const switchVideoFun = () => {
+    setVideoSwitch(!videoSwitch);
+  };
+
   return (
-    <View style={{width: '100%'}}>
-      <View style={styles.threeViews(orientation)}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity onPress={handleBackButton}>
-            <Image
-              source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backButtonIcon(iconSize)}
-            />
-          </TouchableOpacity>
+    <SafeAreaView style={{width: '100%'}}>
+      <View style={{width: '100%'}}>
+        <View style={styles.threeViews(orientation)}>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity onPress={handleBackButton}>
+              <Image
+                source={require('../../assets/Images/BackArrow.png')}
+                style={styles.backButtonIcon(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.titleView}>
+            <Text style={styles.titleColor(fontSize)}>
+              {route?.params?.equipmentName
+                ? route?.params?.equipmentName
+                : 'Equipment'}
+            </Text>
+          </View>
+
+          <View style={styles.cameraIcon}>
+            <View>
+              {route?.params?.status !== 'Completed' && scrName && (
+                <TouchableOpacity
+                  onPress={handleCreateButton}
+                  style={styles.rightIcon}>
+                  <Image
+                    source={require('../../assets/Images/EditIcon.png')}
+                    style={styles.editIconStyle(iconSize)}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+            <View>
+              {libraryProp && (
+                <TouchableOpacity onPress={handleAttachModal}>
+                  {/* <Text>hiii</Text> */}
+                  <Image
+                    source={require('../../assets/Images/image_add_overlay.png')}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      resizeMode: 'contain',
+                    }}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
         </View>
 
-        <View style={styles.titleView}>
-          <Text style={styles.titleColor(fontSize)}>
-            {route?.params?.equipmentName
-              ? route?.params?.equipmentName
-              : 'Equipment'}
+        <View style={styles.eqinfoDetails}>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+            {route?.customerName ||
+              route?.params?.route?.customerName ||
+              route?.custName ||
+              custNameFromdb?.name ||
+              route?.params?.custName}
           </Text>
         </View>
 
-        <View style={styles.cameraIcon}>
-          {route?.params?.status !== 'Completed' && scrName && (
-            <TouchableOpacity
-              onPress={handleCreateButton}
-              style={styles.rightIcon}>
-              <Image
-                source={require('../../assets/Images/EditIcon.png')}
-                style={styles.editIconStyle(iconSize)}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
+        <View style={[styles.bottomLine]} />
+        <WorkFlowHeaderModal
+          handleWorkFlowHeaderModal={() =>
+            setWorkFlowsHeaderModalVisable(false)
+          }
+          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+        />
+        <DetailHeaderModal
+          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+          isFocused={isFocused}
+        />
+        <WorkFlowFilterModal
+          modalVisible={filterHeaderModalVisable}
+          handleModal={() => setFilterHeaderModalVisable(false)}
+          navigation={navigation}
+        />
+        <LibraryFilterModal
+          ModalVisible={() => setLibraryHeaderModalVisable(false)}
+          handleModal={libraryHeaderModalVisable}
+          navigation={navigation}
+        />
       </View>
       <View style={styles.eqinfoDetails}>
         <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
@@ -380,7 +745,38 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-    </View>
+
+      <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={attachpickerRoute}
+        selectedStep={route?.params}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
+      />
+
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        navigation={navigation}
+        route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+      />
+      <VideoModal
+        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoCloseModal={videoModalVisible}
+        navigation={navigation}
+        route={route}
+        takeVideo={RecVideo === true ? Stop : Submit}
+        RecVideo={RecVideo}
+        switchCameraFun={switchVideoFun}
+        cameraFlip={videoSwitch}
+      />
+    </SafeAreaView>
   );
 };
 export default EquipDynamicHeader;
@@ -442,6 +838,7 @@ const styles = StyleSheet.create({
     //     ? (WINDOWWIDTH * 70) / 100
     //     : (WINDOWHEIGHT * 80) / 100,
     width: '100%',
+
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     // alignItems: 'center',

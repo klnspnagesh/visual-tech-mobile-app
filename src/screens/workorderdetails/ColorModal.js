@@ -23,6 +23,7 @@ import {
   ModalPositions,
   SearchDimensions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -35,7 +36,8 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-
+import Icon from 'react-native-vector-icons/Ionicons';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -86,6 +88,10 @@ const ColorModal = ({
   };
 
   const handleSaveColor = async () => {
+    if (title && title.trim() == '') {
+      return;
+    }
+
     setIsTagSaving(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const uuid = await generateUuid();
@@ -437,7 +443,7 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginTop: 2,
+    // paddingVertical: 10,
     // marginBottom: 5,
   },
   saveButton: {

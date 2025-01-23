@@ -171,10 +171,19 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
             }}>
             <View style={{flexDirection: 'row'}}>
               <View>
-                <Image
-                  source={CONTACT_USER}
-                  style={styles.contactUser(iconSize)}
-                />
+                {item?.picture && item?.picture?.includes('base64') ? (
+                  <Image
+                    source={{
+                      uri: item?.picture,
+                    }}
+                    style={styles.contactUserPic(iconSize)}
+                  />
+                ) : (
+                  <Image
+                    source={CONTACT_USER}
+                    style={styles.contactUser(iconSize)}
+                  />
+                )}
               </View>
               <View
                 style={{
@@ -186,12 +195,17 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
                     ? item?.name
                     : `${item.first_name} ${item.last_name}`}
                 </Text>
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {item.telephone}
-                </Text>
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {item.email}
-                </Text>
+                {item?.telephone && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {item.telephone}
+                  </Text>
+                )}
+
+                {item?.email && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {item.email}
+                  </Text>
+                )}
               </View>
             </View>
           </View>
@@ -299,6 +313,11 @@ const styles = StyleSheet.create({
   contactUser: iconSize => ({
     height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
     width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+  }),
+  contactUserPic: iconSize => ({
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
   }),
   secondView: {
     display: 'flex',

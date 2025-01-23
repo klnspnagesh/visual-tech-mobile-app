@@ -126,18 +126,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // };
 
   const handlePinManager = async () => {
-    try {
-      const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
-      if (storedPassCode?.length > 0) {
-        ModalVisible();
-        LogoutNavigation({
-          to: Strings.AUTHPAGE,
-          params: storedPassCode,
-          navigation: navigation,
-        });
-      }
-    } catch (error) {
-      console.error('An error occurred in handlePinManager:', error);
+    const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
+
+    if (storedPassCode?.length > 0) {
+      ModalVisible();
+
+      LogoutNavigation({
+        to: Strings.AUTHPAGE,
+        params: storedPassCode,
+        navigation: navigation,
+      });
     }
   };
 
@@ -303,7 +301,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                           styles.firstView,
                           transData.length > 0
                             ? {backgroundColor: '#ffcccb'}
-                            : {backgroundColor: '#CAF7B7'},
+                            : {backgroundColor: '#ffffff'},
                         ]}>
                         {/* place a icon to show green or red such transaction syc status */}
                         <CustomText
@@ -348,7 +346,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 20-01-2025 Final
+                    App Version : 23-01-2025 Final
                   </Text>
                 </View>
               </View>

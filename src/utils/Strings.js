@@ -505,7 +505,7 @@ export default {
   CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
   PASSWORDS_MISMATCH: 'Passwords do not match.',
   CONFIRM_NEW_PASSWORD: 'Confirm Password is Required',
-  REQUIRED_FIELDS: 'Please Enter All Required Fields!',
+  REQUIRED_FIELDS: 'Please Enter Username or Email or Phone number',
   VALID_EMAIL: 'Please enter a valid email address',
   VALID_USERNAME: 'Please enter a valid username',
 };

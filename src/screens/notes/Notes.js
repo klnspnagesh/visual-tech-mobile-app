@@ -42,6 +42,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import AddEditNoteNewModal from './AddEditNoteNewModal';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -79,6 +80,7 @@ const Notes = ({route, navigation}) => {
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
   // const [allnoteList, setallNoteList] = React.useState([]);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -90,6 +92,9 @@ const Notes = ({route, navigation}) => {
     setNotesSearchModalVisible(false);
   };
 
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
@@ -436,47 +441,7 @@ const Notes = ({route, navigation}) => {
           <TouchableOpacity
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
-              // SubNavigation({
-              //   to: ADDEDITNOTE,
-              //   params: {
-              //     ...route?.params,
-              //     work_order_workflow_id,
-              //     workorder_step_id,
-              //     flag: true,
-              //     action: action,
-              //     isWorkflowsAdd: true,
-              //     newFigmaScreens: true,
-              //   }, // Add flag: true to params
-              //   navigation: navigation,
-              // });
-
-              SubNavigation({
-                to: ADDEDITNOTE,
-                params: {
-                  sono: sono,
-                  jobStatus: jobStatus,
-                  interfacenumber: sono,
-                  custNo: custNo,
-                  customerName: route?.params?.custItem?.Customer?.name
-                    ? route?.params?.custItem?.Customer?.name
-                    : customerName,
-                  // work_order_workflow_id: 0,
-                  // workorder_step_id: 0,
-                  isDetailsNotes: isDetailsNotes,
-                  action: Strings.WORKORDERNOTE,
-                  flag: true,
-                  isCustomerNotes: isCustomerNotes,
-                  isWorkflowsAdd: true,
-                  newFigmaScreens: true,
-                  isdetailsDel: true,
-                  handleinstantNotePush: handleinstantNotePush,
-                  isEdited: false,
-                  identifier: isCustomerNotes,
-                  // custnotes: true,
-                  handleCustomerSelectedNoteId: handleCustSelectedNoteId,
-                },
-                navigation: navigation,
-              });
+              setNoteModalVisible(!isNoteModalVisible); // Open modal
             }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <Icon
@@ -568,6 +533,7 @@ const Notes = ({route, navigation}) => {
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
               isDetailsNotes={isDetailsNotes}
+              isEdited={true}
               // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
               handleCustomerSelectedNoteId={handleCustSelectedNoteId}
               numberOfLinesTwo={false}
@@ -595,6 +561,40 @@ const Notes = ({route, navigation}) => {
         iconPosition={iconPosition}
         screenName={action}
       />
+
+      <AddEditNoteNewModal
+        // propsNote={() => setAddEditNoteModal(false)}
+        // props3={AddEditNoteModal}
+        // params={addEditNoteParams}
+        // flag={true}
+        NoteModalVisible={isNoteModalVisible}
+        // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        handleNoteModal={toggleModal}
+        sono={sono}
+        jobStatus={jobStatus}
+        interfacenumber={sono}
+        custNo={custNo}
+        customerName={
+          route?.params?.custItem?.Customer?.name
+            ? route?.params?.custItem?.Customer?.name
+            : customerName
+        }
+        // work_order_workflow_id: 0,
+        // workorder_step_id: 0,
+
+        action={Strings.WORKORDERNOTE}
+        flag={true}
+        isCustomerNotes={isCustomerNotes}
+        isWorkflowsAdd={true}
+        newFigmaScreens={true}
+        isdetailsDel={true}
+        handleinstantNotePush={handleinstantNotePush}
+        isEdited={false}
+        identifier={isCustomerNotes}
+        isDetailsNotes={isDetailsNotes}
+        // custnotes: true,
+        handleCustomerSelectedNoteId={handleCustSelectedNoteId}
+      />
     </SafeAreaView>
   );
 };
@@ -603,7 +603,7 @@ export default Notes;
 
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
-    // width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 80) / 100,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,
