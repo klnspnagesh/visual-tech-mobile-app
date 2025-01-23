@@ -57,6 +57,7 @@ import {
 import AIModal from '../../../../components/AIModal/AIModal';
 
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import Colors from '../../../../utils/Colors';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -1049,6 +1050,7 @@ WHERE wo.work_order_id = ?`,
                                   placeholder={
                                     createworkorderUI_keys.Select_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   value={String(customername)}
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -1100,12 +1102,13 @@ WHERE wo.work_order_id = ?`,
                                     fontSize,
                                     orientation,
                                   ),
-                                  {height: inputnameHeights},
+                                  {height: inputnameHeights, paddingTop: 10},
                                 ]}
                                 multiline={true}
                                 placeholder={
                                   createworkorderUI_keys.Name_Placeholder
                                 }
+                                placeholderTextColor={Colors.black}
                                 value={workOrderData?.name}
                                 maxLength={500}
                                 onChangeText={text => {
@@ -1156,11 +1159,12 @@ WHERE wo.work_order_id = ?`,
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    CreateWoUiStyles.textInput,
+                                    {paddingTop: 10},
                                   ]}
                                   placeholder={
                                     createworkorderUI_keys.Address_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   editable={false}
                                   multiline={true}
                                   value={String(workOrderData.address)}
@@ -1210,6 +1214,7 @@ WHERE wo.work_order_id = ?`,
                                   placeholder={
                                     createworkorderUI_keys.customer_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   value={convertToDateFormat(
                                     workOrderData.scheduled,
                                   )}
@@ -1261,6 +1266,7 @@ WHERE wo.work_order_id = ?`,
                                   placeholder={
                                     createworkorderUI_keys.Time_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   value={convertTo12HourFormat(
                                     workOrderData.scheduled_time,
                                   )}
@@ -1537,13 +1543,14 @@ WHERE wo.work_order_id = ?`,
                                 // ref={inputRef}
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                  {height: inputHeights},
+                                  {height: inputHeights, paddingTop: 10},
                                 ]}
                                 maxLength={2000}
                                 multiline={true}
                                 placeholder={
                                   createworkorderUI_keys.Description_Placeholder
                                 }
+                                placeholderTextColor={Colors.black}
                                 value={String(workOrderData?.description)}
                                 onChangeText={text => {
                                   setWorkOrderData({
@@ -1593,10 +1600,12 @@ WHERE wo.work_order_id = ?`,
                                 maxLength={20}
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                  {paddingTop: 10},
                                 ]}
                                 placeholder={
                                   createworkorderUI_keys.Reason_Placeholder
                                 }
+                                placeholderTextColor={Colors.black}
                                 value={String(workOrderData?.reason)}
                                 onChangeText={text => {
                                   setWorkOrderData({
@@ -1642,6 +1651,7 @@ WHERE wo.work_order_id = ?`,
                                     ),
                                     {
                                       height: inputHeight,
+                                      paddingTop: 10,
                                     }, // Dynamic height
                                   ]}
                                   // style={[
@@ -1652,6 +1662,7 @@ WHERE wo.work_order_id = ?`,
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
                                   }
+                                  placeholderTextColor={Colors.black}
                                   value={Technicianname}
                                   onContentSizeChange={e => {
                                     if (Technicianname.length > 0) {
@@ -1924,6 +1935,7 @@ WHERE wo.work_order_id = ?`,
                                           CreateWoUiStyles.custEquipNbrInput(
                                             fontSize,
                                           ),
+                                          {paddingTop: 10},
                                         ]}
                                         placeholder={
                                           item.control_type === 'numeric'
@@ -1936,6 +1948,7 @@ WHERE wo.work_order_id = ?`,
                                             ? 'Select Date'
                                             : 'Enter Value'
                                         }
+                                        placeholderTextColor={Colors.black}
                                         keyboardType={
                                           item.control_type === 'numeric'
                                             ? 'numeric'
