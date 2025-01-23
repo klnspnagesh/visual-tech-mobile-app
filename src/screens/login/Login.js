@@ -207,7 +207,7 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0, // internetConnection ? companyId : storedCompanyId,
         );
-
+        console.log(res, 'lineakjsdajshgsjadhg');
         if (internetConnection) {
           const timestamp = Date.now();
           const Logindate = new Date();
@@ -218,11 +218,11 @@ const Login = ({navigation, EsLintIssues}) => {
           //   .format('YYYY-MM-DD HH:mm:ss'); // Desired format
 
           const formattedLoginDate = moment(Logindate)
-            // .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
-            // .format('YYYY-MM-DD HH:mm:ss'); // Desired format
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ssZ');
+            // .utcOffset('+05:30') // Parse the input as IST
+            .utc() // Convert to UTC
+            .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
+          console.log(formattedLoginDate, 'line237');
           await saveUserInLocalStorageAsync(
             formattedLoginDate,
             Strings.FORMATTEDLOGINDATE,

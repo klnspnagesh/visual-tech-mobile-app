@@ -38,7 +38,19 @@ import InternetConnectionCheck from '../../../../components/molecules/InternetCo
 import DbContact, {
   DbContactSave,
 } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
-import {getContactList} from '../../../../services/CreateWoService';
+import {
+  parsePhoneNumberFromString,
+  isValidPhoneNumber,
+  isPossiblePhoneNumber,
+  getCountryCallingCode,
+} from 'libphonenumber-js';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import AttachPickerContactModal from '../modals/AttachPickerContactModal';
+import CameraModal from '../../../workflow/CameraModal';
+import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
+import {compressImagefun} from '../../../../components/organisms/CompressFunction';
+import {DocumentPickerTabs} from '../../../../utils/constants';
+import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 // import DocumentPicker from 'react-native-document-picker';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -71,6 +83,14 @@ const CreateContactModal = ({
     EmailErr: false,
     descriptionErr: false,
   });
+  const [countryCode, setCountryCode] = useState(1);
+  const [country, setCountry] = useState('US');
+  const [formattedNumber, setFormattedNumber] = useState('');
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
+  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
+  const [cameraSwitch, setcameraSwitch] = React.useState(false);
+  const [thumbnail, setThumbnail] = React.useState(false);
 
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
@@ -109,7 +129,57 @@ const CreateContactModal = ({
     }
   };
 
+  const countryNameToCodeMap = {
+    Canada: 'CA',
+    India: 'IN',
+    USA: 'US',
+    UK: 'GB',
+    Australia: 'AU',
+    Brazil: 'BR',
+    China: 'CN',
+    France: 'FR',
+    Germany: 'DE',
+    Italy: 'IT',
+    Japan: 'JP',
+    Mexico: 'MX',
+    Russia: 'RU',
+    'South Africa': 'ZA',
+    Spain: 'ES',
+    'United Arab Emirates': 'AE',
+  };
+
   const handlePhNum = text => {
+    const rawNumber = text.replace(/[^\d+]/g, ''); // Strip non-numeric characters, except '+' for the country code.
+
+    try {
+      const parsedNumber = parsePhoneNumberFromString(
+        rawNumber,
+        countryNameToCodeMap[country],
+      ); // Default country as 'US' (can be dynamic)
+
+      const isValid = isValidPhoneNumber(parsedNumber.number);
+      if (parsedNumber && isValid) {
+        let formatted = parsedNumber.formatInternational(); // Format the phone number to international format
+
+        // Split the formatted number by the first space into country code and local number
+        const [countryCode, ...localNumberParts] = formatted.split(' ');
+
+        // Join the local number parts back into a single string (e.g., "170 12 34567585")
+        let localNumber = localNumberParts.join(' ');
+
+        // Replace spaces with hyphens in the local number part only
+        localNumber = localNumber.replace(/\s+/g, '-'); // Replace spaces with hyphens
+
+        // Combine the country code with the formatted local number
+        // let formattedNumber = `${localNumber}`;
+        setFormattedNumber(localNumber); // If invalid, just set the raw number
+      } else {
+        setFormattedNumber(rawNumber); // If invalid, just set the raw number
+      }
+    } catch (e) {
+      setFormattedNumber(rawNumber); // If error occurs, just set the raw number
+    }
+
     setPhNum(text);
     if (text) {
       setvalidationErrors(prev => ({
@@ -164,31 +234,19 @@ const CreateContactModal = ({
       }));
     }
 
-    if (description.trim() === '') {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        descriptionErr: false,
-      }));
-    }
-
-    if (!phoneRegex.test(phNum.trim())) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: true,
-      }));
-      isValid = false;
-    } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: false,
-      }));
-    }
+    // if (description.trim() === '') {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     descriptionErr: true,
+    //   }));
+    //   isValid = false;
+    // }
+    // else {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     descriptionErr: false,
+    //   }));
+    // }
 
     // if (!phoneRegex.test(phNum.trim())) {
     //   setvalidationErrors(prev => ({
@@ -203,16 +261,33 @@ const CreateContactModal = ({
     //   }));
     // }
 
-    // Validate Email
-    if (!emailRegex.test(email.trim())) {
+    // // Validate Email
+    // if (!emailRegex.test(email.trim())) {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     EmailErr: true,
+    //   }));
+    //   isValid = false;
+    // } else {
+    //   setvalidationErrors(prev => ({
+    //     ...prev,
+    //     EmailErr: false,
+    //   }));
+    // }
+
+    const isPhoneValid = phoneRegex.test(phNum.trim());
+    const isEmailValid = emailRegex.test(email.trim());
+    if (!isPhoneValid && !isEmailValid) {
       setvalidationErrors(prev => ({
         ...prev,
-        EmailErr: true,
+        PhoneErr: !isPhoneValid,
+        EmailErr: !isEmailValid,
       }));
       isValid = false;
     } else {
       setvalidationErrors(prev => ({
         ...prev,
+        PhoneErr: false,
         EmailErr: false,
       }));
     }
@@ -241,12 +316,16 @@ const CreateContactModal = ({
       setPhNum(editData.telephone ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
+      setFormattedNumber(editData.telephone ?? '');
+      setThumbnail(editData?.picture ?? '');
     } else {
       setFirstName('');
       setLastName('');
       setPhNum('');
       setEmail('');
       setdescription('');
+      setFormattedNumber('');
+      setThumbnail('');
     }
   }, [editData]);
 
@@ -269,7 +348,7 @@ const CreateContactModal = ({
       note: `${description}`,
       telephone_2: '',
       country: '',
-      picture: '',
+      picture: `${thumbnail}`,
       contacts_additional_fields: {},
     };
 
@@ -344,6 +423,8 @@ const CreateContactModal = ({
       setPhNum(editData?.telephone);
       setEmail(editData?.email);
       setdescription(editData?.note);
+      setFormattedNumber(editData?.telephone);
+      setThumbnail(editData?.picture);
     }
   }, [
     editContactModal,
@@ -353,6 +434,38 @@ const CreateContactModal = ({
     editData?.email,
     editData?.note,
   ]);
+
+  useEffect(() => {
+    getSpecificUserDetails();
+  }, []);
+
+  const getSpecificUserDetails = () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM sponsor where sponsor_id =?',
+        [1],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+            const userCountry = techDetails[0].country; // Full country name like 'Canada', 'India', etc.
+            setCountry(userCountry);
+            // Get the ISO country code from the mapping
+            const countryCode = countryNameToCodeMap[userCountry];
+            if (countryCode) {
+              const callingCode = getCountryCallingCode(countryCode); // Retrieve calling code dynamically
+              setCountryCode(callingCode);
+            } else {
+              console.error(`No mapping found for country: ${userCountry}`);
+            }
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  };
 
   const resetFields = () => {
     setFirstName('');
@@ -367,6 +480,82 @@ const CreateContactModal = ({
       EmailErr: false,
       descriptionErr: false,
     });
+    setFormattedNumber('');
+    setThumbnail('');
+  };
+
+  const handleimgChange = async img => {
+    setThumbnail(img?.thumbnail);
+    setSelectedDocPickerModalVisible(false);
+  };
+
+  const PostAttachmentMedia = async (data, type) => {
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+    const conpanyId = await getUserFromStorageAsync('companyId');
+
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: imageObj.fileName,
+      content: imageObj.base64,
+    };
+
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
+    );
+    let attachmentData = {
+      ...inpObj,
+      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+      'thumbnail-name': inpObj.filename,
+      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+      attachment_name: inpObj.filename,
+      file_path: localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
+
+    setThumbnail(attachmentData.thumbnail);
+    setcameraModalVisible(false);
+  };
+
+  const takePicture = async function (camera) {
+    // setLoading(true);
+    const options = {quality: 0.1, base64: true};
+    const data = await camera.takePictureAsync(options);
+    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
+    //  let metaDataaa = await getImageMetaData(data.uri);
+    const base64Compressed = await compressImagefun(data.uri);
+
+    const reqBody = {
+      ...data,
+      base64Original: data.base64,
+      base64Compressed: base64Compressed?.base64,
+      uri: data.uri,
+    };
+    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+  };
+
+  const switchCameraFun = () => {
+    setcameraSwitch(!cameraSwitch);
+  };
+
+  const handleAttachModal = () => {
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+  const handleTakeaPhoto = () => {
+    setcameraModalVisible(!cameraModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   // const resetErrFields = () => {
@@ -414,17 +603,27 @@ const CreateContactModal = ({
                   </TouchableOpacity>
                 </View>
 
-                <View style={styles.UserImageView}>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
                   <TouchableOpacity
                     onPress={() => {
-                      handleMediaModal();
+                      handleAttachModal();
+                      // handleMediaModal();
                     }}>
-                    <Image
-                      source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                      style={styles.UserImage(iconSize)}
-                    />
+                    {thumbnail && thumbnail?.includes('base64') ? (
+                      <Image
+                        source={{uri: thumbnail}}
+                        style={{height: 124, width: 124}}
+                      />
+                    ) : (
+                      <Image
+                        source={require('../../../../assets/Images/user_circle_outline_main.png')}
+                        style={{height: 128, width: 124}}
+                      />
+                    )}
                   </TouchableOpacity>
                 </View>
+
+                <View style={styles.UserImageView}></View>
 
                 {/* Create Contact first name view */}
                 <View>
@@ -502,12 +701,15 @@ const CreateContactModal = ({
                       validationErrors.PhoneErr,
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
+                      <Text style={{fontSize: 16, alignSelf: 'center'}}>
+                        {`+${countryCode}`} -
+                      </Text>
                       <TextInput
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={Strings.MEDIA_PHONE_NUMBER}
                         onChangeText={handlePhNum}
-                        value={phNum}
+                        value={formattedNumber}
                         keyboardType="numeric"
                       />
                     </View>
@@ -546,13 +748,14 @@ const CreateContactModal = ({
                 <View>
                   <View style={CreateWoUiStyles.CcTextInputView}>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.descriptionErr ? (
+                      {/* {validationErrors.descriptionErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
                           Please Enter Description.
                         </Text>
                       ) : (
                         'Description'
-                      )}
+                      )} */}
+                      Description
                     </Text>
                   </View>
                   <View
@@ -634,7 +837,7 @@ const CreateContactModal = ({
 
                   <TouchableOpacity
                     onPress={() => {
-                      handleMediaModal();
+                      // handleMediaModal();
                     }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
@@ -712,6 +915,19 @@ const CreateContactModal = ({
           </TouchableOpacity>
         </Modal>
       )}
+      <AttachPickerContactModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+      />
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+      />
     </View>
   );
 };

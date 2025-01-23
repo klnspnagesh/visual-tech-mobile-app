@@ -1,0 +1,285 @@
+import React from 'react';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+import DocumentPicker from 'react-native-document-picker';
+import RNFS from 'react-native-fs';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../../../utils/Colors';
+import {useFontSize} from '../../../../components/FontSizeContext';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
+import Strings from '../../../../utils/Strings';
+import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
+import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
+import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
+import Loader from '../../../../utils/Loader';
+import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {
+  FlexProps,
+  alignProps,
+  JustifyContentProps,
+  ModalPositions,
+  IconSizes,
+  IconNames,
+  increaseIconSize,
+} from '../../../../utils/Values';
+// import RNFetchBlob from 'rn-fetch-blob';
+// import Loginstyles from '../../login/LoginStyles';
+
+const AttachPickerContactModal = ({
+  handleAttachPickerModal,
+  handleAttachPickerCloseModal,
+  handleimg,
+  handleNextPageNavigation,
+}) => {
+  const {fontSize, iconSize} = useFontSize();
+  const [selectedDocument] = React.useState({});
+  const [loading, setLoading] = React.useState(false);
+
+  const openDocumentPicker = async type => {
+    const companyId = await getUserFromStorageAsync('companyId');
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+    try {
+      let res;
+      switch (type) {
+        case PickerTypes.PICKERIMAGE:
+          handleNextPageNavigation();
+          break;
+        case PickerTypes.DOCUMENT:
+          // setLoading(true);
+          res = await DocumentPicker.pick({
+            type: [DocumentPicker.types.allFiles],
+            copyTo: 'documentDirectory',
+          });
+          // Alert.alert('clicked');
+          PostAttachmentMedia(res[0], companyId);
+          break;
+        default:
+          break;
+      }
+    } catch (err) {
+      // setLoading(false);
+    }
+  };
+  const closeModal = () => {
+    if (selectedDocument) {
+      handleAttachPickerModal();
+    }
+  };
+
+  const PostAttachmentMedia = async (item, companyId) => {
+    try {
+      setLoading(true);
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const internet = await InternetConnectionCheck();
+      let base64Content = '';
+      let base64Content_original = '';
+      let compressedUri = '';
+      let Original_compressedUri = '';
+      if (item.type.includes('image/')) {
+        base64Content = await compressImagefun(item.fileCopyUri);
+        base64Content_original = await originalImageCompressFun(
+          item.fileCopyUri,
+        );
+      } else {
+        try {
+          base64Content = await RNFS.readFile(item.uri, 'base64');
+          // base64Content_original = await RNFS.readFile(item.uri, 'base64');
+        } catch (error) {}
+      }
+
+      const localinpObj = {
+        file_type: item.type,
+        filename: item.name,
+        content:
+          item.fileCopyUri.includes('.doc') ||
+          item.fileCopyUri.includes('.xls') ||
+          item.fileCopyUri.includes('.txt')
+            ? item.fileCopyUri
+            : item.uri,
+        equipment: 0,
+        file_path: item.fileCopyUri,
+        compressed_uri:
+          !item.type.includes('application/') && base64Content?.compressedUri,
+      };
+
+      let localfileattachmentscompressed = '';
+      if (!item.type.includes('application/')) {
+        localfileattachmentscompressed = await storeLocalDeviceAttachments(
+          localinpObj.filename,
+          base64Content?.compressedUri,
+        );
+      }
+
+      const inpObj = {
+        file_type: item?.type,
+        filename: item.name,
+        content: base64Content?.base64 ? base64Content?.base64 : base64Content,
+        content_original: base64Content_original?.base64_original
+          ? base64Content_original?.base64_original
+          : '',
+      };
+
+      let img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj.filename,
+        file_path: item.fileCopyUri,
+        original_file_path: item.fileCopyUri,
+        file_type: inpObj?.file_type,
+      };
+
+      handleimg(img);
+      setLoading(false);
+      handleAttachPickerModal();
+      closeModal();
+    } catch (error) {}
+  };
+
+  return (
+    <View>
+      <Modal
+        visible={handleAttachPickerCloseModal}
+        transparent={true}
+        animationType={ModalPositions.FADE}>
+        <TouchableOpacity
+          style={styles.modalContainer}
+          activeOpacity={1}
+          onPress={handleAttachPickerModal}>
+          <View style={styles.modalContent}>
+            <View>
+              {loading ? (
+                <View style={styles.loadingStyle}>
+                  <Loader />
+                </View>
+              ) : (
+                <View style={styles.mainView}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      openDocumentPicker(PickerTypes.PICKERIMAGE);
+                    }}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.CAMERA}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.CAMERA}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.GALLERY}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: JustifyContentProps.FLEXEND,
+    backgroundColor: Colors.modalbgColor,
+  },
+  modalContent: {
+    backgroundColor: Colors.PickerbgColor,
+    height: 150,
+    width: WINDOWWIDTH,
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+  },
+  viewStyles: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 30,
+    height: 50,
+    width: 50,
+    backgroundColor: Colors.black3,
+    borderRadius: 25,
+  },
+  view2Styles: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 20,
+    height: 50,
+    width: 50,
+    backgroundColor: Colors.black3,
+    borderRadius: 25,
+  },
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: 'center',
+  },
+  SecondmainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 20,
+  },
+  SecondviewStyles: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 20,
+    height: 50,
+    width: 50,
+    backgroundColor: Colors.black3,
+    borderRadius: 25,
+    marginLeft: 20,
+  },
+  txtStyles: fontSize => ({
+    color: Colors.white,
+    textAlign: alignProps.ITEMSCENTER,
+  }),
+  lstTxtStyle: {
+    color: Colors.white,
+    textAlign: alignProps.ITEMSCENTER,
+    marginLeft: 20,
+  },
+  IconView: {
+    alignItems: 'center',
+    width: 100,
+    height: 100,
+  },
+  loadingStyle: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
+export default AttachPickerContactModal;

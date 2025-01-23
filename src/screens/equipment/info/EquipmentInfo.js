@@ -405,30 +405,14 @@ const EquipmentInfo = ({route, navigation}) => {
             </TouchableOpacity>
             {infoExpanded === true && (
               <View>
-                <View>
-                  <View style={styles.EquipView}>
-                    <View
-                      style={{
-                        width: (WINDOWWIDTH * 50) / 100,
-                        // marginTop: 3,
-                        // backgroundColor: 'red',
-                      }}>
-                      <Text style={styles.headingText(fontSize)}>
-                        {'ID : '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.equipment_id}
-                        </Text>
-                      </Text>
-                    </View>
-
-                    <View
-                      style={{
-                        flex: 1,
-                        width: (WINDOWWIDTH * 45) / 100,
-                        // backgroundColor: 'green',
-                        alignItems: 'flex-end',
-                        marginTop: 3,
-                      }}>
+                <View style={styles.EquipViewInfo}>
+                  {/* Row 1: ID */}
+                  <View style={styles.row}>
+                    <Text style={styles.labelText(fontSize)}>{'ID :'}</Text>
+                    <Text style={styles.valueText(fontSize)}>
+                      {equiObject?.equipment_id}
+                    </Text>
+                    <View style={styles.rightAlignedContainer}>
                       <Text
                         numberOfLines={1}
                         style={styles.custnameeqptInputView(fontSize)}>
@@ -436,85 +420,62 @@ const EquipmentInfo = ({route, navigation}) => {
                       </Text>
                     </View>
                   </View>
-                </View>
-                <View>
-                  <View style={styles.EquipView}>
-                    <View>
-                      <Text style={styles.headingText(fontSize)}>
-                        {'Model : '}
-                        <Text style={styles.requiredStyles(fontSize)}>
-                          {equiObject?.model_number}
-                        </Text>
-                      </Text>
-                    </View>
-                    {/* <View>
-                      <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.manufacturer?.manufacturer_name}
-                      </Text>
-                    </View> */}
-                  </View>
-                </View>
-                <View>
-                  <View style={styles.EquipView}>
-                    <View>
-                      <View
-                        style={{
-                          marginTop: 3,
-                        }}>
-                        <View>
-                          <Text style={styles.headingText(fontSize)}>
-                            {'Serial : '}
-                            <Text style={styles.requiredStyles(fontSize)}>
-                              {equiObject?.serial_number}
-                            </Text>
-                          </Text>
-                        </View>
-                        <View>
-                          <Text style={styles.headingText(fontSize)}>
-                            {'manufacturer : '}
-                            <Text style={styles.requiredStyles(fontSize)}>
-                              {equiObject?.manufacturer_code}
-                            </Text>
-                          </Text>
-                        </View>
-                      </View>
-                      <View style={{marginTop: 3}}>
-                        <Text style={styles.headingText(fontSize)}>
-                          {'Location : '}
-                          <Text style={styles.requiredStyles(fontSize)}>
-                            {equiObject?.location}
-                          </Text>
-                        </Text>
-                      </View>
-                      <View style={{marginTop: 3}}>
-                        <Text style={styles.headingText(fontSize)}>
-                          Installed date :{' '}
-                          {moment(equiObject?.installed_date).format(
-                            'MM/DD/YY',
-                          )}
-                        </Text>
-                      </View>
 
-                      <View style={{marginTop: 3}}>
-                        <Text style={styles.headingText(fontSize)}>
-                          Warranty date :{' '}
-                          {/* {moment(equiObject?.warranty_date).format(
-                            'DD-MM-YYYY',
-                          )} */}
-                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
-                        </Text>
-                      </View>
+                  {/* Row 2: Model */}
+                  <View style={styles.row}>
+                    <Text style={styles.labelText(fontSize)}>{'Model :'}</Text>
+                    <Text style={styles.valueText(fontSize)}>
+                      {equiObject?.model_number}
+                    </Text>
+                    <View style={styles.rightAlignedContainer}>
+                      <Text style={styles.requiredStyles(fontSize)}>
+                        {equiObject?.manufacturer_code}
+                      </Text>
                     </View>
                   </View>
+
+                  {/* Row 3: Serial */}
+                  <View style={styles.row}>
+                    <Text style={styles.labelText(fontSize)}>{'Serial :'}</Text>
+                    <Text style={styles.valueText(fontSize)}>
+                      {equiObject?.serial_number}
+                    </Text>
+                    <View style={styles.rightAlignedContainer}>
+                      <Text style={styles.requiredStyles(fontSize)}>
+                        {equiObject?.location}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Row 4: Installed Date */}
+                  <View style={styles.row}>
+                    <Text style={styles.labelText(fontSize)}>
+                      {'Installed :'}
+                    </Text>
+                    <Text style={styles.valueText(fontSize)}>
+                      {moment(equiObject?.installed_date).format('MM/DD/YY')}
+                    </Text>
+                  </View>
+
+                  {/* Row 5: Warranty Date */}
+                  <View style={styles.row}>
+                    <Text style={styles.labelText(fontSize)}>
+                      {'Warranty :'}
+                    </Text>
+                    <Text style={styles.valueText(fontSize)}>
+                      {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                    </Text>
+                  </View>
                 </View>
+
                 <View
                   style={{
                     paddingHorizontal: 10,
-                    marginTop: 10,
+                    marginTop: 5,
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View style={{width: '30%'}}>
+                  <View style={{width: '20%'}}>
                     {equiObject?.active?.statusId === 1 ? (
                       <View
                         style={{
@@ -523,7 +484,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           // width: '23%',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          borderRadius: 5,
+                          borderRadius: 15,
                         }}>
                         <Text style={{color: '#77c7b4'}}>Active</Text>
                       </View>
@@ -536,7 +497,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           // padding: 10,
                           justifyContent: 'center',
                           alignItems: 'center',
-                          borderRadius: 5,
+                          borderRadius: 15,
                         }}>
                         <Text>In Active</Text>
                       </View>
@@ -832,6 +793,54 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginHorizontal: 10,
   },
+  EquipViewInfo: {
+    flex: 1,
+    borderColor: '#ccc',
+    justifyContent: 'flex-start', // Align items at the top of the container
+    alignItems: 'flex-start', // Align content to the left
+    paddingHorizontal: 13, // Add padding from the left and right edges
+  },
+  row: {
+    flexDirection: 'row', // Arrange label and value in a row
+    alignItems: 'center', // Vertically center content
+    marginBottom: 5, // Add spacing between rows
+    width: '100%', // Ensure rows span the full width
+  },
+  labelText: fontSize => ({
+    minWidth: 80, // Set a fixed minimum width for labels
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    textAlign: 'right', // Align label text to the right
+    paddingRight: 10, // Add spacing after label
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+  }),
+  valueText: fontSize => ({
+    flex: 1, // Take up the remaining space
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    textAlign: 'left', // Align value text to the left
+    color: Colors.black2,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.14,
+  }),
+  rightAlignedContainer: {
+    flex: 1,
+    width: '45%', // Use a percentage for flexibility
+    alignItems: 'flex-end', // Align content to the right
+  },
+  custnameeqptInputView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black2,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.14,
+  }),
+  requiredStyles: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.14,
+  }),
+
   extraField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     // alignItems: alignProps.ITEMSCENTER,

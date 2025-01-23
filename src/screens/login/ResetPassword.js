@@ -245,7 +245,6 @@ const ResetPassword = ({navigation}) => {
         handleLogout();
       }
     } catch (error) {
-      console.log(error, 'error');
       Alert.alert('Error', error.message || 'Network error, please try again.');
     }
   };
@@ -277,6 +276,9 @@ const ResetPassword = ({navigation}) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 onChangeText={text => {
                   userVerifyRef.current.newName = text;
+                  if (text.length > 0) {
+                    setEmailError('');
+                  }
                   setisValid(false);
                 }}
                 imageurl={require('../../assets/Images/lock1.png')}

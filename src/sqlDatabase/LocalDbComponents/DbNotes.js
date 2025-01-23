@@ -120,6 +120,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                   (txinsert, insertResults) => {
                     if (insertResults.rowsAffected > 0) {
                     }
+
                     resolve(it);
                   },
                   error => {

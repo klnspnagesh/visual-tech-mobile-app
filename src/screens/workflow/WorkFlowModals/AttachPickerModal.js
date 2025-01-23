@@ -159,35 +159,17 @@ const AttachPickerModal = ({
         );
       }
 
-      // await insertattachmentlistFn(
-      //   selectedStep,
-      //   localinpObj,
-      //   localinpObj.file_path,
-      //   localinpObj.compressed_uri,
-      //   companyId,
-      // );
-
-      // const inpObj = {
-      //   file_type: item?.type,
-      //   filename: selectedStep.workorder_step_id + '_' + item.name,
-      //   content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-      //   technician: JSON.parse(user),
-      //   customer: custNo,
-      //   workorder: sono,
-      //   equipment: 0,
-      //   workorder_workflow: selectedStep?.work_order_workflow_id,
-      //   workorder_step: selectedStep?.workorder_step_id,
-      //   content_original: base64Content_original?.base64_original
-      //     ? base64Content_original?.base64_original
-      //     : '',
-      // };
       const inpObj = {
         file_type: item?.type,
-        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        filename: uuid_id + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono,
-        reference_id: selectedStep?.workorder_step_id,
-        reference_type: notesTagsTypes.work_order_step,
+        reference_id: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep.equipmentId,
+        reference_type: selectedStep?.equipmentId
+          ? notesTagsTypes.equipment
+          : notesTagsTypes.work_order_step,
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',

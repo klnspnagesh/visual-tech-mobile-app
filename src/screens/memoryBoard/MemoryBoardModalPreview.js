@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   Image,
+  Keyboard,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -67,7 +68,7 @@ const MemoryBoardModalPreview = ({
   custtype,
   customermbnote,
   pageName,
-  // onRefresh,
+  onRefresh,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
@@ -106,6 +107,7 @@ const MemoryBoardModalPreview = ({
               let mNote = memoryNoteDataPreview[0];
 
               const descText = mNote?.note;
+
               // const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
 
@@ -125,9 +127,11 @@ const MemoryBoardModalPreview = ({
   React.useEffect(() => {
     if (preview && preview.id) {
       getMemoryInfoPreview(preview.id, notesTagsTypes.work_order);
-    } else if (preview && preview.work_order_workflow_id) {
+    } else if (preview && preview.type === 'WORKFLOW') {
       getMemoryInfoPreview(
-        preview.work_order_workflow_id,
+        preview?.work_order_workflow_id
+          ? preview?.work_order_workflow_id
+          : preview?.reference_id,
         notesTagsTypes.work_order_work_flow, //50
       );
     } else if (preview && preview.equipment_id) {
@@ -188,22 +192,29 @@ const MemoryBoardModalPreview = ({
   }, []);
 
   const editmbnote = async memoryBoardNote => {
-    const EditInpObj = {
-      view_type: memoryBoardNote?.view_type,
-      reference_type: memoryBoardNote?.reference_type,
-      reference_id: memoryBoardNote?.reference_id,
-      resolve: memoryBoardNote?.resolve,
-      note: description,
-      work_order_id: memoryBoardNote?.work_order_id,
-      recent_view_id: memoryBoardNote?.recent_view_id,
-    };
+    if (description.length !== 0 && description.trim() !== '') {
+      const EditInpObj = {
+        view_type: memoryBoardNote?.view_type,
+        reference_type: memoryBoardNote?.reference_type,
+        reference_id: memoryBoardNote?.reference_id,
+        resolve: memoryBoardNote?.resolve,
+        note: description,
+        work_order_id: memoryBoardNote?.work_order_id,
+        recent_view_id: memoryBoardNote?.recent_view_id,
+      };
 
-    const result = await addMemoryBoardNoteAsync(EditInpObj);
+      const result = await addMemoryBoardNoteAsync(EditInpObj);
 
-    if (result.success) {
-      // onRefresh();
-      ModalVisible();
+      if (result.success) {
+        if (pageName === 'MediaCenter') {
+          onRefresh(result?.data);
+        }
+        ModalVisible();
+      }
+    } else {
+      Alert.alert('Description should not be empty.');
     }
+
     // try {
     // Log the note data for debugging
     //   const apiEndpoint = 'https://your-api-url.com/notes';
@@ -231,6 +242,11 @@ const MemoryBoardModalPreview = ({
     // }
   };
 
+  const handleCancelButton = () => {
+    setDescription('');
+    ModalVisible();
+  };
+
   return (
     <View>
       <Modal
@@ -240,11 +256,12 @@ const MemoryBoardModalPreview = ({
         visible={handleModal}
         onRequestClose={clearDescription}>
         <TouchableOpacity
-          onPress={ModalVisible}
+          onPress={handleCancelButton}
           style={styles.modalfirst(orientation)}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
-              style={styles.settingsmodalView(orientation)}>
+              style={styles.settingsmodalView(orientation)}
+              onPress={() => Keyboard.dismiss()}>
               <View style={styles.settingsmodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   {preview?.type === 'WORKORDER' && (
@@ -270,7 +287,7 @@ const MemoryBoardModalPreview = ({
                         </View>
 
                         <View>
-                          <TouchableOpacity onPress={ModalVisible}>
+                          <TouchableOpacity onPress={handleCancelButton}>
                             <CustomIcon
                               imageUrl={CloseImg}
                               imageStyle={styles.closeImg(iconSize)}
@@ -373,7 +390,7 @@ const MemoryBoardModalPreview = ({
                             ) : (
                               <TouchableOpacity
                                 onPress={() => {
-                                  ModalVisible();
+                                  handleCancelButton();
                                   SubNavigation({
                                     to: TOP_TABS_NAVIGATION,
                                     screen: Strings.DETAILS,
@@ -397,7 +414,7 @@ const MemoryBoardModalPreview = ({
                                     },
                                     navigation: navigation,
                                   });
-                                  ModalVisible();
+                                  // handleCancelButton();
                                 }}
                                 style={styles.secondbtn}>
                                 <View style={{flexDirection: 'row'}}>
@@ -470,24 +487,26 @@ const MemoryBoardModalPreview = ({
                         }}>
                         <View style={{flexDirection: 'row'}}>
                           <View>
-                            <Text style={styles.headertext(fontSize)}>
+                            <Text
+                              style={styles.headertext(fontSize)}
+                              numberOfLines={1}>
                               {preview?.workflow_name
                                 ? preview?.workflow_name
                                 : preview?.label}
                             </Text>
                           </View>
-                          <View style={{marginLeft: 5}}>
+                          {/* <View style={{marginLeft: 5}}>
                             <Text style={styles.headertextid(fontSize)}>
                               #
                               {mBoardProps.sono
                                 ? mBoardProps.sono
                                 : preview?.work_order_id}
                             </Text>
-                          </View>
+                          </View> */}
                         </View>
 
                         <View>
-                          <TouchableOpacity onPress={ModalVisible}>
+                          <TouchableOpacity onPress={handleCancelButton}>
                             <CustomIcon
                               imageUrl={CloseImg}
                               imageStyle={styles.closeImg(iconSize)}
@@ -607,7 +626,7 @@ const MemoryBoardModalPreview = ({
                               <TouchableOpacity
                                 style={styles.secondbtn}
                                 onPress={() => {
-                                  ModalVisible();
+                                  handleCancelButton();
                                   SubNavigation({
                                     to: TOP_TABS_NAVIGATION,
                                     params: {
@@ -688,7 +707,7 @@ const MemoryBoardModalPreview = ({
                         </View>
 
                         <View>
-                          <TouchableOpacity onPress={ModalVisible}>
+                          <TouchableOpacity onPress={handleCancelButton}>
                             <CustomIcon
                               imageUrl={CloseImg}
                               imageStyle={styles.closeImg(iconSize)}
@@ -876,7 +895,7 @@ const MemoryBoardModalPreview = ({
                                 //   },
                                 // );
                                 // }
-                                ModalVisible();
+                                handleCancelButton();
                               }}
                               style={styles.secondbtn}>
                               <View style={{flexDirection: 'row'}}>
@@ -938,7 +957,7 @@ const MemoryBoardModalPreview = ({
                           </View>
 
                           <View>
-                            <TouchableOpacity onPress={ModalVisible}>
+                            <TouchableOpacity onPress={handleCancelButton}>
                               <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImg(iconSize)}
@@ -1071,7 +1090,7 @@ const MemoryBoardModalPreview = ({
                                       custName: preview?.customer_name,
                                     },
                                   );
-                                  ModalVisible();
+                                  handleCancelButton();
                                 }}
                                 style={styles.secondbtn}>
                                 <View style={{flexDirection: 'row'}}>
@@ -1194,7 +1213,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     // padding: 8,
-    height: '55%',
+    height: '50%',
   },
 
   closeImg: iconSize => ({
