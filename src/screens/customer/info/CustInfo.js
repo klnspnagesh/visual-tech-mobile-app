@@ -678,12 +678,12 @@ const CustInfo = ({route, navigation, data}) => {
                   </View>
                 </View>
               </TouchableOpacity>
-
               {ContactExpanded === true && (
                 <View>
                   {Array.isArray(customerAllContactsList) &&
                     customerAllContactsList
                       // ?.reverse()
+                      .sort((a, b) => b.contact_id - a.contact_id)
                       .slice(0, 3)
                       .map((it, index) => {
                         return (
@@ -731,13 +731,24 @@ const CustInfo = ({route, navigation, data}) => {
                                             );
                                             handleEditDetails(it);
                                           }}>
-                                          <Image
-                                            resizeMode="contain"
-                                            source={require('../../../assets/Images/ChatUser.png')}
-                                            style={styles.chatUserImageStyle(
-                                              iconSize,
-                                            )}
-                                          />
+                                          {it?.picture?.includes('base64') ? (
+                                            <Image
+                                              source={{
+                                                uri: it?.picture,
+                                              }}
+                                              style={styles.chatUserImageStylePic(
+                                                iconSize,
+                                              )}
+                                            />
+                                          ) : (
+                                            <Image
+                                              resizeMode="contain"
+                                              source={require('../../../assets/Images/ChatUser.png')}
+                                              style={styles.chatUserImageStyle(
+                                                iconSize,
+                                              )}
+                                            />
+                                          )}
                                         </TouchableOpacity>
 
                                         <View>
@@ -755,31 +766,35 @@ const CustInfo = ({route, navigation, data}) => {
                                             </View>
                                             {/* )} */}
                                           </View>
-                                          <View>
-                                            <Text
-                                              style={CreateWoUiStyles.headingPhoneText(
-                                                fontSize,
-                                              )}>
-                                              {it?.telephone.replace(
-                                                /(\d{3})(\d{3})(\d{4})/,
-                                                (
-                                                  _,
-                                                  areaCode,
-                                                  prefix,
-                                                  lineNumber,
-                                                ) =>
-                                                  `${areaCode}-${prefix}-${lineNumber}`,
-                                              )}
-                                            </Text>
-                                          </View>
-                                          <View>
-                                            <Text
-                                              style={CreateWoUiStyles.headingEmailText(
-                                                fontSize,
-                                              )}>
-                                              {it?.email}
-                                            </Text>
-                                          </View>
+                                          {it?.telephone && (
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingPhoneText(
+                                                  fontSize,
+                                                )}>
+                                                {it?.telephone.replace(
+                                                  /(\d{3})(\d{3})(\d{4})/,
+                                                  (
+                                                    _,
+                                                    areaCode,
+                                                    prefix,
+                                                    lineNumber,
+                                                  ) =>
+                                                    `${areaCode}-${prefix}-${lineNumber}`,
+                                                )}
+                                              </Text>
+                                            </View>
+                                          )}
+                                          {it?.email && (
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingEmailText(
+                                                  fontSize,
+                                                )}>
+                                                {it?.email}
+                                              </Text>
+                                            </View>
+                                          )}
                                         </View>
                                       </View>
                                       <View
@@ -1047,6 +1062,12 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SIZE30, iconSize),
     width: increaseIconSize(IconSizes.SIZE30, iconSize),
     marginRight: 5,
+  }),
+  chatUserImageStylePic: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    margin: 5,
+    borderRadius: 20,
   }),
   MBoardImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

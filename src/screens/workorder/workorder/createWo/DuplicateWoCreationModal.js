@@ -678,7 +678,7 @@ const DuplicateWoCreationModal = ({
 
                   <View style={styles.checkBoxMain}>
                     {/* for workFlows */}
-                    {selectedWork?.length > 0 ? (
+                    {selectedWork?.length > 0 || work?.length > 0 ? (
                       <View style={styles.checkBoxView1}>
                         <View>
                           <CheckBox
@@ -769,7 +769,7 @@ const DuplicateWoCreationModal = ({
 
                     {/* for Equipments */}
 
-                    {selectedEquip?.length > 0 ? (
+                    {selectedEquip?.length > 0 || equipments?.length > 0 ? (
                       <View style={styles.checkBoxView1}>
                         <View>
                           <CheckBox
