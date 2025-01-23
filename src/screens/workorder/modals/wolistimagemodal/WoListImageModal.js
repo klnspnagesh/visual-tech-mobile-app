@@ -71,6 +71,7 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
+  console.log(activeObject, 'lineaskhdgajhsg');
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -539,11 +540,17 @@ export const WoListImageModal = ({
                                   //   ? `file://${activeObject?.original_file_path}`
                                   //   : activeObject?.original_file_path,
 
-                                  uri: activeObject?.thumbnail?.includes(
-                                    Strings.BASE64,
-                                  )
-                                    ? activeObject?.thumbnail
-                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                                  uri: activeObject?.thumbnail
+                                    ? activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                      ? activeObject?.thumbnail
+                                      : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`
+                                    : activeObject?.original_file_path?.includes(
+                                        'storage',
+                                      )
+                                    ? `file://${activeObject?.original_file_path}`
+                                    : activeObject?.original_file_path,
                                 }}
                                 resizeMode={
                                   AttachmentDimensions.AttachmentDimensions

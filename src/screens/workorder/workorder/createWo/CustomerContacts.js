@@ -171,7 +171,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
             }}>
             <View style={{flexDirection: 'row'}}>
               <View>
-                {item?.picture ? (
+                {item?.picture && item?.picture?.includes('base64') ? (
                   <Image
                     source={{
                       uri: item?.picture,
@@ -195,12 +195,17 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
                     ? item?.name
                     : `${item.first_name} ${item.last_name}`}
                 </Text>
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {item.telephone}
-                </Text>
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {item.email}
-                </Text>
+                {item?.telephone && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {item.telephone}
+                  </Text>
+                )}
+
+                {item?.email && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {item.email}
+                  </Text>
+                )}
               </View>
             </View>
           </View>

@@ -609,7 +609,7 @@ const CreateContactModal = ({
                       handleAttachModal();
                       // handleMediaModal();
                     }}>
-                    {thumbnail ? (
+                    {thumbnail && thumbnail?.includes('base64') ? (
                       <Image
                         source={{uri: thumbnail}}
                         style={{height: 124, width: 124}}

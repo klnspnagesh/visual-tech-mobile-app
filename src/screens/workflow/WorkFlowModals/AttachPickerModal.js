@@ -165,8 +165,8 @@ const AttachPickerModal = ({
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono,
         reference_id: selectedStep?.workorder_step_id
-          ? selectedStep?.workorder_step_id
-          : selectedStep?.equipmentId,
+          ? selectedStep.workorder_step_id
+          : selectedStep.equipmentId,
         reference_type: selectedStep?.equipmentId
           ? notesTagsTypes.equipment
           : notesTagsTypes.work_order_step,

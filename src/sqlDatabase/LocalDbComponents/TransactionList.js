@@ -31,6 +31,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
 export default function TransactionList({item}) {
+  console.log(item, 'linereaser');
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [copiedText, setCopiedText] = useState('');
@@ -205,7 +206,9 @@ export default function TransactionList({item}) {
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               <Text style={styles.transactionDataValue(fontSize)}>
-                {item.transaction_data}
+                {item.table_name === 'attachment'
+                  ? item.transaction_data.substring(0, 100)
+                  : item.transaction_data}
               </Text>
             </View>
           </View>

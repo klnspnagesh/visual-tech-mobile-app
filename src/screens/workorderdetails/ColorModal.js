@@ -88,6 +88,10 @@ const ColorModal = ({
   };
 
   const handleSaveColor = async () => {
+    if (title && title.trim() == '') {
+      return;
+    }
+
     setIsTagSaving(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const uuid = await generateUuid();

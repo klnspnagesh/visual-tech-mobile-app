@@ -24,7 +24,7 @@ import {getWorkorderAttachments} from '../../../services/WorkOrderService';
 import {LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {PDFVIEW} from '../../../utils/constants';
+import {notesTagsTypes, PDFVIEW} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getEquipmentLibrary} from '../../../services/WorkFlowService';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -195,8 +195,8 @@ const EquipmentLibrary = ({route, navigation}) => {
     setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM attachment WHERE reference_id=?',
-        [route.params.equipmentId],
+        'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+        [route.params.equipmentId, notesTagsTypes.equipment],
         (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];

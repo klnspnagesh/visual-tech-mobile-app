@@ -1813,19 +1813,24 @@ WHERE wo.work_order_id = ?`,
                                             ? customerContact?.name
                                             : `${customerContact.first_name} ${customerContact.last_name}`}
                                         </Text>
-                                        <Text
-                                          style={CreateWoUiStyles.headingPhoneText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.telephone}
-                                        </Text>
-                                        <Text
-                                          numberOfLines={1}
-                                          style={CreateWoUiStyles.headingEmailText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.email}
-                                        </Text>
+                                        {customerContact?.telephone && (
+                                          <Text
+                                            style={CreateWoUiStyles.headingPhoneText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.telephone}
+                                          </Text>
+                                        )}
+
+                                        {customerContact?.email && (
+                                          <Text
+                                            numberOfLines={1}
+                                            style={CreateWoUiStyles.headingEmailText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.email}
+                                          </Text>
+                                        )}
                                       </View>
                                     </View>
                                     <View

@@ -49,8 +49,8 @@ const EnterPassCode = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
   const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
-  const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
-  const [storedPin, setStoredPin] = useState(''); // Store the previously entered PIN
+  const [isPinSet, setIsPinSet] = useState(false); // To check if Pin is already set
+  const [storedPin, setStoredPin] = useState(''); // Store the previously entered Pin
   const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
   const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
   const [verifyFailed, setVerifyFailed] = useState(false);
@@ -113,7 +113,7 @@ const EnterPassCode = ({navigation, route}) => {
     getUserId();
   }, []);
 
-  // Handle PIN entry and verification
+  // Handle Pin entry and verification
   // useEffect(() => {
   //   const handlePinCodeText = async () => {
   //     try {
@@ -146,7 +146,7 @@ const EnterPassCode = ({navigation, route}) => {
   //             }
   //           }
   //           setAttempts(prevAttemts => prevAttemts + 1);
-  //           seterrTxt('Invalid PIN, please try again');
+  //           seterrTxt('Invalid Pin, please try again');
   //           setTimeout(() => {
   //             seterrTxt('');
   //           }, 5000);
@@ -157,7 +157,7 @@ const EnterPassCode = ({navigation, route}) => {
   //           //   seterrTxt('Enter new passcode');
   //           // }, 2000);
 
-  //           setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
+  //           setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
   //           setValue('');
   //         }
   //       } else {
@@ -223,7 +223,7 @@ const EnterPassCode = ({navigation, route}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid PIN, please try again. ${
+                  `Invalid Pin, please try again. ${
                     3 - (attempts + 1)
                   } Remaining.`,
                 );
@@ -237,7 +237,7 @@ const EnterPassCode = ({navigation, route}) => {
                 //   seterrTxt('Enter new passcode');
                 // }, 2000);
               }
-              setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
+              setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
               setValue('');
             }
           } else {
@@ -269,11 +269,11 @@ const EnterPassCode = ({navigation, route}) => {
               } else {
                 setAttempts(prevAttemts => prevAttemts + 1);
                 setSubterrTxt(
-                  `Invalid PIN, please try again. ${
+                  `Invalid Pin, please try again. ${
                     3 - (attempts + 1)
                   } Remaining.`,
                 );
-                setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
+                setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
                 setValue('');
               }
             }
@@ -306,10 +306,10 @@ const EnterPassCode = ({navigation, route}) => {
       navigation: navigation,
     });
   };
-  // Reset PIN to allow the user to set a new PIN
+  // Reset Pin to allow the user to set a new Pin
   const handleSetNewPin = () => {
     seterrTxt('Enter new passcode');
-    setIsPinSet(false); // Reset PIN set flag, prompting the user to set a new PIN
+    setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
     setValue(''); // Clear the value input
     setShowNewPinMessage(false); // Hide the "Input new passcode" message
   };
@@ -501,7 +501,7 @@ const EnterPassCode = ({navigation, route}) => {
                   style={{
                     fontSize: 35,
                     textAlign: 'center',
-                    color: symbol ? '#000' : 'gray', // Black for entered PIN, gray for placeholder
+                    color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
                     marginHorizontal: 10,
                     paddingVertical: 5,
                   }}>
@@ -514,7 +514,7 @@ const EnterPassCode = ({navigation, route}) => {
             {renderCustomNumberPad()}
 
             {isVerified && (
-              <Text style={styles.successMessage}>PIN Verified!</Text>
+              <Text style={styles.successMessage}>Pin Verified!</Text>
             )}
 
             {/* Delete button at the bottom right */}
