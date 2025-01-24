@@ -217,7 +217,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: '32%',
+    height: '35%',
   },
 
   logoTextView: {

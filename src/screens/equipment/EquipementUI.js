@@ -280,6 +280,11 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     setInputObject();
+    return () => {
+      // This function is called when the component unmounts or re-renders
+      previousDate = new Date();
+      previousWarrentyDate = new Date();
+    };
   }, [setInputObject]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {

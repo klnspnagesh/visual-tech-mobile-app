@@ -214,7 +214,7 @@ export const insertEquipment = async (
             item?.equipmentAdditionalField[27]?.value || '', // extra_field_28
             item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
             item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
-            item.note || '', // assuming item object has a note property
+            item?.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
             if (results && results.insertId) {
@@ -240,10 +240,6 @@ export const insertEquipment = async (
                     );
                   }
 
-                  // TO DO: Update UUID Table with server UUID info, based on Client-UUID
-
-                  // UpdateTransactionInUUID(JSON.stringify(item));
-
                   resolve(dataObj);
                 },
               );
@@ -264,7 +260,6 @@ export const insertEquipment = async (
 
     throw error; // Rethrow the error to propagate it upwards
   }
-
 };
 
 export const updateEquipment = async (

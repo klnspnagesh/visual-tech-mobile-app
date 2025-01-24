@@ -146,7 +146,10 @@ const DynamicHeader = ({
         <View style={styles.backButtonView}>
           <TouchableOpacity
             onPress={() => {
-              if (route.screen === Strings.CUSTOMER) {
+              if (
+                route.screen === Strings.CUSTOMER ||
+                route.screen === Strings.EQUIPMENTS
+              ) {
                 navigation.goBack();
               } else {
                 navigation.navigate('BottomtabsNavigation', {
