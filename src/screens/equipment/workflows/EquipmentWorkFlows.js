@@ -473,6 +473,7 @@ const EquipmentWorkFlows = ({
                         // cookies: params?.cookies,
                         // attachment: item?.attachments,
                         // woObject: item,
+                        screen: Strings.EQUIPMENTS,
                       },
                       navigation: navigation,
                     });

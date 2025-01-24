@@ -169,6 +169,7 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
+
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 

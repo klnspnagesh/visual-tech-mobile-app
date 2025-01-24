@@ -384,7 +384,7 @@ const Notes = ({route, navigation}) => {
 
   // useFocusEffect(
   //   React.useCallback(() => {
-  //     if (custnotes === true) {
+  //     if (custnotes === true) {s
   //       // Alert.alert('called');
   //       getcustomerpageNotes();
   //     } else {

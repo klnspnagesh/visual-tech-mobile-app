@@ -178,7 +178,7 @@ const PinLogin = ({navigation}) => {
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
-              marginBottom: 10,
+              // marginBottom: 10,
             }}>
             {row.map(num => (
               <TouchableOpacity

@@ -1206,6 +1206,36 @@ const WorkFlow = ({
     refreshnewEquipmentFun(equipment);
   };
 
+  const fetchWOEquipmentDetails = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM equipment',
+            [],
+            async (_, res) => {
+              const equipments = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                equipments.push(res.rows.item(i));
+              }
+
+              resolve(equipments);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  };
+
   const handleCreateButton = item => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -1230,6 +1260,7 @@ const WorkFlow = ({
   const onRefresh = async () => {
     setRefreshing(true);
     // await checkAndUpdateData();
+    fetchWOEquipmentDetails();
     await getWoResponse();
     setRefreshing(false);
   };

@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   BackHandler,
+  StatusBar,
+  ScrollView,
 } from 'react-native';
 import {CodeField, Cursor} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -36,6 +38,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import db from '../../sqlDatabase/SqliteMainDb';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import {jsiConfigureProps} from 'react-native-reanimated/lib/typescript/core';
+import Colors from '../../utils/Colors';
 
 const EnterPassCode = ({navigation, route}) => {
   const {
@@ -330,7 +333,7 @@ const EnterPassCode = ({navigation, route}) => {
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
-              marginBottom: 10,
+              // marginBottom: 10,
             }}>
             {row.map(num => (
               <TouchableOpacity
@@ -448,6 +451,11 @@ const EnterPassCode = ({navigation, route}) => {
   return (
     <View style={{flex: 1}}>
       {/* LoginHeader at the top */}
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
       <LoginHeader />
 
       {/* Pin-related UI below */}
