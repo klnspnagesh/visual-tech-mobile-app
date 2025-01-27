@@ -899,6 +899,11 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+    return () => {
+      // This function is called when the component unmounts or re-renders
+      previousDate = new Date();
+      previousTime = new Date();
+    };
   }, []);
 
   const convertToDateFormat = date => {

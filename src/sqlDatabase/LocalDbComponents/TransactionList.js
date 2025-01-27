@@ -31,7 +31,6 @@ import Clipboard from '@react-native-clipboard/clipboard';
 const COPY_TEXT = require('../../assets/Images/copyIcon.png');
 
 export default function TransactionList({item}) {
-  console.log(item, 'linereaser');
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [copiedText, setCopiedText] = useState('');

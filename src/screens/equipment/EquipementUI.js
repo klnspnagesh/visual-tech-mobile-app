@@ -281,6 +281,11 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     setInputObject();
+    return () => {
+      // This function is called when the component unmounts or re-renders
+      previousDate = new Date();
+      previousWarrentyDate = new Date();
+    };
   }, [setInputObject]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
@@ -821,7 +826,7 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
-                            height: equipNote.length > 0 ? inputHeight : 36,
+                            height: equipNote?.length > 0 ? inputHeight : 36,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}

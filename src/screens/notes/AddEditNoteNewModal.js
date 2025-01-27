@@ -398,7 +398,7 @@ const AddEditNoteNewModal = ({
         // );
 
         const res = await addWorkFlowNotesAsync(
-          noteId,
+          item?.note_id,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -410,13 +410,11 @@ const AddEditNoteNewModal = ({
           identifier,
           uuid,
           isConnected,
-          false, //flag is false for edit
-          item,
-          noteId,
+          // false, //flag is false for edit
+          // item,
+          item?.note_id,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id
-            ? route?.params?.i?.workorder_step_id
-            : route?.params?.item?.reference_id, //refID
+          selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
         editNoteForStepSoftReload(
@@ -439,7 +437,7 @@ const AddEditNoteNewModal = ({
         // );
 
         const res = await addWorkFlowNotesAsync(
-          noteId,
+          item?.note_id,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -453,7 +451,7 @@ const AddEditNoteNewModal = ({
           isConnected,
           false, //flag is false for edit
           item,
-          noteId,
+          item?.note_id,
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
         );

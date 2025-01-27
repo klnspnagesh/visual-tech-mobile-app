@@ -1529,7 +1529,7 @@ const WorkFlowSteps = ({
                       String(woStep?.work_order_workflow_step_id),
                   );
                 }
-                fieldValue = note?.notes;
+                fieldValue = note?.note;
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
               ) {

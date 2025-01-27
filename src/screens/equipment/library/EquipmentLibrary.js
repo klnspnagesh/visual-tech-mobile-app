@@ -218,35 +218,8 @@ const EquipmentLibrary = ({route, navigation}) => {
   }, [route.params.equipmentId]);
 
   React.useEffect(() => {
-    // Alert.alert('eqptlibrary');
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
-
-  // const getPreviousWorkorders = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const response = await getEquipmentLibrary(route?.params?.equipmentId);
-  //   let galleryAttach = response?.data?.gallery;
-  //   let docAttach = response?.data?.documents;
-  //   setGalleryAttachments(galleryAttach);
-  //   setDocAttachments(docAttach);
-  //   setLoading(false);
-  // }, [route?.params?.equipmentId]);
-
-  // React.useEffect(() => {
-  //   setSearch('');
-  //   getPreviousWorkorders();
-  // }, [getPreviousWorkorders, isFocused]);
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
 
   const NavigateToImage = (it, index) => {
     if (it.file_type?.startsWith('application/')) {
@@ -268,44 +241,9 @@ const EquipmentLibrary = ({route, navigation}) => {
   return (
     <View style={EquipmentLibraryStyles.mainView}>
       <View style={EquipmentLibraryStyles.subView} />
-      {/* <Search
-        onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.SEARCH}
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT39}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible={true}
-      /> */}
+
       {!loading ? (
         <ScrollView>
-          {/* <Collapse
-            isExpanded={!pExpanded}
-            onToggle={isExpanded => setpExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.PHOTOS)}
-                style={EquipmentLibraryStyles.innerView}>
-                <View style={[EquipmentLibraryStyles.mainIconTxt]}>
-                  <View style={[EquipmentLibraryStyles.iconTxt]}>
-                    <Image
-                      source={require('../../../assets/Images/recent.png')}
-                      style={EquipmentLibraryStyles.forwardIcon}
-                    />
-                    <Text style={EquipmentLibraryStyles.typeText}>
-                      {Strings.RECENTLYVIEWD}
-                    </Text>
-                  </View>
-                </View>
-                <View style={EquipmentLibraryStyles.borderLine} />
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody />
-          </Collapse> */}
-
           <Collapse
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
