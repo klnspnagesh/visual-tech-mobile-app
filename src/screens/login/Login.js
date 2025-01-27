@@ -205,7 +205,6 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0, // internetConnection ? companyId : storedCompanyId,
         );
-        console.log(res, 'lineakjsdajshgsjadhg');
         if (internetConnection) {
           const timestamp = Date.now();
           const Logindate = new Date();

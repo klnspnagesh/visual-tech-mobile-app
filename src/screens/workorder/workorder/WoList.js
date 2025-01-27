@@ -334,7 +334,8 @@ const WoList = ({item, params, navigation}) => {
                 <Text
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
-                  #{item?.id}
+                  #{item?.interfacenumber}
+                  {/* #{item?.id} */}
                 </Text>
               </View>
 

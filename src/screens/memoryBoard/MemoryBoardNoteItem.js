@@ -35,41 +35,41 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const [workflowflag, setworkflowflag] = React.useState(false);
   const [eqptflag, seteqptflag] = React.useState(false);
 
-  const getMemoryInfoPreview = React.useCallback(async () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM recent_view WHERE  reference_type=?',
-        [notesTagsTypes.equipment],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            let memoryNoteDataPreview = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              memoryNoteDataPreview.push(results.rows.item(i));
-            }
+  // const getMemoryInfoPreview = React.useCallback(async () => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       'SELECT * FROM recent_view WHERE  reference_type=?',
+  //       [notesTagsTypes.equipment],
+  //       async (_, results) => {
+  //         if (results.rows.length > 0) {
+  //           let memoryNoteDataPreview = [];
+  //           for (let i = 0; i < results.rows.length; i++) {
+  //             memoryNoteDataPreview.push(results.rows.item(i));
+  //           }
 
-            // Handle the data according to your needs
-            let mNote = memoryNoteDataPreview[0];
+  //           // Handle the data according to your needs
+  //           let mNote = memoryNoteDataPreview[0];
+  //           console.log(mNote, 'linejasghdhjgsa');
+  //           // const descText = preview?.note ? preview?.note : mNote?.note;
+  //           // setDescription(descText);
+  //           setmbeqptnote(mNote);
 
-            // const descText = preview?.note ? preview?.note : mNote?.note;
-            // setDescription(descText);
-            setmbeqptnote(mNote);
+  //           // setmemoryBoardNote(mNote);
+  //         } else {
+  //           // Handle case when there are no results
+  //         }
+  //       },
+  //       (_, error) => {
+  //         console.error('SQL error:', error);
+  //         // Handle SQL error
+  //       },
+  //     );
+  //   });
+  // }, []);
 
-            // setmemoryBoardNote(mNote);
-          } else {
-            // Handle case when there are no results
-          }
-        },
-        (_, error) => {
-          console.error('SQL error:', error);
-          // Handle SQL error
-        },
-      );
-    });
-  }, []);
-
-  React.useEffect(() => {
-    getMemoryInfoPreview();
-  }, [item]);
+  // React.useEffect(() => {
+  //   getMemoryInfoPreview();
+  // }, [item]);
 
   // const getMemoryBoardEqptPreview = async () => {
   //   if (item?.type === 'EQUIPMENT') {
@@ -319,7 +319,7 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
                   Note:
                 </Text>
                 <Text style={{marginLeft: 5, width: '90%'}}>
-                  {mbeqptnote.note}
+                  {item.recent_view_note}
                 </Text>
               </View>
             </View>

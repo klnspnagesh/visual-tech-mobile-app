@@ -39,6 +39,7 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
+import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -69,7 +70,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await getWODuplicateList();
+        const res = await fetchWoListBasedOnTech();
 
         if (res) {
           const updatedData = await Promise.all(
@@ -197,10 +198,17 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
-                      <CustomText
+                      {/* <CustomText
                         txtStyle={styles.woNameText(fontSize)}
                         text={`${item?.name || ''} #${
                           item?.work_order_id || ''
+                        }`}
+                      /> */}
+
+                      <CustomText
+                        txtStyle={styles.woNameText(fontSize)}
+                        text={`${item?.name || ''} #${
+                          item?.interface_number || ''
                         }`}
                       />
                     </View>

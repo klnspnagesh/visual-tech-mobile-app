@@ -180,8 +180,8 @@ const DynamicHeader = ({
                   nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
                 ]}>
                 {Strings.WORKORDER3}
-                {route?.sono ? route.sono : route?.interfacenumber}
-                {/* {route?.interfacenumber} */}
+                {/* {route?.sono ? route.sono : route?.interfacenumber} */}
+                {route?.interfacenumber}
               </Text>
             </TouchableOpacity>
           ) : (
@@ -193,8 +193,9 @@ const DynamicHeader = ({
                   nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
                 ]}>
                 {Strings.WORKORDER3}
-                {route?.sono ? route.sono : route?.interfacenumber}
-                {/* {route?.interfacenumber ? route?.interfacenumber : route.sono} */}
+                {route?.interfacenumber}
+                {/* {route?.sono ? route.sono : route?.interfacenumber}
+                {route?.interfacenumber ? route?.interfacenumber : route.sono} */}
               </Text>
             </TouchableOpacity>
           )}

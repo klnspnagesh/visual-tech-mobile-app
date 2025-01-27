@@ -206,7 +206,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const title =
     route?.params?.type === 'Add'
       ? 'Create Work Order'
-      : `Work Order #${route?.params?.sono || ''}`;
+      : `Work Order #${route?.params?.interfacenumber || ''}`;
+  // : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
     const CombinedScheduledDate = moment(
@@ -286,8 +287,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-
+      console.log(createWorkOrderData, 'kjhjh');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+      console.log(res, 'linealsdjsa');
 
       return res;
     } catch (error) {
@@ -1885,8 +1887,11 @@ WHERE wo.work_order_id = ?`,
                           <Image source={FIELD_ICON} />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                          {createworkorderUI_keys.Additional_Fields}
+                          {createworkorderUI_keys.Additional_Fields}:
                         </Text>
+                        <View style={CreateWoUiStyles.MarginProp}>
+                          <Text style={CreateWoUiStyles.StarMandate}>*</Text>
+                        </View>
                       </View>
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (

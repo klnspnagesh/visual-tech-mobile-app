@@ -161,7 +161,10 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: uuid_id + '_' + item.name,
+        // filename: uuid_id + '_' + item.name,
+        filename: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep.equipmentId + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono,
         reference_id: selectedStep?.workorder_step_id
