@@ -227,7 +227,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
 
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ?',
+          'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != 10',
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {

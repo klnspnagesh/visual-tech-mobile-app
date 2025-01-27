@@ -208,6 +208,8 @@ const WorkFlow = ({
     }
   });
 
+  console.log(workorderworkflowId,"sedrtgyuuhjiko999999t",workflows)
+
   const uuid = useUuid();
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
@@ -1806,7 +1808,7 @@ const WorkFlow = ({
             navigation={navigation}
             serviceId={serviceId}
             equipmentId={equipmentId}
-            workflowId={workflowId}
+            workflowId={workorderworkflowId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

@@ -83,7 +83,159 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
+    deleteNoteOffline("81ff508124498938612025131155");
+    DeleteOfflineCreatedWorkflow();
+    
   }, [route]);
+
+ const DeleteOfflineCreatedWorkflow = async(workflow_id,sono) =>{
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
+          [],
+          async (_, { rows }) => {
+            const data = await rows.raw();
+            console.log(data, "data99999999tkkkkk"); // Use data as needed
+            
+            for (let transData of data) {
+              let requestUrl = transData?.request_uri;
+              let clientId = transData?.client_id;
+              let transaction_data;
+  
+              console.log(transData, "data99999999tkkkkk"); // Use data as needed
+  
+              if (transData?.transaction_data) {
+                let json;
+                try {
+                  json = JSON.parse(transData?.transaction_data);
+                } catch (error) {
+                  console.error("Failed to parse transaction_data:", error);
+                  continue; // Skip this iteration
+                }
+  
+  
+  
+                if ( json?.data?.workorder_id === sono) {
+                  let UpdatedData = json?.data?.workflows.filter((item,index)=>{
+                    item.workflow_id !== workflow_id;
+                  });
+    console.log(UpdatedData,"mmmmmuuuuu999t")
+                  transaction_data = JSON.stringify();
+  
+                  // await updatedTransactionListForDependentEndPoint(
+                  //   requestUrl,
+                  //   clientId,
+                  //   transaction_data,
+                  // );
+                } else {
+                  console.log("work_order_workflow_step_id is undefined");
+                  continue; // Skip this iteration
+                }
+              } else {
+                console.log('transaction_data not found');
+              }
+            }
+  
+            resolve(data); // Resolve the Promise with the data if needed
+          },
+          (_, error) => {
+            console.error("SQL Execution Error:", error);
+            reject(error);
+          }
+        );
+      });
+    });
+  }
+
+  const deleteNoteOffline = async noteId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM Transactions WHERE server_sync = 0 `,
+          [],
+          async (_, {rows}) => {
+            const data = await rows.raw();
+            console.log('deleteNoteOffline09090900',data);
+
+            const updatePromises = []; // Store promises for updates
+            for (let transData of data) {
+              if(transData?.table?.table_name){
+
+              }
+              if (transData?.client_id === noteId && !transData?.request_uri?.includes(noteId) ) {
+                console.log('called09090900',transData);
+                await DeleteTransaction(transData?.client_id);
+                await DeleteNotesFromDb(noteId);
+              } else if (transData?.request_uri?.includes(noteId)){
+                console.log('called09090900Add',transData);
+                await DeleteTransaction(transData?.client_id);
+                await DeleteNotesFromDb(noteId);
+              } else {
+                continue;
+              }
+            }
+
+            try {
+              // Wait for all update operations to complete
+              await Promise.all(updatePromises);
+              resolve(data);
+            } catch (error) {
+              reject(error);
+            }
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
+  const DeleteNotesFromDb = noteId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM note WHERE note_id = ?', // SQL query to delete a note by its ID
+          [noteId], // Replace the placeholder with the actual noteId
+          async (innertx, results) => {
+            if (results && results.rowsAffected > 0) {
+              resolve(true); // Successfully deleted
+            } else {
+              resolve(false); // No rows were deleted (note might not exist)
+            }
+          },
+          error => {
+            reject(error); // Reject the promise if there is an error
+          }
+        );
+      });
+    });
+  };
+
+
+  const DeleteTransaction = (clientId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `DELETE FROM Transactions
+           WHERE server_sync = 0 
+             AND client_id = ?`,
+          [clientId], // Pass the clientId as a parameter
+          (tx, result) => {
+            console.log('Rows affected:', result.rowsAffected);
+            resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+          },
+          (tx, error) => {
+            console.error('Error deleting records:', error.message);
+            reject(error); // Reject the promise with the error
+          }
+        );
+      });
+    });
+  };
+  
+  
 
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
@@ -92,13 +244,19 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM technician ',
           // 'SELECT * FROM work_order ',
           // 'SELECT * FROM note ',
-          // 'SELECT * FROM Transactions',
+          'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order_workflow',
+          // 'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step',
-          'SELECT * FROM tag',
+          // 'SELECT * FROM attachment',
+          // 'SELECT * FROM equipment',
+          // 'SELECT * FROM tag',
+        // `SELECT workflow_step_id, step_type FROM workflow_step WHERE workflow_id = ?`,
+        // `SELECT * FROM workflow_step  WHERE workflow_id = ?`,
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data,'lllliiiiiyyy999t');
             resolve(data);
           },
           (_, error) => {

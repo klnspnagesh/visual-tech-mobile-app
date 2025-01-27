@@ -342,7 +342,7 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-
+    const uuidNo = await generateUuidGlobal();
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -358,8 +358,8 @@ const WorkFlowSteps = ({
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
       reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuid_id,
-      id: uuid_id,
+      uuid_uuid: uuidNo,
+      id: uuidNo,
       isConnected: internetConnection,
     };
 
@@ -523,6 +523,7 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
+    console.log(inpObj,"handleimgChange999t")
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -785,7 +786,7 @@ const WorkFlowSteps = ({
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(
+    await addinputFunction(
       item,
       isAlreadySelected ? '' : choiceId,
       'dropdown',
@@ -2035,7 +2036,7 @@ const WorkFlowSteps = ({
             {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Instructions:
+                 Instructions
                 </Text>
                 <Text style={WorkflowLatestStyles.descTxt(fontSize)}>
                   {item.step_instructions}
@@ -2996,17 +2997,11 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item.content_note}
-                      // value={item?.content_note !== 'Add Input Field'}
-                      // placeholder={
-                      //   item?.content_note === 'Add Input Field'
-                      //     ? 'Add Input Field'
-                      //     : 'Enter value'
-                      // }
+                      value={item?.content_note !== ('Add Input Field' || 'Enter value') ? item?.content_note : '' }
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      placeholder="Enter value"
+                      placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>

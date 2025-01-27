@@ -82,6 +82,7 @@ const generateUuid = async () => {
 };
 
 async function addWorkflow(data, token, uuid, sono) {
+  console.log(data,"vctyghubsgdhn9999t")
   const today = new Date().toISOString();
   const workflowData = [];
   const uuidSet = new Set();
@@ -106,15 +107,15 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          // let uuid_workflowstepresults;
-          // do {
-          //   uuid_workflowstepresults = await generateUuid();
-          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
+          let uuid_workflowstepresults;
+          do {
+            uuid_workflowstepresults = await generateUuid();
+          } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
-          // uuidSet.add(uuid_workflowstepresults);
+          uuidSet.add(uuid_workflowstepresults);
 
           // const uuid_workflowstepresults = await generateUuid();
-          const uuid_workflowstepresults = await generateUuid();
+          // const uuid_workflowstepresults = await generateUuid();
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,
@@ -242,8 +243,8 @@ function insertWorkflow(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
+        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
         [
           workflow_id,
           workorder_id,
@@ -256,6 +257,7 @@ function insertWorkflow(
           modified_date,
           uuid,
           false,
+          uuid,
         ],
         (_, result) => resolve(result),
         (_, error) => reject(error),
@@ -265,6 +267,7 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
+  console.log(workflow_id,"trbl999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -284,6 +287,7 @@ function getWorkflowSteps(workflow_id) {
 }
 
 function insertSteps(stepEntries) {
+  console.log(stepEntries,"llooooo999t")
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

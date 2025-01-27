@@ -51,6 +51,7 @@ const WorkflowNoteItem = ({
   sono,
   isEdited,
 }) => {
+  console.log(item,"vgyuhjbgf0987654")
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -265,7 +266,7 @@ const WorkflowNoteItem = ({
         referenceType={item?.reference_type}
         // workOrderWorkflowId={item?.workorder_workflow_id}
         // workOrderStepId={item?.workorder_step_id}
-        noteId={item?.note_id}
+        noteId={item?.note_id ? item?.note_id : item?.id }
         removeNoteForStep={removeNoteForStep}
       />
 
