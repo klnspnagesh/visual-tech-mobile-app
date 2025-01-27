@@ -63,6 +63,7 @@ import {CommunicationStatusModalStyle} from '../../communication/modals/Communic
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
+import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -98,6 +99,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
+  const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
@@ -105,6 +107,27 @@ const CustInfo = ({route, navigation, data}) => {
   const uuid = useUuid();
 
   let orientation = HandleModeChange();
+
+  // const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+
+  //   const targetObj = {
+  //     work_order_id: noteObj?.workorder_id,
+  //     reference_id: noteObj?.reference_id,
+  //     reference_type: noteObj?.reference_type,
+  //     uuid_id: noteObj?.uuid_id,
+  //     created_date: noteObj?.created_date,
+  //     title: noteObj?.title,
+  //     modified_date: noteObj?.modified_date,
+  //     modified_by: noteObj?.modified_by,
+  //     transaction_id: noteObj?.transaction_id,
+  //     created_by: noteObj?.created_by,
+  //     note: noteObj?.note,
+  //     type: noteObj?.type,
+  //     note_id: noteObj?.id,
+  //   };
+  //   setSelectedNoteId2(noteObj?.id);
+  //   setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
+  // };
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
     const targetObj = {
@@ -118,12 +141,24 @@ const CustInfo = ({route, navigation, data}) => {
       modified_by: noteObj?.modified_by,
       transaction_id: noteObj?.transaction_id,
       created_by: noteObj?.created_by,
-      notes: noteObj?.notes,
+      note: noteObj?.note,
       type: noteObj?.type,
       note_id: noteObj?.id,
     };
     setSelectedNoteId2(noteObj?.id);
-    setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
+    if (isEdited) {
+      const updatedNoteList = customerNotesData.map(note => {
+        if (note.note_id.toString() === noteObj?.id.toString()) {
+          return {...note, note: noteObj?.note}; // Replace the old note with the edited instantNote
+        } else {
+          return note;
+        }
+      });
+
+      setCustomerNotesData(updatedNoteList);
+    } else {
+      setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
+    }
   };
 
   const funExpand = item => {
@@ -252,6 +287,7 @@ const CustInfo = ({route, navigation, data}) => {
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route?.params?.custItem]);
+
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
       tx.executeSql(
@@ -302,6 +338,10 @@ const CustInfo = ({route, navigation, data}) => {
     checkMemoryBoard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const toggleModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  };
 
   useFocusEffect(
     React.useCallback(() => {
@@ -528,11 +568,7 @@ const CustInfo = ({route, navigation, data}) => {
 
                           <View>
                             {item?.zip_code && (
-                              <Text
-                                style={[
-                                  WoDetailsStyles.techdescTxt(fontSize),
-                                  {fontFamily: FontsFamily.SOFIAPROBOLD},
-                                ]}>
+                              <Text style={styles.addressView(fontSize)}>
                                 {item?.zip_code}
                               </Text>
                             )}
@@ -678,12 +714,12 @@ const CustInfo = ({route, navigation, data}) => {
                   </View>
                 </View>
               </TouchableOpacity>
-
               {ContactExpanded === true && (
                 <View>
                   {Array.isArray(customerAllContactsList) &&
                     customerAllContactsList
                       // ?.reverse()
+                      .sort((a, b) => b.contact_id - a.contact_id)
                       .slice(0, 3)
                       .map((it, index) => {
                         return (
@@ -731,13 +767,24 @@ const CustInfo = ({route, navigation, data}) => {
                                             );
                                             handleEditDetails(it);
                                           }}>
-                                          <Image
-                                            resizeMode="contain"
-                                            source={require('../../../assets/Images/ChatUser.png')}
-                                            style={styles.chatUserImageStyle(
-                                              iconSize,
-                                            )}
-                                          />
+                                          {it?.picture?.includes('base64') ? (
+                                            <Image
+                                              source={{
+                                                uri: it?.picture,
+                                              }}
+                                              style={styles.chatUserImageStylePic(
+                                                iconSize,
+                                              )}
+                                            />
+                                          ) : (
+                                            <Image
+                                              resizeMode="contain"
+                                              source={require('../../../assets/Images/ChatUser.png')}
+                                              style={styles.chatUserImageStyle(
+                                                iconSize,
+                                              )}
+                                            />
+                                          )}
                                         </TouchableOpacity>
 
                                         <View>
@@ -755,31 +802,35 @@ const CustInfo = ({route, navigation, data}) => {
                                             </View>
                                             {/* )} */}
                                           </View>
-                                          <View>
-                                            <Text
-                                              style={CreateWoUiStyles.headingPhoneText(
-                                                fontSize,
-                                              )}>
-                                              {it?.telephone.replace(
-                                                /(\d{3})(\d{3})(\d{4})/,
-                                                (
-                                                  _,
-                                                  areaCode,
-                                                  prefix,
-                                                  lineNumber,
-                                                ) =>
-                                                  `${areaCode}-${prefix}-${lineNumber}`,
-                                              )}
-                                            </Text>
-                                          </View>
-                                          <View>
-                                            <Text
-                                              style={CreateWoUiStyles.headingEmailText(
-                                                fontSize,
-                                              )}>
-                                              {it?.email}
-                                            </Text>
-                                          </View>
+                                          {it?.telephone && (
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingPhoneText(
+                                                  fontSize,
+                                                )}>
+                                                {it?.telephone.replace(
+                                                  /(\d{3})(\d{3})(\d{4})/,
+                                                  (
+                                                    _,
+                                                    areaCode,
+                                                    prefix,
+                                                    lineNumber,
+                                                  ) =>
+                                                    `${areaCode}-${prefix}-${lineNumber}`,
+                                                )}
+                                              </Text>
+                                            </View>
+                                          )}
+                                          {it?.email && (
+                                            <View>
+                                              <Text
+                                                style={CreateWoUiStyles.headingEmailText(
+                                                  fontSize,
+                                                )}>
+                                                {it?.email}
+                                              </Text>
+                                            </View>
+                                          )}
                                         </View>
                                       </View>
                                       <View
@@ -864,30 +915,10 @@ const CustInfo = ({route, navigation, data}) => {
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>
+
                     <TouchableOpacity
                       onPress={() => {
-                        SubNavigation({
-                          to: ADDEDITNOTE,
-                          params: {
-                            sono: route?.params?.wonum,
-                            jobStatus: route?.params?.status,
-                            interfacenumber: route?.params?.interfacenumber,
-                            custNo: route?.params?.custItem,
-                            customerName: route?.params?.custName,
-                            // work_order_workflow_id: 0,
-                            // workorder_step_id: 0,
-                            action: Strings.WORKORDERNOTE,
-                            flag: true,
-                            isCustomerNotes: true,
-                            isWorkflowsAdd: true,
-                            isCustNote: true,
-                            newFigmaScreens: true,
-                            isdetailsDel: true,
-                            handleCustomerSelectedNoteId:
-                              handleCustomerSelectedNoteId,
-                          },
-                          navigation: navigation,
-                        });
+                        setNoteModalVisible(!isNoteModalVisible); // Open modal
                       }}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <View style={WoDetailsStyles.servicedateView}>
@@ -923,6 +954,7 @@ const CustInfo = ({route, navigation, data}) => {
                         item={item}
                         params={route.params}
                         action={false}
+                        isEdited={true}
                         // refresh={isFocused}
                         // selectedNoteId={selectedNoteId2}
                         // id={item.note_id}
@@ -936,6 +968,7 @@ const CustInfo = ({route, navigation, data}) => {
                         handleCustomerSelectedNoteId={
                           handleCustomerSelectedNoteId
                         }
+                        noteIdUrl={route?.params?.custItem} //referenceid
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
                       />
@@ -995,6 +1028,31 @@ const CustInfo = ({route, navigation, data}) => {
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
 
+            <AddEditNoteNewModal
+              // propsNote={() => setAddEditNoteModal(false)}
+              // props3={AddEditNoteModal}
+              // params={addEditNoteParams}
+              // flag={true}
+              NoteModalVisible={isNoteModalVisible}
+              // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+              handleNoteModal={toggleModal}
+              sono={route?.params?.wonum}
+              jobStatus={route?.params?.status}
+              interfacenumber={route?.params?.interfacenumber}
+              custNo={route?.params?.custItem}
+              customerName={route?.params?.custName}
+              // work_order_workflow_id: 0,
+              // workorder_step_id: 0,
+              action={Strings.WORKORDERNOTE}
+              flag={true}
+              isCustomerNotes={true}
+              isWorkflowsAdd={true}
+              isCustNote={true}
+              newFigmaScreens={true}
+              isdetailsDel={true}
+              handleCustomerSelectedNoteId={handleCustomerSelectedNoteId}
+            />
+
             {Object.keys(memoryBoardNote).length > 0 && (
               <MemoryBoardModalPreview
                 ModalVisible={() => setMemoryBoardPreview(false)}
@@ -1047,6 +1105,12 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SIZE30, iconSize),
     width: increaseIconSize(IconSizes.SIZE30, iconSize),
     marginRight: 5,
+  }),
+  chatUserImageStylePic: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    margin: 5,
+    borderRadius: 20,
   }),
   MBoardImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

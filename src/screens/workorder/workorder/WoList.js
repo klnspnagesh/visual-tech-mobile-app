@@ -426,7 +426,7 @@ const WoList = ({item, params, navigation}) => {
               />
             </View>
 
-            {item?.Customer?.address?.zip && (
+            {/* {item?.Customer?.address?.zip && (
               <View style={Workorderstyles.addressView}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate(fontSize)}
@@ -437,7 +437,7 @@ const WoList = ({item, params, navigation}) => {
                   }`}
                 />
               </View>
-            )}
+            )} */}
 
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>

@@ -54,15 +54,15 @@ export const addWorkFlowNotesAsync = async (
   sono,
   type,
   inpObj,
-  cutomerFlag,
+  refType,
   customerId,
   identifier,
   uuid,
   isConnected,
-  flag,
-  item,
+  // flag,
+  // item,
   noteId_url,
-  refType,
+  item,
   refId,
 ) => {
   try {
@@ -175,6 +175,7 @@ export const addWorkFlowNotesAsync = async (
         referenceType,
         referenceId,
       );
+
       return res;
     }
   } catch (error) {}

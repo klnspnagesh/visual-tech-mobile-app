@@ -49,7 +49,6 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-
             resolve(customers[0]);
           },
           (_, error) => {
@@ -355,6 +354,8 @@ async function fetchWoListBasedOnTech(techcode, date) {
         tx.executeSql(
           'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? ORDER BY wo.work_order_id DESC',
           [presentDate],
+          // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
+          // [presentDate],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -637,6 +638,8 @@ export async function fetchWoList(techcode, date) {
   }
 }
 
+// Helper function to format date as MM-DD-YYYY
+
 export const getadditionalFields = (wono, additionalFields) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -719,14 +722,16 @@ export async function fetchDetails(techcode, workorder, customer) {
         : [];
 
     const contactDetailItem =
-      woDetails[0].contact_id > 0
-        ? await customerContactDetail(woDetails[0].contact_id)
+      woDetails[0]?.contact_id > 0
+        ? await customerContactDetail(woDetails[0]?.contact_id)
             .then(Contactitem => [Contactitem[0]])
             .catch(() => [])
         : [];
 
     const resAdditional = await getadditionalFields(workorder, resAddFields);
 
+    // console.log(customers, 'line090909070707');
+    // console.log(customers[0], 'linecusotme');
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',

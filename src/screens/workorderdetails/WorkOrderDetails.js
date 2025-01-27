@@ -115,6 +115,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
+  const [addEditNoteParams, setaddEditNoteParams] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -710,6 +711,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
           }>
           {loading && <OverlayLoader visible={true} />}
+
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -1360,39 +1362,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          {/* <TouchableOpacity
-                            onPress={() => {
-                              setNoteModalVisible(!isNoteModalVisible); // Open modal
-                            }}>
-                            <Text style={{marginTop: 5, marginRight: 4}}>
-                              HI
-                            </Text>
-                          </TouchableOpacity> */}
                           <TouchableOpacity
                             onPress={() => {
-                              SubNavigation({
-                                to: ADDEDITNOTE,
-                                params: {
-                                  sono: sono,
-                                  jobStatus: prevStatus,
-                                  interfacenumber: interfacenumber,
-                                  custNo: custNo,
-                                  customerName: customerName,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  action: Strings.WORKORDERNOTE,
-                                  flag: true,
-                                  isDetailsNotes: true,
-                                  isWorkflowsAdd: true,
-                                  newFigmaScreens: true,
-                                  isdetailsDel: true,
-                                  handleDetailsSelectedNoteId:
-                                    handleDetailsSelectedNoteId,
-                                  handleinstantNotePush: handleinstantNotePush,
-                                  isEdited: false,
-                                },
-                                navigation: navigation,
-                              });
+                              setNoteModalVisible(!isNoteModalVisible);
                             }}>
                             <Icon
                               name={Strings.ADDPLUS}
@@ -1425,11 +1397,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                       // refresh={isFocused}
                       selectedNoteId={selectedNoteId2}
                       id={id}
+                      isEdited={true}
                       when={handleDeletedNotePush}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={true}
+                      noteIdUrl={item.sono}
                     />
                   )}
                 />
@@ -1627,15 +1601,27 @@ const WorkOrderDetails = ({route, navigation}) => {
           <AddEditNoteNewModal
             // propsNote={() => setAddEditNoteModal(false)}
             // props3={AddEditNoteModal}
-
+            // params={addEditNoteParams}
+            // flag={true}
             NoteModalVisible={isNoteModalVisible}
             // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
             handleNoteModal={toggleModal}
-            //  technicianName={techName}
-            //  techItem={WoTechinicians}
-            //  selectedId={techId}
-            //  woId={sono}
-            //  deleteTechFormDetails={deleteTechFormDetails}
+            sono={sono}
+            jobStatus={prevStatus}
+            interfacenumber={interfacenumber}
+            custNo={custNo}
+            customerName={customerName}
+            work_order_workflow_id={0}
+            workorder_step_id={0}
+            action={Strings.WORKORDERNOTE}
+            flag={true}
+            isDetailsNotes={true}
+            isWorkflowsAdd={true}
+            newFigmaScreens={true}
+            isdetailsDel={true}
+            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+            handleinstantNotePush={handleinstantNotePush}
+            isEdited={false}
           />
 
           <AddMemoryBoardNote

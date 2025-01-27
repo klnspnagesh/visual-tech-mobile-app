@@ -309,7 +309,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                           styles.firstView,
                           transData.length > 0
                             ? {backgroundColor: '#ffcccb'}
-                            : {backgroundColor: '#CAF7B7'},
+                            : {backgroundColor: '#ffffff'},
                         ]}>
                         {/* place a icon to show green or red such transaction syc status */}
                         <CustomText
@@ -354,7 +354,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 17-01-2025 Final
+                    App Version : 23-01-2025 V1
                   </Text>
                 </View>
               </View>
