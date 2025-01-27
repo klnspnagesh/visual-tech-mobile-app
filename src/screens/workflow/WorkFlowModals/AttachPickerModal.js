@@ -55,8 +55,15 @@ const AttachPickerModal = ({
   mediapicker,
   handleNextPageNavigation,
   handleVideoPageNavigation,
+  reference_id,
+  reference_type,
+  wonum,
+  attachmentPicker,
 }) => {
   const {sono, custNo} = route?.params;
+  console.log(route,"bhvgcdt7yuhjgftuyh0987654");
+  console.log(reference_type,"bhvgcdt7yuhjgftuyh0987654");
+  console.log(wonum,"bhvgcdt7yuhjgftuyh0987654");
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
@@ -185,11 +192,12 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        filename: selectedStep?.workorder_step_id ? selectedStep?.workorder_step_id : reference_id + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-        work_order_id: sono,
-        reference_id: selectedStep?.workorder_step_id,
-        reference_type: notesTagsTypes.work_order_step,
+        work_order_id: sono ? sono : wonum,
+        reference_id: selectedStep?.workorder_step_id ? selectedStep?.workorder_step_id : reference_id,
+        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
+        reference_type: (wonum !== undefined && sono === undefined ) ? reference_type : notesTagsTypes.work_order_step ,
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
@@ -197,7 +205,7 @@ const AttachPickerModal = ({
         id: uuidNo,
         isConnected: isConnected,
       };
-
+console.log(inpObj,"missssssssssssssss9876543")
       let img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
@@ -235,7 +243,7 @@ const AttachPickerModal = ({
   return (
     <View>
       <Modal
-        visible={handleAttachPickerCloseModal}
+        visible={(wonum !== undefined && sono === undefined) ? attachmentPicker :  handleAttachPickerCloseModal}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

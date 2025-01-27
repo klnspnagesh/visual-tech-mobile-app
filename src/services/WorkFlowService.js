@@ -26,6 +26,7 @@ import Strings from '../utils/Strings';
 import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { DeleteTransactionTransactionUploader, updatedTransactionListForDependentEndPoint } from './DbInteractor';
 
+
 export const getWorkFlowsAsync = async sono => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -99,8 +100,10 @@ export const getSpecificWorkFlowsAsync = async () => {
   } catch (error) {}
 };
 
-export const PostAttachMediaAsync = async inpObj => {
+export const PostAttachMediaAsync = async (inpObj,handleAttachmentTable) => {
   try {
+    console.log(inpObj,"mashiiiiiii0987654")
+    console.log(handleAttachmentTable,"mashiiiiiii0987654")
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -126,7 +129,7 @@ export const PostAttachMediaAsync = async inpObj => {
       inpObj?.uuid_uuid,
     );
 
-    UpdatedDBStatus = await insertOrUpdateAttachment(inpObj);
+    UpdatedDBStatus = await insertOrUpdateAttachment(inpObj , handleAttachmentTable);
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -150,6 +153,7 @@ export const PostAttachMediaAsync = async inpObj => {
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
+        handleAttachmentTable,
       );
 
       await UpdateTransactionFun(
@@ -167,7 +171,6 @@ export const PostAttachMediaAsync = async inpObj => {
         transId[0].transaction_id, // Client-TransactionId
         inpObj?.uuid_uuid,
       );
-
       return res;
     } else if (
       UpdatedDBStatus === 'inserted' ||
