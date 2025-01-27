@@ -10,6 +10,7 @@ import {
   Alert,
   Image,
   Keyboard,
+  ActivityIndicator,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -74,6 +75,7 @@ const MemoryBoardModalPreview = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
+  const [loading, setLoading] = React.useState(false);
 
   const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
     note: preview?.note ? preview?.note : memoryBoardNote?.note,
@@ -193,6 +195,7 @@ const MemoryBoardModalPreview = ({
 
   const editmbnote = async memoryBoardNote => {
     if (description.length !== 0 && description.trim() !== '') {
+      setLoading(true);
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
@@ -207,39 +210,19 @@ const MemoryBoardModalPreview = ({
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          onRefresh(result?.data);
+          // onRefresh(result?.data);
+          onRefresh({
+            ...result?.data,
+            recent_view_note: description,
+            // Assign the `note` field to `recent_view_note`
+          });
         }
+        setLoading(false);
         ModalVisible();
       }
     } else {
       Alert.alert('Description should not be empty.');
     }
-
-    // try {
-    // Log the note data for debugging
-    //   const apiEndpoint = 'https://your-api-url.com/notes';
-    //   const noteId = memoryBoardNote.id;
-    //   const updatedNoteData = {
-    //     title: memoryBoardNote.title,
-    //     content: memoryBoardNote.content,
-    //   };
-    //   // Send the PUT request to update the note
-    //   const response = await fetch(`${apiEndpoint}/${noteId}`, {
-    //     method: 'PUT',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': 'Bearer YOUR_ACCESS_TOKEN',
-    //     },
-    //     body: JSON.stringify(updatedNoteData),
-    //   });
-    //   if (!response.ok) {
-    //     throw new Error(`Error: ${response.statusText}`);
-    //   }
-    //   // Optionally, handle the response data
-    //   const responseData = await response.json();
-    // } catch (error) {
-    //   console.error('Failed to update the note:', error);
-    // }
   };
 
   const handleCancelButton = () => {
@@ -443,7 +426,7 @@ const MemoryBoardModalPreview = ({
                             )}
                             {/* )} */}
 
-                            <TouchableOpacity
+                            {/* <TouchableOpacity
                               style={styles.firstBtn}
                               // onPress={ModalVisible}
                               onPress={() => editmbnote(memoryBoardNote)}>
@@ -469,6 +452,46 @@ const MemoryBoardModalPreview = ({
                                   {'save'}
                                 </Text>
                               </View>
+                            </TouchableOpacity> */}
+
+                            <TouchableOpacity
+                              style={styles.firstBtn}
+                              onPress={() => {
+                                if (!loading) {
+                                  editmbnote(memoryBoardNote);
+                                }
+                              }}
+                              disabled={loading} // Disable button when loading
+                            >
+                              {loading ? (
+                                <ActivityIndicator
+                                  size="small"
+                                  color={Colors.blue7}
+                                />
+                              ) : (
+                                <View style={{flexDirection: 'row'}}>
+                                  <Icon
+                                    name={'save'}
+                                    color={Colors.INBLACK}
+                                    size={increaseIconSize(
+                                      IconSizes.VERYSMALL,
+                                      iconSize,
+                                    )}
+                                    style={styles.IconStyle}
+                                  />
+                                  <Text
+                                    style={{
+                                      fontSize: increaseFontSize(
+                                        FontsValues.SEMISMALL13,
+                                        fontSize,
+                                      ),
+                                      fontFamily: FontsFamily.SOFIAPRO,
+                                      color: Colors.black3,
+                                    }}>
+                                    {'save'}
+                                  </Text>
+                                </View>
+                              )}
                             </TouchableOpacity>
                           </View>
                         </View>
@@ -859,7 +882,7 @@ const MemoryBoardModalPreview = ({
                                       equipmentName: preview?.equipment_name,
                                       equipmentId: preview?.equipment_id,
                                       id: preview?.equipment_id,
-                                      equipObj: preview,
+                                      equipObj: {...preview},
                                       editable: false,
                                       route: route,
                                       custnum: preview?.customer_id,

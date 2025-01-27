@@ -172,8 +172,6 @@ const AddMemoryBoardNote = ({
   };
 
   const handleCancelButton = () => {
-    // console.log(isEdited, 'laskjdh', item);
-
     setDescription('');
     ModalVisible();
   };
