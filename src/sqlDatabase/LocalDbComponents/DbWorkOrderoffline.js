@@ -229,7 +229,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
 
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ?',
+          'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != 11',
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
@@ -613,10 +613,9 @@ export async function fetchWoListBasedOnTech(techcode, date) {
 // }
 
 export async function fetchWoList(techcode, date) {
-  console.log('hey', date);
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, date);
-    console.log(wolist, 'aksjdhajsh');
+
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
       wolist.map(async wo => {

@@ -488,7 +488,7 @@ const MemoryBoardModalPreview = ({
                                       fontFamily: FontsFamily.SOFIAPRO,
                                       color: Colors.black3,
                                     }}>
-                                    {'save'}
+                                    {'Save'}
                                   </Text>
                                 </View>
                               )}
