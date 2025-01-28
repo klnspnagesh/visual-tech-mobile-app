@@ -85,6 +85,7 @@ const AddEditNoteNewModal = ({
   params,
   postEditGoBack,
 }) => {
+  console.log(item,"llllllllllllooooo9999t",item?.note_id)
   const {fontSize, iconSize} = useFontSize();
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -361,7 +362,10 @@ const AddEditNoteNewModal = ({
     setNoteLoading(false);
   };
 
+  console.log(selectedWorkflowstepItem?.workorder_step_id,"selectedWorkflowstepItem?.workorder_step_id")
+
   const forWorkflowEditNote = async () => {
+    console.log(discription,"discription999tttt")
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
 
@@ -437,7 +441,7 @@ const AddEditNoteNewModal = ({
         // );
 
         const res = await addWorkFlowNotesAsync(
-          item?.note_id,
+          item?.id,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -449,11 +453,11 @@ const AddEditNoteNewModal = ({
           identifier,
           uuid,
           isConnected,
-          false, //flag is false for edit
-          item,
-          item?.note_id,
+          // false, //flag is false for edit
+          // item,
+          item?.id,
           notesTagsTypes.work_order_step, //reftype
-          selectedWorkflowstepItem?.workorder_step_id,
+          selectedWorkflowstepItem?.workorder_step_id ? selectedWorkflowstepItem?.workorder_step_id : item?.reference_id,
         );
 
         if (res.success) {
@@ -586,21 +590,19 @@ const AddEditNoteNewModal = ({
           identifier,
           uuid,
           isConnected,
-          true, //flag is true for Add
-          item,
+          // true, //flag is true for Add
+          // item,
           noteId,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id
-            ? route?.params?.i?.workorder_step_id
-            : route?.params?.item?.reference_id, //refID
+          selectedWorkflowstepItem?.workorder_step_id,
         );
 
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
-
+          console.log(target,"target999t")
           // await addNoteByIdsInLocal(target);
-          route.params.addNoteForStepSoftReload(target);
-          navigation.goBack();
+          addNoteForStepSoftReload(target);
+          handleNoteModal();
         }
       }
       setNoteLoading(false);
@@ -612,6 +614,7 @@ const AddEditNoteNewModal = ({
   };
 
   function mapNotesOnlineToOffline(res) {
+    console.log(res,"mapNotesOnlineToOffline999t")
     return {
       content: res.note || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'

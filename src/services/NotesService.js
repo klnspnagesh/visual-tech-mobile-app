@@ -65,6 +65,7 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
+  console.log(noteId_url,"noteId_url999t",refId,inpObj)
   try {
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
@@ -81,6 +82,8 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
+
+    console.log(requestUrl,"dtyuijbvcfyuhjb0987654")
 
     await insertTransactionFun(
       'Notes',

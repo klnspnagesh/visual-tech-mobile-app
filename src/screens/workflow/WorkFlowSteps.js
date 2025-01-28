@@ -833,6 +833,7 @@ const WorkFlowSteps = ({
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
+    console.log(item.notes.workorder_workflow_step_notes[0],"item.notes.workorder_workflow_step_notes[0]")
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
