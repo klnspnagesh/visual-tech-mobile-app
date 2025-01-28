@@ -16,7 +16,7 @@ export const createandUpdateWoFn = async (
   technicinan_code,
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-  console.log(woitem, 'lasdkjahsdjhagsjhgsakdjga');
+
   try {
     db.transaction(async tx => {
       tx.executeSql(
