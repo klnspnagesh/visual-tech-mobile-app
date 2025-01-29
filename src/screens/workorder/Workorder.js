@@ -42,6 +42,7 @@ import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/W
 import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import DeviceInfo from 'react-native-device-info';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -130,6 +131,8 @@ const Workorder = ({navigation, route}) => {
   };
 
   const getWorkOrdersList = useCallback(async () => {
+    const currentVersion = DeviceInfo.getVersion(); // Get current app version
+    console.log(currentVersion, 'currentVersion');
     setLoading(true);
     // const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 

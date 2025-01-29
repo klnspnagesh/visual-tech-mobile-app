@@ -2057,6 +2057,7 @@ WHERE wo.work_order_id = ?`,
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
         date={new Date(previousDate)}
+        display="inline"
         // date={workOrderData?.scheduled ? workOrderData?.scheduled : new Date()}
         // maximumDate={maxDate}
         onCancel={() => handleDatePickerModal()}

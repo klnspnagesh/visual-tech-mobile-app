@@ -616,95 +616,56 @@ const EquipDynamicHeader = ({
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
-      <View style={{width: '100%'}}>
-        <View style={styles.threeViews(orientation)}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity onPress={handleBackButton}>
-              <Image
-                source={require('../../assets/Images/BackArrow.png')}
-                style={styles.backButtonIcon(iconSize)}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              {route?.params?.equipmentName
-                ? route?.params?.equipmentName
-                : 'Equipment'}
-            </Text>
-          </View>
-
-          <View style={styles.cameraIcon}>
-            <View>
-              {route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={require('../../assets/Images/EditIcon.png')}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
-            <View>
-              {libraryProp && (
-                <TouchableOpacity onPress={handleAttachModal}>
-                  {/* <Text>hiii</Text> */}
-                  <Image
-                    source={require('../../assets/Images/image_add_overlay.png')}
-                    style={{
-                      width: 20,
-                      height: 20,
-                      resizeMode: 'contain',
-                    }}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
+    <View style={{width: '100%'}}>
+      <View style={styles.threeViews(orientation)}>
+        <View style={styles.backButtonView}>
+          <TouchableOpacity onPress={handleBackButton}>
+            <Image
+              source={require('../../assets/Images/BackArrow.png')}
+              style={styles.backButtonIcon(iconSize)}
+            />
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.eqinfoDetails}>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-            {route?.customerName ||
-              route?.params?.route?.customerName ||
-              route?.custName ||
-              custNameFromdb?.name ||
-              route?.params?.custName}
+        <View style={styles.titleView}>
+          <Text style={styles.titleColor(fontSize)}>
+            {route?.params?.equipmentName
+              ? route?.params?.equipmentName
+              : 'Equipment'}
           </Text>
         </View>
 
-        {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
-        <View style={[styles.bottomLine]} />
-        <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={() =>
-            setWorkFlowsHeaderModalVisable(false)
-          }
-          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-        />
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-        />
-        <WorkFlowFilterModal
-          modalVisible={filterHeaderModalVisable}
-          handleModal={() => setFilterHeaderModalVisable(false)}
-          navigation={navigation}
-        />
-        <LibraryFilterModal
-          ModalVisible={() => setLibraryHeaderModalVisable(false)}
-          handleModal={libraryHeaderModalVisable}
-          navigation={navigation}
-        />
+        <View style={styles.cameraIcon}>
+          <View>
+            {route?.params?.status !== 'Completed' && scrName && (
+              <TouchableOpacity
+                onPress={handleCreateButton}
+                style={styles.rightIcon}>
+                <Image
+                  source={require('../../assets/Images/EditIcon.png')}
+                  style={styles.editIconStyle(iconSize)}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
+          <View>
+            {libraryProp && (
+              <TouchableOpacity onPress={handleAttachModal}>
+                {/* <Text>hiii</Text> */}
+                <Image
+                  source={require('../../assets/Images/image_add_overlay.png')}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    resizeMode: 'contain',
+                  }}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
       </View>
+
       <View style={styles.eqinfoDetails}>
         <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
           {route?.customerName ||
@@ -714,6 +675,7 @@ const EquipDynamicHeader = ({
             route?.params?.custName}
         </Text>
       </View>
+
       {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
       <View style={[styles.bottomLine]} />
       <WorkFlowHeaderModal
@@ -739,46 +701,7 @@ const EquipDynamicHeader = ({
         handleModal={libraryHeaderModalVisable}
         navigation={navigation}
       />
-      <SoStatusModal
-        props={() => setIsInSelection(false)}
-        props3={isInSelection}
-        status={route?.jobStatus}
-        navigation={navigation}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-      />
-
-      <AttachPickerModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={attachpickerRoute}
-        selectedStep={route?.params}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-      />
-
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
-        switchCameraFun={switchVideoFun}
-        cameraFlip={videoSwitch}
-      />
-    </SafeAreaView>
+    </View>
   );
 };
 export default EquipDynamicHeader;
