@@ -1110,86 +1110,89 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View>
-                <View style={WoDetailsStyles.contactsMainView}>
-                  <View style={WoDetailsStyles.contactsSubView}>
-                    <View style={WoDetailsStyles.iconTxtView}>
+              {Object?.keys(contactDisplayObj)?.length > 0 && (
+                <View>
+                  <View style={WoDetailsStyles.contactsMainView}>
+                    <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
-                        {/* <TouchableOpacity
+                        <View style={WoDetailsStyles.iconTxtView}>
+                          {/* <TouchableOpacity
                           onPress={() => {
                             contactModalOpen(contactDisplayObj);
                             setNewContact(contactDisplayObj);
                             setEditContactModal(!editContactModal);
                           }}> */}
-                        <View>
-                          <Image
-                            source={CONTACT_USER}
-                            style={WoDetailsStyles.contactUserImg(iconSize)}
-                          />
-                        </View>
-                        {/* </TouchableOpacity> */}
-                        <View style={WoDetailsStyles.custText}>
-                          <Text style={CreateWoUiStyles.ContactText(fontSize)}>
-                            {' '}
-                            {/* {WoData?.WorkOrderDetails
+                          <View>
+                            <Image
+                              source={CONTACT_USER}
+                              style={WoDetailsStyles.contactUserImg(iconSize)}
+                            />
+                          </View>
+                          {/* </TouchableOpacity> */}
+                          <View style={WoDetailsStyles.custText}>
+                            <Text
+                              style={CreateWoUiStyles.ContactText(fontSize)}>
+                              {' '}
+                              {/* {WoData?.WorkOrderDetails
                               ? contactDisplayObj?.name
                               : ''} */}
-                            {WoData?.WorkOrderDetails &&
-                            contactDisplayObj?.first_name !== null &&
-                            contactDisplayObj?.last_name !== null
-                              ? `${contactDisplayObj?.first_name || ''} ${
-                                  contactDisplayObj?.last_name || ''
-                                }`.trim()
-                              : contactDisplayObj?.name}
-                          </Text>
+                              {WoData?.WorkOrderDetails &&
+                              contactDisplayObj?.first_name !== null &&
+                              contactDisplayObj?.last_name !== null
+                                ? `${contactDisplayObj?.first_name || ''} ${
+                                    contactDisplayObj?.last_name || ''
+                                  }`.trim()
+                                : contactDisplayObj?.name}
+                            </Text>
 
-                          <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
-                            {' '}
-                            {WoData?.WorkOrderDetails
-                              ? contactDisplayObj?.telephone
-                              : ''}
-                          </Text>
-                          <Text style={CreateWoUiStyles.EmailText(fontSize)}>
-                            {' '}
-                            {WoData?.WorkOrderDetails
-                              ? contactDisplayObj?.email
-                              : ''}
-                          </Text>
+                            <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
+                              {' '}
+                              {WoData?.WorkOrderDetails
+                                ? contactDisplayObj?.telephone
+                                : ''}
+                            </Text>
+                            <Text style={CreateWoUiStyles.EmailText(fontSize)}>
+                              {' '}
+                              {WoData?.WorkOrderDetails
+                                ? contactDisplayObj?.email
+                                : ''}
+                            </Text>
+                          </View>
                         </View>
-                      </View>
-                      <View style={WoDetailsStyles.callUser}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            Linking.openURL(
-                              `tel:${contactDisplayObj?.telephone}`,
-                            );
-                          }}>
-                          <Image
-                            source={CALL_USER}
-                            style={WoDetailsStyles.calluserImg(iconSize)}
-                          />
-                        </TouchableOpacity>
+                        <View style={WoDetailsStyles.callUser}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              Linking.openURL(
+                                `tel:${contactDisplayObj?.telephone}`,
+                              );
+                            }}>
+                            <Image
+                              source={CALL_USER}
+                              style={WoDetailsStyles.calluserImg(iconSize)}
+                            />
+                          </TouchableOpacity>
 
-                        <TouchableOpacity
-                          onPress={() =>
-                            navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                              screen: Strings.COMMUNICATION,
-                              params: {
-                                ConArr: dataArr,
-                                sono: sono,
-                              },
-                            })
-                          }>
-                          <Image
-                            source={CHAT_DETAILS}
-                            style={styles.chatDetails(iconSize)}
-                          />
-                        </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() =>
+                              navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                                screen: Strings.COMMUNICATION,
+                                params: {
+                                  ConArr: dataArr,
+                                  sono: sono,
+                                },
+                              })
+                            }>
+                            <Image
+                              source={CHAT_DETAILS}
+                              style={styles.chatDetails(iconSize)}
+                            />
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     </View>
                   </View>
                 </View>
-              </View>
+              )}
             </CollapseBody>
           </Collapse>
           <AdditionalFields
