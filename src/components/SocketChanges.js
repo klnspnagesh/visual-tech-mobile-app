@@ -7,9 +7,11 @@ import Toast from 'react-native-toast-message';
 
 export const SocketChangesFunction = async data => {
   let tableData = [];
-  tableData.push(data);
+
+  // tableData.push(data);
+  // console.log(tableData, 'line111');
   if (data.tableName !== 'attachment') {
-    const socketData = await insertOrReplaceBulkObjects(tableData);
+    const socketData = await insertOrReplaceBulkObjects(data);
     if (socketData === true) {
       Toast.show({
         type: 'success',

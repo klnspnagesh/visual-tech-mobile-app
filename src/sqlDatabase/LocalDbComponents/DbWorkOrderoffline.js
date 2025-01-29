@@ -626,7 +626,7 @@ export async function fetchWoList(techcode, date) {
             Math.trunc(wo.work_order_id),
             wo.customer_id,
           );
-          console.log(workorder, 'askjdhjasgdh');
+
           return workorder; // Return the work order detail object
         } catch (error) {
           return null; // Skip failed work order details
