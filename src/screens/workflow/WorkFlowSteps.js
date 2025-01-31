@@ -143,6 +143,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item,"bvguijhgyuhjbv0987654")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -696,7 +697,7 @@ const WorkFlowSteps = ({
         inputitem.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-        await UpdateWorkorderstep({
+      await UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -845,6 +846,11 @@ const WorkFlowSteps = ({
     // );
     // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
+    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
   };
   //   noteId,
   //   reference_id,
@@ -1598,6 +1604,7 @@ const WorkFlowSteps = ({
   };
 
   const handleNoteEditPress = item => {
+    console.log(item,"nbgcftyuhgf098765432")
     setNoteModalVisible(prev => !prev);
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
@@ -1981,6 +1988,7 @@ const WorkFlowSteps = ({
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
                             style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
+                   
                         </View>
                       </TouchableOpacity>
                     ) : (
@@ -3002,7 +3010,8 @@ const WorkFlowSteps = ({
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
+                      // placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
+                      placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>

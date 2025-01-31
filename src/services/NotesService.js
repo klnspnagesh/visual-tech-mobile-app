@@ -48,6 +48,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     return res;
   } catch (error) {}
 };
+
 export const addWorkFlowNotesAsync = async (
   id,
   wo,
@@ -212,7 +213,7 @@ export const offlinenote = async (
           note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
         },
       ];
-
+console.log(InputNoteitem,"tfyuhgfyuhg9999667")
       const res = await insertOrUpdateNotesToDb(
         InputNoteitem,
         identifier,

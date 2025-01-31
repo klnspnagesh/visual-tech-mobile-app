@@ -36,7 +36,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
   getUserFromStorageAsync,
@@ -117,7 +117,10 @@ const AddEditNoteNewModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flag, item?.content, getWorkOrdersDetails, item]);
 
+  console.log(noteId,"fgyhugvgyuhgyuh98765")
+
   const addEditNoteFun = async () => {
+    console.log('code entry ')
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -139,7 +142,8 @@ const AddEditNoteNewModal = ({
       try {
         let res;
         // if (flag) {
-        if (flag || isEdited) {
+        if ( isConnected && ( flag || isEdited )) {
+          console.log('online code pass');
           const requestBody = {
             content: discription,
             title: '',
@@ -189,7 +193,10 @@ const AddEditNoteNewModal = ({
             success: true,
           };
         } else {
-          if (discription !== item.content) {
+          console.log('offline code pass')
+           if (discription !== item?.content) {
+          console.log('offline code pass entry actual functions');
+             const uuidNo = await generateUuidGlobal();
             const requestBody = {
               content: discription,
               title: title,
@@ -209,34 +216,34 @@ const AddEditNoteNewModal = ({
               isCustomerNotes,
               custNo,
               identifier,
-              uuid,
+              uuidNo,
               isConnected,
               noteId,
               item,
               noteIdForUrl,
             );
-
+console.log(offlineData,"kljhgftyuhgfty9876543")
             res = {
               data: {
                 note: {
-                  id: offlineData?.data?.note_id,
+                  id: offlineData?.data?.notesResponse?.note_id,
                   type: '',
-                  note: offlineData?.data?.note,
-                  title: offlineData?.data?.title,
-                  reference_type: offlineData?.data?.reference_type,
-                  reference_id: offlineData?.data?.reference_id,
-                  transaction_id: offlineData?.data?.transaction_id,
-                  uuid_id: offlineData?.data?.uuid_id,
-                  workorder_id: offlineData?.data?.work_order_id,
+                  note: offlineData?.data?.notesResponse?.note,
+                  title: offlineData?.data?.notesResponse?.title,
+                  reference_type: offlineData?.data?.notesResponse?.reference_type,
+                  reference_id: offlineData?.data?.notesResponse?.reference_id,
+                  transaction_id: offlineData?.data?.notesResponse?.transaction_id,
+                  uuid_id: offlineData?.data?.notesResponse?.uuid_id,
+                  workorder_id: offlineData?.data?.notesResponse?.work_order_id,
                 },
               },
               reason: Mediacenter_values.Req_success,
               success: true,
             };
 
-            if (route.params?.postEditGoBack) {
-              navigation.goBack();
-            }
+            // if (route.params?.postEditGoBack) {
+            //   navigation.goBack();
+            // }
           } else {
             // Show alert
             Alert.alert('Please edit the note before saving.');
@@ -366,6 +373,7 @@ const AddEditNoteNewModal = ({
 
   const forWorkflowEditNote = async () => {
     console.log(discription,"discription999tttt")
+    console.log("forWorkflowEditNote entry")
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
 
@@ -441,7 +449,7 @@ const AddEditNoteNewModal = ({
         // );
 
         const res = await addWorkFlowNotesAsync(
-          item?.id,
+          noteId,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -455,7 +463,7 @@ const AddEditNoteNewModal = ({
           isConnected,
           // false, //flag is false for edit
           // item,
-          item?.id,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id ? selectedWorkflowstepItem?.workorder_step_id : item?.reference_id,
         );
@@ -485,6 +493,7 @@ const AddEditNoteNewModal = ({
   };
 
   const forWorkflowAddNote = async () => {
+    console.log("forWorkflowAddNote entry")
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -574,6 +583,9 @@ const AddEditNoteNewModal = ({
         //   // companyId, //company
         //   requestBody,
         // );
+        const uuidNo = await generateUuidGlobal();
+console.log(uuidNo,"uuid999t")
+console.log(noteId,"uuid999t")
 
         const res = await addWorkFlowNotesAsync(
           noteId,
@@ -588,7 +600,7 @@ const AddEditNoteNewModal = ({
           isCustomerNotes,
           custNo,
           identifier,
-          uuid,
+          uuidNo,
           isConnected,
           // true, //flag is true for Add
           // item,

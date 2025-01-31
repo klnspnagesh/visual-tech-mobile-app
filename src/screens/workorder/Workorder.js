@@ -245,6 +245,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM work_order ',
           // 'SELECT * FROM note ',
           'SELECT * FROM Transactions',
+          // 'SELECT * FROM workflow_step WHERE workflow_id = ?',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
           // 'SELECT * FROM work_order_workflow_step',

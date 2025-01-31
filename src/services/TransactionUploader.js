@@ -130,6 +130,8 @@ import {
 } from '../utils/constants';
 import {
   checkAttachmentInLocalDb,
+  checkNotesDb,
+  checkTagDb,
   checkWorkFlowDb,
   DeleteTransactionClientIdNotPresentAttachmentTable,
   DeleteTransactionClientIdNotPresentNotesTable,
@@ -197,6 +199,25 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transactions[0].table_name === 'workorder_workflow Delete') {
       // Check if the attachment ID exists in the local DB
       const isWorkFlowPresent = await checkWorkFlowDb(transactions[0].client_id,transactions[0].index_id);
+      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      if (!isWorkFlowPresent) {
+        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        return;
+      }
+    }
+
+    if (transactions[0].table_name === 'Tag Delete') {
+      // Check if the attachment ID exists in the local DB
+      const isWorkFlowPresent = await checkTagDb(transactions[0].client_id,transactions[0].index_id);
+      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      if (!isWorkFlowPresent) {
+        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        return;
+      }
+    }
+
+    if (transType === 'Notes'){
+      const isWorkFlowPresent = await checkNotesDb(transactions[0].client_id,transactions[0].index_id);
       console.log(isWorkFlowPresent,'attachoffloineDelete999t');
       if (!isWorkFlowPresent) {
         GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
@@ -351,18 +372,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       await DeleteTransactionTransactionUploader(clientUuid);
       return;
     }
-
-    if (response.status === 400 &&  (transType === 'Add Notes' || transType ===  'Edit Notes')){
-      await DeleteTransactionClientIdNotPresentNotesTable(clientUuid);
-      return;
-    }
-
-    if ((transType === 'Add Notes' || transType ===  'Edit Notes') && result?.data?.notesResponse?.error){
-      await DeleteTransactionClientIdNotPresentNotesTable(clientUuid);
-      return;
-    }
-
-
 
 
     // GconsoleLog('Transaction uploaded successfully:', result);
