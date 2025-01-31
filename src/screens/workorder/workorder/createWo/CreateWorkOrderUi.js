@@ -57,6 +57,7 @@ import {
 import AIModal from '../../../../components/AIModal/AIModal';
 
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import Colors from '../../../../utils/Colors';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -1842,13 +1843,29 @@ WHERE wo.work_order_id = ?`,
                                     </View>
                                     <View
                                       style={CreateWoUiStyles.mainContactView}>
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../../assets/Images/Callimg.png')}
-                                        style={CreateWoUiStyles.callImg(
-                                          iconSize,
-                                        )}
-                                      />
+                                      {customerContact?.telephone ? (
+                                        <Image
+                                          resizeMode="contain"
+                                          source={require('../../../../assets/Images/Callimg.png')}
+                                          style={CreateWoUiStyles.callImg(
+                                            iconSize,
+                                          )}
+                                        />
+                                      ) : (
+                                        <View>
+                                          <Icon
+                                            name={'call'}
+                                            size={increaseIconSize(
+                                              IconSizes.SMALL,
+                                              iconSize,
+                                            )}
+                                            color={Colors.shadow}
+                                            style={WoDetailsStyles.callusericonImg(
+                                              iconSize,
+                                            )}
+                                          />
+                                        </View>
+                                      )}
                                       <Image
                                         resizeMode="contain"
                                         source={require('../../../../assets/Images/Chatbubbleimg.png')}

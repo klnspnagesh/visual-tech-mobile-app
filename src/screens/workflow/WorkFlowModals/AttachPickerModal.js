@@ -56,6 +56,7 @@ const AttachPickerModal = ({
   handleNextPageNavigation,
   handleVideoPageNavigation,
 }) => {
+  console.log(route, 'lineaksjdh');
   const {sono, custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
@@ -106,6 +107,7 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
+    console.log(item, 'line1090909');
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -130,7 +132,7 @@ const AttachPickerModal = ({
           // base64Content_original = await RNFS.readFile(item.uri, 'base64');
         } catch (error) {}
       }
-
+      console.log(sono, 'lineamsdahsg');
       const localinpObj = {
         file_type: item.type,
         filename: selectedStep?.workorder_step_id + '_' + item.name,
