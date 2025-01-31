@@ -447,7 +447,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
         //   notesTagsTypes.work_order_step, //company
         //   requestBody,
         // );
-
+        const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -459,7 +459,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
           isCustomerNotes,
           custNo,
           identifier,
-          uuid,
+          uuidNo,
           isConnected,
           // false, //flag is false for edit
           // item,

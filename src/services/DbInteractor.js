@@ -1580,7 +1580,7 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order' AND table_name != 'step complete'`,
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'attachment'`,
         [],
         async (_, { rows }) => {
           const data = await rows.raw();
@@ -1621,9 +1621,7 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                 transaction_data = transData?.transaction_data;
               }
             } else {
-              requestUrl = transData?.request_uri;
-              clientId = transData?.client_id;
-              transaction_data = transData?.transaction_data;
+             continue;
             }
 
             if (requestUrl) {
@@ -1726,7 +1724,7 @@ const getUnsyncTagData = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order' AND table_name != 'step complete'`,
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'tags'`,
         [],
         async (_, { rows }) => {
           const data = await rows.raw();
@@ -1760,9 +1758,7 @@ console.log(UpdatedData,"jhgfdsertygh999999767534678")
                 transaction_data = transData?.transaction_data;
               }
             } else {
-              requestUrl = transData?.request_uri;
-              clientId = transData?.client_id;
-              transaction_data = transData?.transaction_data;
+             continue;
             }
 
             if (requestUrl) {
