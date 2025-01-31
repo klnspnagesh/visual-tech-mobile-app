@@ -9,13 +9,14 @@ import {
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {deleteTagAsync} from '../../../../services/WorkOrderService';
+import {deleteTagAsync, deleteTagOffline} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
 // import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { generateUuidGlobal } from '../../../../services/Uuid';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -43,7 +44,10 @@ const DeleteTagModal = ({
   // };
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-    const res = await deleteTagAsync(tagId, isConnected, tagname);
+    const uuidNo = await generateUuidGlobal();
+    const res = await deleteTagAsync(tagId, isConnected, tagname ,uuidNo);
+    const res1 = await deleteTagOffline(tagId);
+
 
     if (res.success && action === 'workflow') {
       await handleDeleteTagModal();

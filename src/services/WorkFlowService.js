@@ -24,6 +24,10 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import {
+  DeleteTransactionTransactionUploader,
+  updatedTransactionListForDependentEndPoint,
+} from './DbInteractor';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -98,7 +102,7 @@ export const getSpecificWorkFlowsAsync = async () => {
   } catch (error) {}
 };
 
-export const PostAttachMediaAsync = async inpObj => {
+export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -125,7 +129,10 @@ export const PostAttachMediaAsync = async inpObj => {
       inpObj?.uuid_uuid,
     );
 
-    UpdatedDBStatus = await insertOrUpdateAttachment(inpObj);
+    UpdatedDBStatus = await insertOrUpdateAttachment(
+      inpObj,
+      handleAttachmentTable,
+    );
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -149,6 +156,7 @@ export const PostAttachMediaAsync = async inpObj => {
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
         inpObj?.uuid_uuid,
+        handleAttachmentTable,
       );
 
       await UpdateTransactionFun(
@@ -166,7 +174,6 @@ export const PostAttachMediaAsync = async inpObj => {
         transId[0].transaction_id, // Client-TransactionId
         inpObj?.uuid_uuid,
       );
-
       return res;
     } else if (
       UpdatedDBStatus === 'inserted' ||
@@ -259,35 +266,228 @@ export const UpdateWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
+export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
+  try {
+    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+      'Tag Delete',
+      'Delete',
+      tagId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({Tag: `Delete${tagId}`}),
+      isConnected,
+    );
+    const transId = await getTransactionIdFun(uuidNo);
+    if (isConnected) {
+      // Online mode
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await UpdateTransactionFun(
+              isConnected,
+              tagId, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+          }
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to delete tag online');
+        });
+
+      return res;
+    } else {
+      // Offline mode
+      // await insertTransactionFun(
+      //   'tags',
+      //   'Delete',
+      //   tagId, //TODO: index id must  decide based on future requirement
+      //   isConnected,
+      //   tagId, // Client-UUID
+      //   requestUrl,
+      //   JSON.stringify(tagData),
+      //   isConnected,
+      // );
+
+      // Assuming you have a function to handle offline delete operations
+      return {success: true, offline: true};
+    }
+  } catch (error) {
+    console.error('Error in deleteTagAsync:', error);
+    return {success: false, error: error.message};
+  }
+};
+
 export const deleteWorkFlowAsync = async (
   workflow_id,
   work_order_workflow_id,
   sono,
+  uuidNo,
+  isConnected,
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl =
+      DEV_NINEPACK_URL +
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
+        work_order_workflow_id,
+      )}/workorder_id/${Math.trunc(sono)}`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+      'workorder_workflow Delete',
+      'Delete',
+      work_order_workflow_id,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({work_order_workflow: `Delete${work_order_workflow_id}`}),
+      isConnected,
+    );
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url =
-      DEV_NINEPACK_URL +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
-        work_order_workflow_id,
-      )}/workorder_id/${Math.trunc(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.DELETE, url, headers)
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async resJson => {
+        if (resJson.success) {
+          await UpdateTransactionFun(
+            isConnected,
+            work_order_workflow_id, // zero
+            uuidNo, // Client-TransactionId
+            JSON.stringify(resJson),
+          );
+        }
         return resJson;
       })
       .catch(_err => {});
 
     return res;
   } catch (error) {}
+};
+
+export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
+        [],
+        async (_, {rows}) => {
+          const data = rows.raw();
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            if (transData?.transaction_data) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data);
+              } catch (error) {
+                console.error('Failed to parse transaction_data:', error);
+                continue; // Skip this iteration
+              }
+
+              if (json?.data?.workorder_id === sono) {
+                let updatedWorkflows = json?.data?.workflows.filter(
+                  item => item.workflow_id !== workflow_id,
+                );
+
+                let UpdatedData = {
+                  ...json,
+                  data: {
+                    ...json?.data,
+                    workflows: updatedWorkflows,
+                  },
+                };
+
+                transaction_data = JSON.stringify(UpdatedData);
+
+                // Perform the update
+                await updatedTransactionListForDependentEndPoint(
+                  requestUrl,
+                  clientId,
+                  transaction_data,
+                );
+
+                break; // Stop the loop after processing the first match
+              } else {
+              }
+            } else {
+            }
+          }
+
+          resolve(data); // Resolve the Promise with the data if needed
+        },
+        (_, error) => {
+          console.error('SQL Execution Error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'tags'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            if (transData?.transaction_data) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data);
+              } catch (error) {
+                console.error('Failed to parse transaction_data:', error);
+                continue; // Skip this iteration
+              }
+
+              if (json?.referenceId === index_id) {
+                await DeleteTransactionTransactionUploader(clientId);
+              } else {
+                continue; // Skip this iteration
+              }
+            } else {
+            }
+          }
+
+          resolve(data); // Resolve the Promise with the data if needed
+        },
+        (_, error) => {
+          console.error('SQL Execution Error:', error);
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const updateWorkFlowAsync = async inpObj => {
@@ -666,7 +866,7 @@ export const workflowApiCall = async (
 //             if (result.rowsAffected > 0) {
 //               for (const workflowData of steps) {
 //                 try {
-//                   console.log('Insert steps:', workflowData);
+
 //                   const addStepsToDb = await insertWorkOrderStepData(workflowData);
 //                   resolve(addStepsToDb);
 //                 } catch (err) {
@@ -721,7 +921,7 @@ export const workflowApiCall = async (
 //above one is commented conflict
 
 // export const insertWorkflowData = (dataArray, steps) => {
-//   console.log(dataArray, 'line694444');
+
 //   return new Promise((resolve, reject) => {
 //     let updatedWorkflows = []; // Initialize the updatedWorkflows array
 //     db.transaction(tx => {
@@ -788,7 +988,7 @@ export const workflowApiCall = async (
 // };
 
 // export const insertWorkflowData = async (dataArray, steps) => {
-//   console.log(dataArray, 'line694444');
+
 //   try {
 //     return new Promise((resolve, reject) => {
 //       let updatedWorkflows = []; // Initialize the updatedWorkflows array

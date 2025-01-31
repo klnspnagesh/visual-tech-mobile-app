@@ -16,6 +16,7 @@ const initialState = {
   workFlowStatus: false,
   WfConformClick: false,
   transactionProcess: false,
+  attachmentTableUpdate:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -117,6 +118,13 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+  const handleAttachmentTable = () => {
+    dispatch({
+      type: 'ATTACHMENT_TABLE_STATUS_CHANGE',
+      payload: !state.attachmentTableUpdate,
+    });
+  };
+
   return (
     <WorkOrderContext.Provider
       value={{
@@ -132,6 +140,7 @@ const WorkOrderProvider = ({children}) => {
         handleSyncInProgress,
         handleSyncComplete,
         dispatch,
+        handleAttachmentTable,
       }}>
       {children}
     </WorkOrderContext.Provider>

@@ -265,7 +265,7 @@ const WorkflowNoteItem = ({
         referenceType={item?.reference_type}
         // workOrderWorkflowId={item?.workorder_workflow_id}
         // workOrderStepId={item?.workorder_step_id}
-        noteId={item?.note_id}
+        noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
       />
 

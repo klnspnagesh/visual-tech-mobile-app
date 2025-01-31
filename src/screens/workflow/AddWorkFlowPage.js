@@ -26,6 +26,9 @@ const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
+  DeleteOfflineCreatedWorkflow,
+  DeleteTransactionforWorkFlowDelete,
+  DeleteTransactionforWorkFlowDeleteTag,
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
   deleteWorkFlowAsync,
@@ -55,9 +58,11 @@ import {
   bulkUpdateUsers,
   deleteWorkorderWorkflow2,
   deleteWorkorderWorkflowBasedOnId,
+  deleteWorkorderWorkflowBasedOnIdTag,
   deleteWorkorderWorkflows,
   deleteWorkorderWorkflowsData,
   deleteWorkorderWorkflowsData2,
+  deleteWorkorderWorkflowsDataOffline,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {
   deleteAttachmentsBasedOnWorkOrderWorkflowId,
@@ -84,7 +89,7 @@ import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderMo
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import generateUuid from '../../services/generateUuid';
 import DeviceInfo from 'react-native-device-info';
@@ -668,20 +673,26 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const forEachRemoveWorkflows = React.useCallback(
-    rec => {
+    async rec => {
       try {
         const {workflow_id, work_order_workflow_id} = rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
+        const uuidNo = await generateUuidGlobal();
+        const response = deleteWorkFlowAsync(
+          workflow_id,
+          work_order_workflow_id,
+          sono,
+          uuidNo,
+          isConnected,
+        );
 
-        if (internetConnection) {
-          const response = deleteWorkFlowAsync(
-            workflow_id,
-            work_order_workflow_id,
-            sono,
-          );
-        }
+        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono);
+
+        const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
+          work_order_workflow_id,
+        );
 
         // Execute all deletions in parallel
         Promise.all([
@@ -697,6 +708,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             work_order_workflow_id,
           ),
           deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
+
+          deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
         ]).catch(error => {
           console.error('Error in parallel deletions:', error);
         });
@@ -1163,7 +1176,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <TouchableOpacity
                 onPress={() =>
                   !item?.isAttachContent
-                    ? removeWorkflows(item, combinedWorkflowsRef.current)
+                    ? removeWorkflows(item, combinedWorkflowsRef?.current)
                     : worningBeforeDeleteWorkflow(item)
                 }>
                 <Icon

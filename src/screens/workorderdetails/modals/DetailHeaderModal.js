@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -59,6 +59,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -69,8 +70,13 @@ const DetailHeaderModal = ({
   isSearch,
   handleNewStatusPush,
   title,
+  reference_id,
+  reference_type,
+  wonum,
+  attachmentPicker,
 }) => {
   let orientation = HandleModeChange();
+  const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -82,6 +88,7 @@ const DetailHeaderModal = ({
   const [addMediaModalVisible, setaddMediaModalVisible] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
+  const [custAttachmentsModal, setCustAttachmentsModal] = React.useState('');
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route.sono, custNo: route.custNo},
   });
@@ -98,6 +105,10 @@ const DetailHeaderModal = ({
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
+  useEffect(() => {
+    setCustAttachmentsModal(attachmentPicker);
+  }, [attachmentPicker]);
+
   // Convert route into item
   const item = {
     id: route?.sono,
@@ -113,6 +124,7 @@ const DetailHeaderModal = ({
     // Alert.alert('clicked');
     // handleWorkFlowHeaderModal();
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
     // item;
   };
   const handleAddMediaModal = () => {
@@ -123,11 +135,13 @@ const DetailHeaderModal = ({
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const Submit = async camera => {
@@ -235,7 +249,7 @@ const DetailHeaderModal = ({
       //   conpanyId,
       // );
 
-      const res = await PostAttachMediaAsync(inpObj);
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
 
       // if (checkStepRules(item)) {
       //   updateStepComplete(item?.workorder_step_id, false);
@@ -277,11 +291,12 @@ const DetailHeaderModal = ({
 
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: route.sono + '_' + imageObj.fileName,
+      filename:
+        (route.sono ? route.sono : route?.custItem) + '_' + imageObj.fileName,
       content: imageObj.base64,
-      work_order_id: route.sono,
-      reference_id: route.sono,
-      reference_type: 100,
+      work_order_id: route.sono ? route.sono : route?.wonum,
+      reference_id: route.sono ? route.sono : route?.custItem,
+      reference_type: route?.custItem ? 10 : 100,
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
@@ -358,6 +373,7 @@ const DetailHeaderModal = ({
     };
     EventRegister.emit('EventListener for Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(!false);
     handleWorkFlowHeaderModal();
     // await insertattachmentlistFn(
     //   selectedStep,
@@ -366,7 +382,7 @@ const DetailHeaderModal = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-    await PostAttachMediaAsync(inpObj);
+    await PostAttachMediaAsync(inpObj, handleAttachmentTable);
   };
   //
   React.useEffect(() => {
@@ -518,6 +534,21 @@ const DetailHeaderModal = ({
                       </TouchableOpacity>
                     )}
                   </View>
+                ) : title === 'Library' ? (
+                  <TouchableOpacity
+                    // onPress={() => shareFun(item)}
+                    // onPress={handleAddMediaModal}
+                    onPress={handleAttachModal}
+                    style={DetailModalStyles.headerModal}>
+                    <Icon
+                      name={IconNames.Add}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={DetailModalStyles.addIcon}
+                    />
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Add Media
+                    </Text>
+                  </TouchableOpacity>
                 ) : (
                   ''
                 )}
@@ -553,9 +584,10 @@ const DetailHeaderModal = ({
         navigation={navigation}
       /> */}
         <AttachPickerModal
-          handleAttachPickerModal={() =>
-            setSelectedDocPickerModalVisible(false)
-          }
+          handleAttachPickerModal={() => {
+            setSelectedDocPickerModalVisible(false),
+              setCustAttachmentsModal(false);
+          }}
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}
           route={attachpickerRoute}
@@ -563,6 +595,10 @@ const DetailHeaderModal = ({
           handleimg={handleimgChange}
           handleNextPageNavigation={handleTakeaPhoto}
           handleVideoPageNavigation={handleTakeaVideo}
+          reference_id={reference_id}
+          reference_type={reference_type}
+          wonum={wonum}
+          attachmentPicker={custAttachmentsModal}
         />
         <CameraModal
           handleCameraModal={() => setcameraModalVisible(false)}

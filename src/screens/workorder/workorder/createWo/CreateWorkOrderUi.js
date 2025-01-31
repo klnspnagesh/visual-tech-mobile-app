@@ -1854,13 +1854,29 @@ WHERE wo.work_order_id = ?`,
                                     </View>
                                     <View
                                       style={CreateWoUiStyles.mainContactView}>
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../../assets/Images/Callimg.png')}
-                                        style={CreateWoUiStyles.callImg(
-                                          iconSize,
-                                        )}
-                                      />
+                                      {customerContact?.telephone ? (
+                                        <Image
+                                          resizeMode="contain"
+                                          source={require('../../../../assets/Images/Callimg.png')}
+                                          style={CreateWoUiStyles.callImg(
+                                            iconSize,
+                                          )}
+                                        />
+                                      ) : (
+                                        <View>
+                                          <Icon
+                                            name={'call'}
+                                            size={increaseIconSize(
+                                              IconSizes.SMALL,
+                                              iconSize,
+                                            )}
+                                            color={Colors.shadow}
+                                            style={WoDetailsStyles.callusericonImg(
+                                              iconSize,
+                                            )}
+                                          />
+                                        </View>
+                                      )}
                                       <Image
                                         resizeMode="contain"
                                         source={require('../../../../assets/Images/Chatbubbleimg.png')}

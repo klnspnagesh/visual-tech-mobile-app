@@ -76,6 +76,13 @@ const Reducer = (state, action) => {
         transactionProcess: false,
       };
 
+    case 'ATTACHMENT_TABLE_STATUS_CHANGE':
+      return {
+        ...state,
+        attachmentTableUpdate: action.payload,
+      };
+
+
     default:
       return state;
   }

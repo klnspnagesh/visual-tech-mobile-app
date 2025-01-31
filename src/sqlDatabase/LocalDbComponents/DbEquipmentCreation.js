@@ -321,7 +321,7 @@ export const updateEquipment = async (
             item?.equipmentAdditionalField[27]?.value || '', // extra_field_28
             item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
             item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
-            item?.active === '0' ? 0 : 1,
+            item?.active,
             item.equipment_id, // equipment_id for WHERE clause
           ],
           async (ttx, results) => {
