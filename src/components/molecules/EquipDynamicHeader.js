@@ -567,9 +567,11 @@ const EquipDynamicHeader = ({
 
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: uuid_id + '_' + imageObj.fileName,
+      // filename: uuid_id + '_' + imageObj.fileName,
+      filename: route?.params?.equipmentId + '_' + imageObj.fileName,
       content: imageObj.base64,
-      work_order_id: route?.params?.id,
+      // work_order_id: route?.params?.id,
+      work_order_id: route?.params?.sono,
       reference_id: route?.params?.equipmentId,
       reference_type: notesTagsTypes.equipment,
       uuid_uuid: uuid_id,

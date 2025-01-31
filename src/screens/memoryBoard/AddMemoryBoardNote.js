@@ -172,8 +172,6 @@ const AddMemoryBoardNote = ({
   };
 
   const handleCancelButton = () => {
-    // console.log(isEdited, 'laskjdh', item);
-
     setDescription('');
     ModalVisible();
   };
@@ -230,6 +228,9 @@ const AddMemoryBoardNote = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
+                      style={{
+                        paddingLeft: 10, // Adjust the value as needed
+                      }}
                     />
                     {/* {descriptionError && (
                       <Text style={{color: 'red'}}>

@@ -1,5 +1,12 @@
 import React, {useCallback, useEffect} from 'react';
-import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
+import {
+  View,
+  StatusBar,
+  StyleSheet,
+  Image,
+  Platform,
+  Alert,
+} from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -118,6 +125,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           const inpObj = {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
+            device_detail_id: 0,
           };
 
           const devicedetails = await addDeviceDetailsfun(inpObj);
@@ -229,17 +237,17 @@ const BottomtabsNavigation = ({navigation, route}) => {
   }, [getToken, navigation]);
 
   useEffect(() => {
+    // Alert.alert('called');
     // Establish WebSocket connection
     const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-
-    socket.on('connect', () => {
-      // Alert.alert('Connected to server');
-    });
+    socket.on('connect', () => {});
+    // Alert.alert('connected');
     // Join the device-specific room on connection
     socket.emit('join', `device-${owndeviceId}`);
     // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
       setWorkOrderData(data);
+
       await SocketChangesFunction(data);
     });
     return () => {

@@ -484,55 +484,56 @@ const Workorder = ({navigation, route}) => {
       const newLoginDate = getUTCDate();
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
 
-      if (LoginDate !== newLoginDate) {
-        isFirstLoad.current = true;
-        const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
+      // if (LoginDate !== newLoginDate) {
+      // isFirstLoad.current = true;
+      // const refreshWores = await refreshWorkOrdersAsync(TechId, newLoginDate);
 
-        await saveUserInLocalStorageAsync(
-          newLoginDate,
-          Strings.FORMATTEDLOGINDATE,
-        );
-        await insertOrReplaceBulkObjects(refreshWores);
+      // await saveUserInLocalStorageAsync(
+      //   newLoginDate,
+      //   Strings.FORMATTEDLOGINDATE,
+      // );
+      // await insertOrReplaceBulkObjects(refreshWores);
 
-        const Wores = await fetchWoList(TechId, newLoginDate);
+      const Wores = await fetchWoList(TechId, newLoginDate);
 
-        if (
-          Array.isArray(Wores.WorkOrderList) &&
-          Wores.WorkOrderList.length > 0
-        ) {
-          setWorkOrderList(Wores.WorkOrderList);
-          await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        } else {
-          setWorkOrderList([]);
-        }
-
-        // Update the filter data
-        setWoListforFilter(Wores);
+      if (
+        Array.isArray(Wores.WorkOrderList) &&
+        Wores.WorkOrderList.length > 0
+      ) {
+        setWorkOrderList(Wores.WorkOrderList);
+        await saveUserInLocalStorageAsync(1, 'DownloadCount');
       } else {
-        // Alert.alert(LoginDate);
-        isFirstLoad.current = true;
-        const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
-
-        await saveUserInLocalStorageAsync(
-          LoginDate,
-          Strings.FORMATTEDLOGINDATE,
-        );
-        await insertOrReplaceBulkObjects(refreshWores);
-        const Wores = await fetchWoList(TechId, LoginDate);
-        if (
-          Array.isArray(Wores.WorkOrderList) &&
-          Wores.WorkOrderList.length > 0
-        ) {
-          setWorkOrderList(Wores.WorkOrderList);
-          await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        } else {
-          setWorkOrderList([]);
-        }
-
-        // Update the filter data
-        setWoListforFilter(Wores);
+        setWorkOrderList([]);
       }
+
+      // Update the filter data
+      setWoListforFilter(Wores);
     } catch (error) {
+      // else {
+      //   // Alert.alert(LoginDate);
+      //   isFirstLoad.current = true;
+      //   const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
+
+      //   await saveUserInLocalStorageAsync(
+      //     LoginDate,
+      //     Strings.FORMATTEDLOGINDATE,
+      //   );
+      //   await insertOrReplaceBulkObjects(refreshWores);
+      //   const Wores = await fetchWoList(TechId, LoginDate);
+      //   if (
+      //     Array.isArray(Wores.WorkOrderList) &&
+      //     Wores.WorkOrderList.length > 0
+      //   ) {
+      //     setWorkOrderList(Wores.WorkOrderList);
+      //     await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      //   } else {
+      //     setWorkOrderList([]);
+      //   }
+
+      //   // Update the filter data
+      //   setWoListforFilter(Wores);
+      // }
+      // }
       console.error('Error during refresh:', error);
     } finally {
       setisRefreshing(false);
