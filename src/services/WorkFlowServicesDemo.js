@@ -20,7 +20,7 @@ export const addWorkflowSummaryFromUuid = async (
 
     // 2. Insert transaction log
     const createdDate = new Date().toISOString();
-    const transactionId = await insertMobileTransLog(
+    const transactionId =  insertMobileTransLog(
       body.device_local_db_id,
       body.device_id,
       body.action,
@@ -35,13 +35,13 @@ export const addWorkflowSummaryFromUuid = async (
     // 3. Update transaction log record_id with workflow IDs
     if (transactionId) {
       const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-      await updateMobileTransLog(transactionId, workflowIds);
+       updateMobileTransLog(transactionId, workflowIds);
     } else {
       throw new Error('Transaction log creation failed.');
     }
 
     // 4. Insert UUID entry
-    uuidResponse = await insertUUIDEntry(
+    uuidResponse =  insertUUIDEntry(
       token.sponsor,
       body.uuid,
       createdDate,

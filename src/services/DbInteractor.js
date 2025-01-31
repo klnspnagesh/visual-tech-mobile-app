@@ -1164,7 +1164,7 @@ const UpdateWorkFlowAfterServerDataSync = async (workflowData) => {
       currentItem.label_workflow = workflow?.WoWorkflow?.label_workflow;
       currentItem.modified_by = workflow?.WoWorkflow?.modified_by;
       currentItem.modified_date = workflow?.WoWorkflow?.modified_date;
-      currentItem.notes = workflow?.WoWorkflow?.notes;
+      currentItem.note = workflow?.WoWorkflow?.note;
       currentItem.sponsor_id = workflow?.WoWorkflow?.sponsor_id;
       currentItem.work_order_id = workflow?.WoWorkflow?.work_order_id;
       uuidMap.set(uuidKey, currentItem);
@@ -1466,7 +1466,7 @@ const UpdateWorkFlowFunction = data => {
                 workflowData?.label_workflow || null,
                 workflowData?.modified_by || null,
                 workflowData?.modified_date || null,
-                workflowData?.notes || null,
+                workflowData?.note || null,
                 workflowData?.sponsor_id || null,
                 workflowData?.work_order_id || null,
                 workflowData?.workflow_id || null,
