@@ -73,9 +73,9 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-
+  console.log(route, 'lineaksdash');
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
-    params: {sono: route?.params?.id, eqptId: route?.params?.equipmentId},
+    params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
@@ -121,7 +121,7 @@ const EquipDynamicHeader = ({
 
   React.useEffect(() => {
     let routeObj = {
-      params: {sono: route?.params?.id, eqptId: route?.params?.equipmentId},
+      params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
     };
     setattachpickerRoute(routeObj);
   }, [route]);

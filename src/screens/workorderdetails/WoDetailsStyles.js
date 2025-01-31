@@ -88,6 +88,19 @@ export const WoDetailsStyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginRight: 10,
   }),
+  calluserImg: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    marginRight: 10,
+  }),
+  callusericonImg: iconSize => ({
+    // marginTop: 3,
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 10,
+    color: 'gray',
+  }),
   callUser: {
     flexDirection: 'row',
     justifyContent: 'center',

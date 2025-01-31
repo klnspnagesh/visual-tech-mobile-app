@@ -1110,7 +1110,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              {Object?.keys(contactDisplayObj)?.length > 0 && (
+              {Object?.keys(contactDisplayObj)?.length > 0 ? (
                 <View>
                   <View style={WoDetailsStyles.contactsMainView}>
                     <View style={WoDetailsStyles.contactsSubView}>
@@ -1145,12 +1145,21 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 : contactDisplayObj?.name}
                             </Text>
 
-                            <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
+                            {/* <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
                               {' '}
                               {WoData?.WorkOrderDetails
                                 ? contactDisplayObj?.telephone
                                 : ''}
-                            </Text>
+                            </Text> */}
+
+                            {WoData?.WorkOrderDetails &&
+                              contactDisplayObj?.telephone && (
+                                <Text
+                                  style={CreateWoUiStyles.PhoneText(fontSize)}>
+                                  {contactDisplayObj.telephone}
+                                </Text>
+                              )}
+
                             <Text style={CreateWoUiStyles.EmailText(fontSize)}>
                               {' '}
                               {WoData?.WorkOrderDetails
@@ -1160,17 +1169,33 @@ const WorkOrderDetails = ({route, navigation}) => {
                           </View>
                         </View>
                         <View style={WoDetailsStyles.callUser}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              Linking.openURL(
-                                `tel:${contactDisplayObj?.telephone}`,
-                              );
-                            }}>
-                            <Image
-                              source={CALL_USER}
-                              style={WoDetailsStyles.calluserImg(iconSize)}
-                            />
-                          </TouchableOpacity>
+                          {contactDisplayObj?.telephone?.length !== 0 ? (
+                            <TouchableOpacity
+                              onPress={() => {
+                                Linking.openURL(
+                                  `tel:${contactDisplayObj?.telephone}`,
+                                );
+                              }}>
+                              <Image
+                                source={CALL_USER}
+                                style={WoDetailsStyles.calluserImg(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <View>
+                              <Icon
+                                name={'call'}
+                                size={increaseIconSize(
+                                  IconSizes.SMALL,
+                                  iconSize,
+                                )}
+                                color={Colors.shadow}
+                                style={WoDetailsStyles.callusericonImg(
+                                  iconSize,
+                                )}
+                              />
+                            </View>
+                          )}
 
                           <TouchableOpacity
                             onPress={() =>
@@ -1191,6 +1216,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </View>
                     </View>
                   </View>
+                </View>
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  <Text
+                    style={{
+                      fontSize: 16, // Adjust as needed
+                      fontWeight: 'bold', // Optional
+                      color: 'black',
+                    }}>
+                    Please add contact
+                  </Text>
                 </View>
               )}
             </CollapseBody>
