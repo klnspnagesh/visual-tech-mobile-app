@@ -45,9 +45,10 @@ const insertattachmentlistFn = async (
   }
 };
 
-export const insertOrUpdateAttachment = async (attachment,handleAttachmentTable) => {
-  console.log(handleAttachmentTable,"handlattachmentable8uyhhhg")
-  console.log(attachment,"handlattachmentable8uyhhhg")
+export const insertOrUpdateAttachment = async (
+  attachment,
+  handleAttachmentTable,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -146,8 +147,11 @@ export const insertOrUpdateAttachment = async (attachment,handleAttachmentTable)
   });
 };
 
-export const updateAttachment = async (attachment, uuid_id , handleAttachmentTable) => {
-  console.log(handleAttachmentTable,"handlattachmentable8uyhhhg")
+export const updateAttachment = async (
+  attachment,
+  uuid_id,
+  handleAttachmentTable,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -176,7 +180,7 @@ export const updateAttachment = async (attachment, uuid_id , handleAttachmentTab
           async (_, resultSetUpdate) => {
             if (resultSetUpdate.rowsAffected > 0) {
               resolve('updated');
-             await  handleAttachmentTable();
+              await handleAttachmentTable();
             } else {
               resolve('no record updated');
             }

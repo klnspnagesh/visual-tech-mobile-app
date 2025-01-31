@@ -60,11 +60,8 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  console.log(route, 'lineaksjdh');
   const {sono, custNo} = route?.params;
-  console.log(route, 'bhvgcdt7yuhjgftuyh0987654');
-  console.log(reference_type, 'bhvgcdt7yuhjgftuyh0987654');
-  console.log(wonum, 'bhvgcdt7yuhjgftuyh0987654');
+
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
@@ -139,7 +136,7 @@ const AttachPickerModal = ({
           // base64Content_original = await RNFS.readFile(item.uri, 'base64');
         } catch (error) {}
       }
-      console.log(sono, 'lineamsdahsg');
+
       const localinpObj = {
         file_type: item.type,
         filename: selectedStep?.workorder_step_id + '_' + item.name,
@@ -221,7 +218,6 @@ const AttachPickerModal = ({
         isConnected: isConnected,
       };
 
-      console.log(inpObj, 'missssssssssssssss9876543');
       let img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,

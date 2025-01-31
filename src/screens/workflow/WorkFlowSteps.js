@@ -143,7 +143,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item,"bvguijhgyuhjbv0987654")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -524,7 +523,7 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-    console.log(inpObj,"handleimgChange999t")
+
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -697,7 +696,7 @@ const WorkFlowSteps = ({
         inputitem.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-      await UpdateWorkorderstep({
+        await UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -834,7 +833,7 @@ const WorkFlowSteps = ({
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
-    console.log(item.notes.workorder_workflow_step_notes[0],"item.notes.workorder_workflow_step_notes[0]")
+
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
@@ -1604,7 +1603,6 @@ const WorkFlowSteps = ({
   };
 
   const handleNoteEditPress = item => {
-    console.log(item,"nbgcftyuhgf098765432")
     setNoteModalVisible(prev => !prev);
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
@@ -1988,7 +1986,6 @@ const WorkFlowSteps = ({
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
                             style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
-                   
                         </View>
                       </TouchableOpacity>
                     ) : (
@@ -2045,7 +2042,7 @@ const WorkFlowSteps = ({
             {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                 Instructions
+                  Instructions
                 </Text>
                 <Text style={WorkflowLatestStyles.descTxt(fontSize)}>
                   {item.step_instructions}
@@ -3006,12 +3003,21 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item?.content_note !== ('Add Input Field' || 'Enter value') ? item?.content_note : '' }
+                      value={
+                        item?.content_note !==
+                        ('Add Input Field' || 'Enter value')
+                          ? item?.content_note
+                          : ''
+                      }
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
                       // placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
-                      placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
+                      placeholder={
+                        item.content_note === 'Add Input Field'
+                          ? 'Add Input Field'
+                          : 'Enter value'
+                      }
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>

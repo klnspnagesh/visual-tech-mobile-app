@@ -1160,12 +1160,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 </Text>
                               )}
 
-                            <Text style={CreateWoUiStyles.EmailText(fontSize)}>
-                              {' '}
-                              {WoData?.WorkOrderDetails
-                                ? contactDisplayObj?.email
-                                : ''}
-                            </Text>
+                            {WoData?.WorkOrderDetails &&
+                              contactDisplayObj?.email && (
+                                <Text
+                                  style={CreateWoUiStyles.EmailText(fontSize)}>
+                                  {' '}
+                                  {WoData?.WorkOrderDetails
+                                    ? contactDisplayObj?.email
+                                    : ''}
+                                </Text>
+                              )}
                           </View>
                         </View>
                         <View style={WoDetailsStyles.callUser}>

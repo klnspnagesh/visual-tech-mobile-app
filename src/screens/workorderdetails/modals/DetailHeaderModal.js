@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -58,7 +58,7 @@ import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
-import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -74,7 +74,6 @@ const DetailHeaderModal = ({
   wonum,
   attachmentPicker,
 }) => {
-  console.log(route,"lkjhgfdtyhgbvg999hgftgvcfgv")
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -104,10 +103,9 @@ const DetailHeaderModal = ({
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
-  useEffect(()=>{
+  useEffect(() => {
     setCustAttachmentsModal(attachmentPicker);
-  },[attachmentPicker]);
-
+  }, [attachmentPicker]);
 
   // Convert route into item
   const item = {
@@ -248,7 +246,7 @@ const DetailHeaderModal = ({
       //   conpanyId,
       // );
 
-      const res = await PostAttachMediaAsync(inpObj,handleAttachmentTable);
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
 
       // if (checkStepRules(item)) {
       //   updateStepComplete(item?.workorder_step_id, false);
@@ -290,11 +288,12 @@ const DetailHeaderModal = ({
 
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: (route.sono ? route.sono : route?.custItem  ) + '_' + imageObj.fileName,
+      filename:
+        (route.sono ? route.sono : route?.custItem) + '_' + imageObj.fileName,
       content: imageObj.base64,
       work_order_id: route.sono ? route.sono : route?.wonum,
-      reference_id: route.sono ? route.sono : route?.custItem ,
-      reference_type: route?.custItem ? 10 :  100,
+      reference_id: route.sono ? route.sono : route?.custItem,
+      reference_type: route?.custItem ? 10 : 100,
       uuid_uuid: uuid_id,
       isConnected: isConnected,
       id: uuid_id,
@@ -380,7 +379,7 @@ const DetailHeaderModal = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-    await PostAttachMediaAsync(inpObj , handleAttachmentTable);
+    await PostAttachMediaAsync(inpObj, handleAttachmentTable);
   };
   React.useEffect(() => {
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
@@ -530,21 +529,21 @@ const DetailHeaderModal = ({
                       </TouchableOpacity>
                     )}
                   </View>
-                ) : title === 'Library' ?  (
+                ) : title === 'Library' ? (
                   <TouchableOpacity
-                  // onPress={() => shareFun(item)}
-                  // onPress={handleAddMediaModal}
-                  onPress={handleAttachModal}
-                  style={DetailModalStyles.headerModal}>
-                  <Icon
-                    name={IconNames.Add}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    style={DetailModalStyles.addIcon}
-                  />
-                  <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                    Add Media
-                  </Text>
-                </TouchableOpacity>
+                    // onPress={() => shareFun(item)}
+                    // onPress={handleAddMediaModal}
+                    onPress={handleAttachModal}
+                    style={DetailModalStyles.headerModal}>
+                    <Icon
+                      name={IconNames.Add}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={DetailModalStyles.addIcon}
+                    />
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Add Media
+                    </Text>
+                  </TouchableOpacity>
                 ) : (
                   ''
                 )}
@@ -598,9 +597,12 @@ const DetailHeaderModal = ({
         // handleNewStatusPush={handleNewStatusPush}
         // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
-      
+
       <AttachPickerModal
-        handleAttachPickerModal={() => {setSelectedDocPickerModalVisible(false) , setCustAttachmentsModal(false)}}
+        handleAttachPickerModal={() => {
+          setSelectedDocPickerModalVisible(false),
+            setCustAttachmentsModal(false);
+        }}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
         route={attachpickerRoute}
@@ -608,7 +610,7 @@ const DetailHeaderModal = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id = {reference_id}
+        reference_id={reference_id}
         reference_type={reference_type}
         wonum={wonum}
         attachmentPicker={custAttachmentsModal}

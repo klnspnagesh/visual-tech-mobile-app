@@ -166,12 +166,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           },
           (_tx, error) => {
             reject(error);
-          }
+          },
         );
       });
     });
   };
-  
 
   useEffect(() => {
     getTransData();
@@ -373,7 +372,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 30-01-2025
+                    App Version : 30-01-2025 Offline
                   </Text>
                 </View>
               </View>

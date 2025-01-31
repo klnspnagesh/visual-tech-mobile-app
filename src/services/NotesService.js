@@ -22,7 +22,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { updatedTransactionListForDependentEndPoint } from './DbInteractor';
+import {updatedTransactionListForDependentEndPoint} from './DbInteractor';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -66,7 +66,6 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
-  console.log(noteId_url,"noteId_url999t",refId,inpObj)
   try {
     await addTransactionInUUID(inpObj, uuid);
     const referenceType = refType ? refType : type;
@@ -83,8 +82,6 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
-
-    console.log(requestUrl,"dtyuijbvcfyuhjb0987654")
 
     await insertTransactionFun(
       'Notes',
@@ -213,7 +210,7 @@ export const offlinenote = async (
           note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
         },
       ];
-console.log(InputNoteitem,"tfyuhgfyuhg9999667")
+
       const res = await insertOrUpdateNotesToDb(
         InputNoteitem,
         identifier,
@@ -319,8 +316,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 
 // Import your internet connection library
 
-export const deleteNoteAsync = async (noteId,uuidNo) => {
-  console.log(noteId,"jbvgyuhjvgyhjn09876543")
+export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
     const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
@@ -328,15 +324,15 @@ export const deleteNoteAsync = async (noteId,uuidNo) => {
 
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
-                'Notes Delete',
-                'Delete',
-                noteId,
-                false,
-                uuidNo,
-                requestUrl,
-                JSON.stringify({Notes:`Delete${noteId}`}),
-                isConnected,
-              );
+      'Notes Delete',
+      'Delete',
+      noteId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({Notes: `Delete${noteId}`}),
+      isConnected,
+    );
     const transId = await getTransactionIdFun(uuidNo);
 
     if (isConnected) {
@@ -352,16 +348,14 @@ export const deleteNoteAsync = async (noteId,uuidNo) => {
       })
         .fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
-        .then(async(resJson) => {
-          console.log(resJson,'mmmmmmmmmmmmmm0987654321');
-          if (resJson.success){
+        .then(async resJson => {
+          if (resJson.success) {
             await UpdateTransactionFun(
               isConnected,
               noteId, // zero
               uuidNo, // Client-TransactionId
               JSON.stringify(resJson),
             );
-
           }
           return resJson;
         })
@@ -391,9 +385,7 @@ export const deleteNoteAsync = async (noteId,uuidNo) => {
   }
 };
 
-
 export const deleteNoteOffline = async noteId => {
-  console.log(noteId,"mnjhcg999ttt")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -401,20 +393,19 @@ export const deleteNoteOffline = async noteId => {
         [],
         async (_, {rows}) => {
           const data = await rows.raw();
-          console.log('deleteNoteOffline09090900',data);
 
           const updatePromises = []; // Store promises for updates
           for (let transData of data) {
-              if (transData?.client_id === noteId && !transData?.request_uri?.includes(noteId) ) {
-                console.log('called09090900',transData);
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              } else if (transData?.request_uri?.includes(noteId)){
-                console.log('called09090900Add',transData);
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              }
-            else {
+            if (
+              transData?.client_id === noteId &&
+              !transData?.request_uri?.includes(noteId)
+            ) {
+              await DeleteTransaction(transData?.client_id);
+              await DeleteNotesFromDb(noteId);
+            } else if (transData?.request_uri?.includes(noteId)) {
+              await DeleteTransaction(transData?.client_id);
+              await DeleteNotesFromDb(noteId);
+            } else {
               continue;
             }
           }
@@ -435,23 +426,20 @@ export const deleteNoteOffline = async noteId => {
   });
 };
 
-export const UpdateForDeleteNote = async (noteId) => {
-return new Promise((resolve, reject) => {
+export const UpdateForDeleteNote = async noteId => {
+  return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes Delete'`,
         [],
         async (_, {rows}) => {
           const data = await rows.raw();
-          console.log('deleteNoteOffline09090900',data);
 
           const updatePromises = []; // Store promises for updates
           for (let transData of data) {
-              if (transData?.request_uri?.includes(noteId)) {
-                console.log('called09090900',transData);
-                await DeleteTransaction(transData?.client_id);
-              }
-            else {
+            if (transData?.request_uri?.includes(noteId)) {
+              await DeleteTransaction(transData?.client_id);
+            } else {
               continue;
             }
           }
@@ -487,14 +475,13 @@ export const DeleteNotesFromDb = noteId => {
         },
         error => {
           reject(error); // Reject the promise if there is an error
-        }
+        },
       );
     });
   });
 };
 
-
-export const DeleteTransaction = (clientId) => {
+export const DeleteTransaction = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -503,20 +490,16 @@ export const DeleteTransaction = (clientId) => {
            AND client_id = ?`,
         [clientId], // Pass the clientId as a parameter
         (tx, result) => {
-          console.log('Rows affected:', result.rowsAffected);
           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
         },
         (tx, error) => {
           console.error('Error deleting records:', error.message);
           reject(error); // Reject the promise with the error
-        }
+        },
       );
     });
   });
 };
-
-
-
 
 export const getNotesBasedOnIds = async (
   sono,

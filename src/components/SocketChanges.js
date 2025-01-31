@@ -9,7 +9,7 @@ export const SocketChangesFunction = async data => {
   let tableData = [];
 
   // tableData.push(data);
-  // console.log(tableData, 'line111');
+
   if (data.tableName !== 'attachment') {
     const socketData = await insertOrReplaceBulkObjects(data);
     if (socketData === true) {
