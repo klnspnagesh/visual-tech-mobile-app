@@ -1,6 +1,5 @@
 import React from 'react';
 import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
-import FastImage from 'react-native-fast-image';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
@@ -81,13 +80,13 @@ const WoListAttachments = ({data}) => {
                     />
                   </TouchableOpacity>
                 ) : (
-                  <FastImage
+                  <Image
                     key={data?.id}
                     source={{
                       uri: data?.file_path.includes('storage')
                         ? `file://${data?.file_path}`
                         : data?.file_path,
-                      priority: FastImage.priority.normal,
+                      // priority: FastImage.priority.normal,
                     }}
                     style={[
                       Workorderstyles.imageStyle(iconSize),

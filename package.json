@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
     "@compdfkit_pdf_sdk/react_native": "^2.1.0",
@@ -50,7 +51,6 @@
     "react-native-element-dropdown": "^2.12.2",
     "react-native-email-link": "^1.16.1",
     "react-native-event-listeners": "^1.0.7",
-    "react-native-fast-image": "^8.6.3",
     "react-native-file-viewer": "^2.1.5",
     "react-native-fs": "^2.20.0",
     "react-native-gesture-handler": "^2.21.2",

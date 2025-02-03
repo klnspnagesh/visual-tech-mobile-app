@@ -21,7 +21,7 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-
+        
         // Img.ly SDK plugin
         classpath("ly.img.android.sdk:plugin:10.4.1")
 

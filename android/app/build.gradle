@@ -3,23 +3,13 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
-/**
- * React Native configuration block.
- */
 react {
     /* Autolinking */
     autolinkLibrariesWithApp()
 }
 
-/**
- * Set this to true to run Proguard on Release builds to minify the Java bytecode.
- */
 def enableProguardInReleaseBuilds = false
-
-/**
- * The preferred build flavor of JavaScriptCore (JSC).
- */
-def jscFlavor = 'org.webkit:android-jsc:+' 
+def jscFlavor = 'org.webkit:android-jsc:+'
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -31,8 +21,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+      versionCode 20230609
+        versionName "20230602"
         missingDimensionStrategy 'react-native-camera', 'general'
     }
 
@@ -50,7 +40,6 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -58,25 +47,17 @@ android {
     }
     externalNativeBuild {
         cmake {
-            version "3.31.0" // Specify the CMake version installed in your SDK
+            version "3.31.0"
         }
     }
-
-
 }
 
 dependencies {
-    // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    //implementation platform('com.google.firebase:firebase-bom:32.2.0')
+      //implementation platform('com.google.firebase:firebase-bom:32.2.0')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
     implementation project(':react-native-vector-icons')
-
-    // Camera capabilities with fallback to general
     implementation project(':react-native-camera')
-      implementation ('com.compdf:compdfkit:2.1.0')
-  implementation ('com.compdf:compdfkit-ui:2.1.0')
-
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
