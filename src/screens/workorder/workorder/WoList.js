@@ -91,30 +91,6 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [woScheduledDate, setwoScheduledDate] = React.useState([]);
-
-  // const statusStyles = () => {
-  //   if (item.status === Status.COMPLETED) {
-  //     return Workorderstyles.statusCompleted;
-  //   } else if (item.status === Status.IN_PROGRESS) {
-  //     return Workorderstyles.statusInProgress;
-  //   } else if (item.status === Status.TO_DO) {
-  //     return Workorderstyles.statusToDo;
-  //   } else {
-  //     return Workorderstyles.statusHold;
-  //   }
-  // };
-  // const statusTxtStyle = () => {
-  //   if (item.status === Status.COMPLETED) {
-  //     return Workorderstyles.statusCompletedtxt(fontSize);
-  //   } else if (item.status === Status.IN_PROGRESS) {
-  //     return Workorderstyles.statusInProgresstxt(fontSize);
-  //   } else if (item.status === Status.TO_DO) {
-  //     return Workorderstyles.statusToDotxt(fontSize);
-  //   } else {
-  //     return Workorderstyles.statusHoldtxt(fontSize);
-  //   }
-  // };
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -158,29 +134,6 @@ const WoList = ({item, params, navigation}) => {
       );
     });
   }, []);
-
-  // React.useEffect(() => {
-  //   selectassignment();
-  // }, [selectassignment]);
-
-  // const selectassignment = () => {
-  //   return new Promise((resolve, reject) => {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'SELECT * FROM assignment where work_order_id=?',
-  //         [item.id],
-  //         (_, {rows}) => {
-  //           const data = rows.raw();
-
-  //           setwoScheduledDate(data[0]);
-  //         },
-  //         (_, error) => {
-  //           reject(error);
-  //         },
-  //       );
-  //     });
-  //   });
-  // };
 
   React.useEffect(() => {
     getMemoryInfo();

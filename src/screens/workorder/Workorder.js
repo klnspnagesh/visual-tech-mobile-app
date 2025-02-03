@@ -321,11 +321,11 @@ const Workorder = ({navigation, route}) => {
         const res = await workorderListAsync();
 
         const parseData = JSON.parse(res);
-        console.log(parseData, 'line873387');
+
         const item = parseData;
 
         const respr = await insertOrReplaceBulkObjects(item.data);
-        console.log(respr, 'lineasdasda');
+
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
@@ -340,18 +340,8 @@ const Workorder = ({navigation, route}) => {
             fromDate: formattedToDate,
             toDate: formattedFromDate,
           },
-          // Add more attachment info as needed
         ];
         await processDownLoadAttachments(attachmentsInfo);
-        // const multiplePDFsData = getMultiplePdfs(); // Adjust API call if
-
-        // If multiple PDF files are returned, process them
-        // if (multiplePDFsData && multiplePDFsData.length > 0) {
-        //     for (let i = 0; i < multiplePDFsData.length; i++) {
-        //         const pdfItem = multiplePDFsData[i];
-        //         await downloadPDF(pdfItem);  // Assuming downloadPDF handles PDF file downloads
-        //     }
-        // }
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
@@ -517,7 +507,7 @@ const Workorder = ({navigation, route}) => {
           navigation={navigation}
           selectedStatus={selectedStatus}
           isRefreshing={isRefreshing}
-          onRefresh={onRefresh}
+          // onRefresh={onRefresh}
         />
       ) : (
         <WorkOrderSkeleton />

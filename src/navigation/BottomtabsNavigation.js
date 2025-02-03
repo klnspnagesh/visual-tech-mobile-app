@@ -236,25 +236,25 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
   }, [getToken, navigation]);
 
-  useEffect(() => {
-    // Alert.alert('called');
-    // Establish WebSocket connection
-    const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-    socket.on('connect', () => {});
-    // Alert.alert('connected');
-    // Join the device-specific room on connection
-    socket.emit('join', `device-${owndeviceId}`);
-    // Listen for the workOrderUpdate event specific to this device
-    socket.on('updateEvent', async data => {
-      setWorkOrderData(data);
+  // useEffect(() => {
+  //   // Alert.alert('called');
+  //   // Establish WebSocket connection
+  //   const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+  //   socket.on('connect', () => {});
+  //   // Alert.alert('connected');
+  //   // Join the device-specific room on connection
+  //   socket.emit('join', `device-${owndeviceId}`);
+  //   // Listen for the workOrderUpdate event specific to this device
+  //   socket.on('updateEvent', async data => {
+  //     setWorkOrderData(data);
 
-      await SocketChangesFunction(data);
-    });
-    return () => {
-      socket.off('updateEvent');
-      socket.disconnect();
-    };
-  }, [owndeviceId]);
+  //     await SocketChangesFunction(data);
+  //   });
+  //   return () => {
+  //     socket.off('updateEvent');
+  //     socket.disconnect();
+  //   };
+  // }, [owndeviceId]);
 
   return (
     <View style={styles.bottomTabContainer}>

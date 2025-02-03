@@ -48,6 +48,8 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [selectedObj, setselectedObj] = useState(null);
   const [cID, setCID] = useState(data?.work_order_id);
   const [custID, setCustID] = useState(data?.customer_id);
+  const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
+
   let orientation = HandleModeChange();
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
@@ -85,6 +87,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 
           setData(updatedData);
           setCID(updatedData?.work_order_id);
+          setinterfaceNo(updatedData?.interface_number);
         }
 
         // setData(updatedData);
@@ -103,6 +106,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     setselectedObj(item);
     setCID(item?.work_order_id);
     setCustID(item?.customer_id);
+    setinterfaceNo(item?.interface_number);
   };
 
   return (
@@ -257,6 +261,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           navigation={navigation}
           route={route}
           customerId={custID}
+          interfaceNo={interfaceNo}
           totalItem={selectedObj}
         />
       )}

@@ -6,7 +6,6 @@ export const inserttaglistFn = async item => {
   await Promise.all(
     item.map(async it => {
       try {
-        // "CREATE TABLE IF NOT EXISTS tag(sponsor_id INT,work_order_id INT,tag_data VARCHAR(250),created_by INT, modified_by INT,created_date TEXT,modified_date TEXT,color VARCHAR(20),tag_id INT PRIMARY KEY,reference_type INT,reference_id INT,edit_allowed INT,uuid_id VARCHAR(200));",
         await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(

@@ -41,7 +41,7 @@ import {
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
+
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 

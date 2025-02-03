@@ -1048,7 +1048,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   // const selected = ({item: selectedOption}) => {
-  //   console.log('selectedOption', selectedOption);
+
   //   return (
   //     <View style={styles.mapSelectedworkflows}>
   //       <View style={styles.findByIdView}>

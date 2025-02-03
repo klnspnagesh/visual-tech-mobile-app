@@ -735,8 +735,6 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     const resAdditional = await getadditionalFields(workorder, resAddFields);
 
-    // console.log(customers, 'line090909070707');
-    // console.log(customers[0], 'linecusotme');
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',

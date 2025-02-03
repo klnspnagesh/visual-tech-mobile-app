@@ -287,9 +287,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
       };
-      console.log(createWorkOrderData, 'kjhjh');
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'linealsdjsa');
 
       return res;
     } catch (error) {
