@@ -5,6 +5,7 @@ import {
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
 export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
+// export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
 // https://dev-api.9packsoftware.com
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
   'https://vt-script-middleware.azurewebsites.net';
@@ -742,6 +743,9 @@ export const transactionType = {
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
+  TYPE_DELETE_NOTES: 'Notes Delete',
+  TYPE_DELETE_TAG: 'Tag Delete',
+  TYPE_DELETE_WORKFLOW: 'Workflow Delete',
 };
 
 export const transactionTypePriority = {

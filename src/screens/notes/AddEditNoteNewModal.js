@@ -36,7 +36,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
   getUserFromStorageAsync,
@@ -138,7 +138,7 @@ const AddEditNoteNewModal = ({
       try {
         let res;
         // if (flag) {
-        if (flag || isEdited) {
+        if (isConnected && (flag || isEdited)) {
           const requestBody = {
             content: discription,
             title: '',
@@ -188,7 +188,8 @@ const AddEditNoteNewModal = ({
             success: true,
           };
         } else {
-          if (discription !== item.content) {
+          if (discription !== item?.content) {
+            const uuidNo = await generateUuidGlobal();
             const requestBody = {
               content: discription,
               title: title,
@@ -208,7 +209,7 @@ const AddEditNoteNewModal = ({
               isCustomerNotes,
               custNo,
               identifier,
-              uuid,
+              uuidNo,
               isConnected,
               noteId,
               item,
@@ -218,24 +219,26 @@ const AddEditNoteNewModal = ({
             res = {
               data: {
                 note: {
-                  id: offlineData?.data?.note_id,
+                  id: offlineData?.data?.notesResponse?.note_id,
                   type: '',
-                  note: offlineData?.data?.note,
-                  title: offlineData?.data?.title,
-                  reference_type: offlineData?.data?.reference_type,
-                  reference_id: offlineData?.data?.reference_id,
-                  transaction_id: offlineData?.data?.transaction_id,
-                  uuid_id: offlineData?.data?.uuid_id,
-                  workorder_id: offlineData?.data?.work_order_id,
+                  note: offlineData?.data?.notesResponse?.note,
+                  title: offlineData?.data?.notesResponse?.title,
+                  reference_type:
+                    offlineData?.data?.notesResponse?.reference_type,
+                  reference_id: offlineData?.data?.notesResponse?.reference_id,
+                  transaction_id:
+                    offlineData?.data?.notesResponse?.transaction_id,
+                  uuid_id: offlineData?.data?.notesResponse?.uuid_id,
+                  workorder_id: offlineData?.data?.notesResponse?.work_order_id,
                 },
               },
               reason: Mediacenter_values.Req_success,
               success: true,
             };
 
-            if (route.params?.postEditGoBack) {
-              navigation.goBack();
-            }
+            // if (route.params?.postEditGoBack) {
+            //   navigation.goBack();
+            // }
           } else {
             // Show alert
             Alert.alert('Please edit the note before saving.');
@@ -435,9 +438,9 @@ const AddEditNoteNewModal = ({
         //   notesTagsTypes.work_order_step, //company
         //   requestBody,
         // );
-
+        const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
-          item?.note_id,
+          noteId,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -447,13 +450,15 @@ const AddEditNoteNewModal = ({
           isCustomerNotes,
           custNo,
           identifier,
-          uuid,
+          uuidNo,
           isConnected,
-          false, //flag is false for edit
-          item,
-          item?.note_id,
+          // false, //flag is false for edit
+          // item,
+          noteId,
           notesTagsTypes.work_order_step, //reftype
-          selectedWorkflowstepItem?.workorder_step_id,
+          selectedWorkflowstepItem?.workorder_step_id
+            ? selectedWorkflowstepItem?.workorder_step_id
+            : item?.reference_id,
         );
 
         if (res.success) {
@@ -570,6 +575,7 @@ const AddEditNoteNewModal = ({
         //   // companyId, //company
         //   requestBody,
         // );
+        const uuidNo = await generateUuidGlobal();
 
         const res = await addWorkFlowNotesAsync(
           noteId,
@@ -584,23 +590,21 @@ const AddEditNoteNewModal = ({
           isCustomerNotes,
           custNo,
           identifier,
-          uuid,
+          uuidNo,
           isConnected,
-          true, //flag is true for Add
-          item,
+          // true, //flag is true for Add
+          // item,
           noteId,
           notesTagsTypes.work_order_step, //reftype
-          route?.params?.i?.workorder_step_id
-            ? route?.params?.i?.workorder_step_id
-            : route?.params?.item?.reference_id, //refID
+          selectedWorkflowstepItem?.workorder_step_id,
         );
 
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
           // await addNoteByIdsInLocal(target);
-          route.params.addNoteForStepSoftReload(target);
-          navigation.goBack();
+          addNoteForStepSoftReload(target);
+          handleNoteModal();
         }
       }
       setNoteLoading(false);

@@ -155,6 +155,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }, 0);
   };
 
+  const DeleteFromTransaction = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `DELETE FROM transactions`, // Fixed query
+          [],
+          (_tx, results) => {
+            resolve(results);
+          },
+          (_tx, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  };
+
   useEffect(() => {
     getTransData();
   }, [ModalVisible]);
@@ -303,6 +320,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       onPress={async () => {
                         handleSyncOfflineTransactionsButtonClick();
                         handleSyncInProgress();
+                        // DeleteFromTransaction();
                       }}>
                       <View
                         style={[
@@ -354,7 +372,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 24-01-2025 V2
+                    App Version : 03-02-2025 Final
                   </Text>
                 </View>
               </View>

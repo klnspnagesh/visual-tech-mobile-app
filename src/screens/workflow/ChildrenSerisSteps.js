@@ -637,21 +637,73 @@ const ChildrenSerisSteps = ({
     });
   }, []);
 
-  const addinputFunction = async (inputitem, addInput, inputFrom) => {
+  // const addinputFunction = async (inputitem, addInput, inputFrom) => {
+  //   try {
+  //     if (inputFrom === 'dropdown') {
+  //       inputitem.choice_result = addInput;
+  //     }
+  //     await new Promise(async (resolve, reject) => {
+  //       if (internetConnection) {
+  //         await UpdateWorkorderstep({
+  //           workorder_step_id: inputitem.workorder_step_id,
+  //           workorder_id: sono,
+  //           workorder_workflow_id: inputitem.work_order_workflow_id,
+  //           content_note: inputFrom === 'dropdown' ? '' : addInput,
+  //           choice_result: inputFrom === 'dropdown' ? addInput : '',
+  //         });
+  //       }
+  //       db.transaction(tx => {
+  //         tx.executeSql(
+  //           'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+  //           [addInput, addInput, inputitem.workorder_step_id],
+  //           (_tx, res2) => {
+  //             tx.executeSql(
+  //               'SELECT * from work_order_workflow_step',
+  //               [],
+  //               (_tx2, res) => {
+  //                 for (let i = 0; i < res.rows.length; i++) {}
+  //                 resolve();
+  //               },
+  //               error => {
+  //                 reject(error);
+  //               },
+  //             );
+  //           },
+  //           error => {
+  //             reject(error);
+  //           },
+  //         );
+  //       });
+
+  //       if (NonRequiredStepRules(item)) {
+  //         updateStepComplete(item?.workorder_step_id, false);
+  //         item.step_complete = 1;
+  //         setSoftRelaodCheck(!softRelaodCheck);
+  //       } else {
+  //         updateStepComplete(item?.workorder_step_id, true);
+  //         item.step_complete = 0;
+  //         setSoftRelaodCheck(!softRelaodCheck);
+  //       }
+  //       forwardworkflowfun(it);
+  //     });
+  //   } catch (error) {}
+  // };
+
+
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-        if (internetConnection) {
-          await UpdateWorkorderstep({
-            workorder_step_id: inputitem.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: inputitem.work_order_workflow_id,
-            content_note: inputFrom === 'dropdown' ? '' : addInput,
-            choice_result: inputFrom === 'dropdown' ? addInput : '',
-          });
-        }
+        await UpdateWorkorderstep({
+          workorder_step_id: inputitem.workorder_step_id,
+          workorder_id: sono,
+          workorder_workflow_id: inputitem.work_order_workflow_id,
+          content_note: inputFrom === 'dropdown' ? '' : addInput,
+          choice_result: inputFrom === 'dropdown' ? addInput : '',
+          uuid_id: uuidNO,
+        });
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
@@ -674,32 +726,43 @@ const ChildrenSerisSteps = ({
             },
           );
         });
-
-        if (NonRequiredStepRules(item)) {
-          updateStepComplete(item?.workorder_step_id, false);
-          item.step_complete = 1;
-          setSoftRelaodCheck(!softRelaodCheck);
-        } else {
-          updateStepComplete(item?.workorder_step_id, true);
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
+        if (item.step_complete === 0) {
+          if (NonRequiredStepRules(item)) {
+            const uuidNo = await generateUuidGlobal();
+            updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            item.step_complete = 1;
+            setSoftRelaodCheck(!softRelaodCheck);
+          } else {
+            const uuidNo = await generateUuidGlobal();
+            updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            item.step_complete = 0;
+            setSoftRelaodCheck(!softRelaodCheck);
+          }
         }
-        forwardworkflowfun(it);
       });
     } catch (error) {}
   };
 
-  const handleRadioButtonPress = choiceId => {
+
+  const handleRadioButtonPress = async choiceId => {
+    const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
+    addinputFunction(
+      item,
+      isAlreadySelected ? '' : choiceId,
+      'dropdown',
+      uuidNo,
+    );
   };
 
-  const handleRadioYesNoButtonPress = choiceId => {
+  const handleRadioYesNoButtonPress = async (choiceId) => {
+    const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
+    await addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown' ,  uuidNo);
   };
+
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {

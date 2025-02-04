@@ -238,20 +238,21 @@ const EquipmentCard = ({
       >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
-            <TouchableOpacity
-              onPress={() => setcardViewExpanded(!cardViewExpanded)}>
-              <View
-                style={{
-                  width: (WINDOWWIDTH * 60) / 100,
-                }}>
-                <Text
-                  style={EquipmentStyles.EqHeaderText(fontSize)}
-                  numberOfLines={1}>
-                  {/* {eqItem?.name?.equipment_type_name} */}
-                  {eqItem?.equipment_type}
-                </Text>
-              </View>
-            </TouchableOpacity>
+            {/* <TouchableOpacity
+              onPress={() => setcardViewExpanded(!cardViewExpanded)}
+              > */}
+            <View
+              style={{
+                width: (WINDOWWIDTH * 60) / 100,
+              }}>
+              <Text
+                style={EquipmentStyles.EqHeaderText(fontSize)}
+                numberOfLines={1}>
+                {/* {eqItem?.name?.equipment_type_name} */}
+                {eqItem?.equipment_type}
+              </Text>
+            </View>
+            {/* </TouchableOpacity> */}
             <View
               style={EquipmentStyles.srNoView}
               pointerEvents={

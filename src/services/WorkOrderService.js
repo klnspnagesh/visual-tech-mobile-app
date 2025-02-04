@@ -15,7 +15,13 @@ import CryptoJS from 'crypto-js';
 import NetInfo from '@react-native-community/netinfo';
 
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {insertTransactionFun} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+  UpdateTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {addTransactionInUUID} from './uuidOperations';
+import db from '../sqlDatabase/SqliteMainDb';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
@@ -179,9 +185,21 @@ export const wostatusasync = async (sono, status) => {
 //   } catch (error) {}
 // };
 
-export const deleteTagAsync = async (tagId, isConnected, tagData) => {
+export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
     const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+      'Tag Delete',
+      'Delete',
+      tagId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({Tag: `Delete${tagId}`}),
+      isConnected,
+    );
+    const transId = await getTransactionIdFun(uuidNo);
     if (isConnected) {
       // Online mode
       const token = await getUserFromStorageAsync(TOKEN);
@@ -195,7 +213,15 @@ export const deleteTagAsync = async (tagId, isConnected, tagData) => {
       })
         .fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
-        .then(resJson => {
+        .then(async resJson => {
+          if (resJson.success) {
+            await UpdateTransactionFun(
+              isConnected,
+              tagId, // zero
+              uuidNo, // Client-TransactionId
+              JSON.stringify(resJson),
+            );
+          }
           return resJson;
         })
         .catch(_err => {
@@ -223,6 +249,64 @@ export const deleteTagAsync = async (tagId, isConnected, tagData) => {
     console.error('Error in deleteTagAsync:', error);
     return {success: false, error: error.message};
   }
+};
+
+export const deleteTagOffline = async tagId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM Transactions
+         WHERE server_sync = 0 
+           AND client_id = ?`,
+        [tagId], // Pass the clientId as a parameter
+        async (tx, result) => {
+          if (result.rowsAffected > 0) {
+            // Rows were successfully deleted
+            await DeleteTagFromDb(tagId);
+            resolve({
+              success: true,
+              message: `${result.rowsAffected} rows deleted.`,
+            });
+          } else {
+            // No rows matched the condition
+            resolve({
+              success: false,
+              message: 'No rows were deleted. Check the conditions or tagId.',
+            });
+          }
+        },
+        (tx, error) => {
+          console.error('Error deleting records:', error.message);
+          reject({
+            success: false,
+            message: 'Error occurred while deleting records.',
+            error,
+          });
+        },
+      );
+    });
+  });
+};
+
+const DeleteTagFromDb = tagId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'DELETE FROM tag WHERE tag_id = ?', // SQL query to delete a note by its ID
+        [tagId], // Replace the placeholder with the actual tagId
+        async (innertx, results) => {
+          if (results && results.rowsAffected > 0) {
+            resolve(true); // Successfully deleted
+          } else {
+            resolve(false); // No rows were deleted (note might not exist)
+          }
+        },
+        error => {
+          reject(error); // Reject the promise if there is an error
+        },
+      );
+    });
+  });
 };
 
 export const getCustomerInfoAsync = async (

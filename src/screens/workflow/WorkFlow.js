@@ -1268,9 +1268,10 @@ const WorkFlow = ({
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -1806,7 +1807,7 @@ const WorkFlow = ({
             navigation={navigation}
             serviceId={serviceId}
             equipmentId={equipmentId}
-            workflowId={workflowId}
+            workflowId={workorderworkflowId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

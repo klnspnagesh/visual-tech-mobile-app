@@ -6,6 +6,8 @@ import {
   selectAllEquipmentTypes,
   selectAllManufactureTypes,
 } from '../../screens/equipment/components/EquipDropDownAPI';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -227,7 +229,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
 
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ?',
+          'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type NOT IN (10, 11)',
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
@@ -345,15 +347,17 @@ function formatDate(date) {
   // return `${month}-${day}-${year}`;
 }
 
-async function fetchWoListBasedOnTech(techcode, date) {
+export async function fetchWoListBasedOnTech(techcode, date) {
   try {
     const presentDate = formatDate(new Date());
+    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+
     // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? ORDER BY wo.work_order_id DESC',
-          [presentDate],
+          'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? and assi.technician_code =? ORDER BY wo.work_order_id DESC',
+          [presentDate, Tech_Id],
           // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
           // [presentDate],
           (techtx, woresults) => {
@@ -621,6 +625,7 @@ export async function fetchWoList(techcode, date) {
             wo.work_order_id,
             wo.customer_id,
           );
+
           return workorder; // Return the work order detail object
         } catch (error) {
           return null; // Skip failed work order details
@@ -730,8 +735,6 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     const resAdditional = await getadditionalFields(workorder, resAddFields);
 
-    // console.log(customers, 'line090909070707');
-    // console.log(customers[0], 'linecusotme');
     const serviceOrder = {
       id: woDetails[0]?.work_order_id || '',
       interfacenumber: woDetails[0]?.interface_number || '',

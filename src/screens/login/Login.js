@@ -207,7 +207,6 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0, // internetConnection ? companyId : storedCompanyId,
         );
-        console.log(res, 'lineakjsdajshgsjadhg');
         if (internetConnection) {
           const timestamp = Date.now();
           const Logindate = new Date();
@@ -222,7 +221,6 @@ const Login = ({navigation, EsLintIssues}) => {
             .utc() // Convert to UTC
             .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
-          console.log(formattedLoginDate, 'line237');
           await saveUserInLocalStorageAsync(
             formattedLoginDate,
             Strings.FORMATTEDLOGINDATE,
@@ -335,18 +333,6 @@ const Login = ({navigation, EsLintIssues}) => {
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
-                  {/* <CustomTextInput
-                    style={LoginStyles.customTIstyle(fontSize)}
-                    placeholder={Strings.COMPANYID}
-                    isCompanyIcon={true}
-                    value={companyId}
-                    inputStyle={LoginStyles.inputStyle(fontSize)}
-                    onChangeText={text => {
-                      setCompanyId(text);
-                      setisvalid(false);
-                    }}
-                    imageurl={require(CompanyImg)}
-                  /> */}
                   <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}

@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
 import CustomText from '../../../components/atoms/CustomText';
-import {deleteNoteAsync} from '../../../services/NotesService';
+import {deleteNoteAsync, deleteNoteOffline} from '../../../services/NotesService';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -16,12 +16,15 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import {ModalPositions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { generateUuidGlobal } from '../../../services/Uuid';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize, iconSize} = useFontSize();
 
   const deleteNote = async noteId => {
-    let res = await deleteNoteAsync(noteId);
+    const uuidNo = await generateUuidGlobal();
+    let res = await deleteNoteAsync(noteId , uuidNo);
+    let resOffline = await deleteNoteOffline(noteId);
 
     props?.navBack && props?.navigation.goBack();
 
@@ -29,6 +32,9 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
     props.props(false);
     when(noteId);
   };
+
+
+  
 
   return (
     // <Modal
