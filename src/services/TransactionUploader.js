@@ -368,10 +368,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     const result = await response.json();
     console.log(result,"kkkk999ttt")
 
-    if (response.status === 400 &&  transType === 'Tag Delete' ){
-      await DeleteTransactionTransactionUploader(clientUuid);
-      return;
-    }
+    // if (response.status === 400 &&  transType === 'Tag Delete' ){
+    //   await DeleteTransactionTransactionUploader(clientUuid);
+    //   return;
+    // }
 
 
     // GconsoleLog('Transaction uploaded successfully:', result);

@@ -410,34 +410,36 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
                 continue; // Skip this iteration
               }
 
-              if (json?.data?.workorder_id === sono) {
-                let updatedWorkflows = json?.data?.workflows.filter(
-                  item => item.workflow_id !== workflow_id
-                );
-
-                let UpdatedData = {
-                  ...json,
-                  data: {
-                    ...json?.data,
-                    workflows: updatedWorkflows,
-                  },
-                };
-
-                console.log(UpdatedData, "Updated Data for workflow");
-
-                transaction_data = JSON.stringify(UpdatedData);
-
-                // Perform the update
-                await updatedTransactionListForDependentEndPoint(
-                  requestUrl,
-                  clientId,
-                  transaction_data
-                );
-
-                console.log(`Deleted workflow with ID: ${workflow_id}`);
-                break; // Stop the loop after processing the first match
-              } else {
-                console.log("work_order_workflow_step_id does not match");
+              for (let workflows of json?.data?.workflows){
+                if (json?.data?.workorder_id  === sono && workflows?.workflow_id === workflow_id) {
+                  let updatedWorkflows = json?.data?.workflows.filter(
+                    item => item.workflow_id !== workflow_id
+                  );
+  
+                  let UpdatedData = {
+                    ...json,
+                    data: {
+                      ...json?.data,
+                      workflows: updatedWorkflows,
+                    },
+                  };
+  
+                  console.log(UpdatedData, "Updated Data for workflow");
+  
+                  transaction_data = JSON.stringify(UpdatedData);
+  
+                  // Perform the update
+                  await updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data
+                  );
+  
+                  console.log(`Deleted workflow with ID: ${workflow_id}`);
+                  break; // Stop the loop after processing the first match
+                } else {
+                  console.log("work_order_workflow_step_id does not match");
+                }
               }
             } else {
               console.log("transaction_data not found");
@@ -1726,7 +1728,6 @@ export const workflowUpDateStep = async (
 
   try {
     await addTransactionInUUID('', uuid);
-
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
@@ -1735,6 +1736,8 @@ export const workflowUpDateStep = async (
       wostepId: wostepId,
       type: type ? type : 0,
     };
+
+    console.log(updateStepobj,"ihgfdtygh99999999t")
 
     await insertTransactionFun(
       'step complete',
@@ -1764,7 +1767,9 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+    console.log(updateStepobj,"ihgfdtygh99999999t")
         if (resJson.success === true) {
+
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
             wostepId,
