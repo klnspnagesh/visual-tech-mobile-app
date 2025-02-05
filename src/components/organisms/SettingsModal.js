@@ -44,7 +44,7 @@ import TextManagerModal from './TextManagerModal';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -153,6 +153,23 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     setTimeout(async () => {
       await uploadTransactions(handleSyncComplete, handleSyncInProgress);
     }, 0);
+  };
+
+  const DeleteFromTransaction = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `DELETE FROM transactions`, // Fixed query
+          [],
+          (_tx, results) => {
+            resolve(results);
+          },
+          (_tx, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
   };
 
   useEffect(() => {
@@ -303,13 +320,14 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       onPress={async () => {
                         handleSyncOfflineTransactionsButtonClick();
                         handleSyncInProgress();
+                        // DeleteFromTransaction();
                       }}>
                       <View
                         style={[
                           styles.firstView,
                           transData.length > 0
                             ? {backgroundColor: '#ffcccb'}
-                            : {backgroundColor: '#CAF7B7'},
+                            : {backgroundColor: '#ffffff'},
                         ]}>
                         {/* place a icon to show green or red such transaction syc status */}
                         <CustomText
@@ -354,7 +372,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 18-01-2025 Final
+                    App Version : 03-02-2025 Final
                   </Text>
                 </View>
               </View>

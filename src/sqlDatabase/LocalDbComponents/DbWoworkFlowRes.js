@@ -198,18 +198,43 @@ export const getworkflowstepchoice = (step_id, sponsor_id, workflow_id) => {
     });
   });
 };
+
 export const fetchWOEquipmentDetails = workorderworkflow => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM equipment eq inner join work_order_workflow woflow on woflow.equipment_id=eq.equipment_id Where woflow.work_order_workflow_id=?',
+          `
+          SELECT 
+            eq.*,
+            woflow.work_order_workflow_id,
+            woflow.work_order_id,
+            woflow.sponsor_id,
+            woflow.label_workflow,
+            woflow.created_by AS woflow_created_by,
+            woflow.modified_by AS woflow_modified_by,
+            woflow.created_date AS woflow_created_date,
+            woflow.modified_date AS woflow_modified_date,
+            woflow.workflow_id,
+            woflow.equipment_id,
+            woflow.exchangeId,
+            woflow.line_number
+          FROM 
+            equipment eq
+          INNER JOIN 
+            work_order_workflow woflow
+          ON 
+            woflow.equipment_id = eq.equipment_id
+          WHERE 
+            woflow.work_order_workflow_id = ?
+          `,
           [workorderworkflow],
           async (_, res) => {
             const equipments = [];
             for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
+
             resolve(equipments);
           },
           (_, error) => {
@@ -221,7 +246,7 @@ export const fetchWOEquipmentDetails = workorderworkflow => {
         reject(error);
       },
       () => {
-        // Transaction completed successfully if needed
+        // Transaction completed successfully
       },
     );
   });
@@ -380,8 +405,9 @@ const woresponse = async sono => {
         await Promise.all(setPromises);
 
         // Fetch tags and flag in parallel
+
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, woworkflowitem.workflow_id),
+          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
@@ -540,7 +566,7 @@ export const woFlowResponse = async (sono, workflowId) => {
 
         // Fetch tags and flag in parallel
         const [workflowtagdetails, flag] = await Promise.all([
-          gettagDetails(sono, woworkflowitem.workflow_id),
+          gettagDetails(sono, woworkflowitem.work_order_workflow_id),
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
@@ -748,7 +774,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
 
           const workflowtagdetails = await gettagDetails(
             sono,
-            woworkflowitem.workflow_id,
+            woworkflowitem.work_order_workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
             // viewType,
@@ -966,7 +992,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
 
           const workflowtagdetails = await gettagDetails(
             workOrderID,
-            woworkflowitem.workflow_id,
+            woworkflowitem.work_order_workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
             10, //viewtype

@@ -39,7 +39,7 @@ import {
 } from '../../../components/organisms/CompressFunction';
 import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {Uuid} from '../../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
@@ -55,8 +55,13 @@ const AttachPickerModal = ({
   mediapicker,
   handleNextPageNavigation,
   handleVideoPageNavigation,
+  reference_id,
+  reference_type,
+  wonum,
+  attachmentPicker,
 }) => {
   const {sono, custNo} = route?.params;
+
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
@@ -106,6 +111,7 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
+    const uuidNo = await generateUuidGlobal();
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -181,18 +187,34 @@ const AttachPickerModal = ({
       //     ? base64Content_original?.base64_original
       //     : '',
       // };
+
       const inpObj = {
         file_type: item?.type,
-        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        // filename: uuid_id + '_' + item.name,
+        filename: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id + '_' + item.name
+          : selectedStep?.equipmentId
+          ? selectedStep.equipmentId + '_' + item.name
+          : reference_id + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-        work_order_id: sono,
-        reference_id: selectedStep?.workorder_step_id,
-        reference_type: notesTagsTypes.work_order_step,
+        work_order_id: sono ? sono : wonum,
+        reference_id: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep?.equipmentId
+          ? selectedStep.equipmentId
+          : reference_id,
+        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
+        reference_type:
+          wonum !== undefined && sono === undefined
+            ? reference_type
+            : selectedStep?.equipmentId
+            ? notesTagsTypes.equipment
+            : notesTagsTypes.work_order_step,
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
-        uuid_uuid: uuid_id,
-        id: uuid_id,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
         isConnected: isConnected,
       };
 
@@ -233,7 +255,11 @@ const AttachPickerModal = ({
   return (
     <View>
       <Modal
-        visible={handleAttachPickerCloseModal}
+        visible={
+          wonum !== undefined && sono === undefined
+            ? attachmentPicker
+            : handleAttachPickerCloseModal
+        }
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

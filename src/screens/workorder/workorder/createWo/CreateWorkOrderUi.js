@@ -57,6 +57,7 @@ import {
 import AIModal from '../../../../components/AIModal/AIModal';
 
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import Colors from '../../../../utils/Colors';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -205,7 +206,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const title =
     route?.params?.type === 'Add'
       ? 'Create Work Order'
-      : `Work Order #${route?.params?.sono || ''}`;
+      : `Work Order #${route?.params?.interfacenumber || ''}`;
+  // : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
     const CombinedScheduledDate = moment(
@@ -899,6 +901,11 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+    return () => {
+      // This function is called when the component unmounts or re-renders
+      previousDate = new Date();
+      previousTime = new Date();
+    };
   }, []);
 
   const convertToDateFormat = date => {
@@ -1813,30 +1820,51 @@ WHERE wo.work_order_id = ?`,
                                             ? customerContact?.name
                                             : `${customerContact.first_name} ${customerContact.last_name}`}
                                         </Text>
-                                        <Text
-                                          style={CreateWoUiStyles.headingPhoneText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.telephone}
-                                        </Text>
-                                        <Text
-                                          numberOfLines={1}
-                                          style={CreateWoUiStyles.headingEmailText(
-                                            fontSize,
-                                          )}>
-                                          {customerContact?.email}
-                                        </Text>
+                                        {customerContact?.telephone && (
+                                          <Text
+                                            style={CreateWoUiStyles.headingPhoneText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.telephone}
+                                          </Text>
+                                        )}
+
+                                        {customerContact?.email && (
+                                          <Text
+                                            numberOfLines={1}
+                                            style={CreateWoUiStyles.headingEmailText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.email}
+                                          </Text>
+                                        )}
                                       </View>
                                     </View>
                                     <View
                                       style={CreateWoUiStyles.mainContactView}>
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../../assets/Images/Callimg.png')}
-                                        style={CreateWoUiStyles.callImg(
-                                          iconSize,
-                                        )}
-                                      />
+                                      {customerContact?.telephone ? (
+                                        <Image
+                                          resizeMode="contain"
+                                          source={require('../../../../assets/Images/Callimg.png')}
+                                          style={CreateWoUiStyles.callImg(
+                                            iconSize,
+                                          )}
+                                        />
+                                      ) : (
+                                        <View>
+                                          <Icon
+                                            name={'call'}
+                                            size={increaseIconSize(
+                                              IconSizes.SMALL,
+                                              iconSize,
+                                            )}
+                                            color={Colors.shadow}
+                                            style={WoDetailsStyles.callusericonImg(
+                                              iconSize,
+                                            )}
+                                          />
+                                        </View>
+                                      )}
                                       <Image
                                         resizeMode="contain"
                                         source={require('../../../../assets/Images/Chatbubbleimg.png')}
@@ -1863,8 +1891,11 @@ WHERE wo.work_order_id = ?`,
                           <Image source={FIELD_ICON} />
                         </View>
                         <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                          {createworkorderUI_keys.Additional_Fields}
+                          {createworkorderUI_keys.Additional_Fields}:
                         </Text>
+                        <View style={CreateWoUiStyles.MarginProp}>
+                          <Text style={CreateWoUiStyles.StarMandate}>*</Text>
+                        </View>
                       </View>
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
@@ -1884,24 +1915,23 @@ WHERE wo.work_order_id = ?`,
                                     {item?.name}
                                   </Text>
                                 )}
-                                <View style={{marginBottom: 5, marginLeft: 3}}>
-                                  {item?.required === true ? (
-                                    <View style={CreateWoUiStyles.MarginProp}>
-                                      <Text
-                                        style={CreateWoUiStyles.StarMandate}>
-                                        *
-                                      </Text>
-                                    </View>
-                                  ) : (
-                                    <View>
-                                      <Text>{'   '}</Text>
-                                    </View>
-                                  )}
-                                </View>
                               </View>
                             </View>
                             <View>
                               <Text>:</Text>
+                            </View>
+                            <View style={{marginBottom: 5, marginLeft: 3}}>
+                              {item?.required === true ? (
+                                <View style={CreateWoUiStyles.MarginProp}>
+                                  <Text style={CreateWoUiStyles.StarMandate}>
+                                    *
+                                  </Text>
+                                </View>
+                              ) : (
+                                <View>
+                                  <Text>{'   '}</Text>
+                                </View>
+                              )}
                             </View>
                             <View>
                               {item?.name && (

@@ -38,19 +38,28 @@ const ForgetPassword = ({navigation}) => {
 
   const [loading, setLoading] = React.useState(false);
 
-  const validateField = (value, type) => {
+  const validateField = value => {
     const regexPatterns = {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       username: /^[a-zA-Z0-9._-]{3,16}$/,
+      phone: /^\+?[1-9]\d{1,14}$/, // Example pattern for phone numbers in E.164 format
     };
 
-    return regexPatterns[type]?.test(value) || false;
+    if (regexPatterns.email.test(value)) {
+      return {isValid: true, type: 'email'};
+    } else if (regexPatterns.username.test(value)) {
+      return {isValid: true, type: 'username'};
+    } else if (regexPatterns.phone.test(value)) {
+      return {isValid: true, type: 'phone'};
+    } else {
+      return {isValid: false, type: ''};
+    }
   };
 
   const handleFieldChange = (value, type) => {
     if (type === 'email') {
       setUserEmail(value);
-      setEmailError(!validateField(value, 'email') ? Strings.VALID_EMAIL : '');
+      setEmailError(!validateField(value) ? Strings.VALID_EMAIL : '');
     } else if (type === 'username') {
       setUsername(value);
       setEmailError(
@@ -70,10 +79,10 @@ const ForgetPassword = ({navigation}) => {
       return;
     }
 
-    if (!trimmedUsername) {
-      setEmailError(Strings.USERNAME_REQUIRED);
-      return;
-    }
+    // if (!trimmedUsername) {
+    //   setEmailError(Strings.USERNAME_REQUIRED);
+    //   return;
+    // }
 
     if (!trimmedEmail) {
       setEmailError(Strings.EMAIL_REQUIRED);
@@ -105,7 +114,9 @@ const ForgetPassword = ({navigation}) => {
   return (
     <ScrollView
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-      <KeyboardAvoidingView style={LoginStyles.mainView}>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
         <StatusBar
           translucent={true}
           backgroundColor={Colors.blue7}
@@ -116,13 +127,13 @@ const ForgetPassword = ({navigation}) => {
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
-              text={'Forgot  Password'}
+              text={'Forgot Password'}
               // text={Strings.WELCOME}
             />
-            <CustomText
+            {/* <CustomText
               txtStyle={LoginStyles.signintocontinue(fontSize)}
               text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
-            />
+            /> */}
             <View />
 
             <View style={LoginStyles.errorTextView}>
@@ -142,7 +153,7 @@ const ForgetPassword = ({navigation}) => {
               style={{
                 width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
               }}>
-              <View style={LoginStyles.loginInputBox}>
+              {/* <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
                   style={LoginStyles.customTIResetstyle(fontSize)}
                   placeholder={Strings.USER_NAME}
@@ -151,12 +162,12 @@ const ForgetPassword = ({navigation}) => {
                   onChangeText={text => handleFieldChange(text, 'username')}
                   imageurl={require('../../assets/Images/user.png')}
                 />
-              </View>
+              </View> */}
 
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
                   style={LoginStyles.customTIResetstyle(fontSize)}
-                  placeholder={Strings.FORGOTEMAIL}
+                  placeholder={'Enter Username or Email or Phone number'}
                   value={userEmail} // Corrected to use `userEmail`
                   inputStyle={LoginStyles.inputStyle(fontSize)}
                   onChangeText={text => handleFieldChange(text, 'email')}

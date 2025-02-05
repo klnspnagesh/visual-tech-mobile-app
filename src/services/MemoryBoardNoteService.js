@@ -14,7 +14,7 @@ import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 // export const addMemoryBoardNoteAsync = async InpObj => {
-//   console.log(InpObj, 'line983937837');
+
 //   const network = await InternetConnectionCheck();
 
 //   try {
@@ -190,6 +190,7 @@ export const addMemoryBoardNoteAsync = async InpObj => {
         .catch(_err => {
           throw new Error('Error fetching data');
         });
+
       response = res;
     }
 

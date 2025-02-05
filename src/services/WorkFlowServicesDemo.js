@@ -20,7 +20,7 @@ export const addWorkflowSummaryFromUuid = async (
 
     // 2. Insert transaction log
     const createdDate = new Date().toISOString();
-    const transactionId = await insertMobileTransLog(
+    const transactionId =  insertMobileTransLog(
       body.device_local_db_id,
       body.device_id,
       body.action,
@@ -35,13 +35,13 @@ export const addWorkflowSummaryFromUuid = async (
     // 3. Update transaction log record_id with workflow IDs
     if (transactionId) {
       const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-      await updateMobileTransLog(transactionId, workflowIds);
+       updateMobileTransLog(transactionId, workflowIds);
     } else {
       throw new Error('Transaction log creation failed.');
     }
 
     // 4. Insert UUID entry
-    uuidResponse = await insertUUIDEntry(
+    uuidResponse =  insertUUIDEntry(
       token.sponsor,
       body.uuid,
       createdDate,
@@ -106,15 +106,15 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          // let uuid_workflowstepresults;
-          // do {
-          //   uuid_workflowstepresults = await generateUuid();
-          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
+          let uuid_workflowstepresults;
+          do {
+            uuid_workflowstepresults = await generateUuid();
+          } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
-          // uuidSet.add(uuid_workflowstepresults);
+          uuidSet.add(uuid_workflowstepresults);
 
           // const uuid_workflowstepresults = await generateUuid();
-          const uuid_workflowstepresults = await generateUuid();
+          // const uuid_workflowstepresults = await generateUuid();
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,
@@ -242,8 +242,8 @@ function insertWorkflow(
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
+        `INSERT INTO work_order_workflow (workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, modified_by, created_date, modified_date, work_order_workflow_id, exchangeId , uuid_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
         [
           workflow_id,
           workorder_id,
@@ -256,6 +256,7 @@ function insertWorkflow(
           modified_date,
           uuid,
           false,
+          uuid,
         ],
         (_, result) => resolve(result),
         (_, error) => reject(error),

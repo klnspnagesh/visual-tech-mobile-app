@@ -7,7 +7,11 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
-import {deleteNoteAsync} from '../../../services/NotesService';
+import {
+  deleteNoteAsync,
+  deleteNoteOffline,
+  UpdateForDeleteNote,
+} from '../../../services/NotesService';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import CustomButton from '../../../components/atoms/CustomButton';
@@ -17,6 +21,7 @@ import {deleteWorkflowNoteByIdsInLocal} from '../../../sqlDatabase/LocalDbCompon
 import NetInfo from '@react-native-community/netinfo';
 import {deleteWorkflowNoteInLocal} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {generateUuidGlobal} from '../../../services/Uuid';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -34,7 +39,10 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     // workOrderWorkflowId,
     // workOrderStepId,
   ) => {
-    let res = await deleteNoteAsync(noteId);
+    const uuidNo = await generateUuidGlobal();
+    let res = await deleteNoteAsync(noteId, uuidNo);
+    let res2 = await deleteNoteOffline(noteId);
+    let res3 = await UpdateForDeleteNote(noteId);
 
     if (res) {
       props?.removeNoteForStep(noteId, referenceId, referenceType);

@@ -120,6 +120,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                   (txinsert, insertResults) => {
                     if (insertResults.rowsAffected > 0) {
                     }
+
                     resolve(it);
                   },
                   error => {
@@ -274,7 +275,7 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ?',
+          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ? OR uuid_id = ?',
           [
             data?.note_id,
             data?.work_order_id,

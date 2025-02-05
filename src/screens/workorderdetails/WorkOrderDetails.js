@@ -115,6 +115,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
+  const [addEditNoteParams, setaddEditNoteParams] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -697,9 +698,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -710,6 +712,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
           }>
           {loading && <OverlayLoader visible={true} />}
+
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -1108,86 +1111,134 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View>
-                <View style={WoDetailsStyles.contactsMainView}>
-                  <View style={WoDetailsStyles.contactsSubView}>
-                    <View style={WoDetailsStyles.iconTxtView}>
+              {Object?.keys(contactDisplayObj)?.length > 0 ? (
+                <View>
+                  <View style={WoDetailsStyles.contactsMainView}>
+                    <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
-                        {/* <TouchableOpacity
+                        <View style={WoDetailsStyles.iconTxtView}>
+                          {/* <TouchableOpacity
                           onPress={() => {
                             contactModalOpen(contactDisplayObj);
                             setNewContact(contactDisplayObj);
                             setEditContactModal(!editContactModal);
                           }}> */}
-                        <View>
-                          <Image
-                            source={CONTACT_USER}
-                            style={WoDetailsStyles.contactUserImg(iconSize)}
-                          />
-                        </View>
-                        {/* </TouchableOpacity> */}
-                        <View style={WoDetailsStyles.custText}>
-                          <Text style={CreateWoUiStyles.ContactText(fontSize)}>
-                            {' '}
-                            {/* {WoData?.WorkOrderDetails
+                          <View>
+                            <Image
+                              source={CONTACT_USER}
+                              style={WoDetailsStyles.contactUserImg(iconSize)}
+                            />
+                          </View>
+                          {/* </TouchableOpacity> */}
+                          <View style={WoDetailsStyles.custText}>
+                            <Text
+                              style={CreateWoUiStyles.ContactText(fontSize)}>
+                              {' '}
+                              {/* {WoData?.WorkOrderDetails
                               ? contactDisplayObj?.name
                               : ''} */}
+                              {WoData?.WorkOrderDetails &&
+                              contactDisplayObj?.first_name !== null &&
+                              contactDisplayObj?.last_name !== null
+                                ? `${contactDisplayObj?.first_name || ''} ${
+                                    contactDisplayObj?.last_name || ''
+                                  }`.trim()
+                                : contactDisplayObj?.name}
+                            </Text>
+
+                            {/* <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
+                              {' '}
+                              {WoData?.WorkOrderDetails
+                                ? contactDisplayObj?.telephone
+                                : ''}
+                            </Text> */}
+
                             {WoData?.WorkOrderDetails &&
-                            contactDisplayObj?.first_name !== null &&
-                            contactDisplayObj?.last_name !== null
-                              ? `${contactDisplayObj?.first_name || ''} ${
-                                  contactDisplayObj?.last_name || ''
-                                }`.trim()
-                              : contactDisplayObj?.name}
-                          </Text>
+                              contactDisplayObj?.telephone && (
+                                <Text
+                                  style={CreateWoUiStyles.PhoneText(fontSize)}>
+                                  {contactDisplayObj.telephone}
+                                </Text>
+                              )}
 
-                          <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
-                            {' '}
-                            {WoData?.WorkOrderDetails
-                              ? contactDisplayObj?.telephone
-                              : ''}
-                          </Text>
-                          <Text style={CreateWoUiStyles.EmailText(fontSize)}>
-                            {' '}
-                            {WoData?.WorkOrderDetails
-                              ? contactDisplayObj?.email
-                              : ''}
-                          </Text>
+                            {WoData?.WorkOrderDetails &&
+                              contactDisplayObj?.email && (
+                                <Text
+                                  style={CreateWoUiStyles.EmailText(fontSize)}>
+                                  {' '}
+                                  {WoData?.WorkOrderDetails
+                                    ? contactDisplayObj?.email
+                                    : ''}
+                                </Text>
+                              )}
+                          </View>
                         </View>
-                      </View>
-                      <View style={WoDetailsStyles.callUser}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            Linking.openURL(
-                              `tel:${contactDisplayObj?.telephone}`,
-                            );
-                          }}>
-                          <Image
-                            source={CALL_USER}
-                            style={WoDetailsStyles.calluserImg(iconSize)}
-                          />
-                        </TouchableOpacity>
+                        <View style={WoDetailsStyles.callUser}>
+                          {contactDisplayObj?.telephone?.length !== 0 ? (
+                            <TouchableOpacity
+                              onPress={() => {
+                                Linking.openURL(
+                                  `tel:${contactDisplayObj?.telephone}`,
+                                );
+                              }}>
+                              <Image
+                                source={CALL_USER}
+                                style={WoDetailsStyles.calluserImg(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <View>
+                              <Icon
+                                name={'call'}
+                                size={increaseIconSize(
+                                  IconSizes.SMALL,
+                                  iconSize,
+                                )}
+                                color={Colors.shadow}
+                                style={WoDetailsStyles.callusericonImg(
+                                  iconSize,
+                                )}
+                              />
+                            </View>
+                          )}
 
-                        <TouchableOpacity
-                          onPress={() =>
-                            navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                              screen: Strings.COMMUNICATION,
-                              params: {
-                                ConArr: dataArr,
-                                sono: sono,
-                              },
-                            })
-                          }>
-                          <Image
-                            source={CHAT_DETAILS}
-                            style={styles.chatDetails(iconSize)}
-                          />
-                        </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() =>
+                              navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                                screen: Strings.COMMUNICATION,
+                                params: {
+                                  ConArr: dataArr,
+                                  sono: sono,
+                                },
+                              })
+                            }>
+                            <Image
+                              source={CHAT_DETAILS}
+                              style={styles.chatDetails(iconSize)}
+                            />
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     </View>
                   </View>
                 </View>
-              </View>
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  <Text
+                    style={{
+                      fontSize: 16, // Adjust as needed
+                      fontWeight: 'bold', // Optional
+                      color: 'black',
+                    }}>
+                    Please add contact
+                  </Text>
+                </View>
+              )}
             </CollapseBody>
           </Collapse>
           <AdditionalFields
@@ -1337,6 +1388,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
+                              interfaceNo: route?.params?.interfacenumber,
                             },
                             navigation: navigation,
                           });
@@ -1360,39 +1412,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ) : (
                       <View>
                         <View style={WoDetailsStyles.communicationadd}>
-                          {/* <TouchableOpacity
-                            onPress={() => {
-                              setNoteModalVisible(!isNoteModalVisible); // Open modal
-                            }}>
-                            <Text style={{marginTop: 5, marginRight: 4}}>
-                              HI
-                            </Text>
-                          </TouchableOpacity> */}
                           <TouchableOpacity
                             onPress={() => {
-                              SubNavigation({
-                                to: ADDEDITNOTE,
-                                params: {
-                                  sono: sono,
-                                  jobStatus: prevStatus,
-                                  interfacenumber: interfacenumber,
-                                  custNo: custNo,
-                                  customerName: customerName,
-                                  work_order_workflow_id: 0,
-                                  workorder_step_id: 0,
-                                  action: Strings.WORKORDERNOTE,
-                                  flag: true,
-                                  isDetailsNotes: true,
-                                  isWorkflowsAdd: true,
-                                  newFigmaScreens: true,
-                                  isdetailsDel: true,
-                                  handleDetailsSelectedNoteId:
-                                    handleDetailsSelectedNoteId,
-                                  handleinstantNotePush: handleinstantNotePush,
-                                  isEdited: false,
-                                },
-                                navigation: navigation,
-                              });
+                              setNoteModalVisible(!isNoteModalVisible);
                             }}>
                             <Icon
                               name={Strings.ADDPLUS}
@@ -1425,11 +1447,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                       // refresh={isFocused}
                       selectedNoteId={selectedNoteId2}
                       id={id}
+                      isEdited={true}
                       when={handleDeletedNotePush}
                       isDetailsNotes={true}
                       handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={true}
+                      noteIdUrl={item.sono}
                     />
                   )}
                 />
@@ -1627,15 +1651,27 @@ const WorkOrderDetails = ({route, navigation}) => {
           <AddEditNoteNewModal
             // propsNote={() => setAddEditNoteModal(false)}
             // props3={AddEditNoteModal}
-
+            // params={addEditNoteParams}
+            // flag={true}
             NoteModalVisible={isNoteModalVisible}
             // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
             handleNoteModal={toggleModal}
-            //  technicianName={techName}
-            //  techItem={WoTechinicians}
-            //  selectedId={techId}
-            //  woId={sono}
-            //  deleteTechFormDetails={deleteTechFormDetails}
+            sono={sono}
+            jobStatus={prevStatus}
+            interfacenumber={interfacenumber}
+            custNo={custNo}
+            customerName={customerName}
+            work_order_workflow_id={0}
+            workorder_step_id={0}
+            action={Strings.WORKORDERNOTE}
+            flag={true}
+            isDetailsNotes={true}
+            isWorkflowsAdd={true}
+            newFigmaScreens={true}
+            isdetailsDel={true}
+            handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+            handleinstantNotePush={handleinstantNotePush}
+            isEdited={false}
           />
 
           <AddMemoryBoardNote

@@ -851,8 +851,8 @@ const WorkFlow = ({
 
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
-      setLoading(true);
-
+      // setLoading(true);
+      setInitialLoading(true);
       try {
         if (type === 'single') {
           const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
@@ -904,7 +904,8 @@ const WorkFlow = ({
         } else {
         }
       } catch (error) {}
-      setLoading(false);
+      // setLoading(false);
+      setInitialLoading(false);
     },
     [sono, setworkflows, setSoftRefersh],
   );
@@ -1205,6 +1206,36 @@ const WorkFlow = ({
     refreshnewEquipmentFun(equipment);
   };
 
+  const fetchWOEquipmentDetails = () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM equipment',
+            [],
+            async (_, res) => {
+              const equipments = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                equipments.push(res.rows.item(i));
+              }
+
+              resolve(equipments);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  };
+
   const handleCreateButton = item => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -1229,6 +1260,7 @@ const WorkFlow = ({
   const onRefresh = async () => {
     setRefreshing(true);
     // await checkAndUpdateData();
+    fetchWOEquipmentDetails();
     await getWoResponse();
     setRefreshing(false);
   };
@@ -1236,9 +1268,10 @@ const WorkFlow = ({
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -1774,7 +1807,7 @@ const WorkFlow = ({
             navigation={navigation}
             serviceId={serviceId}
             equipmentId={equipmentId}
-            workflowId={workflowId}
+            workflowId={workorderworkflowId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

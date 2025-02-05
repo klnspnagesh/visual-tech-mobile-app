@@ -22,7 +22,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
-const MemoryBoardNoteItem = ({item, removeItem}) => {
+const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
 
@@ -34,79 +34,6 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
 
   const [workflowflag, setworkflowflag] = React.useState(false);
   const [eqptflag, seteqptflag] = React.useState(false);
-
-  const getMemoryInfoPreview = React.useCallback(async () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM recent_view WHERE  reference_type=?',
-        [11],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            let memoryNoteDataPreview = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              memoryNoteDataPreview.push(results.rows.item(i));
-            }
-
-            // Handle the data according to your needs
-            let mNote = memoryNoteDataPreview[0];
-
-            // const descText = preview?.note ? preview?.note : mNote?.note;
-            // setDescription(descText);
-            setmbeqptnote(mNote);
-
-            // setmemoryBoardNote(mNote);
-          } else {
-            // Handle case when there are no results
-          }
-        },
-        (_, error) => {
-          console.error('SQL error:', error);
-          // Handle SQL error
-        },
-      );
-    });
-  }, []);
-
-  React.useEffect(() => {
-    getMemoryInfoPreview();
-  }, []);
-
-  // const getMemoryBoardEqptPreview = async () => {
-  //   if (item?.type === 'EQUIPMENT') {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         `SELECT rv.*, eq.*
-  //        FROM recent_view rv
-  //        INNER JOIN equipment eq ON rv.reference_id = eq.equipment_id
-  //        WHERE rv.reference_type = ?`,
-  //         [notesTagsTypes.equipment], // Assuming reference_type 20 is used to filter recent_view
-  //         async (_, results) => {
-  //           if (results.rows.length > 0) {
-  //             let memoryNoteDataPreview = [];
-  //             for (let i = 0; i < results.rows.length; i++) {
-  //               memoryNoteDataPreview.push(results.rows.item(i));
-  //             }
-  //             let mNote = memoryNoteDataPreview[0];
-
-  //             setSelectedItem(mNote);
-  //             // setmemoryBoardNote(mNote);
-  //           } else {
-  //             // Handle case when there are no results
-  //           }
-  //         },
-  //         (_, error) => {
-  //           // Handle SQL error
-  //         },
-  //       );
-  //     });
-  //   } else {
-  //     setSelectedItem(item);
-  //   }
-  // };
-
-  // React.useEffect(() => {
-  //   getMemoryBoardEqptPreview();
-  // }, []);
 
   const renderNoteType = () => {
     if (item.type === 'WORKORDER') {
@@ -151,7 +78,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   color: 'black',
                   paddingHorizontal: 5,
                 }}>
-                Work Order #{item.reference_id}
+                Work Order #{item.interface_number}
               </Text>
             </View>
             <View>
@@ -319,7 +246,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   Note:
                 </Text>
                 <Text style={{marginLeft: 5, width: '90%'}}>
-                  {mbeqptnote.note}
+                  {item.recent_view_note}
                 </Text>
               </View>
             </View>
@@ -537,7 +464,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
-          // onRefresh={onRefresh}
+          pageName={'MediaCenter'}
+          onRefresh={onRefresh}
           // workflowpreview={true}
           // // flag={workflowflag === true ? workflowpreview === true : ''}
           // // flag={eqptflag === true ? eqptType === true : ''}
