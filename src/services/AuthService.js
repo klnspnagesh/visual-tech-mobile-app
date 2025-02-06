@@ -359,6 +359,66 @@ const getDateRelativeToToday = viewLimitStatus => {
 };
 
 export const workorderListAsync = async workOrderNum => {
+  console.log(workOrderNum, 'klineasd');
+  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
+
+  const clientCode = 'AND100'; // Static client code
+  const integrationCode = 'AND';
+  const sponsor_id = 1;
+
+  // let middlewaretoken = await middlewareloginAsync(
+  //   clientCode,
+  //   integrationCode,
+  //   sponsor_id,
+  // );
+
+  const date = new Date();
+
+  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: TechncianDate,
+    CallingType: 'TechCall',
+    SponsorId: Sponsor,
+    WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
+    // CompanyId: CompanyID,
+  };
+  console.log(inpObj, 'inpObjinpObj');
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj), // Convert input object to JSON string
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    console.log(response, 'responseresponse');
+    const responseData = await response.json(); // Parse response data
+    console.log(responseData, 'responseDataresponseData');
+    return responseData; // Return parsed data
+  } catch (error) {
+    console.log(error, 'errorerrorerror');
+    throw error; // Propagate the error
+  }
+};
+
+export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -391,7 +451,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDataList', // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -409,7 +469,7 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
+    console.log(responseData, 'lineapi');
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -448,8 +508,37 @@ export const getmaintenanceData = async () => {
   }
 };
 
+//newcall for login workorders
+export const getloginworkOrders = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    console.log(responseData, 'lineaksjdh');
+    if (responseData.success) return responseData.data; // Return parsed data
+  } catch (error) {
+    throw error;
+  }
+};
+
 //added newly
-export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
+  // console.log(techId, loginDate, 'aksjgd');
+  console.log(techId, loginDate, deviceId, 'kashd');
   const token = await getUserFromStorageAsync(TOKEN);
 
   try {
@@ -466,13 +555,14 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
       JSON.stringify({
         TechCode: techId,
         TechDate: loginDate,
+        device_id: deviceId,
       }),
     );
 
     let resJson = await res.json(); // Parse JSON
 
     resJson = JSON.parse(resJson);
-
+    console.log(resJson.data, 'apiDatafinal');
     return resJson.data;
   } catch (err) {
     console.error(err, 'Error'); // Log the error
@@ -792,6 +882,7 @@ export const addDeviceDetailsfun = async inpObj => {
         return resJson;
       })
       .catch(_err => {});
+    console.log(res, 'apioutput');
     return res;
   } catch (error) {}
 };

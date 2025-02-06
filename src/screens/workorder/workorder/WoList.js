@@ -244,6 +244,7 @@ const WoList = ({item, params, navigation}) => {
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -486,7 +487,7 @@ const WoList = ({item, params, navigation}) => {
                       flexWrap: 'wrap',
                       padding: 3,
                     }}>
-                    {tagsArr.map(it => (
+                    {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
                         it={it}
@@ -607,7 +608,9 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${item.library_count})`}
+                        text={`${Strings.MEDIA} (${
+                          item.attachments_count ? item.attachments_count : 0
+                        })`}
                       />
                     </View>
                   </TouchableOpacity>
