@@ -191,6 +191,7 @@ const WorkFlowSteps = ({
   const [formData, setFormData] = useState({});
   const [fields, setFields] = useState([]);
   const [mapping, setMapping] = useState('');
+  const isConnected = useIsConnected();
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -317,7 +318,7 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules(item)) {
+      if (checkStepRules({item:item , isConnected:isConnected})) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
@@ -509,7 +510,7 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
       item.step_complete = 1;
@@ -562,7 +563,7 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
       item.step_complete = 1;
@@ -636,7 +637,7 @@ const WorkFlowSteps = ({
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, text, extra, uuidNo);
-    }, 1000);
+    }, 6000);
   };
 
   const refreshnewEquipment = equipment => {
@@ -846,7 +847,7 @@ const WorkFlowSteps = ({
     // );
     // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
       item.step_complete = 1;
@@ -881,7 +882,7 @@ const WorkFlowSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       const uuidNo = await generateUuidGlobal();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
       item.step_complete = 1;
@@ -1725,18 +1726,21 @@ const WorkFlowSteps = ({
                     )}
                   </View>
 
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                      ) ? (
+                      {checkStepRules({
+                      item:item,
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep,
+                      it:it,
+                      autoCheck: true,
+                      isConnected:isConnected,
+                    })
+                       ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -2008,21 +2012,24 @@ const WorkFlowSteps = ({
                   {/* ) : (
                   ''
                 )} */}
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {  checkStepRules(
+                        {
+                        item:item,
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep,
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      })
+                      ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3010,8 +3017,8 @@ const WorkFlowSteps = ({
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      // placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
-                      placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
+                      placeholder={'Enter value'}
+                      // placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>
@@ -3318,21 +3325,23 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
 
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item,isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
                       {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {
+                      item:item, 
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep, 
+                      it:it,
+                      autoCheck: true,
+                      isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3646,21 +3655,22 @@ const WorkFlowSteps = ({
                   {/* ) : (
                     ''
                   )} */}
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item,isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      { checkStepRules({
+                      item:item,
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep,
+                      it:it,
+                      autoCheck: true,
+                    isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3908,21 +3918,21 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
 
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item,isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep, 
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4231,21 +4241,22 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
 
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                      item:item,
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep, 
+                      it:it,
+                      autoCheck: true ,
+                      isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4599,21 +4610,21 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
 
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                      item:item,
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep,
+                      it:it,
+                      autoCheck: true,
+                      isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4938,21 +4949,20 @@ const WorkFlowSteps = ({
                       )}
                     </View>
 
+
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={checkStepRules(item) === true ? true : false}
+                      disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {checkStepRules(
-                          item,
-                          true,
-                          replaceWorkflowStep,
-                          it,
-                          false,
-                          // forciblyCompletesFalse,
-                          // wWfId,
-                          // softRelaodCheck,
-                        ) ? (
+                        {checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep,
+                        it:it,
+                        autoCheck: true , 
+                        isConnected:isConnected,
+                      }) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}

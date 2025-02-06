@@ -124,7 +124,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused]);
+  }, [data?.equipment_id, sono, route, isFocused ]);
 
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
@@ -346,7 +346,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const tagUpdated = value => {
     const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = equipTags?.filter(it => it.id !== tagId);
+    const updateTagArr = equipTags?.filter(it => (it?.id ? it?.id : it?.tag_id)  !== tagId);
     setEquipTags(updateTagArr);
   };
 

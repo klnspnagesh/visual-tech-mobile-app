@@ -100,6 +100,7 @@ import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {generateUuidGlobal, useUuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -141,6 +142,8 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
+
+    const isConnected = useIsConnected();
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -281,7 +284,9 @@ const ChildrenSerisSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules(item)) {
+             
+
+      if (checkStepRules({item:item,isConnected:isConnected})) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -455,7 +460,9 @@ const ChildrenSerisSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+
+
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -504,7 +511,8 @@ const ChildrenSerisSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+
+    if ( checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -817,7 +825,9 @@ const ChildrenSerisSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
+   
+
+    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -1678,21 +1688,20 @@ const ChildrenSerisSteps = ({
                     )}
                   </View>
 
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item:item,
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep,
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1971,21 +1980,21 @@ const ChildrenSerisSteps = ({
                   {/* ) : (
                   ''
                 )} */}
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      { checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep, 
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      })? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3288,21 +3297,22 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep, 
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3618,21 +3628,23 @@ const ChildrenSerisSteps = ({
                   {/* ) : (
                     ''
                   )} */}
+
+
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      { checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep, 
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      })? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3883,21 +3895,21 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item,isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                      item:item, 
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep,
+                      it:it,
+                      autoCheck: true,
+                      isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4209,21 +4221,20 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item:item, 
+                        flag:true,
+                        replaceWorkflowStep:replaceWorkflowStep, 
+                        it:it,
+                        autoCheck: true,
+                        isConnected:isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4595,21 +4606,21 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
+
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                      item:item,
+                      flag:true,
+                      replaceWorkflowStep:replaceWorkflowStep,
+                      it:it,
+                      autoCheck: true,
+                      isConnected:isConnected,
+                    }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}

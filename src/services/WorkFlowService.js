@@ -211,8 +211,7 @@ export const UpdateWorkorderstep = async inpObj => {
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
+    const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
       workorder_step_id: inpObj.workorder_step_id,
@@ -221,6 +220,8 @@ export const UpdateWorkorderstep = async inpObj => {
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
+
+    console.log(UpdatedObject,"jhvgcuhgyhbv897654")
 
     await insertTransactionFun(
       'step complete',
@@ -249,6 +250,7 @@ export const UpdateWorkorderstep = async inpObj => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success === true) {
+          console.log(resJson,"contentnote99977777ttt")
           await UpdateTransactionFun(
             resJson?.data !== null ? true : false,
             inpObj?.workorder_step_id,
