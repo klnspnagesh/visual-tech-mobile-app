@@ -663,7 +663,7 @@ const WorkFlow = ({
   useFocusEffect(
     useCallback(() => {
       checkAndUpdateData();
-    }, [workflows]),
+    }, []),
   );
   // useEffect(() => {
   //   const isInitialLoading = loading && workflows.length === 0;

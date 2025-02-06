@@ -35,7 +35,6 @@ import {
   AZURE_SHAREURL,
 } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
-import {RNCamera} from 'react-native-camera';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -141,20 +140,37 @@ const DetailHeaderModal = ({
     setCustAttachmentsModal(!custAttachmentsModal);
   };
 
-  const Submit = async camera => {
-    if (camera) {
+  const handleStartRecording = async cameraRef => {
+    if (cameraRef.current) {
       try {
-        setRecVideo(!RecVideo);
-        const options = {
-          maxFileSize: 20 * 1024 * 1024,
-          quality: RNCamera.Constants.VideoQuality['480p'],
-        };
-        const {uri} = await camera.current.recordAsync(options);
+        setRecVideo(true);
+        await cameraRef.current.startRecording({
+          flash: 'off',
+          onRecordingError: error => {
+            console.error('Recording failed!', error);
+            setRecVideo(false);
+          },
+          onRecordingFinished: video => {
+            handleMediaCaptured(video, 'video');
+            setRecVideo(false);
+          },
+        });
+      } catch (error) {
+        console.error('Failed to start recording!', error);
+        setRecVideo(false);
+      }
+    }
+  };
 
+  const handleMediaCaptured = async (video, type) => {
+    if (type === 'video') {
+      try {
+        const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
-        if (fileSizeInBytes > options.maxFileSize) {
+        const maxFileSize = 20 * 1024 * 1024;
+        if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
@@ -176,30 +192,22 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // if (res) {
-        //   setvideoModalVisible(false);
-        // }
-        //Commented code required
-        // VESDK.openEditor(uri)
-        //   .then(async result => {
-        //     try {
-        //       setPhotoObj(result);
-        //       setvideoModalVisible(false);
-        //     } catch (error) {
-        //       setPhotoObj({});
-        //       setVideoObj({});
-        //       setcameraModalVisible(false);
-        //     }
-        //   })
-        //   .catch(error => {});
-      } catch (error) {}
+        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
-  const Stop = camera => {
-    setRecVideo(!RecVideo);
-    camera.current.stopRecording();
+  const stopRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        await cameraRef.current.stopRecording();
+        setRecVideo(false);
+      } catch (error) {
+        console.error('Failed to stop recording!', error);
+      }
+    }
   };
 
   const handlenoteImageFun = async (
@@ -326,26 +334,28 @@ const DetailHeaderModal = ({
     );
     // Execute in background
   };
-  const takePicture = async function (camera) {
-    // setLoading(true);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    // const options = {quality: 0.1, base64: true};
-    const options = {quality: 0.1, base64: true, fixOrientation: true};
-    const data = await camera.takePictureAsync(options);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
 
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
-
-    const base64Compressed = await compressImagefun(data.uri);
-
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-    setcameraModalVisible(false);
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
   const switchCameraFun = () => {
@@ -634,11 +644,10 @@ const DetailHeaderModal = ({
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
         handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
     </View>

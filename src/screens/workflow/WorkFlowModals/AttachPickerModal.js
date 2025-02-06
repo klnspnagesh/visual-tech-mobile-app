@@ -146,7 +146,7 @@ const AttachPickerModal = ({
           item.fileCopyUri.includes('.txt')
             ? item.fileCopyUri
             : item.uri,
-        technician: JSON.parse(user),
+        technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,

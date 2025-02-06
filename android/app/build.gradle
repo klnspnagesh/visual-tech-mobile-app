@@ -23,7 +23,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
       versionCode 20230609
         versionName "20230602"
-        missingDimensionStrategy 'react-native-camera', 'general'
     }
 
     signingConfigs {
@@ -57,7 +56,7 @@ dependencies {
       //implementation platform('com.google.firebase:firebase-bom:32.2.0')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
     implementation project(':react-native-vector-icons')
-    implementation project(':react-native-camera')
+    implementation project(':rn-qr-generator')
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

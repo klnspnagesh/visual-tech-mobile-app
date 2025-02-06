@@ -92,7 +92,6 @@ import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {RNCamera} from 'react-native-camera';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 // import NotesItem from '../workorderdetails/NotesItem';
@@ -391,38 +390,61 @@ const WorkFlowSteps = ({
     // Execute in background
   };
 
-  const takePicture = async function (camera) {
-    // setLoading(true);
-    const options = {quality: 0.1, base64: true};
-    const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    const base64Compressed = await compressImagefun(data.uri);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
 
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
-  const Submit = async camera => {
-    if (camera) {
+  const handleStartRecording = async cameraRef => {
+    if (cameraRef.current) {
       try {
-        setRecVideo(!RecVideo);
-        const options = {
-          maxFileSize: 20 * 1024 * 1024,
-          quality: RNCamera.Constants.VideoQuality['480p'],
-        };
-        const {uri} = await camera.current.recordAsync(options);
+        setRecVideo(true);
+        await cameraRef.current.startRecording({
+          flash: 'off',
+          onRecordingError: error => {
+            console.error('Recording failed!', error);
+            setRecVideo(false);
+          },
+          onRecordingFinished: video => {
+            handleMediaCaptured(video, 'video');
+            setRecVideo(false);
+          },
+        });
+      } catch (error) {
+        console.error('Failed to start recording!', error);
+        setRecVideo(false);
+      }
+    }
+  };
 
+  const handleMediaCaptured = async (video, type) => {
+    if (type === 'video') {
+      try {
+        const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
-        if (fileSizeInBytes > options.maxFileSize) {
+        const maxFileSize = 20 * 1024 * 1024;
+        if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
@@ -444,28 +466,23 @@ const WorkFlowSteps = ({
           base64: base64Original,
           uri: uri,
         };
-
-        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // if (res) {
-        //   setvideoModalVisible(false);
-        // }
-        //Commented code required
-        // VESDK.openEditor(uri)
-        //   .then(async result => {
-        //     try {
-        //       setPhotoObj(result);
-        //       setvideoModalVisible(false);
-        //     } catch (error) {
-        //       setPhotoObj({});
-        //       setVideoObj({});
-        //       setcameraModalVisible(false);
-        //     }
-        //   })
-        //   .catch(error => {});
-      } catch (error) {}
+        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
+  const stopRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        await cameraRef.current.stopRecording();
+        setRecVideo(false);
+      } catch (error) {
+        console.error('Failed to stop recording!', error);
+      }
+    }
+  };
   const showPdfFun = async data => {
     FileViewer.open(data.original_file_path)
       .then(() => {})
@@ -499,6 +516,7 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
+    console.log('svhfdjakmlx,');
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -523,7 +541,7 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-
+    console.log('inpObj', inpObj);
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -5177,11 +5195,10 @@ const WorkFlowSteps = ({
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
         handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
       <DateTimePickerModal

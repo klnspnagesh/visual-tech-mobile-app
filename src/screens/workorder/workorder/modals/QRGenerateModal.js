@@ -14,7 +14,7 @@ import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
-import {CameraRoll} from '@react-native-camera-roll/camera-roll';
+// import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 
 // Adjust these imports based on your project structure
 import Colors from '../../../../utils/Colors';
@@ -45,14 +45,19 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
   const downloadQRCode = async () => {
     try {
-      const uri = await captureRef(qrRef, {
+      if (!qrRef.current) {
+        console.error('qrRef is not set');
+        return;
+      }
+      console.log('qrRef', qrRef.current);
+      const uri = await captureRef(qrRef.current, {
         format: 'png',
         quality: 1.0,
       });
-
+      console.log('uri', uri);
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
+      console.log('uripathpathpathpathpathpath', path);
 
-      // For Android
       if (Platform.OS === 'android') {
         await RNFS.moveFile(uri, path);
 
@@ -68,10 +73,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        // close();
-      }
-      // For iOS
-      else if (Platform.OS === 'ios') {
+      } else if (Platform.OS === 'ios') {
         await CameraRoll.save(uri, {type: 'photo'});
         Toast.showWithGravity(
           'File downloaded successfully.',
@@ -83,7 +85,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        // close();
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);

@@ -43,7 +43,7 @@ import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
-import {RNCamera} from 'react-native-camera';
+// import {RNCamera} from 'react-native-camera';
 
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
@@ -707,32 +707,32 @@ const EquipementUI = ({
                 </View>
               </View>
 
-              {openCamera && (
-                <RNCamera
-                  style={styles.fullScreenCamera}
-                  type={RNCamera.Constants.Type.back}
-                  captureAudio={false}>
-                  {({camera, status}) => {
-                    if (status !== 'READY') return <View />;
-                    return (
-                      <View style={styles.cameraButtonContainer}>
-                        <TouchableOpacity
-                          onPress={() => takePicture(camera)}
-                          style={styles.cameraButton}>
-                          <Text>Scan</Text>
-                        </TouchableOpacity>
+              {openCamera &&
+                // <RNCamera
+                //   style={styles.fullScreenCamera}
+                //   type={RNCamera.Constants.Type.back}
+                //   captureAudio={false}>
+                //   {({camera, status}) => {
+                //     if (status !== 'READY') return <View />;
+                //     return (
+                //       <View style={styles.cameraButtonContainer}>
+                //         <TouchableOpacity
+                //           onPress={() => takePicture(camera)}
+                //           style={styles.cameraButton}>
+                //           <Text>Scan</Text>
+                //         </TouchableOpacity>
 
-                        {/* <TouchableOpacity
-                          onPress={handleclose}
-                          // onPress={() => takePicture(camera)}
-                          style={styles.cameraButton}>
-                          <Text>close</Text>
-                        </TouchableOpacity> */}
-                      </View>
-                    );
-                  }}
-                </RNCamera>
-              )}
+                //         {/* <TouchableOpacity
+                //           onPress={handleclose}
+                //           // onPress={() => takePicture(camera)}
+                //           style={styles.cameraButton}>
+                //           <Text>close</Text>
+                //         </TouchableOpacity> */}
+                //       </View>
+                //     );
+                //   }}
+                // </RNCamera>
+                null}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>

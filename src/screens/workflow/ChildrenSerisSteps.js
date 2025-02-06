@@ -87,7 +87,6 @@ import {
 import NetInfo from '@react-native-community/netinfo';
 
 import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {RNCamera} from 'react-native-camera';
 
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -353,38 +352,61 @@ const ChildrenSerisSteps = ({
     // Execute in background
   };
 
-  const takePicture = async function (camera) {
-    // setLoading(true);
-    const options = {quality: 0.1, base64: true};
-    const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    const base64Compressed = await compressImagefun(data.uri);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
 
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
-  const Submit = async camera => {
-    if (camera) {
+  const handleStartRecording = async cameraRef => {
+    if (cameraRef.current) {
       try {
-        setRecVideo(!RecVideo);
-        const options = {
-          maxFileSize: 20 * 1024 * 1024,
-          quality: RNCamera.Constants.VideoQuality['480p'],
-        };
-        const {uri} = await camera.current.recordAsync(options);
+        setRecVideo(true);
+        await cameraRef.current.startRecording({
+          flash: 'off',
+          onRecordingError: error => {
+            console.error('Recording failed!', error);
+            setRecVideo(false);
+          },
+          onRecordingFinished: video => {
+            handleMediaCaptured(video, 'video');
+            setRecVideo(false);
+          },
+        });
+      } catch (error) {
+        console.error('Failed to start recording!', error);
+        setRecVideo(false);
+      }
+    }
+  };
 
+  const handleMediaCaptured = async (video, type) => {
+    if (type === 'video') {
+      try {
+        const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
-        if (fileSizeInBytes > options.maxFileSize) {
+        const maxFileSize = 20 * 1024 * 1024;
+        if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
@@ -406,12 +428,23 @@ const ChildrenSerisSteps = ({
           base64: base64Original,
           uri: uri,
         };
-
-        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {}
+        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
+  const stopRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        await cameraRef.current.stopRecording();
+        setRecVideo(false);
+      } catch (error) {
+        console.error('Failed to stop recording!', error);
+      }
+    }
+  };
   const showPdfFun = async data => {
     FileViewer.open(data.original_file_path)
       .then(() => {})
@@ -689,7 +722,6 @@ const ChildrenSerisSteps = ({
   //   } catch (error) {}
   // };
 
-
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
       if (inputFrom === 'dropdown') {
@@ -743,7 +775,6 @@ const ChildrenSerisSteps = ({
     } catch (error) {}
   };
 
-
   const handleRadioButtonPress = async choiceId => {
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -756,13 +787,17 @@ const ChildrenSerisSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async (choiceId) => {
+  const handleRadioYesNoButtonPress = async choiceId => {
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    await addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown' ,  uuidNo);
+    await addinputFunction(
+      item,
+      isAlreadySelected ? '' : choiceId,
+      'dropdown',
+      uuidNo,
+    );
   };
-
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {
@@ -5132,11 +5167,10 @@ const ChildrenSerisSteps = ({
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
         handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
       <DateTimePickerModal

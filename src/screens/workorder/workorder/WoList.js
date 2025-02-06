@@ -62,6 +62,8 @@ import {
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import 'react-native-get-random-values';
+
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
@@ -226,23 +228,30 @@ const WoList = ({item, params, navigation}) => {
   }, [item?.id, item?.tags]);
 
   const shareOptionModalFun = async item => {
-    const User = await getUserFromStorageAsync('EmpID');
-    const Password = await getUserFromStorageAsync('pswd');
-    const Company = await getUserFromStorageAsync('companyId');
-    const secretKeyforPin = '1234';
-    const encryptedPin = CryptoJS.AES.encrypt(
-      Password,
-      secretKeyforPin,
-    ).toString();
+    try {
+      const User = await getUserFromStorageAsync('EmpID');
+      const Password = await getUserFromStorageAsync('pswd');
+      const Company = await getUserFromStorageAsync('companyId');
 
-    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+      const secretKeyforPin = '1234';
 
-    const Url =
-      AZURE_SHAREURL +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      // Encrypting the password
+      const encryptedPin = CryptoJS.AES.encrypt(
+        Password,
+        secretKeyforPin,
+      ).toString();
 
-    http: setShareURL(Url);
-    setSharingModal(!sharingModal);
+      // Encoding to make the string URL-safe
+      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
+      // Generating the shareable URL
+      const Url = `${AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+
+      http: setShareURL(Url);
+      setSharingModal(!sharingModal);
+    } catch (error) {
+      console.error('Error in shareOptionModalFun:', error);
+    }
   };
   return (
     <View style={Workorderstyles.listPageMainView}>

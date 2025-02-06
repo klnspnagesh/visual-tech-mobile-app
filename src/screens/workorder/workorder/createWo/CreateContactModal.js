@@ -200,11 +200,12 @@ const CreateContactModal = ({
   };
 
   const handleValidation = () => {
-    // const phoneRegex = /^[0-9]{10}$/;
     const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     let isValid = true;
+    let phoneError = false;
+    let emailError = false;
 
     // Validate First Name
     if (firstName.trim() === '') {
@@ -277,20 +278,31 @@ const CreateContactModal = ({
 
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
-    if (!isPhoneValid && !isEmailValid) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: !isPhoneValid,
-        EmailErr: !isEmailValid,
-      }));
+
+    // Check if both fields are empty
+    if (!phNum.trim() && !email.trim()) {
+      phoneError = true;
+      emailError = true;
       isValid = false;
     } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: false,
-        EmailErr: false,
-      }));
+      // Validate phone number if it's not empty
+      if (phNum.trim() && !isPhoneValid) {
+        phoneError = true;
+        isValid = false;
+      }
+
+      // Validate email if it's not empty
+      if (email.trim() && !isEmailValid) {
+        emailError = true;
+        isValid = false;
+      }
     }
+
+    setvalidationErrors(prev => ({
+      ...prev,
+      PhoneErr: phoneError,
+      EmailErr: emailError,
+    }));
 
     return isValid;
   };
@@ -529,21 +541,28 @@ const CreateContactModal = ({
     setcameraModalVisible(false);
   };
 
-  const takePicture = async function (camera) {
-    // setLoading(true);
-    const options = {quality: 0.1, base64: true};
-    const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
-    const base64Compressed = await compressImagefun(data.uri);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
+
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
   const switchCameraFun = () => {
