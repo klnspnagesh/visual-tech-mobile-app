@@ -8,6 +8,7 @@ import {
   downloadAttachmentsAsync,
   initialworkorderListAsync,
   refreshWorkOrdersAsync,
+  WolistdownloadAttachmentsAsync,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -279,24 +280,19 @@ const Workorder = ({navigation, route}) => {
   };
 
   const yourBackgroundTask = async item => {
-    console.log(item, 'line354');
     try {
       await item?.map(async workOrder => {
-        console.log(workOrder, 'line347387');
-
         const res = await workorderListAsync(workOrder);
         const parseData = JSON.parse(res);
 
         await insertOrReplaceBulkObjects(parseData.data);
       });
-      console.log('backgroundcalling success');
     } catch (error) {
       console.log('Error in background task', error);
     }
   };
 
   const startBackgroundTask = async item => {
-    console.log(item, 'lime368');
     await yourBackgroundTask(item);
   };
 
@@ -312,25 +308,28 @@ const Workorder = ({navigation, route}) => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         // Alert.alert('entered into conditon');
         // const res = await workorderListAsync();
-        // Alert.alert('called inital');
+
         const res = await initialworkorderListAsync();
-        console.log(res, 'limeasd');
 
         const parseData = JSON.parse(res);
 
         const item = parseData;
-        console.log(item, 'line369');
+
         let workorder = [];
         // startBackgroundTask(item.data);
         item.data.map(async workOrder => {
           workorder.push(workOrder.id);
+          // const Woattachments = await WolistdownloadAttachmentsAsync(
+          //   workOrder.id,
+          // );
+          // console.log(Woattachments, 'linetest');
         });
         startBackgroundTask(workorder);
         setWorkOrderList(item.data);
         setLoading(false);
 
         // const respr = await insertOrReplaceBulkObjects(item.data);
-        console.log(workorder, 'workorder');
+
         if (workorder.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
@@ -351,10 +350,9 @@ const Workorder = ({navigation, route}) => {
         // ];
         // await processDownLoadAttachments(attachmentsInfo);
       } else {
-        // Alert.alert('Condition off');
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
-        console.log(Wores, 'line38111');
+
         setWorkOrderList(Wores.WorkOrderList);
         if (Wores.WorkOrderList.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -362,17 +360,52 @@ const Workorder = ({navigation, route}) => {
         setWoListforFilter(Wores);
       }
     } catch (error) {
-      console.log(error, 'lineasd');
     } finally {
       setLoading(false);
       isFirstLoad.current = false;
     }
   });
 
-  const processDownLoadAttachments = async inputList => {
+  // const processDownLoadAttachments = async inputList => {
+  //   for (const input of inputList) {
+  //     try {
+  //       const attachments = await downloadAttachmentsAsync(input);
+  //       // const conpanyId = await getUserFromStorageAsync('companyId');
+
+  //       for (const attachment of attachments) {
+  //         for (const operation of attachment) {
+  //           const localfileattachmentsthumbnail =
+  //             await storeLocalDeviceAttachments(
+  //               operation.filename,
+  //               operation.thumbnail_content,
+  //             );
+  //           const localfileattachmentsoriginal =
+  //             await storeLocalDeviceAttachments(
+  //               'original_' + operation.filename,
+  //               operation.content,
+  //             );
+
+  //           const attachmentsUpload = await insertAttachment(
+  //             operation,
+  //             localfileattachmentsthumbnail,
+  //             localfileattachmentsoriginal,
+  //           );
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error(
+  //         'downloadAttachmentsAsync::res',
+  //         'Error downloading attachment:',
+  //         error,
+  //       );
+  //     }
+  //   }
+  // };
+
+  const originalWoDownLoadAttachments = async inputList => {
     for (const input of inputList) {
       try {
-        const attachments = await downloadAttachmentsAsync(input);
+        // const attachments = await downloadAttachmentsAsync(input);
         // const conpanyId = await getUserFromStorageAsync('companyId');
 
         for (const attachment of attachments) {
@@ -452,7 +485,6 @@ const Workorder = ({navigation, route}) => {
       //   // Alert.alert(LoginDate);
       //   isFirstLoad.current = true;
       //   const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
-
       //   await saveUserInLocalStorageAsync(
       //     LoginDate,
       //     Strings.FORMATTEDLOGINDATE,
@@ -468,12 +500,10 @@ const Workorder = ({navigation, route}) => {
       //   } else {
       //     setWorkOrderList([]);
       //   }
-
       //   // Update the filter data
       //   setWoListforFilter(Wores);
       // }
       // }
-      console.error('Error during refresh:', error);
     } finally {
       setisRefreshing(false);
     }

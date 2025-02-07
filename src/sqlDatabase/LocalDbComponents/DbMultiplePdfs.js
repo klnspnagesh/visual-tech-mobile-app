@@ -13,7 +13,7 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 export const localdbMultiplePdfs = async () => {
   try {
     const allPdfs = await getMultiplePdfs();
-    console.log(allPdfs, 'linetesr');
+
     allPdfs?.forEach(async item => {
       // Destructure and check values to ensure they exist
       const masterFormId = item?.master_form_id;

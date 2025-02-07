@@ -24,7 +24,6 @@ import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
-  console.log(sono, user, custNo, 'getWorkorderDetailsasync');
   try {
     // Check if there is an internet connection
     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);

@@ -359,7 +359,6 @@ const getDateRelativeToToday = viewLimitStatus => {
 };
 
 export const workorderListAsync = async workOrderNum => {
-  console.log(workOrderNum, 'klineasd');
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -387,7 +386,7 @@ export const workorderListAsync = async workOrderNum => {
     WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
     // CompanyId: CompanyID,
   };
-  console.log(inpObj, 'inpObjinpObj');
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -408,12 +407,11 @@ export const workorderListAsync = async workOrderNum => {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
-    console.log(response, 'responseresponse');
+
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'responseDataresponseData');
+
     return responseData; // Return parsed data
   } catch (error) {
-    console.log(error, 'errorerrorerror');
     throw error; // Propagate the error
   }
 };
@@ -469,7 +467,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'lineapi');
+
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -528,7 +526,7 @@ export const getloginworkOrders = async () => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json();
-    console.log(responseData, 'lineaksjdh');
+
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
     throw error;
@@ -537,8 +535,6 @@ export const getloginworkOrders = async () => {
 
 //added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
-  // console.log(techId, loginDate, 'aksjgd');
-  console.log(techId, loginDate, deviceId, 'kashd');
   const token = await getUserFromStorageAsync(TOKEN);
 
   try {
@@ -562,10 +558,9 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
     let resJson = await res.json(); // Parse JSON
 
     resJson = JSON.parse(resJson);
-    console.log(resJson.data, 'apiDatafinal');
+
     return resJson.data;
   } catch (err) {
-    console.error(err, 'Error'); // Log the error
     return {success: false, error: err.message}; // Provide a clear response for errors
   }
 };
@@ -882,7 +877,7 @@ export const addDeviceDetailsfun = async inpObj => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'apioutput');
+
     return res;
   } catch (error) {}
 };
@@ -968,6 +963,129 @@ export const downloadAttachmentsAsync = async requestData => {
     return responseJson?.data;
   } catch (error) {
     throw error;
+  }
+};
+
+export const getWoThumbnails = async woNo => {
+  // Alert.alert('clinckefd');
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url = DEV_NINEPACK_URL + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+
+    // Store downloaded attachments in AsyncStorage
+
+    // configureBackgroundFetch(requestData);
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoOriginalImages = async woNo => {
+  // Alert.alert('clinckefd');
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      DEV_NINEPACK_URL + `/attachment/getoriginalattachment/${Number(woNo)}`; // TODO : WO should consider
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+
+    // Store downloaded attachments in AsyncStorage
+
+    // configureBackgroundFetch(requestData);
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// export const WolistdownloadAttachmentsAsync = async woNo => {
+//   console.log(woNo, 'line12333');
+//   // const date = new Date();
+//   try {
+//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const headers = {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+
+//     let url = DEV_NINEPACK_URL + `/CommonData/DownloadAttachments`;
+//     url += `?work_order_id=${woNo}`;
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+
+//     if (!response.ok) {
+//       throw new Error(Req_Failed_Status + response.status);
+//     }
+//     const responseJson = await response.json();
+
+//     console.log(responseJson, 'line1000');
+
+//     return responseJson?.data;
+//   } catch (error) {
+//     throw error;
+//   }
+// };
+export const WolistdownloadAttachmentsAsync = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      `https://vt-script-middleware.azurewebsites.net/api/CommonData/DownloadAttachments`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`,
+      },
+      JSON.stringify({
+        work_order_id: Number(woNo),
+      }),
+    );
+
+    const resJson = await res.json();
+
+    return resJson;
+  } catch (error) {
+    return null; // Return null or handle the error appropriately
   }
 };
 

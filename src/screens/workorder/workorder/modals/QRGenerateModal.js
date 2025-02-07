@@ -45,7 +45,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
   const downloadQRCode = async () => {
     try {
-      console.log('qrRef', qrRef.current);
       const uri = await captureRef(qrRef.current, {
         format: 'png',
         quality: 1.0,
@@ -53,9 +52,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         uri => uri,
         error => console.error('Oops, snapshot failed', error),
       );
-      console.log('uri', uri);
+
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      console.log('uripathpathpathpathpathpath', path);
 
       if (Platform.OS === 'android') {
         await RNFS.moveFile(uri, path);
@@ -86,7 +84,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         requestClose();
       }
     } catch (error) {
-      console.error('Error downloading QR code:', error);
       Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
       requestClose();
     }

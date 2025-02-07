@@ -64,6 +64,7 @@ import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import WoListImages from './woListImages';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -626,7 +627,7 @@ const WoList = ({item, params, navigation}) => {
                   ''
                 )}
 
-                <View style={Workorderstyles.imagesView}>
+                {/* <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
                     {item?.attachments?.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
@@ -652,9 +653,9 @@ const WoList = ({item, params, navigation}) => {
                       )}
                     </View>
                   </View>
-                </View>
+                </View> */}
 
-                {imageViewExpanded && item?.attachments?.length > 6 && (
+                {/* {imageViewExpanded && item?.attachments?.length > 6 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(item?.attachments?.slice(6), 6).map(
                       (chunk, rowIndex) => {
@@ -698,7 +699,16 @@ const WoList = ({item, params, navigation}) => {
                       </TouchableOpacity>
                     )}
                   </View>
-                )}
+                )} */}
+
+                <WoListAttachments
+                  // item={item}
+                  // key={it}
+                  data={item}
+                  imageViewExpanded={imageViewExpanded}
+                  setimageViewExpanded={setimageViewExpanded}
+                  navigation={navigation}
+                />
               </View>
             )}
           </View>
