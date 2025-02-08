@@ -51,6 +51,7 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 
 import {SocketChangesFunction} from '../components/SocketChanges';
+import LocationService from '../services/LocationService';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -120,12 +121,14 @@ const BottomtabsNavigation = ({navigation, route}) => {
           if (Platform.OS === 'ios') {
             fcmToken = await firebase.messaging().getToken();
           }
-
+          const location = await LocationService.getCurrentLocation()
           const deviceName = await DeviceInfo.getDeviceName();
           const inpObj = {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
             device_detail_id: 0,
+            longitude: location['longitude'],
+            latitude:location['latitude']
           };
 
           const devicedetails = await addDeviceDetailsfun(inpObj);
