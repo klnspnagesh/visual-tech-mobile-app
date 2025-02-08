@@ -54,7 +54,12 @@ const WoListAttachments = ({
       }
     } else {
       if (attachmentList.length > 0) {
-        setwolistImages(attachmentList);
+        const res = {
+          success: true,
+          data: attachmentList,
+          reason: '',
+        };
+        setwolistImages(res);
       }
     }
   }, [attachmentList, data.id]);
@@ -65,7 +70,7 @@ const WoListAttachments = ({
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      setwolistImages(Woattachments?.data);
+      setwolistImages(Woattachments);
 
       // Execute the background task asynchronously
       (async () => {
@@ -187,8 +192,8 @@ const WoListAttachments = ({
     setImageindex(activeIndex);
   };
   console.log(wolistImages, 'wolistImages');
-  const firstRow = wolistImages?.slice(0, 6);
-  const remainingAttachments = wolistImages?.slice(6);
+  const firstRow = wolistImages?.data?.slice(0, 6);
+  const remainingAttachments = wolistImages?.data?.slice(6);
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   return (
@@ -201,7 +206,9 @@ const WoListAttachments = ({
               <Image
                 key={it?.id}
                 source={{
-                  uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
+                  uri: it?.thumbnail_content
+                    ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
+                    : `file://${it?.file_path}`,
                 }}
                 style={styles.pdfwordIcon(iconSize)}
                 resizeMode="stretch"
