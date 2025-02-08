@@ -77,32 +77,7 @@ const LocationService = {
     if (!hasPermission) {
       return null;
     }
-//  try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const headers = {
-//       'Content-Type': CONTENT_TYPE,
-//       Accept: ACCEPT,
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url =
-//       // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
-//       DEV_NINEPACK_URL +
-//       `/pdf/pdfmapping_fields/${woId}/${stepId}/${woWorkflowId}/${workFlowId}`;
-//     // /pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}
-
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(APIMETHODS.GET, url, headers)
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       })
-//       .catch(_err => {});
-
-//     return res.data;
-//   } catch (error) {}
-    const location = new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       Geolocation.getCurrentPosition(
         position => {
           resolve({
@@ -125,7 +100,6 @@ const LocationService = {
         }
       );
     });
-    return location
   },
 };
 
