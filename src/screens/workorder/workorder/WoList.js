@@ -627,83 +627,10 @@ const WoList = ({item, params, navigation}) => {
                   ''
                 )}
 
-                {/* <View style={Workorderstyles.imagesView}>
-                  <View style={Workorderstyles.apiImage}>
-                    {item?.attachments?.slice(0, 6).map((it, index) => (
-                      <View style={Workorderstyles.imageLeft} key={index}>
-                        <TouchableOpacity
-                          onPress={() => NavigateToImage(it, index)}>
-                          <WoListAttachments
-                            key={it}
-                            data={it}
-                            navigation={navigation}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                    <View>
-                      {item?.attachments?.length > 6 && !imageViewExpanded && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(true)}>
-                          <Image
-                            source={EllipseHorizontal}
-                            style={Workorderstyles.imgthreedots(iconSize)}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </View>
-                </View> */}
-
-                {/* {imageViewExpanded && item?.attachments?.length > 6 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item?.attachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => {
-                        const startIndex = 6 + rowIndex * 6;
-
-                        return (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map((it, index) => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it?.ID}>
-                                <TouchableOpacity
-                                  onPress={() =>
-                                    NavigateToImage(it, startIndex + index)
-                                  }>
-                                  <WoListAttachments
-                                    key={it}
-                                    data={it}
-                                    navigation={navigation}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        );
-                      },
-                    )}
-
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
-                        <Icon
-                          name={Strings.UPARROW}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )} */}
-
                 <WoListAttachments
                   // item={item}
                   // key={it}
+                  attachmentList={item?.attachments}
                   data={item}
                   imageViewExpanded={imageViewExpanded}
                   setimageViewExpanded={setimageViewExpanded}

@@ -321,6 +321,7 @@ export const insertAttachment = async (
 
             const insertQuery = `
               INSERT INTO attachment (
+              id,
                 path_url,
                 original_path_url,
                 type,
@@ -329,10 +330,11 @@ export const insertAttachment = async (
                 work_order_id,
                 reference_id,
                 reference_type
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?);
             `;
 
             const values = [
+              attachmentData?.attachment_id,
               path_url,
               original_path_url,
               attachmentData?.file_type,

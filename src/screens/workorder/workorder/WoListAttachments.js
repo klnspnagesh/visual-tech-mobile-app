@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Text,
+  Alert,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -16,29 +23,49 @@ import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage'
 import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
+import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
 const WoListAttachments = ({
   data,
   imageViewExpanded,
   setimageViewExpanded,
   navigation,
+  attachmentList,
 }) => {
+  console.log(attachmentList, 'asjfhskjdfh');
   const {fontSize, iconSize} = useFontSize();
 
   const [wolistImages, setwolistImages] = React.useState([]);
-
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+  const [WoImage, SetWoImage] = React.useState('');
+  const [imageindex, setImageindex] = React.useState(0);
+  const [woAttachments, setWOAttachments] = React.useState([]);
 
-  React.useEffect(() => {
-    if (data?.id) {
-      fetchImagesapi(data.id);
+  const getAttachemetnsList = React.useCallback(async () => {
+    const downloadcount = await getUserFromStorageAsync('DownloadCount');
+    const network = await InternetConnectionCheck();
+    if (network && (downloadcount < 1 || downloadcount === undefined)) {
+      if (data?.id) {
+        fetchImagesapi(data.id);
+      }
+    } else {
+      if (attachmentList.length > 0) {
+        setwolistImages(attachmentList);
+      }
     }
-  }, [data?.id]);
+  }, [attachmentList, data.id]);
+  React.useEffect(() => {
+    getAttachemetnsList();
+  }, [getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-      setwolistImages(Woattachments);
+      setwolistImages(Woattachments?.data);
 
       // Execute the background task asynchronously
       (async () => {
@@ -60,6 +87,7 @@ const WoListAttachments = ({
           });
 
           // Execute originalWoDownLoadAttachments in the background
+          console.log(updatedAttachments, 'asfjhsdljkfh');
           originalWoDownLoadAttachments(updatedAttachments);
         } catch (bgError) {}
       })();
@@ -79,7 +107,7 @@ const WoListAttachments = ({
           'original_' + attachment.filename,
           attachment.content,
         );
-
+        console.log(attachment, 'originalWoDownLoadAttachments');
         const attachmentsUpload = await insertAttachment(
           attachment,
           localFileThumbnail,
@@ -88,35 +116,79 @@ const WoListAttachments = ({
       }
     } catch (error) {}
   };
+  const getAttachementsFromLocalDB = work_order_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM attachment WHERE work_order_id = ?',
+          [work_order_id],
+          (_, results) => {
+            const attachments = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              attachments.push({
+                attachment_name: results.rows.item(i).filename,
+                attachment_type: results.rows.item(i).file_type,
+                company_id: results.rows.item(i).sponsor_id,
+                customer_id: results.rows.item(i).customer_id,
+                equipment_id: results.rows.item(i).equipment_id,
+                file_type: results.rows.item(i).file_type,
+                id: results.rows.item(i).id,
+                technician_id: results.rows.item(i).technician_id,
+                file_path: results.rows.item(i).path_url,
+                original_file_path: results.rows.item(i).original_path_url,
+                // thumbnail_name : results.rows.item(i).filename,
+                // thumbnail: `data:${
+                //   results.rows.item(i).file_type
+                // };base64,${content_type_compressed}`,
+                workorder_id: results.rows.item(i).workorder_id,
+                workorder_step_id: results.rows.item(i).workorder_step_id,
+                workorder_workflow_id:
+                  results.rows.item(i).workorder_workflow_id,
 
-  const showPdfFun = async data => {
-    FileViewer.open(data.original_file_path)
-      .then(() => {})
-      .catch(error => {});
+                // thumbnail: content_type_compressed,
+                // Original: content_type_original,
+              });
+              // attachments.push(results.rows.item(i)); // Push each row into array
+            }
+            console.log(
+              attachments,
+              'attachments for work_order_id:',
+              work_order_id,
+            );
+            setWOAttachments(attachments);
+            resolve(attachments); // Return the array
+          },
+          error => {
+            console.error('Error fetching attachments:', error);
+            reject(error);
+          },
+        );
+      });
+    });
   };
-
-  const openTextFile = async data => {
-    try {
-      // Open the .txt file using FileViewer or another method
-      await FileViewer.open(data.original_file_path);
-    } catch (error) {
-      Alert.alert('Error', 'Unable to open the text file.');
+  const showPdfFun = async (AttachObj, index) => {
+    const attacahList = await getAttachementsFromLocalDB(
+      AttachObj?.work_order_id,
+    );
+    if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
+      setImageModalVisible(true);
+      // setOriginalAndCompressedModalVisible(true);
+      setImageindex(index);
+      console.log(attacahList[index], 'alksjfsthumbnail_content');
+      SetWoImage(attacahList[index]);
+    } else {
+      FileViewer.open(data.original_file_path)
+        .then(() => {})
+        .catch(error => {});
     }
   };
 
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
-
-  const firstRow = wolistImages?.data?.slice(0, 6);
-  const remainingAttachments = wolistImages?.data?.slice(6);
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+  };
+  console.log(wolistImages, 'wolistImages');
+  const firstRow = wolistImages?.slice(0, 6);
+  const remainingAttachments = wolistImages?.slice(6);
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   return (
@@ -124,7 +196,7 @@ const WoListAttachments = ({
       {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
         {firstRow?.map((it, index) => (
-          <TouchableOpacity key={index} onPress={() => showPdfFun(it)}>
+          <TouchableOpacity key={index} onPress={() => showPdfFun(it, index)}>
             {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <Image
                 key={it?.id}
@@ -312,6 +384,16 @@ const WoListAttachments = ({
           })}
         </>
       )}
+      <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        activeObject={WoImage}
+        // customerNum={CustNo}
+        workOrderAttachments={woAttachments}
+        SetActiveObject={SetWoImage}
+        Index={imageindex}
+        handleImageIndex={handleImageIndex}
+      />
     </View>
   );
 };

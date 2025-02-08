@@ -284,9 +284,12 @@ const Workorder = ({navigation, route}) => {
       await item?.map(async workOrder => {
         const res = await workorderListAsync(workOrder);
         const parseData = JSON.parse(res);
-
+        console.log(parseData, 'parseData');
         await insertOrReplaceBulkObjects(parseData.data);
       });
+      if (item.length > 0) {
+        await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      }
     } catch (error) {
       console.log('Error in background task', error);
     }
@@ -330,9 +333,6 @@ const Workorder = ({navigation, route}) => {
 
         // const respr = await insertOrReplaceBulkObjects(item.data);
 
-        if (workorder.length > 0) {
-          await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        }
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(

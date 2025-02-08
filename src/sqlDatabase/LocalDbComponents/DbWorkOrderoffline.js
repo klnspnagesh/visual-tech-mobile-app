@@ -8,6 +8,7 @@ import {
 } from '../../screens/equipment/components/EquipDropDownAPI';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import {getDateRelativeToToday} from '../../services/AuthService';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -347,30 +348,41 @@ function formatDate(date) {
   // return `${month}-${day}-${year}`;
 }
 
-export async function fetchWoListBasedOnTech(techcode, date) {
+export async function fetchWoListBasedOnTech(techcode) {
   try {
-    const presentDate = formatDate(new Date());
+    const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
     const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+    // Determine tech_date based on viewLimit
+    const TechncianDate = getDateRelativeToToday(viewLimit);
+    const presentDateRange = getDateRange(TechncianDate); // Get start & end dates
+    console.log(
+      presentDateRange.startDate,
+      presentDateRange.endDate,
+      Tech_Id,
+      'presentDateRangepresentDateRange',
+    );
 
-    // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT DISTINCT wo.* FROM work_order wo INNER JOIN assignment assi ON wo.work_order_id = assi.work_order_id WHERE assi.scheduled = ? and assi.technician_code =? ORDER BY wo.work_order_id DESC',
-          [presentDate, Tech_Id],
-          // 'SELECT * FROM work_order wo inner join assignment assi on wo.work_order_id = assi.work_order_id where assi.scheduled=? order by wo.work_order_id desc',
-          // [presentDate],
+          `SELECT DISTINCT wo.* 
+           FROM work_order wo 
+           INNER JOIN assignment assi 
+           ON wo.work_order_id = assi.work_order_id 
+           WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
+           AND assi.technician_code = ? 
+           ORDER BY wo.work_order_id DESC`,
+          [presentDateRange.startDate, presentDateRange.endDate, Tech_Id],
           (techtx, woresults) => {
+            console.log(woresults, 'ashfwoeifh');
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
+            console.log(wolist, 'wolistwolist');
             resolve(wolist);
           },
-          error => {
-            reject(error);
-          },
+          error => reject(error),
         );
       });
     });
@@ -380,6 +392,52 @@ export async function fetchWoListBasedOnTech(techcode, date) {
     throw error;
   }
 }
+
+const getDateRange = tech_date => {
+  console.log(tech_date, 'askdjfioweouttech_date');
+  const today = new Date();
+  let startDate, endDate;
+
+  switch (tech_date.toLowerCase()) {
+    case 'today':
+      startDate = formatDate(today);
+      endDate = formatDate(today);
+      break;
+    case 'today and future':
+      startDate = formatDate(today);
+      endDate = formatDate(
+        new Date(today.setFullYear(today.getFullYear() + 1)),
+      ); // 1 year ahead
+      break;
+    case 'today and tomorrow':
+      startDate = formatDate(today);
+      endDate = formatDate(new Date(today.setDate(today.getDate() + 1)));
+      break;
+    case 'today and next call':
+      startDate = formatDate(today);
+      endDate = formatDate(new Date(today.setDate(today.getDate() + 1))); // Tomorrow
+      break;
+    case 'today and next two upcoming calls':
+      startDate = formatDate(today);
+      endDate = formatDate(new Date(today.setDate(today.getDate() + 2))); // +2 days
+      break;
+    case 'today and next three upcoming calls':
+      startDate = formatDate(today);
+      endDate = formatDate(new Date(today.setDate(today.getDate() + 3))); // +3 days
+      break;
+    default:
+      startDate = formatDate(new Date(tech_date));
+      endDate = formatDate(
+        new Date(
+          new Date(tech_date).setDate(new Date(tech_date).getDate() + 1),
+        ),
+      );
+      break;
+  }
+
+  return {startDate, endDate};
+};
+
 // async function fetchWoListBasedOnTech(techcode, userId) {
 //   try {
 //     const results = await new Promise((resolve, reject) => {

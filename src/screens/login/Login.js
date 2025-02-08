@@ -229,6 +229,7 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestampString = timestamp.toString();
 
           if (res.success === true) {
+            console.log(res, 'loginresponse');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,

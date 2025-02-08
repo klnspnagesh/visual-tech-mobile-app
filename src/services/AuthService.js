@@ -339,7 +339,7 @@ async function findByUserName(userName, password) {
   }
 }
 
-const getDateRelativeToToday = viewLimitStatus => {
+export const getDateRelativeToToday = viewLimitStatus => {
   switch (viewLimitStatus) {
     case 1:
       return 'Today';
