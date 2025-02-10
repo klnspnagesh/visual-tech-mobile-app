@@ -127,6 +127,7 @@ const WoListAttachments = ({
           (_, results) => {
             const attachments = [];
             for (let i = 0; i < results.rows.length; i++) {
+              console.log(results.rows.item(i), 'sadlkfjwoit');
               attachments.push({
                 attachment_name: results.rows.item(i).filename,
                 attachment_type: results.rows.item(i).file_type,

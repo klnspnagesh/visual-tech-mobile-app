@@ -669,7 +669,6 @@ export async function fetchWoList(techcode, date) {
     // Run all work order fetches in parallel
     const workorders = await Promise.all(
       wolist.map(async wo => {
-        
         try {
           const workorder = await fetchDetails(
             techcode,
