@@ -1266,7 +1266,6 @@ const WorkFlowSteps = ({
         defaultUpdateAppearances: true,
       });
 
-      // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
 
       // Save the updated PDF back to the same path
@@ -1431,6 +1430,7 @@ const WorkFlowSteps = ({
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
+
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         //   const mappings = await this.masterFormModel.findOne({

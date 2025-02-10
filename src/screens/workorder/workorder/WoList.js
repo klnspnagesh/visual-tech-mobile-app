@@ -64,6 +64,7 @@ import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
+// import WoListImages from './woListImages';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -147,17 +148,6 @@ const WoList = ({item, params, navigation}) => {
       );
     });
     setIsInMemoryBoard(false);
-  };
-
-  const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
-      showPdfFun(it);
-    } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setWorkOrderAttachments(item?.attachments);
-    }
   };
 
   const handleImageIndex = activeIndex => {
@@ -244,6 +234,7 @@ const WoList = ({item, params, navigation}) => {
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
   };
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -486,7 +477,7 @@ const WoList = ({item, params, navigation}) => {
                       flexWrap: 'wrap',
                       padding: 3,
                     }}>
-                    {tagsArr.map(it => (
+                    {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
                         it={it}
@@ -607,7 +598,9 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${item.library_count})`}
+                        text={`${Strings.MEDIA} (${
+                          item.attachments_count ? item.attachments_count : 0
+                        })`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -623,79 +616,15 @@ const WoList = ({item, params, navigation}) => {
                   ''
                 )}
 
-                <View style={Workorderstyles.imagesView}>
-                  <View style={Workorderstyles.apiImage}>
-                    {item?.attachments?.slice(0, 6).map((it, index) => (
-                      <View style={Workorderstyles.imageLeft} key={index}>
-                        <TouchableOpacity
-                          onPress={() => NavigateToImage(it, index)}>
-                          <WoListAttachments
-                            key={it}
-                            data={it}
-                            navigation={navigation}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                    <View>
-                      {item?.attachments?.length > 6 && !imageViewExpanded && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(true)}>
-                          <Image
-                            source={EllipseHorizontal}
-                            style={Workorderstyles.imgthreedots(iconSize)}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </View>
-                </View>
-
-                {imageViewExpanded && item?.attachments?.length > 6 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item?.attachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => {
-                        const startIndex = 6 + rowIndex * 6;
-
-                        return (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map((it, index) => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it?.ID}>
-                                <TouchableOpacity
-                                  onPress={() =>
-                                    NavigateToImage(it, startIndex + index)
-                                  }>
-                                  <WoListAttachments
-                                    key={it}
-                                    data={it}
-                                    navigation={navigation}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        );
-                      },
-                    )}
-
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
-                        <Icon
-                          name={Strings.UPARROW}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
+                <WoListAttachments
+                  // item={item}
+                  // key={it}
+                  attachmentList={item?.attachments}
+                  data={item}
+                  imageViewExpanded={imageViewExpanded}
+                  setimageViewExpanded={setimageViewExpanded}
+                  navigation={navigation}
+                />
               </View>
             )}
           </View>

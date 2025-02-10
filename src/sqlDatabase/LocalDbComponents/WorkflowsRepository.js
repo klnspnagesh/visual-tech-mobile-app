@@ -693,8 +693,8 @@ export const insertAttachmentIfNeeded = async attachment => {
         tx.executeSql(
           `
             INSERT INTO attachment 
-            (work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
-            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            (work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
               SELECT 1 FROM attachment 
               WHERE work_order_id = ? 
@@ -710,10 +710,6 @@ export const insertAttachmentIfNeeded = async attachment => {
             attachment?.file_type,
             attachment?.filename,
             attachment?.file_type,
-            attachment?.created_by,
-            attachment?.modified_by,
-            attachment?.created_date,
-            attachment?.modified_date,
             attachment?.reference_type,
             attachment?.reference_id,
             attachment?.uuid,

@@ -45,14 +45,16 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
   const downloadQRCode = async () => {
     try {
-      const uri = await captureRef(qrRef, {
+      const uri = await captureRef(qrRef.current, {
         format: 'png',
         quality: 1.0,
-      });
+      }).then(
+        uri => uri,
+        error => console.error('Oops, snapshot failed', error),
+      );
 
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
 
-      // For Android
       if (Platform.OS === 'android') {
         await RNFS.moveFile(uri, path);
 
@@ -68,10 +70,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        // close();
-      }
-      // For iOS
-      else if (Platform.OS === 'ios') {
+      } else if (Platform.OS === 'ios') {
         await CameraRoll.save(uri, {type: 'photo'});
         Toast.showWithGravity(
           'File downloaded successfully.',
@@ -83,10 +82,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         setQRCodeCount(prevCount => prevCount + 1);
 
         requestClose();
-        // close();
       }
     } catch (error) {
-      console.error('Error downloading QR code:', error);
       Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
       requestClose();
     }

@@ -55,6 +55,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
+import {EventRegister} from 'react-native-event-listeners';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -166,7 +167,7 @@ const Login = ({navigation, EsLintIssues}) => {
       }
 
       Promise.all([
-        localdbAllTechnicians(),
+        localdbAllTechnicians(), //based on user divison we have to download techs
         localEquipAndManufactureTypes(undefined),
         localdbStepChoice(undefined),
         UserData(),
@@ -228,6 +229,7 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestampString = timestamp.toString();
 
           if (res.success === true) {
+            console.log(res, 'loginresponse');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
@@ -267,6 +269,7 @@ const Login = ({navigation, EsLintIssues}) => {
           }
         } else {
           if (res.user_name === storedUser && password === storedPswd) {
+            EventRegister.emit('EventListener for First Time Login', true);
             SubNavigation({
               to: 'PinLogin',
               params: username,
