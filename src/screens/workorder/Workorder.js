@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Alert, SafeAreaView} from 'react-native';
+import {Alert, Platform, SafeAreaView} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
+  addDeviceDetailsfun,
   downloadAttachmentsAsync,
+  generateTokenAsync,
   initialworkorderListAsync,
   refreshWorkOrdersAsync,
   WolistdownloadAttachmentsAsync,
@@ -45,6 +47,10 @@ import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
+import LocationService from '../../services/LocationService';
+import DeviceInfo from 'react-native-device-info';
+import {BottomTabValues, TWILIO_TOKEN} from '../../utils/constants';
+import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -290,65 +296,60 @@ const Workorder = ({navigation, route}) => {
       if (item.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
       }
-    } catch (error) {
-      console.log('Error in background task', error);
-    }
+      await fetchAndStoreDeviceDetails(item);
+    } catch (error) {}
   };
 
   const startBackgroundTask = async item => {
     await yourBackgroundTask(item);
   };
 
+  const fetchAndStoreDeviceDetails = async workorder => {
+    try {
+      let fcmToken = '';
+      if (Platform.OS === 'ios') {
+        fcmToken = await firebase.messaging().getToken();
+      }
+
+      const location = await LocationService.getCurrentLocation();
+      const deviceName = await DeviceInfo.getDeviceName();
+      const deviceToken = await getUserFromStorageAsync(
+        BottomTabValues.DeviceId,
+      );
+
+      const inpObj = {
+        name: deviceName,
+        device_id: deviceToken,
+        device_detail_id: 0,
+        work_order_ids: workorder,
+        // longitude: location?.longitude,
+        // latitude: location?.latitude,
+      };
+
+      const devicedetails = await addDeviceDetailsfun(inpObj);
+    } catch (error) {
+      console.error('Error fetching and storing device details:', error);
+    }
+  };
+
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
-    // Alert.alert('called initially');
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
-
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
-        // Alert.alert('entered into conditon');
-        // const res = await workorderListAsync();
-
         const res = await initialworkorderListAsync();
-
         const parseData = JSON.parse(res);
-
         const item = parseData;
-
         let workorder = [];
-        // startBackgroundTask(item.data);
         item.data.map(async workOrder => {
           workorder.push(workOrder.id);
-          // const Woattachments = await WolistdownloadAttachmentsAsync(
-          //   workOrder.id,
-          // );
-          // console.log(Woattachments, 'linetest');
         });
+
         startBackgroundTask(workorder);
         setWorkOrderList(item.data);
         setLoading(false);
-
-        // const respr = await insertOrReplaceBulkObjects(item.data);
-
-        const date = new Date();
-        const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
-        const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
-          'MM-DD-YYYY',
-        );
-
-        // const attachmentsInfo = [
-        //   // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
-        //   {
-        //     techId: user,
-        //     wono: 0,
-        //     fromDate: formattedToDate,
-        //     toDate: formattedFromDate,
-        //   },
-        // ];
-        // await processDownLoadAttachments(attachmentsInfo);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);

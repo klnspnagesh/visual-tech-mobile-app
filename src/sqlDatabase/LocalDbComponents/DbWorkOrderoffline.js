@@ -258,7 +258,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                     // thumbnail: `data:${
                     //   results.rows.item(i).file_type
                     // };base64,${content_type_compressed}`,
-                    workorder_id: results.rows.item(i).workorder_id,
+                    workorder_id: results.rows.item(i).work_order_id,
                     workorder_step_id: results.rows.item(i).workorder_step_id,
                     workorder_workflow_id:
                       results.rows.item(i).workorder_workflow_id,
@@ -355,12 +355,6 @@ export async function fetchWoListBasedOnTech(techcode) {
     // Determine tech_date based on viewLimit
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate); // Get start & end dates
-    console.log(
-      presentDateRange.startDate,
-      presentDateRange.endDate,
-      Tech_Id,
-      'presentDateRangepresentDateRange',
-    );
 
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -374,12 +368,11 @@ export async function fetchWoListBasedOnTech(techcode) {
            ORDER BY wo.work_order_id DESC`,
           [presentDateRange.startDate, presentDateRange.endDate, Tech_Id],
           (techtx, woresults) => {
-            console.log(woresults, 'ashfwoeifh');
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'wolistwolist');
+
             resolve(wolist);
           },
           error => reject(error),
@@ -394,7 +387,6 @@ export async function fetchWoListBasedOnTech(techcode) {
 }
 
 const getDateRange = tech_date => {
-  console.log(tech_date, 'askdjfioweouttech_date');
   const today = new Date();
   let startDate, endDate;
 

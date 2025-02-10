@@ -35,7 +35,6 @@ const WoListAttachments = ({
   navigation,
   attachmentList,
 }) => {
-  console.log(attachmentList, 'asjfhskjdfh');
   const {fontSize, iconSize} = useFontSize();
 
   const [wolistImages, setwolistImages] = React.useState([]);
@@ -70,9 +69,9 @@ const WoListAttachments = ({
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
+
       setwolistImages(Woattachments);
 
-      // Execute the background task asynchronously
       (async () => {
         try {
           const originalImagesOfWo = await getWoOriginalImages(woId);
@@ -91,8 +90,6 @@ const WoListAttachments = ({
               : attachment;
           });
 
-          // Execute originalWoDownLoadAttachments in the background
-          console.log(updatedAttachments, 'asfjhsdljkfh');
           originalWoDownLoadAttachments(updatedAttachments);
         } catch (bgError) {}
       })();
@@ -112,7 +109,7 @@ const WoListAttachments = ({
           'original_' + attachment.filename,
           attachment.content,
         );
-        console.log(attachment, 'originalWoDownLoadAttachments');
+
         const attachmentsUpload = await insertAttachment(
           attachment,
           localFileThumbnail,
@@ -145,7 +142,8 @@ const WoListAttachments = ({
                 // thumbnail: `data:${
                 //   results.rows.item(i).file_type
                 // };base64,${content_type_compressed}`,
-                workorder_id: results.rows.item(i).workorder_id,
+                // workorder_id: results.rows.item(i).workorder_id,
+                workorder_id: results.rows.item(i).work_order_id,
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
@@ -155,11 +153,7 @@ const WoListAttachments = ({
               });
               // attachments.push(results.rows.item(i)); // Push each row into array
             }
-            console.log(
-              attachments,
-              'attachments for work_order_id:',
-              work_order_id,
-            );
+
             setWOAttachments(attachments);
             resolve(attachments); // Return the array
           },
@@ -177,12 +171,11 @@ const WoListAttachments = ({
     );
     if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
       setImageModalVisible(true);
-      // setOriginalAndCompressedModalVisible(true);
       setImageindex(index);
-      console.log(attacahList[index], 'alksjfsthumbnail_content');
+
       SetWoImage(attacahList[index]);
     } else {
-      FileViewer.open(data.original_file_path)
+      FileViewer.open(AttachObj.original_file_path)
         .then(() => {})
         .catch(error => {});
     }
@@ -190,8 +183,13 @@ const WoListAttachments = ({
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
+    if (woAttachments.length > 0) {
+      SetWoImage(woAttachments[activeIndex]);
+    } else {
+      SetWoImage(wolistImages[activeIndex]);
+    }
   };
-  console.log(wolistImages, 'wolistImages');
+
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);
   const numRows = Math.ceil(remainingAttachments?.length / 6);
@@ -201,22 +199,28 @@ const WoListAttachments = ({
       {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
         {firstRow?.map((it, index) => (
-          <TouchableOpacity key={index} onPress={() => showPdfFun(it, index)}>
+          <View>
             {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
-              <Image
-                key={it?.id}
-                source={{
-                  uri: it?.thumbnail_content
-                    ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
-                    : `file://${it?.file_path}`,
-                }}
-                style={styles.pdfwordIcon(iconSize)}
-                resizeMode="stretch"
-              />
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
+                <Image
+                  key={it?.id}
+                  source={{
+                    uri: it?.thumbnail_content
+                      ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
+                      : `file://${it?.file_path}`,
+                  }}
+                  style={styles.pdfwordIcon(iconSize)}
+                  resizeMode="stretch"
+                />
+              </TouchableOpacity>
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.PDF) && (
-              <TouchableOpacity key={it.ID}>
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
                 <Image
                   source={require('../../../assets/Images/pdfimg.jpg')}
                   style={styles.pdfwordIcon(iconSize)}
@@ -225,7 +229,9 @@ const WoListAttachments = ({
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
-              <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
                 <Image
                   source={require('../../../assets/Images/word.png')}
                   style={styles.pdfwordIcon(iconSize)}
@@ -243,7 +249,9 @@ const WoListAttachments = ({
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
-              <TouchableOpacity key={it.ID}>
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
                 <Image
                   source={require('../../../assets/Images/videoimage.png')}
                   style={styles.excelandText(iconSize)}
@@ -252,7 +260,9 @@ const WoListAttachments = ({
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
-              <TouchableOpacity key={it.ID}>
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
                 <Image
                   source={require('../../../assets/Images/audio.png')}
                   style={styles.excelandText(iconSize)}
@@ -261,17 +271,18 @@ const WoListAttachments = ({
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
-              <TouchableOpacity key={it.ID}>
+              <TouchableOpacity
+                key={index}
+                onPress={() => showPdfFun(it, index)}>
                 <Image
                   source={require('../../../assets/Images/Notes.png')}
                   style={styles.excelandText(iconSize)}
                 />
               </TouchableOpacity>
             )}
-          </TouchableOpacity>
+          </View>
         ))}
 
-        {/* Ellipsis Button in the same row if there are more than 6 attachments */}
         {remainingAttachments?.length > 0 && !showAll && (
           <TouchableOpacity
             onPress={() => setShowAll(true)}
@@ -282,7 +293,6 @@ const WoListAttachments = ({
         )}
       </View>
 
-      {/* Remaining Attachments (Only show if showAll is true) */}
       {showAll && (
         <>
           {Array.from({length: numRows}).map((_, rowIndex) => {
@@ -297,18 +307,29 @@ const WoListAttachments = ({
                 {rowItems.map((it, index) => (
                   <TouchableOpacity key={index} onPress={() => showPdfFun(it)}>
                     {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
-                      <Image
-                        key={it?.id}
-                        source={{
-                          uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
-                        }}
-                        style={styles.pdfwordIcon(iconSize)}
-                        resizeMode="stretch"
-                      />
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => showPdfFun(it)}>
+                        <Image
+                          key={it?.id}
+                          // source={{
+                          //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
+                          // }}
+                          source={{
+                            uri: it?.thumbnail_content
+                              ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
+                              : `file://${it?.file_path}`,
+                          }}
+                          style={styles.pdfwordIcon(iconSize)}
+                          resizeMode="stretch"
+                        />
+                      </TouchableOpacity>
                     )}
 
                     {it?.file_type?.includes(PICK_MEDIA.PDF) && (
-                      <TouchableOpacity key={it.ID}>
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/pdfimg.jpg')}
                           style={styles.pdfwordIcon(iconSize)}
@@ -318,7 +339,7 @@ const WoListAttachments = ({
 
                     {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
                       <TouchableOpacity
-                        key={it.ID}
+                        key={index}
                         onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/word.png')}
@@ -329,7 +350,7 @@ const WoListAttachments = ({
 
                     {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
                       <TouchableOpacity
-                        key={it.ID}
+                        key={index}
                         onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/excel.png')}
@@ -339,7 +360,9 @@ const WoListAttachments = ({
                     )}
 
                     {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
-                      <TouchableOpacity key={it.ID}>
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/videoimage.png')}
                           style={styles.excelandText(iconSize)}
@@ -348,7 +371,9 @@ const WoListAttachments = ({
                     )}
 
                     {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
-                      <TouchableOpacity key={it.ID}>
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/audio.png')}
                           style={styles.excelandText(iconSize)}
@@ -357,7 +382,9 @@ const WoListAttachments = ({
                     )}
 
                     {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
-                      <TouchableOpacity key={it.ID}>
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => showPdfFun(it)}>
                         <Image
                           source={require('../../../assets/Images/Notes.png')}
                           style={styles.excelandText(iconSize)}
@@ -367,17 +394,12 @@ const WoListAttachments = ({
                   </TouchableOpacity>
                 ))}
 
-                {/* Show "X Close" Button Beside the Last Item in the Last Row */}
                 {isLastRow && (
-                  // <TouchableOpacity
-                  //   onPress={() => setShowAll(false)}
-                  //   style={styles.closeButton}>
-                  //   <Text style={styles.closeText}>X Close</Text>
-                  // </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setShowAll(false)}
                     style={Workorderstyles.newView}
-                    hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                    // hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
+                  >
                     <Icon
                       name={Strings.UPARROW}
                       size={20}
