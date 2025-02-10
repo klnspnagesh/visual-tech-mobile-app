@@ -90,6 +90,8 @@ export const WoListImageModal = ({
     activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const [BackButton, setBackButton] = React.useState(false);
+  const [NextButton, setNextButton] = React.useState(false);
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
   const [attachment, setAttachment] = React.useState(activeObject);
@@ -105,18 +107,33 @@ export const WoListImageModal = ({
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
-      handleImageIndex(Index);
+      if (
+        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.IMAGE) ||
+        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.VIDEO)
+      ) {
+        handleImageIndex(Index);
+      } else {
+        if (NextButton) {
+          handleImageIndex(Index + 1);
+        } else if (BackButton) {
+          handleImageIndex(Index - 1);
+        }
+      }
     }
     return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
 
   const handleNext = () => {
+    setNextButton(true);
+    setBackButton(false);
     if (Index < lastIndex) {
       handleImageIndex(Index + 1);
     }
   };
 
   const handlePrevious = () => {
+    setBackButton(true);
+    setNextButton(false);
     if (Index > 0) {
       handleImageIndex(Index - 1);
     }
@@ -408,7 +425,6 @@ export const WoListImageModal = ({
                               // Therefore, we'll feed the zoomable view the 300x150 size.
                               contentWidth={310}
                               contentHeight={500}>
-                              {console.log(activeObject, 'aslkdfjwieur')}
                               <FastImage
                                 source={{
                                   priority: FastImage.priority.normal,

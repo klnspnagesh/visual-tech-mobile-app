@@ -451,19 +451,6 @@ export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
-
-  const clientCode = 'AND100'; // Static client code
-  const integrationCode = 'AND';
-  const sponsor_id = 1;
-
-  // let middlewaretoken = await middlewareloginAsync(
-  //   clientCode,
-  //   integrationCode,
-  //   sponsor_id,
-  // );
-
-  const date = new Date();
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
 
@@ -476,11 +463,13 @@ export const initialworkorderListAsync = async workOrderNum => {
     // CompanyId: CompanyID,
   };
 
+  // {"TechCode":"124","TechDate":"Today","wono":"0"}
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDataList', // Replace with your API endpoint
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDataList',
       {
         method: APIMETHODS.POST,
         headers: {
@@ -489,7 +478,7 @@ export const initialworkorderListAsync = async workOrderNum => {
           Authorization: `Bearer ${token}`,
         },
 
-        body: JSON.stringify(inpObj), // Convert input object to JSON string
+        body: JSON.stringify(inpObj),
       },
     );
 
@@ -497,11 +486,11 @@ export const initialworkorderListAsync = async workOrderNum => {
       throw new Error('Network response was not ok');
     }
 
-    const responseData = await response.json(); // Parse response data
+    const responseData = await response.json();
 
-    return responseData; // Return parsed data
+    return responseData;
   } catch (error) {
-    throw error; // Propagate the error
+    throw error;
   }
 };
 
@@ -537,7 +526,6 @@ export const getmaintenanceData = async () => {
   }
 };
 
-//newcall for login workorders
 export const getloginworkOrders = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1001,8 +989,6 @@ export const downloadAttachmentsAsync = async requestData => {
 };
 
 export const getWoThumbnails = async woNo => {
-  // Alert.alert('clinckefd');
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -1032,8 +1018,6 @@ export const getWoThumbnails = async woNo => {
 };
 
 export const getWoOriginalImages = async woNo => {
-  // Alert.alert('clinckefd');
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -1043,7 +1027,7 @@ export const getWoOriginalImages = async woNo => {
     };
 
     let url =
-      DEV_NINEPACK_URL + `/attachment/getoriginalattachment/${Number(woNo)}`; // TODO : WO should consider
+      DEV_NINEPACK_URL + `/attachment/getoriginalattachment/${Number(woNo)}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1054,48 +1038,12 @@ export const getWoOriginalImages = async woNo => {
     }
     const responseJson = await response.json();
 
-    // Store downloaded attachments in AsyncStorage
-
-    // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {
     throw error;
   }
 };
 
-// export const WolistdownloadAttachmentsAsync = async woNo => {
-//   console.log(woNo, 'line12333');
-//   // const date = new Date();
-//   try {
-//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const headers = {
-//       'Content-Type': CONTENT_TYPE,
-//       Accept: ACCEPT,
-//       Authorization: `Bearer ${token}`,
-//     };
-
-//     let url = DEV_NINEPACK_URL + `/CommonData/DownloadAttachments`;
-//     url += `?work_order_id=${woNo}`;
-
-//     const response = await fetch(url, {
-//       method: APIMETHODS.GET,
-//       headers: headers,
-//     });
-
-//     if (!response.ok) {
-//       throw new Error(Req_Failed_Status + response.status);
-//     }
-//     const responseJson = await response.json();
-
-//     console.log(responseJson, 'line1000');
-
-//     return responseJson?.data;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);

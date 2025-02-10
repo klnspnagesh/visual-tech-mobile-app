@@ -348,12 +348,7 @@ export const insertAttachment = async (
             tx.executeSql(
               insertQuery,
               values,
-              () => {
-                console.log(
-                  'Attachment inserted successfully:',
-                  attachmentData.filename,
-                );
-              },
+              () => {},
               error => {
                 console.error('Error inserting attachment:', error);
               },

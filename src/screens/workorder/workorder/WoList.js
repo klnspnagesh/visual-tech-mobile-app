@@ -64,7 +64,7 @@ import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import WoListImages from './woListImages';
+// import WoListImages from './woListImages';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -148,17 +148,6 @@ const WoList = ({item, params, navigation}) => {
       );
     });
     setIsInMemoryBoard(false);
-  };
-
-  const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
-      showPdfFun(it);
-    } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setWorkOrderAttachments(item?.attachments);
-    }
   };
 
   const handleImageIndex = activeIndex => {

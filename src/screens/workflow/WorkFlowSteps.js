@@ -1188,7 +1188,6 @@ const WorkFlowSteps = ({
   const [pdfPath, setPdfPath] = useState(null);
 
   const onFormSubmit = async (stepId, woworkflowId, workFlowId) => {
-    console.log(stepId, woworkflowId, workFlowId, 'line120000');
     setLoading(true);
 
     try {
@@ -1198,7 +1197,7 @@ const WorkFlowSteps = ({
         woworkflowId,
         workFlowId,
       );
-      console.log(response, 'line1210');
+
       if (!response?.success || !response?.data?.length) {
         console.error('PDF mapping fields fetch failed or no data available.');
         return;
@@ -1259,8 +1258,7 @@ const WorkFlowSteps = ({
         useObjectStreams: false,
         defaultUpdateAppearances: true,
       });
-      console.log(updatedPdfBytes, 'linetest');
-      // Convert the updated PDF bytes to base64
+
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
@@ -1420,11 +1418,11 @@ const WorkFlowSteps = ({
           });
         }),
       ]);
-      console.log(workflowSteps, 'line1431');
+
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
-      console.log(masterformArr, 'lin1435');
+
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         //   const mappings = await this.masterFormModel.findOne({
@@ -1442,7 +1440,6 @@ const WorkFlowSteps = ({
               [master_form_id.master_form_id],
               (_, result) => {
                 if (result.rows.length > 0) {
-                  console.log(result.rows.item(0), 'line14522222');
                   resolve(result.rows.item(0));
                 } else {
                   reject('No mapping found for the provided master_form_id');
@@ -1452,7 +1449,7 @@ const WorkFlowSteps = ({
             );
           });
         });
-        console.log(mappings, 'lime146111');
+
         if (!mappings) {
           return {
             success: false,
@@ -1474,7 +1471,7 @@ const WorkFlowSteps = ({
             reason: 'Invalid JSON format in pdf_mapping_fields.',
           };
         }
-        console.log(pdfMappingFields, 'line1483');
+
         if (!Array.isArray(pdfMappingFields)) {
           return {
             success: false,
@@ -1582,10 +1579,9 @@ const WorkFlowSteps = ({
           console.error('Error processing the PDF:', error);
         }
       }
-      console.log(mappingsFields, 'line1595');
+
       return {success: true, data: mappingsFields};
     } catch (error) {
-      console.log(error, 'line1591');
       return {success: false, data: {}, reason: error.message};
     }
   }

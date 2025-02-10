@@ -121,22 +121,28 @@ const BottomtabsNavigation = ({navigation, route}) => {
           if (Platform.OS === 'ios') {
             fcmToken = await firebase.messaging().getToken();
           }
-          const location = await LocationService.getCurrentLocation()
+          const location = await LocationService.getCurrentLocation();
           const deviceName = await DeviceInfo.getDeviceName();
           const inpObj = {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
             device_detail_id: 0,
             longitude: location['longitude'],
-            latitude:location['latitude']
+            latitude: location['latitude'],
           };
 
-          const devicedetails = await addDeviceDetailsfun(inpObj);
-          setowndeviceId(devicedetails?.data.device_id);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
             BottomTabValues.DeviceId,
           );
+
+          const deviceToken = await getUserFromStorageAsync(
+            BottomTabValues.DeviceId,
+          );
+
+          // const devicedetails = await addDeviceDetailsfun(inpObj);
+
+          // setowndeviceId(devicedetails?.data.device_id);
         } catch (error) {}
       },
 
@@ -240,25 +246,24 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
   }, [getToken, navigation]);
 
-  // useEffect(() => {
-  //   // Alert.alert('called');
-  //   // Establish WebSocket connection
-  //   const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-  //   socket.on('connect', () => {});
-  //   // Alert.alert('connected');
-  //   // Join the device-specific room on connection
-  //   socket.emit('join', `device-${owndeviceId}`);
-  //   // Listen for the workOrderUpdate event specific to this device
-  //   socket.on('updateEvent', async data => {
-  //     setWorkOrderData(data);
+  useEffect(() => {
+    // Establish WebSocket connection
+    const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+    socket.on('connect', () => {});
+    // Alert.alert('connected');
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${owndeviceId}`);
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      setWorkOrderData(data);
 
-  //     await SocketChangesFunction(data);
-  //   });
-  //   return () => {
-  //     socket.off('updateEvent');
-  //     socket.disconnect();
-  //   };
-  // }, [owndeviceId]);
+      await SocketChangesFunction(data);
+    });
+    return () => {
+      socket.off('updateEvent');
+      socket.disconnect();
+    };
+  }, [owndeviceId]);
 
   return (
     <View style={styles.bottomTabContainer}>
