@@ -75,7 +75,7 @@ const EquipDynamicHeader = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
-  console.log(route, 'lineaksdash');
+
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });

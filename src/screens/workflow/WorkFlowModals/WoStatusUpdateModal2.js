@@ -46,7 +46,7 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {getAllStatusFromdb} from '../../../sqlDatabase/LocalDbComponents/DbAllStatus';
+
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 const FilterMain = '../../../assets/Images/Overlay_Close.png';

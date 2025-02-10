@@ -684,9 +684,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -1373,6 +1374,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               isDetailsNotes: true,
+                              interfaceNo: route?.params?.interfacenumber,
                             },
                             navigation: navigation,
                           });

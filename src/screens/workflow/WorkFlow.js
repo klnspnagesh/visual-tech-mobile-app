@@ -1272,9 +1272,10 @@ const WorkFlow = ({
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>

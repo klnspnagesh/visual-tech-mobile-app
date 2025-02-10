@@ -54,6 +54,7 @@ import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDo
 import {useFontSize} from '../../components/FontSizeContext';
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
+import {EventRegister} from 'react-native-event-listeners';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -164,7 +165,7 @@ const Login = ({navigation, EsLintIssues}) => {
       }
 
       Promise.all([
-        localdbAllTechnicians(),
+        localdbAllTechnicians(), //based on user divison we have to download techs
         localEquipAndManufactureTypes(undefined),
         localdbStepChoice(undefined),
         UserData(),
@@ -219,7 +220,6 @@ const Login = ({navigation, EsLintIssues}) => {
             .utc() // Convert to UTC
             .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
-          console.log(formattedLoginDate, 'line237');
           await saveUserInLocalStorageAsync(
             formattedLoginDate,
             Strings.FORMATTEDLOGINDATE,
@@ -227,6 +227,7 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestampString = timestamp.toString();
 
           if (res.success === true) {
+            console.log(res, 'loginresponse');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
@@ -266,6 +267,7 @@ const Login = ({navigation, EsLintIssues}) => {
           }
         } else {
           if (res.user_name === storedUser && password === storedPswd) {
+            EventRegister.emit('EventListener for First Time Login', true);
             SubNavigation({
               to: 'PinLogin',
               params: username,
@@ -332,18 +334,6 @@ const Login = ({navigation, EsLintIssues}) => {
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
-                  {/* <CustomTextInput
-                    style={LoginStyles.customTIstyle(fontSize)}
-                    placeholder={Strings.COMPANYID}
-                    isCompanyIcon={true}
-                    value={companyId}
-                    inputStyle={LoginStyles.inputStyle(fontSize)}
-                    onChangeText={text => {
-                      setCompanyId(text);
-                      setisvalid(false);
-                    }}
-                    imageurl={require(CompanyImg)}
-                  /> */}
                   <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}

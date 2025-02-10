@@ -566,6 +566,13 @@ const Workorderstyles = StyleSheet.create({
     // height: 108,
     justifyContent: JustifyContentProps.FLEXEND,
   },
+  newdotView: {
+    height: 50,
+    marginLeft: 10,
+    // width:'50%',
+    // height: 108,
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
   mBordImg: {

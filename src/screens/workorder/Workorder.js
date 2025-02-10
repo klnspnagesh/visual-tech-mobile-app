@@ -6,7 +6,9 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   downloadAttachmentsAsync,
+  initialworkorderListAsync,
   refreshWorkOrdersAsync,
+  WolistdownloadAttachmentsAsync,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -43,6 +45,7 @@ import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import DeviceInfo from 'react-native-device-info';
+import {EventRegister} from 'react-native-event-listeners';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -56,20 +59,9 @@ const Workorder = ({navigation, route}) => {
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
-  // const [selectDateModalVisible, setSelectDateModalVisible] =
-  //   React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
-  // const [start, setStart] = React.useState(
-  //   moment().subtract(7, DAYS).format(FilterDate),
-  // );
-  // const [end, setEnd] = React.useState(moment().format(FilterDate));
   const isFirstLoad = useRef(true);
-
-  // const handleSelectedDates = (startDate, endDate) => {
-  //   filterWorkOrdersByDateRange(startDate, endDate);
-  //   setSelectDateModalVisible(false);
-  // };
 
   const backgroundFetchHeadlessTask = async event => {
     if (event.taskId) {
@@ -79,7 +71,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
-
   configureBackgroundFetch();
 
   useEffect(() => {
@@ -213,13 +204,13 @@ const Workorder = ({navigation, route}) => {
           `DELETE FROM Transactions
            WHERE server_sync = 0 
              AND client_id = ?`,
-          [clientId], // Pass the clientId as a parameter
+          [clientId],
           (tx, result) => {
-            resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
+            resolve(result.rowsAffected);
           },
           (tx, error) => {
             console.error('Error deleting records:', error.message);
-            reject(error); // Reject the promise with the error
+            reject(error);
           },
         );
       });
@@ -230,19 +221,7 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM technician ',
-          // 'SELECT * FROM work_order ',
-          // 'SELECT * FROM note ',
           'SELECT * FROM Transactions',
-          // 'SELECT * FROM workflow_step WHERE workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow',
-          // 'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
-          // 'SELECT * FROM work_order_workflow_step',
-          // 'SELECT * FROM attachment',
-          // 'SELECT * FROM equipment',
-          // 'SELECT * FROM tag',
-          // `SELECT workflow_step_id, step_type FROM workflow_step WHERE workflow_id = ?`,
-          // `SELECT * FROM workflow_step  WHERE workflow_id = ?`,
           [],
           (_, {rows}) => {
             const data = rows.raw();
@@ -283,7 +262,6 @@ const Workorder = ({navigation, route}) => {
     const currentVersion = DeviceInfo.getVersion(); // Get current app version
     console.log(currentVersion, 'currentVersion');
     setLoading(true);
-    // const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
     filterWorkOrdersByDateRange();
   }, [filterWorkOrdersByDateRange]);
@@ -303,17 +281,30 @@ const Workorder = ({navigation, route}) => {
     });
     setWorkOrderList(sortedWList);
   };
-  // const handleWOFilter = () => {
-  //   woNumFilter === false ? sortList(Strings.ASC) : sortList(Strings.DESC);
-  // };
 
-  // const hideDatePicker = () => {
-  //   setSelectDateModalVisible(!selectDateModalVisible);
-  // };
+  const yourBackgroundTask = async item => {
+    try {
+      await item?.map(async workOrder => {
+        const res = await workorderListAsync(workOrder);
+        const parseData = JSON.parse(res);
+        console.log(parseData, 'parseData');
+        await insertOrReplaceBulkObjects(parseData.data);
+      });
+      if (item.length > 0) {
+        await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      }
+    } catch (error) {
+      console.log('Error in background task', error);
+    }
+  };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const startBackgroundTask = async item => {
+    await yourBackgroundTask(item);
+  };
+
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
+    // Alert.alert('called initially');
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -321,48 +312,56 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
-        const res = await workorderListAsync();
+        // Alert.alert('entered into conditon');
+        // const res = await workorderListAsync();
+
+        const res = await initialworkorderListAsync();
 
         const parseData = JSON.parse(res);
-        console.log(parseData, 'line873387');
+
         const item = parseData;
 
-        const respr = await insertOrReplaceBulkObjects(item.data);
-        console.log(respr, 'lineasdasda');
+        let workorder = [];
+        // startBackgroundTask(item.data);
+        item.data.map(async workOrder => {
+          workorder.push(workOrder.id);
+          // const Woattachments = await WolistdownloadAttachmentsAsync(
+          //   workOrder.id,
+          // );
+          // console.log(Woattachments, 'linetest');
+        });
+        startBackgroundTask(workorder);
+        setWorkOrderList(item.data);
+        setLoading(false);
+
+        // const respr = await insertOrReplaceBulkObjects(item.data);
+
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
           'MM-DD-YYYY',
         );
 
-        const attachmentsInfo = [
-          // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
-          {
-            techId: user,
-            wono: 0,
-            fromDate: formattedToDate,
-            toDate: formattedFromDate,
-          },
-          // Add more attachment info as needed
-        ];
-        await processDownLoadAttachments(attachmentsInfo);
-        // const multiplePDFsData = getMultiplePdfs(); // Adjust API call if
+        // const attachmentsInfo = [
+        //   // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
+        //   {
+        //     techId: user,
+        //     wono: 0,
+        //     fromDate: formattedToDate,
+        //     toDate: formattedFromDate,
+        //   },
+        // ];
+        // await processDownLoadAttachments(attachmentsInfo);
+      } else {
+        const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+        const Wores = await fetchWoList(techId);
 
-        // If multiple PDF files are returned, process them
-        // if (multiplePDFsData && multiplePDFsData.length > 0) {
-        //     for (let i = 0; i < multiplePDFsData.length; i++) {
-        //         const pdfItem = multiplePDFsData[i];
-        //         await downloadPDF(pdfItem);  // Assuming downloadPDF handles PDF file downloads
-        //     }
-        // }
+        setWorkOrderList(Wores.WorkOrderList);
+        if (Wores.WorkOrderList.length > 0) {
+          await saveUserInLocalStorageAsync(1, 'DownloadCount');
+        }
+        setWoListforFilter(Wores);
       }
-      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const Wores = await fetchWoList(techId);
-      setWorkOrderList(Wores.WorkOrderList);
-      if (Wores.WorkOrderList.length > 0) {
-        await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      }
-      setWoListforFilter(Wores);
     } catch (error) {
     } finally {
       setLoading(false);
@@ -370,10 +369,46 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  const processDownLoadAttachments = async inputList => {
+  // const processDownLoadAttachments = async inputList => {
+  //   for (const input of inputList) {
+  //     try {
+  //       const attachments = await downloadAttachmentsAsync(input);
+  //       // const conpanyId = await getUserFromStorageAsync('companyId');
+
+  //       for (const attachment of attachments) {
+  //         for (const operation of attachment) {
+  //           const localfileattachmentsthumbnail =
+  //             await storeLocalDeviceAttachments(
+  //               operation.filename,
+  //               operation.thumbnail_content,
+  //             );
+  //           const localfileattachmentsoriginal =
+  //             await storeLocalDeviceAttachments(
+  //               'original_' + operation.filename,
+  //               operation.content,
+  //             );
+
+  //           const attachmentsUpload = await insertAttachment(
+  //             operation,
+  //             localfileattachmentsthumbnail,
+  //             localfileattachmentsoriginal,
+  //           );
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error(
+  //         'downloadAttachmentsAsync::res',
+  //         'Error downloading attachment:',
+  //         error,
+  //       );
+  //     }
+  //   }
+  // };
+
+  const originalWoDownLoadAttachments = async inputList => {
     for (const input of inputList) {
       try {
-        const attachments = await downloadAttachmentsAsync(input);
+        // const attachments = await downloadAttachmentsAsync(input);
         // const conpanyId = await getUserFromStorageAsync('companyId');
 
         for (const attachment of attachments) {
@@ -453,7 +488,6 @@ const Workorder = ({navigation, route}) => {
       //   // Alert.alert(LoginDate);
       //   isFirstLoad.current = true;
       //   const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
-
       //   await saveUserInLocalStorageAsync(
       //     LoginDate,
       //     Strings.FORMATTEDLOGINDATE,
@@ -469,12 +503,10 @@ const Workorder = ({navigation, route}) => {
       //   } else {
       //     setWorkOrderList([]);
       //   }
-
       //   // Update the filter data
       //   setWoListforFilter(Wores);
       // }
       // }
-      console.error('Error during refresh:', error);
     } finally {
       setisRefreshing(false);
     }
@@ -519,7 +551,7 @@ const Workorder = ({navigation, route}) => {
           navigation={navigation}
           selectedStatus={selectedStatus}
           isRefreshing={isRefreshing}
-          onRefresh={onRefresh}
+          // onRefresh={onRefresh}
         />
       ) : (
         <WorkOrderSkeleton />

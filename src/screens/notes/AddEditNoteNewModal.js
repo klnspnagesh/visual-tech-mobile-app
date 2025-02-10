@@ -85,7 +85,6 @@ const AddEditNoteNewModal = ({
   params,
   postEditGoBack,
 }) => {
-  console.log(item,"llllllllllllooooo9999t",item?.note_id)
   const {fontSize, iconSize} = useFontSize();
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -117,10 +116,7 @@ const AddEditNoteNewModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flag, item?.content, getWorkOrdersDetails, item]);
 
-  console.log(noteId,"fgyhugvgyuhgyuh98765")
-
   const addEditNoteFun = async () => {
-    console.log('code entry ')
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -142,8 +138,7 @@ const AddEditNoteNewModal = ({
       try {
         let res;
         // if (flag) {
-        if ( isConnected && ( flag || isEdited )) {
-          console.log('online code pass');
+        if (isConnected && (flag || isEdited)) {
           const requestBody = {
             content: discription,
             title: '',
@@ -193,10 +188,8 @@ const AddEditNoteNewModal = ({
             success: true,
           };
         } else {
-          console.log('offline code pass')
-           if (discription !== item?.content) {
-          console.log('offline code pass entry actual functions');
-             const uuidNo = await generateUuidGlobal();
+          if (discription !== item?.content) {
+            const uuidNo = await generateUuidGlobal();
             const requestBody = {
               content: discription,
               title: title,
@@ -222,7 +215,7 @@ const AddEditNoteNewModal = ({
               item,
               noteIdForUrl,
             );
-console.log(offlineData,"kljhgftyuhgfty9876543")
+
             res = {
               data: {
                 note: {
@@ -230,9 +223,11 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
                   type: '',
                   note: offlineData?.data?.notesResponse?.note,
                   title: offlineData?.data?.notesResponse?.title,
-                  reference_type: offlineData?.data?.notesResponse?.reference_type,
+                  reference_type:
+                    offlineData?.data?.notesResponse?.reference_type,
                   reference_id: offlineData?.data?.notesResponse?.reference_id,
-                  transaction_id: offlineData?.data?.notesResponse?.transaction_id,
+                  transaction_id:
+                    offlineData?.data?.notesResponse?.transaction_id,
                   uuid_id: offlineData?.data?.notesResponse?.uuid_id,
                   workorder_id: offlineData?.data?.notesResponse?.work_order_id,
                 },
@@ -369,11 +364,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
     setNoteLoading(false);
   };
 
-  console.log(selectedWorkflowstepItem?.workorder_step_id,"selectedWorkflowstepItem?.workorder_step_id")
-
   const forWorkflowEditNote = async () => {
-    console.log(discription,"discription999tttt")
-    console.log("forWorkflowEditNote entry")
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
 
@@ -465,7 +456,9 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
           // item,
           noteId,
           notesTagsTypes.work_order_step, //reftype
-          selectedWorkflowstepItem?.workorder_step_id ? selectedWorkflowstepItem?.workorder_step_id : item?.reference_id,
+          selectedWorkflowstepItem?.workorder_step_id
+            ? selectedWorkflowstepItem?.workorder_step_id
+            : item?.reference_id,
         );
 
         if (res.success) {
@@ -493,7 +486,6 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
   };
 
   const forWorkflowAddNote = async () => {
-    console.log("forWorkflowAddNote entry")
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -584,8 +576,6 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
         //   requestBody,
         // );
         const uuidNo = await generateUuidGlobal();
-console.log(uuidNo,"uuid999t")
-console.log(noteId,"uuid999t")
 
         const res = await addWorkFlowNotesAsync(
           noteId,
@@ -611,7 +601,7 @@ console.log(noteId,"uuid999t")
 
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
-          console.log(target,"target999t")
+
           // await addNoteByIdsInLocal(target);
           addNoteForStepSoftReload(target);
           handleNoteModal();
@@ -626,7 +616,6 @@ console.log(noteId,"uuid999t")
   };
 
   function mapNotesOnlineToOffline(res) {
-    console.log(res,"mapNotesOnlineToOffline999t")
     return {
       content: res.note || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'
