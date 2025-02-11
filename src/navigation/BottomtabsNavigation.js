@@ -139,6 +139,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           const deviceToken = await getUserFromStorageAsync(
             BottomTabValues.DeviceId,
           );
+          setowndeviceId(deviceToken);
 
           // const devicedetails = await addDeviceDetailsfun(inpObj);
 
@@ -249,11 +250,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
     // Establish WebSocket connection
     const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
     socket.on('connect', () => {});
-    // Alert.alert('connected');
+    console.log(owndeviceId, 'line5454');
     // Join the device-specific room on connection
     socket.emit('join', `device-${owndeviceId}`);
     // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
+      Alert.alert('updated data found');
+      console.log(data, 'jhghgjh');
       setWorkOrderData(data);
 
       await SocketChangesFunction(data);
