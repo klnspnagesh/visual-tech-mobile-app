@@ -409,7 +409,7 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
+    console.log(responseData, 'lineakjsdhasjh');
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -426,19 +426,19 @@ export const initialworkorderListAsync = async workOrderNum => {
   const inpObj = {
     TechCode: Tech_Id,
     TechDate: TechncianDate,
-    CallingType: 'TechCall',
-    SponsorId: Sponsor,
+    // CallingType: 'TechCall',
+    // SponsorId: Sponsor,
     WoNo: workOrderNum ? workOrderNum : 0,
     // CompanyId: CompanyID,
   };
 
   // {"TechCode":"124","TechDate":"Today","wono":"0"}
-
+  console.log(inpObj, 'kiasjgd');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDataList',
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails',
       {
         method: APIMETHODS.POST,
         headers: {
@@ -456,7 +456,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-
+    console.log(responseData, 'lineaksjdg');
     return responseData;
   } catch (error) {
     throw error;
