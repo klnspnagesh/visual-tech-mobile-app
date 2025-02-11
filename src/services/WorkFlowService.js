@@ -25,6 +25,7 @@ import {
 import Strings from '../utils/Strings';
 import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { DeleteTransactionTransactionUploader, updatedTransactionListForDependentEndPoint } from './DbInteractor';
+import { generateUuidGlobal } from './Uuid';
 
 
 export const getWorkFlowsAsync = async sono => {
@@ -338,12 +339,13 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
   uuidNo,
-  isConnected
+  isConnected,
 ) => {
 
   console.log(workflow_id,"deleteWorkFlowAsync");
   console.log(work_order_workflow_id,"deleteWorkFlowAsync");
   console.log(sono,"deleteWorkFlowAsync");
+  console.log(uuidNo,"deleteWorkFlowAsync");
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
@@ -385,6 +387,10 @@ export const deleteWorkFlowAsync = async (
     return res;
   } catch (error) {}
 };
+
+
+
+
 
 export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
   return new Promise((resolve, reject) => {
@@ -818,6 +824,7 @@ export const workflowApiCall = async (
   isConnected,
   transId,
 ) => {
+  console.log(request_body,"workflowApiCall999t")
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';

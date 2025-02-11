@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -86,6 +86,7 @@ const AddEditNoteNewModal = ({
   postEditGoBack,
 }) => {
   console.log(item,"llllllllllllooooo9999t",item?.note_id)
+  console.log(workorder_step_id,"llllllllllllooooo9999t",)
   const {fontSize, iconSize} = useFontSize();
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -117,7 +118,17 @@ const AddEditNoteNewModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flag, item?.content, getWorkOrdersDetails, item]);
 
+  useEffect(()=>{
+    if (isConnected && item !== undefined){
+      setNoteId(item?.note_id ? item?.note_id :  item?.id ? item?.id : 0);
+      setDiscription(item?.content ? item?.content : item?.note );
+    }
+  },[isConnected, item]);
+
   console.log(noteId,"fgyhugvgyuhgyuh98765")
+  console.log(item,"fgyhugvgyuhgyuh98765")
+  console.log(discription,"fgyhugvgyuhgyuh98765")
+  console.log(noteIdForUrl,"fgyhugvgyuhgyuh98765",noteIdForUrl ? noteIdForUrl : item?.reference_id)
 
   const addEditNoteFun = async () => {
     console.log('code entry ')
@@ -167,9 +178,9 @@ const AddEditNoteNewModal = ({
             identifier,
             uuid,
             isConnected,
-            item?.note_id ? item.note_id : 0,
+            noteId,
             item,
-            noteIdForUrl,
+            noteIdForUrl ? noteIdForUrl : item?.reference_id ,
           );
 
           const {data} = response;
@@ -220,7 +231,7 @@ const AddEditNoteNewModal = ({
               isConnected,
               noteId,
               item,
-              noteIdForUrl,
+              noteIdForUrl ? noteIdForUrl : item?.reference_id,
             );
 console.log(offlineData,"kljhgftyuhgfty9876543")
             res = {
@@ -399,7 +410,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
         technician: user,
       };
       setNoteLoading(true);
-      if (isConnected) {
+      if (isConnected && ( flag || isEdited )) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
         //   item?.reference_id,
@@ -408,9 +419,11 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
         //   // item.workorder_step_id,
         //   discription,
         // );
-
+console.log(item?.note_id,"addWorkFlowNotesAsyncitem?.note_id999t")
+console.log(selectedWorkflowstepItem?.workorder_step_id,"selectedWorkflowstepItem?.workorder_step_id")
+console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
         const res = await addWorkFlowNotesAsync(
-          item?.note_id,
+          item?.note_id ? item?.note_id : noteId ,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -424,20 +437,22 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
           isConnected,
           // false, //flag is false for edit
           // item,
-          item?.note_id,
+          item?.note_id ? item?.note_id : noteId ,
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
-        editNoteForStepSoftReload(
-          item?.note_id,
-          route?.params?.i?.workorder_step_id,
-          item.reference_type,
-          // item.workorder_workflow_id,
-          // item.workorder_step_id,
-          // discription,
-          res?.data?.notesResponse,
-        );
+        console.log(res,"resnote999t")
+
+          await  editNoteForStepSoftReload(
+            item?.note_id,
+            route?.params?.i?.workorder_step_id,
+            item.reference_type,
+            // item.workorder_workflow_id,
+            // item.workorder_step_id,
+            // discription,
+            res?.data?.notesResponse,
+          );
       } else {
         // const res = await addWorkFlowNotesAsyncV2(
         //   sono,
@@ -447,6 +462,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
         //   notesTagsTypes.work_order_step, //company
         //   requestBody,
         // );
+        console.log('else offline part');
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
           noteId,
@@ -476,13 +492,22 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
           //   discription,
           // );
 
-          const target = res?.data?.notesResponse;
-          editNoteForStepSoftReload(
-            target,
-            item.reference_id,
-            item.reference_type,
-            discription,
-          );
+          const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
+          // editNoteForStepSoftReload(
+          //   target,
+          //   item.reference_id,
+          //   item.reference_type,
+          //   discription,
+          // );
+
+          setTimeout(async() => {
+            await editNoteForStepSoftReload(
+              target,
+              item.reference_id,
+              item.reference_type,
+              discription
+            );
+          }, 2000);
         }
       }
       setNoteLoading(false);
@@ -516,7 +541,7 @@ console.log(offlineData,"kljhgftyuhgfty9876543")
 
       const moment = require('moment');
       setNoteLoading(true);
-      if (isConnected) {
+      if (isConnected && ( flag || isEdited )) {
         // let maxId_here;
         // await findLocalMaxNoteIdPlusOne()
         //   .then(maxId => {
@@ -613,7 +638,7 @@ console.log(noteId,"uuid999t")
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
           console.log(target,"target999t")
           // await addNoteByIdsInLocal(target);
-          addNoteForStepSoftReload(target);
+            await addNoteForStepSoftReload(target);
           handleNoteModal();
         }
       }

@@ -9,6 +9,7 @@ export const addWorkflowSummaryFromUuid = async (
   token,
   sono,
   selOptions,
+  uuid
 ) => {
   let mobileTranslog;
   let workflowData = [];
@@ -43,7 +44,7 @@ export const addWorkflowSummaryFromUuid = async (
     // 4. Insert UUID entry
     uuidResponse =  insertUUIDEntry(
       token.sponsor,
-      body.uuid,
+      uuid,
       createdDate,
       createdDate,
       token.id,

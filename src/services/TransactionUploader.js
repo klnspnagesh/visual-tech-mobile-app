@@ -368,10 +368,15 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       fetchOptions.body = JSON.stringify(bodyData);
     }
 
-    const response = await fetch(transactions[0].request_uri,fetchOptions);
+    let response;
+     try {
+          response = await fetch(transactions[0].request_uri, fetchOptions);
+         } catch (error) {
+          GconsoleLog('Fetch request failed:', error);
+         }
 
-    console.log(response,"beforecall999tttt")
-    
+    console.log(response,"beforecall999tttt");
+
     if (transactions[0].table_name === 'attachment') {
       // Check if the attachment ID exists in the local DB
       const isAttachmentPresent = await checkAttachmentInLocalDb(transactions[0].client_id);

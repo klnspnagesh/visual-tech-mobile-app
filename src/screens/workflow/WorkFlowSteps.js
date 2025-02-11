@@ -342,57 +342,141 @@ const WorkFlowSteps = ({
     }
   };
 
+  // const PostAttachmentMedia = async (data, type) => {
+  //   console.log(data,"mainimageData999t")
+  //   // const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const uuidNo = await generateUuidGlobal();
+  //   const conpanyId = await getUserFromStorageAsync('companyId');
+  //   const fileName = data.uri.split('/').pop();
+  //   const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+  //   const imageObj = {
+  //     base64: data.base64,
+  //     fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+  //     fileName: fileName,
+  //   };
+  //   const inpObj = {
+  //     file_type: imageObj.fileType,
+  //     filename: item.workorder_step_id + '_' + imageObj.fileName,
+  //     content: imageObj.base64,
+  //     work_order_id: sono,
+  //     reference_id: item?.workorder_step_id,
+  //     reference_type: notesTagsTypes.work_order_step,
+  //     uuid_uuid: uuidNo,
+  //     id: uuidNo,
+  //     isConnected: internetConnection,
+  //   };
+
+  //   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+  //     'original_' + inpObj.filename,
+  //     inpObj.content,
+  //   );
+  //   const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+  //     inpObj.filename,
+  //     data.base64Compressed,
+  //   );
+  //   let attachmentData = {
+  //     ...inpObj,
+  //     thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+  //     'thumbnail-name': inpObj.filename,
+  //     thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+  //     attachment_name: inpObj.filename,
+  //     file_path: localfileattachmentscompressed,
+  //     original_file_path: localfileattachmentsoriginal,
+  //   };
+
+  //   console.log(attachmentData,"takecameraimage999t")
+
+  //   handlenoteImageFun(
+  //     attachmentData,
+  //     item,
+  //     localfileattachmentscompressed,
+  //     localfileattachmentsoriginal,
+  //     conpanyId,
+  //   );
+  //   // Execute in background
+  // };
+
+
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-    const uuidNo = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: sono,
-      reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuidNo,
-      id: uuidNo,
-      isConnected: internetConnection,
-    };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
-
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-    // Execute in background
+    // Check if data is valid before proceeding
+    if (!data || Object.keys(data).length === 0) {
+      console.error("PostAttachmentMedia: Invalid data received", data);
+      return; // Exit function if data is null, undefined, or empty
+    }
+  
+    console.log(data, "mainimageData999t");
+  
+    try {
+      const uuidNo = await generateUuidGlobal();
+      const conpanyId = await getUserFromStorageAsync("companyId");
+  
+      // Ensure `data.uri` is valid before using it
+      if (!data.uri) {
+        console.error("PostAttachmentMedia: data.uri is missing", data);
+        return;
+      }
+  
+      const fileName = data.uri.split("/").pop();
+      const mimeType = data.uri.startsWith("/9j/") ? "image/jpeg" : "image/png";
+  
+      const imageObj = {
+        base64: data.base64 || "", // Ensure base64 exists, otherwise default to empty string
+        fileType: type === DocumentPickerTabs.IMAGE ? mimeType : "video/mp4",
+        fileName: fileName,
+      };
+  
+      if (!imageObj.base64) {
+        console.error("PostAttachmentMedia: base64 data is missing", data);
+        return;
+      }
+  
+      const inpObj = {
+        file_type: imageObj.fileType,
+        filename: item.workorder_step_id + "_" + imageObj.fileName,
+        content: imageObj.base64,
+        work_order_id: sono,
+        reference_id: item?.workorder_step_id,
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: internetConnection,
+      };
+  
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        "original_" + inpObj.filename,
+        inpObj.content
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed
+      );
+  
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        "thumbnail-name": inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+  
+      console.log(attachmentData, "takecameraimage999t");
+  
+      handlenoteImageFun(
+        attachmentData,
+        item,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId
+      );
+  
+    } catch (error) {
+      console.error("Error in PostAttachmentMedia:", error);
+    }
   };
 
+  
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
@@ -835,7 +919,10 @@ const WorkFlowSteps = ({
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
+    console.log(target,"noteissuenoeverendingissue999t")
     console.log(item.notes.workorder_workflow_step_notes[0],"item.notes.workorder_workflow_step_notes[0]")
+    console.log(newContent,"noteissuenoeverendingissue999t")
+    console.log(internetConnection,"noteissuenoeverendingissue999t")
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
@@ -871,6 +958,7 @@ const WorkFlowSteps = ({
   // };
 
   const addNoteForStepSoftReload = async res => {
+    console.log(res,"noteissuenoeverendingissue999t")
     if (!internetConnection) {
       setSelectedNoteId2(res?.id);
     } else {
@@ -1610,6 +1698,8 @@ const WorkFlowSteps = ({
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
+
+  console.log(selectedWorkflowstepItem,"selectedWorkflowstepItem9999ttt")
 
   return (
     <View
@@ -5233,6 +5323,8 @@ const WorkFlowSteps = ({
           setEndDateModalIsVisible(false);
         }}
       />
+
+      
 
       <AddEditNoteNewModal
         // propsNote={() => setAddEditNoteModal(false)}

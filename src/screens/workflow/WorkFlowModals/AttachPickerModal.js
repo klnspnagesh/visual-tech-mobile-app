@@ -193,7 +193,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: uuid_id ? uuid_id  : reference_id + '_' + item.name,
+        filename: (uuid_id ? uuid_id  : reference_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: selectedStep?.workorder_step_id ? selectedStep?.workorder_step_id :selectedStep.equipmentId ? selectedStep.equipmentId : reference_id,
@@ -214,9 +214,9 @@ console.log(inpObj,"missssssssssssssss9876543")
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
         'thumbnail-name': inpObj.filename,
-        filename: inpObj.filename,
-        file_path: item.fileCopyUri,
-        original_file_path: item.fileCopyUri,
+        filename: inpObj?.filename,
+        file_path: item?.fileCopyUri,
+        original_file_path: item?.fileCopyUri,
         file_type: inpObj?.file_type,
       };
       // if (internet) {
