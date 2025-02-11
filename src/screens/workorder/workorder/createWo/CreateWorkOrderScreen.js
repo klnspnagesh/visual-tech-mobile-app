@@ -39,6 +39,7 @@ import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleto
 import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
+import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
@@ -47,6 +48,8 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   const [selectedObj, setselectedObj] = useState(null);
   const [cID, setCID] = useState(data?.work_order_id);
   const [custID, setCustID] = useState(data?.customer_id);
+  const [interfaceNo, setinterfaceNo] = useState(data?.interface_number);
+
   let orientation = HandleModeChange();
 
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
@@ -69,7 +72,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await getWODuplicateList();
+        const res = await fetchWoListBasedOnTech();
 
         if (res) {
           const updatedData = await Promise.all(
@@ -84,6 +87,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 
           setData(updatedData);
           setCID(updatedData?.work_order_id);
+          setinterfaceNo(updatedData?.interface_number);
         }
 
         // setData(updatedData);
@@ -102,6 +106,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     setselectedObj(item);
     setCID(item?.work_order_id);
     setCustID(item?.customer_id);
+    setinterfaceNo(item?.interface_number);
   };
 
   return (
@@ -198,10 +203,17 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
-                      <CustomText
+                      {/* <CustomText
                         txtStyle={styles.woNameText(fontSize)}
                         text={`${item?.name || ''} #${
                           item?.work_order_id || ''
+                        }`}
+                      /> */}
+
+                      <CustomText
+                        txtStyle={styles.woNameText(fontSize)}
+                        text={`${item?.name || ''} #${
+                          item?.interface_number || ''
                         }`}
                       />
                     </View>
@@ -249,6 +261,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           navigation={navigation}
           route={route}
           customerId={custID}
+          interfaceNo={interfaceNo}
           totalItem={selectedObj}
         />
       )}

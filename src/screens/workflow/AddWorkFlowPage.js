@@ -881,9 +881,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           sono,
          );
 
-        const resDelete2 = await  DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
-
-
+        const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
+          work_order_workflow_id,
+        );
 
         // Execute all deletions in parallel
         Promise.all([
@@ -901,7 +901,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
-          
         ]).catch(error => {
           console.error('Error in parallel deletions:', error);
         });
@@ -1098,7 +1097,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const takeAction = React.useCallback(
     action => {
       if (action === 'DELETE') {
-        removeWorkflows(optDelete , combinedWorkflowsRef.current);
+        removeWorkflows(optDelete, combinedWorkflowsRef.current);
       }
       setModalVisible(false);
     },
@@ -1111,8 +1110,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }, []);
 
   const removeWorkflows = React.useCallback((rec, combined) => {
-    console.log(rec,"lkjhgfds")
-    console.log(combined,"lkjhgfds")
     // Filter out the workflow to be removed
     const deletedWFArr = combined
       .filter(
@@ -1244,7 +1241,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   // const selected = ({item: selectedOption}) => {
-  //   console.log('selectedOption', selectedOption);
+
   //   return (
   //     <View style={styles.mapSelectedworkflows}>
   //       <View style={styles.findByIdView}>
@@ -1369,8 +1366,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //     </View>
   //   );
   // };
-
-  console.log(combinedWorkflowsRef,"nbhvgft7yuj")
 
   const renderItem = ({item, drag, isActive}) => {
     if (item?.work_order_workflow_id) {

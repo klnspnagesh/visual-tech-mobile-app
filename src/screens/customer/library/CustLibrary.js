@@ -32,11 +32,10 @@ import RNFetchBlob from 'rn-fetch-blob';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
-import { EventRegister } from 'react-native-event-listeners';
-import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {EventRegister} from 'react-native-event-listeners';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const CustLibrary = ({route, navigation, data}) => {
-  console.log(route,"gctyghvfyuh0987654ghvghbvcgh")
   const {fontSize, iconSize} = useFontSize();
   const ContextData = WorkOrderUseContext();
 
@@ -54,10 +53,6 @@ const CustLibrary = ({route, navigation, data}) => {
   const [customerAttachments, setcustomerAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
 
-  console.log(ContextData,"ftyuhgfyuhjvg987654324567jvgfyhjbvcffty")
-  console.log(customerAttachments,"ftyuhgfyuhjvg987654324567jvgfyhjbvcffty")
- 
-
   const funExpand = item => {
     switch (item) {
       case LibraryCategories.GALLERY:
@@ -70,8 +65,6 @@ const CustLibrary = ({route, navigation, data}) => {
         break;
     }
   };
-
-  console.log()
 
   const showPdfFun = async dataObj => {
     // const res = await getWorkorderAttachments(
@@ -107,9 +100,6 @@ const CustLibrary = ({route, navigation, data}) => {
     //   }
     // }
   };
-
-
-
 
   // const getCustomerAttachments = React.useCallback(() => {
   //   setLoading(true);
@@ -160,11 +150,8 @@ const CustLibrary = ({route, navigation, data}) => {
   // // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, [route?.params?.custItem, route?.params?.wonum ,ContextData.attachmentTableUpdate]);
 
-
   const getCustomerAttachments = React.useCallback(() => {
-    console.log('called by contect');
     setLoading(true);
-
     db.transaction(tx => {
       tx.executeSql(
         `SELECT *
@@ -206,13 +193,16 @@ const CustLibrary = ({route, navigation, data}) => {
         },
       );
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route?.params?.custItem, route?.params?.wonum ,ContextData.attachmentTableUpdate]);
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    route?.params?.custItem,
+    route?.params?.wonum,
+    ContextData.attachmentTableUpdate,
+  ]);
 
   React.useEffect(() => {
     getCustomerAttachments();
-  }, [getCustomerAttachments ,route,ContextData.attachmentTableUpdate]);
+  }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -332,70 +322,72 @@ const CustLibrary = ({route, navigation, data}) => {
                               APPLICATIONSLASH,
                             ) && (
                               <View style={{flex: 1, paddingHorizontal: 3}}>
-                               {attachment?.attachment_type.includes('image')
-                               ?
-                               <Image
-                               source={{
-                                 uri: attachment?.file_path?.includes(
-                                   'storage',
-                                 )
-                                   ? `file://${attachment?.file_path}`
-                                   : attachment?.file_path,
-                               }}
-                               style={Workorderstyles.mediaImageStyle(
-                                 iconSize,
-                               )}
-                             />
-                             :
-                             attachment?.attachment_type.includes('video') ?
-                             <Image
-                             source={require('../../../assets/Images/videoimage.png')}
-                             style={[
-                               Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
-                               {
-                                 transform: [
-                                   {
-                                     rotate:
-                                       data?.attachment_name?.includes(
-                                         'undefined',
-                                       ) ||
-                                       data?.attachment_name?.includes(
-                                         'Screenshot',
-                                       )
-                                         ? '0deg'
-                                         : '0deg',
-                                   },
-                                 ],
-                               },
-                             ]}
-                           />
-
-                           : attachment?.attachment_type.includes('audio') ?
-                            <Image
-                             source={require('../../../assets/Images/audio.png')}
-                            style={[
-                              Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
-                              {
-                                transform: [
-                                  {
-                                    rotate:
-                                      data?.attachment_name?.includes(
-                                        'undefined',
-                                      ) ||
-                                      data?.attachment_name?.includes(
-                                        'Screenshot',
+                                {attachment?.attachment_type.includes(
+                                  'image',
+                                ) ? (
+                                  <Image
+                                    source={{
+                                      uri: attachment?.file_path?.includes(
+                                        'storage',
                                       )
-                                        ? '0deg'
-                                        : '0deg',
-                                  },
-                                ],
-                              },
-                            ]}
-                          />
-                           :
-                           ''
-                             }
-
+                                        ? `file://${attachment?.file_path}`
+                                        : attachment?.file_path,
+                                    }}
+                                    style={Workorderstyles.mediaImageStyle(
+                                      iconSize,
+                                    )}
+                                  />
+                                ) : attachment?.attachment_type.includes(
+                                    'video',
+                                  ) ? (
+                                  <Image
+                                    source={require('../../../assets/Images/videoimage.png')}
+                                    style={[
+                                      Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                      {
+                                        transform: [
+                                          {
+                                            rotate:
+                                              data?.attachment_name?.includes(
+                                                'undefined',
+                                              ) ||
+                                              data?.attachment_name?.includes(
+                                                'Screenshot',
+                                              )
+                                                ? '0deg'
+                                                : '0deg',
+                                          },
+                                        ],
+                                      },
+                                    ]}
+                                  />
+                                ) : attachment?.attachment_type.includes(
+                                    'audio',
+                                  ) ? (
+                                  <Image
+                                    source={require('../../../assets/Images/audio.png')}
+                                    style={[
+                                      Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
+                                      {
+                                        transform: [
+                                          {
+                                            rotate:
+                                              data?.attachment_name?.includes(
+                                                'undefined',
+                                              ) ||
+                                              data?.attachment_name?.includes(
+                                                'Screenshot',
+                                              )
+                                                ? '0deg'
+                                                : '0deg',
+                                          },
+                                        ],
+                                      },
+                                    ]}
+                                  />
+                                ) : (
+                                  ''
+                                )}
                               </View>
                             )}
                           </TouchableOpacity>
@@ -547,35 +539,30 @@ const CustLibrary = ({route, navigation, data}) => {
                 </View>
               </View>
             </TouchableOpacity>
-
           </CollapseHeader>
           <CollapseBody>
             <View style={Workorderstyles.newViewTop}>
               {customerAttachments?.length > 0 && (
                 <View style={Workorderstyles.apiImage}>
-                  {customerAttachments
-                    .map((docAttachItem, index) => (
-                      <View style={Workorderstyles.mediaimageLeft} key={index}>
-                        {docAttachItem.attachment_type.startsWith(
-                          'application/pdf',
-                        ) && (
-                          <TouchableOpacity
-                            onPress={() =>
-                              NavigateToImage(docAttachItem, index)
-                            }>
-                            <Image
-                              key={docAttachItem.id}
-                              source={PdfIcon}
-                              style={Workorderstyles.mediaImageStyle(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                    ))}
+                  {customerAttachments.map((docAttachItem, index) => (
+                    <View style={Workorderstyles.mediaimageLeft} key={index}>
+                      {docAttachItem.attachment_type.startsWith(
+                        'application/pdf',
+                      ) && (
+                        <TouchableOpacity
+                          onPress={() => NavigateToImage(docAttachItem, index)}>
+                          <Image
+                            key={docAttachItem.id}
+                            source={PdfIcon}
+                            style={Workorderstyles.mediaImageStyle(iconSize)}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ))}
                 </View>
               )}
 
-              
               {/* {dExpanded && (
                 <View style={Workorderstyles.imagesView}>
              

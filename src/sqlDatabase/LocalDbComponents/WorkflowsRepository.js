@@ -455,38 +455,34 @@ export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
   });
 };
 
-
-export const updateStepCompleteOffline = async (data) => {
+export const updateStepCompleteOffline = async data => {
   return new Promise((resolve, reject) => {
     db.transaction(
-      (tx) => {
+      tx => {
         if (data?.work_order_workflow_step_id) {
           tx.executeSql(
             `UPDATE work_order_workflow_step 
              SET content_note = ?, step_complete = ?, choice_result = ? 
              WHERE work_order_workflow_step_id = ?`,
-            [data.content_note, true, data.choice_result, data.work_order_workflow_step_id],
-            (_, resultSet) => {
-              console.log(`Updated row with work_order_workflow_step_id: ${data.work_order_workflow_step_id}`);
-            },
+            [
+              data.content_note,
+              true,
+              data.choice_result,
+              data.work_order_workflow_step_id,
+            ],
+            (_, resultSet) => {},
             (_, error) => console.error(`Error updating row:`, error),
           );
         } else {
-          console.log("No work_order_workflow_step_id provided, skipping update.");
         }
       },
-      (error) => reject(error),
+      error => reject(error),
       () => {
         resolve(true); // Resolve after the transaction is complete
       },
     );
   });
 };
-
-
-
-
-
 
 export const getAllWorkOrderSteps = async work_order_workflow_id => {
   return new Promise((resolve, reject) => {
@@ -699,8 +695,8 @@ export const insertAttachmentIfNeeded = async attachment => {
         tx.executeSql(
           `
             INSERT INTO attachment 
-            (work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
-            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            (work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (
               SELECT 1 FROM attachment 
               WHERE work_order_id = ? 
@@ -716,10 +712,6 @@ export const insertAttachmentIfNeeded = async attachment => {
             attachment?.file_type,
             attachment?.filename,
             attachment?.file_type,
-            attachment?.created_by,
-            attachment?.modified_by,
-            attachment?.created_date,
-            attachment?.modified_date,
             attachment?.reference_type,
             attachment?.reference_id,
             attachment?.uuid,

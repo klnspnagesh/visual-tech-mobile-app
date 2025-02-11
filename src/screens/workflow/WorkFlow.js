@@ -211,8 +211,6 @@ const WorkFlow = ({
     }
   });
 
-  console.log(workorderworkflowId,"sedrtgyuuhjiko999999t",workflows)
-
   const uuid = useUuid();
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
@@ -1274,9 +1272,10 @@ const WorkFlow = ({
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
+      // refreshControl={
+      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      // }
+    >
       {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>

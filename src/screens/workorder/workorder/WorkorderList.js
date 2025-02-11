@@ -1,4 +1,10 @@
-import {FlatList, StyleSheet, View} from 'react-native';
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import React, {useEffect} from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
@@ -43,12 +49,22 @@ const WorkorderList = ({
           }}
         />
       ) : (
-        <View style={Workorderstyles.noWoView}>
+        <ScrollView
+          contentContainerStyle={Workorderstyles.noWoView}
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+          }>
           <CustomText
             txtStyle={Workorderstyles.noWoTxt(fontSize)}
             text={Strings.THEREARENOWOTODISPLAY}
           />
-        </View>
+        </ScrollView>
+        // <View style={Workorderstyles.noWoView}>
+        //   <CustomText
+        //     txtStyle={Workorderstyles.noWoTxt(fontSize)}
+        //     text={Strings.THEREARENOWOTODISPLAY}
+        //   />
+        // </View>
       )}
     </View>
   );

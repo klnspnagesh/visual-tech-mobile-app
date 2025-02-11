@@ -143,7 +143,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item,"bvguijhgyuhjbv0987654")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -609,7 +608,7 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-    console.log(inpObj,"handleimgChange999t")
+
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -782,7 +781,7 @@ const WorkFlowSteps = ({
         inputitem.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-      await UpdateWorkorderstep({
+        await UpdateWorkorderstep({
           workorder_step_id: inputitem.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: inputitem.work_order_workflow_id,
@@ -1356,7 +1355,6 @@ const WorkFlowSteps = ({
         defaultUpdateAppearances: true,
       });
 
-      // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
 
       // Save the updated PDF back to the same path
@@ -1521,6 +1519,7 @@ const WorkFlowSteps = ({
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
+
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         //   const mappings = await this.masterFormModel.findOne({
@@ -1693,7 +1692,6 @@ const WorkFlowSteps = ({
   };
 
   const handleNoteEditPress = item => {
-    console.log(item,"nbgcftyuhgf098765432")
     setNoteModalVisible(prev => !prev);
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
@@ -2082,7 +2080,6 @@ const WorkFlowSteps = ({
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
                             style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
-                   
                         </View>
                       </TouchableOpacity>
                     ) : (
@@ -2142,7 +2139,7 @@ const WorkFlowSteps = ({
             {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                 Instructions
+                  Instructions
                 </Text>
                 <Text style={WorkflowLatestStyles.descTxt(fontSize)}>
                   {item.step_instructions}
@@ -3103,7 +3100,12 @@ const WorkFlowSteps = ({
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
                       }}
-                      value={item?.content_note !== ('Add Input Field' || 'Enter value') ? item?.content_note : '' }
+                      value={
+                        item?.content_note !==
+                        ('Add Input Field' || 'Enter value')
+                          ? item?.content_note
+                          : ''
+                      }
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}

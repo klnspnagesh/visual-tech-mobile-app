@@ -462,11 +462,10 @@ const Notes = ({route, navigation}) => {
               </View>
             ) : (
               <View>
-                <Text
-                  numberOfLines={1}
-                  style={styles.workOrderText(
-                    fontSize,
-                  )}>{`${Strings.WORKORDER3}${sono}`}</Text>
+                <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
+                  {/* {`${Strings.WORKORDER3}${sono}`} */}
+                  {`${Strings.WORKORDER3}${route?.params?.interfaceNo}`}
+                </Text>
               </View>
             )}
 

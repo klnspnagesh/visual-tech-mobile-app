@@ -1,5 +1,12 @@
 import React, {useCallback, useEffect} from 'react';
-import {View, StatusBar, StyleSheet, Image, Platform} from 'react-native';
+import {
+  View,
+  StatusBar,
+  StyleSheet,
+  Image,
+  Platform,
+  Alert,
+} from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -44,6 +51,7 @@ import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 
 import {SocketChangesFunction} from '../components/SocketChanges';
+import LocationService from '../services/LocationService';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -113,19 +121,28 @@ const BottomtabsNavigation = ({navigation, route}) => {
           if (Platform.OS === 'ios') {
             fcmToken = await firebase.messaging().getToken();
           }
-
+          const location = await LocationService.getCurrentLocation();
           const deviceName = await DeviceInfo.getDeviceName();
           const inpObj = {
             name: deviceName,
             device_id: Platform.OS === 'ios' ? fcmToken : token.token,
+            device_detail_id: 0,
+            longitude: location['longitude'],
+            latitude: location['latitude'],
           };
 
-          const devicedetails = await addDeviceDetailsfun(inpObj);
-          setowndeviceId(devicedetails?.data.device_id);
           await saveUserInLocalStorageAsync(
             Platform.OS === 'ios' ? fcmToken : token.token,
             BottomTabValues.DeviceId,
           );
+
+          const deviceToken = await getUserFromStorageAsync(
+            BottomTabValues.DeviceId,
+          );
+
+          // const devicedetails = await addDeviceDetailsfun(inpObj);
+
+          // setowndeviceId(devicedetails?.data.device_id);
         } catch (error) {}
       },
 
@@ -231,15 +248,14 @@ const BottomtabsNavigation = ({navigation, route}) => {
   useEffect(() => {
     // Establish WebSocket connection
     const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-
-    socket.on('connect', () => {
-      // Alert.alert('Connected to server');
-    });
+    socket.on('connect', () => {});
+    // Alert.alert('connected');
     // Join the device-specific room on connection
     socket.emit('join', `device-${owndeviceId}`);
     // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
       setWorkOrderData(data);
+
       await SocketChangesFunction(data);
     });
     return () => {

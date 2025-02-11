@@ -165,32 +165,6 @@ const EquipmentLibrary = ({route, navigation}) => {
     };
   }, [eqptWoAttachments]);
 
-  // const getWoEquipmentAttachments = React.useCallback(async () => {
-  //   setLoading(true);
-  //   db.transaction(tx => {
-  //     tx.executeSql(
-  //       'SELECT * FROM attachment attach inner join work_order_equipment woeq on attach.workorder_id=woeq.work_order_id  WHERE woeq.equipment_id=?',
-  //       [route.params.equipmentId],
-  //       (_, results) => {
-  //         if (results.rows.length > 0) {
-  //           let woEqptAttachments = [];
-  //           for (let i = 0; i < results.rows.length; i++) {
-  //             woEqptAttachments.push(results.rows.item(i));
-  //           }
-  //           console.log(woEqptAttachments, 'lineakjgsdjha16555');
-  //           seteqptWoAttachments(woEqptAttachments);
-  //           setLoading(false);
-  //         } else {
-  //           setLoading(false);
-  //         }
-  //       },
-  //       (_, error) => {
-  //         setLoading(false);
-  //       },
-  //     );
-  //   });
-  // }, [route.params.equipmentId]);
-
   const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);
     db.transaction(tx => {

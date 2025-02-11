@@ -198,35 +198,6 @@ export const getworkflowstepchoice = (step_id, sponsor_id, workflow_id) => {
     });
   });
 };
-// export const fetchWOEquipmentDetails = workorderworkflow => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(
-//       tx => {
-//         tx.executeSql(
-//           'SELECT * FROM equipment eq inner join work_order_workflow woflow on woflow.equipment_id=eq.equipment_id Where woflow.work_order_workflow_id=?',
-//           [workorderworkflow],
-//           async (_, res) => {
-//             const equipments = [];
-//             for (let i = 0; i < res.rows.length; i++) {
-//               equipments.push(res.rows.item(i));
-//             }
-//             console.log(equipments, 'lineakjsdjhasg');
-//             resolve(equipments);
-//           },
-//           (_, error) => {
-//             reject(error);
-//           },
-//         );
-//       },
-//       error => {
-//         reject(error);
-//       },
-//       () => {
-//         // Transaction completed successfully if needed
-//       },
-//     );
-//   });
-// };
 
 export const fetchWOEquipmentDetails = workorderworkflow => {
   return new Promise((resolve, reject) => {

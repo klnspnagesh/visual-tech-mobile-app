@@ -83,7 +83,6 @@ const generateUuid = async () => {
 };
 
 async function addWorkflow(data, token, uuid, sono) {
-  console.log(data,"vctyghubsgdhn9999t")
   const today = new Date().toISOString();
   const workflowData = [];
   const uuidSet = new Set();
@@ -268,7 +267,6 @@ function insertWorkflow(
 }
 
 function getWorkflowSteps(workflow_id) {
-  console.log(workflow_id,"trbl999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -288,7 +286,6 @@ function getWorkflowSteps(workflow_id) {
 }
 
 function insertSteps(stepEntries) {
-  console.log(stepEntries,"llooooo999t")
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

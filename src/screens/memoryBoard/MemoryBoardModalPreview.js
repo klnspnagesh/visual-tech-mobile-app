@@ -10,11 +10,14 @@ import {
   Alert,
   Image,
   Keyboard,
+  ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -45,6 +48,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {findAndRemoveIfExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
+import CustomText from '../../components/atoms/CustomText';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -74,11 +78,34 @@ const MemoryBoardModalPreview = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
+  const [loading, setLoading] = React.useState(false);
 
   const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
     note: preview?.note ? preview?.note : memoryBoardNote?.note,
   });
 
+  const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      },
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      },
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
@@ -193,6 +220,7 @@ const MemoryBoardModalPreview = ({
 
   const editmbnote = async memoryBoardNote => {
     if (description.length !== 0 && description.trim() !== '') {
+      setLoading(true);
       const EditInpObj = {
         view_type: memoryBoardNote?.view_type,
         reference_type: memoryBoardNote?.reference_type,
@@ -207,39 +235,19 @@ const MemoryBoardModalPreview = ({
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          onRefresh(result?.data);
+          // onRefresh(result?.data);
+          onRefresh({
+            ...result?.data,
+            recent_view_note: description,
+            // Assign the `note` field to `recent_view_note`
+          });
         }
+        setLoading(false);
         ModalVisible();
       }
     } else {
       Alert.alert('Description should not be empty.');
     }
-
-    // try {
-    // Log the note data for debugging
-    //   const apiEndpoint = 'https://your-api-url.com/notes';
-    //   const noteId = memoryBoardNote.id;
-    //   const updatedNoteData = {
-    //     title: memoryBoardNote.title,
-    //     content: memoryBoardNote.content,
-    //   };
-    //   // Send the PUT request to update the note
-    //   const response = await fetch(`${apiEndpoint}/${noteId}`, {
-    //     method: 'PUT',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': 'Bearer YOUR_ACCESS_TOKEN',
-    //     },
-    //     body: JSON.stringify(updatedNoteData),
-    //   });
-    //   if (!response.ok) {
-    //     throw new Error(`Error: ${response.statusText}`);
-    //   }
-    //   // Optionally, handle the response data
-    //   const responseData = await response.json();
-    // } catch (error) {
-    //   console.error('Failed to update the note:', error);
-    // }
   };
 
   const handleCancelButton = () => {
@@ -257,205 +265,173 @@ const MemoryBoardModalPreview = ({
         onRequestClose={clearDescription}>
         <TouchableOpacity
           onPress={handleCancelButton}
-          style={styles.modalfirst(orientation)}>
+          style={styles.modalfirst}
+          disabled={loading}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}
               onPress={() => Keyboard.dismiss()}>
-              <View style={styles.settingsmodalView(orientation)}>
-                <View style={styles.settingstxtView}>
-                  {preview?.type === 'WORKORDER' && (
-                    <View style={{flex: 1}}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                        }}>
-                        <View style={{flexDirection: 'row'}}>
-                          <View>
-                            <Text
-                              style={styles.headertext(fontSize)}
-                              numberOfLines={1}>
-                              {preview?.name}
-                            </Text>
-                          </View>
-                          <View style={{marginLeft: 5}}>
-                            <Text style={styles.headertextid(fontSize)}>
-                              #{preview?.id}
-                            </Text>
-                          </View>
-                        </View>
-
-                        <View>
-                          <TouchableOpacity onPress={handleCancelButton}>
-                            <CustomIcon
-                              imageUrl={CloseImg}
-                              imageStyle={styles.closeImg(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        </View>
+              <View
+                pointerEvents={loading === true ? 'none' : 'auto'}
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                {preview?.type === 'WORKORDER' && (
+                  <View
+                    style={{
+                      borderWidth: 1,
+                      height: isKeyboardVisible ? '80%' : '65%',
+                      backgroundColor: 'white',
+                      padding: 10,
+                      borderRadius: 5,
+                      width: '96%',
+                      minHeight:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 35) / 100
+                          : '40%',
+                    }}>
+                    <View style={styles.settingstxtView}>
+                      <View style={{flexDirection: 'row'}}>
+                        <Text style={styles.headertext(fontSize)}>
+                          {preview?.name} #{''}
+                          {preview?.interfacenumber}
+                        </Text>
                       </View>
+
+                      <TouchableOpacity onPress={handleCancelButton}>
+                        <CustomIcon
+                          imageUrl={CloseImg}
+                          imageStyle={styles.closeImg(iconSize)}
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    <View>
+                      <Text
+                        style={{
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}
+                        numberOfLines={1}>
+                        Description :{' '}
+                        {preview?.desc ? preview?.desc : preview?.description}
+                      </Text>
+                    </View>
+
+                    <View style={styles.memorycontainer}>
                       <View>
-                        <View>
-                          <Text
+                        <TextInput
+                          multiline
+                          placeholder="Please enter description."
+                          value={description}
+                          onChangeText={handleChange}
+                          style={{
+                            paddingLeft: 10, // Adjust the value as needed
+                          }}
+                          editable={true}
+                        />
+                        {/* {descriptionError && (
+                      <Text style={{color: 'red'}}>
+                        Description exceeds 200 characters.
+                      </Text>
+                    )} */}
+                      </View>
+                    </View>
+
+                    <View>
+                      <View style={styles.removebtnView}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            handlePress(
+                              // 10,
+                              preview?.work_order_id
+                                ? preview?.work_order_id
+                                : preview?.id,
+
+                              preview?.recent_view_id
+                                ? preview?.recent_view_id
+                                : memoryBoardNote?.recent_view_id,
+                            )
+                          }
+                          style={styles.secondbtn3}>
+                          <View
                             style={{
-                              marginRight: 10,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              letterSpacing: LettersSpacing.NORMAL,
-                              color: Colors.Icon_black,
-                            }}
-                            numberOfLines={1}>
-                            Description :{' '}
-                            {preview?.desc
-                              ? preview?.desc
-                              : preview?.description}
-                          </Text>
-                        </View>
-
-                        <View style={styles.memorywocontainer}>
-                          {/* <ScrollView
-                            style={{flex: 1}}
-                            contentContainerStyle={{flexGrow: 1}}> */}
-                          <View style={{flex: 1}}>
-                            <TextInput
-                              multiline={true}
-                              placeholder="Please enter description."
-                              value={
-                                description
-                                // preview?.note
-                                //   ? preview?.note
-                                //   : memoryBoardNote?.note
-                              }
-                              onChangeText={handleChange}
-                              editable={true}
+                              flexDirection: 'row',
+                            }}>
+                            <Image
                               style={{
-                                marginTop: -10,
-                                padding: 10,
-                                fontSize: 16,
-                                // minHeight: '60%',
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
                               }}
+                              source={require('../../assets/Images/MBoardimg.png')}
                             />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
                           </View>
-                          {/* </ScrollView> */}
-                        </View>
+                        </TouchableOpacity>
+                      </View>
 
-                        <View style={styles.removebtnView}>
-                          <TouchableOpacity
-                            onPress={() =>
-                              handlePress(
-                                // 10,
-                                preview?.work_order_id
-                                  ? preview?.work_order_id
-                                  : preview?.id,
-
-                                preview?.recent_view_id
-                                  ? preview?.recent_view_id
-                                  : memoryBoardNote?.recent_view_id,
-                              )
-                            }
-                            style={styles.secondbtn3}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
-                                  marginRight: 3,
-                                }}
-                                source={require('../../assets/Images/MBoardimg.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
-                                }}>
-                                {'Remove from Memory Board'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View>
-                          <View style={styles.btnsView}>
-                            {wodetails === true ? (
-                              ''
-                            ) : (
-                              <TouchableOpacity
-                                onPress={() => {
-                                  handleCancelButton();
-                                  SubNavigation({
-                                    to: TOP_TABS_NAVIGATION,
-                                    screen: Strings.DETAILS,
-                                    params: {
-                                      sono: preview?.work_order_id
-                                        ? preview?.work_order_id
-                                        : preview.id,
-                                      interfacenumber: preview.interface_number
-                                        ? preview.interface_number
-                                        : preview?.interfacenumber,
-                                      custNo: preview.customer_id
-                                        ? preview?.customer_id
-                                        : preview?.Customer?.id,
-                                      customerName: preview.customer_name
-                                        ? preview.customer_name
-                                        : preview.Customer?.name,
-                                      customerDesc: preview?.note
-                                        ? preview?.note
-                                        : preview?.description,
-                                      jobStatus: preview?.status,
-                                    },
-                                    navigation: navigation,
-                                  });
-                                  // handleCancelButton();
-                                }}
-                                style={styles.secondbtn}>
-                                <View style={{flexDirection: 'row'}}>
-                                  <Image
-                                    style={{
-                                      height: increaseIconSize(16, iconSize),
-                                      width: increaseIconSize(16, iconSize),
-                                      marginTop: 1,
-                                      marginRight: 3,
-                                    }}
-                                    source={require('../../assets/Images/filerromdoc.png')}
-                                  />
-                                  <Text
-                                    style={{
-                                      fontSize: increaseFontSize(
-                                        FontsValues.SEMISMALL13,
-                                        fontSize,
-                                      ),
-                                      fontFamily: FontsFamily.SOFIAPRO,
-                                      color: Colors.black3,
-                                    }}>
-                                    {'Open Work Order'}
-                                  </Text>
-                                </View>
-                              </TouchableOpacity>
-                            )}
-                            {/* )} */}
-
+                      <View>
+                        <View style={styles.btnsView}>
+                          {wodetails === true ? (
+                            ''
+                          ) : (
                             <TouchableOpacity
-                              style={styles.firstBtn}
-                              // onPress={ModalVisible}
-                              onPress={() => editmbnote(memoryBoardNote)}>
+                              onPress={() => {
+                                handleCancelButton();
+                                SubNavigation({
+                                  to: TOP_TABS_NAVIGATION,
+                                  screen: Strings.DETAILS,
+                                  params: {
+                                    sono: preview?.work_order_id
+                                      ? preview?.work_order_id
+                                      : preview.id,
+                                    interfacenumber: preview.interface_number
+                                      ? preview.interface_number
+                                      : preview?.interfacenumber,
+                                    custNo: preview.customer_id
+                                      ? preview?.customer_id
+                                      : preview?.Customer?.id,
+                                    customerName: preview.customer_name
+                                      ? preview.customer_name
+                                      : preview.Customer?.name,
+                                    customerDesc: preview?.note
+                                      ? preview?.note
+                                      : preview?.description,
+                                    jobStatus: preview?.status,
+                                  },
+                                  navigation: navigation,
+                                });
+                                // handleCancelButton();
+                              }}
+                              style={styles.secondbtn}>
                               <View style={{flexDirection: 'row'}}>
-                                <Icon
-                                  name={'save'}
-                                  color={Colors.INBLACK}
-                                  size={increaseIconSize(
-                                    IconSizes.VERYSMALL,
-                                    iconSize,
-                                  )}
-                                  style={styles.IconStyle}
+                                <Image
+                                  style={{
+                                    height: increaseIconSize(16, iconSize),
+                                    width: increaseIconSize(16, iconSize),
+                                    marginTop: 1,
+                                    marginRight: 3,
+                                  }}
+                                  source={require('../../assets/Images/filerromdoc.png')}
                                 />
                                 <Text
                                   style={{
@@ -466,137 +442,24 @@ const MemoryBoardModalPreview = ({
                                     fontFamily: FontsFamily.SOFIAPRO,
                                     color: Colors.black3,
                                   }}>
-                                  {'save'}
+                                  {'Open Work Order'}
                                 </Text>
                               </View>
                             </TouchableOpacity>
-                          </View>
-                        </View>
-                      </View>
-                    </View>
-                  )}
-                </View>
+                          )}
+                          {/* )} */}
 
-                <View style={styles.settingstxtView}>
-                  {preview?.type === 'WORKFLOW' ? (
-                    <View style={{flex: 1}}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                        }}>
-                        <View style={{flexDirection: 'row'}}>
-                          <View>
-                            <Text
-                              style={styles.headertext(fontSize)}
-                              numberOfLines={1}>
-                              {preview?.workflow_name
-                                ? preview?.workflow_name
-                                : preview?.label}
-                            </Text>
-                          </View>
-                          {/* <View style={{marginLeft: 5}}>
-                            <Text style={styles.headertextid(fontSize)}>
-                              #
-                              {mBoardProps.sono
-                                ? mBoardProps.sono
-                                : preview?.work_order_id}
-                            </Text>
-                          </View> */}
-                        </View>
-
-                        <View>
-                          <TouchableOpacity onPress={handleCancelButton}>
-                            <CustomIcon
-                              imageUrl={CloseImg}
-                              imageStyle={styles.closeImg(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                      <View>
-                        <View>
-                          <Text
-                            style={{
-                              marginRight: 10,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              letterSpacing: LettersSpacing.NORMAL,
-                              color: Colors.Icon_black,
-                            }}
-                            numberOfLines={1}>
-                            Description :{' '}
-                            {preview?.desc
-                              ? preview?.desc
-                              : preview?.description}
-                          </Text>
-                        </View>
-
-                        <View style={styles.memorywocontainer}>
-                          <View>
-                            <TextInput
-                              multiline={true}
-                              placeholder="Please enter description."
-                              value={description}
-                              onChangeText={handleChange}
-                              editable={true}
-                              style={{marginTop: -10}}
-                            />
-                          </View>
-                        </View>
-
-                        <View style={styles.removebtnView}>
                           <TouchableOpacity
-                            onPress={() =>
-                              handlePress(
-                                mBoardProps.sono
-                                  ? mBoardProps.sono
-                                  : preview?.work_order_id,
-
-                                preview?.recent_view_id
-                                  ? preview?.recent_view_id
-                                  : memoryBoardNote?.recent_view_id,
-                              )
-                            }
-                            style={styles.secondbtn3}>
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                              }}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
-                                  marginRight: 3,
-                                }}
-                                source={require('../../assets/Images/MBoardimg.png')}
+                            style={styles.firstBtn}
+                            // onPress={ModalVisible}
+                            disabled={loading}
+                            onPress={() => editmbnote(memoryBoardNote)}>
+                            {loading ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={Colors.blue7}
                               />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
-                                }}>
-                                {'Remove from Memory Board'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View>
-                          <View style={styles.btnsView}>
-                            <TouchableOpacity
-                              style={styles.firstBtn}
-                              onPress={() => editmbnote(memoryBoardNote)}
-                              // onPress={ModalVisible}
-                            >
+                            ) : (
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
                                   name={'save'}
@@ -619,185 +482,348 @@ const MemoryBoardModalPreview = ({
                                   {'Save'}
                                 </Text>
                               </View>
-                            </TouchableOpacity>
-                            {workflowpreview === true ? (
-                              ''
-                            ) : (
-                              <TouchableOpacity
-                                style={styles.secondbtn}
-                                onPress={() => {
-                                  handleCancelButton();
-                                  SubNavigation({
-                                    to: TOP_TABS_NAVIGATION,
-                                    params: {
-                                      sono: preview?.work_order_id,
-                                      interfacenumber:
-                                        preview?.interface_number,
-                                      custNo: preview?.customer_id,
-                                      customerName: preview?.customer_name,
-                                      customerDesc: preview?.desc,
-                                      jobStatus: preview?.status,
-                                      cookies: '',
-                                      attachment: '',
-                                      woObject: '',
-                                      screen: WORK_FLOW,
-                                    },
-
-                                    navigation: navigation,
-                                  });
-                                }}>
-                                <View style={{flexDirection: 'row'}}>
-                                  <Image
-                                    style={{
-                                      height: increaseIconSize(20, iconSize),
-                                      width: increaseIconSize(20, iconSize),
-
-                                      marginRight: 3,
-                                    }}
-                                    source={require('../../assets/Images/filledEqpt.png')}
-                                  />
-                                  <Text
-                                    style={{
-                                      fontSize: increaseFontSize(
-                                        FontsValues.SEMISMALL13,
-                                        fontSize,
-                                      ),
-                                      fontFamily: FontsFamily.SOFIAPRO,
-                                      color: Colors.black3,
-                                    }}>
-                                    {'Open WorkFlow'}
-                                  </Text>
-                                </View>
-                              </TouchableOpacity>
                             )}
-                          </View>
+                          </TouchableOpacity>
                         </View>
                       </View>
                     </View>
-                  ) : (
-                    ''
-                  )}
-                </View>
+                  </View>
+                )}
+                {/* </View> */}
 
-                <View style={styles.settingstxtView}>
-                  {preview?.type === 'EQUIPMENT' && (
-                    <View style={{flex: 1}}>
-                      <View
+                {preview?.type === 'WORKFLOW' && (
+                  <View
+                    style={{
+                      borderWidth: 1,
+                      height: isKeyboardVisible ? '80%' : '65%',
+                      backgroundColor: 'white',
+                      padding: 10,
+                      borderRadius: 5,
+                      width: '96%',
+                      minHeight:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 35) / 100
+                          : '40%',
+                    }}>
+                    <View style={styles.settingstxtView}>
+                      <View style={{flexDirection: 'row'}}>
+                        <Text
+                          style={styles.headertext(fontSize)}
+                          numberOfLines={1}>
+                          {preview?.workflow_name
+                            ? preview?.workflow_name
+                            : preview?.label}
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity onPress={handleCancelButton}>
+                        <CustomIcon
+                          imageUrl={CloseImg}
+                          imageStyle={styles.closeImg(iconSize)}
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    <View>
+                      <Text
                         style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                        }}>
-                        <View style={{flexDirection: 'row'}}>
-                          <View>
-                            <Text style={styles.headertext(fontSize)}>
-                              {preview?.equipment_type}
-                            </Text>
-                          </View>
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}
+                        numberOfLines={1}>
+                        Description :{' '}
+                        {preview?.desc ? preview?.desc : preview?.description}
+                      </Text>
+                    </View>
 
-                          <View style={{marginLeft: 5}}>
-                            <Text
-                              style={styles.headertextid(fontSize)}
-                              numberOfLines={1}>
-                              /{' '}
-                              {preview?.manufacturer?.manufacturer_name
-                                ? preview?.manufacturer?.manufacturer_name
-                                : preview?.manufacturer_code}
-                            </Text>
-                          </View>
-                        </View>
+                    <View style={styles.memorycontainer}>
+                      <View>
+                        <TextInput
+                          multiline
+                          placeholder="Please enter description."
+                          value={description}
+                          onChangeText={handleChange}
+                          style={{
+                            paddingLeft: 10, // Adjust the value as needed
+                          }}
+                          editable={true}
+                        />
+                        {/* {descriptionError && (
+                      <Text style={{color: 'red'}}>
+                        Description exceeds 200 characters.
+                      </Text>
+                    )} */}
+                      </View>
+                    </View>
 
-                        <View>
-                          <TouchableOpacity onPress={handleCancelButton}>
-                            <CustomIcon
-                              imageUrl={CloseImg}
-                              imageStyle={styles.closeImg(iconSize)}
+                    <View>
+                      <View style={styles.removebtnView}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            handlePress(
+                              mBoardProps.sono
+                                ? mBoardProps.sono
+                                : preview?.work_order_id,
+
+                              preview?.recent_view_id
+                                ? preview?.recent_view_id
+                                : memoryBoardNote?.recent_view_id,
+                            )
+                          }
+                          style={styles.secondbtn3}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                            }}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
                             />
-                          </TouchableOpacity>
-                        </View>
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
                       </View>
 
                       <View>
-                        <View>
-                          <Text
-                            style={{
-                              marginRight: 10,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              letterSpacing: LettersSpacing.NORMAL,
-                              color: Colors.Icon_black,
-                            }}>
-                            Model # : {preview?.model_number}
-                          </Text>
-                          <Text
-                            style={{
-                              marginRight: 10,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                              fontSize: increaseFontSize(
-                                FontsValues.SMALL,
-                                fontSize,
-                              ),
-                              letterSpacing: LettersSpacing.NORMAL,
-                              color: Colors.Icon_black,
-                            }}>
-                            Serial # : {preview?.serial_number}
-                          </Text>
-                        </View>
-
-                        <View style={styles.memorycontainereqpttt}>
-                          <TextInput
-                            multiline={true}
-                            placeholder="Please enter description."
-                            value={description}
-                            editable={true}
-                            onChangeText={handleChange}
-                            style={{marginTop: -10}}
-                          />
-                        </View>
-
-                        <View style={styles.removebtnView}>
-                          <TouchableOpacity
-                            onPress={() =>
-                              handlePress(
-                                mBoardProps?.sono,
-                                preview?.recent_view_id
-                                  ? preview?.recent_view_id
-                                  : memoryBoardNote?.recent_view_id,
-                              )
-                            }
-                            style={styles.secondbtn3}>
-                            <View style={{flexDirection: 'row'}}>
-                              <Image
-                                style={{
-                                  height: increaseIconSize(16, iconSize),
-                                  width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
-                                  marginRight: 3,
-                                }}
-                                source={require('../../assets/Images/MBoardimg.png')}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: increaseFontSize(
-                                    FontsValues.SEMISMALL13,
-                                    fontSize,
-                                  ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
-                                }}>
-                                {'Remove from Memory Board'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-
                         <View style={styles.btnsView}>
                           <TouchableOpacity
                             style={styles.firstBtn}
+                            onPress={() => editmbnote(memoryBoardNote)}
                             // onPress={ModalVisible}
-                            onPress={() => editmbnote(memoryBoardNote)}>
+                          >
+                            {loading ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={Colors.blue7}
+                              />
+                            ) : (
+                              <View style={{flexDirection: 'row'}}>
+                                <Icon
+                                  name={'save'}
+                                  color={Colors.INBLACK}
+                                  size={increaseIconSize(
+                                    IconSizes.VERYSMALL,
+                                    iconSize,
+                                  )}
+                                  style={styles.IconStyle}
+                                />
+                                <Text
+                                  style={{
+                                    fontSize: increaseFontSize(
+                                      FontsValues.SEMISMALL13,
+                                      fontSize,
+                                    ),
+                                    fontFamily: FontsFamily.SOFIAPRO,
+                                    color: Colors.black3,
+                                  }}>
+                                  {'Save'}
+                                </Text>
+                              </View>
+                            )}
+                          </TouchableOpacity>
+                          {workflowpreview === true ? (
+                            ''
+                          ) : (
+                            <TouchableOpacity
+                              style={styles.secondbtn}
+                              onPress={() => {
+                                handleCancelButton();
+                                SubNavigation({
+                                  to: TOP_TABS_NAVIGATION,
+                                  params: {
+                                    sono: preview?.work_order_id,
+                                    interfacenumber: preview?.interface_number,
+                                    custNo: preview?.customer_id,
+                                    customerName: preview?.customer_name,
+                                    customerDesc: preview?.desc,
+                                    jobStatus: preview?.status,
+                                    cookies: '',
+                                    attachment: '',
+                                    woObject: '',
+                                    screen: WORK_FLOW,
+                                  },
+
+                                  navigation: navigation,
+                                });
+                              }}>
+                              <View style={{flexDirection: 'row'}}>
+                                <Image
+                                  style={{
+                                    height: increaseIconSize(20, iconSize),
+                                    width: increaseIconSize(20, iconSize),
+
+                                    marginRight: 3,
+                                  }}
+                                  source={require('../../assets/Images/filledEqpt.png')}
+                                />
+                                <Text
+                                  style={{
+                                    fontSize: increaseFontSize(
+                                      FontsValues.SEMISMALL13,
+                                      fontSize,
+                                    ),
+                                    fontFamily: FontsFamily.SOFIAPRO,
+                                    color: Colors.black3,
+                                  }}>
+                                  {'Open WorkFlow'}
+                                </Text>
+                              </View>
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {preview?.type === 'EQUIPMENT' && (
+                  <View
+                    style={{
+                      borderWidth: 1,
+                      height: isKeyboardVisible ? '85%' : '67%',
+                      backgroundColor: 'white',
+                      padding: 10,
+                      borderRadius: 5,
+                      width: '96%',
+                      minHeight:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 40) / 100
+                          : '40%',
+                    }}>
+                    <View style={styles.settingstxtView}>
+                      <View>
+                        <Text
+                          style={styles.headertextid(fontSize)}
+                          numberOfLines={1}>
+                          {' '}
+                          {preview?.equipment_type}/
+                          {preview?.manufacturer?.manufacturer_name
+                            ? preview?.manufacturer?.manufacturer_name
+                            : preview?.manufacturer_code}
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity onPress={handleCancelButton}>
+                        <CustomIcon
+                          imageUrl={CloseImg}
+                          imageStyle={styles.closeImg(iconSize)}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    <View style={{paddingHorizontal: 3}}>
+                      <Text
+                        style={{
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}>
+                        Model # : {preview?.model_number}
+                      </Text>
+                      <Text
+                        style={{
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}>
+                        Serial # : {preview?.serial_number}
+                      </Text>
+                    </View>
+                    <View style={styles.memorycontainer}>
+                      <View>
+                        <View>
+                          <TextInput
+                            multiline
+                            placeholder="Please enter description."
+                            value={description}
+                            onChangeText={handleChange}
+                            style={{
+                              paddingLeft: 10,
+                              // Adjust the value as needed
+                            }}
+                            editable={true}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                    <View style={{flex: 1}}>
+                      <View style={styles.removebtnView}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            handlePress(
+                              mBoardProps?.sono,
+                              preview?.recent_view_id
+                                ? preview?.recent_view_id
+                                : memoryBoardNote?.recent_view_id,
+                            )
+                          }
+                          style={styles.secondbtn3}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.btnsView}>
+                        <TouchableOpacity
+                          style={styles.firstBtn}
+                          // onPress={ModalVisible}
+                          onPress={() => editmbnote(memoryBoardNote)}>
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
                             <View style={{flexDirection: 'row'}}>
                               <Icon
                                 name={'save'}
@@ -820,13 +846,202 @@ const MemoryBoardModalPreview = ({
                                 {'Save'}
                               </Text>
                             </View>
+                          )}
+                        </TouchableOpacity>
+
+                        {eqptinfo === true ? null : (
+                          <TouchableOpacity
+                            onPress={() => {
+                              navigation.navigate(
+                                Strings.TOP_EQUIP_TABS_NAVIGATION,
+                                {
+                                  screen: Strings.EQUIPMENT_INFO,
+                                  params: {
+                                    equipmentName: preview?.equipment_name,
+                                    equipmentId: preview?.equipment_id,
+                                    id: preview?.equipment_id,
+                                    equipObj: preview,
+                                    editable: false,
+                                    route: route,
+                                    custnum: preview?.customer_id,
+                                    sono: mBoardProps?.sono,
+                                    mBoardProps,
+                                    status: 'To Do',
+                                    pageName: route?.params?.pageName,
+                                    interfacenumber:
+                                      mBoardProps?.interfacenumber,
+                                    customerDesc: mBoardProps?.customerDesc,
+                                    custName: mBoardProps?.customerName,
+                                    WoData: mBoardProps?.WoData,
+                                  },
+                                },
+                              );
+
+                              handleCancelButton();
+                            }}
+                            style={styles.secondbtn}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Image
+                                style={{
+                                  height: increaseIconSize(16, iconSize),
+                                  width: increaseIconSize(16, iconSize),
+                                  marginTop: 1,
+                                  marginRight: 3,
+                                }}
+                                source={require('../../assets/Images/inkedEqpt.png')}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: Colors.black3,
+                                }}>
+                                {'Open Equipment'}
+                              </Text>
+                            </View>
                           </TouchableOpacity>
-                          {/* <TouchableOpacity
-                            style={styles.firstBtn}
-                            onPress={ModalVisible}>
+                        )}
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {preview?.type === 'CUSTOMER' && (
+                  <View
+                    style={{
+                      height: isKeyboardVisible ? '85%' : '67%',
+                      backgroundColor: 'white',
+                      borderWidth: 1,
+                      padding: 10,
+                      borderRadius: 5,
+                      width: '96%',
+                      minHeight:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 40) / 100
+                          : '40%',
+                    }}>
+                    <View style={styles.settingstxtView}>
+                      <View style={{flexDirection: 'row'}}>
+                        <Text style={styles.headertext(fontSize)}>
+                          {preview?.customer_name
+                            ? preview?.customer_name
+                            : preview?.name}
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity onPress={handleCancelButton}>
+                        <CustomIcon
+                          imageUrl={CloseImg}
+                          imageStyle={styles.closeImg(iconSize)}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    <View>
+                      <Text
+                        style={{
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}>
+                        Customer # : {preview?.reference_id}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          marginRight: 10,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
+                          letterSpacing: LettersSpacing.NORMAL,
+                          color: Colors.Icon_black,
+                        }}>
+                        Address # : {preview?.address}
+                      </Text>
+                    </View>
+
+                    <View style={styles.memorycontainer}>
+                      <View>
+                        <TextInput
+                          multiline
+                          placeholder="Please enter description."
+                          value={description}
+                          onChangeText={handleChange}
+                          style={{
+                            paddingLeft: 10, // Adjust the value as needed
+                          }}
+                          editable={true}
+                        />
+                        {/* {descriptionError && (
+                      <Text style={{color: 'red'}}>
+                        Description exceeds 200 characters.
+                      </Text>
+                    )} */}
+                      </View>
+                    </View>
+
+                    <View>
+                      <View style={styles.removebtnView}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            handlePress(
+                              mBoardProps?.sono
+                                ? mBoardProps?.sono
+                                : mBoardProps.wonumb,
+                              preview?.recent_view_id
+                                ? preview?.recent_view_id
+                                : memoryBoardNote?.recent_view_id,
+                            )
+                          }
+                          style={styles.secondbtn3}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.btnsView}>
+                        <TouchableOpacity
+                          style={styles.firstBtn}
+                          // onPress={ModalVisible}
+                          onPress={() => editmbnote(memoryBoardNote)}>
+                          {loading ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={Colors.blue7}
+                            />
+                          ) : (
                             <View style={{flexDirection: 'row'}}>
                               <Icon
-                                name={'close'}
+                                name={'save'}
                                 color={Colors.INBLACK}
                                 size={increaseIconSize(
                                   IconSizes.VERYSMALL,
@@ -843,288 +1058,55 @@ const MemoryBoardModalPreview = ({
                                   fontFamily: FontsFamily.SOFIAPRO,
                                   color: Colors.black3,
                                 }}>
-                                {'Close'}
+                                {'Save'}
                               </Text>
                             </View>
-                          </TouchableOpacity> */}
-
-                          {eqptinfo === true ? null : (
-                            <TouchableOpacity
-                              onPress={() => {
-                                navigation.navigate(
-                                  Strings.TOP_EQUIP_TABS_NAVIGATION,
-                                  {
-                                    screen: Strings.EQUIPMENT_INFO,
-                                    params: {
-                                      equipmentName: preview?.equipment_name,
-                                      equipmentId: preview?.equipment_id,
-                                      id: preview?.equipment_id,
-                                      equipObj: preview,
-                                      editable: false,
-                                      route: route,
-                                      custnum: preview?.customer_id,
-                                      sono: mBoardProps?.sono,
-                                      mBoardProps,
-                                      status: 'To Do',
-                                      pageName: route?.params?.pageName,
-                                      interfacenumber:
-                                        mBoardProps?.interfacenumber,
-                                      customerDesc: mBoardProps?.customerDesc,
-                                      custName: mBoardProps?.customerName,
-                                      WoData: mBoardProps?.WoData,
-                                    },
-                                  },
-                                );
-                                // if (route?.params?.screen !== 'INFO_CUSTOMER') {
-                                // navigation.navigate(
-                                //   Strings.TOP_EQUIP_TABS_NAVIGATION,
-                                //   {
-                                //     screen: Strings.EQUIPMENT_INFO,
-                                //     params: {
-                                //       equipmentName: preview?.equipment_name,
-                                //       equipmentId: preview?.equipment_id,
-                                //       id: preview?.equipment_id,
-                                //       equipObj: preview,
-                                //       editable: false,
-                                //       custnum: preview?.customer_id,
-                                //       sono: mBoardProps?.sono,
-                                //       mBoardProps,
-                                //       status: 'To Do',
-                                //       pageName: pageName,
-                                //     },
-                                //   },
-                                // );
-                                // }
-                                handleCancelButton();
-                              }}
-                              style={styles.secondbtn}>
-                              <View style={{flexDirection: 'row'}}>
-                                <Image
-                                  style={{
-                                    height: increaseIconSize(16, iconSize),
-                                    width: increaseIconSize(16, iconSize),
-                                    marginTop: 1,
-                                    marginRight: 3,
-                                  }}
-                                  source={require('../../assets/Images/inkedEqpt.png')}
-                                />
-                                <Text
-                                  style={{
-                                    fontSize: increaseFontSize(
-                                      FontsValues.SEMISMALL13,
-                                      fontSize,
-                                    ),
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: Colors.black3,
-                                  }}>
-                                  {'Open Equipment'}
-                                </Text>
-                              </View>
-                            </TouchableOpacity>
                           )}
-                        </View>
-                      </View>
-                    </View>
-                  )}
-                </View>
-
-                <View style={styles.settingstxtView}>
-                  {preview?.type === 'CUSTOMER' ? (
-                    <View style={{flex: 1}}>
-                      <View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                          }}>
-                          <View style={{flexDirection: 'row'}}>
-                            <View>
-                              <Text style={styles.headertext(fontSize)}>
-                                {preview?.customer_name
-                                  ? preview?.customer_name
-                                  : preview?.name}
+                        </TouchableOpacity>
+                        {custtype === true ? (
+                          ''
+                        ) : (
+                          <TouchableOpacity
+                            onPress={() => {
+                              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                                screen: 'INFO_CUSTOMER',
+                                custItem: preview?.reference_id,
+                                wonum: preview?.work_order_id,
+                                status: 'To Do',
+                                interfacenumber: preview?.work_order_id,
+                                custName: preview?.customer_name,
+                              });
+                              handleCancelButton();
+                            }}
+                            style={styles.secondbtn}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Image
+                                style={{
+                                  height: increaseIconSize(16, iconSize),
+                                  width: increaseIconSize(16, iconSize),
+                                  marginTop: 1,
+                                  marginRight: 3,
+                                }}
+                                source={require('../../assets/Images/Userimg.png')}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPRO,
+                                  color: Colors.black3,
+                                }}>
+                                {'Open Customer'}
                               </Text>
                             </View>
-
-                            {/* <View style={{marginLeft: 5}}>
-                                <Text style={styles.headertextid(fontSize)}>
-                                  /{' '}
-                                  {preview?.manufacturer?.manufacturer_name
-                                    ? preview?.manufacturer?.manufacturer_name
-                                    : preview?.manufacturer_code}
-                                </Text>
-                              </View> */}
-                          </View>
-
-                          <View>
-                            <TouchableOpacity onPress={handleCancelButton}>
-                              <CustomIcon
-                                imageUrl={CloseImg}
-                                imageStyle={styles.closeImg(iconSize)}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-
-                        <View>
-                          <View>
-                            <Text
-                              style={{
-                                marginRight: 10,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                                letterSpacing: LettersSpacing.NORMAL,
-                                color: Colors.Icon_black,
-                              }}>
-                              Customer # : {preview?.reference_id}
-                            </Text>
-                            <Text
-                              numberOfLines={1}
-                              style={{
-                                marginRight: 10,
-                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALL,
-                                  fontSize,
-                                ),
-                                letterSpacing: LettersSpacing.NORMAL,
-                                color: Colors.Icon_black,
-                              }}>
-                              Address # : {preview?.address}
-                            </Text>
-                          </View>
-
-                          <View style={styles.memorycontainereqpttt}>
-                            <TextInput
-                              multiline={true}
-                              placeholder="Please enter description."
-                              value={description}
-                              editable={true}
-                              onChangeText={handleChange}
-                              style={{marginTop: -10}}
-                            />
-                          </View>
-
-                          <View style={styles.removebtnView}>
-                            <TouchableOpacity
-                              onPress={() =>
-                                handlePress(
-                                  mBoardProps?.sono
-                                    ? mBoardProps?.sono
-                                    : mBoardProps.wonumb,
-                                  preview?.recent_view_id
-                                    ? preview?.recent_view_id
-                                    : memoryBoardNote?.recent_view_id,
-                                )
-                              }
-                              style={styles.secondbtn3}>
-                              <View style={{flexDirection: 'row'}}>
-                                <Image
-                                  style={{
-                                    height: increaseIconSize(16, iconSize),
-                                    width: increaseIconSize(16, iconSize),
-                                    marginTop: 1,
-                                    marginRight: 3,
-                                  }}
-                                  source={require('../../assets/Images/MBoardimg.png')}
-                                />
-                                <Text
-                                  style={{
-                                    fontSize: increaseFontSize(
-                                      FontsValues.SEMISMALL13,
-                                      fontSize,
-                                    ),
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: Colors.black3,
-                                  }}>
-                                  {'Remove from Memory Board'}
-                                </Text>
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-
-                          <View style={styles.btnsView}>
-                            <TouchableOpacity
-                              style={styles.firstBtn}
-                              // onPress={ModalVisible}
-                              onPress={() => editmbnote(memoryBoardNote)}>
-                              <View style={{flexDirection: 'row'}}>
-                                <Icon
-                                  name={'save'}
-                                  color={Colors.INBLACK}
-                                  size={increaseIconSize(
-                                    IconSizes.VERYSMALL,
-                                    iconSize,
-                                  )}
-                                  style={styles.IconStyle}
-                                />
-                                <Text
-                                  style={{
-                                    fontSize: increaseFontSize(
-                                      FontsValues.SEMISMALL13,
-                                      fontSize,
-                                    ),
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: Colors.black3,
-                                  }}>
-                                  {'Save'}
-                                </Text>
-                              </View>
-                            </TouchableOpacity>
-                            {custtype === true ? (
-                              ''
-                            ) : (
-                              <TouchableOpacity
-                                onPress={() => {
-                                  navigation.navigate(
-                                    'TOP_CUST_TABS_NAVIGATION',
-                                    {
-                                      screen: 'INFO_CUSTOMER',
-                                      custItem: preview?.reference_id,
-                                      wonum: preview?.work_order_id,
-                                      status: 'To Do',
-                                      interfacenumber: preview?.work_order_id,
-                                      custName: preview?.customer_name,
-                                    },
-                                  );
-                                  handleCancelButton();
-                                }}
-                                style={styles.secondbtn}>
-                                <View style={{flexDirection: 'row'}}>
-                                  <Image
-                                    style={{
-                                      height: increaseIconSize(16, iconSize),
-                                      width: increaseIconSize(16, iconSize),
-                                      marginTop: 1,
-                                      marginRight: 3,
-                                    }}
-                                    source={require('../../assets/Images/Userimg.png')}
-                                  />
-                                  <Text
-                                    style={{
-                                      fontSize: increaseFontSize(
-                                        FontsValues.SEMISMALL13,
-                                        fontSize,
-                                      ),
-                                      fontFamily: FontsFamily.SOFIAPRO,
-                                      color: Colors.black3,
-                                    }}>
-                                    {'Open Customer'}
-                                  </Text>
-                                </View>
-                              </TouchableOpacity>
-                            )}
-                          </View>
-                        </View>
+                          </TouchableOpacity>
+                        )}
                       </View>
                     </View>
-                  ) : (
-                    ''
-                  )}
-                </View>
+                  </View>
+                )}
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -1142,7 +1124,8 @@ const styles = StyleSheet.create({
         ? (WINDOWHEIGHT * 49) / 100
         : WINDOWHEIGHT,
     width: '100%',
-    backgroundColor: Colors.modalbgColor,
+    flex: 1,
+    backgroundColor: Colors.searchbgColor,
   }),
   errorBorder: {
     borderColor: 'red',
@@ -1169,8 +1152,8 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '90%' : '42%',
-    width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
+    height: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+    width: orientation === Varaitions.LANDSCAPE ? '60%' : '100%',
     paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: 14,
@@ -1181,6 +1164,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
   },
 
   memorycontainer: {
@@ -1189,20 +1173,21 @@ const styles = StyleSheet.create({
     borderColor: 'gray',
     borderRadius: 8,
     marginTop: 5,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: 'green',
     // padding: 8,
-    height: '58%',
+    height: '50%',
+    minWidth: '96%',
   },
 
   memorywocontainer: {
-    // flex: 1,
+    flex: 1,
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
     // padding: 8,
-    height: '61%',
+    height: 'auto',
   },
 
   memorycontainereqpttt: {
@@ -1230,7 +1215,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    // width: WINDOWWIDTH,
+    width: '89%',
+    alignSelf: 'center',
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,

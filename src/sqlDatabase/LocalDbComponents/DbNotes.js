@@ -316,7 +316,6 @@ export const getnotesDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
-console.log(work_order_step_id,"NotesObj999t")
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -330,7 +329,7 @@ console.log(work_order_step_id,"NotesObj999t")
             }
 
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
-console.log(NotesObj,"NotesObj999t")
+
             resolve(NotesObj); // Assuming resolve and reject are available in the scope
           },
           (tx, error) => {
