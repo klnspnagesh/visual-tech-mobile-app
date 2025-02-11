@@ -72,3 +72,29 @@ const CheckPermissions = callback => {
 };
 
 export default CheckPermissions;
+
+
+
+export const requestPhotoLibraryPermission = async () => {
+  try {
+    // On iOS, request permissions for both PHOTO_LIBRARY and MEDIA_LIBRARY
+    if (Platform.OS === 'ios') {
+      const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+      const mediaResult = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
+
+      if (result === RESULTS.GRANTED || mediaResult === RESULTS.GRANTED) {
+        console.log('Permission granted to access library');
+      } else {
+        console.log('Permission denied to access photo library');
+        Alert.alert(
+          'Permission Denied',
+          'You need to grant access to the photo library for this feature to work.',
+          [{ text: 'OK' }]
+        );
+      }
+    }
+
+  } catch (error) {
+    console.error('Error requesting permission: ', error);
+  }
+};
