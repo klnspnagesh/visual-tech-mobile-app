@@ -119,6 +119,7 @@ const WoListAttachments = ({
     } catch (error) {}
   };
   const getAttachementsFromLocalDB = work_order_id => {
+    console.log(typeof work_order_id, 'lineasdlh');
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -153,7 +154,7 @@ const WoListAttachments = ({
               });
               // attachments.push(results.rows.item(i)); // Push each row into array
             }
-
+            console.log(attachments, 'lineaksdjhas');
             setWOAttachments(attachments);
             resolve(attachments); // Return the array
           },
@@ -166,9 +167,13 @@ const WoListAttachments = ({
     });
   };
   const showPdfFun = async (AttachObj, index) => {
+    console.log(AttachObj, 'linetesrt');
     const attacahList = await getAttachementsFromLocalDB(
-      AttachObj?.work_order_id,
+      AttachObj?.work_order_id
+        ? AttachObj?.work_order_id
+        : AttachObj?.workorder_id,
     );
+    console.log(attacahList, 'linedsdstesrt');
     if (AttachObj?.file_type.includes(PICK_MEDIA.IMAGE)) {
       setImageModalVisible(true);
       setImageindex(index);
