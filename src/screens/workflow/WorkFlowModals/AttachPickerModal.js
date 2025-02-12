@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Modal,
@@ -41,6 +41,7 @@ import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import CheckPermissions from '../../../components/organisms/CheckPermissions';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
 // import Loginstyles from '../../login/LoginStyles';
@@ -251,6 +252,12 @@ const AttachPickerModal = ({
       // }
     } catch (error) {}
   };
+
+  useEffect(() => {
+    if (handleAttachPickerCloseModal) {
+      CheckPermissions(() => {});
+    }
+  }, [handleAttachPickerCloseModal]);
 
   return (
     <View>

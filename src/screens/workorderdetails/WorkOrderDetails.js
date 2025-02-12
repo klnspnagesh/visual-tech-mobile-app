@@ -676,6 +676,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  const convertUtcToLocalDate = utcDate => {
+    const utcMoment = moment.utc(utcDate);
+    const localMoment = utcMoment.local();
+    return localMoment.format('MM/DD/YY');
+  };
+
   function mapSourceToTarget(sourceObj) {
     const noteData = sourceObj.data.note;
     const targetObj = {
@@ -857,7 +863,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {moment(woScheduledDate?.scheduled).format('MM/DD/YY')}
+                    {convertUtcToLocalDate(woScheduledDate?.scheduled)}
                   </Text>
                 </View>
               </View>
@@ -877,7 +883,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                   <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                      {moment
+                        .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                        .local()
                         .format('h:mm A')
                         .replace(':00', '')}
                     </Text>

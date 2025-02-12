@@ -227,6 +227,12 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
+  const convertUtcToLocalDate = utcDate => {
+    const utcMoment = moment.utc(utcDate);
+    const localMoment = utcMoment.local();
+    return localMoment.format('MM/DD/YYYY');
+  };
+
   const shareOptionModalFun = async item => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
@@ -408,10 +414,9 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                    text={moment(
-                      item?.Technician[0]?.scheduled_time,
-                      'HH:mm:ss',
-                    )
+                    text={moment
+                      .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                      .local()
                       .format('h:mm A')
                       .replace(':00', '')}
                   />
@@ -421,10 +426,7 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={woScheduledDate?.scheduled}
-                    text={moment(
-                      item?.Technician[0]?.scheduled,
-                      'YYYY-MM-DD',
-                    ).format('MM/DD/YYYY')}
+                    text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
                     // text={moment(
                     //   woScheduledDate?.scheduled,
                     //   'YYYY-MM-DD',
