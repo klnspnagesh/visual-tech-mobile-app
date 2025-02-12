@@ -2,13 +2,16 @@ import {Alert} from 'react-native';
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {CONTENT_TYPE, ContentTypes} from '../../utils/constants';
 
-export const checkStepRules = (
+export const checkStepRules = ({
   item,
   flag,
   replaceWorkflowStep,
   it,
   autoCheck,
-) => {
+  isConnected,
+}) => {
+  console.log(isConnected,"checkStepRulesisConnected999t")
+  console.log(item,"checkStepRulesitem999t")
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
@@ -28,8 +31,8 @@ export const checkStepRules = (
     item.step_required &&
     (item.note_required === 1
       ? item.notes.workorder_workflow_step_notes.length > 0
-      : true) &&
-    (item.image_required === 1 ? item.attachment_list.length > 0 : true) &&
+      : item.notes.workorder_workflow_step_notes.length > 0) &&
+    (item.image_required === 1 ? item.attachment_list.length > 0 : item.attachment_list.length > 0) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== null) ||
       (item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
@@ -88,10 +91,10 @@ export const checkStepRules = (
     return true;
   } else if (
     !item.step_required &&
-    (item?.note_required
+    (item?.note_required === 1
       ? item?.notes.workorder_workflow_step_notes?.length > 0
-      : true) &&
-    (item.image_required ? item.attachment_list.length > 0 : true) &&
+      : item?.notes.workorder_workflow_step_notes?.length > 0) &&
+    (item.image_required === 1 ? item.attachment_list.length > 0 : item.attachment_list.length > 0 ) &&
     (item.type === ContentTypes.NUMERIC ||
       item.type === ContentTypes.CREATEEQUIPMENT ||
       item.type === ContentTypes.CONTENT_TYPE ||

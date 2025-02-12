@@ -293,7 +293,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      Alert.alert('Error creating work order. Please try again.');
+      console.log(customerContact?.contact_id, 'jbjhbjhbh');
+      if (customerContact?.contact_id === undefined) {
+        Alert.alert('Contact is required');
+      } else {
+        Alert.alert(error.message);
+      }
     }
   };
 
@@ -826,7 +831,7 @@ WHERE wo.work_order_id = ?`,
 
     if (Errormsg > 0) {
       setSpinnerSave(false);
-      return;
+      return Errormsg;
     } else {
       const res = await CreateWoFun();
       saveFlagForTabRender(true);

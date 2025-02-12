@@ -92,6 +92,7 @@ import {useUuid, Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../../components/atoms/useIsConnected';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -197,6 +198,8 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
+  
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -950,11 +953,12 @@ const WorkFlow = ({
   //   fetchData();
   // }, [sono]);
 
+
   function areAllRequiredStepsCompleted(workflow) {
     // workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
-      step => !step.step_required || checkStepRules(step),
+      step => !step.step_required ||  checkStepRules({item:step , isConnected:isConnected}),
     );
   }
 

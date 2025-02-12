@@ -66,6 +66,19 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
+
+      await updateDependcyEndPointsNotes(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
+
+      await updateDependcyEndPointsStepComplete(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
+
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -435,183 +448,393 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   });
 };
 
+// const updateDependcyEndPoints = async (clientUuid, serverId) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
+//         [],
+//         async (_, {rows}) => {
+//           const data = await rows.raw();
+
+//           const updatePromises = []; // Store promises for updates
+//           for (let transData of data) {
+//             let requestUrl;
+//             let clientId = transData?.client_id;
+//             let transaction_data;
+
+//             if (transData?.table_name === 'equipment') {
+//               requestUrl = transData?.request_uri?.replace(
+//                 clientUuid,
+//                 serverId,
+//               );
+//               clientId = transData?.client_id;
+//               transaction_data = transData?.transaction_data;
+//               await updateWorkorderEquipmentWOID(serverId, clientUuid);
+//             } else if (transData?.table_name === 'Notes') {
+//               // requestUrl = transData?.request_uri,
+//               // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
+//               // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
+//               requestUrl = await transData?.request_uri.replace(
+//                 new RegExp(clientUuid, 'g'),
+//                 serverId,
+//               );
+//               clientId = transData?.client_id;
+//               transaction_data = transData?.transaction_data;
+//             } else if (transData?.table_name === 'tags') {
+//               let json = await JSON.parse(transData?.transaction_data);
+//               requestUrl = transData?.request_uri;
+//               if (
+//                 json?.work_order_id === clientUuid &&
+//                 json?.referenceId === clientUuid
+//               ) {
+//                 const UpdataedData = {
+//                     ...json,
+//                     work_order_id: serverId,
+//                     referenceId: serverId,
+//                 };
+//                 transaction_data = JSON.stringify(UpdataedData);
+//               }
+
+//               if (
+//                 json?.work_order_id === clientUuid &&
+//                 json?.referenceType === 30
+//               ) {
+//                 const UpdataedData = {
+//                   ...json,
+//                   work_order_id: serverId,
+//                 };
+//                 transaction_data = JSON.stringify(UpdataedData);
+//               }
+
+//               if (
+//                 json?.work_order_id === clientUuid &&
+//                 json?.referenceType === 11
+//               ) {
+//                 const updatedData = {
+//                   ...json,
+//                   work_order_id: serverId,
+//                 };
+
+//                 transaction_data = JSON.stringify(updatedData);
+//               }
+
+//               if (
+//                 json?.work_order_id === clientUuid &&
+//                 json?.referenceType === 101
+//               ) {
+//                 const updatedData = {
+//                   ...json,
+//                   work_order_id: serverId,
+//                 };
+//                 transaction_data = JSON.stringify(updatedData);
+//                 console.log(transaction_data,"qwerty9876543")
+//               }
+
+//             } else if (transData?.table_name === 'work_order_workflow') {
+//               const TransacData = await JSON.parse(transData?.transaction_data);
+//               clientId = transData?.client_id;
+//               requestUrl = transData?.request_uri;
+//               let UpdatedData;
+//               let UpDatedTransData;
+//               if (TransacData?.data?.workorder_id === clientUuid) {
+//                 UpdatedData = {
+//                   ...TransacData?.data,
+//                   workorder_id: serverId,
+//                 };
+//               }
+//               UpDatedTransData = {
+//                 ...TransacData,
+//                 data: UpdatedData,
+//               };
+//               transaction_data = JSON.stringify(UpDatedTransData);
+//             } else if (transData?.table_name === 'work_order_workflow_steps') {
+//               const TransacData = await JSON.parse(transData?.transaction_data);
+//               clientId = transData?.client_id;
+//               requestUrl = transData?.request_uri;
+//               let UpdatedData;
+//               let UpDatedTransData;
+//               if (TransacData?.data?.work_order_id === clientUuid) {
+//                 UpdatedData = {
+//                   ...TransacData?.data,
+//                   work_order_id: serverId,
+//                 };
+//               }
+//               UpDatedTransData = {
+//                 ...TransacData,
+//                 data: UpdatedData,
+//               };
+//               transaction_data = JSON.stringify(UpDatedTransData);
+//             } else if (transData?.table_name === 'attachment') {
+//               const TransacData = await JSON.parse(transData?.transaction_data);
+
+//               clientId = transData?.client_id;
+//               requestUrl = transData?.request_uri;
+//               let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
+//                 // Check if the value is a string and replace occurrences of clientUuid
+//                 if (typeof TransacData[key] === 'string') {
+//                   acc[key] = TransacData[key].replace(
+//                     new RegExp(clientUuid, 'g'),
+//                     serverId,
+//                   );
+//                 } else {
+//                   // If the value is not a string, keep it unchanged
+//                   acc[key] = TransacData[key];
+//                 }
+//                 return acc;
+//               }, {});
+
+//               transaction_data = JSON.stringify(UpdatedData);
+//             } else if (transData?.table_name === 'step complete') {
+//               const TransacData = await JSON.parse(transData?.transaction_data);
+//               clientId = transData?.client_id;
+//               requestUrl = transData?.request_uri;
+//               let UpdatedData;
+//               let UpDatedTransData;
+//               if (TransacData?.workorder_id === clientUuid) {
+//                 UpdatedData = {
+//                   ...TransacData,
+//                   workorder_id: serverId,
+//                 };
+//               }
+//               console.log(UpdatedData,"stepsiiirr999t")
+//               transaction_data = JSON.stringify(UpdatedData);
+//             } else {
+//               continue;
+//             }
+
+//             if (requestUrl) {
+//               updatePromises.push(
+//                 updatedTransactionListForDependentEndPoint(
+//                   requestUrl,
+//                   clientId,
+//                   transaction_data,
+//                 ),
+//               );
+//             }
+//           }
+
+//           try {
+//             // Wait for all update operations to complete
+//             await Promise.all(updatePromises);
+//             resolve(data);
+//           } catch (error) {
+//             reject(error);
+//           }
+//         },
+//         (_, error) => {
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+// };
+
+
 const updateDependcyEndPoints = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, {rows}) => {
+        async (_, { rows }) => {
           const data = await rows.raw();
-
           const updatePromises = []; // Store promises for updates
+
           for (let transData of data) {
-            let requestUrl;
+            let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
 
-            if (transData?.table_name === 'equipment') {
-              requestUrl = transData?.request_uri?.replace(
-                clientUuid,
-                serverId,
-              );
-              await updateWorkorderEquipmentWOID(serverId, clientUuid);
-            } else if (transData?.table_name === 'Notes') {
-              // requestUrl = transData?.request_uri,
-              // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
-              // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
-              requestUrl = await transData?.request_uri.replace(
-                new RegExp(clientUuid, 'g'),
-                serverId,
-              );
-              clientId = transData?.client_id;
-              transaction_data = transData?.transaction_data;
-            } else if (transData?.table_name === 'tags') {
-              let json = await JSON.parse(transData?.transaction_data);
-              requestUrl = transData?.request_uri;
-              if (
-                json?.work_order_id === clientUuid &&
-                json?.referenceId === clientUuid
-              ) {
-                const UpdataedData = {
-                  ...json,
-                  work_order_id: serverId,
-                  referenceId: serverId,
-                };
-                transaction_data = JSON.stringify(UpdataedData);
-              }
-
-              if (
-                json?.work_order_id === clientUuid &&
-                json?.referenceType === 30
-              ) {
-                const UpdataedData = {
-                  ...json,
-                  work_order_id: serverId,
-                };
-                transaction_data = JSON.stringify(UpdataedData);
-              }
-
-              if (
-                json?.work_order_id === clientUuid &&
-                json?.referenceType === 11
-              ) {
-                const updatedData = {
-                  ...json,
-                  work_order_id: serverId,
-                };
-
-                transaction_data = JSON.stringify(updatedData);
-              }
-
-              if (
-                json?.work_order_id === clientUuid &&
-                json?.referenceType === 101
-              ) {
-                const updatedData = {
-                  ...json,
-                  work_order_id: serverId,
-                };
-                transaction_data = JSON.stringify(updatedData);
-              }
-            } else if (transData?.table_name === 'work_order_workflow') {
-              const TransacData = await JSON.parse(transData?.transaction_data);
-              clientId = transData?.client_id;
-              requestUrl = transData?.request_uri;
-              let UpdatedData;
-              let UpDatedTransData;
-              if (TransacData?.data?.workorder_id === clientUuid) {
-                UpdatedData = {
-                  ...TransacData?.data,
-                  workorder_id: serverId,
-                };
-              }
-              UpDatedTransData = {
-                ...TransacData,
-                data: UpdatedData,
-              };
-              transaction_data = JSON.stringify(UpDatedTransData);
-            } else if (transData?.table_name === 'work_order_workflow_steps') {
-              const TransacData = await JSON.parse(transData?.transaction_data);
-              clientId = transData?.client_id;
-              requestUrl = transData?.request_uri;
-              let UpdatedData;
-              let UpDatedTransData;
-              if (TransacData?.data?.work_order_id === clientUuid) {
-                UpdatedData = {
-                  ...TransacData?.data,
-                  work_order_id: serverId,
-                };
-              }
-              UpDatedTransData = {
-                ...TransacData,
-                data: UpdatedData,
-              };
-              transaction_data = JSON.stringify(UpDatedTransData);
-            } else if (transData?.table_name === 'attachment') {
-              const TransacData = await JSON.parse(transData?.transaction_data);
-
-              clientId = transData?.client_id;
-              requestUrl = transData?.request_uri;
-              let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
-                // Check if the value is a string and replace occurrences of clientUuid
-                if (typeof TransacData[key] === 'string') {
-                  acc[key] = TransacData[key].replace(
-                    new RegExp(clientUuid, 'g'),
-                    serverId,
-                  );
-                } else {
-                  // If the value is not a string, keep it unchanged
-                  acc[key] = TransacData[key];
+            try {
+              if (transData?.table_name === 'equipment') {
+                requestUrl = requestUrl?.replace(clientUuid, serverId);
+                transaction_data = transData?.transaction_data;
+                updatePromises.push(updateWorkorderEquipmentWOID(serverId, clientUuid));
+              } else if (transData?.table_name === 'tags') {
+                let json;
+                try {
+                  json = JSON.parse(transData?.transaction_data || '{}');
+                } catch (err) {
+                  console.error('JSON Parse Error:', err);
+                  continue;
                 }
-                return acc;
-              }, {});
 
-              transaction_data = JSON.stringify(UpdatedData);
-            } else if (transData?.table_name === 'step complete') {
-              const TransacData = await JSON.parse(transData?.transaction_data);
-              clientId = transData?.client_id;
-              requestUrl = transData?.request_uri;
-              let UpdatedData;
-              let UpDatedTransData;
-              if (TransacData?.workorder_id === clientUuid) {
-                UpdatedData = {
-                  ...TransacData,
-                  workorder_id: serverId,
-                };
+                if (json?.work_order_id === clientUuid) {
+                  json.work_order_id = serverId;
+                }
+                if (json?.referenceId === clientUuid) {
+                  json.referenceId = serverId;
+                }
+
+                transaction_data = JSON.stringify(json);
+              } else if (
+                transData?.table_name === 'work_order_workflow' || 
+                transData?.table_name === 'work_order_workflow_steps'
+              ) {
+                let TransacData;
+                try {
+                  TransacData = JSON.parse(transData?.transaction_data || '{}');
+                } catch (err) {
+                  console.error("JSON Parse Error:", err);
+                  continue;
+                }
+
+                if (TransacData?.data?.workorder_id === clientUuid) {
+                  TransacData.data.workorder_id = serverId;
+                }
+
+                transaction_data = JSON.stringify(TransacData);
+              } else if (transData?.table_name === 'attachment') {
+                let TransacData;
+                try {
+                  TransacData = JSON.parse(transData?.transaction_data || '{}');
+                } catch (err) {
+                  console.error("JSON Parse Error:", err);
+                  continue;
+                }
+
+                let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
+                  acc[key] = typeof TransacData[key] === 'string'
+                    ? TransacData[key].replace(new RegExp(clientUuid, 'g'), serverId)
+                    : TransacData[key];
+                  return acc;
+                }, {});
+
+                transaction_data = JSON.stringify(UpdatedData);
+              }  else {
+                continue;
               }
 
-              transaction_data = JSON.stringify(UpdatedData);
-            } else {
-              continue;
-            }
-
-            if (requestUrl) {
-              updatePromises.push(
-                updatedTransactionListForDependentEndPoint(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                ),
-              );
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPoint(requestUrl, clientId, transaction_data)
+                );
+              }
+            } catch (err) {
+              console.error("Error processing transaction:", err);
             }
           }
 
           try {
-            // Wait for all update operations to complete
-            await Promise.all(updatePromises);
+            await Promise.all(updatePromises); // Run all updates in parallel
             resolve(data);
           } catch (error) {
             reject(error);
           }
         },
-        (_, error) => {
-          reject(error);
-        },
+        (_, error) => reject(error) // Properly handle transaction errors
       );
     });
   });
 };
+
+
+const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
+        [],
+        async (_, { rows }) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            try {
+               if (transData?.table_name === 'Notes') {
+                requestUrl = requestUrl?.replace(new RegExp(clientUuid, 'g'), serverId);
+                transaction_data = transData?.transaction_data;
+              }
+              else {
+                continue;
+              }
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForNotes(requestUrl, clientId, transaction_data)
+                );
+              }
+            } catch (err) {
+              console.error("Error processing transaction:", err);
+            }
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error) // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
+        [],
+        async (_, { rows }) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            try {
+              if (transData?.table_name === 'step complete') {
+                let TransacData;
+                try {
+                  TransacData = JSON.parse(transData?.transaction_data || '{}');
+                } catch (err) {
+                  console.error("JSON Parse Error:", err);
+                  continue;
+                }
+              
+                if (TransacData?.workorder_id === clientUuid) {
+                  TransacData.workorder_id = serverId;
+                }
+              
+                transaction_data = JSON.stringify(TransacData);
+              }
+              else {
+                continue;
+              }
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPointStepsComplete(requestUrl, clientId, transaction_data)
+                );
+              }
+            } catch (err) {
+              console.error("Error processing transaction:", err);
+            }
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error) // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+
+
 
 const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
@@ -709,6 +932,42 @@ export const updatedTransactionListForDependentEndPoint = (
   });
 };
 
+export const updatedTransactionListForNotes = (
+  requestUrl,
+  clientId,
+  transaction_data,
+) => {
+  console.log(requestUrl,"updatedTransactionListForDependentEndPoint");
+  console.log(clientId,"updatedTransactionListForDependentEndPoint");
+  console.log(transaction_data,"updatedTransactionListForDependentEndPoint");
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'Notes'`,
+          [transaction_data, requestUrl, clientId],
+          (_, results) => {
+            console.log('Transactions Update Successful:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        console.error('Transaction error:', error);
+        reject(error);
+      },
+      () => {
+        console.log('Transaction completed successfully');
+      }
+    );
+  });
+};
+
+
 export const updatedTransactionListForDependentEndPointStepsComplete = (
   requestUrl,
   clientId,
@@ -736,6 +995,8 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
     );
   });
 };
+
+
 
 export const UpdateTransactionDataFun = (clientId, transactionData, url) => {
   return new Promise((resolve, reject) => {
@@ -2074,7 +2335,9 @@ export const DeleteTransactionTransactionUploader = clientId => {
   });
 };
 
-export const DeleteTransactionClientIdNotPresentNotesTable = clientId => {
+
+
+export const DeleteTransactionClientIdNotPresentNotesTable = (clientId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2157,7 +2420,7 @@ export const checkWorkFlowDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            console.log(`No data found for clientId: ${clientId}`);
           } else {
             resolve(true);
           }
@@ -2200,7 +2463,7 @@ export const checkNotesDb = (clientId, indexID) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE note_id = ?',
+        'SELECT * FROM note WHERE note_id = ?',
         [indexID],
         async (_, {rows}) => {
           const data = rows.raw();

@@ -24,10 +24,9 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {woFlowResponse} from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {
-  DeleteTransactionTransactionUploader,
-  updatedTransactionListForDependentEndPoint,
-} from './DbInteractor';
+import { DeleteTransactionTransactionUploader, updatedTransactionListForDependentEndPoint } from './DbInteractor';
+import { generateUuidGlobal } from './Uuid';
+
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -214,8 +213,7 @@ export const UpdateWorkorderstep = async inpObj => {
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
+    const requestUrl = DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
       workorder_step_id: inpObj.workorder_step_id,
@@ -224,6 +222,8 @@ export const UpdateWorkorderstep = async inpObj => {
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result,
     };
+
+    console.log(UpdatedObject,"jhvgcuhgyhbv897654")
 
     await insertTransactionFun(
       'step complete',
@@ -252,6 +252,7 @@ export const UpdateWorkorderstep = async inpObj => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success === true) {
+          console.log(resJson,"contentnote99977777ttt")
           await UpdateTransactionFun(
             resJson?.data !== null ? true : false,
             inpObj?.workorder_step_id,
@@ -339,6 +340,11 @@ export const deleteWorkFlowAsync = async (
   uuidNo,
   isConnected,
 ) => {
+
+  console.log(workflow_id,"deleteWorkFlowAsync");
+  console.log(work_order_workflow_id,"deleteWorkFlowAsync");
+  console.log(sono,"deleteWorkFlowAsync");
+  console.log(uuidNo,"deleteWorkFlowAsync");
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
@@ -382,6 +388,10 @@ export const deleteWorkFlowAsync = async (
   } catch (error) {}
 };
 
+
+
+
+
 export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -405,30 +415,36 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
                 continue; // Skip this iteration
               }
 
-              if (json?.data?.workorder_id === sono) {
-                let updatedWorkflows = json?.data?.workflows.filter(
-                  item => item.workflow_id !== workflow_id,
-                );
-
-                let UpdatedData = {
-                  ...json,
-                  data: {
-                    ...json?.data,
-                    workflows: updatedWorkflows,
-                  },
-                };
-
-                transaction_data = JSON.stringify(UpdatedData);
-
-                // Perform the update
-                await updatedTransactionListForDependentEndPoint(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                );
-
-                break; // Stop the loop after processing the first match
-              } else {
+              for (let workflows of json?.data?.workflows){
+                if (json?.data?.workorder_id  === sono && workflows?.workflow_id === workflow_id) {
+                  let updatedWorkflows = json?.data?.workflows.filter(
+                    item => item.workflow_id !== workflow_id
+                  );
+  
+                  let UpdatedData = {
+                    ...json,
+                    data: {
+                      ...json?.data,
+                      workflows: updatedWorkflows,
+                    },
+                  };
+  
+                  console.log(UpdatedData, "Updated Data for workflow");
+  
+                  transaction_data = JSON.stringify(UpdatedData);
+  
+                  // Perform the update
+                  await updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data
+                  );
+  
+                  console.log(`Deleted workflow with ID: ${workflow_id}`);
+                  break; // Stop the loop after processing the first match
+                } else {
+                  console.log("work_order_workflow_step_id does not match");
+                }
               }
             } else {
             }
@@ -794,6 +810,7 @@ export const workflowApiCall = async (
   isConnected,
   transId,
 ) => {
+  console.log(request_body,"workflowApiCall999t")
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
@@ -1705,7 +1722,6 @@ export const workflowUpDateStep = async (
 
   try {
     await addTransactionInUUID('', uuid);
-
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
@@ -1714,6 +1730,8 @@ export const workflowUpDateStep = async (
       wostepId: wostepId,
       type: type ? type : 0,
     };
+
+    console.log(updateStepobj,"ihgfdtygh99999999t")
 
     await insertTransactionFun(
       'step complete',
@@ -1743,7 +1761,9 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+    console.log(updateStepobj,"ihgfdtygh99999999t")
         if (resJson.success === true) {
+
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
             wostepId,

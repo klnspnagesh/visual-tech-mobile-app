@@ -65,6 +65,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const EquipmentWorkFlows = ({
   route,
@@ -74,6 +75,7 @@ const EquipmentWorkFlows = ({
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const {fontSize} = useFontSize();
+  const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const customerNum = EquipmentWorkFlows_Values.Static_custNo;
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -366,9 +368,10 @@ const EquipmentWorkFlows = ({
           handleWoStatusFun(res);
         }
       }
+
       const result = workflows.map(workflow => {
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => step.required && !checkStepRules(step),
+          step => step.required && !checkStepRules({item:step , isConnected:isConnected}),
         ).map(step => step.name);
 
         return {
