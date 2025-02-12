@@ -195,7 +195,7 @@ const WoListAttachments = ({
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   return (
-    <View style={styles.container}>
+    <View>
       {/* First Row with 6 attachments + Ellipsis if more exist */}
       <View style={styles.row}>
         {firstRow?.map((it, index) => (
