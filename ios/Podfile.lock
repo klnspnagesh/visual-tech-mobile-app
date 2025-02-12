@@ -1403,6 +1403,8 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
+  - react-native-geolocation-service (5.3.1):
+    - React
   - react-native-get-random-values (1.11.0):
     - React-Core
   - react-native-netinfo (11.4.1):
@@ -1517,6 +1519,29 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Toast (~> 4)
+    - Yoga
+  - react-native-skia (1.11.7):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.01.01.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React
+    - React-callinvoker
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
     - Yoga
   - react-native-sqlite-storage (6.0.1):
     - React-Core
@@ -2252,12 +2277,14 @@ DEPENDENCIES:
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - react-native-compressor (from `../node_modules/react-native-compressor`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
+  - react-native-geolocation-service (from `../node_modules/react-native-geolocation-service`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-pager-view (from `../node_modules/react-native-pager-view`)
   - "react-native-progress-bar-android (from `../node_modules/@react-native-community/progress-bar-android`)"
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-simple-toast (from `../node_modules/react-native-simple-toast`)
+  - "react-native-skia (from `../node_modules/@shopify/react-native-skia`)"
   - react-native-sqlite-storage (from `../node_modules/react-native-sqlite-storage`)
   - react-native-twilio-video-webrtc (from `../node_modules/react-native-twilio-video-webrtc`)
   - react-native-video (from `../node_modules/react-native-video`)
@@ -2418,6 +2445,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-compressor"
   react-native-document-picker:
     :path: "../node_modules/react-native-document-picker"
+  react-native-geolocation-service:
+    :path: "../node_modules/react-native-geolocation-service"
   react-native-get-random-values:
     :path: "../node_modules/react-native-get-random-values"
   react-native-netinfo:
@@ -2430,6 +2459,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-safe-area-context"
   react-native-simple-toast:
     :path: "../node_modules/react-native-simple-toast"
+  react-native-skia:
+    :path: "../node_modules/@shopify/react-native-skia"
   react-native-sqlite-storage:
     :path: "../node_modules/react-native-sqlite-storage"
   react-native-twilio-video-webrtc:
@@ -2598,12 +2629,14 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 81c795a6bbe87c94eeef9fa4e8ed35fdc21b8c3e
   react-native-compressor: 6d5396e44b4d768aa5f04294c5df011650fbc8ee
   react-native-document-picker: 1e082836a633ca9e7c75758036ff42535baaf36b
+  react-native-geolocation-service: 608e1da71a1ac31b4de64d9ef2815f697978c55b
   react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06
   react-native-netinfo: f0a9899081c185db1de5bb2fdc1c88c202a059ac
   react-native-pager-view: 1e07c15ab08a6833b05923e5a2a8d5e6f8fabe4f
   react-native-progress-bar-android: 092e6a794f158642692f25c8839d9aa8eb779afb
   react-native-safe-area-context: d71edcee579673b370c053804f34c40c1f250976
   react-native-simple-toast: 47d4cca6211e1bf6a9e696ca881c8a4f65608986
+  react-native-skia: 61cc64164be13adf7a84fe73874e2e947a9a3966
   react-native-sqlite-storage: f6d515e1c446d1e6d026aa5352908a25d4de3261
   react-native-twilio-video-webrtc: f4411c13ecc86041a4716ef2b8c7f34e39788122
   react-native-video: cc57e332b04fe1dc70a6ec858e4abdf188de2f8e
@@ -2651,7 +2684,7 @@ SPEC CHECKSUMS:
   RNImageCropPicker: 8e39c01f205e00d739c31e682f068aac315587bf
   RNKeychain: 401c994100e0f5f18d4f268060b5f24f6abc0f57
   RNMLKitTextRecognition: 2f05c72ed3f0cabad3a97307171f5078846ea29d
-  RNPermissions: 06fc1af091eb0f21e2a2280c49782eb6f3e87ada
+  RNPermissions: 7fe2809790d5569f61241592ffe8686b944c9406
   RNQrGenerator: ac6a6c766e80dd3625038929ed2b13e2f3edcafb
   RNReanimated: ddc60075b382b872662cadaf9972b07d52a8fce7
   RNScreens: 3d9895696d5716e9a780237a9c2589c7aa3d199f
@@ -2665,6 +2698,6 @@ SPEC CHECKSUMS:
   Yoga: 748f06daed00132bf0a051dbb2f4347660ac1a98
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
-PODFILE CHECKSUM: ff44632685502fd9d32930fad9b46e2cd974c78e
+PODFILE CHECKSUM: a19e31bb2904f14a4bd8ace286e784e0ff01cbe5
 
 COCOAPODS: 1.16.2
