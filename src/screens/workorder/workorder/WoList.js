@@ -66,6 +66,7 @@ import 'react-native-get-random-values';
 
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
+// import WoListImages from './woListImages';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -151,17 +152,6 @@ const WoList = ({item, params, navigation}) => {
     setIsInMemoryBoard(false);
   };
 
-  const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
-      showPdfFun(it);
-    } else {
-      setImageModalVisible(true);
-      setImageindex(index);
-      SetWoImage(it);
-      setWorkOrderAttachments(item?.attachments);
-    }
-  };
-
   const handleImageIndex = activeIndex => {
     if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
       setImageModalVisible(false);
@@ -227,6 +217,12 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
+  const convertUtcToLocalDate = utcDate => {
+    const utcMoment = moment.utc(utcDate);
+    const localMoment = utcMoment.local();
+    return localMoment.format('MM/DD/YYYY');
+  };
+
   const shareOptionModalFun = async item => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
@@ -253,6 +249,7 @@ const WoList = ({item, params, navigation}) => {
       console.error('Error in shareOptionModalFun:', error);
     }
   };
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -408,10 +405,9 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                    text={moment(
-                      item?.Technician[0]?.scheduled_time,
-                      'HH:mm:ss',
-                    )
+                    text={moment
+                      .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                      .local()
                       .format('h:mm A')
                       .replace(':00', '')}
                   />
@@ -421,10 +417,7 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={woScheduledDate?.scheduled}
-                    text={moment(
-                      item?.Technician[0]?.scheduled,
-                      'YYYY-MM-DD',
-                    ).format('MM/DD/YYYY')}
+                    text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
                     // text={moment(
                     //   woScheduledDate?.scheduled,
                     //   'YYYY-MM-DD',
@@ -495,7 +488,7 @@ const WoList = ({item, params, navigation}) => {
                       flexWrap: 'wrap',
                       padding: 3,
                     }}>
-                    {tagsArr.map(it => (
+                    {tagsArr?.map(it => (
                       <TagItems
                         key={it.id}
                         it={it}
@@ -616,7 +609,9 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${item.library_count})`}
+                        text={`${Strings.MEDIA} (${
+                          item.attachments_count ? item.attachments_count : 0
+                        })`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -632,79 +627,15 @@ const WoList = ({item, params, navigation}) => {
                   ''
                 )}
 
-                <View style={Workorderstyles.imagesView}>
-                  <View style={Workorderstyles.apiImage}>
-                    {item?.attachments?.slice(0, 6).map((it, index) => (
-                      <View style={Workorderstyles.imageLeft} key={index}>
-                        <TouchableOpacity
-                          onPress={() => NavigateToImage(it, index)}>
-                          <WoListAttachments
-                            key={it}
-                            data={it}
-                            navigation={navigation}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                    <View>
-                      {item?.attachments?.length > 6 && !imageViewExpanded && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(true)}>
-                          <Image
-                            source={EllipseHorizontal}
-                            style={Workorderstyles.imgthreedots(iconSize)}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </View>
-                </View>
-
-                {imageViewExpanded && item?.attachments?.length > 6 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item?.attachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => {
-                        const startIndex = 6 + rowIndex * 6;
-
-                        return (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map((it, index) => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it?.ID}>
-                                <TouchableOpacity
-                                  onPress={() =>
-                                    NavigateToImage(it, startIndex + index)
-                                  }>
-                                  <WoListAttachments
-                                    key={it}
-                                    data={it}
-                                    navigation={navigation}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        );
-                      },
-                    )}
-
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
-                        <Icon
-                          name={Strings.UPARROW}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
+                <WoListAttachments
+                  // item={item}
+                  // key={it}
+                  attachmentList={item?.attachments}
+                  data={item}
+                  imageViewExpanded={imageViewExpanded}
+                  setimageViewExpanded={setimageViewExpanded}
+                  navigation={navigation}
+                />
               </View>
             )}
           </View>

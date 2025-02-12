@@ -10,7 +10,7 @@ import {
   Image,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
-import {captureRef} from 'react-native-view-shot';
+import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
@@ -46,48 +46,48 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
   const downloadQRCode = async () => {
     try {
       if (!qrRef.current) {
-        console.error('qrRef is not set');
+        console.error('QR Code ref is null.');
         return;
       }
-      console.log('qrRef', qrRef.current);
-      const uri = await captureRef(qrRef.current, {
-        format: 'png',
-        quality: 1.0,
-      });
-      console.log('uri', uri);
-      const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
-      console.log('uripathpathpathpathpathpath', path);
 
-      if (Platform.OS === 'android') {
-        await RNFS.moveFile(uri, path);
+      // Capture the QR Code view
+      const snapshot = await makeImageFromView(qrRef);
 
-        // Trigger the media scanner
-        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
-        Toast.showWithGravity(
-          'File downloaded successfully.',
-          Toast.LONG,
-          Toast.TOP,
-        );
-
-        // Increment count after successful download
-        setQRCodeCount(prevCount => prevCount + 1);
-
-        requestClose();
-      } else if (Platform.OS === 'ios') {
-        await CameraRoll.save(uri, {type: 'photo'});
-        Toast.showWithGravity(
-          'File downloaded successfully.',
-          Toast.LONG,
-          Toast.TOP,
-        );
-
-        // Increment count after successful download
-        setQRCodeCount(prevCount => prevCount + 1);
-
-        requestClose();
+      if (!snapshot) {
+        console.error('Failed to capture QR Code.');
+        return;
       }
+
+      // Convert SkImage to Base64
+      const base64 = snapshot.encodeToBase64();
+
+      // Define the file path
+      const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
+
+      // Save Base64 as a file
+      await RNFS.writeFile(path, base64, 'base64');
+
+      // Handle Android-specific file saving
+      if (Platform.OS === 'android') {
+        await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
+      }
+      // Handle iOS-specific saving
+      else if (Platform.OS === 'ios') {
+        await CameraRoll.save(path, {type: 'photo'});
+      }
+
+      // Show success message
+      Toast.showWithGravity(
+        'QR Code saved successfully!',
+        Toast.LONG,
+        Toast.TOP,
+      );
+
+      // Increment count after successful download
+      setQRCodeCount(prevCount => prevCount + 1);
+
+      requestClose();
     } catch (error) {
-      console.error('Error downloading QR code:', error);
       Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
       requestClose();
     }
@@ -142,13 +142,11 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
                 {/* </View> */}
               </View>
               <View ref={qrRef} style={styles.qrImageView}>
-                {/* Display the QR code */}
                 <Image
                   source={{uri: qrCodeValue}}
                   style={{width: 200, height: 200}}
                   resizeMode="cover"
                 />
-                {/* <QRCode value={qrCodeValue} size={200} /> */}
               </View>
               <View style={styles.buttonsView}>
                 <TouchableOpacity style={styles.btnView} onPress={closeModal}>

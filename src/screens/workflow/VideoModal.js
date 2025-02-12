@@ -11,7 +11,6 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import CheckPermissions from '../../components/organisms/CheckPermissions';
 
 const VideoModal = ({
   handleVideoModal,
@@ -24,18 +23,11 @@ const VideoModal = ({
 }) => {
   const cameraRef = useRef(null);
   const {fontSize, iconSize} = useFontSize();
-  const [permissionsGranted, setPermissionsGranted] = useState(false);
-
-  useEffect(() => {
-    CheckPermissions(() => {
-      setPermissionsGranted(true);
-    });
-  }, []);
 
   const devices = useCameraDevices();
 
   const device = cameraFlip ? devices[0] : devices[1];
-  if (device == null && !permissionsGranted) return <View />; // Return empty view if device is not yet loaded
+  if (device == null) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>

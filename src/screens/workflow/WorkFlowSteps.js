@@ -541,7 +541,6 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-    console.log('inpObj', inpObj);
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -1284,7 +1283,6 @@ const WorkFlowSteps = ({
         defaultUpdateAppearances: true,
       });
 
-      // Convert the updated PDF bytes to base64
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
 
       // Save the updated PDF back to the same path

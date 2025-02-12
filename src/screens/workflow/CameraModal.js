@@ -24,7 +24,6 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import CheckPermissions from '../../components/organisms/CheckPermissions';
 
 const CameraModal = ({
   handleCameraModal,
@@ -37,16 +36,9 @@ const CameraModal = ({
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [permissionsGranted, setPermissionsGranted] = useState(false);
 
   const devices = useCameraDevices();
   const device = cameraFlip ? devices[0] : devices[1];
-
-  useEffect(() => {
-    CheckPermissions(() => {
-      setPermissionsGranted(true);
-    });
-  }, []);
 
   const capturePhoto = async () => {
     if (cameraRef.current) {
@@ -71,7 +63,7 @@ const CameraModal = ({
     }
   };
 
-  if (device == null && !permissionsGranted) return <View />; // Return empty view if device is not yet loaded
+  if (device == null) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>

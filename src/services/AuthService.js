@@ -23,6 +23,7 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
+  DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -339,7 +340,7 @@ async function findByUserName(userName, password) {
   }
 }
 
-const getDateRelativeToToday = viewLimitStatus => {
+export const getDateRelativeToToday = viewLimitStatus => {
   switch (viewLimitStatus) {
     case 1:
       return 'Today';
@@ -383,7 +384,7 @@ export const workorderListAsync = async workOrderNum => {
     TechDate: TechncianDate,
     CallingType: 'TechCall',
     SponsorId: Sponsor,
-    WoNo: workOrderNum ? workOrderNum : 0,
+    WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
     // CompanyId: CompanyID,
   };
 
@@ -391,7 +392,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`, // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -409,10 +410,57 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
+    console.log(responseData, 'lineakjsdhasjh');
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
+  }
+};
+
+export const initialworkorderListAsync = async workOrderNum => {
+  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+
+  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: TechncianDate,
+    // CallingType: 'TechCall',
+    // SponsorId: Sponsor,
+    WoNo: workOrderNum ? workOrderNum : 0,
+    // CompanyId: CompanyID,
+  };
+
+  // {"TechCode":"124","TechDate":"Today","wono":"0"}
+  console.log(inpObj, 'kiasjgd');
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+    console.log(responseData, 'lineaksjdg');
+    return responseData;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -427,7 +475,8 @@ export const getmaintenanceData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      DEV_NINEPACK_URL +
+        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -448,8 +497,35 @@ export const getmaintenanceData = async () => {
   }
 };
 
+export const getloginworkOrders = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      DEV_NINEPACK_URL +
+        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+
+    if (responseData.success) return responseData.data; // Return parsed data
+  } catch (error) {
+    throw error;
+  }
+};
+
 //added newly
-export const refreshWorkOrdersAsync = async (techId, loginDate) => {
+export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
   const token = await getUserFromStorageAsync(TOKEN);
 
   try {
@@ -457,7 +533,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -466,6 +542,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
       JSON.stringify({
         TechCode: techId,
         TechDate: loginDate,
+        device_id: deviceId,
       }),
     );
 
@@ -475,7 +552,6 @@ export const refreshWorkOrdersAsync = async (techId, loginDate) => {
 
     return resJson.data;
   } catch (err) {
-    console.error(err, 'Error'); // Log the error
     return {success: false, error: err.message}; // Provide a clear response for errors
   }
 };
@@ -509,21 +585,18 @@ export const generateTokenAsync = async user => {
 export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_email: email,
-          new_pass: newName,
-        }),
+    const response = await fetch(DEV_NINEPACK_URL + `/auth/reset_password`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        user_email: email,
+        new_pass: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
@@ -792,6 +865,7 @@ export const addDeviceDetailsfun = async inpObj => {
         return resJson;
       })
       .catch(_err => {});
+
     return res;
   } catch (error) {}
 };
@@ -877,6 +951,89 @@ export const downloadAttachmentsAsync = async requestData => {
     return responseJson?.data;
   } catch (error) {
     throw error;
+  }
+};
+
+export const getWoThumbnails = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url = DEV_NINEPACK_URL + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+
+    // Store downloaded attachments in AsyncStorage
+
+    // configureBackgroundFetch(requestData);
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoOriginalImages = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url =
+      DEV_NINEPACK_URL + `/attachment/getoriginalattachment/${Number(woNo)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+
+    return responseJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const WolistdownloadAttachmentsAsync = async woNo => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    }).fetch(
+      APIMETHODS.POST,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/DownloadAttachments`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`,
+      },
+      JSON.stringify({
+        work_order_id: Number(woNo),
+      }),
+    );
+
+    const resJson = await res.json();
+
+    return resJson;
+  } catch (error) {
+    return null; // Return null or handle the error appropriately
   }
 };
 
