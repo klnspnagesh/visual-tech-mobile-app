@@ -23,6 +23,7 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
+  DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -391,7 +392,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`, // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -438,7 +439,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails',
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -474,7 +475,8 @@ export const getmaintenanceData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      DEV_NINEPACK_URL +
+        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -499,7 +501,8 @@ export const getloginworkOrders = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      DEV_NINEPACK_URL +
+        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -530,7 +533,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -582,21 +585,18 @@ export const generateTokenAsync = async user => {
 export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_email: email,
-          new_pass: newName,
-        }),
+    const response = await fetch(DEV_NINEPACK_URL + `/auth/reset_password`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        user_email: email,
+        new_pass: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
@@ -1018,7 +1018,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/DownloadAttachments`,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/DownloadAttachments`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

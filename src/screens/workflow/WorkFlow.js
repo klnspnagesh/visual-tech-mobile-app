@@ -229,21 +229,20 @@ const WorkFlow = ({
     }
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
-  // const tagUpdated = value => {
-  //   let tagId = value?.id ? value?.id : value?.tag_id;
-  //   const updatedWorkflows = workflows.map(workflow => {
-  //     const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-  //     return {...workflow, tags: updatedTags};
-  //   });
-  //   setworkflows(updatedWorkflows);
-  //   setWorkorderworkflowId('');
-  // };
-
   const tagUpdated = value => {
-    tagUpdatedFun(value);
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updatedWorkflows = workflows.map(workflow => {
+      const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+      return {...workflow, tags: updatedTags};
+    });
+    setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
 
+  // const tagUpdated = value => {
+  //   tagUpdatedFun(value);
+  //   setWorkorderworkflowId('');
+  // };
   const completeNonRequiredwoStep = async item => {
     try {
       await new Promise(async (resolve, reject) => {
@@ -462,22 +461,23 @@ const WorkFlow = ({
     setWorkflowId('');
     setWorkorderworkflowId('');
   };
-  const handleNewTagPush = tag => {
-    handleNewTagPushFun(tag, workorderworkflowId);
-    setWorkorderworkflowId('');
-  };
-  //code is required
   // const handleNewTagPush = tag => {
-  //   const updatedWorkflows = workflows?.map(workflow => {
-  //     if (workflow.work_order_workflow_id === workorderworkflowId) {
-  //       const updatedTags = [...workflow.tags, tag];
-  //       return {...workflow, tags: updatedTags};
-  //     }
-  //     return workflow;
-  //   });
-  //   setworkflows(updatedWorkflows);
+  //   handleNewTagPushFun(tag, workorderworkflowId);
   //   setWorkorderworkflowId('');
   // };
+
+  //code is required
+  const handleNewTagPush = tag => {
+    const updatedWorkflows = workflows?.map(workflow => {
+      if (workflow.work_order_workflow_id === workorderworkflowId) {
+        const updatedTags = [...workflow.tags, tag];
+        return {...workflow, tags: updatedTags};
+      }
+      return workflow;
+    });
+    setworkflows(updatedWorkflows);
+    setWorkorderworkflowId('');
+  };
 
   const handleWorkflowData = (stepName, data, workorderstepId) => {
     setWorkflowData(prevData => ({
@@ -958,9 +958,22 @@ const WorkFlow = ({
     );
   }
 
+  // const forwardworkflowfun = workflow => {
+  //   frwdworkflowfun(workflow);
+  // };
+
   const forwardworkflowfun = workflow => {
-    frwdworkflowfun(workflow);
+    setworkflows(prevWorkflows => {
+      const updatedWorkflows = prevWorkflows.map(item => {
+        if (item.workflow_id === workflow.workflow_id) {
+          return workflow;
+        }
+        return item;
+      });
+      return updatedWorkflows;
+    });
   };
+
   function areAllCompeted(workflow) {
     if (softRefersh) {
       return (
@@ -985,8 +998,30 @@ const WorkFlow = ({
     setRerender(softRelaod);
   }
 
+  // const forciblyCompletes = key => {
+  //   forciblyCompletesFun(key);
+  //   setIsforciblyCompletesPrevious(prevState => ({
+  //     ...prevState,
+  //     [key]: true,
+  //   }));
+  //   setSoftRefersh(true);
+  // };
   const forciblyCompletes = key => {
-    forciblyCompletesFun(key);
+    setworkflows(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        if (workflow.work_order_workflow_id === key) {
+          const updatedSteps = workflow.Workflows_steps.map(step => ({
+            ...step,
+            step_complete: 1,
+          }));
+          return {
+            ...workflow,
+            Workflows_steps: updatedSteps,
+          };
+        }
+        return workflow;
+      });
+    });
     setIsforciblyCompletesPrevious(prevState => ({
       ...prevState,
       [key]: true,
@@ -994,29 +1029,6 @@ const WorkFlow = ({
     setSoftRefersh(true);
   };
 
-  // const forciblyCompletes = key => {
-  //   setworkflows(prevWorkflows => {
-  //     return prevWorkflows.map(workflow => {
-  //       if (workflow.work_order_workflow_id === key) {
-  //         const updatedSteps = workflow.Workflows_steps.map(step => ({
-  //           ...step,
-  //           step_complete: 1,
-  //         }));
-  //         return {
-  //           ...workflow,
-  //           Workflows_steps: updatedSteps,
-  //         };
-  //       }
-  //       return workflow;
-  //     });
-  //   });
-
-  //   setIsforciblyCompletesPrevious(prevState => ({
-  //     ...prevState,
-  //     [key]: true,
-  //   }));
-  //   setSoftRefersh(true);
-  // };
   const forciblyCompletesFalse = key => {
     if (isforciblyCompletesPrevious.hasOwnProperty(key)) {
       const updatedState = {...isforciblyCompletesPrevious};
@@ -1176,35 +1188,33 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
-  // const refreshnewEquipment = equipment => {
-  //   setworkflows(prevWorkflows => {
-  //     return prevWorkflows.map(workflow => {
-  //       const equipmentIndex = workflow.Equipments.findIndex(
-  //         eq => eq.equipment_id === equipment?.data?.equipment_id,
-  //       );
-
-  //       // If the equipment is found, replace it with the new equipment
-  //       if (equipmentIndex !== -1) {
-  //         const updatedWorkflow = {
-  //           ...workflow,
-  //           Equipments: [
-  //             ...workflow.Equipments.slice(0, equipmentIndex),
-  //             equipment,
-  //             ...workflow.Equipments.slice(equipmentIndex + 1),
-  //           ],
-  //         };
-
-  //         return updatedWorkflow;
-  //       }
-  //       // If equipment not found, return the original workflow
-  //       return workflow;
-  //     });
-  //   });
-  // };
-
   const refreshnewEquipment = equipment => {
-    refreshnewEquipmentFun(equipment);
+    setworkflows(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        const equipmentIndex = workflow.Equipments.findIndex(
+          eq => eq.equipment_id === equipment?.data?.equipment_id,
+        );
+        // If the equipment is found, replace it with the new equipment
+        if (equipmentIndex !== -1) {
+          const updatedWorkflow = {
+            ...workflow,
+            Equipments: [
+              ...workflow.Equipments.slice(0, equipmentIndex),
+              equipment,
+              ...workflow.Equipments.slice(equipmentIndex + 1),
+            ],
+          };
+          return updatedWorkflow;
+        }
+        // If equipment not found, return the original workflow
+        return workflow;
+      });
+    });
   };
+
+  // const refreshnewEquipment = equipment => {
+  //   refreshnewEquipmentFun(equipment);
+  // };
 
   const fetchWOEquipmentDetails = () => {
     return new Promise((resolve, reject) => {

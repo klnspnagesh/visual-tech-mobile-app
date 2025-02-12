@@ -351,13 +351,30 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  const handleNewTagPush = tag => {
-    addTagToWorkodrDetailsTags(tag);
+  // const handleNewTagPush = tag => {
+  //   addTagToWorkodrDetailsTags(tag);
+  //   setServiceId('');
+  // };
+  const handleNewTagPush = async tag => {
+    // const inpObj = {
+    //   work_order_id: sono,
+    //   referenceType: tag?.referenceType,
+    //   referenceId: tag?.referenceId,
+    //   name: tag?.name,
+    //   color: tag?.color,
+    // };
+    // const res = await postTagsAsync(inpObj, uuid);
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
 
+  // const handleDeletedNotePush = deletedNoteId => {
+  //   onDeleteNote(deletedNoteId);
+  // };
   const handleDeletedNotePush = deletedNoteId => {
-    onDeleteNote(deletedNoteId);
+    setServiceOrderNotes(prevNotes =>
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
+    );
   };
 
   const handleClearAction = () => {
@@ -366,8 +383,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
   };
 
+  // const tagUpdated = value => {
+  //   updateTagInWorkodrDetailsTags(value);
+  // };
+
   const tagUpdated = value => {
-    updateTagInWorkodrDetailsTags(value);
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
+    setworkodrDetailsTags(updateTagArr);
   };
 
   const wolinkedTechs = async res => {
