@@ -327,7 +327,7 @@ const WorkFlowSteps = ({
           } catch (error) {
             console.error("Error in updateStepComplete:", error);
           }
-        }, 1000);
+        }, 2000);
         item.step_complete = 1;
       }
 
@@ -611,7 +611,7 @@ const WorkFlowSteps = ({
         } catch (error) {
           console.error("Error in updateStepComplete:", error);
         }
-      }, 1000);
+      }, 2000);
       item.step_complete = 1;
     }
     setContentState(true);
@@ -672,7 +672,7 @@ const WorkFlowSteps = ({
         } catch (error) {
           console.error("Error in updateStepComplete:", error);
         }
-      }, 1000);
+      }, 2000);
       item.step_complete = 1;
     }
 
@@ -846,7 +846,7 @@ const WorkFlowSteps = ({
               } catch (error) {
                 console.error("Error in updateStepComplete:", error);
               }
-            }, 1000);
+            }, 2000);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
@@ -859,7 +859,7 @@ const WorkFlowSteps = ({
               } catch (error) {
                 console.error("Error in updateStepComplete:", error);
               }
-            }, 1000);
+            }, 2000);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -952,7 +952,7 @@ const WorkFlowSteps = ({
         } catch (error) {
           console.error("Error in updateStepComplete:", error);
         }
-      }, 1000);
+      }, 2000);
       item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
@@ -1029,7 +1029,7 @@ const WorkFlowSteps = ({
         } catch (error) {
           console.error("Error in updateStepComplete:", error);
         }
-      }, 1000);
+      }, 2000);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
