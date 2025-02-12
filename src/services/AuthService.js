@@ -23,6 +23,7 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
+  DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -391,7 +392,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechData', // Replace with your API endpoint
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`, // Replace with your API endpoint
       {
         method: APIMETHODS.POST,
         headers: {
@@ -438,7 +439,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails',
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -530,7 +531,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -1018,7 +1019,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      `https://vt-script-middleware.azurewebsites.net/api/CommonData/DownloadAttachments`,
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/DownloadAttachments`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

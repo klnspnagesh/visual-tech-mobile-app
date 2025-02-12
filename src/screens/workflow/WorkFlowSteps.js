@@ -318,8 +318,16 @@ const WorkFlowSteps = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       if (checkStepRules({item:item , isConnected:isConnected})) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        // const uuidNo = await generateUuidGlobal();
+        // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        setTimeout(async () => {
+          try {
+            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          } catch (error) {
+            console.error("Error in updateStepComplete:", error);
+          }
+        }, 1000);
         item.step_complete = 1;
       }
 
@@ -594,8 +602,16 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error("Error in updateStepComplete:", error);
+        }
+      }, 1000);
       item.step_complete = 1;
     }
     setContentState(true);
@@ -647,8 +663,16 @@ const WorkFlowSteps = ({
     setWorkOrderAttachments(item?.attachment_list);
 
     if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error("Error in updateStepComplete:", error);
+        }
+      }, 1000);
       item.step_complete = 1;
     }
 
@@ -813,13 +837,29 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+              } catch (error) {
+                console.error("Error in updateStepComplete:", error);
+              }
+            }, 1000);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+              } catch (error) {
+                console.error("Error in updateStepComplete:", error);
+              }
+            }, 1000);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -901,9 +941,18 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    const uuidNo = await generateUuidGlobal();
+    
     if (item?.step_required === true) {
-      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error("Error in updateStepComplete:", error);
+        }
+      }, 1000);
       item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
@@ -934,8 +983,9 @@ const WorkFlowSteps = ({
     // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
     if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      
       item.step_complete = 1;
     }
   };
@@ -970,8 +1020,16 @@ const WorkFlowSteps = ({
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error("Error in updateStepComplete:", error);
+        }
+      }, 1000);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
