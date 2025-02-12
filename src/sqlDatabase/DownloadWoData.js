@@ -1,73 +1,86 @@
-// import {Alert} from 'react-native';
+import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
   try {
-    // Start a transaction
+    console.log('Starting bulk insert in background');
 
-    // await executeSql('BEGIN TRANSACTION');
+    // Move to background using InteractionManager
+    InteractionManager.runAfterInteractions(async () => {
+      try {
+        await executeTransaction(async tx => {
+          for (const {tableName, objects} of tableData) {
+            if (
+              objects?.length &&
+              tableName !== 'attachment' &&
+              tableName !== 'master_field'
+            ) {
+              const columns = Object.keys(objects[0]).join(', ');
+              const placeholders = Object.keys(objects[0])
+                .map(() => '?')
+                .join(', ');
+              const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
-    // Loop through each table data object and insert or replace it in the table
-    for (let i = 0; i < tableData.length; i++) {
-      const {tableName, objects} = tableData[i];
+              console.log(`Executing query for ${tableName}`);
 
-      if (objects) {
-        for (let j = 0; j < objects.length; j++) {
-          if (objects[j]) {
-            const object = objects[j];
+              // Prepare batch execution
+              const queries = objects.map(object => ({
+                sql: insertOrReplaceQuery,
+                args: Object.values(object),
+              }));
 
-            const columns = Object.keys(object).join(', ');
-
-            const placeholders = Object.keys(object)
-              .map(() => '?')
-              .join(', ');
-
-            const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-
-            console.log(insertOrReplaceQuery, 'lineQuery');
-
-            try {
-              if (tableName !== 'attachment' && tableName !== 'master_field') {
-                await executeSql(insertOrReplaceQuery, Object.values(object));
-              }
-            } catch (executionError) {
-              console.error(
-                'lOGGERR777 executionError BULKDATA ERROR',
-                executionError.message,
-              );
-
-              await executeSql('ROLLBACK');
-              return;
+              // Execute queries in batch
+              await executeBatch(tx, queries);
             }
           }
-        }
-      }
-    }
+        });
 
-    // Commit the transaction
-    await executeSql('COMMIT');
-    return true;
+        console.log('Bulk insert completed successfully');
+      } catch (error) {
+        console.error('Error in bulk insert', error.message);
+      }
+    });
+
+    return true; // Immediately return to unblock UI
   } catch (error) {
+    console.error('Bulk insert start error', error.message);
     return false;
-    // Alert.alert('Error occurred', error.message);
   }
 };
 
-const executeSql = (query, params = []) => {
+// Execute multiple SQL statements in a single transaction
+const executeTransaction = callback => {
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        query,
-        params,
-        (_, result) => {
-          resolve(result);
-        },
-        (_, error) => {
-          console.log(error.message, 'line88787');
+    db.transaction(
+      async tx => {
+        try {
+          await callback(tx); // Execute all queries in a single transaction
+          resolve();
+        } catch (error) {
+          console.error('Transaction error:', error.message);
           reject(error);
-        },
-      );
-    });
+        }
+      },
+      error => {
+        console.error('Transaction failed:', error.message);
+        reject(error);
+      },
+    );
+  });
+};
+
+// Execute multiple queries in batch
+const executeBatch = (tx, queries) => {
+  return new Promise((resolve, reject) => {
+    try {
+      queries.forEach(({sql, args}) => {
+        tx.executeSql(sql, args);
+      });
+      resolve();
+    } catch (error) {
+      console.error('Batch execution error:', error.message);
+      reject(error);
+    }
   });
 };
 
