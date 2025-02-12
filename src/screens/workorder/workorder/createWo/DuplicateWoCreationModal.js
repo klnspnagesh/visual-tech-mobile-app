@@ -157,6 +157,8 @@ const DuplicateWoCreationModal = ({
     getcustName();
   }, []);
 
+
+
   const handleConform = async () => {
     if (techUserId.length === 0) {
       Alert.alert(
@@ -180,17 +182,23 @@ const DuplicateWoCreationModal = ({
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
-
+console.log(responseData,"jhvgftyghbj098765")
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
+            console.log(newWoId,"newid999t")
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
+            console.log(newInterfaceNo,"newInterfaceNo999t")
           const duplicateRes = await workorderListAsync(newWoId);
+console.log(duplicateRes,"duplicateRes999t")
 
-          const parsedRes = JSON.parse(duplicateRes);
+          const parsedRes = duplicateRes;
+
+          console.log(parsedRes,"parsed999t")
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr,"respr999t")
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),

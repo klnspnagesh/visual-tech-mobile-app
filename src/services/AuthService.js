@@ -529,7 +529,7 @@ export const getloginworkOrders = async () => {
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   console.log(techId, loginDate, wonum, 'akshdjash');
   const token = await getUserFromStorageAsync(TOKEN);
-  Alert.alert('apicall');
+  // Alert.alert('apicall');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,

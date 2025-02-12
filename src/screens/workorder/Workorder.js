@@ -228,10 +228,11 @@ const Workorder = ({navigation, route}) => {
         tx.executeSql(
           'SELECT * FROM Transactions',
           // 'SELECT * FROM note',
+          // 'SELECT * FROM note',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'mainData999t');
+            console.log(data,"mainData999t")
             resolve(data);
           },
           (_, error) => {
