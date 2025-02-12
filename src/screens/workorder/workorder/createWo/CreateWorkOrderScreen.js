@@ -152,15 +152,14 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           <View
             style={{
               flexDirection: 'row',
-
               // width: '30%',
               width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
               paddingHorizontal: 10,
               borderColor: 'gray',
               borderWidth: 1,
               borderRadius: 8,
-              // justifyContent: 'center',
-              // alignItems: 'center',
+              justifyContent: 'center',
+              alignItems: 'center',
             }}>
             <View
               style={{

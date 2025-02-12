@@ -92,6 +92,7 @@ import {useUuid, Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../../components/atoms/useIsConnected';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -197,6 +198,8 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
+  
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -890,10 +893,10 @@ const WorkFlow = ({
           //     setworkflows(woresult[0]);
           //   })
           //   .catch(error => {});
-          // setSoftRefersh(true);
+          //
           // checkAndUpdateData();
           await getWoResponse();
-          // setLoading(false);
+          setSoftRefersh(false);
         } else if (type === 'header' && val === false) {
           await woresponseNonComplited(sono, false)
             .then(woresult => {
@@ -903,8 +906,9 @@ const WorkFlow = ({
           setSoftRefersh(false);
         } else {
         }
-      } catch (error) {}
-      // setLoading(false);
+      } catch (error) {
+        console.log(error, 'oiewerror');
+      }
       setInitialLoading(false);
     },
     [sono, setworkflows, setSoftRefersh],
@@ -950,11 +954,12 @@ const WorkFlow = ({
   //   fetchData();
   // }, [sono]);
 
+
   function areAllRequiredStepsCompleted(workflow) {
     // workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
-      step => !step.step_required || checkStepRules(step),
+      step => !step.step_required ||  checkStepRules({item:step , isConnected:isConnected}),
     );
   }
 
@@ -1152,7 +1157,10 @@ const WorkFlow = ({
 
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+      if (
+        Math.trunc(workflow.work_order_workflow_id) ===
+        Math.trunc(workflowIdToUpdate)
+      ) {
         SetmemoryBoardObject({
           ...workflow,
           isInMemoryBoard: true,
@@ -1165,7 +1173,6 @@ const WorkFlow = ({
         return workflow;
       }
     });
-
     setworkflows(updatedWorkflows);
   };
 
@@ -1251,14 +1258,14 @@ const WorkFlow = ({
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
-        sono: route?.params?.sono,
+        sono: Math.trunc(route?.params?.sono),
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: Math.trunc(item?.work_order_workflow_id) || 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1274,7 +1281,7 @@ const WorkFlow = ({
     await getWoResponse();
     setRefreshing(false);
   };
-
+  console.log('workflows', workflows);
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}

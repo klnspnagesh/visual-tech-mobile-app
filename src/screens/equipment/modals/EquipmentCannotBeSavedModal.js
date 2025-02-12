@@ -33,30 +33,31 @@ const EquipmentCannotBeSavedModal = ({
     onClose();
 
     if (route?.params?.type === 'Edit') {
-      SubNavigation({
-        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-        screen: Strings.EQUIPMENT_INFO,
-        navigation: navigation,
-        params: {
-          equipmentName: equipObj?.equipment_type,
-          equipmentId: equipObj?.equipment_id,
-          id: equipObj?.id,
-          route: route,
-          equipObj: equipObj,
-          editable: false,
-          sono: route?.params?.sono,
-          pageName: route?.params?.pageName,
-          interfacenumber: route?.params?.interfacenumber,
-          customerDesc: route?.params?.customerDesc,
-          // mBoardProps,
-          jobStatus: route?.params?.jobStatus
-            ? route?.params?.jobStatus
-            : route?.params?.status,
-          custName: route?.params?.custName
-            ? route?.params?.custName
-            : route.params.customerName,
-        },
-      });
+      navigation.pop(2);
+      // SubNavigation({
+      //   to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+      //   screen: Strings.EQUIPMENT_INFO,
+      //   navigation: navigation,
+      //   params: {
+      //     equipmentName: equipObj?.equipment_type,
+      //     equipmentId: equipObj?.equipment_id,
+      //     id: equipObj?.id,
+      //     route: route,
+      //     equipObj: equipObj,
+      //     editable: false,
+      //     sono: route?.params?.sono,
+      //     pageName: route?.params?.pageName,
+      //     interfacenumber: route?.params?.interfacenumber,
+      //     customerDesc: route?.params?.customerDesc,
+      //     // mBoardProps,
+      //     jobStatus: route?.params?.jobStatus
+      //       ? route?.params?.jobStatus
+      //       : route?.params?.status,
+      //     custName: route?.params?.custName
+      //       ? route?.params?.custName
+      //       : route.params.customerName,
+      //   },
+      // });
     } else {
       navigation.goBack();
     }
@@ -66,6 +67,7 @@ const EquipmentCannotBeSavedModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
@@ -143,11 +145,7 @@ const EquipmentCannotBeSavedModal = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setEquipObj(equipObj);
-                          navigation.goBack();
-                        }}>
+                      <TouchableOpacity onPress={handleDiscard}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonDiscard

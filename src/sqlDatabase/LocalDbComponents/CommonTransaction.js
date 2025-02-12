@@ -81,6 +81,7 @@ export const UpdateTransactionFun = (
   clientId,
   transData,
 ) => {
+  
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

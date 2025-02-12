@@ -167,7 +167,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
         title={_title}
-        route={route.params}
+        route={route.params.params !== undefined ? route.params : route}
         navigation={navigation}
         reload={''}
         scrName={scrName}

@@ -23,6 +23,7 @@ const EquipmentAlert = ({isVisible, message, onClose}) => {
   return (
     <Modal
       visible={isVisible}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       onRequestClose={onClose}
       animationType={Status.NONE}>

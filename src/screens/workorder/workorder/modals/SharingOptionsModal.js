@@ -45,6 +45,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={visible}
@@ -78,6 +79,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       editable={false}
                       value={url}
                       style={styles.SharelinkTextinput}
+                      pointerEvents="none"
                     />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
@@ -105,15 +107,15 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
             </View>
           </TouchableWithoutFeedback>
         </TouchableOpacity>
+        {url.length > 0 && (
+          <QRGenerateModal
+            isVisible={qrModal}
+            requestClose={() => setQRModal(false)}
+            url={url}
+            close={close}
+          />
+        )}
       </Modal>
-      {url.length > 0 && (
-        <QRGenerateModal
-          isVisible={qrModal}
-          requestClose={() => setQRModal(false)}
-          url={url}
-          close={close}
-        />
-      )}
     </View>
   );
 };

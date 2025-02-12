@@ -672,7 +672,7 @@ export async function fetchWoList(techcode, date) {
         try {
           const workorder = await fetchDetails(
             techcode,
-            wo.work_order_id,
+            Math.trunc(wo.work_order_id),
             wo.customer_id,
           );
 
@@ -786,7 +786,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     const resAdditional = await getadditionalFields(workorder, resAddFields);
 
     const serviceOrder = {
-      id: woDetails[0]?.work_order_id || '',
+      id: Math.trunc(woDetails[0]?.work_order_id) || '',
       interfacenumber: woDetails[0]?.interface_number || '',
       contact_id: woDetails[0]?.contact_id || '',
       description: woDetails[0]?.description || '',
@@ -827,7 +827,6 @@ export async function fetchDetails(techcode, workorder, customer) {
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
     };
-
     return serviceOrder;
   } catch (error) {
     console.error('Error in fetchDetails:', error);

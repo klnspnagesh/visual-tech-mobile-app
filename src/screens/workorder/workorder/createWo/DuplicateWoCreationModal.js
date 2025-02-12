@@ -112,7 +112,7 @@ const DuplicateWoCreationModal = ({
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
-    const stringArray = workflowIDs.map(number => String(number));
+    const stringArray = workflowIDs.map(number => String(Math.trunc(number)));
     setWoWf(stringArray);
 
     const techIDs = selectedTech.map(item => item.technician_code);
@@ -124,7 +124,9 @@ const DuplicateWoCreationModal = ({
       return item.equipment_type;
     });
 
-    const updatedEqId = selectedEquip.map(selected => selected.equipment_id);
+    const updatedEqId = selectedEquip.map(selected =>
+      Math.trunc(selected.equipment_id),
+    );
     setEqId(updatedEqId);
   }, [eqData, selectedEquip, selectedTech, selectedWork]);
 
@@ -170,7 +172,7 @@ const DuplicateWoCreationModal = ({
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const Today = new Date();
       const data = {
-        workorder_id: `${cID}`,
+        workorder_id: Math.trunc(`${cID}`),
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         // technician_id: `${101}`,
@@ -512,6 +514,7 @@ const DuplicateWoCreationModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={duplicateModalStatus}>
@@ -574,6 +577,11 @@ const DuplicateWoCreationModal = ({
                             onValueChange={value =>
                               setSelectedWork(value ? [...work] : [])
                             }
+                            boxType="square"
+                            onCheckColor="#fff"
+                            onFillColor="#009988"
+                            onTintColor="#009988"
+                            style={{width: 20, height: 20, marginRight: 5}}
                           />
                         </View>
 
@@ -599,6 +607,11 @@ const DuplicateWoCreationModal = ({
                                     );
                                 setSelectedWork(updatedSelection);
                               }}
+                              boxType="square"
+                              onCheckColor="#fff"
+                              onFillColor="#009988"
+                              onTintColor="#009988"
+                              style={{width: 20, height: 20, marginRight: 5}}
                             />
                             <View style={{width: '87%'}}>
                               <Text numberOfLines={1} style={{marginTop: 5}}>
@@ -612,18 +625,18 @@ const DuplicateWoCreationModal = ({
                     {/* for Technicians */}
 
                     <View style={styles.checkBoxView1}>
-                      <View>
-                        <CheckBox
-                          value={selectedTech.length === techn.length}
-                          onValueChange={value =>
-                            setSelectedTech(value ? [...techn] : [])
-                          }
-                        />
-                      </View>
-
-                      <View>
-                        <Text>Technicians</Text>
-                      </View>
+                      <CheckBox
+                        value={selectedTech.length === techn.length}
+                        onValueChange={value =>
+                          setSelectedTech(value ? [...techn] : [])
+                        }
+                        boxType="square"
+                        onCheckColor="#fff"
+                        onFillColor="#009988"
+                        onTintColor="#009988"
+                        style={{width: 20, height: 20, marginRight: 5}}
+                      />
+                      <Text>Technicians</Text>
                     </View>
 
                     {techn.map((item, index) => {
@@ -643,6 +656,11 @@ const DuplicateWoCreationModal = ({
                                     );
                                 setSelectedTech(updatedSelection);
                               }}
+                              boxType="square"
+                              onCheckColor="#fff"
+                              onFillColor="#009988"
+                              onTintColor="#009988"
+                              style={{width: 20, height: 20, marginRight: 5}}
                             />
                             <View>
                               <Text
@@ -654,7 +672,6 @@ const DuplicateWoCreationModal = ({
                         </View>
                       );
                     })}
-
                     {/* for Equipments */}
 
                     {selectedEquip?.length > 0 || equipments?.length > 0 ? (
@@ -666,6 +683,11 @@ const DuplicateWoCreationModal = ({
                             onValueChange={value =>
                               setSelectedEquip(value ? [...equipments] : [])
                             }
+                            boxType="square"
+                            onCheckColor="#fff"
+                            onFillColor="#009988"
+                            onTintColor="#009988"
+                            style={{width: 20, height: 20, marginRight: 5}}
                           />
                         </View>
 
@@ -693,6 +715,11 @@ const DuplicateWoCreationModal = ({
 
                                 setSelectedEquip(updatedSelection);
                               }}
+                              boxType="square"
+                              onCheckColor="#fff"
+                              onFillColor="#009988"
+                              onTintColor="#009988"
+                              style={{width: 20, height: 20, marginRight: 5}}
                             />
                           </View>
 
@@ -837,14 +864,17 @@ const styles = StyleSheet.create({
 
   checkBoxView1: {
     display: 'flex',
+    height: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: -6,
+    marginVertical: 2,
+    marginHorizontal: 2,
   },
 
   checkBoxView2: {
     display: 'flex',
+    height: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',

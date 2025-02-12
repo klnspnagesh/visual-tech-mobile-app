@@ -8,6 +8,9 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import {Varaitions, ViewType, referenceType} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -94,40 +97,40 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: 10,
             reference_type: 11,
-            reference_id: EQUIPMENTID,
+            reference_id: Math.trunc(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: Math.trunc(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 101,
-            reference_id: mBoardProps.workflowId,
+            reference_id: Math.trunc(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: Math.trunc(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (customer) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 10,
-            reference_id: mBoardProps.sono, //sono here is customernum
+            reference_id: Math.trunc(mBoardProps.sono), //sono here is customernum
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.workordno,
+            work_order_id: Math.trunc(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 100,
-            reference_id: mBoardProps.sono,
+            reference_id: Math.trunc(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: mBoardProps.sono,
+            work_order_id: Math.trunc(mBoardProps.sono),
             recent_view_id: 0,
           };
         }
@@ -191,7 +194,8 @@ const AddMemoryBoardNote = ({
           disabled={loading}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
-              style={styles.settingsmodalView(orientation)}>
+              style={styles.settingsmodalView(orientation)}
+              onPress={() => Keyboard.dismiss()}>
               <View
                 style={styles.settingsmodalView(orientation)}
                 pointerEvents={loading === true ? 'none' : 'auto'}>
@@ -385,5 +389,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.searchbgColor,
   },
-  IconStyle: {marginRight: 3, marginTop: 1},
+  IconStyle: {marginRight: 3},
 });

@@ -246,6 +246,12 @@ const CustInfo = ({route, navigation, data}) => {
       setcustomerAllContactsList(res);
     } catch (error) {}
 
+    const customerNotesRes = await findByCustomerId(
+      route?.params?.custItem,
+      notesTagsTypes.customer,
+    );
+    setCustomerNotesData(customerNotesRes);
+
     const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
@@ -762,10 +768,10 @@ const CustInfo = ({route, navigation, data}) => {
                                       <View style={{flexDirection: 'row'}}>
                                         <TouchableOpacity
                                           onPress={() => {
+                                            handleEditDetails(it);
                                             setEditContactModal(
                                               !editContactModal,
                                             );
-                                            handleEditDetails(it);
                                           }}>
                                           {it?.picture?.includes('base64') ? (
                                             <Image
@@ -948,7 +954,7 @@ const CustInfo = ({route, navigation, data}) => {
                       .slice(0, 3)}
                     extraData={customerNotesData}
                     keyExtractor={item => item.note_id}
-                    initialNumToRender={customerNotesData?.length}
+                    // initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem
                         item={item}

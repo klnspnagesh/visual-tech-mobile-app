@@ -120,6 +120,7 @@ export const createWorkOrderasync = async (
         );
       } else {
       }
+
       return responseData;
     }
   } catch (error) {
@@ -469,7 +470,6 @@ export const getWorkOrderTech = sono => {
         [sono],
         (_, {rows}) => {
           const data = rows.raw();
-
           resolve(data);
         },
         (_, error) => {

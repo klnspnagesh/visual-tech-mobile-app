@@ -11,16 +11,14 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		2038A0D4E91C439A879030BE /* Sofia Pro Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D892247899924E13AC583A0F /* Sofia Pro Regular.ttf */; };
-		25971151CCD24F92B8B4C5E7 /* Roboto Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3D3A80EC9C0479C89E17F7C /* Roboto Medium.ttf */; };
-		295D925A2DBC41E58B93F8A7 /* Sofia Pro Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DC61DCE67FF34D4ABF4461F4 /* Sofia Pro Medium.ttf */; };
-		4CC911C0E17648EFB05F0D87 /* Sofia Pro Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 75E911AD5E1A438986D95946 /* Sofia Pro Bold.ttf */; };
-		5C61038DB91044B992F2B63E /* Roboto Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 56D68E5EF5E34EA082F6FC5E /* Roboto Regular.ttf */; };
-		6B7ADAD116C04EE0967219F0 /* Roboto Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8FA137D5A97D4B7C9578FE78 /* Roboto Bold.ttf */; };
+		2038A0D4E91C439A879030BE /* SofiaProRegular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D892247899924E13AC583A0F /* SofiaProRegular.ttf */; };
+		25971151CCD24F92B8B4C5E7 /* RobotoMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3D3A80EC9C0479C89E17F7C /* RobotoMedium.ttf */; };
+		295D925A2DBC41E58B93F8A7 /* SofiaProMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DC61DCE67FF34D4ABF4461F4 /* SofiaProMedium.ttf */; };
+		4CC911C0E17648EFB05F0D87 /* SofiaProBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 75E911AD5E1A438986D95946 /* SofiaProBold.ttf */; };
+		6B7ADAD116C04EE0967219F0 /* RobotoBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8FA137D5A97D4B7C9578FE78 /* RobotoBold.ttf */; };
 		7651FEFC349C243AA0278FD6 /* Pods_VTMAPP_VTMAPPTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B8DDC80315077534FDD8F825 /* Pods_VTMAPP_VTMAPPTests.framework */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		B6FBFA80286949FE9D7CEC06 /* Sofia Pro Semi Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC22FD116B7E42BA8C92A03D /* Sofia Pro Semi Bold.ttf */; };
-		B7F07697BAC14DDE9349B9DB /* Roboto Semi Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3F0D272E8F054D758C1E7695 /* Roboto Semi Bold.ttf */; };
+		B6FBFA80286949FE9D7CEC06 /* SofiaProSemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC22FD116B7E42BA8C92A03D /* SofiaProSemiBold.ttf */; };
 		F724CEFF42363753B47924CB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		FE7258B620137E3A14FD7D98 /* Pods_VTMAPP.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7CAA804F2894FB97B119A205 /* Pods_VTMAPP.framework */; };
 /* End PBXBuildFile section */
@@ -39,6 +37,7 @@
 		00E356EE1AD99517003FC87E /* VTMAPPTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VTMAPPTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* VTMAPPTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VTMAPPTests.m; sourceTree = "<group>"; };
+		028E5E92A163405ABCA58962 /* SofiaProMedium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = SofiaProMedium.ttf; path = ../src/assets/fonts/SofiaProMedium.ttf; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* VTMAPP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VTMAPP.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = VTMAPP/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = VTMAPP/AppDelegate.mm; sourceTree = "<group>"; };
@@ -47,19 +46,17 @@
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = VTMAPP/main.m; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = VTMAPP/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		24781296941678080149FDCD /* Pods-VTMAPP-VTMAPPTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP-VTMAPPTests.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP-VTMAPPTests/Pods-VTMAPP-VTMAPPTests.debug.xcconfig"; sourceTree = "<group>"; };
-		3F0D272E8F054D758C1E7695 /* Roboto Semi Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Roboto Semi Bold.ttf"; path = "../src/assets/fonts/Roboto Semi Bold.ttf"; sourceTree = "<group>"; };
-		56D68E5EF5E34EA082F6FC5E /* Roboto Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Roboto Regular.ttf"; path = "../src/assets/fonts/Roboto Regular.ttf"; sourceTree = "<group>"; };
 		624E835A7DB8AAB427FF6DB1 /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
-		75E911AD5E1A438986D95946 /* Sofia Pro Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Sofia Pro Bold.ttf"; path = "../src/assets/fonts/Sofia Pro Bold.ttf"; sourceTree = "<group>"; };
+		75E911AD5E1A438986D95946 /* SofiaProBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SofiaProBold.ttf"; path = "../src/assets/fonts/SofiaProBold.ttf"; sourceTree = "<group>"; };
 		7CAA804F2894FB97B119A205 /* Pods_VTMAPP.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_VTMAPP.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = VTMAPP/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		8FA137D5A97D4B7C9578FE78 /* Roboto Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Roboto Bold.ttf"; path = "../src/assets/fonts/Roboto Bold.ttf"; sourceTree = "<group>"; };
+		8FA137D5A97D4B7C9578FE78 /* RobotoBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "RobotoBold.ttf"; path = "../src/assets/fonts/RobotoBold.ttf"; sourceTree = "<group>"; };
 		A2FD5DA3B000C394ED636B55 /* Pods-VTMAPP.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.debug.xcconfig"; sourceTree = "<group>"; };
-		AC22FD116B7E42BA8C92A03D /* Sofia Pro Semi Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Sofia Pro Semi Bold.ttf"; path = "../src/assets/fonts/Sofia Pro Semi Bold.ttf"; sourceTree = "<group>"; };
+		AC22FD116B7E42BA8C92A03D /* SofiaProSemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SofiaProSemiBold.ttf"; path = "../src/assets/fonts/SofiaProSemiBold.ttf"; sourceTree = "<group>"; };
 		B8DDC80315077534FDD8F825 /* Pods_VTMAPP_VTMAPPTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_VTMAPP_VTMAPPTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		D892247899924E13AC583A0F /* Sofia Pro Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Sofia Pro Regular.ttf"; path = "../src/assets/fonts/Sofia Pro Regular.ttf"; sourceTree = "<group>"; };
-		DC61DCE67FF34D4ABF4461F4 /* Sofia Pro Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Sofia Pro Medium.ttf"; path = "../src/assets/fonts/Sofia Pro Medium.ttf"; sourceTree = "<group>"; };
-		E3D3A80EC9C0479C89E17F7C /* Roboto Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Roboto Medium.ttf"; path = "../src/assets/fonts/Roboto Medium.ttf"; sourceTree = "<group>"; };
+		D892247899924E13AC583A0F /* SofiaProRegular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SofiaProRegular.ttf"; path = "../src/assets/fonts/SofiaProRegular.ttf"; sourceTree = "<group>"; };
+		DC61DCE67FF34D4ABF4461F4 /* SofiaProMedium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SofiaProMedium.ttf"; path = "../src/assets/fonts/SofiaProMedium.ttf"; sourceTree = "<group>"; };
+		E3D3A80EC9C0479C89E17F7C /* RobotoMedium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "RobotoMedium.ttf"; path = "../src/assets/fonts/RobotoMedium.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		FEF6685572DA258EE88132E0 /* Pods-VTMAPP-VTMAPPTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP-VTMAPPTests.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP-VTMAPPTests/Pods-VTMAPP-VTMAPPTests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -125,6 +122,14 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		7B7E688F17CA4590A7F3D357 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				028E5E92A163405ABCA58962 /* SofiaProMedium.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -141,7 +146,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
-				E71E4A5B1D274F1EA34BE40C /* Resources */,
+				7B7E688F17CA4590A7F3D357 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -166,21 +171,6 @@
 				FEF6685572DA258EE88132E0 /* Pods-VTMAPP-VTMAPPTests.release.xcconfig */,
 			);
 			path = Pods;
-			sourceTree = "<group>";
-		};
-		E71E4A5B1D274F1EA34BE40C /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				75E911AD5E1A438986D95946 /* Sofia Pro Bold.ttf */,
-				DC61DCE67FF34D4ABF4461F4 /* Sofia Pro Medium.ttf */,
-				D892247899924E13AC583A0F /* Sofia Pro Regular.ttf */,
-				AC22FD116B7E42BA8C92A03D /* Sofia Pro Semi Bold.ttf */,
-				8FA137D5A97D4B7C9578FE78 /* Roboto Bold.ttf */,
-				E3D3A80EC9C0479C89E17F7C /* Roboto Medium.ttf */,
-				56D68E5EF5E34EA082F6FC5E /* Roboto Regular.ttf */,
-				3F0D272E8F054D758C1E7695 /* Roboto Semi Bold.ttf */,
-			);
-			name = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -216,8 +206,8 @@
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				11D85DA5AEB09D984923088F /* [CP] Embed Pods Frameworks */,
 				7A9F8BA01F5EFEA88DD335F3 /* [CP] Copy Pods Resources */,
+				69EFDC058AA9909B04A0E2BC /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -234,7 +224,9 @@
 		83CBB9F71A601CBA00E9B192 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1210;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1620;
+				ORGANIZATIONNAME = ninepack;
 				TargetAttributes = {
 					00E356ED1AD99517003FC87E = {
 						CreatedOnToolsVersion = 6.2;
@@ -254,6 +246,9 @@
 				Base,
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
+			packageReferences = (
+				410834082C7DFF1700FFD12D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -278,14 +273,12 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				4CC911C0E17648EFB05F0D87 /* Sofia Pro Bold.ttf in Resources */,
-				295D925A2DBC41E58B93F8A7 /* Sofia Pro Medium.ttf in Resources */,
-				2038A0D4E91C439A879030BE /* Sofia Pro Regular.ttf in Resources */,
-				B6FBFA80286949FE9D7CEC06 /* Sofia Pro Semi Bold.ttf in Resources */,
-				6B7ADAD116C04EE0967219F0 /* Roboto Bold.ttf in Resources */,
-				25971151CCD24F92B8B4C5E7 /* Roboto Medium.ttf in Resources */,
-				5C61038DB91044B992F2B63E /* Roboto Regular.ttf in Resources */,
-				B7F07697BAC14DDE9349B9DB /* Roboto Semi Bold.ttf in Resources */,
+				4CC911C0E17648EFB05F0D87 /* SofiaProBold.ttf in Resources */,
+				295D925A2DBC41E58B93F8A7 /* SofiaProMedium.ttf in Resources */,
+				2038A0D4E91C439A879030BE /* SofiaProRegular.ttf in Resources */,
+				B6FBFA80286949FE9D7CEC06 /* SofiaProSemiBold.ttf in Resources */,
+				6B7ADAD116C04EE0967219F0 /* RobotoBold.ttf in Resources */,
+				25971151CCD24F92B8B4C5E7 /* RobotoMedium.ttf in Resources */,
 				F724CEFF42363753B47924CB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -331,7 +324,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		11D85DA5AEB09D984923088F /* [CP] Embed Pods Frameworks */ = {
+		69EFDC058AA9909B04A0E2BC /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -457,6 +450,7 @@
 			baseConfigurationReference = 24781296941678080149FDCD /* Pods-VTMAPP-VTMAPPTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = YWUX229LS4;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -473,7 +467,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = "ninepack-software";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VTMAPP.app/VTMAPP";
 			};
@@ -485,6 +479,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
+				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPPTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -497,7 +492,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = "ninepack-software";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VTMAPP.app/VTMAPP";
 			};
@@ -509,9 +504,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
+				EXCLUDED_ARCHS = "";
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "arm64,amv7";
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -519,13 +519,15 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = "ninepack-software";
 				PRODUCT_NAME = VTMAPP;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -538,6 +540,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
@@ -547,13 +553,16 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = "ninepack-software";
 				PRODUCT_NAME = VTMAPP;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = 9packProv;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -592,6 +601,7 @@
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -681,6 +691,7 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -712,6 +723,7 @@
 					"\"$(inherited)\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
+				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CPLUSPLUSFLAGS = (
 					"$(OTHER_CFLAGS)",
 					"-DFOLLY_NO_CONFIG",
@@ -762,6 +774,17 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		410834082C7DFF1700FFD12D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
 }

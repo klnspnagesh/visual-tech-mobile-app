@@ -55,6 +55,7 @@ import {Video} from 'react-native-compressor';
 import {EventRegister} from 'react-native-event-listeners';
 import {Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -73,6 +74,7 @@ const DetailHeaderModal = ({
   wonum,
   attachmentPicker,
 }) => {
+  let orientation = HandleModeChange();
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -113,12 +115,13 @@ const DetailHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
   const handleAttachModal = () => {
     // Alert.alert('clicked');
+    // handleWorkFlowHeaderModal();
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
     setCustAttachmentsModal(!custAttachmentsModal);
     // item;
@@ -284,9 +287,13 @@ const DetailHeaderModal = ({
   };
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
+    if (!data?.uri) {
+      console.warn('Invalid data: URI is missing');
+      return;
+    }
 
     const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
+    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
       base64: data.base64,
@@ -391,6 +398,7 @@ const DetailHeaderModal = ({
     // );
     await PostAttachMediaAsync(inpObj, handleAttachmentTable);
   };
+  //
   React.useEffect(() => {
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
     setattachpickerRoute(routeObj);
@@ -420,11 +428,12 @@ const DetailHeaderModal = ({
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
+        supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
-          <View style={DetailModalStyles.wfHeadercenteredView}>
+          <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
@@ -580,8 +589,7 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      {/* <CustomerModal
+        {/* <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}
@@ -589,49 +597,6 @@ const DetailHeaderModal = ({
         custNo={custId}
         navigation={navigation}
       /> */}
-      <WoStatusUpdateModal
-        modalVisible={workFlowStatusModalVisible}
-        handleModal={() => setWorkFlowStatusModalVisible(false)}
-        navigation={navigation}
-        status={route?.jobStatus}
-        sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-      <MediaAddModal
-        mediamodalVisible={addMediaModalVisible}
-        handleCloseModal={() => setaddMediaModalVisible(false)}
-        navigation={navigation}
-        // status={route?.jobStatus}
-        // sono={route?.sono}
-        // handleNewStatusPush={handleNewStatusPush}
-        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-      />
-
-      <AttachPickerModal
-        handleAttachPickerModal={() => {
-          setSelectedDocPickerModalVisible(false),
-            setCustAttachmentsModal(false);
-        }}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={attachpickerRoute}
-        selectedStep={''}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={reference_id}
-        reference_type={reference_type}
-        wonum={wonum}
-        attachmentPicker={custAttachmentsModal}
-      />
-
-      <SharingOptionsModal
-        visible={sharingModal}
-        close={() => setSharingModal(false)}
-        url={shareURL}
-        item={item}
-      />
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
@@ -650,6 +615,51 @@ const DetailHeaderModal = ({
         RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
+        <AttachPickerModal
+          handleAttachPickerModal={() => {
+            setSelectedDocPickerModalVisible(false),
+              setCustAttachmentsModal(false);
+          }}
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          navigation={navigation}
+          route={attachpickerRoute}
+          selectedStep={''}
+          handleimg={handleimgChange}
+          handleNextPageNavigation={handleTakeaPhoto}
+          handleVideoPageNavigation={handleTakeaVideo}
+          reference_id={reference_id}
+          reference_type={reference_type}
+          wonum={wonum}
+          attachmentPicker={custAttachmentsModal}
+        />
+        <MediaAddModal
+          mediamodalVisible={addMediaModalVisible}
+          handleCloseModal={() => setaddMediaModalVisible(false)}
+          navigation={navigation}
+          // status={route?.jobStatus}
+          // sono={route?.sono}
+          // handleNewStatusPush={handleNewStatusPush}
+          // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        />
+
+
+      </Modal>
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
+      />
+   
     </View>
   );
 };

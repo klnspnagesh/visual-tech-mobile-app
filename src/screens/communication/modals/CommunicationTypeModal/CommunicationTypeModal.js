@@ -77,6 +77,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
   return (
     <Modal
       animationType={ModalProperties.ANIMATIONFADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       visible={Visible}
       onRequestClose={closeModal}>

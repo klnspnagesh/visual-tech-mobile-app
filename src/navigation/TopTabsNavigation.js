@@ -223,7 +223,8 @@ const TopTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.MainView}>
+    <SafeAreaView>
+    <View style={styles.MainView}>
       <DynamicHeader
         title={_title}
         route={params}
@@ -331,6 +332,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
+    </View>
     </SafeAreaView>
   );
 };
@@ -338,7 +340,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
-    flex: 1,
+    width:'100%',
+    height:'100%',
     backgroundColor: Colors.white,
   },
   iconTop: iconSize => ({

@@ -422,12 +422,14 @@ const AddWorkFlowModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleAddWorkFlowCloseModal}>
         <TouchableOpacity
           onPress={handleAddWorkFlowModal}
-          style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
+          style={WorkFlowModalStyles.wfaddHeadermodalfirst} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+             <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
             {/* <View style={WorkFlowModalStyles.smallModalView}>
               <Text style={WorkFlowModalStyles.smallModalTxt}>
@@ -573,6 +575,7 @@ const AddWorkFlowModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

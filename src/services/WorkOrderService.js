@@ -145,11 +145,15 @@ export const wostatusasync = async (sono, status) => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch('PUT', DEV_NINEPACK_URL + `/workorder/update/${sono}/${status}`, {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      })
+      .fetch(
+        'PUT',
+        DEV_NINEPACK_URL + `/workorder/update/${Math.trunc(sono)}/${status}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
 
       .then(resp => resp.json())
       .then(resJson => {
@@ -187,7 +191,7 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    const requestUrl = DEV_NINEPACK_URL + `/tag/${Math.trunc(tagId)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -333,7 +337,9 @@ export const getCustomerInfoAsync = async (
       };
       const url =
         DEV_NINEPACK_URL +
-        `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
+        `/customer/${Math.trunc(
+          custId,
+        )}/${userId}/${startIndex}/${endIndex}/info`;
 
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -385,7 +391,8 @@ export const getDownloadData = async (user, sono) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
+    const url =
+      DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${Math.trunc(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -416,7 +423,9 @@ export const getWorkorderPDF = async (
     const url =
       // DEV_NINEPACK_URL + `/pdf/field/mapping/workorder/${woId}/${stepId}`;
       DEV_NINEPACK_URL +
-      `/pdf/pdfmapping_fields/${woId}/${stepId}/${woWorkflowId}/${workFlowId}`;
+      `/pdf/pdfmapping_fields/${Math.trunc(woId)}/${stepId}/${Math.trunc(
+        woWorkflowId,
+      )}/${workFlowId}`;
     // /pdf/field/mapping/workorder/${woId}/workflowstep/${stepId}/workorder_workflow/${woWorkflowId}
 
     const res = await RNFetchBlob.config({

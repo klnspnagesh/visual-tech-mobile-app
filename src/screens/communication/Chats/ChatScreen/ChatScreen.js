@@ -1,4 +1,4 @@
-import {FlatList, View, ToastAndroid, Alert} from 'react-native';
+import {FlatList, View, ToastAndroid, Alert, KeyboardAvoidingView, Platform} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -59,56 +59,60 @@ const ChatScreen = ({route, navigation}) => {
   const getMessages = useCallback(async () => {
     try {
       const {chatId} = route.params;
-      setLoading(true);
-      const user = await getUserFromStorageAsync(EMP_NAME);
-      setUserId(user);
-      const res = await getContactsAsync();
+    setLoading(true);
+    const user = await getUserFromStorageAsync(EMP_NAME);
+    setUserId(user);
+    const res = await getContactsAsync();
+    
 
-      const deviceDetailsList = await getDeviceDetailsList();
-      const technicianList = res.filter(
-        item => item.name !== user && item.id !== 'EswarT',
+    const deviceDetailsList = await getDeviceDetailsList();
+    const technicianList = res.filter(
+      item => item.name !== user && item.id !== 'EswarT',
+    );
+
+    const lastDeviceDetailsByTechnician = {};
+    deviceDetailsList.forEach(device => {
+      const matchingTechnician = technicianList.find(
+        tech => tech.id === device.technician_code,
       );
-
-      const lastDeviceDetailsByTechnician = {};
-      deviceDetailsList.forEach(device => {
-        const matchingTechnician = technicianList.find(
-          tech => tech.id === device.technician_code,
-        );
-        if (matchingTechnician) {
-          const deviceWithTechnician = {
-            ...device,
-            avatar: matchingTechnician.avatar,
-            name: matchingTechnician.name,
-            email: matchingTechnician.email,
-          };
-          lastDeviceDetailsByTechnician[device.technician_code] =
-            deviceWithTechnician;
-        }
-      });
-      console.info(lastDeviceDetailsByTechnician, 'kfksdjflksjdklf');
-      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-      const client = TwilioClient(Ttoken);
-      const conversation = await client.getConversationBySid(chatId);
-      await getParticipantDeviceIDs(
-        conversation,
-        lastDeviceDetailsByTechnician,
-        user,
-      );
-      setConversationId(conversation);
-      const messagesCount = await conversation.getMessagesCount();
-      if (messagesCount === 0) {
-        setLoading(false);
-        setMessagesArr([]);
-      } else {
-        const messagesList = await conversation.getMessages(messagesCount);
-
-        setMessagesArr(messagesList.items);
-        setDupMsgArr(messagesList.items);
-        setLoading(false);
+      if (matchingTechnician) {
+        const deviceWithTechnician = {
+          ...device,
+          avatar: matchingTechnician.avatar,
+          name: matchingTechnician.name,
+          email: matchingTechnician.email,
+        };
+        lastDeviceDetailsByTechnician[device.technician_code] =
+          deviceWithTechnician;
       }
-    } catch (error) {
+    });
+    console.info(lastDeviceDetailsByTechnician,'kfksdjflksjdklf')
+    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+    const client = TwilioClient(Ttoken);
+    const conversation = await client.getConversationBySid(chatId);
+    await getParticipantDeviceIDs(
+      conversation,
+      lastDeviceDetailsByTechnician,
+      user,
+    );
+    setConversationId(conversation);
+    const messagesCount = await conversation.getMessagesCount();
+    if (messagesCount === 0) {
+      setLoading(false);
+      setMessagesArr([]);
+    } else {
+      const messagesList = await conversation.getMessages(messagesCount);
+
+      setMessagesArr(messagesList.items);
+      setDupMsgArr(messagesList.items);
       setLoading(false);
     }
+
+    } catch (error) {
+      setLoading(false)
+      console.log(error,'errroororo');
+    }
+    
   }, [route.params]);
 
   const TwilioClient = Ttoken => {
@@ -146,34 +150,31 @@ const ChatScreen = ({route, navigation}) => {
         ToastAndroid.SHORT,
         ToastAndroid.CENTER,
       );
-    } else {
+    } 
+    else {
       try {
-        setMsgLoading(true);
-        const body = {
-          message: {
-            token: participantsDeviceIds[0],
-            notification: {
-              title: userId,
-              body: message,
-              // sound: CHANNEL_SOUND,
-              // priority: Importance.HIGH,
-              // show_in_foreground: true,
-              // content_available: true,
-            },
-            data: {
-              type: CHATSCREEN,
-              sender: userId,
-              conversationId: conversationId.sid,
-            },
-          },
-        };
+      setMsgLoading(true);
+      const body = {
+        "message":{
+          token:participantsDeviceIds[0],
+        notification: {
+          title: userId,
+          body: message,
+        },
+        data: {
+          type: CHATSCREEN,
+          sender: userId,
+          conversationId: conversationId.sid,
+        },
+      }};
         const res = await pushnotifcationasync(body);
         if (res?.error) {
           // conversationId.sendMessage(message);
-          Alert.alert(res?.error?.message);
+          Alert.alert(res?.error?.message)
           setMessage('');
-          setMsgLoading(false);
-        } else {
+          setMsgLoading(false);           
+        }
+        else{
           {
             conversationId.sendMessage(message);
             setMessage('');
@@ -305,6 +306,7 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
       />
       <View style={ChatScreenStyle.BorderLine} />
+      <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
       {!loading ? (
         <View style={ChatScreenStyle.flatListView}>
           <FlatList
@@ -354,6 +356,7 @@ const ChatScreen = ({route, navigation}) => {
           <MessageLoader />
         )}
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

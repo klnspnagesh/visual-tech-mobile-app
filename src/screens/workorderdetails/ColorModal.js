@@ -190,6 +190,7 @@ const ColorModal = ({
         };
 
         res = await postTagsAsync(inpObj, uuid);
+        console.log(res, 'respostTagsAsync');
         if (
           res?.tag_data !== '' &&
           res?.tag_data !== undefined &&
@@ -227,6 +228,7 @@ const ColorModal = ({
   return (
     <Modal
       useNativeDriver={true}
+      supportedOrientations={['portrait', 'landscape']}
       animationInTiming={250}
       animationOutTiming={250}
       backdropTransitionOutTiming={0}
@@ -445,6 +447,7 @@ const styles = StyleSheet.create({
     // marginBottom: 5,
   },
   saveButton: {
+    flexDirection: 'row',
     width: '48%',
     backgroundColor: Colors.white,
     height: 38,
@@ -453,9 +456,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: 'black',
     borderWidth: 1,
-    flexDirection: 'row',
   },
   cancelButton: {
+    flexDirection: 'row',
     width: '48%',
     backgroundColor: Colors.white,
     height: 38,
@@ -464,7 +467,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.black3,
     borderWidth: 1,
-    flexDirection: 'row',
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

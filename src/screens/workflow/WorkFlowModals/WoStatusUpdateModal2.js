@@ -169,6 +169,7 @@ const WoStatusUpdateModal2 = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
@@ -305,8 +306,7 @@ const WoStatusUpdateModal2 = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      <StatusChangeAlert
+        <StatusChangeAlert
         props={async () => {
           setStatusChangeAlertVisible(false);
           await saveUserInLocalStorageAsync(false, 'GOBACKHOME');
@@ -317,6 +317,8 @@ const WoStatusUpdateModal2 = ({
         params={params}
         prvS={prvS}
       />
+      </Modal>
+      
     </View>
   );
 };

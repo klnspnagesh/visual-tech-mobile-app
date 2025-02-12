@@ -142,7 +142,6 @@ const Communication = ({route, navigation}) => {
       const client = TwilioClient(Ttoken);
       const conversationList = (await client.getSubscribedConversations())
         .items;
-
       let inpObj = {
         user: EMAIL,
         password: PASSWORD,

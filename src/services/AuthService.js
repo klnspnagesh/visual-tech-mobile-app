@@ -35,6 +35,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import {Alert} from 'react-native';
+import {google} from 'googleapis';
 
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
@@ -49,7 +50,7 @@ export const loginAsync = async (username, password, companyId) => {
             `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
           {
             'Content-Type': CONTENT_TYPE,
-            // Accept: ACCEPT,
+            Accept: ACCEPT,
           },
         )
         .then(resp => resp.json())
@@ -134,6 +135,7 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'aslkfsdlkfj');
         return resJson;
       })
       .catch(_err => {});
@@ -202,6 +204,35 @@ export const resetPasswordApi = async (email, newName) => {
   }
 };
 
+// export const changePasswordApi = async (email, newName) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const response = await fetch(
+//       `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
+//       {
+//         method: 'PUT',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           Accept: 'application/json',
+//           Authorization: `Bearer ${token}`,
+//         },
+//         body: JSON.stringify({
+//           user_email: email,
+//           new_pass: newName,
+//         }),
+//       },
+//     );
+
+//     if (!response.ok) {
+//       const errorDetails = await response.json();
+//       console.log(errorDetails, 'adsjferrorDetails');
+//       throw new Error(errorDetails.reason || 'Something went wrong!');
+//     }
+//     return await response.json();
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 // export const resetPasswordApi = async (email, newName, resetLink) => {
 //   try {
 //     const token = await getUserFromStorageAsync(TOKEN);
@@ -410,7 +441,7 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'lineakjsdhasjh');
+
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -432,9 +463,8 @@ export const initialworkorderListAsync = async workOrderNum => {
     WoNo: workOrderNum ? workOrderNum : 0,
     // CompanyId: CompanyID,
   };
-
   // {"TechCode":"124","TechDate":"Today","wono":"0"}
-  console.log(inpObj, 'kiasjgd');
+
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -457,7 +487,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-    console.log(responseData, 'lineaksjdg');
+
     return responseData;
   } catch (error) {
     throw error;
@@ -600,8 +630,9 @@ export const changePasswordApi = async (email, newName) => {
 
     if (!response.ok) {
       const errorDetails = await response.json();
-
-      throw new Error(errorDetails.reason || 'Something went wrong!');
+      throw new Error(
+        errorDetails.authResponse.reason || 'Something went wrong!',
+      );
     }
     return await response.json();
   } catch (error) {
@@ -826,21 +857,23 @@ export const getMediaCenterGalleryAsync = async user => {
 };
 
 export const getDeviceDetailsList = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
-  const res = await RNFetchBlob.config({
-    trusty: true,
-  })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
     })
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.data;
-    })
-    .catch(_err => {});
-  return res;
+      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson.data;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
 };
 
 export const addDeviceDetailsfun = async inpObj => {
@@ -855,7 +888,7 @@ export const addDeviceDetailsfun = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+          Authorization: `${BEARER_VALUE} ${token}`,
         },
         JSON.stringify(inpObj),
       )

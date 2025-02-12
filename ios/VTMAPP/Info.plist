@@ -2,10 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>VTMAPP</string>
+	<string>VTMTECH</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,6 +26,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LaunchScreen</key>
+	<string></string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -63,14 +67,12 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string></string>
-		<string>Sofia Pro Bold.ttf</string>
-		<string>Sofia Pro Medium.ttf</string>
-		<string>Sofia Pro Regular.ttf</string>
-		<string>Sofia Pro Semi Bold.ttf</string>
-		<string>Roboto Bold.ttf</string>
-		<string>Roboto Medium.ttf</string>
-		<string>Roboto Regular.ttf</string>
-		<string>Roboto Semi Bold.ttf</string>
+		<string>SofiaProBold.ttf</string>
+		<string>SofiaProMedium.ttf</string>
+		<string>SofiaProRegular.ttf</string>
+		<string>SofiaProSemiBold.ttf</string>
+		<string>RobotoBold.ttf</string>
+		<string>RobotoMedium.ttf</string>
 		 <string>AntDesign.ttf</string>
   <string>Entypo.ttf</string>
   <string>EvilIcons.ttf</string>

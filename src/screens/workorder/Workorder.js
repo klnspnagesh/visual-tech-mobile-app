@@ -226,9 +226,11 @@ const Workorder = ({navigation, route}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM Transactions',
+          // 'SELECT * FROM note',
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log(data,"mainData999t")
             resolve(data);
           },
           (_, error) => {
@@ -263,6 +265,8 @@ const Workorder = ({navigation, route}) => {
   };
 
   const getWorkOrdersList = useCallback(async () => {
+    const currentVersion = DeviceInfo.getVersion(); // Get current app version
+    console.log(currentVersion, 'currentVersion');
     setLoading(true);
 
     filterWorkOrdersByDateRange();
@@ -288,7 +292,7 @@ const Workorder = ({navigation, route}) => {
     try {
       await item?.map(async workOrder => {
         const res = await workorderListAsync(workOrder);
-        console.log(res, 'lineakjsgd');
+
         // const parseData = JSON.parse(res);
         // console.log(parseData, 'parseData');
         await insertOrReplaceBulkObjects(res?.data);
@@ -340,7 +344,7 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
-        console.log(res, 'lineaksjdha');
+
         // const parseData = JSON.parse(res);
         // const item = parseData;
         // console.log(item, 'lineakjsdh');

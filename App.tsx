@@ -6,6 +6,7 @@ import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/Crea
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
 import { requestPhotoLibraryPermission } from './src/components/organisms/CheckPermissions';
 // import Toast from 'react-native-toast-message';
+import 'react-native-reanimated'
 // import SplashScreen from 'react-native-splash-screen'
 
 export default function App() {

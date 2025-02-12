@@ -28,6 +28,7 @@ import {
   DeleteTransactionTransactionUploader,
   updatedTransactionListForDependentEndPoint,
 } from './DbInteractor';
+import {generateUuidGlobal} from './Uuid';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -37,7 +38,7 @@ export const getWorkFlowsAsync = async sono => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`,
+        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${Math.trunc(sono)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -225,6 +226,8 @@ export const UpdateWorkorderstep = async inpObj => {
       choice_result: inpObj?.choice_result,
     };
 
+    console.log(UpdatedObject, 'jhvgcuhgyhbv897654');
+
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -252,6 +255,7 @@ export const UpdateWorkorderstep = async inpObj => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success === true) {
+          console.log(resJson, 'contentnote99977777ttt');
           await UpdateTransactionFun(
             resJson?.data !== null ? true : false,
             inpObj?.workorder_step_id,
@@ -339,11 +343,17 @@ export const deleteWorkFlowAsync = async (
   uuidNo,
   isConnected,
 ) => {
+  console.log(workflow_id, 'deleteWorkFlowAsync');
+  console.log(work_order_workflow_id, 'deleteWorkFlowAsync');
+  console.log(sono, 'deleteWorkFlowAsync');
+  console.log(uuidNo, 'deleteWorkFlowAsync');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
+        work_order_workflow_id,
+      )}/workorder_id/${Math.trunc(sono)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',
@@ -405,30 +415,39 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
                 continue; // Skip this iteration
               }
 
-              if (json?.data?.workorder_id === sono) {
-                let updatedWorkflows = json?.data?.workflows.filter(
-                  item => item.workflow_id !== workflow_id,
-                );
+              for (let workflows of json?.data?.workflows) {
+                if (
+                  json?.data?.workorder_id === sono &&
+                  workflows?.workflow_id === workflow_id
+                ) {
+                  let updatedWorkflows = json?.data?.workflows.filter(
+                    item => item.workflow_id !== workflow_id,
+                  );
 
-                let UpdatedData = {
-                  ...json,
-                  data: {
-                    ...json?.data,
-                    workflows: updatedWorkflows,
-                  },
-                };
+                  let UpdatedData = {
+                    ...json,
+                    data: {
+                      ...json?.data,
+                      workflows: updatedWorkflows,
+                    },
+                  };
 
-                transaction_data = JSON.stringify(UpdatedData);
+                  console.log(UpdatedData, 'Updated Data for workflow');
 
-                // Perform the update
-                await updatedTransactionListForDependentEndPoint(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                );
+                  transaction_data = JSON.stringify(UpdatedData);
 
-                break; // Stop the loop after processing the first match
-              } else {
+                  // Perform the update
+                  await updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  );
+
+                  console.log(`Deleted workflow with ID: ${workflow_id}`);
+                  break; // Stop the loop after processing the first match
+                } else {
+                  console.log('work_order_workflow_step_id does not match');
+                }
               }
             } else {
             }
@@ -699,7 +718,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
         uuid: data?.uuid_id,
         reference_type: 100,
         data: {
-          work_order_id: inpObj?.work_order_id,
+          work_order_id: Math.trunc(inpObj?.work_order_id),
           label: data?.label,
           note: data?.note,
           workflow_id: data?.workflow,
@@ -794,6 +813,7 @@ export const workflowApiCall = async (
   isConnected,
   transId,
 ) => {
+  console.log(request_body, 'workflowApiCall999t');
   try {
     const requestUrl =
       DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
@@ -1561,12 +1581,12 @@ export const InsertWorkorderstep = async inpObj => {
       uuid: inpObj?.uuid_id,
       reference_type: 100,
       data: {
-        work_order_id: inpObj?.work_order_id,
+        work_order_id: Math.trunc(inpObj?.work_order_id),
         workflow_id: inpObj?.workflow_id,
         step_id: inpObj?.step_id,
         attachment_list: 0,
         content_note: inpObj?.content_note,
-        workorder_workflow_id: inpObj?.workorder_workflow_id,
+        workorder_workflow_id: Math.trunc(inpObj?.workorder_workflow_id),
       },
     };
 
@@ -1628,7 +1648,9 @@ export const getworkFlowsAttachments = async (
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-          `/workorder_workflow/getAttachmentsByStepID/${sono}/${workorder_workflow_id}/${work_order_step_id}`,
+          `/workorder_workflow/getAttachmentsByStepID/${Math.trunc(
+            sono,
+          )}/${Math.trunc(workorder_workflow_id)}/${work_order_step_id}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1651,7 +1673,8 @@ export const getEquipmentWorkFlows = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder_workflow/equipment/${equipmentId}`,
+        DEV_NINEPACK_URL +
+          `/workorder_workflow/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1676,7 +1699,8 @@ export const getEquipmentLibrary = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/attachment/library/equipment/${equipmentId}`,
+        DEV_NINEPACK_URL +
+          `/attachment/library/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1705,16 +1729,14 @@ export const workflowUpDateStep = async (
 
   try {
     await addTransactionInUUID('', uuid);
-
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
-      wostepId: wostepId,
+      wostepId: Math.trunc(wostepId),
       type: type ? type : 0,
     };
-
     await insertTransactionFun(
       'step complete',
       'Add',
@@ -1743,6 +1765,7 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(updateStepobj, 'ihgfdtygh99999999t');
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

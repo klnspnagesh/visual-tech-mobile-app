@@ -39,6 +39,7 @@ import {
   ADDEQUIPMENT,
   WINDOWWIDTH,
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 
 import {useFocusEffect} from '@react-navigation/native';
@@ -423,21 +424,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     return wotechs.filter(tech => tech !== null);
   };
-
-  // const deleteTechFormDetails = async () => {
-  //   if (props.techItem.length > 1) {
-  //     const removeDetailsTech = deleteWoAssignment(
-  //       props.selectedId,
-  //       props.woId,
-  //     );
-  //     if (removeDetailsTech === true) {
-  //       Alert.alert('Deleted successfully');
-  //       // props.props3;
-  //     }
-  //   } else {
-  //     Alert.alert('Atleast one technician is needed');
-  //   }
-  // };
 
   const deleteTechFormDetails = async () => {
     const removeDetailsTech = await deleteWoAssignment(techId, sono);
@@ -978,7 +964,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
                 {/* <View>
                   <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                    state {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>
                 </View> */}
                 {/* )} */}
@@ -1599,7 +1585,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
           <View style={WoDetailsStyles.spacingView} />
-
+          {/* {Platform.OS === 'ios' && <View style={{marginBottom:100}}/>} */}
           <CreateContactModal
             handleModalContact={() => {
               setCreateContactModal(false);
@@ -1671,12 +1657,12 @@ const WorkOrderDetails = ({route, navigation}) => {
           )}
           <TechnicianModal
             props={() => setTechnicianModalVisible(false)}
+            deleteTechFormDetails={deleteTechFormDetails}
             props3={TechnicianModalVisible}
             technicianName={techName}
             techItem={WoTechinicians}
             selectedId={techId}
             woId={sono}
-            deleteTechFormDetails={deleteTechFormDetails}
           />
 
           <AddEditNoteNewModal
@@ -1732,8 +1718,8 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   customerDetails: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginLeft: 8,
     marginTop: 2,
   }),

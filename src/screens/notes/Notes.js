@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -56,13 +57,14 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
     isDetailsNotes,
+    handleCustomerSelectedNoteId,
   } = route.params;
 
   const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
-
+  const [loading, setLoading] = useState(false);
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -276,7 +278,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const getdetailspageNotes = React.useCallback(() => {
-    // setLoading(true);
+    setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',
@@ -287,15 +289,15 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
             setNoteListforFilter(detailnotes);
             setServiceOrderNotes(detailnotes);
             // setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
-          // setLoading(false);
+          setLoading(false);
         },
       );
     });
@@ -341,7 +343,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const getcustomerpageNotes = React.useCallback(() => {
-    // setLoading(true);
+    setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM note WHERE reference_id =?',
@@ -356,10 +358,11 @@ const Notes = ({route, navigation}) => {
             setServiceOrderNotes(detailnotes);
             // setLoading(false);
           } else {
+            setLoading(false);
           }
         },
         (_, error) => {
-          // setLoading(false);
+          setLoading(false);
         },
       );
     });
@@ -407,16 +410,20 @@ const Notes = ({route, navigation}) => {
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            <TouchableWithoutFeedback
+              onPress={() => navigation.goBack()}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={NotesStyles.IconLeftMarginnotes}
               />
-            </TouchableOpacity>
+            </TouchableWithoutFeedback>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(1)}>
+            <TouchableOpacity
+              onPress={() => navigation.pop(1)}
+              hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -432,6 +439,7 @@ const Notes = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity
+            hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
             }}>
@@ -542,7 +550,7 @@ const Notes = ({route, navigation}) => {
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
-        )} */}
+        )}  */}
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

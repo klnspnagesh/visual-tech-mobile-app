@@ -37,8 +37,8 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   infoImg: iconSize => ({
-    height: increaseIconSize(IconSizes.EXTRAL, iconSize),
-    width: increaseIconSize(IconSizes.EXTRAL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   locImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -811,7 +811,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   newVectorIcon: iconSize => ({
     marginTop: 5,
-    marginLeft: 5,
+    marginLeft: 0,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
@@ -876,7 +876,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5.5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginLeft: 10,
+    marginLeft: 8,
   }),
   Notes: {
     flex: 1,

@@ -72,7 +72,7 @@ const EquipementUI = ({
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
-
+  console.log(equipObject, 'ajfhwoeusmnoiufh');
   const waran_date =
     equipObject?.warranty_date &&
     moment(equipObject?.warranty_date).format('YYYY-MM-DD');
@@ -257,7 +257,6 @@ const EquipementUI = ({
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
-
       parametersFun(inpObj);
     }
   }, [
@@ -826,7 +825,8 @@ const EquipementUI = ({
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
-                            height: equipNote?.length > 0 ? inputHeight : 36,
+                            height:
+                              equipNote?.length > 0 ? 18 + inputHeight : 36,
                           },
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}

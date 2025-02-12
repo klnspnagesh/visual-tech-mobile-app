@@ -52,7 +52,6 @@ import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
-
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
 import {EventRegister} from 'react-native-event-listeners';
@@ -124,7 +123,6 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
-
       const resinsert = insertUser(response.data);
     } catch (error) {
       console.error('Error fetching user data:', error);
@@ -421,11 +419,15 @@ const Login = ({navigation, EsLintIssues}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    SubNavigation({
-                      to: FORGET_PASSWORD,
-                      params: '',
-                      navigation: navigation,
-                    });
+                    try {
+                      SubNavigation({
+                        to: FORGET_PASSWORD,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    } catch (error) {
+                      console.error('Navigation error:', error); // Logs the error for debugging purposes
+                    }
                   }}>
                   <CustomText
                     txtStyle={LoginStyles.fogotpasTxt(fontSize)}

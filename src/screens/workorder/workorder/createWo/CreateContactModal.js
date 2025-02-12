@@ -504,8 +504,13 @@ const CreateContactModal = ({
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
+    if (!data?.uri) {
+      console.warn('Invalid data: URI is missing');
+      return;
+    }
+  
 
-    const fileName = data.uri.split('/').pop();
+    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
       base64: data.base64,
@@ -664,7 +669,6 @@ const CreateContactModal = ({
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
                         placeholder={Strings.MEDIA_FIRST_NAME}
                         onChangeText={handleFirstName}
                         value={firstName}
@@ -693,7 +697,6 @@ const CreateContactModal = ({
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
                         placeholder={Strings.MEDIA_LAST_NAME}
                         onChangeText={handleLastName}
                         value={lastName}
@@ -725,7 +728,6 @@ const CreateContactModal = ({
                       </Text>
                       <TextInput
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
                         placeholder={Strings.MEDIA_PHONE_NUMBER}
                         onChangeText={handlePhNum}
                         value={formattedNumber}
@@ -755,7 +757,6 @@ const CreateContactModal = ({
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        multiline={true}
                         placeholder={Strings.MEDIA_EMAIL}
                         onChangeText={handleEmail}
                         value={email}
@@ -783,7 +784,10 @@ const CreateContactModal = ({
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                        style={[
+                          CreateWoUiStyles.custEquipNbrInput(fontSize),
+                          {paddingTop: 9},
+                        ]}
                         multiline={true}
                         placeholder={Strings.MEDIA_DESCRIPTION}
                         onChangeText={handledescription}
@@ -831,6 +835,21 @@ const CreateContactModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        <AttachPickerContactModal
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          handleimg={handleimgChange}
+          handleNextPageNavigation={handleTakeaPhoto}
+        />
+        <CameraModal
+          handleCameraModal={() => setcameraModalVisible(false)}
+          handleCameraCloseModal={cameraModalVisible}
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
       </Modal>
 
       {/* camera modal  */}
@@ -934,19 +953,6 @@ const CreateContactModal = ({
           </TouchableOpacity>
         </Modal>
       )}
-      <AttachPickerContactModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-      />
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
     </View>
   );
 };

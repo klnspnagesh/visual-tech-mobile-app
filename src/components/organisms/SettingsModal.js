@@ -126,15 +126,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // };
 
   const handlePinManager = async () => {
-    // const hasPinApp = await hasUserSetPinCode();
-    // if (hasPinApp) {
-    //   SubNavigation({
-    //     to: ENTERPASSCODE,
-    //     params: Strings.PINMANAGER,
-    //     navigation: navigation,
-    //   });
-    // }
-
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
     if (storedPassCode?.length > 0) {
@@ -185,6 +176,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
       <Modal
         animationType={Strings.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
@@ -200,7 +192,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    // text={settingsTechName(techname)}
                     text={settingsTechName(
                       `${techData?.first_name} ${techData?.last_name?.trim()}`,
                     )}
@@ -222,10 +213,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 techData.phone ? (
                   <View style={styles.profileView}>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Phone Number: {techData?.phone}
+                      Phone Number: {techData?.telephone}
                     </Text>
                     <Text style={styles.profileInfo(fontSize)}>
-                      Email: {techData?.email}
+                      Email: {techData?.email_id}
                     </Text>
                   </View>
                 ) : null} */}
@@ -254,6 +245,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                         params: '',
                         navigation: navigation,
                       });
+                      ModalVisible();
                     }}>
                     <View style={styles.firstView}>
                       <CustomText
@@ -372,43 +364,41 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 11-02-2025 Final
+                    App Version : 11-02-2025 V1 Final
                   </Text>
                 </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-
-      <ChangePasswordModal
-        handlePswdModal={() => setchangePswdModalVisible(false)}
-        handleModal={changePswdModalVisible}
-        navigation={navigation}
-      />
-
-      <TextManagerModal
-        handlePswdModal={() => setTextManagerModal(false)}
-        handleModal={textManagerModal}
-        navigation={navigation}
-      />
-      <UpdateModal
-        handleUpdateModal={() => setupdateModalVisible(false)}
-        handleModal={updateModalVisible}
-        navigation={navigation}
-      />
-      <MessageDialog
-        isVisible={messageDialogVisible}
-        onClose={() => setMessageDialogVisible(false)}
-        navigation={navigation}
-      />
-
-      {logoutModalStatus && (
-        <LogoutModal
-          navigation={navigation}
+        {logoutModalStatus && (
+          <LogoutModal
+            navigation={navigation}
+            handlePswdModal={() => setchangePswdModalVisible(false)}
+            ModalVisible={ModalVisible}
+          />
+        )}
+        <ChangePasswordModal
           handlePswdModal={() => setchangePswdModalVisible(false)}
+          handleModal={changePswdModalVisible}
+          navigation={navigation}
         />
-      )}
+        <TextManagerModal
+          handlePswdModal={() => setTextManagerModal(false)}
+          handleModal={textManagerModal}
+          navigation={navigation}
+        />
+        <UpdateModal
+          handleUpdateModal={() => setupdateModalVisible(false)}
+          handleModal={updateModalVisible}
+          navigation={navigation}
+        />
+        <MessageDialog
+          isVisible={messageDialogVisible}
+          onClose={() => setMessageDialogVisible(false)}
+          navigation={navigation}
+        />
+      </Modal>
     </ScrollView>
   );
 };

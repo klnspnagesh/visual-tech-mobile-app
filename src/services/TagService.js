@@ -59,9 +59,9 @@ export const postTagsAsync = async (inputObj, uuid) => {
       uuid: uuid,
       reference_type: inputObj?.referenceType,
       data: {
-        work_order_id: inputObj?.work_order_id,
+        work_order_id: Math.trunc(inputObj?.work_order_id),
         referenceType: inputObj?.referenceType,
-        referenceId: inputObj?.referenceId,
+        referenceId: Math.trunc(inputObj?.referenceId),
         name: inputObj?.name,
         color: inputObj?.color,
       },

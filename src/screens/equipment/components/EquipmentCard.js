@@ -31,6 +31,7 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const EquipmentCard = ({
   item,
@@ -371,6 +372,37 @@ const EquipmentCard = ({
                     />
                   </TouchableOpacity>
                 )}
+              </View>
+
+              {tagViewExpanded && tagsArr?.length > 1 && (
+                <View style={Workorderstyles.tagSecondView}>
+                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
+                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
+                      {chunk.map(it => (
+                        <TagItems
+                          key={it.id}
+                          it={it}
+                          item={item}
+                          handlerClick={handlerClick}
+                          handlerLongClick={handlerLongClick}
+                        />
+                      ))}
+                      {rowIndex ===
+                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
+                        <TouchableOpacity
+                          onPress={() => settagViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                          <Icon
+                            name="chevron-up-outline"
+                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                            color={Colors.black2}
+                            style={Workorderstyles.ChevronupIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              )}
               </View> */}
             </View>
           )}
@@ -427,7 +459,9 @@ const EquipmentCard = ({
                 ),
               )}
               {imageViewExpanded === true && (
-                <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
+                <TouchableOpacity
+                  onPress={() => setimageViewExpanded(false)}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <Icon
                     name="chevron-up-outline"
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -483,6 +517,7 @@ const EquipmentCard = ({
               }
               // eqptType={true}
               route={route}
+              // eqptType={true}
               removeItem={removeItem}
               mBoardProps={{
                 sono: mBoardProps?.sono

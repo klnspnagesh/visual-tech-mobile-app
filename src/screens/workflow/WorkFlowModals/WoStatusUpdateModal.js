@@ -178,6 +178,7 @@ const WoStatusUpdateModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
@@ -201,7 +202,7 @@ const WoStatusUpdateModal = ({
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
+                      <TouchableOpacity style={{}} onPress={handleCloseModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(

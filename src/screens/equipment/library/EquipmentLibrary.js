@@ -508,7 +508,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
+                        style={Workorderstyles.newView} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name="chevron-up-outline"
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

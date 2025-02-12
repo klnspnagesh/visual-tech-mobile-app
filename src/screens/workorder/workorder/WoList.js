@@ -228,25 +228,22 @@ const WoList = ({item, params, navigation}) => {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
       const Company = await getUserFromStorageAsync('companyId');
-
       const secretKeyforPin = '1234';
-
-      // Encrypting the password
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
         secretKeyforPin,
       ).toString();
 
-      // Encoding to make the string URL-safe
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
-      // Generating the shareable URL
-      const Url = `${AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      const Url =
+        AZURE_SHAREURL +
+        `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
-      http: setShareURL(Url);
+      setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.error('Error in shareOptionModalFun:', error);
+      console.log(error, 'ajfjsdklfjslkdfjklsdf');
     }
   };
 
@@ -258,7 +255,6 @@ const WoList = ({item, params, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
-            // screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,

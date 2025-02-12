@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -200,6 +201,7 @@ const DynamicHeader = ({
           )}
         </View>
         <View style={styles.filterMainTop}>
+          <View>
           {filterIconVisable && (
             <View
               pointerEvents={
@@ -253,23 +255,17 @@ const DynamicHeader = ({
             </View>
           ) : (
             <View>
-              {/* //Commented Code is required for future */}
-              {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
-                  <Image
-                    style={styles.filterMain}
-                    source={require(FilterMain)}
-                    color={Colors.shadow}
-                  />
-                </TouchableOpacity> */}
             </View>
           )}
-          <TouchableOpacity onPress={() => getActionOnHeader()}>
-            <Icon
-              name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-              style={{color: Colors.black}}
-            />
-          </TouchableOpacity>
+          </View>
+         
+         <Pressable onPress={() => getActionOnHeader()} >
+         <View style={{height:30,width:30,alignItems:'center',justifyContent:'center'}}>
+            <Image source={require('../../assets/Images/Ellipse.png')} style={{height:20,width:20,resizeMode:'contain'}}/>
+                     </View>
+
+          </Pressable>
+        
         </View>
       </View>
 
@@ -413,7 +409,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? Dimensions.get(Varaitions.WINDOW).width
+        ? '100%'
         : WINDOWWIDTH,
     borderBottomColor: Colors.blue7,
   }),
@@ -467,6 +463,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
     marginTop: 2,
+   
   }),
   filterMain: (iconSize, flag) => ({
     marginTop: 4,
@@ -478,14 +475,16 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 12) / 100,
+    width: (WINDOWWIDTH * 10) / 100,
     justifyContent: 'flex-end',
+    alignItems:'center'
+   
   },
   backButtonView: {
     width: (WINDOWWIDTH * 5) / 100,
   },
   titileView: {
-    width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 75) / 100,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

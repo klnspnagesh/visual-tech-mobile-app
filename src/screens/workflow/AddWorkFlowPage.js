@@ -145,6 +145,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [uuidNum, setUuidNum] = React.useState();
   const [trigger, setTrigger] = React.useState(false);
   const [orientation, setOrientation] = React.useState(false);
+
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
@@ -418,16 +419,74 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  const PostWorkFlows = async () => {
-    // let dupwoflows = [...workflows];
-    // let dltWorkflow = [];
+  // const PostWorkFlows = async () => {
+  //   // let dupwoflows = [...workflows];
+  //   // let dltWorkflow = [];
 
+  //   let updatedWorkflows = [...workflows];
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   let workFlowArr = [];
+
+  //   const removalPromises = willBeRemovedWorkflows.map(async workflow => {
+  //     await forEachRemoveWorkflows(workflow);
+  //     // Filter out the workflow being removed
+  //     updatedWorkflows = updatedWorkflows.filter(
+  //       item =>
+  //         item?.work_order_workflow_id !== workflow?.work_order_workflow_id,
+  //     );
+  //   });
+  //   await Promise.all(removalPromises);
+
+  //   // Process selectedWorkflows and create workFlowArr
+  //   await Promise.all(
+  //     selectedWorkflows.map(async option => {
+  //       const workflowObj = {
+  //         workflow: option.workflow_id,
+  //         note: option.workflow_name,
+  //         label: option.workflow_name,
+  //       };
+  //       workFlowArr.push(workflowObj); // Add to workFlowArr
+  //     }),
+  //   );
+
+  //   console.log(selectedWorkflows,"lkjhy8uihgftyuh908765")
+
+  //   const Today = new Date();
+
+  //   insertData(
+  //     selectedWorkflows,
+  //     sono,
+  //     user,
+  //     Today,
+  //     updatedWorkflows,
+  //   ).then(() => {
+  //     setSelectedOptions([]);
+  //   }, [
+  //     navigation,
+  //     route.custNo,
+  //     route.customerName,
+  //     route.jobStatus,
+  //     route.sono,
+  //     selectedOptions,
+  //     sono,
+  //   ]);
+  //   updateLineNumbers(combinedWorkflowsRef.current, updatedWorkflows);
+
+  //   setworkflows(updatedWorkflows);
+  // };
+
+
+  const PostWorkFlows = async () => {
     let updatedWorkflows = [...workflows];
     const user = await getUserFromStorageAsync(Strings.EMPID);
     let workFlowArr = [];
-
-    const removalPromises = willBeRemovedWorkflows.map(async workflow => {
-      await forEachRemoveWorkflows(workflow);
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const removalPromises = willBeRemovedWorkflows.map(async (workflow,index) => {
+      await delay(index * 1000);
+      const uuidNO = await generateUuidGlobal();
+      console.log(uuidNO,"removalPromises999t")
+      console.log(workflow,"removalPromises999t")
+      await forEachRemoveWorkflows(workflow , uuidNO );
       // Filter out the workflow being removed
       updatedWorkflows = updatedWorkflows.filter(
         item =>
@@ -435,7 +494,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       );
     });
     await Promise.all(removalPromises);
-
+  
     // Process selectedWorkflows and create workFlowArr
     await Promise.all(
       selectedWorkflows.map(async option => {
@@ -447,28 +506,38 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         workFlowArr.push(workflowObj); // Add to workFlowArr
       }),
     );
-
+  
+    console.log(selectedWorkflows, "lkjhy8uihgftyuh908765");
+  
     const Today = new Date();
+  
+    // Check if the device is online or offline
+    const netInfo = await NetInfo.fetch();
+    if (isConnected) {
+      // Online: Call insertData
+      insertData(
+        selectedWorkflows,
+        sono,
+        user,
+        Today,
+        updatedWorkflows,
+      ).then(() => {
+        setSelectedOptions([]);
+      });
+    } else {
+      // Offline: Call insertDataOffline
+      insertDataOffline(
+        selectedWorkflows,
+        sono,
+        user,
+        Today,
+        updatedWorkflows,
+      ).then(() => {
+        setSelectedOptions([]);
+      });
+    }
 
-    insertData(
-      selectedWorkflows,
-      sono,
-      user,
-      Today,
-      updatedWorkflows,
-    ).then(() => {
-      setSelectedOptions([]);
-    }, [
-      navigation,
-      route.custNo,
-      route.customerName,
-      route.jobStatus,
-      route.sono,
-      selectedOptions,
-      sono,
-    ]);
     updateLineNumbers(combinedWorkflowsRef.current, updatedWorkflows);
-
     setworkflows(updatedWorkflows);
   };
 
@@ -533,6 +602,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }));
 
     bulkUpdateUsers(filteredLines);
+
     return new Promise(async (resolve, reject) => {
       try {
         const requestUrl =
@@ -669,23 +739,148 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
+
+  const insertDataOffline = async (
+    selOptions,
+    wono,
+    user,
+    Today,
+    updatedWorkflows
+  ) => {
+    console.log(selOptions, "request_body");
+    const techcode = await getUserFromStorageAsync(Strings.EMPID);
+  
+    const filteredLines = combinedWorkflowsRef.current
+      .filter(item => item.work_order_workflow_id && item.line_number)
+      .map(item => ({
+        work_order_workflow_id: item.work_order_workflow_id,
+        line_number: item.line_number,
+      }));
+
+    bulkUpdateUsers(filteredLines);
+
+    return new Promise(async (resolve, reject) => {
+      try {
+        const requestUrl =
+          DEV_NINEPACK_URL + "/workorder_workflow/addWorkflowSumamryUuid";
+
+        for (const data of selOptions) {
+          console.log(data, "Processing workflow");
+
+          // Initialize request_body inside the loop so it resets every iteration
+          let request_body = {
+            device_local_db_id: 2,
+            device_id: 12,
+            action: "post",
+            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            reference_type: 100,
+            data: {
+              workorder_id: wono,
+              workflows: [],
+              line_numbers: [],
+            },
+          };
+  
+          // Add line numbers for the current workflow
+          for (const lines of filteredLines) {
+            const lines_object = {
+              work_order_workflow_id: lines.work_order_workflow_id,
+              line_number: lines?.line_number,
+            };
+  
+            request_body.data.line_numbers.push(lines_object);
+          }
+  
+          // Add the current workflow to request_body
+          const workflow_object = {
+            workflow_id: data?.workflow_id,
+            label: data?.workflow_name,
+            note: data?.note,
+            line_number: data?.line_number,
+          };
+          request_body.data.workflows.push(workflow_object);
+          console.log(request_body, "Updated request_body for current workflow");
+  
+          await addTransactionInUUID(request_body, data?.uuid_id);
+          await insertTransactionFun(
+            "work_order_workflow",
+            "Add",
+            0,
+            false,
+            data?.uuid_id,
+            requestUrl,
+            JSON.stringify(request_body),
+            isConnected
+          );
+  
+          const transId = await getTransactionIdFun(data?.uuid_id);
+          await UpdateTransactionIdInUUID(
+            transId[0].transaction_id,
+            data?.uuid_id
+          );
+  
+          try {
+            const result = await addWorkflowSummaryFromUuid(
+              request_body,
+              { id: techcode, sponsor: 1 },
+              sono,
+              selOptions,
+              data?.uuid_id
+            );
+  
+            await Promise.all(
+              result?.workflowData.map(async workflowData => {
+                try {
+                  const addedWorkflow = await woFlowResponse(
+                    sono,
+                    workflowData?.work_order_workflow_id
+                  );
+  
+                  if (addedWorkflow?.length > 0) {
+                    updatedWorkflows.push(addedWorkflow[0]);
+                  }
+                } catch (err) {
+                  console.error("Error processing workflow:", err);
+                }
+              })
+            );
+          } catch (err) {
+            console.error("Insert failed:", err);
+            reject(err);
+          }
+        }
+  
+        setSpinnerSave(false);
+        navigation.goBack();
+        resolve("All operations completed successfully.");
+      } catch (error) {
+        console.error("Error in insertData function:", error);
+        reject(error);
+      }
+    });
+  };
+  
+
   const forEachRemoveWorkflows = React.useCallback(
-    async rec => {
+    async(rec , uuidNo) => {
+      console.log(uuidNo,"crftgyubhtgy998765")
+      console.log(rec,"crftgyubhtgy998765")
       try {
         const {workflow_id, work_order_workflow_id} = rec || {};
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-        const uuidNo = await generateUuidGlobal();
-        const response = deleteWorkFlowAsync(
+          const response = deleteWorkFlowAsync(
+            workflow_id,
+            work_order_workflow_id,
+            sono,
+            uuidNo,
+            isConnected
+          );
+         const resDelete = await DeleteOfflineCreatedWorkflow(
           workflow_id,
-          work_order_workflow_id,
           sono,
-          uuidNo,
-          isConnected,
-        );
-
-        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono);
+         );
 
         const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
           work_order_workflow_id,
@@ -862,24 +1057,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setFilteredWorkflows(filteredOptions);
   };
 
-  // function filterWorkflowById(workflowList, targetId, uuidid) {
-  //   const filterLock = workflowList.filter(
-  //     workflow => workflow.uuid_id !== uuidid,
-  //   );
-  //   // const target = workflowList.filter(workflow => {
-  //   //   if (workflow.workflow_id === targetId) {
-  //   //     workflow.note = '';
-  //   //     return workflow;
-  //   //   }
-  //   // });
-
-  //   combinedWorkflowsRef.current = filterLock;
-  //   setselectedWorkFlow(filterLock);
-
-  //   // setFilteredWorkflows(prev => [...prev, ...target]);
-  //   return filterLock;
-  // }
-
   function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
     // Filter the workflowList based on uuid_id
     const filterLock = workflowList.filter(
@@ -890,7 +1067,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const target = combinedList.filter(
       workflow => workflow.uuid_id !== uuid_id,
     );
-
     // Update the selectedWorkFlow state with the filtered workflowList
     setselectedWorkFlow(filterLock);
 
@@ -927,7 +1103,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       }));
 
     // Find the removed workflows
-    const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
+    const removedWorkflowsArr = combined.filter(
       item => item?.work_order_workflow_id === rec?.work_order_workflow_id,
     );
 
@@ -968,6 +1144,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         return workflow;
       });
     });
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(workflowId, note, sono);
+    updateWorkflowNote(sono, workflowId, note);
   };
   // const sortedWorkflows = filteredWorkflows.slice().sort((a, b) => {
   //   return a.workflow_name.localeCompare(b.workflow_name);
@@ -1378,7 +1556,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             </View>
             {!spinnerSave ? (
               <View style={{width: 20}}>
-                <TouchableOpacity onPress={handleButtonClick}>
+                <TouchableOpacity
+                  onPress={handleButtonClick}
+                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <Icon
                     name={'save'}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

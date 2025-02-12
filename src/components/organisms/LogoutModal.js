@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
+  Platform,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -27,13 +28,22 @@ import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
+  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const LogoutModal = ({
+  handlePswdModal,
+  handleModal,
+  navigation,
+  when,
+  ModalVisible,
+}) => {
   const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -42,7 +52,16 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     handleHideResetPin,
     usePasswordLogin,
     handleShowResetPin,
+    handleClearPassword,
   } = state;
+
+  const clearAsyncStorage = async () => {
+    try {
+      await AsyncStorage.clear();
+    } catch (e) {
+      // handle error
+    }
+  };
 
   const logoutFun = async () => {
     // await removeUserFromStorageAsync('DownloadCount');
@@ -51,12 +70,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
 
     if (hasPin && usePasswordLogin) {
+      console.log('ENTERPASSCODE');
+      handleCloseLogoutModal();
+      ModalVisible();
       SubNavigation({
         to: ENTERPASSCODE,
         params: '',
         navigation: navigation,
       });
-      handleCloseLogoutModal();
       handleHideResetPin();
     } else {
       db.transaction(tx => {
@@ -64,12 +85,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           tx.executeSql(query, [], (_, resultSet) => {});
         });
       });
+      console.log('AUTHPAGE');
+      handleCloseLogoutModal();
+      ModalVisible();
       LogoutNavigation({
         to: Strings.AUTHPAGE,
         params: '',
         navigation: navigation,
       });
-      handleCloseLogoutModal();
     }
   };
 
@@ -85,6 +108,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     <View>
       <Modal
         animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>

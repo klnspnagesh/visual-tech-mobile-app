@@ -1475,6 +1475,7 @@ const CreateWoUiStyles = StyleSheet.create({
   contactSymb: {
     display: 'flex',
     flexDirection: 'row',
+    alignItems: 'center',
   },
 
   contactPlus: {

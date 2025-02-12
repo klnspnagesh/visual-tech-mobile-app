@@ -97,9 +97,9 @@ const AuthStack = ({route}) => {
     const storeddPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
     setstoredPassCode(storeddPassCode);
   };
-
   return (
     <Stack.Navigator>
+      {console.log(route, 'storedPassCodeinNavigationJS')}
       {storedPassCode?.length > 0 ? (
         <Stack.Screen
           name={ENTERPASSCODE}
@@ -107,7 +107,9 @@ const AuthStack = ({route}) => {
           options={{
             headerShown: false,
           }}
-          initialParams={{route: route?.params}}
+          initialParams={{
+            route: route?.params,
+          }}
         />
       ) : (
         <Stack.Screen
@@ -216,6 +218,7 @@ const HomepageStack = () => (
       component={BottomtabsNavigation}
       options={{
         headerShown: false,
+        gestureEnabled: false,
       }}
     />
     <Stack.Screen
@@ -440,6 +443,28 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+    <Stack.Screen
+      name={ENTERPASSCODE}
+      component={EnterPassCode}
+      options={{
+        headerShown: false,
+      }}
+    />
+    {/* 
+    <Stack.Screen
+      name={LOGIN}
+      component={Login}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name="PinLogin"
+      component={PinLogin}
+      options={{
+        headerShown: false,
+      }}
+    /> */}
   </Stack.Navigator>
 );
 const Navigation = () => {

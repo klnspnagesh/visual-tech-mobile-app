@@ -259,11 +259,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   return (
     <View style={styles.bottomTabContainer}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.transparent}
-        barStyle="default"
-      />
+      {!Platform.OS === 'ios' && (
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.transparent}
+          barStyle="default"
+        />
+      )}
       <Tab.Navigator
         screenOptions={{
           tabBarLabel: '',

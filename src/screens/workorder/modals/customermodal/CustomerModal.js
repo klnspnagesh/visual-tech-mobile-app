@@ -64,6 +64,7 @@ const CustomerModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={custModalVisible}>
@@ -248,7 +249,6 @@ const CustomerModal = ({
                           navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                             screen: 'INFO_CUSTOMER',
                             pageName: 'Customer',
-
                             // closeCustomerModal,
                             // custModalVisible,
                             custItem,

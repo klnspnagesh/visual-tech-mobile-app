@@ -1,4 +1,4 @@
-import React, {useCallback, useState, useEffect} from 'react';
+import React, {useCallback, useState} from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Alert,
   StyleSheet,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -44,7 +45,6 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
-  PDFVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -55,9 +55,6 @@ import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
-import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
-// import DocumentPicker from 'react-native-document-picker';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -89,26 +86,22 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-// import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
-// import NotesItem from '../workorderdetails/NotesItem';
 import WorkflowNoteItem from './WorkflowNoteItem';
 import {
-  addNoteByIdsInLocal,
   updateNoteByIdsInLocal,
   updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
-import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
+import {JsonData} from './JsonData';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
@@ -189,6 +182,7 @@ const WorkFlowSteps = ({
   const [formData, setFormData] = useState({});
   const [fields, setFields] = useState([]);
   const [mapping, setMapping] = useState('');
+  const isConnected = useIsConnected();
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -238,13 +232,10 @@ const WorkFlowSteps = ({
     React.useState(true);
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
-  const [imgSrc, setImgSrc] = React.useState(null);
-  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
-  const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
@@ -315,9 +306,17 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules(item)) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      if (checkStepRules({item: item, isConnected: isConnected})) {
+        // const uuidNo = await generateUuidGlobal();
+        // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        setTimeout(async () => {
+          try {
+            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          } catch (error) {
+            console.error('Error in updateStepComplete:', error);
+          }
+        }, 2000);
         item.step_complete = 1;
       }
 
@@ -339,55 +338,136 @@ const WorkFlowSteps = ({
     }
   };
 
+  // const PostAttachmentMedia = async (data, type) => {
+  //   console.log(data,"mainimageData999t")
+  //   // const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const uuidNo = await generateUuidGlobal();
+  //   const conpanyId = await getUserFromStorageAsync('companyId');
+  //   const fileName = data.uri.split('/').pop();
+  //   const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+  //   const imageObj = {
+  //     base64: data.base64,
+  //     fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+  //     fileName: fileName,
+  //   };
+  //   const inpObj = {
+  //     file_type: imageObj.fileType,
+  //     filename: item.workorder_step_id + '_' + imageObj.fileName,
+  //     content: imageObj.base64,
+  //     work_order_id: sono,
+  //     reference_id: item?.workorder_step_id,
+  //     reference_type: notesTagsTypes.work_order_step,
+  //     uuid_uuid: uuidNo,
+  //     id: uuidNo,
+  //     isConnected: internetConnection,
+  //   };
+
+  //   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+  //     'original_' + inpObj.filename,
+  //     inpObj.content,
+  //   );
+  //   const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+  //     inpObj.filename,
+  //     data.base64Compressed,
+  //   );
+  //   let attachmentData = {
+  //     ...inpObj,
+  //     thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+  //     'thumbnail-name': inpObj.filename,
+  //     thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+  //     attachment_name: inpObj.filename,
+  //     file_path: localfileattachmentscompressed,
+  //     original_file_path: localfileattachmentsoriginal,
+  //   };
+
+  //   console.log(attachmentData,"takecameraimage999t")
+
+  //   handlenoteImageFun(
+  //     attachmentData,
+  //     item,
+  //     localfileattachmentscompressed,
+  //     localfileattachmentsoriginal,
+  //     conpanyId,
+  //   );
+  //   // Execute in background
+  // };
+
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-    const uuidNo = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: sono,
-      reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuidNo,
-      id: uuidNo,
-      isConnected: internetConnection,
-    };
+    // Check if data is valid before proceeding
+    if (!data || Object.keys(data).length === 0) {
+      console.error('PostAttachmentMedia: Invalid data received', data);
+      return; // Exit function if data is null, undefined, or empty
+    }
 
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+    console.log(data, 'mainimageData999t');
 
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-    // Execute in background
+    try {
+      const uuidNo = await generateUuidGlobal();
+      const conpanyId = await getUserFromStorageAsync('companyId');
+
+      // Ensure `data.uri` is valid before using it
+      if (!data.uri) {
+        console.error('PostAttachmentMedia: data.uri is missing', data);
+        return;
+      }
+
+      const fileName = data.uri.split('/').pop();
+      const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
+      const imageObj = {
+        base64: data.base64 || '', // Ensure base64 exists, otherwise default to empty string
+        fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+        fileName: fileName,
+      };
+
+      if (!imageObj.base64) {
+        console.error('PostAttachmentMedia: base64 data is missing', data);
+        return;
+      }
+
+      const inpObj = {
+        file_type: imageObj.fileType,
+        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        content: imageObj.base64,
+        work_order_id: sono,
+        reference_id: item?.workorder_step_id,
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: internetConnection,
+      };
+
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+
+      console.log(attachmentData, 'takecameraimage999t');
+
+      handlenoteImageFun(
+        attachmentData,
+        item,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    } catch (error) {
+      console.error('Error in PostAttachmentMedia:', error);
+    }
   };
 
   const takePicture = async photo => {
@@ -526,9 +606,26 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
     setContentState(true);
@@ -578,9 +675,26 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
 
@@ -652,7 +766,7 @@ const WorkFlowSteps = ({
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, text, extra, uuidNo);
-    }, 1000);
+    }, 6000);
   };
 
   const refreshnewEquipment = equipment => {
@@ -664,30 +778,30 @@ const WorkFlowSteps = ({
     } catch (e) {}
   };
 
-  const recognizeTextFromImage = async (path, item2) => {
-    try {
-      const recognizedText2 = await TextRecognition.recognize(path);
-      setText(recognizedText2.text);
-      item2.content_note = recognizedText2.text;
-      addinputFunction(item2, item2.content_note, '');
-    } catch (err) {
-      setText('');
-    }
-    setProgress(0);
-    progress;
-  };
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
 
-  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
-      imgSrc;
-    } catch (err) {
-      if (err.message !== Strings.USERCALLEDIMGSECTION) {
-      }
-    }
-  };
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
 
   // const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
@@ -745,13 +859,37 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(
+                  item?.workorder_step_id,
+                  false,
+                  uuidNo,
+                );
+              } catch (error) {
+                console.error('Error in updateStepComplete:', error);
+              }
+            }, 2000);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(
+                  item?.workorder_step_id,
+                  false,
+                  uuidNo,
+                );
+              } catch (error) {
+                console.error('Error in updateStepComplete:', error);
+              }
+            }, 2000);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -833,9 +971,18 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    const uuidNo = await generateUuidGlobal();
+
     if (item?.step_required === true) {
-      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
@@ -850,7 +997,13 @@ const WorkFlowSteps = ({
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
-
+    console.log(target, 'noteissuenoeverendingissue999t');
+    console.log(
+      item.notes.workorder_workflow_step_notes[0],
+      'item.notes.workorder_workflow_step_notes[0]',
+    );
+    console.log(newContent, 'noteissuenoeverendingissue999t');
+    console.log(internetConnection, 'noteissuenoeverendingissue999t');
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
@@ -862,9 +1015,19 @@ const WorkFlowSteps = ({
     // );
     // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+
       item.step_complete = 1;
     }
   };
@@ -886,6 +1049,7 @@ const WorkFlowSteps = ({
   // };
 
   const addNoteForStepSoftReload = async res => {
+    console.log(res, 'noteissuenoeverendingissue999t');
     if (!internetConnection) {
       setSelectedNoteId2(res?.id);
     } else {
@@ -897,9 +1061,26 @@ const WorkFlowSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
@@ -1161,19 +1342,24 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (!textObj || !field_values) return;
+    if (!textObj || !field_values) {
+      return;
+    }
 
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
       textObj?.constructor?.name === 't';
 
-    if (!isValidField) return;
+    if (!isValidField) {
+      return;
+    }
 
     const updatedText = field_values
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
 
     if (updatedText) {
+      textObj.acroField.setFlag(1, false);
       textObj.setText(updatedText); // Update the text field value
 
       // Ensure the text field remains editable
@@ -1206,7 +1392,7 @@ const WorkFlowSteps = ({
       // Ensure the checkbox remains editable
       checkBoxObj.enableEditing();
       // checkBoxObj.acroField.setFlag(1, false);
-      // checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+      checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     },
     [],
   );
@@ -1232,10 +1418,12 @@ const WorkFlowSteps = ({
       const folderName = 'ninepack';
       const fileName = 'original_' + response.data[0].name;
 
-      const externalDir = RNFS.ExternalDirectoryPath;
+      const externalDir =
+        Platform.OS === 'android'
+          ? RNFS.ExternalDirectoryPath // For Android
+          : RNFS.DocumentDirectoryPath; // For iOS
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
-
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
@@ -1269,8 +1457,8 @@ const WorkFlowSteps = ({
                 item?.field_values,
               );
             }
-            const acroField = field.getAcroField();
-            acroField.setFlag('ReadOnly', false); // Make sure it's editable
+            // const acroField = field.getAcroField();
+            // acroField.setFlag('ReadOnly', false); // Make sure it's editable
           } catch (error) {
             console.error(`Error updating field "${fieldName}":`, error);
           }
@@ -1284,7 +1472,6 @@ const WorkFlowSteps = ({
       });
 
       const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
@@ -1549,7 +1736,7 @@ const WorkFlowSteps = ({
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
+                      String(Math.trunc(woStep?.work_order_workflow_step_id)),
                   );
                 }
                 fieldValue = note?.note;
@@ -1581,12 +1768,9 @@ const WorkFlowSteps = ({
                       : '';
                 }
               }
-              break;
           }
-
-          field.value = fieldValue;
+          field.value = fieldValue === undefined ? '' : fieldValue;
         }
-
         try {
           const pdfContent = mappings.original_path_url
             ? await ReadFilesFromLocalStorage(mappings.original_path_url)
@@ -1603,7 +1787,7 @@ const WorkFlowSteps = ({
             field_values: pdfMappingFields,
           });
         } catch (error) {
-          console.error('Error reading file from local storage:', error);
+          console.error('Error processing the PDF:', error);
         }
       }
 
@@ -1623,6 +1807,8 @@ const WorkFlowSteps = ({
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
+
+  console.log(selectedWorkflowstepItem, 'selectedWorkflowstepItem9999ttt');
 
   return (
     <View
@@ -1741,16 +1927,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1837,7 +2029,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -2021,21 +2213,25 @@ const WorkFlowSteps = ({
                   {/* ) : (
                   ''
                 )} */}
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3028,12 +3224,8 @@ const WorkFlowSteps = ({
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      // placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
-                      placeholder={
-                        item.content_note === 'Add Input Field'
-                          ? 'Add Input Field'
-                          : 'Enter value'
-                      }
+                      placeholder={'Enter value'}
+                      // placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>
@@ -3149,7 +3341,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={() => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -3342,19 +3534,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3448,16 +3643,15 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
             {localdbnotes?.length > 0 ? (
               <View>
                 {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
                 <View>
                   <FlatList
                     data={localdbnotes}
-                    extraData={localdbnotes}
+                    // extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
+                    // initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       // <StepNotes
@@ -3474,7 +3668,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -3668,21 +3862,25 @@ const WorkFlowSteps = ({
                   {/* ) : (
                     ''
                   )} */}
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3800,7 +3998,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -3932,19 +4130,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4054,7 +4255,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -4255,19 +4456,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4394,7 +4598,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -4419,7 +4622,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         removeNoteForStep={removeNoteForStep}
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
@@ -4623,19 +4826,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4706,7 +4912,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -4811,9 +5017,10 @@ const WorkFlowSteps = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
+                    // onPress={() => {
+                    //   recognizeFromCamera(item);
+                    // }}
+                    >
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}
@@ -4962,19 +5169,24 @@ const WorkFlowSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={checkStepRules(item) === true ? true : false}
+                      disabled={
+                        checkStepRules({
+                          item: item,
+                          isConnected: isConnected,
+                        }) === true
+                          ? true
+                          : false
+                      }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {checkStepRules(
-                          item,
-                          true,
-                          replaceWorkflowStep,
-                          it,
-                          false,
-                          // forciblyCompletesFalse,
-                          // wWfId,
-                          // softRelaodCheck,
-                        ) ? (
+                        {checkStepRules({
+                          item: item,
+                          flag: true,
+                          replaceWorkflowStep: replaceWorkflowStep,
+                          it: it,
+                          autoCheck: true,
+                          isConnected: isConnected,
+                        }) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}

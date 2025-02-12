@@ -140,7 +140,7 @@ const AttachPickerModal = ({
 
       const localinpObj = {
         file_type: item.type,
-        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        filename: Math.trunc(selectedStep?.workorder_step_id) + '_' + item.name,
         content:
           item.fileCopyUri.includes('.doc') ||
           item.fileCopyUri.includes('.xls') ||
@@ -152,7 +152,7 @@ const AttachPickerModal = ({
         workorder: sono,
         equipment: 0,
         workorder_workflow: selectedStep?.work_order_workflow_id,
-        workorder_step: selectedStep?.workorder_step_id,
+        workorder_step: Math.trunc(selectedStep?.workorder_step_id),
         file_path: item.fileCopyUri,
         compressed_uri:
           !item.type.includes('application/') && base64Content?.compressedUri,
@@ -191,12 +191,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        // filename: uuid_id + '_' + item.name,
-        filename: selectedStep?.workorder_step_id
-          ? selectedStep.workorder_step_id + '_' + item.name
-          : selectedStep?.equipmentId
-          ? selectedStep.equipmentId + '_' + item.name
-          : reference_id + '_' + item.name,
+        filename: (uuid_id ? uuid_id  : reference_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: selectedStep?.workorder_step_id
@@ -223,9 +218,9 @@ const AttachPickerModal = ({
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
         'thumbnail-name': inpObj.filename,
-        filename: inpObj.filename,
-        file_path: item.fileCopyUri,
-        original_file_path: item.fileCopyUri,
+        filename: inpObj?.filename,
+        file_path: item?.fileCopyUri,
+        original_file_path: item?.fileCopyUri,
         file_type: inpObj?.file_type,
       };
       // if (internet) {
@@ -267,6 +262,7 @@ const AttachPickerModal = ({
             ? attachmentPicker
             : handleAttachPickerCloseModal
         }
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

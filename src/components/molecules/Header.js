@@ -198,7 +198,7 @@ const Header = ({
           </View>
         )}
 
-        <TouchableOpacity onPress={handlePress}>
+        <TouchableOpacity onPress={handlePress} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={styles.addWoImg}>
             <Image
               source={require('../../assets/Images/Addimg.png')}
@@ -322,9 +322,8 @@ const styles = StyleSheet.create({
     width:
       orientation === Varaitions.PORTRAIT
         ? HeaderValues.WIDTH
-        : Dimensions.get(Varaitions.WINDOW).width,
+        : '100%',
     height: HeaderValues.HEIGHT,
-    // backgroundColor: 'orange',
   }),
   borderLine: orientation => ({
     width:

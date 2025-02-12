@@ -96,6 +96,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     // </Modal>
     <Modal
       animationType={ModalPositions.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>

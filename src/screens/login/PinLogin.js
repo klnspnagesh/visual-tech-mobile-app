@@ -121,7 +121,7 @@ const PinLogin = ({navigation}) => {
             try {
               await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             } catch (error) {
-              console.error('Error saving PIN to local storage:', error);
+              console.error('Error saving Pin to local storage:', error);
             }
             SubNavigation({
               to: 'Homepage',

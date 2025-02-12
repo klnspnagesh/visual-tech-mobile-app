@@ -57,10 +57,10 @@ export const OriginalandCompressedModal = ({
   const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
   const getImageSizes = React.useCallback(async () => {
     const Original_URLPath = await RNFetchBlob.base64.decode(
-      activeObject?.thumbnail_original.split(',').pop(),
+      activeObject?.thumbnail_original?.split(',').pop(),
     );
     const Compressed_URLPath = await RNFetchBlob.base64.decode(
-      activeObject?.thumbnail.split(',').pop(),
+      activeObject?.thumbnail?.split(',').pop(),
     );
     const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
     setOriginalFileMB(Original_SizeMB);
@@ -169,6 +169,7 @@ export const OriginalandCompressedModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleImage}>

@@ -136,36 +136,6 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 
 export const addMemoryBoardNoteAsync = async InpObj => {
   const network = await InternetConnectionCheck();
-
-  // addobj
-  //   {
-  //     "view_type": 10,
-  //     "reference_type": 100,
-  //     "reference_id": "3864",
-  //     "resolve": 1,
-  //     "note": "added",
-  //     "work_order_id": "3864",
-  //     "recent_view_id": 0
-  // }
-
-  //   editobj
-  //   {
-  //     "resolve": 1,asdasdsadasdasdsad
-  //     "work_order_id": 3864,asdasdasdasdassad
-  //     "reference_id": 3864,asdasdasdasdasdsad
-  //     "note": "added",asdasdasdasdasdasdasdsad
-  //     "reference_type": 100,asdasdsadsadsadasd
-  //     "sponsor_id": null,
-  //     "technician_code": null,
-  //     "modified_by": null,
-  //     "modified_date": null,
-  //     "recent_view_id": 2415,adsadasdasdasdasd
-  //     "uuid_id": null,
-  //     "created_date": null,
-  //     "view_type": 10,asdasdasdasdasd
-  //     "created_by": null
-  // }
-
   try {
     let response = {};
     if (network) {
@@ -294,7 +264,7 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
     };
     const url =
       DEV_NINEPACK_URL +
-      `/customer/delete/recent/view/${recViewId}?workorder=${woId}`;
+      `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
 
     const response = await RNFetchBlob.config({
       trusty: true,

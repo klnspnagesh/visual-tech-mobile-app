@@ -213,6 +213,7 @@ const AttachMediaModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={isVisible}>
@@ -235,7 +236,7 @@ const AttachMediaModal = ({
 
                 <View>
                   <View style={WorkFlowModalStyles.photovideoattachIcon}>
-                    <TouchableOpacity onPress={handleNextPageNavigation}>
+                    <TouchableOpacity onPress={handleNextPageNavigation} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.CAMERA}
@@ -255,7 +256,7 @@ const AttachMediaModal = ({
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDocPickerModalVisible(true, workordStepId);
-                      }}>
+                      }} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.DOCUMENT}
@@ -272,7 +273,7 @@ const AttachMediaModal = ({
                       </View>
                     </TouchableOpacity>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <TouchableOpacity onPress={handleVideoPageNavigation}>
+                      <TouchableOpacity onPress={handleVideoPageNavigation} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         {/* handleVideoPageNavigation */}
                         <Icon
                           name={IconNames.VIDEOCAM}
@@ -376,7 +377,7 @@ const AttachMediaModal = ({
                 <View style={WorkFlowModalStyles.saveandclosebtnsView}>
                   <TouchableOpacity
                     style={WorkFlowModalStyles.addnotecustomButton2}
-                    onPress={handleSaveNoteAndAttachment}>
+                    onPress={handleSaveNoteAndAttachment} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                     <Icon
                       name={IconNames.SAVE}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -389,7 +390,7 @@ const AttachMediaModal = ({
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={WorkFlowModalStyles.addnotecustomButton2}
-                    onPress={handleAttachMediaModal}>
+                    onPress={handleAttachMediaModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                     <Icon
                       name={IconNames.CLOSE}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -407,7 +408,6 @@ const AttachMediaModal = ({
             )}
           </View>
         </View>
-      </Modal>
 
       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
@@ -427,6 +427,8 @@ const AttachMediaModal = ({
         SetActiveObject={SetWoImage}
         Index={0}
       />
+      </Modal>
+
     </View>
   );
 };

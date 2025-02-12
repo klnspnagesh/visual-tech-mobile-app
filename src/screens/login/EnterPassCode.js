@@ -404,6 +404,7 @@ const EnterPassCode = ({navigation, route}) => {
             navigation: navigation,
           });
         }
+        console.log('refreshTokenFunctionnSubNavigation', res);
       }
     } catch (error) {
       console.error('Error in refreshTokenFunction:', error);

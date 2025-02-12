@@ -34,6 +34,7 @@ import {
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import CryptoJS from 'crypto-js';
@@ -49,6 +50,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  let orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
@@ -70,7 +72,7 @@ const WorkFlowHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
-    setWorkFlowStatusModalVisible();
+    setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
@@ -120,13 +122,14 @@ const WorkFlowHeaderModal = ({
     <View>
       <Modal
         animationType={ModalPositions.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
-          <View style={ToggleSwitchStyles.wfHeadercenteredView}>
+          <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
@@ -234,6 +237,14 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+
+        {/* <AddWorkFlowModal
+        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
+        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        navigation={navigation}
+        route={route}
+      /> */}
       </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}

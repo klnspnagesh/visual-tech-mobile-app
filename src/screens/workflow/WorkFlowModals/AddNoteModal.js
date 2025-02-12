@@ -334,6 +334,7 @@ const AddNoteModal = ({
     <View>
       <Modal
         animationType={ModalProperties.ANIMATIONFADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleNoteCloseModal}>
