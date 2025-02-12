@@ -24,6 +24,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {Alert} from 'react-native';
 import {updatedTransactionListForDependentEndPoint} from './DbInteractor';
+import {generateUuidGlobal} from './Uuid';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -67,10 +68,13 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
+  console.log(noteId_url, 'noteId_url999t', refId, inpObj);
+  console.log(uuid, 'num6363999ttt');
   try {
-    await addTransactionInUUID(inpObj, uuid);
+    const uuidNo1 = await generateUuidGlobal();
+    await addTransactionInUUID(inpObj, uuidNo1);
     const referenceType = refType ? refType : type;
-    const noteID_exit = noteId_url ? noteId_url : 0;
+    const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
@@ -78,13 +82,13 @@ export const addWorkFlowNotesAsync = async (
         noteID_exit,
       )}&referenceId=${Math.trunc(
         referenceId,
-      )}&referenceType=${referenceType}&Uuid=${uuid}`;
+      )}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
 
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
       action: 'post',
-      uuid: uuid,
+      uuid: uuidNo1,
       reference_type: refType ? refType : type,
       data: inpObj,
     };
@@ -99,7 +103,7 @@ export const addWorkFlowNotesAsync = async (
       noteID_exit ? 'Edit' : 'Add',
       id, // Zero
       false,
-      uuid, // Client-UUID
+      uuidNo1, // Client-UUID
       requestUrl,
       JSON.stringify(inpObj),
       0,
@@ -107,7 +111,7 @@ export const addWorkFlowNotesAsync = async (
 
     // Check internet connection
     const network = await InternetConnectionCheck();
-    const transId = await getTransactionIdFun(uuid);
+    const transId = await getTransactionIdFun(uuidNo1);
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -150,7 +154,7 @@ export const addWorkFlowNotesAsync = async (
 
         await insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
         await UpdateTransactionFun(
-          resJson.data !== null ? true : false,
+          isConnected,
           resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
             ? Number(resJson.data?.notesResponse?.note_id)
             : null, // zero
@@ -176,7 +180,7 @@ export const addWorkFlowNotesAsync = async (
         transId[0].transaction_id,
         identifier,
         customerId,
-        uuid,
+        uuidNo1,
         id,
         referenceType,
         referenceId,

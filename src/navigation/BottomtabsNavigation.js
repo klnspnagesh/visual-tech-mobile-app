@@ -247,26 +247,26 @@ const BottomtabsNavigation = ({navigation, route}) => {
     });
   }, [getToken, navigation]);
 
-  useEffect(() => {
-    // Establish WebSocket connection
-    const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-    socket.on('connect', () => {});
-    console.log(owndeviceId, 'line5454');
-    // Join the device-specific room on connection
-    socket.emit('join', `device-${owndeviceId}`);
-    // Listen for the workOrderUpdate event specific to this device
-    socket.on('updateEvent', async data => {
-      Alert.alert('updated data found');
-      console.log(data, 'jhghgjh');
-      setWorkOrderData(data);
+  // useEffect(() => {
+  //   // Establish WebSocket connection
+  //   const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+  //   socket.on('connect', () => {});
+  //   console.log(owndeviceId, 'line5454');
+  //   // Join the device-specific room on connection
+  //   socket.emit('join', `device-${owndeviceId}`);
+  //   // Listen for the workOrderUpdate event specific to this device
+  //   socket.on('updateEvent', async data => {
+  //     Alert.alert('updated data found');
+  //     console.log(data, 'jhghgjh');
+  //     setWorkOrderData(data);
 
-      await SocketChangesFunction(data);
-    });
-    return () => {
-      socket.off('updateEvent');
-      socket.disconnect();
-    };
-  }, [owndeviceId]);
+  //     await SocketChangesFunction(data);
+  //   });
+  //   return () => {
+  //     socket.off('updateEvent');
+  //     socket.disconnect();
+  //   };
+  // }, [owndeviceId]);
 
   return (
     <View style={styles.bottomTabContainer}>
