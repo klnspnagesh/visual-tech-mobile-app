@@ -1,3 +1,4 @@
+import {Alert} from 'react-native';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -108,8 +109,8 @@ export const insertOrUpdateAttachment = async (
               tx.executeSql(
                 `
                   INSERT INTO attachment 
-                  (id,work_order_id, path_url, original_path_url, type, file_name, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  (id,work_order_id, path_url, original_path_url, type, file_name, file_type,reference_type, reference_id, uuid_id)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `,
                 [
                   attachment?.uuid_uuid,
@@ -119,10 +120,6 @@ export const insertOrUpdateAttachment = async (
                   attachment?.file_type,
                   attachment?.filename,
                   attachment?.file_type,
-                  attachment?.created_by,
-                  attachment?.modified_by,
-                  attachment?.created_date,
-                  attachment?.modified_date,
                   attachment?.reference_type,
                   attachment?.reference_id,
                   attachment?.uuid_uuid,
@@ -299,70 +296,76 @@ export const insertAttachment = async (
   path_url,
   original_path_url,
 ) => {
-  if (
-    attachmentData.work_order_id.length > 0 &&
-    attachmentData.filename.length > 0
-  ) {
-    return;
-  }
+  try {
+    const selectQuery =
+      'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ?;';
+    const selectValues = [
+      attachmentData.work_order_id,
+      attachmentData.filename,
+    ];
 
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
-  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ?;`;
-
-  const selectValues = [attachmentData.work_order_id, attachmentData.filename];
-
-  db.transaction(tx => {
-    tx.executeSql(
-      selectQuery,
-      selectValues,
-      (tx, results) => {
-        const {count} = results.rows.item(0);
-
-        if (count > 0) {
-          return;
-        }
-
-        const insertQuery = `INSERT INTO attachment (
-          path_url,
-          original_path_url,
-          type,
-          file_name,
-          file_type,
-          work_order_id,
-          created_by,
-          modified_by,
-          created_date,
-          modified_date,
-          reference_id,
-          reference_type
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-
-        const values = [
-          path_url,
-          original_path_url,
-          attachmentData?.type,
-          attachmentData?.filename,
-          attachmentData?.file_type,
-          attachmentData?.work_order_id,
-          attachmentData?.created_by,
-          attachmentData?.modified_by,
-          attachmentData?.created_date,
-          attachmentData?.modified_date,
-          attachmentData?.reference_id,
-          attachmentData?.reference_type,
-        ];
-
+    db.transaction(
+      tx => {
         tx.executeSql(
-          insertQuery,
-          values,
-          (tx, results) => {},
-          error => {},
+          selectQuery,
+          selectValues,
+          (tx, results) => {
+            if (results.rows.length > 0) {
+              const count = results.rows.item(0).count;
+
+              if (count > 0) {
+                console.warn('Attachment already exists, skipping insertion.');
+                return;
+              }
+            }
+
+            const insertQuery = `
+              INSERT INTO attachment (
+              id,
+                path_url,
+                original_path_url,
+                type,
+                file_name,
+                file_type,
+                work_order_id,
+                reference_id,
+                reference_type
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?);
+            `;
+
+            const values = [
+              attachmentData?.attachment_id,
+              path_url,
+              original_path_url,
+              attachmentData?.file_type,
+              attachmentData?.filename,
+              attachmentData?.file_type,
+              attachmentData?.work_order_id,
+              attachmentData?.reference_id,
+              attachmentData?.reference_type,
+            ];
+
+            tx.executeSql(
+              insertQuery,
+              values,
+              () => {},
+              error => {
+                console.error('Error inserting attachment:', error);
+              },
+            );
+          },
+          error => {
+            console.error('Error checking existing attachment:', error);
+          },
         );
       },
-      error => {},
+      txError => {
+        console.error('Transaction error:', txError);
+      },
     );
-  });
+  } catch (error) {
+    console.error('Unexpected error in insertAttachment:', error);
+  }
 };
 
 export default insertattachmentlistFn;

@@ -51,6 +51,7 @@ import DeviceInfo from 'react-native-device-info';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 
 import {SocketChangesFunction} from '../components/SocketChanges';
+import LocationService from '../services/LocationService';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {

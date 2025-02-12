@@ -45,7 +45,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   } = state;
 
   const logoutFun = async () => {
-    await removeUserFromStorageAsync('DownloadCount');
+    // await removeUserFromStorageAsync('DownloadCount');
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);

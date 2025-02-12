@@ -137,7 +137,6 @@ export const TabDataProvider = ({children}) => {
       }
       return workflow;
     });
-
     dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
   };
   const updateNotesByWkflwIdFun = (newNotes, workorderworkflowId) => {

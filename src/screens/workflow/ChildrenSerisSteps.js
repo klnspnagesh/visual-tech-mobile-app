@@ -787,17 +787,13 @@ const ChildrenSerisSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async choiceId => {
+  const handleRadioYesNoButtonPress = async (choiceId) => {
     const uuidNo = await generateUuidGlobal();
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
-    await addinputFunction(
-      item,
-      isAlreadySelected ? '' : choiceId,
-      'dropdown',
-      uuidNo,
-    );
+    await addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown' ,  uuidNo);
   };
+
 
   const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
     const afterDeleteNote = localdbnotes.filter(note => {

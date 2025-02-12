@@ -13,6 +13,7 @@ import {
   CHANNEL_NAME,
   CHANNEL_SOUND,
 } from './src/utils/constants';
+
 // PermissionsAndroid.request(PermissionsAndroid.READ_PHONE_STATE);
 PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
 PushNotification.createChannel(

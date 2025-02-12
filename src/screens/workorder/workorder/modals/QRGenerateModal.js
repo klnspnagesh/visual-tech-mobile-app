@@ -88,7 +88,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
       requestClose();
     } catch (error) {
-      console.error('Error downloading QR code:', error);
       Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
       requestClose();
     }

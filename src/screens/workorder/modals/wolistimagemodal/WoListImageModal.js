@@ -55,6 +55,7 @@ import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
+import db from '../../../../sqlDatabase/SqliteMainDb';
 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -70,6 +71,7 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
+  console.log(activeObject, workOrderAttachments, 'linejashdg');
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -89,53 +91,12 @@ export const WoListImageModal = ({
     activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const [BackButton, setBackButton] = React.useState(false);
+  const [NextButton, setNextButton] = React.useState(false);
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
+  const [attachment, setAttachment] = React.useState(activeObject);
   let orientation = HandleModeChange();
-
-  // const getWoAttachments = React.useCallback(async () => {
-  //   setLoading(true);
-
-  //   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  //   let res = [];
-  //   if (!isConnected) {
-  //     res = {
-  //       data: {
-  //         attachment: activeObject?.Original,
-  //         attachment_name: activeObject?.attachment_name,
-  //         attachment_type: activeObject?.file_type,
-  //         file_type: activeObject?.file_type,
-  //         id: activeObject?.id,
-  //       },
-  //     };
-  //     setLoading(false);
-  //   } else {
-  //     res = await getWorkorderAttachments(
-  //       imageId,
-  //       wos_id,
-  //       wowf_id,
-  //       custNum,
-  //       woId,
-  //       eqptId,
-  //       user,
-  //     );
-  //   }
-  //   setWorkOrderAttachImage(res.data);
-
-  //   setLoading(false);
-  // }, [
-  //   activeObject?.Original,
-  //   activeObject?.attachment_name,
-  //   activeObject?.file_type,
-  //   activeObject?.id,
-  //   imageId,
-  //   wos_id,
-  //   wowf_id,
-  //   custNum,
-  //   woId,
-  //   eqptId,
-  //   user,
-  // ]);
 
   React.useEffect(() => {
     if (handleImage) {
@@ -144,104 +105,40 @@ export const WoListImageModal = ({
     }
   }, [handleImage]);
 
-  // React.useEffect(() => {
-
-  // }, [handleImage]);
-
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
-      handleImageIndex(Index);
+      if (
+        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.IMAGE) ||
+        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.VIDEO)
+      ) {
+        handleImageIndex(Index);
+      } else {
+        if (NextButton) {
+          handleImageIndex(Index + 1);
+        } else if (BackButton) {
+          handleImageIndex(Index - 1);
+        }
+      }
     }
     return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
 
   const handleNext = () => {
+    setNextButton(true);
+    setBackButton(false);
     if (Index < lastIndex) {
       handleImageIndex(Index + 1);
     }
   };
 
   const handlePrevious = () => {
+    setBackButton(true);
+    setNextButton(false);
     if (Index > 0) {
       handleImageIndex(Index - 1);
     }
   };
-
-  // const openLibraryScreen = React.useCallback(async () => {
-  //   await SubNavigation({
-  //     to: TOP_TABS_NAVIGATION,
-  //     screen: LIBRARY,
-  //     params: libProps,
-  //     navigation: navigation,
-  //   });
-  // }, [libProps, navigation]);
-
-  // const onPressOpenLibrary = React.useMemo(
-  //   () => openLibraryScreen,
-  //   [openLibraryScreen],
-  // );
-
-  //   const htmlContent = `
-  //   <html lang="en">
-  //   <head>
-  //   <meta charset="UTF-8">
-  //   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  //   <style>
-  //         body {
-  //           margin: 0;
-  //           padding: 0;
-  //         }
-
-  //         video {
-  //           width: 100%;
-  //           height: 100%;
-  //         }
-
-  //         /* Style the play button */
-  //         video::-webkit-media-controls-play-button {
-  //           background-color: #yourBackgroundColor; /* Set your desired background color */
-  //           border: 1px solid #yourBorderColor; /* Set your desired border color */
-  //           border-radius: 5px; /* Set your desired border radius */
-  //           width: 30px; /* Set your desired width */
-  //           height: 30px; /* Set your desired height */
-  //         }
-
-  //         /* Additional styles for better visibility */
-  //         video::-webkit-media-controls {
-  //           background-color: transparent; /* Set background color for the control bar */
-  //           color: #yourButtonColor; /* Set color for other control buttons */
-  //         }
-  //   </style>
-  //   </head>
-  //   <body>
-  //   <video id="myVideo" controls style="object-fit: contain;">
-  //   <source src="${
-  //     activeObject?.original_file_path?.includes('storage')
-  //       ? `file://${activeObject?.original_file_path}`
-  //       : activeObject?.original_file_path
-  //   }" type="video/mp4">
-  //         Your browser does not support the video tag.
-  //   </video>
-
-  //       <script>
-  //         document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
-  //           document.getElementById('myVideo').addEventListener('click', function() {
-  //             if (this.requestFullscreen) {
-  //               this.requestFullscreen();
-  //             } else if (this.mozRequestFullScreen) { /* Firefox */
-  //               this.mozRequestFullScreen();
-  //             } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
-  //               this.webkitRequestFullscreen();
-  //             } else if (this.msRequestFullscreen) { /* IE/Edge */
-  //               this.msRequestFullscreen();
-  //             }
-  //           });
-  //         });
-  //   </script>
-  //   </body>
-  //   </html>
-  // `;
 
   const videoPlayFun = () => {
     setIsVideoPlay(!isVideoPlay);
