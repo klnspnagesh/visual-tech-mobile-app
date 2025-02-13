@@ -192,7 +192,9 @@ const AddMemoryBoardNote = ({
           onPress={handleCancelButton}
           style={styles.modalfirst}
           disabled={loading}>
-          <View style={styles.centeredView}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}
               onPress={() => Keyboard.dismiss()}>
@@ -233,7 +235,7 @@ const AddMemoryBoardNote = ({
                       value={description}
                       onChangeText={handleChange}
                       style={{
-                        paddingLeft: 10, // Adjust the value as needed
+                        margin: 8, // Adjust the value as needed
                       }}
                     />
                     {/* {descriptionError && (
@@ -302,7 +304,7 @@ const AddMemoryBoardNote = ({
                 </View>
               </View>
             </TouchableWithoutFeedback>
-          </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

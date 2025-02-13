@@ -12,6 +12,7 @@ import {
   Keyboard,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -267,7 +268,9 @@ const MemoryBoardModalPreview = ({
           onPress={handleCancelButton}
           style={styles.modalfirst}
           disabled={loading}>
-          <View style={styles.centeredView}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}
               onPress={() => Keyboard.dismiss()}>
@@ -1109,7 +1112,7 @@ const MemoryBoardModalPreview = ({
                 )}
               </View>
             </TouchableWithoutFeedback>
-          </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

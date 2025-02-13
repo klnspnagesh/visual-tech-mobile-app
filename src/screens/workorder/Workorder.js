@@ -49,7 +49,6 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import DeviceInfo from 'react-native-device-info';
 import {EventRegister} from 'react-native-event-listeners';
 import LocationService from '../../services/LocationService';
-import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues, TWILIO_TOKEN} from '../../utils/constants';
 import {firebase} from '@react-native-firebase/messaging';
 
@@ -232,7 +231,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data,"mainData999t")
+            console.log(data, 'mainData999t');
             resolve(data);
           },
           (_, error) => {

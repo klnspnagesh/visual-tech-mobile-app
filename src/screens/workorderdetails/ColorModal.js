@@ -10,6 +10,7 @@ import {
   Image,
   Platform,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -242,7 +243,9 @@ const ColorModal = ({
       <TouchableOpacity
         onPress={handlecolorModal}
         style={styles.modalBackground}>
-        <View style={styles.centeredView}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.centeredView}>
           <TouchableWithoutFeedback>
             <View style={styles.modalContent}>
               <View style={styles.headerContainer}>
@@ -356,7 +359,7 @@ const ColorModal = ({
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </View>
+        </KeyboardAvoidingView>
       </TouchableOpacity>
       <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}

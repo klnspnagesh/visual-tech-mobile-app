@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,8 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -85,8 +87,8 @@ const AddEditNoteNewModal = ({
   params,
   postEditGoBack,
 }) => {
-  console.log(item,"llllllllllllooooo9999t",item?.note_id)
-  console.log(workorder_step_id,"llllllllllllooooo9999t",)
+  console.log(item, 'llllllllllllooooo9999t', item?.note_id);
+  console.log(workorder_step_id, 'llllllllllllooooo9999t');
   const {fontSize, iconSize} = useFontSize();
   // const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -118,17 +120,21 @@ const AddEditNoteNewModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flag, item?.content, getWorkOrdersDetails, item]);
 
-  useEffect(()=>{
-    if (isConnected && item !== undefined){
-      setNoteId(item?.note_id ? item?.note_id :  item?.id ? item?.id : 0);
-      setDiscription(item?.content ? item?.content : item?.note );
+  useEffect(() => {
+    if (isConnected && item !== undefined) {
+      setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
+      setDiscription(item?.content ? item?.content : item?.note);
     }
-  },[isConnected, item]);
+  }, [isConnected, item]);
 
-  console.log(noteId,"fgyhugvgyuhgyuh98765")
-  console.log(item,"fgyhugvgyuhgyuh98765")
-  console.log(discription,"fgyhugvgyuhgyuh98765")
-  console.log(noteIdForUrl,"fgyhugvgyuhgyuh98765",noteIdForUrl ? noteIdForUrl : item?.reference_id)
+  console.log(noteId, 'fgyhugvgyuhgyuh98765');
+  console.log(item, 'fgyhugvgyuhgyuh98765');
+  console.log(discription, 'fgyhugvgyuhgyuh98765');
+  console.log(
+    noteIdForUrl,
+    'fgyhugvgyuhgyuh98765',
+    noteIdForUrl ? noteIdForUrl : item?.reference_id,
+  );
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -178,7 +184,7 @@ const AddEditNoteNewModal = ({
             isConnected,
             noteId,
             item,
-            noteIdForUrl ? noteIdForUrl : item?.reference_id ,
+            noteIdForUrl ? noteIdForUrl : item?.reference_id,
           );
 
           const {data} = response;
@@ -404,7 +410,7 @@ const AddEditNoteNewModal = ({
         technician: user,
       };
       setNoteLoading(true);
-      if (isConnected && ( flag || isEdited )) {
+      if (isConnected && (flag || isEdited)) {
         // await editWorkflowStepNoteByIdsInLocal(
         //   item?.note_id,
         //   item?.reference_id,
@@ -413,11 +419,14 @@ const AddEditNoteNewModal = ({
         //   // item.workorder_step_id,
         //   discription,
         // );
-console.log(item?.note_id,"addWorkFlowNotesAsyncitem?.note_id999t")
-console.log(selectedWorkflowstepItem?.workorder_step_id,"selectedWorkflowstepItem?.workorder_step_id")
-console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
+        console.log(item?.note_id, 'addWorkFlowNotesAsyncitem?.note_id999t');
+        console.log(
+          selectedWorkflowstepItem?.workorder_step_id,
+          'selectedWorkflowstepItem?.workorder_step_id',
+        );
+        console.log(noteId, 'addWorkFlowNotesAsyncitem?.note_id999t');
         const res = await addWorkFlowNotesAsync(
-          item?.note_id ? item?.note_id : noteId ,
+          item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
           sono ? sono : 0,
           isCustomerNotes === true
@@ -431,22 +440,22 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
           isConnected,
           // false, //flag is false for edit
           // item,
-          item?.note_id ? item?.note_id : noteId ,
+          item?.note_id ? item?.note_id : noteId,
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
-        console.log(res,"resnote999t")
+        console.log(res, 'resnote999t');
 
-          await  editNoteForStepSoftReload(
-            item?.note_id,
-            route?.params?.i?.workorder_step_id,
-            item.reference_type,
-            // item.workorder_workflow_id,
-            // item.workorder_step_id,
-            // discription,
-            res?.data?.notesResponse,
-          );
+        await editNoteForStepSoftReload(
+          item?.note_id,
+          route?.params?.i?.workorder_step_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
+          // discription,
+          res?.data?.notesResponse,
+        );
       } else {
         // const res = await addWorkFlowNotesAsyncV2(
         //   sono,
@@ -496,12 +505,12 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
           //   discription,
           // );
 
-          setTimeout(async() => {
+          setTimeout(async () => {
             await editNoteForStepSoftReload(
               target,
               item.reference_id,
               item.reference_type,
-              discription
+              discription,
             );
           }, 2000);
         }
@@ -536,7 +545,7 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
 
       const moment = require('moment');
       setNoteLoading(true);
-      if (isConnected && ( flag || isEdited )) {
+      if (isConnected && (flag || isEdited)) {
         // let maxId_here;
         // await findLocalMaxNoteIdPlusOne()
         //   .then(maxId => {
@@ -631,7 +640,7 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
           let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
           // await addNoteByIdsInLocal(target);
-            await addNoteForStepSoftReload(target);
+          await addNoteForStepSoftReload(target);
           handleNoteModal();
         }
       }
@@ -680,7 +689,9 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
         onPress={handleCancelButton}
         style={styles.modalfirst}
         disabled={noteLoading}>
-        <View style={styles.centeredView}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}>
             <View
@@ -718,6 +729,7 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
                     multiline
                     placeholder="Please enter description."
                     value={discription}
+                    style={{margin: 8}}
                     onChangeText={text => setDiscription(text)}
 
                     // onChangeText={handleChange}
@@ -791,7 +803,7 @@ console.log(noteId,"addWorkFlowNotesAsyncitem?.note_id999t")
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </View>
+        </KeyboardAvoidingView>
       </TouchableOpacity>
 
       <NoteCannotBeSavedModal
