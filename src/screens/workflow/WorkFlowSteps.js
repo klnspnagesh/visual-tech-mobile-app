@@ -190,6 +190,7 @@ const WorkFlowSteps = ({
   const [formData, setFormData] = useState({});
   const [fields, setFields] = useState([]);
   const [mapping, setMapping] = useState('');
+  const isConnected = useIsConnected();
 
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
@@ -316,9 +317,17 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules(item)) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      if (checkStepRules({item: item, isConnected: isConnected})) {
+        // const uuidNo = await generateUuidGlobal();
+        // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        setTimeout(async () => {
+          try {
+            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          } catch (error) {
+            console.error('Error in updateStepComplete:', error);
+          }
+        }, 2000);
         item.step_complete = 1;
       }
 
@@ -340,55 +349,134 @@ const WorkFlowSteps = ({
     }
   };
 
+  // const PostAttachmentMedia = async (data, type) => {
+  //   console.log(data,"mainimageData999t")
+  //   // const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const uuidNo = await generateUuidGlobal();
+  //   const conpanyId = await getUserFromStorageAsync('companyId');
+  //   const fileName = data.uri.split('/').pop();
+  //   const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+  //   const imageObj = {
+  //     base64: data.base64,
+  //     fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+  //     fileName: fileName,
+  //   };
+  //   const inpObj = {
+  //     file_type: imageObj.fileType,
+  //     filename: item.workorder_step_id + '_' + imageObj.fileName,
+  //     content: imageObj.base64,
+  //     work_order_id: sono,
+  //     reference_id: item?.workorder_step_id,
+  //     reference_type: notesTagsTypes.work_order_step,
+  //     uuid_uuid: uuidNo,
+  //     id: uuidNo,
+  //     isConnected: internetConnection,
+  //   };
+
+  //   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+  //     'original_' + inpObj.filename,
+  //     inpObj.content,
+  //   );
+  //   const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+  //     inpObj.filename,
+  //     data.base64Compressed,
+  //   );
+  //   let attachmentData = {
+  //     ...inpObj,
+  //     thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+  //     'thumbnail-name': inpObj.filename,
+  //     thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+  //     attachment_name: inpObj.filename,
+  //     file_path: localfileattachmentscompressed,
+  //     original_file_path: localfileattachmentsoriginal,
+  //   };
+
+  //   console.log(attachmentData,"takecameraimage999t")
+
+  //   handlenoteImageFun(
+  //     attachmentData,
+  //     item,
+  //     localfileattachmentscompressed,
+  //     localfileattachmentsoriginal,
+  //     conpanyId,
+  //   );
+  //   // Execute in background
+  // };
+
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-    const uuidNo = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: sono,
-      reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid: uuidNo,
-      id: uuidNo,
-      isConnected: internetConnection,
-    };
+    // Check if data is valid before proceeding
+    if (!data || Object.keys(data).length === 0) {
+      console.error('PostAttachmentMedia: Invalid data received', data);
+      return; // Exit function if data is null, undefined, or empty
+    }
 
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+    try {
+      const uuidNo = await generateUuidGlobal();
+      const conpanyId = await getUserFromStorageAsync('companyId');
 
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-    // Execute in background
+      // Ensure `data.uri` is valid before using it
+      if (!data.uri) {
+        console.error('PostAttachmentMedia: data.uri is missing', data);
+        return;
+      }
+
+      const fileName = data.uri.split('/').pop();
+      const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
+      const imageObj = {
+        base64: data.base64 || '', // Ensure base64 exists, otherwise default to empty string
+        fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+        fileName: fileName,
+      };
+
+      if (!imageObj.base64) {
+        console.error('PostAttachmentMedia: base64 data is missing', data);
+        return;
+      }
+
+      const inpObj = {
+        file_type: imageObj.fileType,
+        filename: item.workorder_step_id + '_' + imageObj.fileName,
+        content: imageObj.base64,
+        work_order_id: sono,
+        reference_id: item?.workorder_step_id,
+        reference_type: notesTagsTypes.work_order_step,
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: internetConnection,
+      };
+
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+
+      console.log(attachmentData, 'takecameraimage999t');
+
+      handlenoteImageFun(
+        attachmentData,
+        item,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    } catch (error) {
+      console.error('Error in PostAttachmentMedia:', error);
+    }
   };
 
   const takePicture = async function (camera) {
@@ -508,9 +596,26 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
     setContentState(true);
@@ -561,9 +666,26 @@ const WorkFlowSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
 
@@ -635,7 +757,7 @@ const WorkFlowSteps = ({
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, text, extra, uuidNo);
-    }, 1000);
+    }, 3000);
   };
 
   const refreshnewEquipment = equipment => {
@@ -728,13 +850,37 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(
+                  item?.workorder_step_id,
+                  false,
+                  uuidNo,
+                );
+              } catch (error) {
+                console.error('Error in updateStepComplete:', error);
+              }
+            }, 2000);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            const uuidNo = await generateUuidGlobal();
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            // const uuidNo = await generateUuidGlobal();
+            // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            setTimeout(async () => {
+              try {
+                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+                await updateStepComplete(
+                  item?.workorder_step_id,
+                  false,
+                  uuidNo,
+                );
+              } catch (error) {
+                console.error('Error in updateStepComplete:', error);
+              }
+            }, 2000);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -816,9 +962,18 @@ const WorkFlowSteps = ({
         ),
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
-    const uuidNo = await generateUuidGlobal();
+
     if (item?.step_required === true) {
-      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
@@ -845,9 +1000,19 @@ const WorkFlowSteps = ({
     // );
     // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+
       item.step_complete = 1;
     }
   };
@@ -880,9 +1045,26 @@ const WorkFlowSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-    if (checkStepRules(item, true, replaceWorkflowStep, it, true)) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+      // const uuidNo = await generateUuidGlobal();
+      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      setTimeout(async () => {
+        try {
+          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
+      }, 2000);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
@@ -1725,16 +1907,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -2005,21 +2193,25 @@ const WorkFlowSteps = ({
                   {/* ) : (
                   ''
                 )} */}
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3012,12 +3204,8 @@ const WorkFlowSteps = ({
                       // onPressOut={() => {
                       //   addinputFunction(item, text, '');
                       // }}
-                      // placeholder={item?.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
-                      placeholder={
-                        item.content_note === 'Add Input Field'
-                          ? 'Add Input Field'
-                          : 'Enter value'
-                      }
+                      placeholder={'Enter value'}
+                      // placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
                     />
                   </View>
@@ -3326,19 +3514,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3652,21 +3843,25 @@ const WorkFlowSteps = ({
                   {/* ) : (
                     ''
                   )} */}
+
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3916,19 +4111,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4239,19 +4437,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4607,19 +4808,22 @@ const WorkFlowSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules(item) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkStepRules(
-                        item,
-                        true,
-                        replaceWorkflowStep,
-                        it,
-                        false,
-                        // forciblyCompletesFalse,
-                        // wWfId,
-                        // softRelaodCheck,
-                      ) ? (
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4946,19 +5150,24 @@ const WorkFlowSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={checkStepRules(item) === true ? true : false}
+                      disabled={
+                        checkStepRules({
+                          item: item,
+                          isConnected: isConnected,
+                        }) === true
+                          ? true
+                          : false
+                      }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {checkStepRules(
-                          item,
-                          true,
-                          replaceWorkflowStep,
-                          it,
-                          false,
-                          // forciblyCompletesFalse,
-                          // wWfId,
-                          // softRelaodCheck,
-                        ) ? (
+                        {checkStepRules({
+                          item: item,
+                          flag: true,
+                          replaceWorkflowStep: replaceWorkflowStep,
+                          it: it,
+                          autoCheck: true,
+                          isConnected: isConnected,
+                        }) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
