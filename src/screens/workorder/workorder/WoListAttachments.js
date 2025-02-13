@@ -46,8 +46,8 @@ const WoListAttachments = ({
   const [woAttachments, setWOAttachments] = React.useState([]);
 
   const getAttachemetnsList = React.useCallback(async () => {
-    const downloadcount = await getUserFromStorageAsync('DownloadCount');
-    const network = await InternetConnectionCheck();
+    // const downloadcount = await getUserFromStorageAsync('DownloadCount');
+    // const network = await InternetConnectionCheck();
     // if (network && (downloadcount < 1 || downloadcount === undefined)) {
     //   // if (data?.id) {
     //   console.log(data.id, 'askdg', downloadcount);
@@ -66,11 +66,12 @@ const WoListAttachments = ({
       fetchImagesapi(data.id);
     }
     // }
-  }, [data.id]);
-
+  }, [attachmentList, data.id]);
+ 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList]);
+ 
 
   const fetchImagesapi = async woId => {
     console.log(woId, 'kashdj');
