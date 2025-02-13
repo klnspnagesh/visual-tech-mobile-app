@@ -125,16 +125,7 @@ const AddEditNoteNewModal = ({
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
       setDiscription(item?.content ? item?.content : item?.note);
     }
-  }, [isConnected, item]);
-
-  console.log(noteId, 'fgyhugvgyuhgyuh98765');
-  console.log(item, 'fgyhugvgyuhgyuh98765');
-  console.log(discription, 'fgyhugvgyuhgyuh98765');
-  console.log(
-    noteIdForUrl,
-    'fgyhugvgyuhgyuh98765',
-    noteIdForUrl ? noteIdForUrl : item?.reference_id,
-  );
+  }, [isConnected, item, route]);
 
   const addEditNoteFun = async () => {
     setNoteLoading(true);
@@ -419,12 +410,6 @@ const AddEditNoteNewModal = ({
         //   // item.workorder_step_id,
         //   discription,
         // );
-        console.log(item?.note_id, 'addWorkFlowNotesAsyncitem?.note_id999t');
-        console.log(
-          selectedWorkflowstepItem?.workorder_step_id,
-          'selectedWorkflowstepItem?.workorder_step_id',
-        );
-        console.log(noteId, 'addWorkFlowNotesAsyncitem?.note_id999t');
         const res = await addWorkFlowNotesAsync(
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -444,8 +429,6 @@ const AddEditNoteNewModal = ({
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
-
-        console.log(res, 'resnote999t');
 
         await editNoteForStepSoftReload(
           item?.note_id,

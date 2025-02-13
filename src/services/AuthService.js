@@ -557,9 +557,10 @@ export const getloginworkOrders = async () => {
 };
 
 //added newly
-export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
+export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
+  console.log(techId, loginDate, wonum, 'akshdjash');
   const token = await getUserFromStorageAsync(TOKEN);
-
+  // Alert.alert('apicall');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -575,14 +576,14 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
       JSON.stringify({
         TechCode: techId,
         TechDate: loginDate,
-        device_id: deviceId,
+        WoNo: Number(wonum),
       }),
     );
 
     let resJson = await res.json(); // Parse JSON
-
-    resJson = JSON.parse(resJson);
-
+    console.log(resJson, 'ajsgdsa');
+    // resJson = JSON.parse(resJson);
+    // console.log(resJson, 'linasjdasjdg');
     return resJson.data;
   } catch (err) {
     return {success: false, error: err.message}; // Provide a clear response for errors
@@ -995,6 +996,7 @@ export const downloadAttachmentsAsync = async requestData => {
 };
 
 export const getWoThumbnails = async woNo => {
+  console.log(woNo, 'linasjdasg');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -1015,7 +1017,7 @@ export const getWoThumbnails = async woNo => {
     const responseJson = await response.json();
 
     // Store downloaded attachments in AsyncStorage
-
+    console.log(responseJson, 'kasdhh');
     // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {

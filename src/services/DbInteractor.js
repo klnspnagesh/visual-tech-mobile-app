@@ -72,12 +72,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
-
       await updateDependcyEndPointsStepComplete(
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
-
 
       break;
 
@@ -630,7 +628,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
 //   });
 // };
 
-
 const updateDependcyEndPoints = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -650,7 +647,9 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
               if (transData?.table_name === 'equipment') {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
                 transaction_data = transData?.transaction_data;
-                updatePromises.push(updateWorkorderEquipmentWOID(serverId, clientUuid));
+                updatePromises.push(
+                  updateWorkorderEquipmentWOID(serverId, clientUuid),
+                );
               } else if (transData?.table_name === 'tags') {
                 let json;
                 try {
@@ -669,14 +668,14 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
 
                 transaction_data = JSON.stringify(json);
               } else if (
-                transData?.table_name === 'work_order_workflow' || 
+                transData?.table_name === 'work_order_workflow' ||
                 transData?.table_name === 'work_order_workflow_steps'
               ) {
                 let TransacData;
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
                 } catch (err) {
-                  console.error("JSON Parse Error:", err);
+                  console.error('JSON Parse Error:', err);
                   continue;
                 }
 
@@ -690,29 +689,40 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
                 } catch (err) {
-                  console.error("JSON Parse Error:", err);
+                  console.error('JSON Parse Error:', err);
                   continue;
                 }
 
-                let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
-                  acc[key] = typeof TransacData[key] === 'string'
-                    ? TransacData[key].replace(new RegExp(clientUuid, 'g'), serverId)
-                    : TransacData[key];
-                  return acc;
-                }, {});
+                let UpdatedData = Object.keys(TransacData).reduce(
+                  (acc, key) => {
+                    acc[key] =
+                      typeof TransacData[key] === 'string'
+                        ? TransacData[key].replace(
+                            new RegExp(clientUuid, 'g'),
+                            serverId,
+                          )
+                        : TransacData[key];
+                    return acc;
+                  },
+                  {},
+                );
 
                 transaction_data = JSON.stringify(UpdatedData);
-              }  else {
+              } else {
                 continue;
               }
 
               if (requestUrl) {
                 updatePromises.push(
-                  updatedTransactionListForDependentEndPoint(requestUrl, clientId, transaction_data)
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
                 );
               }
             } catch (err) {
-              console.error("Error processing transaction:", err);
+              console.error('Error processing transaction:', err);
             }
           }
 
@@ -937,9 +947,9 @@ export const updatedTransactionListForNotes = (
   clientId,
   transaction_data,
 ) => {
-  console.log(requestUrl,"updatedTransactionListForDependentEndPoint");
-  console.log(clientId,"updatedTransactionListForDependentEndPoint");
-  console.log(transaction_data,"updatedTransactionListForDependentEndPoint");
+  console.log(requestUrl, 'updatedTransactionListForDependentEndPoint');
+  console.log(clientId, 'updatedTransactionListForDependentEndPoint');
+  console.log(transaction_data, 'updatedTransactionListForDependentEndPoint');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -962,11 +972,10 @@ export const updatedTransactionListForNotes = (
       },
       () => {
         console.log('Transaction completed successfully');
-      }
+      },
     );
   });
 };
-
 
 export const updatedTransactionListForDependentEndPointStepsComplete = (
   requestUrl,
@@ -2470,7 +2479,7 @@ export const checkNotesDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            // await uploadTransactions();
           } else {
             resolve(true);
           }

@@ -35,6 +35,7 @@ const WoListAttachments = ({
   navigation,
   attachmentList,
 }) => {
+  console.log(data, 'lkasdjash');
   const {fontSize, iconSize} = useFontSize();
 
   const [wolistImages, setwolistImages] = React.useState([]);
@@ -47,28 +48,36 @@ const WoListAttachments = ({
   const getAttachemetnsList = React.useCallback(async () => {
     const downloadcount = await getUserFromStorageAsync('DownloadCount');
     const network = await InternetConnectionCheck();
-    if (network && (downloadcount < 1 || downloadcount === undefined)) {
-      if (data?.id) {
-        fetchImagesapi(data.id);
-      }
+    // if (network && (downloadcount < 1 || downloadcount === undefined)) {
+    //   // if (data?.id) {
+    //   console.log(data.id, 'askdg', downloadcount);
+    //   fetchImagesapi(data.id);
+    //   // }
+    // } else {
+    if (attachmentList?.length > 0) {
+      console.log(attachmentList, 'tesrrr');
+      const res = {
+        success: true,
+        data: attachmentList,
+        reason: '',
+      };
+      setwolistImages(res);
     } else {
-      if (attachmentList.length > 0) {
-        const res = {
-          success: true,
-          data: attachmentList,
-          reason: '',
-        };
-        setwolistImages(res);
-      }
+      fetchImagesapi(data.id);
     }
-  }, [attachmentList, data.id]);
+    // }
+  }, [data.id]);
+
   React.useEffect(() => {
     getAttachemetnsList();
   }, [getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
+    console.log(woId, 'kashdj');
     try {
       const Woattachments = await getWoThumbnails(woId);
+
+      console.log(woId, 'asdasdas', Woattachments);
 
       setwolistImages(Woattachments);
 

@@ -158,7 +158,7 @@ export const addWorkFlowNotesAsync = async (
           resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
             ? Number(resJson.data?.notesResponse?.note_id)
             : null, // zero
-          uuid, // Client-TransactionId
+          uuidNo1, // uuid, // Client-TransactionId
           resJson.data?.notesResponse
             ? JSON.stringify(resJson.data?.notesResponse)
             : null,
@@ -167,7 +167,7 @@ export const addWorkFlowNotesAsync = async (
         await UpdateTransactionInUUID(
           resJson?.data,
           transId[0].transaction_id, // Client-TransactionId
-          uuid,
+          uuidNo1, // uuid,
         );
       }
 
@@ -495,8 +495,8 @@ export const DeleteTransaction = clientId => {
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM Transactions
-         WHERE server_sync = 0 
-           AND client_id = ?`,
+         WHERE server_sync = 0
+            AND table_name = 'Notes' AND  client_id = ? `,
         [clientId], // Pass the clientId as a parameter
         (tx, result) => {
           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected

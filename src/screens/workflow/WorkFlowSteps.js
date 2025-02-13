@@ -400,8 +400,6 @@ const WorkFlowSteps = ({
       return; // Exit function if data is null, undefined, or empty
     }
 
-    console.log(data, 'mainimageData999t');
-
     try {
       const uuidNo = await generateUuidGlobal();
       const conpanyId = await getUserFromStorageAsync('companyId');
@@ -749,7 +747,7 @@ const WorkFlowSteps = ({
     debounceTimer = setTimeout(async () => {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, text, extra, uuidNo);
-    }, 6000);
+    }, 3000);
   };
 
   const refreshnewEquipment = equipment => {
