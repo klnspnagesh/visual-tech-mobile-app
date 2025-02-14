@@ -267,9 +267,9 @@ const MemoryBoardModalPreview = ({
         onPress={handleCancelButton}
         style={styles.modalfirst}
         disabled={loading}>
-         <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.centeredView}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.centeredView}>
           <TouchableWithoutFeedback
             style={styles.settingsmodalView(orientation)}
             onPress={() => Keyboard.dismiss()}>
@@ -363,12 +363,13 @@ const MemoryBoardModalPreview = ({
                         <View
                           style={{
                             flexDirection: 'row',
+                            alignItems: 'center',
                           }}>
                           <Image
                             style={{
                               height: increaseIconSize(16, iconSize),
                               width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
+
                               marginRight: 3,
                             }}
                             source={require('../../assets/Images/MBoardimg.png')}
@@ -422,12 +423,16 @@ const MemoryBoardModalPreview = ({
                               // handleCancelButton();
                             }}
                             style={styles.secondbtn}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                              }}>
                               <Image
                                 style={{
                                   height: increaseIconSize(16, iconSize),
                                   width: increaseIconSize(16, iconSize),
-                                  marginTop: 1,
+
                                   marginRight: 3,
                                 }}
                                 source={require('../../assets/Images/filerromdoc.png')}
@@ -459,7 +464,11 @@ const MemoryBoardModalPreview = ({
                               color={Colors.blue7}
                             />
                           ) : (
-                            <View style={{flexDirection: 'row'}}>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                              }}>
                               <Icon
                                 name={'save'}
                                 color={Colors.INBLACK}
@@ -1234,5 +1243,5 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     // marginTop: 10,
   },
-  IconStyle: {marginRight: 3, marginTop: 1},
+  IconStyle: {marginRight: 3},
 });

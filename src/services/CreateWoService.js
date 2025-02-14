@@ -150,7 +150,7 @@ export const getWoAdditionalFieldsAync = async () => {
                 ? sponsorArray[0]?.wo_extra_mapping
                 : [];
             const workordersAdditionalField =
-              AdditionalFields.length > 0
+              AdditionalFields?.length > 0
                 ? JSON.parse(
                     //after enable this
                     AdditionalFields || [],

@@ -288,22 +288,6 @@ const Workorder = ({navigation, route}) => {
     setWorkOrderList(sortedWList);
   };
 
-  const yourBackgroundTask = async item => {
-    try {
-      await item?.map(async workOrder => {
-        const res = await workorderListAsync(workOrder);
-
-        // const parseData = JSON.parse(res);
-        // console.log(parseData, 'parseData');
-        await insertOrReplaceBulkObjects(res?.data);
-      });
-      // if (item.length > 0) {
-      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // }
-      await fetchAndStoreDeviceDetails(item);
-    } catch (error) {}
-  };
-
   const startBackgroundTask = async () => {
     // await yourBackgroundTask(item);
     const res = await workorderListAsync();

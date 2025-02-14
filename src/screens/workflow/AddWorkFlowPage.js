@@ -494,7 +494,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       },
     );
     await Promise.all(removalPromises);
-  
+
     // Process selectedWorkflows and create workFlowArr
     await Promise.all(
       selectedWorkflows.map(async option => {
@@ -520,32 +520,28 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
 
     const Today = new Date();
-  
+
     // Check if the device is online or offline
     const netInfo = await NetInfo.fetch();
-    if (isConnected) {
-      // Online: Call insertData
-      insertData(
-        selectedWorkflows,
-        sono,
-        user,
-        Today,
-        updatedWorkflows,
-      ).then(() => {
-        setSelectedOptions([]);
-      });
-    } else {
-      // Offline: Call insertDataOffline
-      insertDataOffline(
-        selectedWorkflows,
-        sono,
-        user,
-        Today,
-        updatedWorkflows,
-      ).then(() => {
-        setSelectedOptions([]);
-      });
-    }
+    // if (isConnected) {
+    //   // Online: Call insertData
+    //   insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
+    //     () => {
+    //       setSelectedOptions([]);
+    //     },
+    //   );
+    // } else {
+    //   // Offline: Call insertDataOffline
+    //   insertDataOffline(
+    //     selectedWorkflows,
+    //     sono,
+    //     user,
+    //     Today,
+    //     updatedWorkflows,
+    //   ).then(() => {
+    //     setSelectedOptions([]);
+    //   });
+    // }
 
     if (isConnected) {
       // Online: Call insertData
@@ -649,7 +645,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             line_numbers: [],
           },
         };
-
+        console.log(request_body, 'aklsdjfweioru');
         for (const lines of filteredLines) {
           const lines_object = {
             work_order_workflow_id: lines.work_order_workflow_id,
@@ -664,7 +660,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           const workflow_object = {
             workflow_id: data?.workflow_id,
             label: data?.workflow_name,
-            note: data?.note,
+            note: data?.note === undefined ? '' : data?.note,
             line_number: data?.line_number,
           };
           request_body.data.workflows.push(workflow_object);
@@ -697,7 +693,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               isConnected,
               transId,
             );
-
+            console.log(response, 'alkdsfjpiweutwelgh');
             if (response?.success === true) {
               try {
                 const result = await insertWorkflowData(
@@ -720,7 +716,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     }
                   }),
                 );
-
                 resolve(result);
               } catch (err) {
                 reject(err);
@@ -1295,7 +1290,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //     </View>
   //   );
   // };
-
   // const previousSeleceted = ({item}) => {
   //   return (
   //     <View style={styles.mapSelectedworkflows}>

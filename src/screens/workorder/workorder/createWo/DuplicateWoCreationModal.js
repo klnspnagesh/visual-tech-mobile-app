@@ -134,6 +134,7 @@ const DuplicateWoCreationModal = ({
     const fetchData = async () => {
       try {
         const res = await getWorkOrderTech(cID);
+        console.log(res, 'getWorkOrderTech', cID);
 
         const res1 = await getWorkOrderWorkFlow(cID);
         const res2 = await getWorkOrderEquip(cID);
@@ -644,7 +645,7 @@ const DuplicateWoCreationModal = ({
                       />
                       <Text>Technicians</Text>
                     </View>
-
+                    {console.log(techn, 'asldkjfslkdfj')}
                     {techn.map((item, index) => {
                       return (
                         <View key={index} style={styles.checkBoxView2}>

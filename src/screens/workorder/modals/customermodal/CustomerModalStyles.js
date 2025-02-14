@@ -29,6 +29,8 @@ export const CustomerModalStyles = StyleSheet.create({
   viewAlign1: orientation => ({
     display: 'flex',
     justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 5,
     // maxWidth: '95%',
     // width: (WINDOWWIDTH * 95) / 100,
     width:
