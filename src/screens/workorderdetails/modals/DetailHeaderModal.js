@@ -276,9 +276,13 @@ const DetailHeaderModal = ({
   };
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
+    if (!data?.uri) {
+      console.warn('Invalid data: URI is missing');
+      return;
+    }
 
     const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
+    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
       base64: data.base64,

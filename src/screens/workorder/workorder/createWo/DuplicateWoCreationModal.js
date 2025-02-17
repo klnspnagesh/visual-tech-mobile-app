@@ -180,17 +180,23 @@ const DuplicateWoCreationModal = ({
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
-
+        console.log(responseData, 'jhvgftyghbj098765');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
+          console.log(newWoId, 'newid999t');
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
+          console.log(newInterfaceNo, 'newInterfaceNo999t');
           const duplicateRes = await workorderListAsync(newWoId);
+          console.log(duplicateRes, 'duplicateRes999t');
 
-          const parsedRes = JSON.parse(duplicateRes);
+          const parsedRes = duplicateRes;
+
+          console.log(parsedRes, 'parsed999t');
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
@@ -704,7 +710,7 @@ const DuplicateWoCreationModal = ({
                     })}
 
                     <View style={styles.footerViewMedia}>
-                      <View>
+                      <View style={{width: '50%'}}>
                         <CustomButton
                           btnStyle={styles.customBtn}
                           IconUrl={CancelIcon}
@@ -721,6 +727,7 @@ const DuplicateWoCreationModal = ({
                           position: 'relative',
                           justifyContent: 'center',
                           alignItems: 'center',
+                          width: '50%',
                         }}>
                         {loading ? (
                           <View>
@@ -788,7 +795,7 @@ export default DuplicateWoCreationModal;
 const styles = StyleSheet.create({
   customBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '96%',
+    width: '90%',
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
     height: 36,
@@ -809,7 +816,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    paddingLeft: 10,
+    // paddingLeft: 10,
   }),
 
   iconSaveStyle: {
@@ -822,6 +829,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '77%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignSelf: 'center',
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     marginTop: 5,
