@@ -4,7 +4,13 @@ import {useFontSize} from '../components/FontSizeContext';
 import db from '../sqlDatabase/SqliteMainDb';
 import {Dropdown} from 'react-native-element-dropdown';
 import Colors from './Colors';
-import {alignProps, FontsFamily, FontsValues, increaseFontSize} from './Values';
+import {
+  alignProps,
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  JustifyContentProps,
+} from './Values';
 import EquipmentInfoStyles from '../screens/equipment/info/EquipmentInfoStyles';
 
 const BrowseDropdown = ({
@@ -95,11 +101,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
@@ -108,25 +109,20 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
   }),
-  selectedText: {
-    fontSize: 16,
-    marginTop: 10,
-    color: '#333',
-  },
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    alignSelf: 'center',
-    color: 'black',
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: 'SofiaPro',
+    fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 15,
   }),
   dropdown: dropdownError => ({
     height: 36,
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
     width: '100%',
