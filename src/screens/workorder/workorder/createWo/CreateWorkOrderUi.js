@@ -305,7 +305,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-
       if (customerContact?.contact_id === undefined) {
         Alert.alert('Contact is required');
       } else {

@@ -4,7 +4,7 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://vtapi-qa.azurewebsites.net';
+export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
 // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
 // https://dev-api.9packsoftware.com
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
