@@ -459,10 +459,12 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               // );
               let transData = dataItem.transaction_data;
 
-              transactionData = transData.replace(
+              let updatedData = transData.replace(
                 new RegExp(clientId, 'g'),
                 responseID,
               );
+
+              transactionData = JSON.parse(updatedData);
 
               url = dataItem?.request_uri;
 

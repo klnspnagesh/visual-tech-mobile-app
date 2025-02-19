@@ -13,7 +13,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { addTransactionInUUID } from './uuidOperations';
-import { insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { UpdateTransactionFun } from './DbInteractor';
 
 // export const addMemoryBoardNoteAsync = async InpObj => {
@@ -256,6 +256,7 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
       JSON.stringify(InpObj),
       network,
     );
+    const transId = await getTransactionIdFun(uuidNo);
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const res = await RNFetchBlob.config({
@@ -275,11 +276,15 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
         .then(async(resJson) => {
           console.log(resJson,"lkjhgfd908765")
             if (resJson.success) {
+              console.log(network,"resJson.success999t")
+              console.log(resJson?.data?.recent_view_id,"resJson.success999t")
+              console.log(uuidNo,"resJson.success999t")
+              console.log(network,"resJson.success999t")
             await UpdateTransactionFun(
-              network,
-              resJson?.data?.recent_view_id, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
+              transId[0]?.transaction_id,
+              '',  // zero''
+              JSON.stringify(resJson?.data),
+              resJson?.data?.recent_view_id
             );
           }
           return resJson;
