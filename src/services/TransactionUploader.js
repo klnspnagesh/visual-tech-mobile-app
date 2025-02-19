@@ -131,6 +131,7 @@ import {
 import {
   checkAttachmentInLocalDb,
   checkNotesDb,
+  checkRecentViewDb,
   checkTagDb,
   checkWorkFlowDb,
   DeleteTransactionClientIdNotPresentAttachmentTable,
@@ -363,12 +364,19 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === 'Delete'
           ? 'Workflow Delete'
           : 'Unknown Action';
-    } else {
+    } else if (transactions[0].table_name === 'Memory Board Note Delete') {
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === 'Delete'
+          ? 'Memory Board Note Delete'
+          : 'Unknown Action';
+    }else {
     }
     const apiMethod =
       transType === 'Notes Delete' ||
       transType === 'Tag Delete' ||
-      transType === 'Workflow Delete'
+      transType === 'Workflow Delete' ||
+      transType === 'Memory Board Note Delete'
         ? APIMETHODS.DELETE
         : APIMETHODS.POST;
 
@@ -429,6 +437,15 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       console.log(isWorkFlowPresent,'attachoffloineDelete999t');
       if (!isWorkFlowPresent) {
         GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        return;
+      }
+    }
+
+    if (transType === 'Memory Board Note Delete'){
+      const isWorkFlowPresent = await checkRecentViewDb(transactions[0].client_id,transactions[0].index_id);
+      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      if (!isWorkFlowPresent) {
+        GconsoleLog(`Memory Board Note Delete ${transactions[0].client_id} is not present in the local database.`);
         return;
       }
     }

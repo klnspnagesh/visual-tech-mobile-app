@@ -80,156 +80,19 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
-    deleteNoteOffline('81ff508124498938612025131155');
-    DeleteOfflineCreatedWorkflow();
   }, [route]);
 
-  const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
-          [],
-          async (_, {rows}) => {
-            const data = await rows.raw();
-
-            for (let transData of data) {
-              let requestUrl = transData?.request_uri;
-              let clientId = transData?.client_id;
-              let transaction_data;
-
-              if (transData?.transaction_data) {
-                let json;
-                try {
-                  json = JSON.parse(transData?.transaction_data);
-                } catch (error) {
-                  continue; // Skip this iteration
-                }
-
-                if (json?.data?.workorder_id === sono) {
-                  let UpdatedData = json?.data?.workflows.filter(
-                    (item, index) => {
-                      item.workflow_id !== workflow_id;
-                    },
-                  );
-
-                  transaction_data = JSON.stringify();
-
-                  // await updatedTransactionListForDependentEndPoint(
-                  //   requestUrl,
-                  //   clientId,
-                  //   transaction_data,
-                  // );
-                } else {
-                  continue; // Skip this iteration
-                }
-              } else {
-              }
-            }
-
-            resolve(data); // Resolve the Promise with the data if needed
-          },
-          (_, error) => {
-            console.error('SQL Execution Error:', error);
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
-  const deleteNoteOffline = async noteId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_sync = 0 `,
-          [],
-          async (_, {rows}) => {
-            const data = await rows.raw();
-
-            const updatePromises = []; // Store promises for updates
-            for (let transData of data) {
-              if (transData?.table?.table_name) {
-              }
-              if (
-                transData?.client_id === noteId &&
-                !transData?.request_uri?.includes(noteId)
-              ) {
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              } else if (transData?.request_uri?.includes(noteId)) {
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              } else {
-                continue;
-              }
-            }
-
-            try {
-              // Wait for all update operations to complete
-              await Promise.all(updatePromises);
-              resolve(data);
-            } catch (error) {
-              reject(error);
-            }
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
-  const DeleteNotesFromDb = noteId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM note WHERE note_id = ?', // SQL query to delete a note by its ID
-          [noteId], // Replace the placeholder with the actual noteId
-          async (innertx, results) => {
-            if (results && results.rowsAffected > 0) {
-              resolve(true); // Successfully deleted
-            } else {
-              resolve(false); // No rows were deleted (note might not exist)
-            }
-          },
-          error => {
-            reject(error); // Reject the promise if there is an error
-          },
-        );
-      });
-    });
-  };
-
-  const DeleteTransaction = clientId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `DELETE FROM Transactions
-           WHERE server_sync = 0 
-             AND client_id = ?`,
-          [clientId],
-          (tx, result) => {
-            resolve(result.rowsAffected);
-          },
-          (tx, error) => {
-            console.error('Error deleting records:', error.message);
-            reject(error);
-          },
-        );
-      });
-    });
-  };
+ 
+ 
 
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM note',
-          // 'SELECT * FROM recent_view',
+          'SELECT * FROM recent_view',
           [],
           (_, {rows}) => {
             const data = rows.raw();

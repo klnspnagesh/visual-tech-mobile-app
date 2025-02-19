@@ -83,6 +83,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
+      await updateDependcyEndPointsMemoryBoard(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -115,7 +120,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.equipmentResponse?.equipment_id,
       );
-      //TODO: updateworkflowEquipment table with server side equipment id
+
+      await updateDependcyEndPointsMemoryBoard(
+        clientId,
+        data?.equipmentResponse?.equipment_id,
+      );
       break;
 
     case transactionType.TYPE_EDIT_EQUIPMENT:
@@ -208,6 +217,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workflow?.workflowData,
       );
+      await updateDependcyEndPointsMemoryBoard(
+        clientId,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+      );
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
@@ -270,6 +283,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_DELETE_WORKFLOW:
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      break;
+
+      case transactionType.TYPE_DELETE_MEMORY_BOARD_NOTE:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
         JSON.stringify(data),
@@ -762,6 +782,65 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
               } else {
                 continue;
               }
+
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
+                );
+              }
+            } catch (err) {
+              console.error('Error processing transaction:', err);
+            }
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error), // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Memory Board Note'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            try {
+
+             if (transData?.table_name === 'Memory Board Note' ){
+               let exchangeId = transData?.transaction_data;
+               let UpdatedExchangeId = exchangeId.replace(
+                new RegExp(clientUuid, 'g'),
+                serverId,
+              );
+
+              transaction_data = UpdatedExchangeId;
+               
+             } else {
+              continue;
+             }
+
+             console.log(transaction_data,"updateDependcyEndPointsMemoryBoard999t");
 
               if (requestUrl) {
                 updatePromises.push(
@@ -1338,83 +1417,6 @@ const UpdateTransactionDataFunFor_Work_Flow_Step_Attachment = (
   });
 };
 
-// const UpdateWorkFlowAfterServerDataSync = async workflowData => {
-
-//   const results = await Promise.all(
-//     workflowData.map(async(data) =>
-//       await getWorkFlowUnsyncData(data?.WoWorkflow?.workflow_id),
-//     ),
-//   );
-
-//   results.forEach((data, index) => {
-//     if (workflowData[index]) {
-//       data.forEach(item => {
-//         item.work_order_workflow_id =
-//           workflowData[index]?.WoWorkflow?.work_order_workflow_id;
-//         item.created_by = workflowData[index]?.WoWorkflow?.created_by;
-//         item.created_date = workflowData[index]?.WoWorkflow?.created_date;
-//         item.equipment_id = workflowData[index]?.WoWorkflow?.equipment_id;
-//         item.exchangeId = true;
-//         item.label_workflow = workflowData[index]?.WoWorkflow?.label_workflow;
-//         item.modified_by = workflowData[index]?.WoWorkflow?.modified_by;
-//         item.modified_date = workflowData[index]?.WoWorkflow?.modified_date;
-//         item.notes = workflowData[index]?.WoWorkflow?.notes;
-//         item.sponsor_id = workflowData[index]?.WoWorkflow?.sponsor_id;
-//         item.work_order_id = workflowData[index]?.WoWorkflow?.work_order_id;
-//         item.workflow_id = workflowData[index]?.WoWorkflow?.workflow_id;
-//         item.modified_date = workflowData[index]?.WoWorkflow?.modified_date;
-//         item.modified_date = workflowData[index]?.WoWorkflow?.modified_date;
-//         item.modified_date = workflowData[index]?.WoWorkflow?.modified_date;
-//       });
-//     }
-//   });
-//   await UpdateWorkFlowFunction(results);
-// };
-
-// const UpdateWorkFlowAfterServerDataSync = async workflowData => {
-
-//   const results = await Promise.all(
-//     workflowData.map(async data =>
-//       await getWorkFlowUnsyncData(data?.WoWorkflow?.workflow_id)
-//     )
-//   );
-
-//   const updatedResults = results.map((data, index) => {
-//     const uuidMap = new Map(); // Map to track objects by uuid_id
-
-//     data.forEach(item => {
-//       if (!uuidMap.has(item.uuid_id)) {
-//         // Add to map if uuid_id is not already present
-//         uuidMap.set(item.uuid_id, { ...item });
-//       }
-
-//       // Update the object with new workflowData only for the current uuid_id
-//       const currentItem = uuidMap.get(item.uuid_id);
-//       currentItem.work_order_workflow_id =
-//         workflowData[index]?.WoWorkflow?.work_order_workflow_id;
-//       currentItem.created_by = workflowData[index]?.WoWorkflow?.created_by;
-//       currentItem.created_date = workflowData[index]?.WoWorkflow?.created_date;
-//       currentItem.equipment_id = workflowData[index]?.WoWorkflow?.equipment_id;
-//       currentItem.exchangeId = true;
-//       currentItem.label_workflow = workflowData[index]?.WoWorkflow?.label_workflow;
-//       currentItem.modified_by = workflowData[index]?.WoWorkflow?.modified_by;
-//       currentItem.modified_date = workflowData[index]?.WoWorkflow?.modified_date;
-//       currentItem.notes = workflowData[index]?.WoWorkflow?.notes;
-//       currentItem.sponsor_id = workflowData[index]?.WoWorkflow?.sponsor_id;
-//       currentItem.work_order_id = workflowData[index]?.WoWorkflow?.work_order_id;
-//       currentItem.workflow_id = workflowData[index]?.WoWorkflow?.workflow_id;
-//       currentItem.uuid_id = item.uuid_id;
-//     });
-
-//     // Convert the map back to an array
-//     return Array.from(uuidMap.values());
-//   });
-
-//   // Flatten updatedResults to a single array if needed for the update function
-//   const flattenedResults = updatedResults.flat();
-
-//   await UpdateWorkFlowFunction(flattenedResults);
-// };
 
 const UpdateWorkFlowAfterServerDataSync = async workflowData => {
   // Sequentially fetch unsynced data for each workflowData entry
@@ -1480,66 +1482,6 @@ const UpdateWorkFlowAfterServerDataSync = async workflowData => {
 
   await UpdateWorkFlowFunction(uniqueResults);
 };
-
-// const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
-//   // Fetch unsynced data for all workflow steps in parallel
-//   const results = await Promise.all(
-//     workflowData.map(async data => {
-//       return Promise.all(
-//         (data?.Steps || []).map(async stepData => {
-//           return await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
-//         }),
-//       );
-//     }),
-//   );
-
-//   // Flatten the results array to avoid nested arrays
-//   const flattenedResults = results.flat(2);
-
-//   // Create a Set to track unique work_order_workflow_step_id values
-//   const uniqueIds = new Set();
-
-//   // Filter out repeated entries based on work_order_workflow_step_id
-//   const filteredResults = flattenedResults.filter(item => {
-//     if (uniqueIds.has(item.work_order_workflow_step_id)) {
-//       return false; // Skip this item as it's a duplicate
-//     } else {
-//       uniqueIds.add(item.work_order_workflow_step_id); // Add to the Set if it's unique
-//       return true;
-//     }
-//   });
-
-//   // Map each result item back to the corresponding workflowData step
-//   filteredResults.forEach(item => {
-//     // Find the corresponding step data from workflowData based on workflow_step_id
-//     const matchingStep = workflowData.flatMap(data => data.Steps || []).find(step =>
-//       step.workflow_step_id === item.workflow_step_id
-//     );
-
-//     if (matchingStep) {
-//       item.work_order_workflow_step_id =
-//         matchingStep?.work_order_workflow_step_id;
-//       item.sponsor_id = matchingStep?.sponsor_id;
-//       item.work_order_id = matchingStep?.work_order_id;
-//       item.workflow_step_id = matchingStep?.workflow_step_id;
-//       item.content_note = matchingStep?.content_note;
-//       item.workflow_id = matchingStep?.workflow_id;
-//       item.line_number = matchingStep?.line_number;
-//       item.work_order_workflow_id = matchingStep?.work_order_workflow_id;
-//       item.created_by = matchingStep?.created_by;
-//       item.created_date = matchingStep?.created_date;
-//       item.modified_by = matchingStep?.modified_by;
-//       item.modified_date = matchingStep?.modified_date;
-//       item.step_complete = matchingStep?.step_complete;
-//       item.step_icon_id = matchingStep?.step_icon_id;
-//       item.choice_result = matchingStep?.choice_result;
-//       item.attachment_id_list = matchingStep?.attachment_id_list;
-//       item.exchangeId = true;
-//     }
-//   });
-
-//   await UpdateWorkFlowStepsFunction(filteredResults);
-// };
 
 const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   // Fetch unsynced data for all workflow steps in parallel
@@ -1637,62 +1579,6 @@ const getWorkFlowStepsUnsyncData = workflowStepsId => {
   });
 };
 
-// const UpdateWorkFlowFunction = data => {
-
-//   return new Promise(async (resolve, reject) => {
-//     try {
-//       const flattenedData = data.flat();
-//       const results = [];
-
-//       // Update each workflowData item sequentially
-//       for (const workflowData of flattenedData) {
-//         const result = await new Promise((res, rej) => {
-//           db.transaction(tx => {
-//             tx.executeSql(
-//               `UPDATE work_order_workflow
-//                SET work_order_workflow_id = ?,
-//                    created_by = ?,
-//                    created_date = ?,
-//                    equipment_id = ?,
-//                    exchangeId = ?,
-//                    label_workflow = ?,
-//                    modified_by = ?,
-//                    modified_date = ?,
-//                    notes = ?,
-//                    sponsor_id = ?,
-//                    work_order_id = ?,
-//                    workflow_id = ?
-//                WHERE exchangeId = 0 AND workflow_id = ?`,
-//               [
-//                 workflowData?.work_order_workflow_id || null,
-//                 workflowData?.created_by || null,
-//                 workflowData?.created_date || '', // Defaults to empty string if undefined
-//                 workflowData?.equipment_id || null,
-//                 true, // If `exchangeId` is meant to be true, keep as is; otherwise, replace with workflowData value
-//                 workflowData?.label_workflow || null,
-//                 workflowData?.modified_by || null,
-//                 workflowData?.modified_date || null,
-//                 workflowData?.notes || null,
-//                 workflowData?.sponsor_id || null,
-//                 workflowData?.work_order_id || null,
-//                 workflowData?.workflow_id || null,
-//                 workflowData?.workflow_id, // for the WHERE clause condition
-//               ],
-//               (_, result) => res(result),
-//               (_, error) => rej(error),
-//             );
-//           });
-//         });
-
-//         results.push(result); // Collect the result of each successful update
-//       }
-
-//       resolve(results); // Resolve after all updates are done sequentially
-//     } catch (error) {
-//       reject(error); // Reject if any update fails
-//     }
-//   });
-// };
 
 const UpdateWorkFlowFunction = data => {
   return new Promise(async (resolve, reject) => {
@@ -2398,6 +2284,31 @@ export const DeleteTransactionTransactionUploader = clientId => {
   });
 };
 
+export const UpdateTransactionTransactionUploader = (clientId) => {
+  console.log(clientId,"UpdateTransactionTransactionUploader999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE Transactions SET server_sync = 1 WHERE client_id = ?',
+        [clientId], // Pass clientId as a parameter
+        async (tx, result) => {
+          if (result.rowsAffected > 0) {
+            console.log('UpdateTransactionTransactionUploader999t')
+            await uploadTransactions();
+          } 
+
+          resolve(result.rowsAffected); // Resolve with the number of rows updated
+        },
+        (tx, error) => {
+          console.error('Error updating records:', error.message);
+          reject(error); // Reject with the error
+        }
+      );
+    });
+  });
+};
+
+
 export const DeleteTransactionClientIdNotPresentNotesTable = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -2531,6 +2442,34 @@ export const checkNotesDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
+            // await uploadTransactions();
+          } else {
+            resolve(true);
+          }
+        },
+        (_, error) => {
+          console.error(`Error fetching data for clientId: ${clientId}`, error);
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+
+export const checkRecentViewDb = (clientId, indexID) => {
+  console.log(clientId,"vosa999t")
+  console.log(indexID,"vosa999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view WHERE recent_view_id = ?',
+        [indexID],
+        async (_, {rows}) => {
+          const data = rows.raw();
+          if (data.length === 0) {
+            resolve(false);
+            await UpdateTransactionTransactionUploader(clientId);
             // await uploadTransactions();
           } else {
             resolve(true);
