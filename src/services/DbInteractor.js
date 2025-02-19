@@ -72,12 +72,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
-
       await updateDependcyEndPointsStepComplete(
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
-
 
       break;
 
@@ -630,14 +628,13 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
 //   });
 // };
 
-
 const updateDependcyEndPoints = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
 
@@ -650,7 +647,9 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
               if (transData?.table_name === 'equipment') {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
                 transaction_data = transData?.transaction_data;
-                updatePromises.push(updateWorkorderEquipmentWOID(serverId, clientUuid));
+                updatePromises.push(
+                  updateWorkorderEquipmentWOID(serverId, clientUuid),
+                );
               } else if (transData?.table_name === 'tags') {
                 let json;
                 try {
@@ -669,14 +668,14 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
 
                 transaction_data = JSON.stringify(json);
               } else if (
-                transData?.table_name === 'work_order_workflow' || 
+                transData?.table_name === 'work_order_workflow' ||
                 transData?.table_name === 'work_order_workflow_steps'
               ) {
                 let TransacData;
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
                 } catch (err) {
-                  console.error("JSON Parse Error:", err);
+                  console.error('JSON Parse Error:', err);
                   continue;
                 }
 
@@ -690,29 +689,40 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
                 } catch (err) {
-                  console.error("JSON Parse Error:", err);
+                  console.error('JSON Parse Error:', err);
                   continue;
                 }
 
-                let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
-                  acc[key] = typeof TransacData[key] === 'string'
-                    ? TransacData[key].replace(new RegExp(clientUuid, 'g'), serverId)
-                    : TransacData[key];
-                  return acc;
-                }, {});
+                let UpdatedData = Object.keys(TransacData).reduce(
+                  (acc, key) => {
+                    acc[key] =
+                      typeof TransacData[key] === 'string'
+                        ? TransacData[key].replace(
+                            new RegExp(clientUuid, 'g'),
+                            serverId,
+                          )
+                        : TransacData[key];
+                    return acc;
+                  },
+                  {},
+                );
 
                 transaction_data = JSON.stringify(UpdatedData);
-              }  else {
+              } else {
                 continue;
               }
 
               if (requestUrl) {
                 updatePromises.push(
-                  updatedTransactionListForDependentEndPoint(requestUrl, clientId, transaction_data)
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
                 );
               }
             } catch (err) {
-              console.error("Error processing transaction:", err);
+              console.error('Error processing transaction:', err);
             }
           }
 
@@ -723,12 +733,11 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
             reject(error);
           }
         },
-        (_, error) => reject(error) // Properly handle transaction errors
+        (_, error) => reject(error), // Properly handle transaction errors
       );
     });
   });
 };
-
 
 const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
@@ -736,7 +745,7 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
 
@@ -746,20 +755,26 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
             let transaction_data;
 
             try {
-               if (transData?.table_name === 'Notes') {
-                requestUrl = requestUrl?.replace(new RegExp(clientUuid, 'g'), serverId);
+              if (transData?.table_name === 'Notes') {
+                requestUrl = requestUrl?.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
                 transaction_data = transData?.transaction_data;
-              }
-              else {
+              } else {
                 continue;
               }
               if (requestUrl) {
                 updatePromises.push(
-                  updatedTransactionListForNotes(requestUrl, clientId, transaction_data)
+                  updatedTransactionListForNotes(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
                 );
               }
             } catch (err) {
-              console.error("Error processing transaction:", err);
+              console.error('Error processing transaction:', err);
             }
           }
 
@@ -770,7 +785,7 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
             reject(error);
           }
         },
-        (_, error) => reject(error) // Properly handle transaction errors
+        (_, error) => reject(error), // Properly handle transaction errors
       );
     });
   });
@@ -782,7 +797,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
 
@@ -797,26 +812,29 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
                 } catch (err) {
-                  console.error("JSON Parse Error:", err);
+                  console.error('JSON Parse Error:', err);
                   continue;
                 }
-              
+
                 if (TransacData?.workorder_id === clientUuid) {
                   TransacData.workorder_id = serverId;
                 }
-              
+
                 transaction_data = JSON.stringify(TransacData);
-              }
-              else {
+              } else {
                 continue;
               }
               if (requestUrl) {
                 updatePromises.push(
-                  updatedTransactionListForDependentEndPointStepsComplete(requestUrl, clientId, transaction_data)
+                  updatedTransactionListForDependentEndPointStepsComplete(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
                 );
               }
             } catch (err) {
-              console.error("Error processing transaction:", err);
+              console.error('Error processing transaction:', err);
             }
           }
 
@@ -827,14 +845,11 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
             reject(error);
           }
         },
-        (_, error) => reject(error) // Properly handle transaction errors
+        (_, error) => reject(error), // Properly handle transaction errors
       );
     });
   });
 };
-
-
-
 
 const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
@@ -937,9 +952,9 @@ export const updatedTransactionListForNotes = (
   clientId,
   transaction_data,
 ) => {
-  console.log(requestUrl,"updatedTransactionListForDependentEndPoint");
-  console.log(clientId,"updatedTransactionListForDependentEndPoint");
-  console.log(transaction_data,"updatedTransactionListForDependentEndPoint");
+  console.log(requestUrl, 'updatedTransactionListForDependentEndPoint');
+  console.log(clientId, 'updatedTransactionListForDependentEndPoint');
+  console.log(transaction_data, 'updatedTransactionListForDependentEndPoint');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -962,11 +977,10 @@ export const updatedTransactionListForNotes = (
       },
       () => {
         console.log('Transaction completed successfully');
-      }
+      },
     );
   });
 };
-
 
 export const updatedTransactionListForDependentEndPointStepsComplete = (
   requestUrl,
@@ -995,8 +1009,6 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
     );
   });
 };
-
-
 
 export const UpdateTransactionDataFun = (clientId, transactionData, url) => {
   return new Promise((resolve, reject) => {
@@ -2335,9 +2347,7 @@ export const DeleteTransactionTransactionUploader = clientId => {
   });
 };
 
-
-
-export const DeleteTransactionClientIdNotPresentNotesTable = (clientId) => {
+export const DeleteTransactionClientIdNotPresentNotesTable = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2470,7 +2480,7 @@ export const checkNotesDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
-            await uploadTransactions();
+            // await uploadTransactions();
           } else {
             resolve(true);
           }

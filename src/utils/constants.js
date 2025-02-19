@@ -4,7 +4,7 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
+export const DEV_NINEPACK_URL = 'https://vtapi-qa.azurewebsites.net';
 // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
 // https://dev-api.9packsoftware.com
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
@@ -392,6 +392,7 @@ export const equipementUI_keys = {
   AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
+  Browse: 'browse',
 };
 
 export const createworkorderUI_keys = {
@@ -440,6 +441,7 @@ export const equipRequiredFields = [
   'warranty_date',
   'install_date',
   'active',
+  'browse',
 ];
 
 export const statusArray = [

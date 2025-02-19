@@ -200,11 +200,12 @@ const CreateContactModal = ({
   };
 
   const handleValidation = () => {
-    // const phoneRegex = /^[0-9]{10}$/;
     const phoneRegex = /^(\d{3}-\d{3}-\d{4}|\d{10})$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     let isValid = true;
+    let phoneError = false;
+    let emailError = false;
 
     // Validate First Name
     if (firstName.trim() === '') {
@@ -277,20 +278,31 @@ const CreateContactModal = ({
 
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
-    if (!isPhoneValid && !isEmailValid) {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: !isPhoneValid,
-        EmailErr: !isEmailValid,
-      }));
+
+    // Check if both fields are empty
+    if (!phNum.trim() && !email.trim()) {
+      phoneError = true;
+      emailError = true;
       isValid = false;
     } else {
-      setvalidationErrors(prev => ({
-        ...prev,
-        PhoneErr: false,
-        EmailErr: false,
-      }));
+      // Validate phone number if it's not empty
+      if (phNum.trim() && !isPhoneValid) {
+        phoneError = true;
+        isValid = false;
+      }
+
+      // Validate email if it's not empty
+      if (email.trim() && !isEmailValid) {
+        emailError = true;
+        isValid = false;
+      }
     }
+
+    setvalidationErrors(prev => ({
+      ...prev,
+      PhoneErr: phoneError,
+      EmailErr: emailError,
+    }));
 
     return isValid;
   };
@@ -496,7 +508,6 @@ const CreateContactModal = ({
       console.warn('Invalid data: URI is missing');
       return;
     }
-  
 
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';

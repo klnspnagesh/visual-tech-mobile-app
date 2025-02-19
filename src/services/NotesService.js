@@ -22,8 +22,8 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { updatedTransactionListForDependentEndPoint } from './DbInteractor';
-import { generateUuidGlobal } from './Uuid';
+import {updatedTransactionListForDependentEndPoint} from './DbInteractor';
+import {generateUuidGlobal} from './Uuid';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -67,8 +67,6 @@ export const addWorkFlowNotesAsync = async (
   item,
   refId,
 ) => {
-  console.log(noteId_url,"noteId_url999t",refId,inpObj);
-  console.log(uuid,"num6363999ttt");
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);
@@ -490,8 +488,8 @@ export const DeleteTransaction = clientId => {
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM Transactions
-         WHERE server_sync = 0 
-           AND client_id = ?`,
+         WHERE server_sync = 0
+            AND table_name = 'Notes' AND  client_id = ? `,
         [clientId], // Pass the clientId as a parameter
         (tx, result) => {
           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected

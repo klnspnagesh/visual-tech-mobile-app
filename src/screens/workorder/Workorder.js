@@ -232,7 +232,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data,"mainData999t")
             resolve(data);
           },
           (_, error) => {
@@ -304,8 +303,12 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {}
   };
 
-  const startBackgroundTask = async item => {
-    await yourBackgroundTask(item);
+  const startBackgroundTask = async () => {
+    // await yourBackgroundTask(item);
+    const res = await workorderListAsync();
+    // const parseData = res;
+    await insertOrReplaceBulkObjects(res?.data);
+    await saveUserInLocalStorageAsync(1, 'DownloadCount');
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
@@ -344,23 +347,22 @@ const Workorder = ({navigation, route}) => {
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
+        await saveUserInLocalStorageAsync(1, 'DownloadCount');
 
         // const parseData = JSON.parse(res);
         // const item = parseData;
         // console.log(item, 'lineakjsdh');
         let workorder = [];
         res?.data.map(async workOrder => {
-          console.log(workOrder, 'aksjdg');
           workorder.push(workOrder?.id);
         });
-        console.log(workorder, 'linaskdjgsaj');
-        startBackgroundTask(workorder);
+
         setWorkOrderList(res?.data);
         setLoading(false);
+        startBackgroundTask(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
-
         setWorkOrderList(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');

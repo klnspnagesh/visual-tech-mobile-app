@@ -161,6 +161,8 @@ export const getWoAdditionalFieldsAync = async () => {
                     value: '',
                     required: field.required,
                     order: field.order,
+                    active: field.active,
+                    browse: field.browse,
                   }))
                 : [];
 
@@ -205,6 +207,8 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               value: field?.value || '',
               required: field.required,
               order: field.order,
+              active: field.active,
+              browse: field.browse,
             }));
 
             resolve(customerAdditionalField);

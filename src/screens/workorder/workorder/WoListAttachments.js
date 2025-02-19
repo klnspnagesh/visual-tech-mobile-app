@@ -46,28 +46,32 @@ const WoListAttachments = ({
   const [woAttachments, setWOAttachments] = React.useState([]);
 
   const getAttachemetnsList = React.useCallback(async () => {
-    const downloadcount = await getUserFromStorageAsync('DownloadCount');
-    const network = await InternetConnectionCheck();
-    if (network && (downloadcount < 1 || downloadcount === undefined)) {
-      // if (data?.id) {
-      console.log(data.id, 'askdg', downloadcount);
-      fetchImagesapi(data.id);
-      // }
+    // const downloadcount = await getUserFromStorageAsync('DownloadCount');
+    // const network = await InternetConnectionCheck();
+    // if (network && (downloadcount < 1 || downloadcount === undefined)) {
+    //   // if (data?.id) {
+    //   console.log(data.id, 'askdg', downloadcount);
+    //   fetchImagesapi(data.id);
+    //   // }
+    // } else {
+    if (attachmentList?.length > 0) {
+      console.log(attachmentList, 'tesrrr');
+      const res = {
+        success: true,
+        data: attachmentList,
+        reason: '',
+      };
+      setwolistImages(res);
     } else {
-      if (attachmentList.length > 0) {
-        console.log(attachmentList, 'tesrrr');
-        const res = {
-          success: true,
-          data: attachmentList,
-          reason: '',
-        };
-        setwolistImages(res);
-      }
+      fetchImagesapi(data.id);
     }
-  }, [data.id]);
+    // }
+  }, [attachmentList, data.id]);
+ 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList]);
+ 
 
   const fetchImagesapi = async woId => {
     console.log(woId, 'kashdj');
