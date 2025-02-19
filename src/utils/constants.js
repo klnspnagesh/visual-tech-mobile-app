@@ -392,6 +392,7 @@ export const equipementUI_keys = {
   AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
+  Browse: 'browse',
 };
 
 export const createworkorderUI_keys = {
@@ -440,6 +441,7 @@ export const equipRequiredFields = [
   'warranty_date',
   'install_date',
   'active',
+  'browse',
 ];
 
 export const statusArray = [
@@ -747,6 +749,8 @@ export const transactionType = {
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
+  TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
+  TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
 };
 
 export const transactionTypePriority = {
