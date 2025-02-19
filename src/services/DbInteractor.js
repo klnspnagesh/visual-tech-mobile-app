@@ -25,6 +25,7 @@ import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/Workfl
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
+import { InsertUpDateRecentViewAfterAsyn, upDateRecentViewAfterAsyn } from './MemoryBoardNoteService';
 import {uploadTransactions} from './TransactionUploader';
 import {UpdateTransactionInUUID} from './uuidOperations';
 import {
@@ -42,6 +43,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
+  console.log(transID,"updateMobileClientOnSuccessfulServerRequest999t")
+  console.log(clientId,"updateMobileClientOnSuccessfulServerRequest999t")
+  console.log(data,"updateMobileClientOnSuccessfulServerRequest999t")
+  console.log(type,"updateMobileClientOnSuccessfulServerRequest999t")
+  console.log(tableName,"updateMobileClientOnSuccessfulServerRequest999t")
 
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -150,6 +156,32 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await insertOrUpdateNotesToDbTransactionUploader(data?.notesResponse);
       break;
 
+    case transactionType.TYPE_ADD_MEMORY_BOARD_NOTE:
+        await UpdateTransactionFun(
+          transID,
+          data?.notesResponse?.note_id,
+          JSON.stringify(data),
+        );
+        await UpdateTransactionInUUID(data, transID, clientId);
+        await upDateRecentViewAfterAsyn(transID, data, clientId, type);
+        await EditTransactionFun(
+          clientId,
+          tableName,
+          data?.recent_view_id,
+        );
+        break;
+
+    case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
+        await UpdateTransactionFun(
+          transID,
+          data?.notesResponse?.note_id,
+          JSON.stringify(data),
+        );
+        await UpdateTransactionInUUID(data, transID, clientId);
+        // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
+        await InsertUpDateRecentViewAfterAsyn(data , data?.recent_view_id);
+        break;
+
     case transactionType.TYPE_ADD_TAGS:
       await UpdateTransactionFun(
         transID,
@@ -181,7 +213,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateStepCompleteForStepsInOfflineForContent();
       break;
 
-    // case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
+   
+   
+      // case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
     //   await UpdateTransactionFun(
     //     transID,
     //     data?.woworkflowstepId?.workflowStepId,
@@ -418,7 +452,22 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
                 new RegExp(clientId, 'g'),
                 responseID,
               );
-            } else {
+            } else if (tableName === 'Memory Board Note') {
+              // url = dataItem?.request_uri.replace(
+              //   `id=${clientId}`,
+              //   `id=${responseID}`,
+              // );
+              let transData = dataItem.transaction_data;
+
+              transactionData = transData.replace(
+                new RegExp(clientId, 'g'),
+                responseID,
+              );
+
+              url = dataItem?.request_uri;
+
+            }
+            else {
               resolve('completed'); // Skip this item
             }
 

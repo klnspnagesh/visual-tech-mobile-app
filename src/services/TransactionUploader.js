@@ -162,6 +162,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
+    console.log(transactions,"maintransactions999t")
 
     // Filter out transactions that have already been processed
     const newTransactions = transactions?.filter(
@@ -336,6 +337,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === 'Add'
           ? 'Add step complete'
           : 'Edit step complete';
+    } else if (transactions[0].table_name === 'Memory Board Note') {
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === 'Add'
+          ? 'Add Memory Board Note'
+          : 'Edit Memory Board Note';
     } else if (transactions[0].table_name === 'Notes Delete') {
       clientUuid = await transactions[0].client_id;
       transType =
