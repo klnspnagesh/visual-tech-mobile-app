@@ -227,11 +227,13 @@ const Workorder = ({navigation, route}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM note',
-          // 'SELECT * FROM note',
+          // 'SELECT * FROM recent_view',
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log(data,"mian999t")
             resolve(data);
           },
           (_, error) => {

@@ -47,7 +47,7 @@ import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 /** required for offline sync */
 // import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
@@ -194,12 +194,16 @@ const WorkFlow = ({
     useState(false);
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
-  const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
+  const {workFlowModal, handleWorkFlowModalClose , workflowStepNoteDeleteUpdate , handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const isConnected = useIsConnected();
+
   
+
+
+  console.log(workflowStepNoteDeleteUpdate,"trueeeeeee999T")
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -601,6 +605,7 @@ const WorkFlow = ({
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   const getWoResponse = React.useCallback(async () => {
+    console.log('calledgetWoResponse ')
     try {
       const ifExist = await countByServiceOrderId(sono);
 
@@ -622,6 +627,17 @@ const WorkFlow = ({
       setInitialLoading(false);
     }
   }, [sono]);
+
+  useEffect(() => {
+    if (workflowStepNoteDeleteUpdate) {
+      console.log("workflowStepNoteDeleteUpdate changed:", workflowStepNoteDeleteUpdate);
+      getWoResponse();
+      handleworkflowStepNoteDeleteUpdate();
+    }
+  }, [workflowStepNoteDeleteUpdate]);
+  
+
+  console.log(workflowStepNoteDeleteUpdate,"checidsdxkskskxn")
 
   const triggerApiIfNeeded = useCallback(() => {
     checkMemoryBoard();

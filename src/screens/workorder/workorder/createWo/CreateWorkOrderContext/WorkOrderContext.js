@@ -17,6 +17,7 @@ const initialState = {
   WfConformClick: false,
   transactionProcess: false,
   attachmentTableUpdate:false,
+  workflowStepNoteDeleteUpdate:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -125,6 +126,14 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+
+  const handleworkflowStepNoteDeleteUpdate = () => {
+    dispatch({
+      type: 'NOTE_DELETE_UPDATE_WORKFLOW_STEP',
+      payload: !state.workflowStepNoteDeleteUpdate,
+    });
+  };
+
   return (
     <WorkOrderContext.Provider
       value={{
@@ -141,6 +150,7 @@ const WorkOrderProvider = ({children}) => {
         handleSyncComplete,
         dispatch,
         handleAttachmentTable,
+        handleworkflowStepNoteDeleteUpdate,
       }}>
       {children}
     </WorkOrderContext.Provider>

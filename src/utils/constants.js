@@ -749,6 +749,8 @@ export const transactionType = {
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
+  TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
+  TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
 };
 
 export const transactionTypePriority = {
