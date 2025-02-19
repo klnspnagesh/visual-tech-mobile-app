@@ -177,7 +177,7 @@ export const resetPasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/invite`,
+      `https://vtapi-qa.azurewebsites.net/auth/invite`,
       {
         method: 'POST',
         headers: {
