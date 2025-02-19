@@ -17,6 +17,9 @@ import {Dropdown} from 'react-native-element-dropdown';
 import {
   TOP_TABS_NAVIGATION,
   TransactionTable_Values,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
   createworkorderUI_keys,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
@@ -44,7 +47,11 @@ import {getContactList} from '../../../../services/CreateWoService';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
-import {IconSizes, increaseIconSize} from '../../../../utils/Values';
+import {
+  FontsValues,
+  IconSizes,
+  increaseIconSize,
+} from '../../../../utils/Values';
 import {Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -58,6 +65,7 @@ import AIModal from '../../../../components/AIModal/AIModal';
 
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
+import BrowseDropdown from '../../../../utils/BrowseDropdown';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -108,6 +116,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [contactObj, setContactObj] = React.useState({});
   const [inputHeight, setInputHeight] = React.useState(40); // Default height
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  const [browseData, setbrowseData] = useState([]);
+
   // const [previousDate, setPreviousDate] = React.useState(new Date());
   // const [previousTime, setPreviousTime] = React.useState(new Date());
   const ContextData = WorkOrderUseContext();
@@ -173,6 +183,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     address: '',
     reason: '',
     work_order_additional_fields: [],
+    browse_type: browseData?.name || '',
     // selectedDate: '',
     scheduled: '',
     scheduled_time: '',
@@ -286,6 +297,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
+        browse_type: workOrderData?.browse_type,
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
@@ -293,7 +305,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      console.log(customerContact?.contact_id, 'jbjhbjhbh');
       if (customerContact?.contact_id === undefined) {
         Alert.alert('Contact is required');
       } else {
@@ -675,17 +686,27 @@ WHERE wo.work_order_id = ?`,
     setWorkOrderData({...workOrderData, technician_code: techCodes});
   };
 
-  const handleChangeText = (index, fieldId, value, item) => {
-    const updatedFields = getAddFields?.map((field, i) => {
-      return i === index ? {...field, value: value} : field;
-    });
+  const handleChangeText = (value, item) => {
+    // const updatedFields = getAddFields?.map((field, i) => {
+    //   return i === index ? {...field, value: value} : field;
+    // });
 
+    setgetAddFields(prevValues => {
+      const updatedFields = prevValues.map(field => {
+        if (field.field_id === item?.field_id) {
+          return {
+            ...field,
+            value: value,
+          };
+        }
+        return field;
+      });
+      return updatedFields;
+    });
     setDynamicFieldErrors(prevState => ({
       ...prevState,
-      [fieldId]: false,
+      [item.field_id]: false,
     }));
-
-    setgetAddFields(updatedFields);
   };
 
   const handleModalSave = (responseLabel, responseValue) => {
@@ -867,6 +888,18 @@ WHERE wo.work_order_id = ?`,
         <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
       </View>
     );
+  };
+
+  const handleBrowseDropdown = value => {
+    setbrowseData(value);
+    setWorkOrderData({
+      ...workOrderData,
+      browse_type: value?.name || '',
+    });
+    setDynamicFieldErrors(prevState => ({
+      ...prevState,
+      [value.field_id]: false,
+    }));
   };
 
   const renderStatusType = (item, index, isSelected) => {
@@ -1939,85 +1972,104 @@ WHERE wo.work_order_id = ?`,
                               )}
                             </View>
                             <View>
-                              {item?.name && (
+                              {item?.name &&
+                              item?.active === true &&
+                              item?.browse > 0 ? (
                                 <View
-                                  style={CreateWoUiStyles.custAdditionalFields(
-                                    dynamicFieldErrors[item.field_id],
-                                    orientation,
-                                  )}>
-                                  <View style={CreateWoUiStyles.textinputIcon}>
-                                    {item.control_type !== 'date' ? (
-                                      <TextInput
-                                        multiline={true}
-                                        maxLength={50}
-                                        style={[
-                                          CreateWoUiStyles.custEquipNbrInput(
-                                            fontSize,
-                                          ),
-                                        ]}
-                                        placeholder={
-                                          item.control_type === 'numeric'
-                                            ? 'Enter Numeric Value'
-                                            : item.control_type === 'integer'
-                                            ? 'Enter Numbers'
-                                            : item.control_type === 'string'
-                                            ? 'Enter Text'
-                                            : item.control_type === 'date'
-                                            ? 'Select Date'
-                                            : 'Enter Value'
-                                        }
-                                        keyboardType={
-                                          item.control_type === 'numeric'
-                                            ? 'numeric'
-                                            : item.control_type === 'integer'
-                                            ? 'phone-pad'
-                                            : 'default'
-                                        }
-                                        value={item.value}
-                                        onChangeText={text =>
-                                          handleChangeText(
-                                            index,
-                                            item.field_id,
-                                            text,
-                                            item,
-                                          )
-                                        }
-                                      />
-                                    ) : (
-                                      <TouchableOpacity
-                                        onPress={() =>
-                                          showDatePicker(
-                                            index,
-                                            item.field_id,
-                                            item,
-                                          )
-                                        }>
-                                        <View
-                                          style={{
-                                            flexDirection: 'row',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            height: 36,
-                                          }}>
-                                          <Icon
-                                            name="calendar"
-                                            size={18}
-                                            color="gray"
-                                          />
-                                          <Text style={{marginRight: 8}}>
-                                            {' '}
-                                            {/* Add margin for spacing */}
-                                            {item?.value
-                                              ? item.value
-                                              : 'Select Date'}
-                                          </Text>
-
-                                          {/* Adjust icon size and color */}
-                                        </View>
-                                      </TouchableOpacity>
-                                    )}
-                                  </View>
+                                  style={{
+                                    marginLeft: 10,
+                                    marginTop: 4,
+                                    width:
+                                      orientation === Varaitions.LANDSCAPE
+                                        ? (WINDOWHEIGHT * 55) / 100
+                                        : (WINDOWWIDTH * 60) / 100,
+                                  }}>
+                                  <BrowseDropdown
+                                    browseData={item}
+                                    validationError={
+                                      dynamicFieldErrors[item.field_id]
+                                    }
+                                    handleDropdownChange={handleBrowseDropdown}
+                                    onChangeTextUpdate={handleChangeText}
+                                  />
                                 </View>
+                              ) : (
+                                item?.name && (
+                                  <View
+                                    style={CreateWoUiStyles.custAdditionalFields(
+                                      dynamicFieldErrors[item.field_id],
+                                      orientation,
+                                    )}>
+                                    <View
+                                      style={CreateWoUiStyles.textinputIcon}>
+                                      {item.control_type !== 'date' ? (
+                                        <TextInput
+                                          multiline={true}
+                                          maxLength={50}
+                                          style={[
+                                            CreateWoUiStyles.custEquipNbrInput(
+                                              fontSize,
+                                            ),
+                                          ]}
+                                          placeholder={
+                                            item.control_type === 'numeric'
+                                              ? 'Enter Numeric Value'
+                                              : item.control_type === 'integer'
+                                              ? 'Enter Numbers'
+                                              : item.control_type === 'string'
+                                              ? 'Enter Text'
+                                              : item.control_type === 'date'
+                                              ? 'Select Date'
+                                              : 'Enter Value'
+                                          }
+                                          keyboardType={
+                                            item.control_type === 'numeric'
+                                              ? 'numeric'
+                                              : item.control_type === 'integer'
+                                              ? 'phone-pad'
+                                              : 'default'
+                                          }
+                                          value={item.value}
+                                          onChangeText={text =>
+                                            handleChangeText(text, item)
+                                          }
+                                        />
+                                      ) : (
+                                        <TouchableOpacity
+                                          onPress={() =>
+                                            showDatePicker(
+                                              index,
+                                              item.field_id,
+                                              item,
+                                            )
+                                          }>
+                                          <View
+                                            style={{
+                                              flexDirection: 'row',
+                                              justifyContent: 'center',
+                                              alignItems: 'center',
+                                              height: 36,
+                                            }}>
+                                            <Icon
+                                              name="calendar"
+                                              size={18}
+                                              color="gray"
+                                            />
+                                            <Text style={{marginRight: 8}}>
+                                              {' '}
+                                              {/* Add margin for spacing */}
+                                              {item?.value
+                                                ? item.value
+                                                : 'Select Date'}
+                                            </Text>
+
+                                            {/* Adjust icon size and color */}
+                                          </View>
+                                        </TouchableOpacity>
+                                      )}
+                                    </View>
+                                  </View>
+                                )
                               )}
                             </View>
                           </View>
