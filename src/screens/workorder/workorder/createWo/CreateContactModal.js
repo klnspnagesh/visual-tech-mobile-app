@@ -235,47 +235,6 @@ const CreateContactModal = ({
       }));
     }
 
-    // if (description.trim() === '') {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: true,
-    //   }));
-    //   isValid = false;
-    // }
-    // else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: false,
-    //   }));
-    // }
-
-    // if (!phoneRegex.test(phNum.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: false,
-    //   }));
-    // }
-
-    // // Validate Email
-    // if (!emailRegex.test(email.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: false,
-    //   }));
-    // }
-
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
@@ -546,11 +505,8 @@ const CreateContactModal = ({
   };
 
   const takePicture = async function (camera) {
-    // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
     const base64Compressed = await compressImagefun(data.uri);
 
     const reqBody = {
@@ -574,16 +530,6 @@ const CreateContactModal = ({
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  // const resetErrFields = () => {
-  //   setvalidationErrors({
-  //     FirstNamErr: false,
-  //     LastNamErr: false,
-  //     PhoneErr: false,
-  //     EmailErr: false,
-  //     descriptionErr: false,
-  //   });
-  // };
-
   return (
     <View>
       <Modal
@@ -591,12 +537,7 @@ const CreateContactModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <TouchableOpacity
-          onPress={() => {
-            closeModalAndNavigateBack();
-            resetFields();
-          }}
-          style={styles.modalfirst}>
+        <View style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
@@ -826,7 +767,7 @@ const CreateContactModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </TouchableOpacity>
+        </View>
         <AttachPickerContactModal
           handleAttachPickerModal={() =>
             setSelectedDocPickerModalVisible(false)

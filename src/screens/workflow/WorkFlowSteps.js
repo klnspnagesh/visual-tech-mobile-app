@@ -3560,111 +3560,11 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    // data={imageget}
-                    showPdfFun={showPdfFun}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && workOrderAttachments.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(workOrderAttachments.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle(iconSize)}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-            {localdbnotes?.length > 0 && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Notes :
-                </Text>
-              </View>
-            )}
-            {localdbnotes?.length > 0 ? (
-              <View>
-                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
-                <View>
-                  <FlatList
-                    data={localdbnotes}
-                    // extraData={localdbnotes}
-                    keyExtractor={localdbnotes.id}
-                    // initialNumToRender={localdbnotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
-                      <WorkflowNoteItem
-                        item={item}
-                        // params={route.params}
-                        action={false}
-                        refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
-                        id={userId}
-                        when={del => {}}
-                        isDetailsNotes={false}
-                        handleDetailsSelectedNoteId={() => {}}
-                        numberOfLinesTwo={true}
-                        removeNoteForStep={removeNoteForStep}
-                        editNoteForStepSoftReload={editNoteForStepSoftReload}
-                        sono={sono}
-                        isEdited={true}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                Content :
+              </Text>
+            </View>
 
             {loading ? (
               <TouchableOpacity>
@@ -3724,6 +3624,100 @@ const WorkFlowSteps = ({
                 </View>
               </TouchableOpacity>
             )}
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
+            {localdbnotes?.length > 0 ? (
+              <View>
+                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
+                <View>
+                  <FlatList
+                    data={localdbnotes}
+                    // extraData={localdbnotes}
+                    keyExtractor={localdbnotes.id}
+                    // initialNumToRender={localdbnotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      // <StepNotes
+                      //   item={item}
+                      //   params={route.params}
+                      //   action={false}
+                      //   // selectedNoteId={selectedNoteId2}
+                      // />
+                      <WorkflowNoteItem
+                        item={item}
+                        // params={route.params}
+                        action={false}
+                        refresh={isFocused}
+                        selectedNoteId={selectedNoteId2}
+                        id={userId}
+                        when={del => {}}
+                        isDetailsNotes={false}
+                        handleDetailsSelectedNoteId={() => {}}
+                        numberOfLinesTwo={true}
+                        removeNoteForStep={removeNoteForStep}
+                        editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
+                      />
+                    )}
+                  />
+                </View>
+              </View>
+            ) : (
+              ''
+            )}
+            <ScrollView>
+              <View style={WorkFlowStyles.attachmentView}>
+                <View key={workOrderAttachments}>
+                  <WorkFlowAttachments
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
+                    route={route}
+                    // data={imageget}
+                    showPdfFun={showPdfFun}
+                  />
+                </View>
+              </View>
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
+                <View style={Workorderstyles.mainexpandimagetagView}>
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
+                    (chunk, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={Workorderstyles.secondimgExpanded}>
+                        {chunk.map(it => (
+                          <View style={Workorderstyles.specificImg} key={it.ID}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(it)}>
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={Workorderstyles.imageStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    ),
+                  )}
+                  {imageViewExpanded === true && (
+                    <TouchableOpacity
+                      onPress={() => setimageViewExpanded(false)}>
+                      <Icon
+                        name={IconNames.CHEVRONUPOUTLINE}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={Colors.black2}
+                        style={Workorderstyles.imgLstIcon}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+            </ScrollView>
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View

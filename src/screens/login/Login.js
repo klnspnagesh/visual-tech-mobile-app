@@ -39,10 +39,10 @@ import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {
-  resetPinCodeInternalStates,
-  deleteUserPinCode,
-} from '@haskkor/react-native-pincode';
+// import {
+//   resetPinCodeInternalStates,
+//   deleteUserPinCode,
+// } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
@@ -52,6 +52,7 @@ import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
+
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
 import {EventRegister} from 'react-native-event-listeners';
@@ -104,8 +105,8 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   const clearPin = async () => {
-    await deleteUserPinCode();
-    await resetPinCodeInternalStates();
+    // await deleteUserPinCode();
+    // await resetPinCodeInternalStates();
     handleClearPassword();
   };
 
@@ -124,6 +125,7 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
+
       const resinsert = insertUser(response.data);
     } catch (error) {
       console.error('Error fetching user data:', error);
@@ -335,6 +337,18 @@ const Login = ({navigation, EsLintIssues}) => {
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
+                  {/* <CustomTextInput
+                    style={LoginStyles.customTIstyle(fontSize)}
+                    placeholder={Strings.COMPANYID}
+                    isCompanyIcon={true}
+                    value={companyId}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
+                    onChangeText={text => {
+                      setCompanyId(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require(CompanyImg)}
+                  /> */}
                   <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}
@@ -408,15 +422,11 @@ const Login = ({navigation, EsLintIssues}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    try {
-                      SubNavigation({
-                        to: FORGET_PASSWORD,
-                        params: '',
-                        navigation: navigation,
-                      });
-                    } catch (error) {
-                      console.error('Navigation error:', error); // Logs the error for debugging purposes
-                    }
+                    SubNavigation({
+                      to: FORGET_PASSWORD,
+                      params: '',
+                      navigation: navigation,
+                    });
                   }}>
                   <CustomText
                     txtStyle={LoginStyles.fogotpasTxt(fontSize)}

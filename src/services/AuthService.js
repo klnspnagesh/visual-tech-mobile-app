@@ -27,17 +27,17 @@ import {
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
-
-import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
-
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
-import {Alert} from 'react-native';
-import {google} from 'googleapis';
 
-export const loginAsync = async (username, password, companyId) => {
+export const loginAsync = async (
+  username,
+  password,
+  companyId,
+  device_token,
+) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -47,7 +47,7 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=${device_token}&app_type=visual tech mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -55,6 +55,7 @@ export const loginAsync = async (username, password, companyId) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -75,6 +76,7 @@ export const loginAsync = async (username, password, companyId) => {
           return resJson;
         })
         .catch(err => {
+          console.log(err, 'skdfjpieujggb');
           return err;
         });
 

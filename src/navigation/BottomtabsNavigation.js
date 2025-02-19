@@ -115,38 +115,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
   useEffect(() => {
     getToken();
     PushNotification.configure({
-      onRegister: async function (token) {
-        try {
-          let fcmToken = '';
-          if (Platform.OS === 'ios') {
-            fcmToken = await firebase.messaging().getToken();
-          }
-          const location = await LocationService.getCurrentLocation();
-          const deviceName = await DeviceInfo.getDeviceName();
-          const inpObj = {
-            name: deviceName,
-            device_id: Platform.OS === 'ios' ? fcmToken : token.token,
-            device_detail_id: 0,
-            longitude: location['longitude'],
-            latitude: location['latitude'],
-          };
-
-          await saveUserInLocalStorageAsync(
-            Platform.OS === 'ios' ? fcmToken : token.token,
-            BottomTabValues.DeviceId,
-          );
-
-          const deviceToken = await getUserFromStorageAsync(
-            BottomTabValues.DeviceId,
-          );
-          setowndeviceId(deviceToken);
-
-          // const devicedetails = await addDeviceDetailsfun(inpObj);
-
-          // setowndeviceId(devicedetails?.data.device_id);
-        } catch (error) {}
-      },
-
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {
           // if (notification.data.type === VIDEOROOM) {
