@@ -14,6 +14,7 @@ import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
   FilterDate,
+  Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   equipRequiredFields,
@@ -50,6 +51,7 @@ import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import BrowseDropdown from '../../utils/BrowseDropdown';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -85,6 +87,8 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [browseData, setbrowseData] = useState([]);
+
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -209,6 +213,14 @@ const EquipementUI = ({
     setEquipType(value);
   };
 
+  const handleBrowseDropdown = value => {
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Browse,
+    );
+    setHighlightedFields(higlitField);
+    setbrowseData(value);
+  };
+
   const handleConfirmEndofWarnty = date => {
     let FDate = moment(date).format(FilterDate);
     setEWDate(FDate);
@@ -256,6 +268,7 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
+        browse: browseData.name,
       };
 
       parametersFun(inpObj);
@@ -426,33 +439,54 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          <TextInput
-            style={styles.addInputStyle(
-              emptyRequiredFields,
-              item?.field_id,
-              fontSize,
-            )}
-            placeholder={
-              item.control_type === 'numeric'
-                ? 'Enter Numeric Value'
-                : item.control_type === 'integer'
-                ? 'Enter Numbers'
-                : item.control_type === 'string'
-                ? 'Enter Text'
-                : item.control_type === 'date'
-                ? 'Select Date'
-                : 'Enter Value'
-            }
-            keyboardType={
-              item.control_type === 'numeric'
-                ? 'numeric'
-                : item.control_type === 'integer'
-                ? 'phone-pad'
-                : 'default'
-            }
-            value={item?.value}
-            onChangeText={text => onChangeTextHandler(text, item)}
-          />
+          item?.active === true && item?.browse > 0 ? (
+            <View
+              style={{
+                marginLeft: 10,
+                marginTop: 4,
+                width:
+                  orientation === Varaitions.LANDSCAPE
+                    ? (WINDOWHEIGHT * 55) / 100
+                    : (WINDOWWIDTH * 64) / 100,
+              }}>
+              <BrowseDropdown
+                browseData={item}
+                validationError={highlightedFields?.includes(
+                  equipementUI_keys.Browse,
+                )}
+                handleDropdownChange={handleBrowseDropdown}
+                onChangeTextUpdate={onChangeTextHandler}
+              />
+            </View>
+          ) : (
+            <TextInput
+              style={styles.addInputStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}
+              placeholder={
+                item.control_type === 'numeric'
+                  ? 'Enter Numeric Value'
+                  : item.control_type === 'integer'
+                  ? 'Enter Numbers'
+                  : item.control_type === 'string'
+                  ? 'Enter Text'
+                  : item.control_type === 'date'
+                  ? 'Select Date'
+                  : 'Enter Value'
+              }
+              keyboardType={
+                item.control_type === 'numeric'
+                  ? 'numeric'
+                  : item.control_type === 'integer'
+                  ? 'phone-pad'
+                  : 'default'
+              }
+              value={item?.value}
+              onChangeText={text => onChangeTextHandler(text, item)}
+            />
+          )
         ) : (
           <View>
             <TouchableOpacity

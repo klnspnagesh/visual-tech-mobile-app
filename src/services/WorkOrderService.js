@@ -8,6 +8,7 @@ import {
   APIMETHODS,
   TOKEN,
   AZURE_SHAREURL,
+  DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
@@ -431,4 +432,75 @@ export const getWorkorderPDF = async (
 
     return res.data;
   } catch (error) {}
+};
+
+export const initialBrowseData = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const response = await fetch(
+      `${DEV_AZUREMIDDLEWARENINEPACK_URL}/CommonData/GetBrowseDetails`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+
+    await localdbBrowse(responseData);
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const localdbBrowse = async responseData => {
+  const browseData = responseData; // Fetch your browse data (make sure this is implemented properly)
+
+  try {
+    // Iterate over the 'objects' array in the response
+    browseData[0].objects.forEach(browseItem => {
+      const browseId = browseItem.browse_id;
+      const browseDetails = JSON.stringify(browseItem.browse_details); // Convert browse_details array to a JSON string
+
+      // Start the transaction
+      db.transaction(tx => {
+        // Insert the data into the browse table, using JSON.stringify for the browse_details array
+        tx.executeSql(
+          `INSERT INTO browse (
+                  browse_id, 
+                  browse_details
+                ) VALUES (?, ?) ON CONFLICT (browse_id) DO UPDATE SET 
+                  browse_details = excluded.browse_details`,
+          [
+            browseId,
+            browseDetails, // Insert the JSON string of browse_details
+          ],
+          (tx, results) => {
+            tx.executeSql('SELECT * FROM browse', [], (_tx, RES) => {
+              const browseArray = [];
+              for (let i = 0; i < RES.rows.length; i++) {
+                browseArray.push(RES.rows.item(i));
+              }
+              // You can process browseArray here if needed
+            });
+          },
+          error => {
+            console.error('Error executing query: ', error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    console.error('Error: ', error);
+  }
 };

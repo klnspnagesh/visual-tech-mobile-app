@@ -23,7 +23,12 @@ import Colors from '../../../utils/Colors';
 import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
 import EquipmentUiStyles from '../../equipment/EquipmentUiStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {WINDOWWIDTH, equipementUI_keys} from '../../../utils/constants';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+  equipementUI_keys,
+} from '../../../utils/constants';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import {WoDetailsStyles} from '../info/CustInfoStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -35,6 +40,8 @@ import {customerEditFunAsync} from '../../../services/CustomerService';
 import {getcustomerWoAdditionalFieldsAync} from '../../../services/CreateWoService';
 import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
+import BrowseDropdown from '../../../utils/BrowseDropdown';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -55,7 +62,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
-
+  let orientation = HandleModeChange();
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
   const BACK_ICON = require('../../../assets/Images/backArroweimg.png');
 
@@ -69,6 +76,8 @@ const CustomerEditScreen = ({route, navigation}) => {
         break;
     }
   };
+
+  const handleBrowseDropdown = value => {};
 
   const onChangeTextHandler = (text, item) => {
     setcustAdditionalFields(prevValues => {
@@ -98,16 +107,33 @@ const CustomerEditScreen = ({route, navigation}) => {
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
         </Text>
-        <TextInput
-          style={styles.addInputStyle(
-            validationErrors[item.name],
-            item,
-            fontSize,
-          )}
-          placeholder={equipementUI_keys.AdditionalField_Placeholder}
-          value={item?.value}
-          onChangeText={text => onChangeTextHandler(text, item)}
-        />
+        {item?.active === true && item?.browse > 0 ? (
+          <View
+            style={{
+              width:
+                orientation === Varaitions.LANDSCAPE
+                  ? (WINDOWHEIGHT * 55) / 100
+                  : (WINDOWWIDTH * 60) / 100,
+            }}>
+            <BrowseDropdown
+              browseData={item}
+              validationError={validationErrors[item.name]}
+              handleDropdownChange={handleBrowseDropdown}
+              onChangeTextUpdate={onChangeTextHandler}
+            />
+          </View>
+        ) : (
+          <TextInput
+            style={styles.addInputStyle(
+              validationErrors[item.name],
+              item,
+              fontSize,
+            )}
+            placeholder={equipementUI_keys.AdditionalField_Placeholder}
+            value={item?.value}
+            onChangeText={text => onChangeTextHandler(text, item)}
+          />
+        )}
       </View>
     );
   };

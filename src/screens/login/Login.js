@@ -56,6 +56,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import moment from 'moment';
 import {EventRegister} from 'react-native-event-listeners';
+import {initialBrowseData} from '../../services/WorkOrderService';
 
 const Login = ({navigation, EsLintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -177,6 +178,7 @@ const Login = ({navigation, EsLintIssues}) => {
         localdbSponsorMaintanance(),
 
         localdbMultiplePdfs(),
+        initialBrowseData(),
       ])
         .then(() => {
           console.log('Background tasks completed successfully.');
@@ -229,7 +231,6 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestampString = timestamp.toString();
 
           if (res.success === true) {
-            console.log(res, 'loginresponse');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
