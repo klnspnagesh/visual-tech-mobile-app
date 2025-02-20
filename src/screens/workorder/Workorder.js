@@ -92,7 +92,8 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM note',
-          'SELECT * FROM recent_view',
+          'SELECT * FROM equipment',
+          // 'SELECT * FROM recent_view',
           [],
           (_, {rows}) => {
             const data = rows.raw();
@@ -199,10 +200,13 @@ const Workorder = ({navigation, route}) => {
       };
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
+      console.log(devicedetails,"devicedetails")
     } catch (error) {
       console.error('Error fetching and storing device details:', error);
     }
   };
+
+
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);

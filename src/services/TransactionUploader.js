@@ -294,8 +294,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'tags') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-        device_local_db_id: 1,
-        device_id: 1,
+        device_local_db_id:1,
+        device_id:1,
         action: 'post',
         uuid: transactions[0].client_id,
         reference_type: 100,

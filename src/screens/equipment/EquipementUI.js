@@ -69,6 +69,8 @@ const EquipementUI = ({
   openCamera,
   handleclose,
 }) => {
+
+  console.log(params,"test999t")
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
   const {fontSize, iconSize} = useFontSize();
@@ -170,29 +172,39 @@ const EquipementUI = ({
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
 
+
+
   useEffect(() => {
-    if (IsConnected === true && params?.type === 'Add') {
+    if (IsConnected === true && params?.type === 'Add' && params?.screen !== 'Duplicate_Equipment') {
       setEquipID(0);
     } else if (
       IsConnected === false &&
       params?.type === 'Add' &&
-      params?.equipObj?.equipment_id === undefined
+      params?.equipObj?.equipment_id === undefined &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(uuid);
-    } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
+    } else if (IsConnected === false && params?.equipObj?.equipment_id !== ''&&
+      params?.screen !== 'Duplicate_Equipment') {
       setEquipID(params?.equipObj?.equipment_id);
     } else if (
       IsConnected === false &&
       clientId !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(clientId);
     } else if (
       IsConnected === true &&
       data?.equipObj?.equipment_id !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(data?.equipObj?.equipment_id);
+    } else if (params?.screen === 'Duplicate_Equipment' && params?.type === 'Add' && IsConnected === false  ){
+      setEquipID(uuid);
+    }  else if (params?.screen === 'Duplicate_Equipment' && params?.type === 'Add' && IsConnected === true  ){
+      setEquipID(0);
     } else {
       setEquipID(params?.equipment_id);
     }
