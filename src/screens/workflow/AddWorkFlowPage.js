@@ -870,7 +870,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           uuidNo,
           isConnected,
         );
-        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono);
+        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono ,work_order_workflow_id );
 
         const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
           work_order_workflow_id,
