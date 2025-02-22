@@ -350,7 +350,6 @@ const WorkFlowSteps = ({
   };
 
   // const PostAttachmentMedia = async (data, type) => {
-  //   console.log(data,"mainimageData999t")
   //   // const user = await getUserFromStorageAsync(Strings.EMPID);
   //   const uuidNo = await generateUuidGlobal();
   //   const conpanyId = await getUserFromStorageAsync('companyId');
@@ -390,8 +389,6 @@ const WorkFlowSteps = ({
   //     file_path: localfileattachmentscompressed,
   //     original_file_path: localfileattachmentsoriginal,
   //   };
-
-  //   console.log(attachmentData,"takecameraimage999t")
 
   //   handlenoteImageFun(
   //     attachmentData,
@@ -464,8 +461,6 @@ const WorkFlowSteps = ({
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
       };
-
-      console.log(attachmentData, 'takecameraimage999t');
 
       handlenoteImageFun(
         attachmentData,
@@ -1110,7 +1105,6 @@ const WorkFlowSteps = ({
           console.error('Error reading file from local storage:', error);
         }
       }
-      console.log('mappingsFields', mappingsFields);
       return {success: true, data: mappingsFields};
     } catch (error) {
       console.log('error', error);
@@ -1151,7 +1145,6 @@ const WorkFlowSteps = ({
 
     return new Promise((resolve, reject) => {
       const query = `UPDATE ${tableName} SET ${fieldName} = ? WHERE ${whereClause};`;
-      console.log(query, 'query'); // Debug the SQL query
       db.transaction(tx => {
         tx.executeSql(
           query,
@@ -1215,7 +1208,6 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
-    console.log('svhfdjakmlx,');
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,

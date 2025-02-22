@@ -46,11 +46,11 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
-    externalNativeBuild {
-        cmake {
-            version "3.31.0"
-        }
-    }
+    // externalNativeBuild {
+    //     cmake {
+    //         version "3.31.0"
+    //     }
+    // }
     splits {
         abi {
             enable false

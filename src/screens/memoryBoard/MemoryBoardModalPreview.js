@@ -50,7 +50,7 @@ import {findAndRemoveIfExists} from '../../sqlDatabase/LocalDbComponents/MemoryB
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import CustomText from '../../components/atoms/CustomText';
-import { generateUuidGlobal } from '../../services/Uuid';
+import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
@@ -198,14 +198,18 @@ const MemoryBoardModalPreview = ({
   //   [ModalVisible, removeItem],
   // );
 
-  const handlePress = React.useCallback(async (woId, recentViewId ,uuidNo) => {
+  const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     try {
       let res = await findAndRemoveIfExists(woId, recentViewId);
 
       if (res) {
-        let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId ,IsConnected,uuidNo);
+        let apiRes = await deleteMemoryBoardNoteAsync(
+          woId,
+          recentViewId,
+          IsConnected,
+          uuidNo,
+        );
         let res1 = await UpdateTransactionsForDelete(recentViewId);
-
 
         setIsInMemoryBoardState;
 
@@ -224,7 +228,7 @@ const MemoryBoardModalPreview = ({
     }
   }, []);
 
-  const editmbnote = async (memoryBoardNote , uuidNo) => {
+  const editmbnote = async (memoryBoardNote, uuidNo) => {
     if (description.length !== 0 && description.trim() !== '') {
       setLoading(true);
       const EditInpObj = {
@@ -236,10 +240,8 @@ const MemoryBoardModalPreview = ({
         work_order_id: memoryBoardNote?.work_order_id,
         recent_view_id: memoryBoardNote?.recent_view_id,
       };
-      console.log(EditInpObj,"oiuygfvhjghv0987654")
-      console.log(uuidNo,"oiuygfvhjghv0987654")
 
-      const result = await addMemoryBoardNoteAsync(EditInpObj ,uuidNo);
+      const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
@@ -352,7 +354,7 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={async() => {
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
                             // 10,
@@ -364,10 +366,9 @@ const MemoryBoardModalPreview = ({
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
 
-                            uuidNo
+                            uuidNo,
                           );
-                        }
-                        }
+                        }}
                         style={styles.secondbtn3}>
                         <View
                           style={{
@@ -461,11 +462,10 @@ const MemoryBoardModalPreview = ({
                           style={styles.firstBtn}
                           // onPress={ModalVisible}
                           disabled={loading}
-                          onPress={async() => {
+                          onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
-                            console.log(uuidNo,"checkgenerated999t")
-                            editmbnote(memoryBoardNote , uuidNo);
-                            }}>
+                            editmbnote(memoryBoardNote, uuidNo);
+                          }}>
                           {loading ? (
                             <ActivityIndicator
                               size="small"
@@ -574,7 +574,7 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={async() =>{
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps.sono
@@ -585,11 +585,9 @@ const MemoryBoardModalPreview = ({
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
 
-                            uuidNo
-                          )
-                        }
-                          
-                        }
+                            uuidNo,
+                          );
+                        }}
                         style={styles.secondbtn3}>
                         <View
                           style={{
@@ -623,10 +621,10 @@ const MemoryBoardModalPreview = ({
                       <View style={styles.btnsView}>
                         <TouchableOpacity
                           style={styles.firstBtn}
-                           onPress={async() => {
+                          onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
-                            editmbnote(memoryBoardNote , uuidNo);
-                            }}
+                            editmbnote(memoryBoardNote, uuidNo);
+                          }}
                           // onPress={ModalVisible}
                         >
                           {loading ? (
@@ -790,17 +788,16 @@ const MemoryBoardModalPreview = ({
                   <View style={{flex: 1}}>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={async() =>{
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps?.sono,
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                           uuidNo
+                            uuidNo,
                           );
-                        }
-                        }
+                        }}
                         style={styles.secondbtn3}>
                         <View style={{flexDirection: 'row'}}>
                           <Image
@@ -831,10 +828,10 @@ const MemoryBoardModalPreview = ({
                       <TouchableOpacity
                         style={styles.firstBtn}
                         // onPress={ModalVisible}
-                        onPress={async() => {
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
-                          editmbnote(memoryBoardNote , uuidNo);
-                          }}>
+                          editmbnote(memoryBoardNote, uuidNo);
+                        }}>
                         {loading ? (
                           <ActivityIndicator
                             size="small"
@@ -1002,7 +999,7 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={async() =>{
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps?.sono
@@ -1011,11 +1008,9 @@ const MemoryBoardModalPreview = ({
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                              uuidNo
+                            uuidNo,
                           );
-                        }
-                       
-                        }
+                        }}
                         style={styles.secondbtn3}>
                         <View style={{flexDirection: 'row'}}>
                           <Image
@@ -1046,10 +1041,10 @@ const MemoryBoardModalPreview = ({
                       <TouchableOpacity
                         style={styles.firstBtn}
                         // onPress={ModalVisible}
-                        onPress={async() => {
+                        onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
-                          editmbnote(memoryBoardNote , uuidNo);
-                          }}>
+                          editmbnote(memoryBoardNote, uuidNo);
+                        }}>
                         {loading ? (
                           <ActivityIndicator
                             size="small"

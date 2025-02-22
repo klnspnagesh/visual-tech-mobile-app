@@ -81,9 +81,6 @@ const Workorder = ({navigation, route}) => {
     selectUUID();
   }, [route]);
 
- 
- 
-
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -96,7 +93,7 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data,"mian999t")
+
             resolve(data);
           },
           (_, error) => {
@@ -196,13 +193,10 @@ const Workorder = ({navigation, route}) => {
       };
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
-      console.log(devicedetails,"devicedetails")
     } catch (error) {
       console.error('Error fetching and storing device details:', error);
     }
   };
-
-
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
