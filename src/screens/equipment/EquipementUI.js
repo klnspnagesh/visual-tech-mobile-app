@@ -273,7 +273,9 @@ const EquipementUI = ({
       const inpObj = {
         equipment_id:
           params?.type === 'Add'
-            ? 0
+            ? IsConnected
+              ? 0
+              : equipID
             : !isNaN(equipID)
             ? Math.trunc(equipID)
             : equipID,
@@ -397,11 +399,14 @@ const EquipementUI = ({
         }
         return field;
       });
-      const higlitField = emptyRequiredFields.filter(
-        it => it !== item?.field_id,
-      );
+      if (emptyRequiredFields.length > 0) {
+        const higlitField = emptyRequiredFields.filter(
+          it => it !== item?.field_id,
+        );
+        Alert.alert(higlitField);
+        setEmptyRequiredFields(higlitField);
+      }
 
-      setEmptyRequiredFields(higlitField);
       return updatedFields;
     });
   };

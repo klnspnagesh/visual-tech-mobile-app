@@ -194,12 +194,16 @@ const WorkFlow = ({
     useState(false);
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
-  const {workFlowModal, handleWorkFlowModalClose , workflowStepNoteDeleteUpdate , handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
+  const {
+    workFlowModal,
+    handleWorkFlowModalClose,
+    workflowStepNoteDeleteUpdate,
+    handleworkflowStepNoteDeleteUpdate,
+  } = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const isConnected = useIsConnected();
-  
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -601,7 +605,6 @@ const WorkFlow = ({
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   const getWoResponse = React.useCallback(async () => {
-    console.log('calledgetWoResponse ')
     try {
       const ifExist = await countByServiceOrderId(sono);
 
@@ -626,14 +629,10 @@ const WorkFlow = ({
 
   useEffect(() => {
     if (workflowStepNoteDeleteUpdate) {
-      console.log("workflowStepNoteDeleteUpdate changed:", workflowStepNoteDeleteUpdate);
       getWoResponse();
       handleworkflowStepNoteDeleteUpdate();
     }
   }, [workflowStepNoteDeleteUpdate]);
-  
-
-  console.log(workflowStepNoteDeleteUpdate,"checidsdxkskskxn")
 
   const triggerApiIfNeeded = useCallback(() => {
     checkMemoryBoard();
@@ -966,12 +965,13 @@ const WorkFlow = ({
   //   fetchData();
   // }, [sono]);
 
-
   function areAllRequiredStepsCompleted(workflow) {
     // workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
-      step => !step.step_required ||  checkStepRules({item:step , isConnected:isConnected}),
+      step =>
+        !step.step_required ||
+        checkStepRules({item: step, isConnected: isConnected}),
     );
   }
 
