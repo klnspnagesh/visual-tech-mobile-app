@@ -79,12 +79,15 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
+   
   }, [route]);
 
  
  
 
-  const selectUUID = () => {
+  const selectUUID = async() => {
+    const name = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    console.log(name,"deviceId999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -174,6 +177,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
+    console.log(workorder,"fetchAndStoreDeviceDetails999t")
     try {
       let fcmToken = '';
       if (Platform.OS === 'ios') {
@@ -191,9 +195,11 @@ const Workorder = ({navigation, route}) => {
         device_id: deviceToken,
         device_detail_id: 0,
         work_order_ids: workorder,
-        // longitude: location?.longitude,
-        // latitude: location?.latitude,
+        longitude: location?.longitude,
+        latitude: location?.latitude,
       };
+
+      console.log(inpObj,"beforeaddDeviceDetailsfun")
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
       console.log(devicedetails,"devicedetails")
@@ -224,6 +230,9 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
+        console.log(workorder,"startBackgroundTaskpara999t")
+      await fetchAndStoreDeviceDetails(workorder);
+
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
