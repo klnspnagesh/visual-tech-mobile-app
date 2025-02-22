@@ -177,7 +177,7 @@ export const resetPasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/invite`,
+      `https://vtapi-qa.azurewebsites.net/auth/invite`,
       {
         method: 'POST',
         headers: {
@@ -410,7 +410,6 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -433,7 +432,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     // CompanyId: CompanyID,
   };
   // {"TechCode":"124","TechDate":"Today","wono":"0"}
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -456,7 +454,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-
     return responseData;
   } catch (error) {
     throw error;
@@ -527,7 +524,6 @@ export const getloginworkOrders = async () => {
 
 //added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
-  console.log(techId, loginDate, wonum, 'akshdjash');
   const token = await getUserFromStorageAsync(TOKEN);
   // Alert.alert('apicall');
   try {
@@ -550,9 +546,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
     );
 
     let resJson = await res.json(); // Parse JSON
-    console.log(resJson, 'ajsgdsa');
     // resJson = JSON.parse(resJson);
-    // console.log(resJson, 'linasjdasjdg');
     return resJson.data;
   } catch (err) {
     return {success: false, error: err.message}; // Provide a clear response for errors
@@ -588,22 +582,18 @@ export const generateTokenAsync = async user => {
 export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      DEV_NINEPACK_URL + `/auth/reset_password`,
-      // `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_email: email,
-          new_pass: newName,
-        }),
+    const response = await fetch(DEV_NINEPACK_URL + `/auth/reset_password`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        user_email: email,
+        new_pass: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
@@ -962,7 +952,6 @@ export const downloadAttachmentsAsync = async requestData => {
 };
 
 export const getWoThumbnails = async woNo => {
-  console.log(woNo, 'linasjdasg');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -983,7 +972,6 @@ export const getWoThumbnails = async woNo => {
     const responseJson = await response.json();
 
     // Store downloaded attachments in AsyncStorage
-    console.log(responseJson, 'kasdhh');
     // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {

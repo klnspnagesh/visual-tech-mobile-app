@@ -221,16 +221,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
-    const CombinedScheduledDate = moment(
-      `${
-        // workOrderData.selectedDate
-        //   ? workOrderData.selectedDate
-        workOrderData.scheduled
-      }`,
+    const CombinedScheduledDate = moment.utc(
+      workOrderData.scheduled,
       'YYYY-MM-DD',
     );
-
-    // const utcScheduledDate = CombinedScheduledDate.utcOffset(0);
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
 
     const CombinedScheduledTime = moment(
@@ -243,7 +237,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
 
     const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.format('HH:mm');
+    const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
 
     try {
       const createWorkOrderData = {
@@ -399,17 +393,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return typeObj?.status;
   };
 
-  const getTechniciansList = React.useCallback(async ids => {
+  const getTechniciansList = React.useCallback(async () => {
     let techItems = [];
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
       const network = await InternetConnectionCheck();
-      const res = await getTechnicianAync();
-
+      let res = await getTechnicianAync();
       if (network) {
-        techItems = res?.data?.filter(item => ids.includes(item?.id));
+        techItems = res?.data?.filter(item => item.id === techCode);
       } else {
-        techItems = res?.filter(item => ids.includes(item?.id));
+        techItems = res?.filter(item => item.id === techCode);
       }
+      setWorkOrderData({...workOrderData, technician_code: []});
 
       const technicianNames = techItems.map(item => item.name).join(', ');
       setTechnicianName(technicianNames);
@@ -418,7 +413,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         ...prevState,
         technician_Err: false,
       }));
-
+      setWorkOrderData({...workOrderData, technician_code: Techids});
       return Techids;
     } catch (error) {
       console.error('Error fetching technicians:', error);
@@ -523,10 +518,9 @@ WHERE wo.work_order_id = ?`,
                 const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
 
-                const parsedTime = moment(
-                  workOrderDetails.scheduled_time,
-                  'HH:mm:ssZ',
-                );
+                const parsedTime = moment
+                  .utc(workOrderDetails.scheduled_time, 'HH:mm:ssZ')
+                  .local();
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
@@ -556,9 +550,10 @@ WHERE wo.work_order_id = ?`,
                       ? ''
                       : workOrderDetails.reason,
                   work_order_additional_fields: updatedFields,
-                  scheduled: moment(workOrderDetails?.scheduled).format(
-                    'YYYY-MM-DD',
-                  ),
+                  scheduled: moment
+                    .utc(workOrderDetails?.scheduled)
+                    .local()
+                    .format('YYYY-MM-DD'),
                   scheduled_time: formattedTime,
                   contact_id:
                     workOrderDetails.contact_id > 0
@@ -939,6 +934,7 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+    getTechniciansList();
     return () => {
       // This function is called when the component unmounts or re-renders
       previousDate = new Date();

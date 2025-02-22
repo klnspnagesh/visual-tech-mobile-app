@@ -23,7 +23,6 @@ import {
   increaseFontSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
-import CheckBox from '@react-native-community/checkbox';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
 import CustomButton from '../../../../components/atoms/CustomButton';
@@ -64,6 +63,8 @@ import {workorderListAsync} from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import CustomCheckbox from '../../../../utils/CustomCheckbox';
+import {generateUuidGlobal} from '../../../../services/Uuid';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -169,34 +170,28 @@ const DuplicateWoCreationModal = ({
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const Today = new Date();
+      const uuidNo = await generateUuidGlobal();
       const data = {
         workorder_id: `${cID}`,
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
         // technician_id: `${101}`,
         equipments: eqId,
+        uuid: uuidNo,
       };
-
       const network = await InternetConnectionCheck();
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
-        console.log(responseData, 'jhvgftyghbj098765');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
-          console.log(newWoId, 'newid999t');
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
-          console.log(newInterfaceNo, 'newInterfaceNo999t');
           const duplicateRes = await workorderListAsync(newWoId);
-          console.log(duplicateRes, 'duplicateRes999t');
 
           const parsedRes = duplicateRes;
 
-          console.log(parsedRes, 'parsed999t');
-
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
-          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
@@ -575,7 +570,7 @@ const DuplicateWoCreationModal = ({
                     {selectedWork?.length > 0 || work?.length > 0 ? (
                       <View style={styles.checkBoxView1}>
                         <View>
-                          <CheckBox
+                          <CustomCheckbox
                             value={selectedWork.length === work.length}
                             onValueChange={value =>
                               setSelectedWork(value ? [...work] : [])
@@ -583,9 +578,7 @@ const DuplicateWoCreationModal = ({
                           />
                         </View>
 
-                        <View>
-                          <Text>Workflows</Text>
-                        </View>
+                        <Text style={{marginLeft: 8}}>Workflows</Text>
                       </View>
                     ) : (
                       ''
@@ -595,7 +588,7 @@ const DuplicateWoCreationModal = ({
                       return (
                         <View key={index} style={styles.checkBoxView2}>
                           <View style={{flexDirection: 'row'}}>
-                            <CheckBox
+                            <CustomCheckbox
                               value={selectedWork.includes(item)}
                               onValueChange={value => {
                                 const updatedSelection = value
@@ -607,7 +600,7 @@ const DuplicateWoCreationModal = ({
                               }}
                             />
                             <View style={{width: '87%'}}>
-                              <Text numberOfLines={1} style={{marginTop: 5}}>
+                              <Text numberOfLines={1} style={{marginLeft: 8}}>
                                 {item.workflow_name}
                               </Text>
                             </View>
@@ -619,7 +612,7 @@ const DuplicateWoCreationModal = ({
 
                     <View style={styles.checkBoxView1}>
                       <View>
-                        <CheckBox
+                        <CustomCheckbox
                           value={selectedTech.length === techn.length}
                           onValueChange={value =>
                             setSelectedTech(value ? [...techn] : [])
@@ -627,9 +620,7 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <View>
-                        <Text>Technicians</Text>
-                      </View>
+                      <Text style={{marginLeft: 8}}>Technicians</Text>
                     </View>
 
                     {techn.map((item, index) => {
@@ -639,7 +630,7 @@ const DuplicateWoCreationModal = ({
                             style={{
                               flexDirection: 'row',
                             }}>
-                            <CheckBox
+                            <CustomCheckbox
                               value={selectedTech.includes(item)}
                               onValueChange={value => {
                                 const updatedSelection = value
@@ -650,12 +641,12 @@ const DuplicateWoCreationModal = ({
                                 setSelectedTech(updatedSelection);
                               }}
                             />
-                            <View>
-                              <Text
-                                style={{
-                                  marginTop: 5,
-                                }}>{`${item.first_name} ${item.last_name}`}</Text>
-                            </View>
+
+                            <Text
+                              style={{
+                                // marginTop: 5,
+                                marginLeft: 8,
+                              }}>{`${item.first_name} ${item.last_name}`}</Text>
                           </View>
                         </View>
                       );
@@ -666,7 +657,7 @@ const DuplicateWoCreationModal = ({
                     {selectedEquip?.length > 0 || equipments?.length > 0 ? (
                       <View style={styles.checkBoxView1}>
                         <View>
-                          <CheckBox
+                          <CustomCheckbox
                             disabled={false}
                             value={selectedEquip.length === equipments.length}
                             onValueChange={value =>
@@ -675,9 +666,7 @@ const DuplicateWoCreationModal = ({
                           />
                         </View>
 
-                        <View>
-                          <Text>Equipment</Text>
-                        </View>
+                        <Text style={{marginLeft: 8}}>Equipment</Text>
                       </View>
                     ) : (
                       ''
@@ -687,8 +676,7 @@ const DuplicateWoCreationModal = ({
                       return (
                         <View key={index} style={styles.checkBoxView2}>
                           <View>
-                            <CheckBox
-                              disabled={false}
+                            <CustomCheckbox
                               value={selectedEquip.includes(item)}
                               onValueChange={value => {
                                 const updatedSelection = value
@@ -699,12 +687,13 @@ const DuplicateWoCreationModal = ({
 
                                 setSelectedEquip(updatedSelection);
                               }}
+                              disabled={false} // Set to true if you want to disable the checkbox
                             />
                           </View>
 
-                          <View>
-                            <Text>{item.equipment_type}</Text>
-                          </View>
+                          <Text style={{marginLeft: 8}}>
+                            {item.equipment_type}
+                          </Text>
                         </View>
                       );
                     })}
@@ -841,6 +830,8 @@ const styles = StyleSheet.create({
 
   checkBoxMain: {
     display: 'flex',
+
+    // marginLeft: 8,
   },
 
   checkBoxView1: {
@@ -848,7 +839,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: -6,
+    marginTop: 10,
+    // marginLeft: -6,
   },
 
   checkBoxView2: {
@@ -856,7 +848,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    left: 15,
+    left: 20,
+    marginTop: 10,
     // top: -2,
   },
 });

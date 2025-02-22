@@ -7,7 +7,6 @@ import {
   Text,
   Alert,
 } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';

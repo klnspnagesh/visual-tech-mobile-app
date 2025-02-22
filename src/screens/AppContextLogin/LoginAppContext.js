@@ -1,6 +1,6 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
-import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 
 const AppContext = createContext();
 
@@ -15,15 +15,15 @@ const initialState = {
 const AppProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  useEffect(() => {
-    const SetPin = async () => {
-      const hasPin = await hasUserSetPinCode();
-      if (hasPin === true) {
-        dispatch({type: 'HASPIN', payload: hasPin});
-      }
-    };
-    SetPin();
-  }, []);
+  // useEffect(() => {
+  //   const SetPin = async () => {
+  //     const hasPin = await hasUserSetPinCode();
+  //     if (hasPin === true) {
+  //       dispatch({type: 'HASPIN', payload: hasPin});
+  //     }
+  //   };
+  //   SetPin();
+  // }, []);
 
   const handleClearPassword = () => {
     dispatch({type: 'CLEAR_PIN', hasPin: false});

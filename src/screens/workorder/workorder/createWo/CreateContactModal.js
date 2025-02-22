@@ -545,21 +545,28 @@ const CreateContactModal = ({
     setcameraModalVisible(false);
   };
 
-  const takePicture = async function (camera) {
-    // setLoading(true);
-    const options = {quality: 0.1, base64: true};
-    const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
-    const base64Compressed = await compressImagefun(data.uri);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
+
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
   const switchCameraFun = () => {

@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
+    alignItems: 'center',
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   dropdown: dropdownError => ({
     height: 36,
     flex: 1,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,

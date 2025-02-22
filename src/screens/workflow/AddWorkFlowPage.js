@@ -87,7 +87,6 @@ import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
-import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';

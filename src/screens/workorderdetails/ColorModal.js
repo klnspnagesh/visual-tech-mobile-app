@@ -429,6 +429,7 @@ const styles = StyleSheet.create({
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    maxHeight: (WINDOWHEIGHT * 60) / 100,
 
     // marginBottom: 5,
   }),

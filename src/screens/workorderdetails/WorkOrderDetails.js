@@ -351,13 +351,30 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  const handleNewTagPush = tag => {
-    addTagToWorkodrDetailsTags(tag);
+  // const handleNewTagPush = tag => {
+  //   addTagToWorkodrDetailsTags(tag);
+  //   setServiceId('');
+  // };
+  const handleNewTagPush = async tag => {
+    // const inpObj = {
+    //   work_order_id: sono,
+    //   referenceType: tag?.referenceType,
+    //   referenceId: tag?.referenceId,
+    //   name: tag?.name,
+    //   color: tag?.color,
+    // };
+    // const res = await postTagsAsync(inpObj, uuid);
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
 
+  // const handleDeletedNotePush = deletedNoteId => {
+  //   onDeleteNote(deletedNoteId);
+  // };
   const handleDeletedNotePush = deletedNoteId => {
-    onDeleteNote(deletedNoteId);
+    setServiceOrderNotes(prevNotes =>
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
+    );
   };
 
   const handleClearAction = () => {
@@ -366,8 +383,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
   };
 
+  // const tagUpdated = value => {
+  //   updateTagInWorkodrDetailsTags(value);
+  // };
+
   const tagUpdated = value => {
-    updateTagInWorkodrDetailsTags(value);
+    let tagId = value?.id ? value?.id : value?.tag_id;
+    const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
+    setworkodrDetailsTags(updateTagArr);
   };
 
   const wolinkedTechs = async res => {
@@ -676,6 +699,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  const convertUtcToLocalDate = utcDate => {
+    const utcMoment = moment.utc(utcDate);
+    const localMoment = utcMoment.local();
+    return localMoment.format('MM/DD/YY');
+  };
+
   function mapSourceToTarget(sourceObj) {
     const noteData = sourceObj.data.note;
     const targetObj = {
@@ -857,7 +886,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {moment(woScheduledDate?.scheduled).format('MM/DD/YY')}
+                    {convertUtcToLocalDate(woScheduledDate?.scheduled)}
                   </Text>
                 </View>
               </View>
@@ -875,9 +904,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                         : ''}
                     </Text>
                   </View>
-                  <View style={WoDetailsStyles.servicedateView}>
+                  <View
+                    style={{
+                      marginLeft: -72,
+                    }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                      {moment
+                        .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                        .local()
                         .format('h:mm A')
                         .replace(':00', '')}
                     </Text>

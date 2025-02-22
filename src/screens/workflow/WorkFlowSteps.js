@@ -92,7 +92,6 @@ import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {RNCamera} from 'react-native-camera';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 // import NotesItem from '../workorderdetails/NotesItem';
@@ -111,6 +110,7 @@ import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import {addWorkFlowNotesAsync} from '../../services/NotesService';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -479,38 +479,61 @@ const WorkFlowSteps = ({
     }
   };
 
-  const takePicture = async function (camera) {
-    // setLoading(true);
-    const options = {quality: 0.1, base64: true};
-    const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
+  const takePicture = async photo => {
+    if (photo) {
+      try {
+        const uri = photo.path;
+        const base64Compressed = await compressImagefun(uri);
 
-    const base64Compressed = await compressImagefun(data.uri);
+        const reqBody = {
+          ...photo,
+          base64: base64Compressed?.base64,
+          base64Compressed: base64Compressed?.base64,
+          uri: photo.path,
+        };
 
-    const reqBody = {
-      ...data,
-      base64Original: data.base64,
-      base64Compressed: base64Compressed?.base64,
-      uri: data.uri,
-    };
-    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+        const res = await PostAttachmentMedia(
+          reqBody,
+          DocumentPickerTabs.IMAGE,
+        );
+        setcameraModalVisible(false);
+      } catch (error) {
+        console.error('Failed to process photo!', error);
+      }
+    }
   };
 
-  const Submit = async camera => {
-    if (camera) {
+  const handleStartRecording = async cameraRef => {
+    if (cameraRef.current) {
       try {
-        setRecVideo(!RecVideo);
-        const options = {
-          maxFileSize: 20 * 1024 * 1024,
-          quality: RNCamera.Constants.VideoQuality['480p'],
-        };
-        const {uri} = await camera.current.recordAsync(options);
+        setRecVideo(true);
+        await cameraRef.current.startRecording({
+          flash: 'off',
+          onRecordingError: error => {
+            console.error('Recording failed!', error);
+            setRecVideo(false);
+          },
+          onRecordingFinished: video => {
+            handleMediaCaptured(video, 'video');
+            setRecVideo(false);
+          },
+        });
+      } catch (error) {
+        console.error('Failed to start recording!', error);
+        setRecVideo(false);
+      }
+    }
+  };
 
+  const handleMediaCaptured = async (video, type) => {
+    if (type === 'video') {
+      try {
+        const uri = video.path;
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
 
-        if (fileSizeInBytes > options.maxFileSize) {
+        const maxFileSize = 20 * 1024 * 1024;
+        if (fileSizeInBytes > maxFileSize) {
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
@@ -532,28 +555,633 @@ const WorkFlowSteps = ({
           base64: base64Original,
           uri: uri,
         };
-
-        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // if (res) {
-        //   setvideoModalVisible(false);
-        // }
-        //Commented code required
-        // VESDK.openEditor(uri)
-        //   .then(async result => {
-        //     try {
-        //       setPhotoObj(result);
-        //       setvideoModalVisible(false);
-        //     } catch (error) {
-        //       setPhotoObj({});
-        //       setVideoObj({});
-        //       setcameraModalVisible(false);
-        //     }
-        //   })
-        //   .catch(error => {});
-      } catch (error) {}
+        await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
+  const extractFieldsFromPdfBase64 = async filePath => {
+    try {
+      // Step 1: Load the PDF document from the file path
+      const existingPdfDoc = await PDFDocument.load(
+        await RNFS.readFile(filePath, 'base64'),
+      );
+
+      // Step 2: Extract the form from the PDF
+      const form = existingPdfDoc.getForm();
+
+      // Step 3: Create an array to store extracted field information
+      const extractedFieldsArray = [];
+
+      // Step 4: Iterate through each field in the form
+      form.getFields().forEach(field => {
+        const fieldName = field.getName();
+        const fieldType = field.constructor.name;
+
+        let fieldValue = ''; // Default value for the field
+
+        try {
+          // Handle different field types
+          if (fieldType === 'PDFTextField') {
+            fieldValue = field.getText() || ''; // Get text from text fields
+          } else if (fieldType === 'PDFCheckBox') {
+            fieldValue = field.isChecked() ? 'checked' : 'unchecked'; // Get checkbox state
+          } else if (fieldType === 'PDFDropdown') {
+            fieldValue = field.getSelected() || ''; // Get selected value from dropdowns
+          } else if (fieldType === 'PDFButton') {
+            fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
+          }
+
+          // Push field details into the array
+          extractedFieldsArray.push({
+            key: fieldName,
+            value: fieldValue,
+            type: fieldType,
+          });
+        } catch (error) {
+          console.error(`Error processing field "${fieldName}":`, error);
+        }
+      });
+
+      // Step 5: Return the extracted field values as an array
+      return extractedFieldsArray;
+    } catch (error) {
+      // Handle errors and return an empty array with the error reason
+      console.error('Error processing PDF:', error.message);
+      return {success: false, data: [], reason: error.message};
+    }
+  };
+
+  const updateDatabaseFields = async (
+    img,
+    inpObj,
+    localinpObj,
+    selectedStep,
+  ) => {
+    try {
+      const jsonPdf = await extractFieldsFromPdfBase64(img?.original_file_path);
+
+      updatePdfmapping_fields(
+        localinpObj?.workorder,
+        selectedStep?.workflow_step_id,
+        localinpObj?.workorder_workflow,
+        selectedStep?.workflow_id,
+        jsonPdf,
+      );
+    } catch (error) {
+      console.error('Error processing the PDF:', error);
+    }
+  };
+
+  async function updatePdfmapping_fields(
+    workorderId,
+    step,
+    workorder_workflow_id,
+    workflow_id,
+    jsonPdf,
+  ) {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+
+    try {
+      // Execute main database fetches in parallel
+      const [
+        workOrder,
+        workflowSteps,
+        workOrderWorkflowStep,
+        workflowStepDetails,
+        assignmentData,
+        sponsorData,
+      ] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+              [workorderId, workorder_workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+              [step],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE technician_code = ?',
+              [techCode],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM sponsor WHERE sponsor_id = ?',
+              [sponsor_id],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch customer and contact data in parallel
+      const [customerData, contactData] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM customer WHERE customer_id = ?',
+              [workOrder.customer_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No customer found'),
+              error => reject(error),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No contact found'),
+              error => reject(error),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch choices and notes data in parallel
+      const [choicesRes, noteSummary] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step_choice WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM note WHERE work_order_id = ?',
+              [workOrder.work_order_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      let stepp = workflowSteps.find(item => item.workflow_step_id === step);
+      let master_form = stepp['master_form'];
+      let masterformArr = JSON.parse(master_form);
+      const mappingsFields = [];
+      for (let master_form_id of masterformArr) {
+        const mappings = await new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT pdf_mapping_fields, original_path_url,name FROM master_form WHERE master_form_id = ?',
+              [master_form_id.master_form_id],
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0));
+                } else {
+                  reject('No mapping found for the provided master_form_id');
+                }
+              },
+              error => reject(error),
+            );
+          });
+        });
+
+        if (!mappings) {
+          return {
+            success: false,
+            data: {},
+            reason: `Mapping for sponsor ${sponsor_id} not found`,
+          };
+        }
+        let pdfMappingFields;
+        try {
+          pdfMappingFields =
+            typeof mappings.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings.pdf_mapping_fields)
+              : mappings.pdf_mapping_fields;
+        } catch (error) {
+          return {
+            success: false,
+            data: {},
+            reason: 'Invalid JSON format in pdf_mapping_fields.',
+          };
+        }
+
+        if (!Array.isArray(pdfMappingFields)) {
+          return {
+            success: false,
+            data: {},
+            reason: 'pdf_mapping_fields must be an array.',
+          };
+        }
+
+        for (const field of pdfMappingFields) {
+          let fieldValue = '';
+          const fieldName = field?.uuid;
+
+          const updatedText =
+            jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
+            '';
+          let data;
+
+          let key = field.field_name; // 'key' is declared but not used
+          let value = updatedText;
+
+          switch (field?.table_name) {
+            case 'customer':
+              let customerId = customerData.customer_id;
+              let conditions = {
+                customer_id: customerId,
+              }; // Use 'key' here
+              data = await frameWhereCondition(conditions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'work_order':
+              let woid = workOrder.work_order_id;
+              let workconditions = {
+                work_order_id: woid,
+              };
+              data = await frameWhereCondition(workconditions);
+
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'contact':
+              let contactconditiions = {
+                contact_id: contactData?.contact_id,
+              };
+              data = await frameWhereCondition(contactconditiions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'assignment':
+              let assignmentconditiions = {
+                technician_code: assignmentData?.technician_code,
+              };
+              data = await frameWhereCondition(assignmentconditiions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'sponsor':
+              let sponsorconditiions = {
+                sponsor_id: sponsorData?.sponsor_id,
+              };
+              data = await frameWhereCondition(sponsorconditiions);
+
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'workflow':
+              let masterFieldName =
+                field.step_type_field !== 'Input Value'
+                  ? field.name.replace(/_[^_]*$/, '')
+                  : field.name;
+
+              const matchedStep = workflowSteps.find(
+                step => step.master_form_field === masterFieldName,
+              );
+              const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+
+              const woStep = workOrderWorkflowStep.find(
+                step => step.workflow_step_id === stepId,
+              );
+              // Update conditions to use 'key'
+              if (field.step_type_field === 'Input Value') {
+                let Inputconditiions = {
+                  work_order_workflow_step_id:
+                    woStep.work_order_workflow_step_id,
+                };
+                data = await frameWhereCondition(Inputconditiions);
+                await updateRecord(
+                  'work_order_workflow_step',
+                  'content_note',
+                  updatedText,
+                  data.whereCondition,
+                  data.whereArgs,
+                );
+              } else if (field.step_type_field === 'Comment') {
+                let note;
+                if (woStep) {
+                  note = noteSummary?.find(
+                    note =>
+                      String(note?.reference_id) ===
+                      String(woStep?.work_order_workflow_step_id),
+                  );
+                }
+
+                if (!note) {
+                  if (updatedText) {
+                    // const note = [
+                    //   {
+                    //     note_id: 0,
+                    //     workorder_id: workOrder.work_order_id,
+                    //     type: '',
+                    //     notes: updatedText,
+                    //     title: updatedText,
+                    //     reference_type: notesTagsTypes.work_order_step,
+                    //     reference_id: woStep?.work_order_workflow_step_id,
+                    //     created_by: '',
+                    //     created_date: '',
+                    //     modified_by: '',
+                    //     modified_date: '',
+                    //     uuid_id: '',
+                    //     transaction_id: 0,
+                    //     note_id: 0,
+                    //   },
+                    // ];
+                    const inpObj = {title: '', content: updatedText};
+
+                    await addWorkFlowNotesAsync(
+                      0,
+                      workOrder.work_order_id,
+                      workOrder.work_order_id,
+                      '',
+                      inpObj,
+                      undefined,
+                      workOrder.customer_id,
+                      undefined,
+                      uuid_id,
+                      true,
+                      true,
+                      undefined,
+                      0,
+                      notesTagsTypes.work_order_step,
+                      woStep?.work_order_workflow_step_id,
+                    );
+
+                    // await insertOrUpdateNotesToDb(
+                    //   note,
+                    //   false,
+                    //   workOrder.customer_id,
+                    // );
+                  }
+                } else {
+                  if (updatedText != '' && note?.notes != updatedText) {
+                    await addWorkFlowNotesAsync(
+                      note.note_id,
+                      workOrder.work_order_id,
+                      workOrder.work_order_id,
+                      '',
+                      inpObj,
+                      undefined,
+                      workOrder.customer_id,
+                      undefined,
+                      uuid_id,
+                      true,
+                      false,
+                      undefined,
+                      0,
+                      notesTagsTypes.work_order_step,
+                      woStep?.work_order_workflow_step_id,
+                    );
+                  }
+                  // await updateRecord(
+                  //   'note',
+                  //   'notes',
+                  //   updatedText,
+                  //   data.whereCondition,
+                  //   data.whereArgs,
+                  // );
+                }
+              } else if (
+                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+              ) {
+                if (updatedText === 'checked') {
+                  let choices;
+                  if (['Yes', 'No'].includes(field?.step_type_field)) {
+                    choices = choicesRes.find(
+                      choic =>
+                        choic.workflow_step_id === stepId &&
+                        choic.response === field?.step_type_field,
+                    );
+                  } else {
+                    const parts = field.name.split('_');
+                    const optionPart = parts.pop();
+                    choices = choicesRes.find(
+                      choic =>
+                        choic.workflow_step_id === stepId &&
+                        choic.response === optionPart,
+                    );
+                  }
+
+                  if (woStep && choices) {
+                    if (updatedText === 'checked') {
+                      const updatedObject = {
+                        ...woStep,
+                        workorder_step_id: woStep.work_order_workflow_step_id,
+                      };
+                      await addinputFunction(
+                        updatedObject,
+                        choices['workflow_step_choice_id'],
+                        'dropdown',
+                      );
+
+                      // console.log(updatedText, 'updatedTextchecked');
+                      // let choicesconditiions = {
+                      //   work_order_workflow_step_id:
+                      //     woStep.work_order_workflow_step_id,
+                      // };
+                      // data = await frameWhereCondition(choicesconditiions);
+
+                      // await updateRecord(
+                      //   'work_order_workflow_step',
+                      //   'choice_result',
+                      //   choices['workflow_step_choice_id'],
+                      //   data.whereCondition,
+                      //   data.whereArgs,
+                      // );
+                    }
+                  }
+                }
+              }
+
+              break;
+          }
+
+          field.value = fieldValue;
+        }
+
+        try {
+          const pdfContent = mappings.original_path_url
+            ? await ReadFilesFromLocalStorage(mappings.original_path_url)
+            : null;
+
+          mappingsFields.push({
+            workflows: workflowStepDetails,
+            name: mappings.name,
+            pdf: pdfContent
+              ? pdfContent.toString()
+              : mappings.pdf
+              ? mappings.pdf.toString()
+              : null,
+            field_values: pdfMappingFields,
+          });
+        } catch (error) {
+          console.error('Error reading file from local storage:', error);
+        }
+      }
+      console.log('mappingsFields', mappingsFields);
+      return {success: true, data: mappingsFields};
+    } catch (error) {
+      console.log('error', error);
+      return {success: false, data: {}, reason: error};
+    }
+  }
+
+  const frameWhereCondition = async conditions => {
+    const keys = Object.keys(conditions);
+
+    const whereCondition = keys.map(key => `${key} = ?`).join(' AND ');
+
+    const whereArgs = keys.map(key => conditions[key]);
+
+    return {whereCondition, whereArgs};
+  };
+
+  const updateRecord = async (
+    tableName,
+    fieldName,
+    value,
+    whereCondition,
+    whereArgs,
+  ) => {
+    // Dynamically construct the WHERE condition
+    let whereClause = '';
+    let whereArgsArray = [];
+
+    // Check if whereCondition is an object, then convert it to SQL WHERE condition
+    if (typeof whereCondition === 'object') {
+      const whereKeys = Object.keys(whereCondition);
+      whereClause = whereKeys.map(key => `${key} = ?`).join(' AND ');
+      whereArgsArray = whereKeys.map(key => whereCondition[key]);
+    } else {
+      whereClause = whereCondition;
+      whereArgsArray = whereArgs;
+    }
+
+    return new Promise((resolve, reject) => {
+      const query = `UPDATE ${tableName} SET ${fieldName} = ? WHERE ${whereClause};`;
+      console.log(query, 'query'); // Debug the SQL query
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          [value, ...whereArgsArray], // Bind value and where condition arguments
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true, message: 'Record updated successfully.'});
+            } else {
+              resolve({success: false, message: 'No rows were updated.'});
+            }
+          },
+          error => {
+            console.error('Error executing query:', error);
+            reject({success: false, message: error.message});
+          },
+        );
+      });
+    });
+  };
+
+  const stopRecording = async cameraRef => {
+    if (cameraRef.current) {
+      try {
+        await cameraRef.current.stopRecording();
+        setRecVideo(false);
+      } catch (error) {
+        console.error('Failed to stop recording!', error);
+      }
+    }
+  };
   const showPdfFun = async data => {
     FileViewer.open(data.original_file_path)
       .then(() => {})
@@ -587,6 +1215,7 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
+    console.log('svhfdjakmlx,');
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -618,6 +1247,8 @@ const WorkFlowSteps = ({
       }, 2000);
       item.step_complete = 1;
     }
+
+    //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
@@ -628,7 +1259,6 @@ const WorkFlowSteps = ({
     //   localinpObj.compressed_uri,
     //   companyId,
     // );
-
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -1612,7 +2242,6 @@ const WorkFlowSteps = ({
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
-
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
         //   const mappings = await this.masterFormModel.findOne({
@@ -5386,11 +6015,10 @@ const WorkFlowSteps = ({
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}
         handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
+        takeVideo={handleStartRecording}
+        stopRecording={stopRecording}
+        RecVideo={RecVideo}
         cameraFlip={videoSwitch}
       />
       <DateTimePickerModal
