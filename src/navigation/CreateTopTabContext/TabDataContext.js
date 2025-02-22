@@ -21,15 +21,6 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_EXPANDED_LABEL', payload: expandedLabel});
   };
 
-  const updateNotesByWkflwIdFun = (newNotes, workorderworkflowId) => {
-    const updatedWorkflows = state.workflows.map(workflow =>
-      workflow.work_order_workflow_id === workorderworkflowId
-        ? {...workflow, workflow_note: newNotes}
-        : workflow,
-    );
-    dispatch({type: 'SET_WORKFLOWS', payload: updatedWorkflows});
-  };
-
   const setServiceOrderNotes = serviceOrderNotes => {
     if (typeof serviceOrderNotes === 'function') {
       dispatch({
@@ -125,7 +116,6 @@ export const TabDataProvider = ({children}) => {
       setworkflows,
       setExpandedLabel,
       setServiceOrderNotes,
-      updateNotesByWkflwIdFun,
       setWoDetails,
       setWoData,
       setWoTechinicians,

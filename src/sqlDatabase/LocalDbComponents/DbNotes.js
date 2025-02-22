@@ -311,6 +311,9 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
   });
 };
 
+
+
+
 export const getnotesDetails = async (
   work_order_id,
   work_order_workflow_id,

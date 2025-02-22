@@ -683,185 +683,181 @@
 
 // export default PdfViewer;
 
-// // import React, {Component} from 'react';
-// // import DocumentPicker from 'react-native-document-picker';
-// // import {
-// //   StyleSheet,
-// //   Text,
-// //   View,
-// //   TouchableOpacity,
-// //   SafeAreaView,
-// //   Platform,
-// // } from 'react-native';
-// // import {ComPDFKit} from '@compdfkit_pdf_sdk/react_native';
+import {View, Text} from 'react-native';
+import React from 'react';
 
-// // export default class PdfViewer extends Component {
-// //   constructor(props) {
-// //     super(props);
-// //     console.log('Constructor initialized');
-// //     this.state = {
-// //       versionCode: '2.0.3',
-// //     };
-// //     this.initialize();
-// //     this.getVersionCode();
-// //   }
-
-// //   async getVersionCode() {
-// //     try {
-// //       const version = await ComPDFKit.getVersionCode();
-// //       this.setState({
-// //         versionCode: version,
-// //       });
-// //       console.log('Version code:', version);
-// //     } catch (error) {
-// //       console.error('Error getting version code:', error);
-// //     }
-// //   }
-
-// //   async initialize() {
-// //     try {
-// //       console.log('Initialization started');
-// //       const androidLicense = 'Njc2M2I4ZDA0ZDZmNA==';
-// //       const iosLicense = 'Njc2M2I4ZDA0ZDZmNA==';
-
-// //       let result = await ComPDFKit.initialize(androidLicense, iosLicense);
-// //       console.log('ComPDFKit initialized:', result);
-
-// //       if (Platform.OS === 'android') {
-// //         console.log('Platform is Android');
-// //         result = await ComPDFKit.init_(
-// //           'PWzfSl5UMI3RAPs6b5h9LETCX8xemaYD2o1E4OyaP5VJRV0pBquIS8FkYwD2SlCBBZob/WaLCpfYDX4BzgPS+6gLbM4vhwXOYkVgBUlvkdMTJ/2BKC6RiTf8K2sutaBu/wgSodjH+xw17tmpispOsP9mVX9/hKEHNbt5fidnY4N7ABOBoPeD1IFnmtNaGxh9k176WmgesXIuA0f9akFo+h5EBPMuOmjl4vMV9peeZyip7o3iV6zaPzXLVHpQpUe+k6j15k6AxYYBpLHYak9rLMIjKCyllyrYP6jfE0GTETRhxQGWGi6+gEs+1WEP5OwEwCRxsNNVA+1D4m8Kz0X6Gq8kD+Q9C95FZo3W7DLPF5LotlUpx09bPCtN6LD/iukRtyLf1tr111ccfxflzSt1UB6dFX3juDKf+bihG+rbYM3LLN7iLSJ6SXaDB98Jp4+r0bFU0D2cen3MPKa/3TlAVMO5dDLEvJRqlqo5YlMYUblUE43Hg8MoKrtHXJPFH0osBnM6JWXDZNY5lvzCKFZt7AxUBX0Uob7DSkAD2cfeKPfN5igw/IniK2mCZYWL5yrxruWUsi7Y1yO1rvPFQ7giwf+g6q0Mn4WRvkUyxJh6UyaJu6/65jo+nP3TJoobT/zR2ECs1SruMV+A+UprGOvKxIPaOkIeYAWJtfMDdxEwdCGa69vAmqkWgJSAdXKTYLqgyr+aDe7mImhiZ9HZgdmBowD+CNheLFvO+DBM+WpMVWr5eGZnhPKVcIXkB1C2s1cxTEfyrGdwb0O/DGO9cNKYaJJRIo1CXDveSyTARylxZ8E=',
-// //         );
-
-// //         console.log('Platform is Android 11111');
-// //       } else {
-// //         console.log('Platform is iOS');
-// //         result = await ComPDFKit.init_(
-// //           'PWzfSl5UMI3RAPs6b5h9LETCX8xemaYD2o1E4OyaP5VJRV0pBquIS8FkYwD2SlCBBZob/WaLCpfYDX4BzgPS+6gLbM4vhwXOYkVgBUlvkdMTJ/2BKC6RiTf8K2sutaBu/wgSodjH+xw17tmpispOsP9mVX9/hKEHNbt5fidnY4N7ABOBoPeD1IFnmtNaGxh9k176WmgesXIuA0f9akFo+h5EBPMuOmjl4vMV9peeZyip7o3iV6zaPzXLVHpQpUe+k6j15k6AxYYBpLHYak9rLMIjKCyllyrYP6jfE0GTETRhxQGWGi6+gEs+1WEP5OwEwCRxsNNVA+1D4m8Kz0X6Gq8kD+Q9C95FZo3W7DLPF5LotlUpx09bPCtN6LD/iukRtyLf1tr111ccfxflzSt1UB6dFX3juDKf+bihG+rbYM3LLN7iLSJ6SXaDB98Jp4+r0bFU0D2cen3MPKa/3TlAVMO5dDLEvJRqlqo5YlMYUblUE43Hg8MoKrtHXJPFH0osBnM6JWXDZNY5lvzCKFZt7AxUBX0Uob7DSkAD2cfeKPfN5igw/IniK2mCZYWL5yrxruWUsi7Y1yO1rvPFQ7giwf+g6q0Mn4WRvkUyxJh6UyaJu6/65jo+nP3TJoobT/zR2ECs1SruMV+A+UprGOvKxIPaOkIeYAWJtfMDdxEwdCGa69vAmqkWgJSAdXKTYLqgyr+aDe7mImhiZ9HZgdmBowD+CNheLFvO+DBM+WpMVWr5eGZnhPKVcIXkB1C2s1cxTEfyrGdwb0O/DGO9cNKYaJJRIo1CXDveSyTARylxZ8E=',
-// //         );
-// //       }
-// //       console.log('ComPDFKit initialized with license:', result);
-// //     } catch (error) {
-// //       console.error('Error initializing ComPDFKit:', error);
-// //     }
-// //   }
-
-// //   openSample() {
-// //     try {
-// //       const samplePDF =
-// //         Platform.OS === 'android'
-// //           ? 'file:///android_asset/EveryFlexiWarranty.pdf'
-// //           : 'PDF_Document.pdf';
-
-// //       const config = ComPDFKit.getDefaultConfig({});
-// //       ComPDFKit.openDocument(samplePDF, '', config);
-// //     } catch (error) {
-// //       console.error('Error opening sample PDF:', error);
-// //     }
-// //   }
-
-// //   pickPDFFile() {
-// //     try {
-// //       DocumentPicker.pick({
-// //         type: [DocumentPicker.types.pdf],
-// //       }).then(res => {
-// //         const config = ComPDFKit.getDefaultConfig({});
-// //         ComPDFKit.openDocument(res[0]?.uri, '', config);
-// //       });
-// //     } catch (error) {
-// //       console.error('Error picking document:', error);
-// //     }
-// //   }
-
-// //   render() {
-// //     return (
-// //       <SafeAreaView style={{flex: 1}}>
-// //         <View style={styles.scaffold}>
-// //           <View style={styles.appBar}>
-// //             <Text style={styles.mediumTitle}>
-// //               DEMO ComPDFKit PDF SDK for ReactNative
-// //             </Text>
-// //           </View>
-// //           <View style={styles.container}>
-// //             <TouchableOpacity onPress={() => this.openSample()}>
-// //               <View style={styles.funItem}>
-// //                 <Text style={{fontWeight: 'bold'}}>Open Sample</Text>
-// //               </View>
-// //             </TouchableOpacity>
-
-// //             <View style={styles.dividingLine} />
-
-// //             <TouchableOpacity onPress={() => this.pickPDFFile()}>
-// //               <View style={styles.funItem}>
-// //                 <Text style={{fontWeight: 'bold'}}>Pick Document</Text>
-// //               </View>
-// //             </TouchableOpacity>
-
-// //             <View style={styles.buttom}>
-// //               <Text style={styles.body2}>
-// //                 DEMO ComPDFKit for{' '}
-// //                 {Platform.OS === 'android' ? 'Android' : 'iOS'}{' '}
-// //                 {this.state.versionCode}
-// //               </Text>
-// //             </View>
-// //           </View>
-// //         </View>
-// //       </SafeAreaView>
-// //     );
-// //   }
-// // }
-
-// // const styles = StyleSheet.create({
-// //   appBar: {
-// //     height: 56,
-// //     backgroundColor: '#FAFCFF',
-// //     elevation: 4,
-// //     flexDirection: 'row',
-// //     justifyContent: 'space-between',
-// //     alignItems: 'center',
-// //     padding: 16,
-// //   },
-// //   mediumTitle: {
-// //     fontSize: 16,
-// //   },
-// //   body2: {
-// //     textAlign: 'center',
-// //     fontSize: 12,
-// //   },
-// //   scaffold: {
-// //     flex: 1,
-// //     backgroundColor: '#FFF',
-// //   },
-// //   container: {
-// //     flex: 1,
-// //     justifyContent: 'center',
-// //     alignItems: 'center',
-// //   },
-// //   funItem: {
-// //     padding: 20,
-// //     backgroundColor: '#EEE',
-// //     marginBottom: 10,
-// //     borderRadius: 5,
-// //   },
-// //   dividingLine: {
-// //     height: 1,
-// //     backgroundColor: '#CCC',
-// //     width: '80%',
-// //     marginVertical: 10,
-// //   },
-// // });
-
-
-
-import { View, Text } from 'react-native'
-import React from 'react'
-
-const PdfViewer = () => {
+export default function PdfViewer() {
   return (
     <View>
       <Text>PdfViewer</Text>
     </View>
-  )
+  );
 }
 
-export default PdfViewer
+// import React, {Component} from 'react';
+// import DocumentPicker from 'react-native-document-picker';
+// import {
+//   StyleSheet,
+//   Text,
+//   View,
+//   TouchableOpacity,
+//   SafeAreaView,
+//   Platform,
+// } from 'react-native';
+// import {ComPDFKit} from '@compdfkit_pdf_sdk/react_native';
+
+// export default class PdfViewer extends Component {
+//   constructor(props) {
+//     super(props);
+//     console.log('Constructor initialized');
+//     this.state = {
+//       versionCode: '2.0.3',
+//     };
+//     this.initialize();
+//     this.getVersionCode();
+//   }
+
+//   async getVersionCode() {
+//     try {
+//       const version = await ComPDFKit.getVersionCode();
+//       this.setState({
+//         versionCode: version,
+//       });
+//       console.log('Version code:', version);
+//     } catch (error) {
+//       console.error('Error getting version code:', error);
+//     }
+//   }
+
+//   async initialize() {
+//     try {
+//       console.log('Initialization started');
+//       const androidLicense = 'Njc2M2I4ZDA0ZDZmNA==';
+//       const iosLicense = 'Njc2M2I4ZDA0ZDZmNA==';
+
+//       let result = await ComPDFKit.initialize(androidLicense, iosLicense);
+//       console.log('ComPDFKit initialized:', result);
+
+//       if (Platform.OS === 'android') {
+//         console.log('Platform is Android');
+//         result = await ComPDFKit.init_(
+//           'PWzfSl5UMI3RAPs6b5h9LETCX8xemaYD2o1E4OyaP5VJRV0pBquIS8FkYwD2SlCBBZob/WaLCpfYDX4BzgPS+6gLbM4vhwXOYkVgBUlvkdMTJ/2BKC6RiTf8K2sutaBu/wgSodjH+xw17tmpispOsP9mVX9/hKEHNbt5fidnY4N7ABOBoPeD1IFnmtNaGxh9k176WmgesXIuA0f9akFo+h5EBPMuOmjl4vMV9peeZyip7o3iV6zaPzXLVHpQpUe+k6j15k6AxYYBpLHYak9rLMIjKCyllyrYP6jfE0GTETRhxQGWGi6+gEs+1WEP5OwEwCRxsNNVA+1D4m8Kz0X6Gq8kD+Q9C95FZo3W7DLPF5LotlUpx09bPCtN6LD/iukRtyLf1tr111ccfxflzSt1UB6dFX3juDKf+bihG+rbYM3LLN7iLSJ6SXaDB98Jp4+r0bFU0D2cen3MPKa/3TlAVMO5dDLEvJRqlqo5YlMYUblUE43Hg8MoKrtHXJPFH0osBnM6JWXDZNY5lvzCKFZt7AxUBX0Uob7DSkAD2cfeKPfN5igw/IniK2mCZYWL5yrxruWUsi7Y1yO1rvPFQ7giwf+g6q0Mn4WRvkUyxJh6UyaJu6/65jo+nP3TJoobT/zR2ECs1SruMV+A+UprGOvKxIPaOkIeYAWJtfMDdxEwdCGa69vAmqkWgJSAdXKTYLqgyr+aDe7mImhiZ9HZgdmBowD+CNheLFvO+DBM+WpMVWr5eGZnhPKVcIXkB1C2s1cxTEfyrGdwb0O/DGO9cNKYaJJRIo1CXDveSyTARylxZ8E=',
+//         );
+
+//         console.log('Platform is Android 11111');
+//       } else {
+//         console.log('Platform is iOS');
+//         result = await ComPDFKit.init_(
+//           'PWzfSl5UMI3RAPs6b5h9LETCX8xemaYD2o1E4OyaP5VJRV0pBquIS8FkYwD2SlCBBZob/WaLCpfYDX4BzgPS+6gLbM4vhwXOYkVgBUlvkdMTJ/2BKC6RiTf8K2sutaBu/wgSodjH+xw17tmpispOsP9mVX9/hKEHNbt5fidnY4N7ABOBoPeD1IFnmtNaGxh9k176WmgesXIuA0f9akFo+h5EBPMuOmjl4vMV9peeZyip7o3iV6zaPzXLVHpQpUe+k6j15k6AxYYBpLHYak9rLMIjKCyllyrYP6jfE0GTETRhxQGWGi6+gEs+1WEP5OwEwCRxsNNVA+1D4m8Kz0X6Gq8kD+Q9C95FZo3W7DLPF5LotlUpx09bPCtN6LD/iukRtyLf1tr111ccfxflzSt1UB6dFX3juDKf+bihG+rbYM3LLN7iLSJ6SXaDB98Jp4+r0bFU0D2cen3MPKa/3TlAVMO5dDLEvJRqlqo5YlMYUblUE43Hg8MoKrtHXJPFH0osBnM6JWXDZNY5lvzCKFZt7AxUBX0Uob7DSkAD2cfeKPfN5igw/IniK2mCZYWL5yrxruWUsi7Y1yO1rvPFQ7giwf+g6q0Mn4WRvkUyxJh6UyaJu6/65jo+nP3TJoobT/zR2ECs1SruMV+A+UprGOvKxIPaOkIeYAWJtfMDdxEwdCGa69vAmqkWgJSAdXKTYLqgyr+aDe7mImhiZ9HZgdmBowD+CNheLFvO+DBM+WpMVWr5eGZnhPKVcIXkB1C2s1cxTEfyrGdwb0O/DGO9cNKYaJJRIo1CXDveSyTARylxZ8E=',
+//         );
+//       }
+//       console.log('ComPDFKit initialized with license:', result);
+//     } catch (error) {
+//       console.error('Error initializing ComPDFKit:', error);
+//     }
+//   }
+
+//   openSample() {
+//     try {
+//       const samplePDF =
+//         Platform.OS === 'android'
+//           ? 'file:///android_asset/EveryFlexiWarranty.pdf'
+//           : 'PDF_Document.pdf';
+
+//       const config = ComPDFKit.getDefaultConfig({});
+//       ComPDFKit.openDocument(samplePDF, '', config);
+//     } catch (error) {
+//       console.error('Error opening sample PDF:', error);
+//     }
+//   }
+
+//   pickPDFFile() {
+//     try {
+//       DocumentPicker.pick({
+//         type: [DocumentPicker.types.pdf],
+//       }).then(res => {
+//         const config = ComPDFKit.getDefaultConfig({});
+//         ComPDFKit.openDocument(res[0]?.uri, '', config);
+//       });
+//     } catch (error) {
+//       console.error('Error picking document:', error);
+//     }
+//   }
+
+//   render() {
+//     return (
+//       <SafeAreaView style={{flex: 1}}>
+//         <View style={styles.scaffold}>
+//           <View style={styles.appBar}>
+//             <Text style={styles.mediumTitle}>
+//               DEMO ComPDFKit PDF SDK for ReactNative
+//             </Text>
+//           </View>
+//           <View style={styles.container}>
+//             <TouchableOpacity onPress={() => this.openSample()}>
+//               <View style={styles.funItem}>
+//                 <Text style={{fontWeight: 'bold'}}>Open Sample</Text>
+//               </View>
+//             </TouchableOpacity>
+
+//             <View style={styles.dividingLine} />
+
+//             <TouchableOpacity onPress={() => this.pickPDFFile()}>
+//               <View style={styles.funItem}>
+//                 <Text style={{fontWeight: 'bold'}}>Pick Document</Text>
+//               </View>
+//             </TouchableOpacity>
+
+//             <View style={styles.buttom}>
+//               <Text style={styles.body2}>
+//                 DEMO ComPDFKit for{' '}
+//                 {Platform.OS === 'android' ? 'Android' : 'iOS'}{' '}
+//                 {this.state.versionCode}
+//               </Text>
+//             </View>
+//           </View>
+//         </View>
+//       </SafeAreaView>
+//     );
+//   }
+// }
+
+// const styles = StyleSheet.create({
+//   appBar: {
+//     height: 56,
+//     backgroundColor: '#FAFCFF',
+//     elevation: 4,
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     alignItems: 'center',
+//     padding: 16,
+//   },
+//   mediumTitle: {
+//     fontSize: 16,
+//   },
+//   body2: {
+//     textAlign: 'center',
+//     fontSize: 12,
+//   },
+//   scaffold: {
+//     flex: 1,
+//     backgroundColor: '#FFF',
+//   },
+//   container: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   funItem: {
+//     padding: 20,
+//     backgroundColor: '#EEE',
+//     marginBottom: 10,
+//     borderRadius: 5,
+//   },
+//   dividingLine: {
+//     height: 1,
+//     backgroundColor: '#CCC',
+//     width: '80%',
+//     marginVertical: 10,
+//   },
+// });

@@ -228,22 +228,25 @@ const WoList = ({item, params, navigation}) => {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
       const Company = await getUserFromStorageAsync('companyId');
+
       const secretKeyforPin = '1234';
+
+      // Encrypting the password
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
         secretKeyforPin,
       ).toString();
 
+      // Encoding to make the string URL-safe
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
-      const Url =
-        AZURE_SHAREURL +
-        `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      // Generating the shareable URL
+      const Url = `${AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
-      setShareURL(Url);
+      http: setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.log(error, 'ajfjsdklfjslkdfjklsdf');
+      console.error('Error in shareOptionModalFun:', error);
     }
   };
 
@@ -603,12 +606,17 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.libraryIcon(iconSize)}
                       />
 
-                      <CustomText
+<CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.MEDIA} (${
-                          item.attachments_count ? item.attachments_count : 0
+                          item.attachments_count
+                            ? item.attachments_count
+                            : item?.attachments
+                            ? item?.attachments?.length
+                            : 0
                         })`}
                       />
+ 
                     </View>
                   </TouchableOpacity>
                 </View>

@@ -267,6 +267,8 @@ export const equipAdditionalFieldFun = async () => {
                 value: '',
                 required: field.required,
                 order: field.order,
+                active: field.active,
+                browse: field.browse,
               });
             });
             resolve(n);

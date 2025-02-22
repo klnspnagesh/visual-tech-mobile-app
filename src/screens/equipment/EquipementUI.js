@@ -14,6 +14,7 @@ import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
   FilterDate,
+  Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
   equipRequiredFields,
@@ -50,6 +51,7 @@ import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import BrowseDropdown from '../../utils/BrowseDropdown';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -85,6 +87,8 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [browseData, setbrowseData] = useState([]);
+
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
@@ -167,28 +171,51 @@ const EquipementUI = ({
   };
 
   useEffect(() => {
-    if (IsConnected === true && params?.type === 'Add') {
+    if (
+      IsConnected === true &&
+      params?.type === 'Add' &&
+      params?.screen !== 'Duplicate_Equipment'
+    ) {
       setEquipID(0);
     } else if (
       IsConnected === false &&
       params?.type === 'Add' &&
-      params?.equipObj?.equipment_id === undefined
+      params?.equipObj?.equipment_id === undefined &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(uuid);
-    } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
+    } else if (
+      IsConnected === false &&
+      params?.equipObj?.equipment_id !== '' &&
+      params?.screen !== 'Duplicate_Equipment'
+    ) {
       setEquipID(params?.equipObj?.equipment_id);
     } else if (
       IsConnected === false &&
       clientId !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(clientId);
     } else if (
       IsConnected === true &&
       data?.equipObj?.equipment_id !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(data?.equipObj?.equipment_id);
+    } else if (
+      params?.screen === 'Duplicate_Equipment' &&
+      params?.type === 'Add' &&
+      IsConnected === false
+    ) {
+      setEquipID(uuid);
+    } else if (
+      params?.screen === 'Duplicate_Equipment' &&
+      params?.type === 'Add' &&
+      IsConnected === true
+    ) {
+      setEquipID(0);
     } else {
       setEquipID(params?.equipment_id);
     }
@@ -207,6 +234,14 @@ const EquipementUI = ({
     );
     setHighlightedFields(higlitField);
     setEquipType(value);
+  };
+
+  const handleBrowseDropdown = value => {
+    const higlitField = highlightedFields.filter(
+      it => it !== equipementUI_keys.Browse,
+    );
+    setHighlightedFields(higlitField);
+    setbrowseData(value);
   };
 
   const handleConfirmEndofWarnty = date => {
@@ -236,7 +271,12 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
+        equipment_id:
+          params?.type === 'Add'
+            ? 0
+            : !isNaN(equipID)
+            ? Math.trunc(equipID)
+            : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -256,6 +296,7 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
+        // browse: browseData.name,
       };
       parametersFun(inpObj);
     }
@@ -425,33 +466,52 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          <TextInput
-            style={styles.addInputStyle(
-              emptyRequiredFields,
-              item?.field_id,
-              fontSize,
-            )}
-            placeholder={
-              item.control_type === 'numeric'
-                ? 'Enter Numeric Value'
-                : item.control_type === 'integer'
-                ? 'Enter Numbers'
-                : item.control_type === 'string'
-                ? 'Enter Text'
-                : item.control_type === 'date'
-                ? 'Select Date'
-                : 'Enter Value'
-            }
-            keyboardType={
-              item.control_type === 'numeric'
-                ? 'numeric'
-                : item.control_type === 'integer'
-                ? 'phone-pad'
-                : 'default'
-            }
-            value={item?.value}
-            onChangeText={text => onChangeTextHandler(text, item)}
-          />
+          item?.active === true && item?.browse > 0 ? (
+            <View
+              style={{
+                marginLeft: 10,
+                marginTop: 4,
+                width:
+                  orientation === Varaitions.LANDSCAPE
+                    ? (WINDOWHEIGHT * 55) / 100
+                    : (WINDOWWIDTH * 64) / 100,
+              }}>
+              <BrowseDropdown
+                browseData={item}
+                validationError={emptyRequiredFields?.includes(item?.field_id)}
+                handleDropdownChange={handleBrowseDropdown}
+                onChangeTextUpdate={onChangeTextHandler}
+              />
+            </View>
+          ) : (
+            <TextInput
+              style={styles.addInputStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}
+              placeholder={
+                item.control_type === 'numeric'
+                  ? 'Enter Numeric Value'
+                  : item.control_type === 'integer'
+                  ? 'Enter Numbers'
+                  : item.control_type === 'string'
+                  ? 'Enter Text'
+                  : item.control_type === 'date'
+                  ? 'Select Date'
+                  : 'Enter Value'
+              }
+              keyboardType={
+                item.control_type === 'numeric'
+                  ? 'numeric'
+                  : item.control_type === 'integer'
+                  ? 'phone-pad'
+                  : 'default'
+              }
+              value={item?.value}
+              onChangeText={text => onChangeTextHandler(text, item)}
+            />
+          )
         ) : (
           <View>
             <TouchableOpacity
@@ -1010,8 +1070,11 @@ const EquipementUI = ({
                 style={styles.addImageStyle(iconSize)}
               />
               <Text style={styles.addTextStyles(fontSize)}>
-                Additional Fields
+                Additional Fields:
               </Text>
+              <View style={styles.MarginProp}>
+                <Text style={styles.StarMandate}> *</Text>
+              </View>
             </View>
           </TouchableOpacity>
           {AddfieldsExpanded === true && (
@@ -1080,7 +1143,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     // marginLeft: 2,
@@ -1192,5 +1255,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
   },
 });

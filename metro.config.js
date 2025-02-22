@@ -1,5 +1,5 @@
-const path = require("path");
-const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const path = require('path');
+const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
 const defaultConfig = getDefaultConfig(__dirname);
 
 /**
@@ -13,13 +13,13 @@ const config = {
   transformer: {
     getTransformOptions: async () => ({
       transform: {
-        experimentalImportSupport: false,  // Disabling experimental import support
-        inlineRequires: true,              // Enabling inline requires for faster startup
+        experimentalImportSupport: false, // Disabling experimental import support
+        inlineRequires: true, // Enabling inline requires for faster startup
       },
     }),
     minifierConfig: {
-      keep_classnames: true,  // Preserve class names during minification
-      keep_fnames: true,      // Preserve function names during minification
+      keep_classnames: true, // Preserve class names during minification
+      keep_fnames: true, // Preserve function names during minification
       mangle: {
         keep_classnames: true,
         keep_fnames: true,
@@ -29,8 +29,9 @@ const config = {
   resolver: {
     // Add custom extensions to handle custom file types
     assetExts: [...defaultConfig.resolver.assetExts],
-    sourceExts: [...defaultConfig.resolver.sourceExts],  // Make sure to include any custom extensions (e.g., .ts, .tsx)
+    sourceExts: [...defaultConfig.resolver.sourceExts], // Make sure to include any custom extensions (e.g., .ts, .tsx)
   },
+  resetCache: true,
 };
 
 module.exports = mergeConfig(defaultConfig, config);

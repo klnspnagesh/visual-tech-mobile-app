@@ -191,7 +191,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: (uuid_id ? uuid_id  : reference_id) + '_' + item.name,
+        filename: (uuid_id ? uuid_id : reference_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: selectedStep?.workorder_step_id
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: 'center',
   },
   SecondmainView: {

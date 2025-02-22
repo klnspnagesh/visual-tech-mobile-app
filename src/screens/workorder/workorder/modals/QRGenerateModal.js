@@ -13,10 +13,8 @@ import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import Toast from 'react-native-simple-toast';
-// import {CameraRoll} from '@react-native-camera-roll/camera-roll';
-
-// Adjust these imports based on your project structure
+// import Toast from 'react-native-simple-toast';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import {
@@ -35,7 +33,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 // `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
-const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
+const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const qrRef = useRef(null);
   const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
@@ -49,8 +47,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         console.error('QR Code ref is null.');
         return;
       }
-
-      // Capture the QR Code view
       const snapshot = await makeImageFromView(qrRef);
 
       if (!snapshot) {
@@ -58,37 +54,24 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
         return;
       }
 
-      // Convert SkImage to Base64
       const base64 = snapshot.encodeToBase64();
-
-      // Define the file path
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
 
-      // Save Base64 as a file
       await RNFS.writeFile(path, base64, 'base64');
 
-      // Handle Android-specific file saving
       if (Platform.OS === 'android') {
         await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
-      }
-      // Handle iOS-specific saving
-      else if (Platform.OS === 'ios') {
+      } else if (Platform.OS === 'ios') {
         await CameraRoll.save(path, {type: 'photo'});
       }
 
-      // Show success message
-      Toast.showWithGravity(
-        'QR Code saved successfully!',
-        Toast.LONG,
-        Toast.TOP,
-      );
+      showToast('QR Code saved successfully!');
 
-      // Increment count after successful download
       setQRCodeCount(prevCount => prevCount + 1);
 
       requestClose();
     } catch (error) {
-      Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
+      showToast('Download failed.');
       requestClose();
     }
   };
@@ -141,8 +124,9 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
                 </TouchableOpacity>
                 {/* </View> */}
               </View>
-              <View ref={qrRef} style={styles.qrImageView}>
+              <View style={styles.qrImageView}>
                 <Image
+                  ref={qrRef}
                   source={{uri: qrCodeValue}}
                   style={{width: 200, height: 200}}
                   resizeMode="cover"

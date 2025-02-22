@@ -179,7 +179,7 @@ export const resetPasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      `https://vtapi-dev.azurewebsites.net/auth/invite`,
+      `https://vtapi-qa.azurewebsites.net/auth/invite`,
       {
         method: 'POST',
         headers: {
@@ -423,7 +423,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`, // Replace with your API endpoint
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -441,7 +441,6 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -464,7 +463,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     // CompanyId: CompanyID,
   };
   // {"TechCode":"124","TechDate":"Today","wono":"0"}
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -487,7 +485,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-
     return responseData;
   } catch (error) {
     throw error;
@@ -507,6 +504,7 @@ export const getmaintenanceData = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -533,6 +531,7 @@ export const getloginworkOrders = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
+      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -555,15 +554,16 @@ export const getloginworkOrders = async () => {
 };
 
 //added newly
-export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
+export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   const token = await getUserFromStorageAsync(TOKEN);
-
+  // Alert.alert('apicall');
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
       DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
+      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -572,14 +572,12 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, deviceId) => {
       JSON.stringify({
         TechCode: techId,
         TechDate: loginDate,
-        device_id: deviceId,
+        WoNo: Number(wonum),
       }),
     );
 
     let resJson = await res.json(); // Parse JSON
-
-    resJson = JSON.parse(resJson);
-
+    // resJson = JSON.parse(resJson);
     return resJson.data;
   } catch (err) {
     return {success: false, error: err.message}; // Provide a clear response for errors
@@ -1008,7 +1006,6 @@ export const getWoThumbnails = async woNo => {
     const responseJson = await response.json();
 
     // Store downloaded attachments in AsyncStorage
-
     // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {
@@ -1052,6 +1049,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
     }).fetch(
       APIMETHODS.POST,
       DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/DownloadAttachments`,
+      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/DownloadAttachments`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
