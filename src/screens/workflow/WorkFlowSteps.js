@@ -916,8 +916,8 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = async choiceId => {
-    const uuidNo = await generateUuidGlobal();
+  const handleRadioButtonPress = async ( choiceId , uuidNo) => {
+    console.log(choiceId,"log999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -928,8 +928,9 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async choiceId => {
-    const uuidNo = await generateUuidGlobal();
+  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
+    console.log(choiceId,"handleRadioYesNoButtonPress999t")
+    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -4170,7 +4171,10 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={() => handleRadioButtonPress(obj.choice_id)}>
+                  onPress={async() => {
+                    const uuidNo = await generateUuidGlobal();
+                    handleRadioButtonPress(obj.choice_id,uuidNo)
+                  }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
                       obj={obj}
@@ -4179,7 +4183,10 @@ const WorkFlowSteps = ({
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
-                      onPress={() => handleRadioButtonPress(obj.choice_id)}
+                      onPress={async() => {
+                        const uuidNo = await generateUuidGlobal();
+                        handleRadioButtonPress(obj.choice_id,uuidNo)
+                      }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
                       buttonOuterColor={
@@ -4502,7 +4509,10 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
+                    onPress={async() =>{
+                      const uuidNo = await generateUuidGlobal();
+                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
+                    } }>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -4511,9 +4521,10 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={() =>
-                            handleRadioYesNoButtonPress(obj.choice_id)
-                          }
+                          onPress={async() =>{
+                             const uuidNo = await generateUuidGlobal();
+                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
+                          }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
                           buttonOuterColor={
