@@ -300,7 +300,7 @@ const Workorder = ({navigation, route}) => {
       if (item.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
       }
-      await fetchAndStoreDeviceDetails(item);
+      // await fetchAndStoreDeviceDetails(item);
     } catch (error) {}
   };
 

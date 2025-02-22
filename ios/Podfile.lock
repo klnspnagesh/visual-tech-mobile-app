@@ -1361,7 +1361,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compressor (1.10.3):
+  - react-native-compressor (1.10.4):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1520,7 +1520,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - Toast (~> 4)
     - Yoga
-  - react-native-skia (1.11.7):
+  - react-native-skia (1.11.8):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1548,7 +1548,7 @@ PODS:
   - react-native-twilio-video-webrtc (3.2.1):
     - React
     - TwilioVideo (~> 4.6)
-  - react-native-video (6.10.0):
+  - react-native-video (6.10.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1561,7 +1561,7 @@ PODS:
     - React-featureflags
     - React-graphics
     - React-ImageManager
-    - react-native-video/Video (= 6.10.0)
+    - react-native-video/Video (= 6.10.1)
     - React-NativeModulesApple
     - React-RCTFabric
     - React-rendererdebug
@@ -1570,7 +1570,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-video/Fabric (6.10.0):
+  - react-native-video/Fabric (6.10.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1591,7 +1591,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-video/Video (6.10.0):
+  - react-native-video/Video (6.10.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2013,7 +2013,7 @@ PODS:
     - React-Core
     - React-RCTImage
     - TOCropViewController (~> 2.7.4)
-  - RNKeychain (9.2.2):
+  - RNKeychain (9.2.3):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2152,7 +2152,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (4.6.0):
+  - RNScreens (4.9.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2173,9 +2173,9 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNScreens/common (= 4.6.0)
+    - RNScreens/common (= 4.9.0)
     - Yoga
-  - RNScreens/common (4.6.0):
+  - RNScreens/common (4.9.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2224,11 +2224,11 @@ PODS:
   - Toast (4.1.1)
   - TOCropViewController (2.7.4)
   - TwilioVideo (4.6.3)
-  - VisionCamera (4.6.3):
-    - VisionCamera/Core (= 4.6.3)
-    - VisionCamera/React (= 4.6.3)
-  - VisionCamera/Core (4.6.3)
-  - VisionCamera/React (4.6.3):
+  - VisionCamera (4.6.4):
+    - VisionCamera/Core (= 4.6.4)
+    - VisionCamera/React (= 4.6.4)
+  - VisionCamera/Core (4.6.4)
+  - VisionCamera/React (4.6.4):
     - React-Core
   - Yoga (0.0.0)
   - ZXingObjC (3.6.9):
@@ -2627,7 +2627,7 @@ SPEC CHECKSUMS:
   React-logger: 26155dc23db5c9038794db915f80bd2044512c2e
   React-Mapbuffer: 6cb36cecef68ec3b4782ea54b0bca45a1e7da9e0
   React-microtasksnativemodule: 81c795a6bbe87c94eeef9fa4e8ed35fdc21b8c3e
-  react-native-compressor: 6d5396e44b4d768aa5f04294c5df011650fbc8ee
+  react-native-compressor: 19196991de44966b701684c3aada9801e6f31b6c
   react-native-document-picker: 1e082836a633ca9e7c75758036ff42535baaf36b
   react-native-geolocation-service: 608e1da71a1ac31b4de64d9ef2815f697978c55b
   react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06
@@ -2636,10 +2636,10 @@ SPEC CHECKSUMS:
   react-native-progress-bar-android: 092e6a794f158642692f25c8839d9aa8eb779afb
   react-native-safe-area-context: d71edcee579673b370c053804f34c40c1f250976
   react-native-simple-toast: 47d4cca6211e1bf6a9e696ca881c8a4f65608986
-  react-native-skia: 61cc64164be13adf7a84fe73874e2e947a9a3966
+  react-native-skia: 3e676b80ae8e8fbda01d10fdec49f7dc2f982d01
   react-native-sqlite-storage: f6d515e1c446d1e6d026aa5352908a25d4de3261
   react-native-twilio-video-webrtc: f4411c13ecc86041a4716ef2b8c7f34e39788122
-  react-native-video: cc57e332b04fe1dc70a6ec858e4abdf188de2f8e
+  react-native-video: f16cbd740ad795132769e1f69e35a98b05ac0a33
   react-native-view-shot: 6b7ed61d77d88580fed10954d45fad0eb2d47688
   react-native-voice: f5e8eec2278451d0017eb6a30a6ccc726aca34e0
   react-native-webview: 458c3029d00a1d02e1ec3c9389d5fa1065a7411f
@@ -2682,19 +2682,19 @@ SPEC CHECKSUMS:
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 598e45cedb905b157e9764acbef0b5e365693451
   RNImageCropPicker: 8e39c01f205e00d739c31e682f068aac315587bf
-  RNKeychain: 401c994100e0f5f18d4f268060b5f24f6abc0f57
+  RNKeychain: 3de1ddaaf036ca336eabe3b684c87bf5a218acb3
   RNMLKitTextRecognition: 2f05c72ed3f0cabad3a97307171f5078846ea29d
   RNPermissions: 7fe2809790d5569f61241592ffe8686b944c9406
   RNQrGenerator: ac6a6c766e80dd3625038929ed2b13e2f3edcafb
   RNReanimated: ddc60075b382b872662cadaf9972b07d52a8fce7
-  RNScreens: 3d9895696d5716e9a780237a9c2589c7aa3d199f
+  RNScreens: edb1a4fd3b5a251a4591d6475207809c5aee1edd
   RNSoundPlayer: 95b72e12a6990e4fabfd71b1c7fac579f9e60e75
   RNVectorIcons: 8c7af262a73890caabbac2bb081ddbaa1b8a768c
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Toast: 1f5ea13423a1e6674c4abdac5be53587ae481c4e
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   TwilioVideo: 4afaac028c5886f2f3b313a9fcc146a6b7ca34e2
-  VisionCamera: 598ab83c6bf4d65f5c32ec54361eed866505d388
+  VisionCamera: b5c2b3c45e641102902a5194af11dc532805221e
   Yoga: 748f06daed00132bf0a051dbb2f4347660ac1a98
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
