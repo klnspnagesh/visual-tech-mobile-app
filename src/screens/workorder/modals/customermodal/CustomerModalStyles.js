@@ -32,14 +32,15 @@ export const CustomerModalStyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
-         alignSelf:'center',
-         height:'50%'
+    alignSelf: 'center',
+    // height: 50,
+    // height: WINDOWHEIGHT,
   }),
 
   viewAlign2: {
     backgroundColor: '#fff',
     borderRadius: 5,
-    paddingTop:4,
+    paddingTop: 4,
     // height:80,
     // padding: 5,
   },
@@ -50,7 +51,7 @@ export const CustomerModalStyles = StyleSheet.create({
     flexDirection: 'row',
     // width: '90%',
     width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
-  
+
     // backgroundColor: 'red',
     // padding: 6,
   }),
@@ -60,7 +61,7 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     // width: '90%',
- 
+
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
     // backgroundColor: 'red',
     // padding: 6,
