@@ -72,7 +72,6 @@
     "react-native-sound-player": "^0.14.3",
     "react-native-sqlite-storage": "^6.0.1",
     "react-native-tab-view": "^3.5.2",
-    "react-native-twilio-video-webrtc": "^3.2.1",
     "react-native-vector-icons": "^10.2.0",
     "react-native-video": "^6.8.2",
     "react-native-view-shot": "^3.8.0",
