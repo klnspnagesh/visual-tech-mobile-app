@@ -85,6 +85,7 @@ const AddEquipment = ({route, navigation}) => {
         equipObj: item,
         type: 'Add',
         refreshnewEquipment: refreshnewEquipment,
+        screen:'Duplicate_Equipment',
       },
     });
   };

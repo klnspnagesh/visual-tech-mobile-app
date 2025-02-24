@@ -8,11 +8,11 @@ export const DEV_NINEPACK_URL = 'https://vtapi-qa.azurewebsites.net';
 // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
 // https://dev-api.9packsoftware.com
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
+  'https://vtmiddleware-qa-cnendvccggcbfah7.canadacentral-01.azurewebsites.net/api';
 // https://dev-api.9packsoftware.com
-export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
+export const DEV_NINEPACK_URL_SHARE = 'https://icy-bush-07c557d0f.4.azurestaticapps.net';
 export const AZURE_SHAREURL =
-  'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
+  'https://icy-bush-07c557d0f.4.azurestaticapps.net/';
 // 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
@@ -392,7 +392,6 @@ export const equipementUI_keys = {
   AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
-  Browse: 'browse',
 };
 
 export const createworkorderUI_keys = {
@@ -441,7 +440,6 @@ export const equipRequiredFields = [
   'warranty_date',
   'install_date',
   'active',
-  'browse',
 ];
 
 export const statusArray = [
@@ -749,6 +747,9 @@ export const transactionType = {
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
+  TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
+  TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
+  TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
 };
 
 export const transactionTypePriority = {

@@ -10,8 +10,6 @@ export const checkStepRules = ({
   autoCheck,
   isConnected,
 }) => {
-  console.log(isConnected,"checkStepRulesisConnected999t")
-  console.log(item,"checkStepRulesitem999t")
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
@@ -32,7 +30,9 @@ export const checkStepRules = ({
     (item.note_required === 1
       ? item.notes.workorder_workflow_step_notes.length > 0
       : item.notes.workorder_workflow_step_notes.length > 0) &&
-    (item.image_required === 1 ? item.attachment_list.length > 0 : item.attachment_list.length > 0) &&
+    (item.image_required === 1
+      ? item.attachment_list.length > 0
+      : item.attachment_list.length > 0) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== null) ||
       (item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
@@ -94,7 +94,9 @@ export const checkStepRules = ({
     (item?.note_required === 1
       ? item?.notes.workorder_workflow_step_notes?.length > 0
       : item?.notes.workorder_workflow_step_notes?.length > 0) &&
-    (item.image_required === 1 ? item.attachment_list.length > 0 : item.attachment_list.length > 0 ) &&
+    (item.image_required === 1
+      ? item.attachment_list.length > 0
+      : item.attachment_list.length > 0) &&
     (item.type === ContentTypes.NUMERIC ||
       item.type === ContentTypes.CREATEEQUIPMENT ||
       item.type === ContentTypes.CONTENT_TYPE ||

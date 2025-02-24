@@ -117,6 +117,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [inputHeight, setInputHeight] = React.useState(40); // Default height
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [browseData, setbrowseData] = useState([]);
+  const [createCnctenable, setCreateCnctenable] = useState(false);
 
   // const [previousDate, setPreviousDate] = React.useState(new Date());
   // const [previousTime, setPreviousTime] = React.useState(new Date());
@@ -221,16 +222,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
-    const CombinedScheduledDate = moment(
-      `${
-        // workOrderData.selectedDate
-        //   ? workOrderData.selectedDate
-        workOrderData.scheduled
-      }`,
+    const CombinedScheduledDate = moment.utc(
+      workOrderData.scheduled,
       'YYYY-MM-DD',
     );
-
-    // const utcScheduledDate = CombinedScheduledDate.utcOffset(0);
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
 
     const CombinedScheduledTime = moment(
@@ -243,7 +238,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
 
     const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.format('HH:mm');
+    const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
 
     try {
       const createWorkOrderData = {
@@ -295,13 +290,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
         extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
+        uuid_id: uuid,
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
         browse_type: workOrderData?.browse_type,
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
+      console.log(res, 'linetrtetr');
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -399,17 +395,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return typeObj?.status;
   };
 
-  const getTechniciansList = React.useCallback(async ids => {
+  const getTechniciansList = React.useCallback(async () => {
     let techItems = [];
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
       const network = await InternetConnectionCheck();
-      const res = await getTechnicianAync();
-
+      let res = await getTechnicianAync();
       if (network) {
-        techItems = res?.data?.filter(item => ids.includes(item?.id));
+        techItems = res?.data?.filter(item => item.id === techCode);
       } else {
-        techItems = res?.filter(item => ids.includes(item?.id));
+        techItems = res?.filter(item => item.id === techCode);
       }
+      setWorkOrderData({...workOrderData, technician_code: []});
 
       const technicianNames = techItems.map(item => item.name).join(', ');
       setTechnicianName(technicianNames);
@@ -418,7 +415,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         ...prevState,
         technician_Err: false,
       }));
-
+      setWorkOrderData({...workOrderData, technician_code: Techids});
       return Techids;
     } catch (error) {
       console.error('Error fetching technicians:', error);
@@ -523,10 +520,9 @@ WHERE wo.work_order_id = ?`,
                 const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
 
-                const parsedTime = moment(
-                  workOrderDetails.scheduled_time,
-                  'HH:mm:ssZ',
-                );
+                const parsedTime = moment
+                  .utc(workOrderDetails.scheduled_time, 'HH:mm:ssZ')
+                  .local();
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
@@ -556,9 +552,10 @@ WHERE wo.work_order_id = ?`,
                       ? ''
                       : workOrderDetails.reason,
                   work_order_additional_fields: updatedFields,
-                  scheduled: moment(workOrderDetails?.scheduled).format(
-                    'YYYY-MM-DD',
-                  ),
+                  scheduled: moment
+                    .utc(workOrderDetails?.scheduled)
+                    .local()
+                    .format('YYYY-MM-DD'),
                   scheduled_time: formattedTime,
                   contact_id:
                     workOrderDetails.contact_id > 0
@@ -926,6 +923,8 @@ WHERE wo.work_order_id = ?`,
 
   React.useEffect(() => {
     const fetchData = async () => {
+      const create_contact = await getUserFromStorageAsync('create_contact');
+      setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
 
@@ -939,6 +938,7 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+    getTechniciansList();
     return () => {
       // This function is called when the component unmounts or re-renders
       previousDate = new Date();
@@ -1767,31 +1767,32 @@ WHERE wo.work_order_id = ?`,
                             </View> */}
                           </View>
                         </TouchableOpacity>
-
-                        <View style={CreateWoUiStyles?.contactPlus}>
-                          {CustomerId ? (
-                            <View>
-                              <TouchableOpacity
-                                onPress={handleCustomerContacts}>
-                                <Image
-                                  source={ADD_MAIN}
-                                  style={{
-                                    height: increaseIconSize(
-                                      IconSizes.VERYSMALL,
-                                      iconSize,
-                                    ),
-                                    width: increaseIconSize(
-                                      IconSizes.VERYSMALL,
-                                      iconSize,
-                                    ),
-                                  }}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ) : (
-                            ''
-                          )}
-                        </View>
+                        {createCnctenable === true && (
+                          <View style={CreateWoUiStyles?.contactPlus}>
+                            {CustomerId ? (
+                              <View>
+                                <TouchableOpacity
+                                  onPress={handleCustomerContacts}>
+                                  <Image
+                                    source={ADD_MAIN}
+                                    style={{
+                                      height: increaseIconSize(
+                                        IconSizes.VERYSMALL,
+                                        iconSize,
+                                      ),
+                                      width: increaseIconSize(
+                                        IconSizes.VERYSMALL,
+                                        iconSize,
+                                      ),
+                                    }}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ) : (
+                              ''
+                            )}
+                          </View>
+                        )}
                       </View>
                     </View>
                     <View></View>

@@ -17,6 +17,7 @@ import {
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
+  saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -46,11 +47,10 @@ import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/W
 import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {EventRegister} from 'react-native-event-listeners';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
-import {BottomTabValues, TWILIO_TOKEN} from '../../utils/constants';
-import {firebase} from '@react-native-firebase/messaging';
+import {BottomTabValues} from '../../utils/constants';
+// import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -80,158 +80,21 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
-    deleteNoteOffline('81ff508124498938612025131155');
-    DeleteOfflineCreatedWorkflow();
   }, [route]);
-
-  const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
-          [],
-          async (_, {rows}) => {
-            const data = await rows.raw();
-
-            for (let transData of data) {
-              let requestUrl = transData?.request_uri;
-              let clientId = transData?.client_id;
-              let transaction_data;
-
-              if (transData?.transaction_data) {
-                let json;
-                try {
-                  json = JSON.parse(transData?.transaction_data);
-                } catch (error) {
-                  continue; // Skip this iteration
-                }
-
-                if (json?.data?.workorder_id === sono) {
-                  let UpdatedData = json?.data?.workflows.filter(
-                    (item, index) => {
-                      item.workflow_id !== workflow_id;
-                    },
-                  );
-
-                  transaction_data = JSON.stringify();
-
-                  // await updatedTransactionListForDependentEndPoint(
-                  //   requestUrl,
-                  //   clientId,
-                  //   transaction_data,
-                  // );
-                } else {
-                  continue; // Skip this iteration
-                }
-              } else {
-              }
-            }
-
-            resolve(data); // Resolve the Promise with the data if needed
-          },
-          (_, error) => {
-            console.error('SQL Execution Error:', error);
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
-  const deleteNoteOffline = async noteId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_sync = 0 `,
-          [],
-          async (_, {rows}) => {
-            const data = await rows.raw();
-
-            const updatePromises = []; // Store promises for updates
-            for (let transData of data) {
-              if (transData?.table?.table_name) {
-              }
-              if (
-                transData?.client_id === noteId &&
-                !transData?.request_uri?.includes(noteId)
-              ) {
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              } else if (transData?.request_uri?.includes(noteId)) {
-                await DeleteTransaction(transData?.client_id);
-                await DeleteNotesFromDb(noteId);
-              } else {
-                continue;
-              }
-            }
-
-            try {
-              // Wait for all update operations to complete
-              await Promise.all(updatePromises);
-              resolve(data);
-            } catch (error) {
-              reject(error);
-            }
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
-  const DeleteNotesFromDb = noteId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM note WHERE note_id = ?', // SQL query to delete a note by its ID
-          [noteId], // Replace the placeholder with the actual noteId
-          async (innertx, results) => {
-            if (results && results.rowsAffected > 0) {
-              resolve(true); // Successfully deleted
-            } else {
-              resolve(false); // No rows were deleted (note might not exist)
-            }
-          },
-          error => {
-            reject(error); // Reject the promise if there is an error
-          },
-        );
-      });
-    });
-  };
-
-  const DeleteTransaction = clientId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `DELETE FROM Transactions
-           WHERE server_sync = 0 
-             AND client_id = ?`,
-          [clientId],
-          (tx, result) => {
-            resolve(result.rowsAffected);
-          },
-          (tx, error) => {
-            console.error('Error deleting records:', error.message);
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
   const selectUUID = () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM note',
-          // 'SELECT * FROM note',
+          // 'SELECT * FROM equipment',
+          // 'SELECT * FROM recent_view',
           [],
           (_, {rows}) => {
             const data = rows.raw();
+
             resolve(data);
           },
           (_, error) => {
@@ -289,26 +152,38 @@ const Workorder = ({navigation, route}) => {
 
   const yourBackgroundTask = async item => {
     try {
-      await item?.map(async workOrder => {
-        const res = await workorderListAsync(workOrder);
+      const res = await workorderListAsync(item);
+      // const parseData = JSON.parse(res);
+      await insertOrReplaceBulkObjects(res?.data);
 
-        // const parseData = JSON.parse(res);
-        // console.log(parseData, 'parseData');
-        await insertOrReplaceBulkObjects(res?.data);
-      });
       // if (item.length > 0) {
       //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
       // }
-      await fetchAndStoreDeviceDetails(item);
+      //await fetchAndStoreDeviceDetails(item);
     } catch (error) {}
   };
 
   const startBackgroundTask = async () => {
     // await yourBackgroundTask(item);
     const res = await workorderListAsync();
+
+    const timestamp = Date.now();
+
+    const formattedLoginDate = moment(timestamp)
+      .utc() // Convert to UTC
+      .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
+
+    await saveUserInLocalStorageAsync(
+      formattedLoginDate,
+      Strings.FORMATTEDLOGINDATE,
+    );
     // const parseData = res;
     await insertOrReplaceBulkObjects(res?.data);
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
+    await saveLoginTimeStampAsync(
+      formattedLoginDate,
+      Strings.FORMATTEDLOGINDATE,
+    );
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
@@ -351,7 +226,6 @@ const Workorder = ({navigation, route}) => {
 
         // const parseData = JSON.parse(res);
         // const item = parseData;
-        // console.log(item, 'lineakjsdh');
         let workorder = [];
         res?.data.map(async workOrder => {
           workorder.push(workOrder?.id);
@@ -456,6 +330,35 @@ const Workorder = ({navigation, route}) => {
     return formattedDate;
   };
 
+  const getWorkOrderIdsByTechnicianCode = async technicianCode => {
+    const sql = `SELECT work_order_id FROM assignment WHERE technician_code = ?`;
+
+    return new Promise((resolve, reject) => {
+      try {
+        db.transaction(tx => {
+          tx.executeSql(
+            sql,
+            [technicianCode], // Passing the technician code as a parameter
+            (tx, result) => {
+              const workOrderIds = [];
+              for (let i = 0; i < result.rows.length; i++) {
+                workOrderIds.push(result.rows.item(i).work_order_id);
+              }
+              resolve(workOrderIds); // Resolving the workorder_ids array
+            },
+            (tx, error) => {
+              console.error('Error executing SQL:', error);
+              reject(error); // Rejecting if there's an error
+            },
+          );
+        });
+      } catch (error) {
+        console.error('Error fetching data from database:', error);
+        reject(error); // Rejecting if there's an exception
+      }
+    });
+  };
+
   const onRefresh = async (startDate, endDate) => {
     setisRefreshing(true);
     try {
@@ -466,57 +369,50 @@ const Workorder = ({navigation, route}) => {
       const newLoginDate = getUTCDate();
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
 
-      if (LoginDate !== newLoginDate) {
-        isFirstLoad.current = true;
-        const refreshWores = await refreshWorkOrdersAsync(
-          TechId,
-          newLoginDate,
-          0,
-        );
-        console.log(refreshWores, 'sudheer');
+      isFirstLoad.current = true;
+      const res = await initialworkorderListAsync();
+      await saveUserInLocalStorageAsync(1, 'DownloadCount');
 
-        await saveUserInLocalStorageAsync(
-          newLoginDate,
-          Strings.FORMATTEDLOGINDATE,
-        );
-        await insertOrReplaceBulkObjects(refreshWores);
+      // const parseData = JSON.parse(res);
+      // const item = parseData;
+      let totaLworkorder = [];
+      res?.data.map(workOrder => {
+        totaLworkorder.push(workOrder?.id);
+      });
+      let updatedWorkorders = [];
+      // Assuming `technicianCode` is already defined
+      await getWorkOrderIdsByTechnicianCode(TechId)
+        .then(workOrderIds => {
+          // Remove common workorder_ids from totaLworkorder
+          updatedWorkorders = totaLworkorder.filter(
+            id => !workOrderIds.includes(id),
+          );
 
-        const Wores = await fetchWoList(TechId, newLoginDate);
-        console.log(Wores, 'lineaksd');
-        if (
-          Array.isArray(Wores.WorkOrderList) &&
-          Wores.WorkOrderList.length > 0
-        ) {
-          setWorkOrderList(Wores.WorkOrderList);
-          await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        } else {
-          setWorkOrderList([]);
-        }
+          // updatedWorkorders will now contain the workorder_ids excluding those present in workOrderIds
+        })
+        .catch(error => {
+          console.error('Error:', error);
+        });
 
-        // Update the filter data
-        setWoListforFilter(Wores);
-      } else {
-        // Alert.alert('Nochande');
-        // isFirstLoad.current = true;
-        // const refreshWores = await refreshWorkOrdersAsync(TechId, LoginDate);
-        // await saveUserInLocalStorageAsync(
-        //   LoginDate,
-        //   Strings.FORMATTEDLOGINDATE,
-        // );
-        // await insertOrReplaceBulkObjects(refreshWores);
-        // const Wores = await fetchWoList(TechId, LoginDate);
-        // if (
-        //   Array.isArray(Wores.WorkOrderList) &&
-        //   Wores.WorkOrderList.length > 0
-        // ) {
-        //   setWorkOrderList(Wores.WorkOrderList);
-        //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        // } else {
-        setWorkOrderList([]);
-        // }
-        // Update the filter data
-        // setWoListforFilter(Wores);
-      }
+      setWorkOrderList(res?.data);
+      setLoading(false);
+      // startBackgroundTask(updatedWorkorders);
+      updatedWorkorders.map(async workOrder => {
+        await yourBackgroundTask(Number(workOrder));
+      });
+
+      // if (
+      //   Array.isArray(Wores.WorkOrderList) &&
+      //   Wores.WorkOrderList.length > 0
+      // ) {
+      //   setWorkOrderList(Wores.WorkOrderList);
+      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      // } else {
+      //   setWorkOrderList([]);
+      // }
+
+      // // Update the filter data
+      // setWoListforFilter(Wores);
     } catch (error) {
     } finally {
       setisRefreshing(false);

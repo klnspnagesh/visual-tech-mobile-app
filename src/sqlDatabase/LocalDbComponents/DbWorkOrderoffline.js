@@ -341,11 +341,10 @@ export const getwoAttachmentDetails = async work_order_id => {
 // }
 
 function formatDate(date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-  const day = String(date.getDate()).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${year}-${month}-${day}`;
-  // return `${month}-${day}-${year}`;
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are 0-indexed, using UTC
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const year = date.getUTCFullYear();
+  return `${year}-${month}-${day}`; // Returns date in UTC format (YYYY-MM-DD)
 }
 
 export async function fetchWoListBasedOnTech(techcode) {
@@ -397,31 +396,37 @@ const getDateRange = tech_date => {
       break;
     case 'today and future':
       startDate = formatDate(today);
+      // Setting 1 year ahead in UTC format
       endDate = formatDate(
-        new Date(today.setFullYear(today.getFullYear() + 1)),
-      ); // 1 year ahead
+        new Date(today.setUTCFullYear(today.getUTCFullYear() + 1)),
+      );
       break;
     case 'today and tomorrow':
       startDate = formatDate(today);
-      endDate = formatDate(new Date(today.setDate(today.getDate() + 1)));
+      // Setting 1 day ahead in UTC format
+      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 1)));
       break;
     case 'today and next call':
       startDate = formatDate(today);
-      endDate = formatDate(new Date(today.setDate(today.getDate() + 1))); // Tomorrow
+      // Setting 1 day ahead in UTC format (Tomorrow)
+      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 1)));
       break;
     case 'today and next two upcoming calls':
       startDate = formatDate(today);
-      endDate = formatDate(new Date(today.setDate(today.getDate() + 2))); // +2 days
+      // Setting 2 days ahead in UTC format
+      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 2)));
       break;
     case 'today and next three upcoming calls':
       startDate = formatDate(today);
-      endDate = formatDate(new Date(today.setDate(today.getDate() + 3))); // +3 days
+      // Setting 3 days ahead in UTC format
+      endDate = formatDate(new Date(today.setUTCDate(today.getUTCDate() + 3)));
       break;
     default:
       startDate = formatDate(new Date(tech_date));
+      // Setting 1 day ahead in UTC format
       endDate = formatDate(
         new Date(
-          new Date(tech_date).setDate(new Date(tech_date).getDate() + 1),
+          new Date(tech_date).setUTCDate(new Date(tech_date).getUTCDate() + 1),
         ),
       );
       break;

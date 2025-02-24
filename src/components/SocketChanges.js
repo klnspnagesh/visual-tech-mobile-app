@@ -3,7 +3,7 @@ import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
-import Toast from 'react-native-toast-message';
+// import Toast from 'react-native-toast-message';
 
 export const SocketChangesFunction = async data => {
   let tableData = [];
@@ -13,11 +13,11 @@ export const SocketChangesFunction = async data => {
   if (data.tableName !== 'attachment') {
     const socketData = await insertOrReplaceBulkObjects(data);
     if (socketData === true) {
-      Toast.show({
-        type: 'success',
-        text1: 'New data available. Refresh the app.',
-        props: {style: {backgroundColor: 'green'}},
-      });
+      // Toast.show({
+      //   type: 'success',
+      //   text1: 'New data available. Refresh the app.',
+      //   props: {style: {backgroundColor: 'green'}},
+      // });
     }
   } else {
     let attachments = data.objects;

@@ -30,43 +30,48 @@ const CheckPermissions = callback => {
       Alert.alert(
         'Error',
         'Permission to access hardware was blocked, please grant manually',
+        [
+          {
+            text: 'OK',
+            onPress: () =>
+              openSettings().catch(() => console.warn('cannot open settings')),
+          },
+        ],
       );
-    } else {
-      if (
-        statuses[CAMERA] === RESULTS.DENIED &&
-        statuses[AUDIO] === RESULTS.DENIED
-      ) {
-        requestMultiple(
-          Platform.OS === 'ios' ? iosPermissions : androidPermissions,
-        ).then(newStatuses => {
-          if (
-            newStatuses[CAMERA] === RESULTS.GRANTED &&
-            newStatuses[AUDIO] === RESULTS.GRANTED
-          ) {
+    } else if (
+      statuses[CAMERA] === RESULTS.DENIED &&
+      statuses[AUDIO] === RESULTS.DENIED
+    ) {
+      requestMultiple(
+        Platform.OS === 'ios' ? iosPermissions : androidPermissions,
+      ).then(newStatuses => {
+        if (
+          newStatuses[CAMERA] === RESULTS.GRANTED &&
+          newStatuses[AUDIO] === RESULTS.GRANTED
+        ) {
+          callback && callback();
+        } else {
+          Alert.alert('Error', 'One of the permissions was not granted');
+        }
+      });
+    } else if (
+      statuses[CAMERA] === RESULTS.DENIED ||
+      statuses[AUDIO] === RESULTS.DENIED
+    ) {
+      request(statuses[CAMERA] === RESULTS.DENIED ? CAMERA : AUDIO).then(
+        result => {
+          if (result === RESULTS.GRANTED) {
             callback && callback();
           } else {
-            Alert.alert('Error', 'One of the permissions was not granted');
+            Alert.alert('Error', 'Permission not granted');
           }
-        });
-      } else if (
-        statuses[CAMERA] === RESULTS.DENIED ||
-        statuses[AUDIO] === RESULTS.DENIED
-      ) {
-        request(statuses[CAMERA] === RESULTS.DENIED ? CAMERA : AUDIO).then(
-          result => {
-            if (result === RESULTS.GRANTED) {
-              callback && callback();
-            } else {
-              Alert.alert('Error', 'Permission not granted');
-            }
-          },
-        );
-      } else if (
-        statuses[CAMERA] === RESULTS.GRANTED ||
-        statuses[AUDIO] === RESULTS.GRANTED
-      ) {
-        callback && callback();
-      }
+        },
+      );
+    } else if (
+      statuses[CAMERA] === RESULTS.GRANTED ||
+      statuses[AUDIO] === RESULTS.GRANTED
+    ) {
+      callback && callback();
     }
   });
 };

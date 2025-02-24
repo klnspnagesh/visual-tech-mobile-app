@@ -1,36 +1,51 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-
 buildscript {
     ext {
-        buildToolsVersion = "33.0.0"
-        minSdkVersion = 23
-        compileSdkVersion = 33
-        targetSdkVersion = 33
-
-        // We use NDK 23 which has both M1 support and is the side-by-side NDK version from AGP.
-        ndkVersion = "23.1.7779620"
+        buildToolsVersion = "35.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 35
+        targetSdkVersion = 34
+        ndkVersion = "26.1.10909125"
+        kotlinVersion = "1.9.24"
     }
     repositories {
         google()
         mavenCentral()
-         maven { url "https://artifactory.img.ly/artifactory/imgly" }
+
+        // Required for img.ly
+        maven { url "https://artifactory.img.ly/artifactory/imgly" }
+
+        // Required for react-native-background-fetch
+        maven { url "https://transistorsoft.github.io/maven" }
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:7.3.1")
+        classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.10"
-        classpath 'ly.img.android.sdk:plugin:10.4.1'
-        classpath 'com.google.gms:google-services:4.3.15'
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        
+        // Img.ly SDK plugin
+        classpath("ly.img.android.sdk:plugin:10.4.1")
+
+        // Google Services plugin for Firebase
+        // classpath("com.google.gms:google-services:4.3.15")
     }
-    allprojects {
-    repositories {
-        maven { url 'https://artifactory.img.ly/artifactory/imgly' }
-          maven {
-          // react-native-background-fetch
-        url("${project(':react-native-background-fetch').projectDir}/libs")
-      }
-    }
-}
-  
 }
 
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+
+        // Required for img.ly
+        maven { url "https://artifactory.img.ly/artifactory/imgly" }
+
+        // Required for react-native-background-fetch
+        maven { url "https://transistorsoft.github.io/maven" }
+
+        // Local libs (if needed for background-fetch)
+        maven {
+            url("${project(':react-native-background-fetch').projectDir}/libs")
+        }
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

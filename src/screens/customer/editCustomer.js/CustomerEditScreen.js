@@ -447,7 +447,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                   style={styles.addImageStyle(iconSize)}
                 />
 
-                <Text style={styles.addTextStyles(fontSize)}>Contacts</Text>
+                <Text style={styles.addTextStyles(fontSize)}>Contacts:</Text>
+                <View style={styles.MarginProp}>
+                  <Text style={styles.StarMandate}> *</Text>
+                </View>
               </View>
             </TouchableOpacity>
           </View>
@@ -461,12 +464,17 @@ const CustomerEditScreen = ({route, navigation}) => {
                       <View>
                         <View style={styles.cardInnerView}>
                           <View style={styles.cardFlexRow}>
-                            <View style={styles.UserIconView}>
+                            <TouchableOpacity
+                              style={styles.UserIconView}
+                              onPress={() => {
+                                setEditContactModal(!editContactModal);
+                                handleEditDetails(data);
+                              }}>
                               <Image
                                 source={require('../../../assets/Images/ChatUser.png')}
                                 style={WoDetailsStyles.contactImgView}
                               />
-                            </View>
+                            </TouchableOpacity>
                             <View style={styles.textsView}>
                               <Text
                                 style={CreateWoUiStyles.headingTextNAME(
@@ -489,18 +497,23 @@ const CustomerEditScreen = ({route, navigation}) => {
                               </Text>
                             </View>
                           </View>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setEditContactModal(!editContactModal);
-                              handleEditDetails(data);
+                          <View
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              flexDirection: 'row',
                             }}>
-                            <Icon
-                              name={'pencil'}
-                              size={IconSizes.SMALL}
-                              color={Colors.shadow}
-                              style={WoDetailsStyles.pencilIconView}
+                            <Image
+                              resizeMode="contain"
+                              source={require('../../../assets/Images/Callimg.png')}
+                              style={styles.callimageStyle(iconSize)}
                             />
-                          </TouchableOpacity>
+                            <Image
+                              resizeMode="contain"
+                              source={require('../../../assets/Images/Chatbubbleimg.png')}
+                              style={styles.chatbubbleImageStyle(iconSize)}
+                            />
+                          </View>
                         </View>
                       </View>
                     </View>
@@ -516,8 +529,11 @@ const CustomerEditScreen = ({route, navigation}) => {
                 style={styles.addImageStyle(iconSize)}
               />
               <Text style={styles.addTextStyles(fontSize)}>
-                Additional Fields
+                Additional Fields:
               </Text>
+              <View style={styles.MarginProp}>
+                <Text style={styles.StarMandate}> *</Text>
+              </View>
             </View>
           </TouchableOpacity>
           <FlatList
@@ -583,7 +599,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
@@ -656,5 +672,25 @@ const styles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
     // backgroundColor: 'red',
+  }),
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
+  },
+  chatbubbleImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'black',
+  }),
+  callimageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    tintColor: 'black',
+    marginTop: 2,
+    marginRight: 10,
+    // marginBottom: 2,
   }),
 });

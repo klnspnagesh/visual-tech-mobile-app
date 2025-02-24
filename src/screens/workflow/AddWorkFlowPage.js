@@ -87,7 +87,6 @@ import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
-import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 import NotesStyles from '../notes/notesStyles';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
@@ -448,8 +447,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //       workFlowArr.push(workflowObj); // Add to workFlowArr
   //     }),
   //   );
-
-  //   console.log(selectedWorkflows,"lkjhy8uihgftyuh908765")
 
   //   const Today = new Date();
 
@@ -870,7 +867,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           uuidNo,
           isConnected,
         );
-        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono);
+        const resDelete = await DeleteOfflineCreatedWorkflow(
+          workflow_id,
+          sono,
+          work_order_workflow_id,
+        );
 
         const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
           work_order_workflow_id,

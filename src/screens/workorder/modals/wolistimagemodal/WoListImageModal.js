@@ -48,7 +48,6 @@ import {
 } from '../../../../utils/constants';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
-import FastImage from 'react-native-fast-image';
 import NetInfo from '@react-native-community/netinfo';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
@@ -72,7 +71,6 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
-  console.log(activeObject, workOrderAttachments, 'linejashdg');
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -427,9 +425,9 @@ export const WoListImageModal = ({
                               // Therefore, we'll feed the zoomable view the 300x150 size.
                               contentWidth={310}
                               contentHeight={500}>
-                              <FastImage
+                              <Image
                                 source={{
-                                  priority: FastImage.priority.normal,
+                                  // priority: FastImage.priority.normal,
                                   // uri: activeObject?.original_file_path?.includes(
                                   //   'storage',
                                   // )
