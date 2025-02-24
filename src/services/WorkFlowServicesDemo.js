@@ -9,7 +9,7 @@ export const addWorkflowSummaryFromUuid = async (
   token,
   sono,
   selOptions,
-  uuid
+  uuid,
 ) => {
   let mobileTranslog;
   let workflowData = [];
@@ -21,7 +21,7 @@ export const addWorkflowSummaryFromUuid = async (
 
     // 2. Insert transaction log
     const createdDate = new Date().toISOString();
-    const transactionId =  insertMobileTransLog(
+    const transactionId = insertMobileTransLog(
       body.device_local_db_id,
       body.device_id,
       body.action,
@@ -36,13 +36,13 @@ export const addWorkflowSummaryFromUuid = async (
     // 3. Update transaction log record_id with workflow IDs
     if (transactionId) {
       const workflowIds = workflowData.map(wf => wf.workflow_id).join(',');
-       updateMobileTransLog(transactionId, workflowIds);
+      updateMobileTransLog(transactionId, workflowIds);
     } else {
       throw new Error('Transaction log creation failed.');
     }
 
     // 4. Insert UUID entry
-    uuidResponse =  insertUUIDEntry(
+    uuidResponse = insertUUIDEntry(
       token.sponsor,
       uuid,
       createdDate,
@@ -63,23 +63,31 @@ export const addWorkflowSummaryFromUuid = async (
 };
 
 const generateUuid = async () => {
+  // Retrieve the current date and time components
   const now = new Date();
   const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+  const month = now.getMonth() + 1; // Note: Month is zero-indexed in JavaScript.
   const day = now.getDate();
   const hours = now.getHours();
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
-  // const milliseconds = now.getMilliseconds();
-  let res = await DeviceInfo.getUniqueId();
-  // UUID format: device id, dd-mm-yy, hr-min-sec
-  if (Platform.OS === 'ios') {
-    res = res.replace(/-/g, '');
-  }
-  return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
+  const milliseconds = now.getMilliseconds();
 
-  // const baseUuid = uuidv4();
-  // return `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
+  // Get the device unique ID
+  let deviceId = await DeviceInfo.getUniqueId();
+  if (Platform.OS === 'ios') {
+    // Remove dashes from the iOS device ID if present
+    deviceId = deviceId.replace(/-/g, '');
+  }
+
+  // Generate a base UUID using uuidv4 (ensuring a new UUID on every call)
+  const baseUuid = uuidv4();
+  console.log(
+    `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`,
+    'UUID',
+  );
+  // Combine the device id, timestamp, and generated UUID to create a unique identifier.
+  return `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };
 
 async function addWorkflow(data, token, uuid, sono) {
@@ -108,11 +116,12 @@ async function addWorkflow(data, token, uuid, sono) {
       const stepEntries = await Promise.all(
         steps.map(async step => {
           let uuid_workflowstepresults;
-          do {
-            uuid_workflowstepresults = await generateUuid();
-          } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
+          uuid_workflowstepresults = await generateUuid();
+          // do {
+          //   uuid_workflowstepresults = await generateUuid();
+          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
 
-          uuidSet.add(uuid_workflowstepresults);
+          // uuidSet.add(uuid_workflowstepresults);
 
           // const uuid_workflowstepresults = await generateUuid();
           // const uuid_workflowstepresults = await generateUuid();
@@ -285,44 +294,91 @@ function getWorkflowSteps(workflow_id) {
   });
 }
 
+// function insertSteps(stepEntries) {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(
+//       tx => {
+//         stepEntries.forEach(step => {
+//           tx.executeSql(
+//             `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId , uuid_id)
+//                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
+//             [
+//               step.sponsor_id,
+//               step.work_order_id,
+//               step.workflow_step_id,
+//               step.content_note,
+//               step.workflow_id,
+//               step.line_number,
+//               step.work_order_workflow_id,
+//               step.created_by,
+//               step.modified_by,
+//               step.created_date,
+//               step.modified_date,
+//               step.step_complete,
+//               step.work_order_workflow_step_id,
+//               false,
+//               step?.uuid_id,
+//             ],
+//             (_, result) => {},
+//             (_, error) => {
+//               return false; // Stops further execution of this specific query on failure
+//             },
+//           );
+//         });
+//       },
+//       error => {
+//         reject(error);
+//       },
+//       () => {
+//         resolve();
+//       },
+//     );
+//   });
+// }
 function insertSteps(stepEntries) {
   return new Promise((resolve, reject) => {
+    if (!stepEntries || stepEntries.length === 0) {
+      return resolve(); // No entries to insert
+    }
+
     db.transaction(
       tx => {
-        stepEntries.forEach(step => {
-          tx.executeSql(
-            `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId , uuid_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
-            [
-              step.sponsor_id,
-              step.work_order_id,
-              step.workflow_step_id,
-              step.content_note,
-              step.workflow_id,
-              step.line_number,
-              step.work_order_workflow_id,
-              step.created_by,
-              step.modified_by,
-              step.created_date,
-              step.modified_date,
-              step.step_complete,
-              step.work_order_workflow_step_id,
-              false,
-              step?.uuid_id,
-            ],
-            (_, result) => {},
-            (_, error) => {
-              return false; // Stops further execution of this specific query on failure
-            },
-          );
-        });
+        const placeholders = stepEntries
+          .map(() => `(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`)
+          .join(', '); // Create batch placeholders
+
+        const values = stepEntries.flatMap(step => [
+          step.sponsor_id,
+          step.work_order_id,
+          step.workflow_step_id,
+          step.content_note,
+          step.workflow_id,
+          step.line_number,
+          step.work_order_workflow_id,
+          step.created_by,
+          step.modified_by,
+          step.created_date,
+          step.modified_date,
+          step.step_complete,
+          step.work_order_workflow_step_id,
+          false,
+          step?.uuid_id,
+        ]);
+
+        tx.executeSql(
+          `INSERT INTO work_order_workflow_step 
+          (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
+          work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
+          work_order_workflow_step_id, exchangeId , uuid_id) VALUES ${placeholders}`,
+          values,
+          (_, result) => resolve(result),
+          (_, error) => {
+            reject(error);
+            return false;
+          },
+        );
       },
-      error => {
-        reject(error);
-      },
-      () => {
-        resolve();
-      },
+      error => reject(error),
     );
   });
 }

@@ -44,7 +44,7 @@ import TextManagerModal from './TextManagerModal';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+// import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -364,7 +364,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 13-02-2025 V1 Final
+                    App Version : 21-02-2025 V3
                   </Text>
                 </View>
               </View>

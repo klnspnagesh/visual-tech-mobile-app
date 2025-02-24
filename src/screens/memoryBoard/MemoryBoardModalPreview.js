@@ -43,6 +43,7 @@ import CustomIcon from '../../components/atoms/CustomIcon';
 import {
   addMemoryBoardNoteAsync,
   deleteMemoryBoardNoteAsync,
+  UpdateTransactionsForDelete,
 } from '../../services/MemoryBoardNoteService';
 
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -51,6 +52,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import CustomText from '../../components/atoms/CustomText';
 import {generateUuidGlobal} from '../../services/Uuid';
+import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -81,6 +83,7 @@ const MemoryBoardModalPreview = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [loading, setLoading] = React.useState(false);
+  const IsConnected = useIsConnected();
 
   const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
     note: preview?.note ? preview?.note : memoryBoardNote?.note,
@@ -196,12 +199,18 @@ const MemoryBoardModalPreview = ({
   //   [ModalVisible, removeItem],
   // );
 
-  const handlePress = React.useCallback(async (woId, recentViewId) => {
+  const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     try {
       let res = await findAndRemoveIfExists(woId, recentViewId);
 
       if (res) {
-        let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId);
+        let apiRes = await deleteMemoryBoardNoteAsync(
+          woId,
+          recentViewId,
+          IsConnected,
+          uuidNo,
+        );
+        let res1 = await UpdateTransactionsForDelete(recentViewId);
 
         setIsInMemoryBoardState;
 
@@ -232,8 +241,6 @@ const MemoryBoardModalPreview = ({
         work_order_id: Math.trunc(memoryBoardNote?.work_order_id),
         recent_view_id: Math.trunc(memoryBoardNote?.recent_view_id),
       };
-      console.log(EditInpObj, 'oiuygfvhjghv0987654');
-      console.log(uuidNo, 'oiuygfvhjghv0987654');
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);
 
@@ -349,7 +356,8 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={() =>
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
                           handlePress(
                             // 10,
                             preview?.work_order_id
@@ -359,8 +367,10 @@ const MemoryBoardModalPreview = ({
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                          )
-                        }
+
+                            uuidNo,
+                          );
+                        }}
                         style={styles.secondbtn3}>
                         <View
                           style={{
@@ -461,7 +471,6 @@ const MemoryBoardModalPreview = ({
                           disabled={loading}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
-                            console.log(uuidNo, 'checkgenerated999t');
                             editmbnote(memoryBoardNote, uuidNo);
                           }}>
                           {loading ? (
@@ -575,7 +584,8 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={() =>
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps.sono
                               ? mBoardProps.sono
@@ -584,8 +594,10 @@ const MemoryBoardModalPreview = ({
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                          )
-                        }
+
+                            uuidNo,
+                          );
+                        }}
                         style={styles.secondbtn3}>
                         <View
                           style={{
@@ -785,14 +797,16 @@ const MemoryBoardModalPreview = ({
                   <View style={{flex: 1}}>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={() =>
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps?.sono,
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                          )
-                        }
+                            uuidNo,
+                          );
+                        }}
                         style={styles.secondbtn3}>
                         <View style={{flexDirection: 'row'}}>
                           <Image
@@ -993,7 +1007,8 @@ const MemoryBoardModalPreview = ({
                   <View>
                     <View style={styles.removebtnView}>
                       <TouchableOpacity
-                        onPress={() =>
+                        onPress={async () => {
+                          const uuidNo = await generateUuidGlobal();
                           handlePress(
                             mBoardProps?.sono
                               ? mBoardProps?.sono
@@ -1001,8 +1016,9 @@ const MemoryBoardModalPreview = ({
                             preview?.recent_view_id
                               ? preview?.recent_view_id
                               : memoryBoardNote?.recent_view_id,
-                          )
-                        }
+                            uuidNo,
+                          );
+                        }}
                         style={styles.secondbtn3}>
                         <View style={{flexDirection: 'row'}}>
                           <Image

@@ -448,7 +448,6 @@ const AddEditNoteNewModal = ({
         //   notesTagsTypes.work_order_step, //company
         //   requestBody,
         // );
-        console.log('else offline part');
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
           noteId,

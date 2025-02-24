@@ -1,47 +1,37 @@
+const path = require('path');
+const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+const defaultConfig = getDefaultConfig(__dirname);
+
 /**
- * Metro configuration for React Native
-//  * https://github.com/facebook/react-native
-//  *
-//  * @format
-//  */
+ * Metro configuration
+ * https://facebook.github.io/metro/docs/configuration
+ *
+ * @type {import('metro-config').MetroConfig}
+ */
 
-// module.exports = {
-//   transformer: {
-//     getTransformOptions: async () => ({
-//       transform: {
-//         experimentalImportSupport: false,
-//         inlineRequires: true,
-//       },
-//     }),
-//   },
-// };
-const { getDefaultConfig } = require('metro-config');
-
-module.exports = (async () => {
-  const defaultConfig = await getDefaultConfig();
-
-  return {
-    transformer: {
-      getTransformOptions: async () => ({
-        transform: {
-          experimentalImportSupport: false,
-          inlineRequires: true,
-        },
-      }),
-      // Add custom minifierConfig to preserve class names and function names
-      minifierConfig: {
-        keep_classnames: true, // Preserve class names
-        keep_fnames: true,     // Preserve function names
-        mangle: {
-          keep_classnames: true,
-          keep_fnames: true,
-        },
+const config = {
+  transformer: {
+    getTransformOptions: async () => ({
+      transform: {
+        experimentalImportSupport: false, // Disabling experimental import support
+        inlineRequires: true, // Enabling inline requires for faster startup
+      },
+    }),
+    minifierConfig: {
+      keep_classnames: true, // Preserve class names during minification
+      keep_fnames: true, // Preserve function names during minification
+      mangle: {
+        keep_classnames: true,
+        keep_fnames: true,
       },
     },
-    resolver: {
-      assetExts: [...defaultConfig.resolver.assetExts],
-      sourceExts: [...defaultConfig.resolver.sourceExts],
-    },
-  };
-})();
+  },
+  resolver: {
+    // Add custom extensions to handle custom file types
+    assetExts: [...defaultConfig.resolver.assetExts],
+    sourceExts: [...defaultConfig.resolver.sourceExts], // Make sure to include any custom extensions (e.g., .ts, .tsx)
+  },
+  resetCache: true,
+};
 
+module.exports = mergeConfig(defaultConfig, config);

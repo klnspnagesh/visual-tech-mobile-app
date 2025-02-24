@@ -62,6 +62,8 @@ import {
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import 'react-native-get-random-values';
+
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
 // import WoListImages from './woListImages';
@@ -215,27 +217,36 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(item?.tags);
   }, [item?.id, item?.tags]);
 
+  const convertUtcToLocalDate = utcDate => {
+    const utcMoment = moment.utc(utcDate);
+    const localMoment = utcMoment.local();
+    return localMoment.format('MM/DD/YYYY');
+  };
+
   const shareOptionModalFun = async item => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
       const Company = await getUserFromStorageAsync('companyId');
+
       const secretKeyforPin = '1234';
+
+      // Encrypting the password
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
         secretKeyforPin,
       ).toString();
 
+      // Encoding to make the string URL-safe
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
-      const Url =
-        AZURE_SHAREURL +
-        `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      // Generating the shareable URL
+      const Url = `${AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
-      setShareURL(Url);
+      http: setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.log(error, 'ajfjsdklfjslkdfjklsdf');
+      console.error('Error in shareOptionModalFun:', error);
     }
   };
 
@@ -393,10 +404,9 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                    text={moment(
-                      item?.Technician[0]?.scheduled_time,
-                      'HH:mm:ss',
-                    )
+                    text={moment
+                      .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                      .local()
                       .format('h:mm A')
                       .replace(':00', '')}
                   />
@@ -406,10 +416,7 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
                     // text={woScheduledDate?.scheduled}
-                    text={moment(
-                      item?.Technician[0]?.scheduled,
-                      'YYYY-MM-DD',
-                    ).format('MM/DD/YYYY')}
+                    text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
                     // text={moment(
                     //   woScheduledDate?.scheduled,
                     //   'YYYY-MM-DD',

@@ -48,7 +48,7 @@ import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {EventRegister} from 'react-native-event-listeners';
-import FastImage from 'react-native-fast-image';
+
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -231,7 +231,7 @@ const Library = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}>
                           {data.file_type.startsWith('image/') ? (
-                            <FastImage
+                            <Image
                               key={data.id}
                               source={
                                 // data?.thumbnail.includes(Strings.BASE64)

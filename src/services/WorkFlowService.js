@@ -400,8 +400,11 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
         [],
         async (_, {rows}) => {
           const data = rows.raw();
+          let isDeleted = false; // Flag to track if a workflow has been deleted
 
           for (let transData of data) {
+            if (isDeleted) break; // Stop processing further if a deletion already occurred
+
             let requestUrl = transData?.request_uri;
             let clientId = transData?.client_id;
             let transaction_data;
@@ -415,20 +418,21 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
                 continue; // Skip this iteration
               }
 
-              for (let workflows of json?.data?.workflows) {
+              let workflows = json?.data?.workflows || [];
+
+              for (let i = 0; i < workflows.length; i++) {
                 if (
                   json?.data?.workorder_id === sono &&
-                  workflows?.workflow_id === workflow_id
+                  workflows[i]?.workflow_id === workflow_id &&
+                  clientId === client_Id
                 ) {
-                  let updatedWorkflows = json?.data?.workflows.filter(
-                    item => item.workflow_id !== workflow_id,
-                  );
-
+                  // Remove only the first matching workflow
+                  workflows.splice(i, 1);
                   let UpdatedData = {
                     ...json,
                     data: {
                       ...json?.data,
-                      workflows: updatedWorkflows,
+                      workflows: workflows,
                     },
                   };
 
@@ -444,12 +448,10 @@ export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
                   );
 
                   console.log(`Deleted workflow with ID: ${workflow_id}`);
-                  break; // Stop the loop after processing the first match
-                } else {
-                  console.log('work_order_workflow_step_id does not match');
+                  isDeleted = true; // Set flag to stop further deletions
+                  break; // Break inner loop
                 }
               }
-            } else {
             }
           }
 

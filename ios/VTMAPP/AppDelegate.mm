@@ -1,9 +1,7 @@
 #import "AppDelegate.h"
-#import <Firebase.h>
 #import <React/RCTBundleURLProvider.h>
 #import <UserNotifications/UserNotifications.h>
 #import <RNCPushNotificationIOS.h>
-#import <FirebaseCore.h>
 
 static void ClearKeychainIfNecessary() {
     // Checks wether or not this is the first time the app is run
@@ -33,7 +31,7 @@ static void ClearKeychainIfNecessary() {
 {
   ClearKeychainIfNecessary();
   self.moduleName = @"VTMAPP";
-  [FIRApp configure];
+
       [UNUserNotificationCenter currentNotificationCenter].delegate = self;
 
   // You can add your custom initial props in the dictionary below.
@@ -44,6 +42,11 @@ static void ClearKeychainIfNecessary() {
 }
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
+{
+  return [self bundleURL];
+}
+ 
+- (NSURL *)bundleURL
 {
 #if DEBUG
   return [[RCTBundleURLProvider sharedSettings] jsBundleURLForBundleRoot:@"index"];

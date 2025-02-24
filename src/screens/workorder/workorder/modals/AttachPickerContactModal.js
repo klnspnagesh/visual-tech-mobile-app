@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Modal,
@@ -31,6 +31,7 @@ import {
   IconNames,
   increaseIconSize,
 } from '../../../../utils/Values';
+import CheckPermissions from '../../../../components/organisms/CheckPermissions';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import Loginstyles from '../../login/LoginStyles';
 
@@ -74,6 +75,12 @@ const AttachPickerContactModal = ({
       handleAttachPickerModal();
     }
   };
+
+  useEffect(() => {
+    if (handleAttachPickerCloseModal) {
+      CheckPermissions(() => {});
+    }
+  }, [handleAttachPickerCloseModal]);
 
   const PostAttachmentMedia = async (item, companyId) => {
     try {

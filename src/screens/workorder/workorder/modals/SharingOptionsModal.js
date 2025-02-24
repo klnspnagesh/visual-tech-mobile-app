@@ -24,12 +24,16 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-vector-icons/MaterialIcons'; // Add your preferred icon library
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import Toast from '../../../../utils/Toast';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const {fontSize, iconSize} = useFontSize();
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
   const generateQRFun = () => {
     setQRModal(!qrModal);
   };
@@ -39,6 +43,14 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     setIsCopied(true); // Update the state to show the icon
     // Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
     setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const showToast = message => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => {
+      setToastVisible(false);
+    }, 3000); // Toast duration
   };
 
   return (
@@ -107,15 +119,17 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
             </View>
           </TouchableWithoutFeedback>
         </TouchableOpacity>
-        {url.length > 0 && (
-          <QRGenerateModal
-            isVisible={qrModal}
-            requestClose={() => setQRModal(false)}
-            url={url}
-            close={close}
-          />
-        )}
+        <Toast visible={toastVisible} message={toastMessage} />
       </Modal>
+      {url.length > 0 && (
+        <QRGenerateModal
+          isVisible={qrModal}
+          requestClose={() => setQRModal(false)}
+          url={url}
+          close={close}
+          showToast={showToast}
+        />
+      )}
     </View>
   );
 };

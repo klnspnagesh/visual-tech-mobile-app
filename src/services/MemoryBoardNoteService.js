@@ -18,6 +18,7 @@ import {
   insertTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionFun} from './DbInteractor';
+import {uploadTransactions} from './TransactionUploader';
 
 // export const addMemoryBoardNoteAsync = async InpObj => {
 
@@ -359,24 +360,52 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   }
 };
 
-export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
+export const deleteMemoryBoardNoteAsync = async (
+  woId,
+  recViewId,
+  isConnected,
+  uuidNo,
+) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
+    const requestUrl =
+      DEV_NINEPACK_URL +
+      `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url =
-      DEV_NINEPACK_URL +
-      `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
+    await addTransactionInUUID('', uuidNo);
+
+    await insertTransactionFun(
+      'Memory Board Note Delete',
+      'Delete',
+      recViewId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({Memory_Board_Note_Delete: `Delete${recViewId}`}),
+      isConnected,
+    );
+
+    const transId = await getTransactionIdFun(uuidNo);
 
     const response = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.DELETE, url, headers)
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(resJson => {
+      .then(async resJson => {
+        console.log(resJson);
+        if (resJson.success) {
+          await UpdateTransactionFun(
+            transId[0]?.transaction_id,
+            '', // zero''
+            JSON.stringify(resJson?.data),
+            recViewId,
+          );
+        }
         return resJson;
       })
       .catch(_err => {});
@@ -385,6 +414,37 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const UpdateTransactionsForDelete = clientId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE Transactions 
+         SET server_sync = 1, transaction_data = ?  
+         WHERE index_id = ? 
+         AND (transaction_type = 'Add' OR transaction_type = 'Edit')`, // Added condition
+        [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
+        (tx, {rowsAffected}) => {
+          // Fix: Correct callback signature
+          if (rowsAffected > 0) {
+            uploadTransactions()
+              .then(() => resolve(rowsAffected))
+              .catch(error => {
+                console.error('Error uploading transactions:', error);
+                reject(error);
+              });
+          } else {
+            resolve(0);
+          }
+        },
+        (tx, error) => {
+          console.error('Error updating records:', error.message);
+          reject(error);
+        },
+      );
+    });
+  });
 };
 
 export const upDateRecentViewAfterAsyn = async (

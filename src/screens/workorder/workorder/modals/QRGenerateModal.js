@@ -10,10 +10,10 @@ import {
   Image,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
-import {captureRef} from 'react-native-view-shot';
+import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-import Toast from 'react-native-simple-toast';
+// import Toast from 'react-native-simple-toast';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
@@ -33,7 +33,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 // `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
-const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
+const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const qrRef = useRef(null);
   const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
@@ -43,46 +43,35 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
 
   const downloadQRCode = async () => {
     try {
-      const uri = await captureRef(qrRef.current, {
-        format: 'png',
-        quality: 1.0,
-      }).then(
-        uri => uri,
-        error => console.error('Oops, snapshot failed', error),
-      );
+      if (!qrRef.current) {
+        console.error('QR Code ref is null.');
+        return;
+      }
+      const snapshot = await makeImageFromView(qrRef);
 
+      if (!snapshot) {
+        console.error('Failed to capture QR Code.');
+        return;
+      }
+
+      const base64 = snapshot.encodeToBase64();
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
 
+      await RNFS.writeFile(path, base64, 'base64');
+
       if (Platform.OS === 'android') {
-        await RNFS.moveFile(uri, path);
-
-        // Trigger the media scanner
         await RNFetchBlob.fs.scanFile([{path: path, mime: 'image/png'}]);
-        Toast.showWithGravity(
-          'File downloaded successfully.',
-          Toast.LONG,
-          Toast.TOP,
-        );
-
-        // Increment count after successful download
-        setQRCodeCount(prevCount => prevCount + 1);
-
-        requestClose();
       } else if (Platform.OS === 'ios') {
-        await CameraRoll.save(uri, {type: 'photo'});
-        Toast.showWithGravity(
-          'File downloaded successfully.',
-          Toast.LONG,
-          Toast.TOP,
-        );
-
-        // Increment count after successful download
-        setQRCodeCount(prevCount => prevCount + 1);
-
-        requestClose();
+        await CameraRoll.save(path, {type: 'photo'});
       }
+
+      showToast('QR Code saved successfully!');
+
+      setQRCodeCount(prevCount => prevCount + 1);
+
+      requestClose();
     } catch (error) {
-      Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
+      showToast('Download failed.');
       requestClose();
     }
   };
@@ -135,14 +124,13 @@ const QRGenerateModal = ({isVisible, requestClose, close, url}) => {
                 </TouchableOpacity>
                 {/* </View> */}
               </View>
-              <View ref={qrRef} style={styles.qrImageView}>
-                {/* Display the QR code */}
+              <View style={styles.qrImageView}>
                 <Image
+                  ref={qrRef}
                   source={{uri: qrCodeValue}}
                   style={{width: 200, height: 200}}
                   resizeMode="cover"
                 />
-                {/* <QRCode value={qrCodeValue} size={200} /> */}
               </View>
               <View style={styles.buttonsView}>
                 <TouchableOpacity style={styles.btnView} onPress={closeModal}>

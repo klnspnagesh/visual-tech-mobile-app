@@ -108,6 +108,14 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
+  console.log(
+    item,
+    transID,
+    technician,
+    workorder,
+    workOrderWorkflowid,
+    'insertEquipmentinsertEquipment',
+  );
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
@@ -171,7 +179,7 @@ export const insertEquipment = async (
             item.customer_id || 0, // assuming item object has a customer_id property
             item.equipment_type || 0, // assuming item object has an equipment_type property
             item?.install_date || item?.installed_date || '', // assuming item object has an install_date property
-            item.manufacturer_code || 0, // assuming item object has a manufacturer_id property
+            item?.manufacturer_code || 0, // assuming item object has a manufacturer_id property
             item.model_number || '', // assuming item object has a model_number property
             item.serial_number || '', // assuming item object has a serial_number property
             item.warranty_date || '', // assuming item object has a warranty_date property
@@ -217,6 +225,7 @@ export const insertEquipment = async (
             item?.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
+            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',

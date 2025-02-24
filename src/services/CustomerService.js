@@ -145,8 +145,7 @@ export const CreateDuplicateAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url =
-      'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
+    const url = DEV_NINEPACK_URL + '/workorder/duplicate/workorder';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,

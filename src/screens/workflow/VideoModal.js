@@ -1,6 +1,9 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {View, Modal, Text, StyleSheet, Pressable} from 'react-native';
-
+import {Camera, useCameraDevices} from 'react-native-vision-camera';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Strings from '../../utils/Strings';
+import {useFontSize} from '../../components/FontSizeContext';
 import {
   FontsValues,
   IconSizes,
@@ -8,50 +11,23 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {RNCamera} from 'react-native-camera';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../utils/Strings';
-import {useFontSize} from '../../components/FontSizeContext';
 
 const VideoModal = ({
   handleVideoModal,
   handleVideoCloseModal,
   switchCameraFun,
   takeVideo,
+  stopRecording,
   RecVideo,
   cameraFlip,
 }) => {
-  const camera = React.useRef(null);
+  const cameraRef = useRef(null);
   const {fontSize, iconSize} = useFontSize();
 
-  // eslint-disable-next-line react/no-unstable-nested-components
-  const RenderCam = () => {
-    return (
-      <RNCamera
-        ref={camera}
-        style={styles.preview}
-        defaultVideoQuality={RNCamera.Constants.VideoQuality['480p']}
-        type={
-          cameraFlip === true
-            ? RNCamera.Constants.Type.back
-            : RNCamera.Constants.Type.front
-        }
-        flashMode={RNCamera.Constants.FlashMode.on}
-        androidCameraPermissionOptions={{
-          title: Strings.TITLE,
-          message: Strings.MESSAGEDESC,
-          buttonPositive: Strings.BTNPOSITIVE,
-          buttonNegative: Strings.BTNNEGITIVE,
-        }}
-        androidRecordAudioPermissionOptions={{
-          title: Strings.AUDIOTITLE,
-          message: Strings.AUDIODESC,
-          buttonPositive: Strings.BTNPOSITIVE,
-          buttonNegative: Strings.BTNNEGITIVE,
-        }}
-      />
-    );
-  };
+  const devices = useCameraDevices();
+
+  const device = cameraFlip ? devices[0] : devices[1];
+  if (device == null) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>
@@ -63,7 +39,24 @@ const VideoModal = ({
         visible={handleVideoCloseModal}>
         <View style={styles.container}>
           <View style={styles.camMainView}>
-            <View style={styles.mainSub}>{RenderCam()}</View>
+            <Camera
+              ref={cameraRef}
+              style={styles.preview}
+              device={device}
+              isActive={true}
+              video={true}
+              videoStabilizationMode="standard"
+              enableZoomGesture
+              onRecordingFinished={video => stopRecording(cameraRef, video)}
+              onRecordingError={error => {
+                console.error('Recording error:', error);
+                Alert.alert(
+                  'Recording Error',
+                  'An error occurred while recording the video.',
+                  [{text: 'OK'}],
+                );
+              }}
+            />
           </View>
           <View style={styles.flipView}>
             <Icon
@@ -75,10 +68,12 @@ const VideoModal = ({
           </View>
           <View style={styles.RecBtnView}>
             <Pressable
-              onPress={() => takeVideo(camera)}
+              onPress={() =>
+                RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
+              }
               style={{
                 height: 30,
-                backgroundColor: RecVideo === true ? 'red' : '#1A60A3',
+                backgroundColor: RecVideo ? 'red' : '#1A60A3',
                 width: 100,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -89,7 +84,7 @@ const VideoModal = ({
             </Pressable>
 
             <Pressable
-              onPress={() => handleVideoModal()}
+              onPress={handleVideoModal}
               style={{
                 height: 30,
                 backgroundColor: '#1A60A3',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Modal,
@@ -41,6 +41,7 @@ import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import CheckPermissions from '../../../components/organisms/CheckPermissions';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
 // import Loginstyles from '../../login/LoginStyles';
@@ -146,7 +147,7 @@ const AttachPickerModal = ({
           item.fileCopyUri.includes('.txt')
             ? item.fileCopyUri
             : item.uri,
-        technician: JSON.parse(user),
+        technician: typeof user === 'string' ? user : JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,
@@ -190,7 +191,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: (uuid_id ? uuid_id  : reference_id) + '_' + item.name,
+        filename: (uuid_id ? uuid_id : reference_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: selectedStep?.workorder_step_id
@@ -246,6 +247,12 @@ const AttachPickerModal = ({
       // }
     } catch (error) {}
   };
+
+  useEffect(() => {
+    if (handleAttachPickerCloseModal) {
+      CheckPermissions(() => {});
+    }
+  }, [handleAttachPickerCloseModal]);
 
   return (
     <View>
@@ -380,7 +387,7 @@ const styles = StyleSheet.create({
   },
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: 'center',
   },
   SecondmainView: {
