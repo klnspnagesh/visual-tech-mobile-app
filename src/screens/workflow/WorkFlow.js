@@ -120,25 +120,16 @@ const WorkFlow = ({
     expandedLabel,
     workflows,
     setworkflows,
-    loading,
-    setLoading,
-    initialLoading,
-    setInitialLoading,
     getFlagForTabRender,
     resetFlagForTabRender,
-    frwdworkflowfun,
-    forciblyCompletesFun,
-    refreshnewEquipmentFun,
-    tagUpdatedFun,
-    handleNewTagPushFun,
   } = useTabData();
 
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  // const [loading, setLoading] = React.useState(true);
-  //const [initialLoading, setInitialLoading] = useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [initialLoading, setInitialLoading] = useState(workflows.length === 0);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -656,16 +647,16 @@ const WorkFlow = ({
   }, [softRefersh, getWoResponse]);
 
   const checkAndUpdateData = useCallback(async () => {
-    if (loading || initialLoading) return;
+    if (loading) return;
 
     const parsedReturnFlag = await getFlagForTabRender();
 
-    if (
-      (workflows?.length === 0 || parsedReturnFlag) &&
-      !loading &&
-      !initialLoading
-    ) {
-      setInitialLoading(true);
+    if (workflows?.length === 0 || parsedReturnFlag) {
+      if (workflows?.length === 0) {
+        setInitialLoading(true);
+      } else {
+        setInitialLoading(false);
+      }
       triggerApiIfNeeded();
     }
 
@@ -673,12 +664,12 @@ const WorkFlow = ({
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
+  }, [workflows, loading, triggerApiIfNeeded]);
 
   useFocusEffect(
     useCallback(() => {
       checkAndUpdateData();
-    }, []),
+    }, [loading]),
   );
   // useEffect(() => {
   //   const isInitialLoading = loading && workflows.length === 0;
@@ -1299,7 +1290,6 @@ const WorkFlow = ({
       //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       // }
     >
-      {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />

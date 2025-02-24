@@ -118,7 +118,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [addEditNoteParams, setaddEditNoteParams] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -159,6 +158,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
     onDeleteNote,
   } = useTabData();
+
+  const [initialLoading, setInitialLoading] = useState(!WoData);
 
   const [additionalFields, setAdditionalFields] = React.useState(false);
 

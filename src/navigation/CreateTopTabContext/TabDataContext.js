@@ -89,14 +89,6 @@ export const TabDataProvider = ({children}) => {
     dispatch({type: 'SET_MEMORY_BOARD_NOTE', payload: memoryBoardNote});
   };
 
-  const setLoading = loading => {
-    dispatch({type: 'SET_LOADING', payload: loading});
-  };
-
-  const setInitialLoading = initialLoading => {
-    dispatch({type: 'SET_INITIAL_LOADING', payload: initialLoading});
-  };
-
   const saveFlagForTabRender = value => {
     dispatch({type: 'SET_FETCH_FLAG', payload: value});
   };
@@ -128,8 +120,6 @@ export const TabDataProvider = ({children}) => {
       addTagToWorkodrDetailsTags,
       updateTagInWorkodrDetailsTags,
       setSelectedItem,
-      setLoading,
-      setInitialLoading,
       saveFlagForTabRender,
       getFlagForTabRender,
       resetFlagForTabRender,

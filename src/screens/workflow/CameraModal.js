@@ -7,7 +7,11 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-import {Camera, useCameraDevices} from 'react-native-vision-camera';
+import {
+  Camera,
+  useCameraDevices,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -38,6 +42,7 @@ const CameraModal = ({
   const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevices();
+  const {hasPermission} = useCameraPermission();
   const device = cameraFlip ? devices[0] : devices[1];
 
   const capturePhoto = async () => {
@@ -63,7 +68,7 @@ const CameraModal = ({
     }
   };
 
-  if (device == null) return <View />; // Return empty view if device is not yet loaded
+  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>
