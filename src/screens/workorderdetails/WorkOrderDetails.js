@@ -190,6 +190,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
   const [editContactModal, setEditContactModal] = React.useState(false);
+  const [createEqpenable, setCreateEqpenable] = React.useState(false);
+  const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const {handleIconStatusShow} = UseAppContext();
@@ -198,6 +200,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
+    
     const checkStepCompletion = async workOrderId => {
       try {
         const totalCount = await getCount(workOrderId, false);
@@ -454,7 +457,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
-
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -623,8 +625,15 @@ const WorkOrderDetails = ({route, navigation}) => {
     resetFlagForTabRender();
   }, [WoData, triggerApiIfNeeded]);
 
+  const getEnablevalues = async () => {
+    const communication_enable = await getUserFromStorageAsync('communication_enable');
+    setCommunicationenable(communication_enable);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
+  };
   useFocusEffect(
     useCallback(() => {
+      getEnablevalues();
       checkAndUpdateData();
       checkMemoryBoard();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
@@ -782,7 +791,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           style={WoDetailsStyles.grayImg(iconSize)}
                         />
                       )}
-
+                     {communicationEnable === true &&
                       <TouchableOpacity
                         onPress={() => {
                           Linking.openURL(
@@ -793,8 +802,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                           source={require('../../assets/Images/Callimg.png')}
                           style={styles.callImage(iconSize)}
                         />
-                      </TouchableOpacity>
-
+                      </TouchableOpacity>}
+                      {communicationEnable === true &&
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -809,7 +818,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           source={require('../../assets/Images/Chatbubbleimg.png')}
                           style={styles.chatBubble(iconSize)}
                         />
-                      </TouchableOpacity>
+                      </TouchableOpacity>}
 
                       {isInMemoryBoard ? (
                         <TouchableOpacity
@@ -1208,6 +1217,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               )}
                           </View>
                         </View>
+                        {communicationEnable === true &&
                         <View style={WoDetailsStyles.callUser}>
                           {contactDisplayObj?.telephone?.length !== 0 ? (
                             <TouchableOpacity
@@ -1252,7 +1262,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               style={styles.chatDetails(iconSize)}
                             />
                           </TouchableOpacity>
-                        </View>
+                        </View>}
                       </View>
                     </View>
                   </View>
@@ -1333,7 +1343,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ''
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
-                      <TouchableOpacity
+
+                      {createEqpenable === true &&
+                        <TouchableOpacity
                         onPress={() =>
                           SubNavigation({
                             to: ADDEQUIPMENT,
@@ -1357,7 +1369,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           color={Colors.shadow}
                           style={WoDetailsStyles.iconStyle}
                         />
-                      </TouchableOpacity>
+                      </TouchableOpacity>}
                     </View>
                   )}
                 </View>
@@ -1500,108 +1512,73 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
 
-          <Collapse
-            isExpanded={!CommunicationsExpanded}
-            onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
-                style={WoDetailsStyles.collapseHeaderView}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                          params: {
-                            ConArr: dataArr,
-                            sono: sono,
-                            data: WoData,
-                          },
-                        });
-                        handleIconStatusShow();
-                      }}>
-                      <Image
-                        source={require('../../assets/Images/Chatbubbleimg.png')}
-                        style={WoDetailsStyles.chatImg(iconSize)}
-                      />
-                    </TouchableOpacity>
-                    <View>
-                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                        {Strings.COMMUNICATION}
-                      </Text>
-                      {/* <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                            params: {
-                              ConArr: dataArr,
-                              sono: sono,
-                            },
-                          })
-                        }>
-                        <Text style={WoDetailsStyles.OpenPageStyle}>
-                          {Strings.OPENPAGE}
-                        </Text>
-                      </TouchableOpacity> */}
+            {communicationEnable === true &&
+              <Collapse
+                isExpanded={!CommunicationsExpanded}
+                onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
+                <CollapseHeader>
+                  <TouchableOpacity
+                    onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
+                    style={WoDetailsStyles.collapseHeaderView}>
+                    <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                      <View style={WoDetailsStyles.iconTxtView}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                              screen: Strings.COMMUNICATION,
+                              params: {
+                                ConArr: dataArr,
+                                sono: sono,
+                                data: WoData,
+                              },
+                            });
+                            handleIconStatusShow();
+                          }}>
+                          <Image
+                            source={require('../../assets/Images/Chatbubbleimg.png')}
+                            style={WoDetailsStyles.chatImg(iconSize)}
+                          />
+                        </TouchableOpacity>
+                        <View>
+                          <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                            {Strings.COMMUNICATION}
+                          </Text>
+
+                        </View>
+
+                      </View>
+                      {jobStatus === Status.COMPLETED ? (
+                        ''
+                      ) : (
+                        <View style={WoDetailsStyles.communicationadd}>
+                          <TouchableOpacity
+                            onPress={() => setSelComTypeModal(!selComTypeModal)}>
+                            <Icon
+                              name={Strings.ADDPLUS}
+                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.iconStyle}
+                            />
+                          </TouchableOpacity>
+
+                        </View>
+                      )}
                     </View>
-                    {/* <Icon
-                      name={
-                        !CommunicationsExpanded
-                          ? Strings.ARROWUP
-                          : Strings.CHEVRONDOWNOUTLINE
-                      }
-                      size={IconSizes.VERYSMALL}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconsViewchat}
-                    /> */}
-                  </View>
-                  {jobStatus === Status.COMPLETED ? (
-                    ''
+                  </TouchableOpacity>
+                </CollapseHeader>
+                <CollapseBody>
+                  {dataArr?.length > 0 ? (
+                    <WOCommunicationList
+                      navigation={navigation}
+                      dataArr={dataArr.slice(0, 3)}
+                    />
                   ) : (
-                    <View style={WoDetailsStyles.communicationadd}>
-                      <TouchableOpacity
-                        onPress={() => setSelComTypeModal(!selComTypeModal)}>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                          color={Colors.shadow}
-                          style={WoDetailsStyles.iconStyle}
-                        />
-                      </TouchableOpacity>
-                      {/* <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                          params: {
-                            ConArr: dataArr,
-                            sono: sono,
-                          },
-                        })
-                      }>
-                      <Image
-                        source={require('../../assets/Images/ForwardArrow.png')}
-                        style={WoDetailsStyles.forwardArrowView}
-                      />
-                    </TouchableOpacity> */}
-                    </View>
+                    <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                      {Strings.NOCOMMUNICATION}
+                    </Text>
                   )}
-                </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              {dataArr?.length > 0 ? (
-                <WOCommunicationList
-                  navigation={navigation}
-                  dataArr={dataArr.slice(0, 3)}
-                />
-              ) : (
-                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                  {Strings.NOCOMMUNICATION}
-                </Text>
-              )}
-            </CollapseBody>
-          </Collapse>
+                </CollapseBody>
+              </Collapse>}
           <View style={WoDetailsStyles.spacingView} />
 
           <CreateContactModal

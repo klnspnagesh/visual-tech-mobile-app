@@ -246,7 +246,7 @@ const AddMemoryBoardNote = ({
                     <TouchableOpacity
                       style={styles.firstBtn}
                       onPress={handleCancelButton}>
-                      <View style={{flexDirection: 'row'}}>
+                      <View style={{flexDirection: 'row',alignItems:'center'}}>
                         <Icon
                           name={'close'}
                           size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -275,7 +275,7 @@ const AddMemoryBoardNote = ({
                       {loading ? (
                         <ActivityIndicator />
                       ) : (
-                        <View style={{flexDirection: 'row'}}>
+                        <View style={{flexDirection: 'row',alignItems:'center'}}>
                           <Icon
                             name={IconNames.SAVE}
                             size={increaseIconSize(

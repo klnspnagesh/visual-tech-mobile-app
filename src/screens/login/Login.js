@@ -210,6 +210,7 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0, // internetConnection ? companyId : storedCompanyId,
         );
+
         if (internetConnection) {
           const timestamp = Date.now();
           const Logindate = new Date();
@@ -231,6 +232,12 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestampString = timestamp.toString();
 
           if (res.success === true) {
+            await saveUserInLocalStorageAsync(res?.data?.create_work_order === '1' ? true  : false,'create_work_order');
+            await saveUserInLocalStorageAsync(res?.data?.create_customer === '1' ? true  : false,'create_customer');
+            await saveUserInLocalStorageAsync(res?.data?.create_equipment === '1' ? true  : false,'create_equipment');
+            await saveUserInLocalStorageAsync(res?.data?.create_contact === '1' ? true  : false,'create_contact');
+            await saveUserInLocalStorageAsync(res?.data?.communication_enable === '1' ? true  : false,'communication_enable');
+
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
