@@ -46,11 +46,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
-  console.log(transID, 'updateMobileClientOnSuccessfulServerRequest999t');
-  console.log(clientId, 'updateMobileClientOnSuccessfulServerRequest999t');
-  console.log(data, 'updateMobileClientOnSuccessfulServerRequest999t');
-  console.log(type, 'updateMobileClientOnSuccessfulServerRequest999t');
-  console.log(tableName, 'updateMobileClientOnSuccessfulServerRequest999t');
 
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -833,11 +828,6 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
                 continue;
               }
 
-              console.log(
-                transaction_data,
-                'updateDependcyEndPointsMemoryBoard999t',
-              );
-
               if (requestUrl) {
                 updatePromises.push(
                   updatedTransactionListForDependentEndPoint(
@@ -1078,9 +1068,6 @@ export const updatedTransactionListForNotes = (
   clientId,
   transaction_data,
 ) => {
-  console.log(requestUrl, 'updatedTransactionListForDependentEndPoint');
-  console.log(clientId, 'updatedTransactionListForDependentEndPoint');
-  console.log(transaction_data, 'updatedTransactionListForDependentEndPoint');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -1088,7 +1075,6 @@ export const updatedTransactionListForNotes = (
           `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'Notes'`,
           [transaction_data, requestUrl, clientId],
           (_, results) => {
-            console.log('Transactions Update Successful:', results);
             resolve(results);
           },
           (_, error) => {
@@ -1101,9 +1087,7 @@ export const updatedTransactionListForNotes = (
         console.error('Transaction error:', error);
         reject(error);
       },
-      () => {
-        console.log('Transaction completed successfully');
-      },
+      () => {},
     );
   });
 };
@@ -2279,7 +2263,6 @@ export const DeleteTransactionTransactionUploader = clientId => {
 };
 
 export const UpdateTransactionTransactionUploader = clientId => {
-  console.log(clientId, 'UpdateTransactionTransactionUploader999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2287,7 +2270,6 @@ export const UpdateTransactionTransactionUploader = clientId => {
         [clientId], // Pass clientId as a parameter
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            console.log('UpdateTransactionTransactionUploader999t');
             await uploadTransactions();
           }
 
@@ -2385,7 +2367,6 @@ export const checkWorkFlowDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
-            console.log(`No data found for clientId: ${clientId}`);
           } else {
             resolve(true);
           }
@@ -2450,8 +2431,6 @@ export const checkNotesDb = (clientId, indexID) => {
 };
 
 export const checkRecentViewDb = (clientId, indexID) => {
-  console.log(clientId, 'vosa999t');
-  console.log(indexID, 'vosa999t');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -290,13 +290,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
         extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
+        uuid_id: uuid,
         show_on_grid: true,
         work_order_type: workOrderData?.work_order_type,
         browse_type: workOrderData?.browse_type,
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
+      console.log(res, 'linetrtetr');
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -1777,7 +1778,7 @@ WHERE wo.work_order_id = ?`,
                             </View> */}
                           </View>
                         </TouchableOpacity>
-                        {createCnctenable === true &&
+                        {createCnctenable === true && (
                           <View style={CreateWoUiStyles?.contactPlus}>
                             {CustomerId ? (
                               <View>
@@ -1802,7 +1803,7 @@ WHERE wo.work_order_id = ?`,
                               ''
                             )}
                           </View>
-                        }
+                        )}
                       </View>
                     </View>
                     <View></View>

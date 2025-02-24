@@ -35,7 +35,6 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log(inpObj, 'inpObjinpObj');
   try {
     await addTransactionInUUID(inpObj, inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);

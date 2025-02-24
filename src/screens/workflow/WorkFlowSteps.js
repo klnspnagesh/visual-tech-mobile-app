@@ -1097,7 +1097,6 @@ const WorkFlowSteps = ({
       }
       return {success: true, data: mappingsFields};
     } catch (error) {
-      console.log('error', error);
       return {success: false, data: {}, reason: error};
     }
   }

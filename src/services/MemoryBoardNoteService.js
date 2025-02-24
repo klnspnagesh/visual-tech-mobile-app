@@ -245,12 +245,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'lkjhgfd908765');
           if (resJson.success) {
-            console.log(network, 'resJson.success999t');
-            console.log(resJson?.data?.recent_view_id, 'resJson.success999t');
-            console.log(uuidNo, 'resJson.success999t');
-            console.log(network, 'resJson.success999t');
             await UpdateTransactionFun(
               transId[0]?.transaction_id,
               '', // zero''
@@ -397,7 +392,6 @@ export const deleteMemoryBoardNoteAsync = async (
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson);
         if (resJson.success) {
           await UpdateTransactionFun(
             transId[0]?.transaction_id,
@@ -453,8 +447,6 @@ export const upDateRecentViewAfterAsyn = async (
   clientId,
   type,
 ) => {
-  console.log(data, 'upDateRecentViewAfterAsyn999t');
-  console.log(clientId, 'upDateRecentViewAfterAsyn999t');
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {

@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
@@ -520,254 +521,235 @@ const DuplicateWoCreationModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={duplicateModalStatus}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={CustomerModalStyles.mainView}
           onPress={() => {
             handleDuplicateModal();
-          }}>
-          <View>
-            <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1(orientation)}>
-                <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign33(orientation)}>
-                    <View style={CustomerModalStyles.fisrtView}>
-                      <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                        text={`Duplicate Work Order for #${interfaceNo}`}
-                      />
-                    </View>
+          }}> */}
+        <View style={CustomerModalStyles.mainView}>
+          <View style={CustomerModalStyles.viewAlign1(orientation)}>
+            <View style={CustomerModalStyles.viewAlign2}>
+              <View style={CustomerModalStyles.viewAlign33(orientation)}>
+                <View style={CustomerModalStyles.fisrtView}>
+                  <CustomText
+                    txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
+                    text={`Duplicate Work Order for #${interfaceNo}`}
+                  />
+                </View>
 
-                    <View style={{}}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          handleDuplicateModal();
-                        }}
-                        style={{
-                          // backgroundColor: 'orange',
-                          height: 40,
-                          width: 40,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Icon
-                          name={'close'}
-                          size={20}
-                          style={{height: 20, width: 20, marginBottom: 10}}
-                        />
-                        {/* <Image
+                <View style={{}}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleDuplicateModal();
+                    }}
+                    style={{
+                      // backgroundColor: 'orange',
+                      height: 40,
+                      width: 40,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <Icon
+                      name={'close'}
+                      size={20}
+                      style={{height: 20, width: 20, marginBottom: 10}}
+                    />
+                    {/* <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={CustomerModalStyles.closeIcon(iconSize)}
                         /> */}
-                      </TouchableOpacity>
-                    </View>
-                  </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
 
-                  <View style={styles.copyNote}>
-                    <Text>
-                      Please select which sections you would like to copy.
-                    </Text>
-                  </View>
+              <View style={styles.copyNote}>
+                <Text>
+                  Please select which sections you would like to copy.
+                </Text>
+              </View>
 
-                  <View style={styles.checkBoxMain}>
-                    {/* for workFlows */}
-                    {selectedWork?.length > 0 || work?.length > 0 ? (
-                      <View style={styles.checkBoxView1}>
-                        <View>
-                          <CustomCheckbox
-                            value={selectedWork.length === work.length}
-                            onValueChange={value =>
-                              setSelectedWork(value ? [...work] : [])
-                            }
-                            boxType="square"
-                            onCheckColor="#fff"
-                            onFillColor="#009988"
-                            onTintColor="#009988"
-                            style={{width: 20, height: 20, marginRight: 5}}
-                          />
-                        </View>
-
-                        <Text style={{marginLeft: 8}}>Workflows</Text>
-                      </View>
-                    ) : (
-                      ''
-                    )}
-
-                    {work.map((item, index) => {
-                      return (
-                        <View key={index} style={styles.checkBoxView2}>
-                          <View style={{flexDirection: 'row'}}>
-                            <CustomCheckbox
-                              value={selectedWork.includes(item)}
-                              onValueChange={value => {
-                                const updatedSelection = value
-                                  ? [...selectedWork, item]
-                                  : selectedWork.filter(
-                                      selected => selected !== item,
-                                    );
-                                setSelectedWork(updatedSelection);
-                              }}
-                              boxType="square"
-                              onCheckColor="#fff"
-                              onFillColor="#009988"
-                              onTintColor="#009988"
-                              style={{width: 20, height: 20, marginRight: 5}}
-                            />
-                            <View style={{width: '87%'}}>
-                              <Text numberOfLines={1} style={{marginLeft: 8}}>
-                                {item.workflow_name}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-                      );
-                    })}
-                    {/* for Technicians */}
-
+              <View style={styles.checkBoxMain}>
+                {/* for workFlows */}
+                <ScrollView style={{maxHeight: 250}}>
+                  {selectedWork?.length > 0 || work?.length > 0 ? (
                     <View style={styles.checkBoxView1}>
                       <View>
                         <CustomCheckbox
-                          value={selectedTech.length === techn.length}
+                          value={selectedWork.length === work.length}
                           onValueChange={value =>
-                            setSelectedTech(value ? [...techn] : [])
+                            setSelectedWork(value ? [...work] : [])
                           }
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Technicians</Text>
+                      <Text style={{marginLeft: 8}}>Workflows</Text>
                     </View>
-                    {console.log(techn, 'asldkjfslkdfj')}
-                    {techn.map((item, index) => {
-                      return (
-                        <View key={index} style={styles.checkBoxView2}>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                            }}>
-                            <CustomCheckbox
-                              value={selectedTech.includes(item)}
-                              onValueChange={value => {
-                                const updatedSelection = value
-                                  ? [...selectedTech, item]
-                                  : selectedTech.filter(
-                                      selected => selected !== item,
-                                    );
-                                setSelectedTech(updatedSelection);
-                              }}
-                              boxType="square"
-                              onCheckColor="#fff"
-                              onFillColor="#009988"
-                              onTintColor="#009988"
-                              style={{width: 20, height: 20, marginRight: 5}}
-                            />
+                  ) : (
+                    ''
+                  )}
 
-                            <Text
-                              style={{
-                                // marginTop: 5,
-                                marginLeft: 8,
-                              }}>{`${item.first_name} ${item.last_name}`}</Text>
-                          </View>
-                        </View>
-                      );
-                    })}
-                    {/* for Equipments */}
-
-                    {selectedEquip?.length > 0 || equipments?.length > 0 ? (
-                      <View style={styles.checkBoxView1}>
-                        <View>
+                  {work.map((item, index) => {
+                    return (
+                      <View key={index} style={styles.checkBoxView2}>
+                        <View style={{flexDirection: 'row'}}>
                           <CustomCheckbox
-                            disabled={false}
-                            value={selectedEquip.length === equipments.length}
-                            onValueChange={value =>
-                              setSelectedEquip(value ? [...equipments] : [])
-                            }
-                            boxType="square"
-                            onCheckColor="#fff"
-                            onFillColor="#009988"
-                            onTintColor="#009988"
-                            style={{width: 20, height: 20, marginRight: 5}}
-                          />
-                        </View>
-
-                        <Text style={{marginLeft: 8}}>Equipment</Text>
-                      </View>
-                    ) : (
-                      ''
-                    )}
-
-                    {equipments.map((item, index) => {
-                      return (
-                        <View key={index} style={styles.checkBoxView2}>
-                          <View>
-                            <CustomCheckbox
-                              value={selectedEquip.includes(item)}
-                              onValueChange={value => {
-                                const updatedSelection = value
-                                  ? [...selectedEquip, item]
-                                  : selectedEquip.filter(
-                                      selected => selected !== item,
-                                    );
-
-                                setSelectedEquip(updatedSelection);
-                              }}
-                              disabled={false} // Set to true if you want to disable the checkbox
-                            />
-                          </View>
-
-                          <Text style={{marginLeft: 8}}>
-                            {item.equipment_type}
-                          </Text>
-                        </View>
-                      );
-                    })}
-
-                    <View style={styles.footerViewMedia}>
-                      <View style={{width: '50%'}}>
-                        <CustomButton
-                          btnStyle={styles.customBtn}
-                          IconUrl={CancelIcon}
-                          text={Strings.CANCEL}
-                          iconStyle={styles.iconStyle}
-                          textStyle={styles.buttonText(fontSize)}
-                          onClick={() => {
-                            handleDuplicateModal();
-                          }}
-                        />
-                      </View>
-                      <View
-                        style={{
-                          position: 'relative',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          width: '50%',
-                        }}>
-                        {loading ? (
-                          <View>
-                            <Text>Loading.....</Text>
-                          </View>
-                        ) : (
-                          // <ActivityIndicator
-                          //   size="small"
-                          //   color="#ffffff" // Ensure this contrasts with the button background
-                          //   style={{
-                          //     alignSelf: 'center',
-                          //     position: 'absolute', // Ensures the spinner is centered
-                          //   }}
-                          // />
-                          <CustomButton
-                            btnStyle={styles.customBtn}
-                            IconUrl={SaveIcon}
-                            text={Strings.CONFIRM}
-                            iconStyle={styles.iconSaveStyle}
-                            textStyle={styles.buttonText(fontSize)}
-                            onClick={() => {
-                              handleConform();
+                            value={selectedWork.includes(item)}
+                            onValueChange={value => {
+                              const updatedSelection = value
+                                ? [...selectedWork, item]
+                                : selectedWork.filter(
+                                    selected => selected !== item,
+                                  );
+                              setSelectedWork(updatedSelection);
                             }}
                           />
-                        )}
+                          <View style={{width: '87%'}}>
+                            <Text numberOfLines={1} style={{marginLeft: 8}}>
+                              {item.workflow_name}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
+                  {/* for Technicians */}
+
+                  <View style={styles.checkBoxView1}>
+                    <View>
+                      <CustomCheckbox
+                        value={selectedTech.length === techn.length}
+                        onValueChange={value =>
+                          setSelectedTech(value ? [...techn] : [])
+                        }
+                      />
+                    </View>
+
+                    <Text style={{marginLeft: 8}}>Technicians</Text>
+                  </View>
+
+                  {techn.map((item, index) => {
+                    return (
+                      <View key={index} style={styles.checkBoxView2}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                          }}>
+                          <CustomCheckbox
+                            value={selectedTech.includes(item)}
+                            onValueChange={value => {
+                              const updatedSelection = value
+                                ? [...selectedTech, item]
+                                : selectedTech.filter(
+                                    selected => selected !== item,
+                                  );
+                              setSelectedTech(updatedSelection);
+                            }}
+                          />
+
+                          <Text
+                            style={{
+                              // marginTop: 5,
+                              marginLeft: 8,
+                            }}>{`${item.first_name} ${item.last_name}`}</Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+
+                  {/* for Equipments */}
+
+                  {selectedEquip?.length > 0 || equipments?.length > 0 ? (
+                    <View style={styles.checkBoxView1}>
+                      <View>
+                        <CustomCheckbox
+                          disabled={false}
+                          value={selectedEquip.length === equipments.length}
+                          onValueChange={value =>
+                            setSelectedEquip(value ? [...equipments] : [])
+                          }
+                        />
                       </View>
 
-                      {/* <View>
+                      <Text style={{marginLeft: 8}}>Equipment</Text>
+                    </View>
+                  ) : (
+                    ''
+                  )}
+
+                  {equipments.map((item, index) => {
+                    return (
+                      <View key={index} style={styles.checkBoxView2}>
+                        <View>
+                          <CustomCheckbox
+                            value={selectedEquip.includes(item)}
+                            onValueChange={value => {
+                              const updatedSelection = value
+                                ? [...selectedEquip, item]
+                                : selectedEquip.filter(
+                                    selected => selected !== item,
+                                  );
+
+                              setSelectedEquip(updatedSelection);
+                            }}
+                            disabled={false} // Set to true if you want to disable the checkbox
+                          />
+                        </View>
+
+                        <Text style={{marginLeft: 8}}>
+                          {item.equipment_type}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
+                <View style={styles.footerViewMedia}>
+                  <View style={{width: '50%'}}>
+                    <CustomButton
+                      btnStyle={styles.customBtn}
+                      IconUrl={CancelIcon}
+                      text={Strings.CANCEL}
+                      iconStyle={styles.iconStyle}
+                      textStyle={styles.buttonText(fontSize)}
+                      onClick={() => {
+                        handleDuplicateModal();
+                      }}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      position: 'relative',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      width: '50%',
+                    }}>
+                    {loading ? (
+                      <View>
+                        <Text>Loading.....</Text>
+                      </View>
+                    ) : (
+                      // <ActivityIndicator
+                      //   size="small"
+                      //   color="#ffffff" // Ensure this contrasts with the button background
+                      //   style={{
+                      //     alignSelf: 'center',
+                      //     position: 'absolute', // Ensures the spinner is centered
+                      //   }}
+                      // />
+                      <CustomButton
+                        btnStyle={styles.customBtn}
+                        IconUrl={SaveIcon}
+                        text={Strings.CONFIRM}
+                        iconStyle={styles.iconSaveStyle}
+                        textStyle={styles.buttonText(fontSize)}
+                        onClick={() => {
+                          handleConform();
+                        }}
+                      />
+                    )}
+                  </View>
+
+                  {/* <View>
                         {loading ? (
                           <ActivityIndicator
                             size="small"
@@ -790,13 +772,12 @@ const DuplicateWoCreationModal = ({
                           />
                         )}
                       </View> */}
-                    </View>
-                  </View>
                 </View>
               </View>
-            </TouchableWithoutFeedback>
+            </View>
           </View>
-        </TouchableOpacity>
+        </View>
+        {/* </TouchableOpacity> */}
       </Modal>
     </View>
   );
@@ -845,6 +826,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     marginTop: 5,
+    paddingBottom: 10,
   },
 
   copyNote: {
@@ -853,7 +835,7 @@ const styles = StyleSheet.create({
 
   checkBoxMain: {
     display: 'flex',
-
+    paddingLeft: 4,
     // marginLeft: 8,
   },
 
