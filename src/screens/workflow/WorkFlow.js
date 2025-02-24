@@ -120,25 +120,16 @@ const WorkFlow = ({
     expandedLabel,
     workflows,
     setworkflows,
-    loading,
-    setLoading,
-    initialLoading,
-    setInitialLoading,
     getFlagForTabRender,
     resetFlagForTabRender,
-    frwdworkflowfun,
-    forciblyCompletesFun,
-    refreshnewEquipmentFun,
-    tagUpdatedFun,
-    handleNewTagPushFun,
   } = useTabData();
 
   const [wWflows, setWWflowsMain] = React.useState([]);
   // const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  // const [loading, setLoading] = React.useState(true);
-  //const [initialLoading, setInitialLoading] = useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [initialLoading, setInitialLoading] = useState(workflows.length === 0);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -203,6 +194,7 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [createEqpenable,setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
@@ -219,11 +211,11 @@ const WorkFlow = ({
 
   const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
 
-  const toggleStep = (stepName, hasChildren) => {
+  const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       setExpandedSteps(prevState => ({
         ...prevState,
-        [stepName]: !prevState[stepName], // Toggle the state only if there are children
+        [work_order_workflow_id]: !prevState[work_order_workflow_id], // Toggle the state only if there are children
       }));
     }
   };
@@ -655,16 +647,16 @@ const WorkFlow = ({
   }, [softRefersh, getWoResponse]);
 
   const checkAndUpdateData = useCallback(async () => {
-    if (loading || initialLoading) return;
+    if (loading) return;
 
     const parsedReturnFlag = await getFlagForTabRender();
 
-    if (
-      (workflows?.length === 0 || parsedReturnFlag) &&
-      !loading &&
-      !initialLoading
-    ) {
-      setInitialLoading(true);
+    if (workflows?.length === 0 || parsedReturnFlag) {
+      if (workflows?.length === 0) {
+        setInitialLoading(true);
+      } else {
+        setInitialLoading(false);
+      }
       triggerApiIfNeeded();
     }
 
@@ -672,12 +664,17 @@ const WorkFlow = ({
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [workflows, loading, initialLoading, triggerApiIfNeeded]);
+  }, [workflows, loading, triggerApiIfNeeded]);
 
+  const getEnabledvalues = async () => {
+    const create_equipment = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(create_equipment);
+  };
   useFocusEffect(
     useCallback(() => {
+      getEnabledvalues();
       checkAndUpdateData();
-    }, []),
+    }, [loading]),
   );
   // useEffect(() => {
   //   const isInitialLoading = loading && workflows.length === 0;
@@ -1301,7 +1298,6 @@ const WorkFlow = ({
       //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       // }
     >
-      {/* {loading ? ( */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -1386,49 +1382,51 @@ const WorkFlow = ({
                               : Status.AUTO
                           }
                           style={styles.addquipment}>
-                          <View style={styles.addequipmentimg}>
-                            {it?.Equipments?.length > 0 ? (
-                              <TouchableOpacity
-                                onPress={() =>
-                                  handleCreateButton(it?.Equipments)
-                                }>
-                                <Image
-                                  source={require('../../assets/Images/EditEqptimg.png')}
-                                  style={WorkFlowStyles.usericon(iconSize)}
-                                />
-                              </TouchableOpacity>
-                            ) : (
-                              <TouchableOpacity
-                                onPress={() =>
-                                  SubNavigation({
-                                    to: ADDEQUIPMENT,
-                                    navigation: navigation,
-                                    params: {
-                                      sono: route.params.sono,
-                                      jobStatus: route.params.jobStatus,
-                                      custNo: route.params.custNo,
-                                      customerName: route.params.customerName,
-                                      work_order_workflow_id:
-                                        it?.work_order_workflow_id,
-                                      workorder_step_id: 0,
-                                      pageName: 'workflows',
-                                      interfacenumber:
-                                        route.params.interfacenumber,
-                                      customerDesc: route.params.customerDesc,
-                                      type: 'Add',
-                                      // screenName: 'workflows',
-                                      // refreshnewEquipment: refreshnewEquipment,
-                                    },
-                                  })
-                                }>
-                                <Image
-                                  source={require('../../assets/Images/AddEqptimg.png')}
-                                  style={WorkFlowStyles.usericon(iconSize)}
-                                />
-                              </TouchableOpacity>
-                            )}
-                          </View>
+                          {createEqpenable === true &&
+                            <View style={styles.addequipmentimg}>
 
+                              {it?.Equipments?.length > 0 ? (
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    handleCreateButton(it?.Equipments)
+                                  }>
+                                  <Image
+                                    source={require('../../assets/Images/EditEqptimg.png')}
+                                    style={WorkFlowStyles.usericon(iconSize)}
+                                  />
+                                </TouchableOpacity>
+                              ) : (
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    SubNavigation({
+                                      to: ADDEQUIPMENT,
+                                      navigation: navigation,
+                                      params: {
+                                        sono: route.params.sono,
+                                        jobStatus: route.params.jobStatus,
+                                        custNo: route.params.custNo,
+                                        customerName: route.params.customerName,
+                                        work_order_workflow_id:
+                                          it?.work_order_workflow_id,
+                                        workorder_step_id: 0,
+                                        pageName: 'workflows',
+                                        interfacenumber:
+                                          route.params.interfacenumber,
+                                        customerDesc: route.params.customerDesc,
+                                        type: 'Add',
+                                        // screenName: 'workflows',
+                                        // refreshnewEquipment: refreshnewEquipment,
+                                      },
+                                    })
+                                  }>
+                                  <Image
+                                    source={require('../../assets/Images/AddEqptimg.png')}
+                                    style={WorkFlowStyles.usericon(iconSize)}
+                                  />
+                                </TouchableOpacity>
+                              )}
+                            </View>
+                          }
                           {it.isInMemoryBoard || isInMemoryBoard ? (
                             <TouchableOpacity
                               onPress={() => {
@@ -1681,7 +1679,7 @@ const WorkFlow = ({
                                   onPress={
                                     hasChildren
                                       ? () =>
-                                          toggleStep(item?.name, hasChildren)
+                                          toggleStep(it?.work_order_workflow_id, hasChildren)
                                       : null
                                   }
                                   disabled={!hasChildren}>
@@ -1715,9 +1713,8 @@ const WorkFlow = ({
                                     wWfId={it?.work_order_workflow_id}
                                   />
                                 </TouchableOpacity>
-
                                 {/* Children Series Steps (Expanded/Collapsed) */}
-                                {hasChildren && expandedSteps[item?.name] && (
+                                {hasChildren && expandedSteps[item?.work_order_workflow_id] && (
                                   <View>
                                     {item?.children.map(childItem => (
                                       <View

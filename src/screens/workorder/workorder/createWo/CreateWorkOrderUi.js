@@ -117,6 +117,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [inputHeight, setInputHeight] = React.useState(40); // Default height
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [browseData, setbrowseData] = useState([]);
+  const [createCnctenable, setCreateCnctenable] = useState(false);
 
   // const [previousDate, setPreviousDate] = React.useState(new Date());
   // const [previousTime, setPreviousTime] = React.useState(new Date());
@@ -921,6 +922,8 @@ WHERE wo.work_order_id = ?`,
 
   React.useEffect(() => {
     const fetchData = async () => {
+      const create_contact = await getUserFromStorageAsync('create_contact');
+      setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
 
@@ -1774,31 +1777,32 @@ WHERE wo.work_order_id = ?`,
                             </View> */}
                           </View>
                         </TouchableOpacity>
-
-                        <View style={CreateWoUiStyles?.contactPlus}>
-                          {CustomerId ? (
-                            <View>
-                              <TouchableOpacity
-                                onPress={handleCustomerContacts}>
-                                <Image
-                                  source={ADD_MAIN}
-                                  style={{
-                                    height: increaseIconSize(
-                                      IconSizes.VERYSMALL,
-                                      iconSize,
-                                    ),
-                                    width: increaseIconSize(
-                                      IconSizes.VERYSMALL,
-                                      iconSize,
-                                    ),
-                                  }}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ) : (
-                            ''
-                          )}
-                        </View>
+                        {createCnctenable === true &&
+                          <View style={CreateWoUiStyles?.contactPlus}>
+                            {CustomerId ? (
+                              <View>
+                                <TouchableOpacity
+                                  onPress={handleCustomerContacts}>
+                                  <Image
+                                    source={ADD_MAIN}
+                                    style={{
+                                      height: increaseIconSize(
+                                        IconSizes.VERYSMALL,
+                                        iconSize,
+                                      ),
+                                      width: increaseIconSize(
+                                        IconSizes.VERYSMALL,
+                                        iconSize,
+                                      ),
+                                    }}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ) : (
+                              ''
+                            )}
+                          </View>
+                        }
                       </View>
                     </View>
                     <View></View>

@@ -64,6 +64,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useUuid, Uuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -100,7 +101,8 @@ const CustInfo = ({route, navigation, data}) => {
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
-
+  const [createCnctenable, setCreateCnctenable] = useState(false)
+  const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
   // const uuid = Uuid();
@@ -333,6 +335,10 @@ const CustInfo = ({route, navigation, data}) => {
   };
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
+      const create_contact = await getUserFromStorageAsync('create_contact');
+      setCreateCnctenable(create_contact);
+      const communication_enable = await getUserFromStorageAsync('communication_enable');
+      setCommunicationenable(communication_enable);
       const flag = await findByCustomerRcentViewExists(
         10,
         route?.params?.custItem,
@@ -476,7 +482,7 @@ const CustInfo = ({route, navigation, data}) => {
                             style={styles.grayImg(iconSize)}
                           />
                         )}
-
+                        {communicationEnable === true &&
                         <TouchableOpacity
                           onPress={() => {
                             Linking.openURL(
@@ -489,8 +495,8 @@ const CustInfo = ({route, navigation, data}) => {
                               style={[styles.callImageStyle(iconSize)]}
                             />
                           </View>
-                        </TouchableOpacity>
-
+                        </TouchableOpacity>}
+                        {communicationEnable === true &&
                         <TouchableOpacity>
                           <View style={styles.imageicons}>
                             <Image
@@ -498,7 +504,7 @@ const CustInfo = ({route, navigation, data}) => {
                               style={styles.chatBubbleImageStyle(iconSize)}
                             />
                           </View>
-                        </TouchableOpacity>
+                        </TouchableOpacity>}
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
                             <TouchableOpacity
@@ -697,6 +703,7 @@ const CustInfo = ({route, navigation, data}) => {
                         Contacts ({customerAllContactsList?.length})
                       </Text>
                     </View>
+                     {createCnctenable === true &&
                     <TouchableOpacity
                       onPress={() => {
                         setCreateContactModal(!createContactModal);
@@ -716,7 +723,7 @@ const CustInfo = ({route, navigation, data}) => {
                           </View>
                         </View>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity>}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -845,20 +852,24 @@ const CustInfo = ({route, navigation, data}) => {
                                           alignItems: 'center',
                                           flexDirection: 'row',
                                         }}>
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../assets/Images/Callimg.png')}
-                                          style={styles.callimageStyle(
-                                            iconSize,
-                                          )}
-                                        />
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                          style={styles.chatbubbleImageStyle(
-                                            iconSize,
-                                          )}
-                                        />
+                                        {communicationEnable === true &&
+                                          <>
+                                            <Image
+                                              resizeMode="contain"
+                                              source={require('../../../assets/Images/Callimg.png')}
+                                              style={styles.callimageStyle(
+                                                iconSize,
+                                              )}
+                                            />
+                                            <Image
+                                              resizeMode="contain"
+                                              source={require('../../../assets/Images/Chatbubbleimg.png')}
+                                              style={styles.chatbubbleImageStyle(
+                                                iconSize,
+                                              )}
+                                            />
+                                          </>
+                                        }
                                       </View>
                                     </View>
                                   </View>

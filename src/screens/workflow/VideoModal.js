@@ -1,6 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {View, Modal, Text, StyleSheet, Pressable} from 'react-native';
-import {Camera, useCameraDevices} from 'react-native-vision-camera';
+import {
+  Camera,
+  useCameraDevices,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -25,9 +29,10 @@ const VideoModal = ({
   const {fontSize, iconSize} = useFontSize();
 
   const devices = useCameraDevices();
-
+  const {hasPermission} = useCameraPermission();
   const device = cameraFlip ? devices[0] : devices[1];
-  if (device == null) return <View />; // Return empty view if device is not yet loaded
+
+  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>

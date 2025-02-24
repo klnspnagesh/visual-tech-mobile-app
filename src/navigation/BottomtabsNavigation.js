@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   StatusBar,
@@ -102,7 +102,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
   const [workOrderData, setWorkOrderData] = React.useState(null);
   const [owndeviceId, setowndeviceId] = React.useState('');
-
+  const [communicationEnable, setCommunicationenable] = useState(false);
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
@@ -256,7 +256,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
   //     socket.disconnect();
   //   };
   // }, [owndeviceId]);
-
+useEffect(()=>{
+   const updateCommunication = async() => {
+      const communication_enable = await getUserFromStorageAsync('communication_enable');
+      setCommunicationenable(communication_enable);
+   };
+   updateCommunication();
+},[]);
   return (
     <View style={styles.bottomTabContainer}>
       {!Platform.OS === 'ios' && (
@@ -304,7 +310,8 @@ const BottomtabsNavigation = ({navigation, route}) => {
             ),
           }}
         />
-        <Tab.Screen
+        {communicationEnable === true &&
+          <Tab.Screen
           name={Strings.COMMUNICATION}
           component={Communication}
           options={{
@@ -326,7 +333,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
               />
             ),
           }}
-        />
+        />}
         <Tab.Screen
           name={Strings.MEDIACENTER}
           component={Mediacenter}
