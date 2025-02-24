@@ -306,6 +306,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 10,
+    paddingBottom: 15,
   },
   centeredView: {
     flex: 1,

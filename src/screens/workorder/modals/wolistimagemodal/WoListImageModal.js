@@ -71,7 +71,6 @@ export const WoListImageModal = ({
   navigation,
   mediaButtonFlag,
 }) => {
-  console.log(activeObject, workOrderAttachments, 'linejashdg');
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);

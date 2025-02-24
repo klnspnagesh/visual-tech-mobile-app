@@ -400,11 +400,14 @@ const EquipementUI = ({
         }
         return field;
       });
-      const higlitField = emptyRequiredFields.filter(
-        it => it !== item?.field_id,
-      );
+      if (emptyRequiredFields.length > 0) {
+        const higlitField = emptyRequiredFields.filter(
+          it => it !== item?.field_id,
+        );
+        Alert.alert(higlitField);
+        setEmptyRequiredFields(higlitField);
+      }
 
-      setEmptyRequiredFields(higlitField);
       return updatedFields;
     });
   };

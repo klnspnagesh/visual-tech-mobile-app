@@ -17,6 +17,7 @@ import {
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
+  saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -172,9 +173,24 @@ const Workorder = ({navigation, route}) => {
   const startBackgroundTask = async () => {
     // await yourBackgroundTask(item);
     const res = await workorderListAsync();
+
+    const timestamp = Date.now();
+
+    const formattedLoginDate = moment(timestamp)
+      .utc() // Convert to UTC
+      .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
+
+    await saveUserInLocalStorageAsync(
+      formattedLoginDate,
+      Strings.FORMATTEDLOGINDATE,
+    );
     // const parseData = res;
     await insertOrReplaceBulkObjects(res?.data);
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
+    await saveLoginTimeStampAsync(
+      formattedLoginDate,
+      Strings.FORMATTEDLOGINDATE,
+    );
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
@@ -203,13 +219,10 @@ const Workorder = ({navigation, route}) => {
       console.log(inpObj,"beforeaddDeviceDetailsfun")
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
-      console.log(devicedetails,"devicedetails")
     } catch (error) {
       console.error('Error fetching and storing device details:', error);
     }
   };
-
-
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);

@@ -42,6 +42,7 @@ import {useFontSize} from '../FontSizeContext';
 import {getTransactions} from '../../services/DbInteractor';
 import NetInfo from '@react-native-community/netinfo';
 import useIsConnected from '../atoms/useIsConnected';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -77,6 +78,7 @@ const Header = ({
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
+  const [createWOEnable, setCreateWOEnable] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -100,6 +102,8 @@ const Header = ({
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
+      const workorderCreateEnable =  await getUserFromStorageAsync('create_work_order');
+      setCreateWOEnable(workorderCreateEnable);
       const internet = await InternetConnectionCheck();
       setIsConnected(internet);
     };
@@ -197,7 +201,7 @@ const Header = ({
             <ActivityIndicator size="small" />
           </View>
         )}
-
+        {createWOEnable === true && 
         <TouchableOpacity onPress={handlePress}>
           <View style={styles.addWoImg}>
             <Image
@@ -209,7 +213,7 @@ const Header = ({
               }}
             />
           </View>
-        </TouchableOpacity>
+        </TouchableOpacity>}
 
         <TouchableOpacity
           onPress={() => {

@@ -392,7 +392,6 @@ export const equipementUI_keys = {
   AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
-  Browse: 'browse',
 };
 
 export const createworkorderUI_keys = {

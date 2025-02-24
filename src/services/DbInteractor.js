@@ -25,7 +25,10 @@ import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/Workfl
 import db from '../sqlDatabase/SqliteMainDb';
 import {transactionType} from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
-import { InsertUpDateRecentViewAfterAsyn, upDateRecentViewAfterAsyn } from './MemoryBoardNoteService';
+import {
+  InsertUpDateRecentViewAfterAsyn,
+  upDateRecentViewAfterAsyn,
+} from './MemoryBoardNoteService';
 import {uploadTransactions} from './TransactionUploader';
 import {UpdateTransactionInUUID} from './uuidOperations';
 import {
@@ -43,11 +46,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 ) => {
   // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
   // await UpdateTransactionInUUID(data,transID,serverID);
-  console.log(transID,"updateMobileClientOnSuccessfulServerRequest999t")
-  console.log(clientId,"updateMobileClientOnSuccessfulServerRequest999t")
-  console.log(data,"updateMobileClientOnSuccessfulServerRequest999t")
-  console.log(type,"updateMobileClientOnSuccessfulServerRequest999t")
-  console.log(tableName,"updateMobileClientOnSuccessfulServerRequest999t")
 
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -166,30 +164,26 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_MEMORY_BOARD_NOTE:
-        await UpdateTransactionFun(
-          transID,
-          data?.notesResponse?.note_id,
-          JSON.stringify(data),
-        );
-        await UpdateTransactionInUUID(data, transID, clientId);
-        await upDateRecentViewAfterAsyn(transID, data, clientId, type);
-        await EditTransactionFun(
-          clientId,
-          tableName,
-          data?.recent_view_id,
-        );
-        break;
+      await UpdateTransactionFun(
+        transID,
+        data?.notesResponse?.note_id,
+        JSON.stringify(data),
+      );
+      await UpdateTransactionInUUID(data, transID, clientId);
+      await upDateRecentViewAfterAsyn(transID, data, clientId, type);
+      await EditTransactionFun(clientId, tableName, data?.recent_view_id);
+      break;
 
     case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
-        await UpdateTransactionFun(
-          transID,
-          data?.notesResponse?.note_id,
-          JSON.stringify(data),
-        );
-        await UpdateTransactionInUUID(data, transID, clientId);
-        // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
-        await InsertUpDateRecentViewAfterAsyn(data , data?.recent_view_id);
-        break;
+      await UpdateTransactionFun(
+        transID,
+        data?.notesResponse?.note_id,
+        JSON.stringify(data),
+      );
+      await UpdateTransactionInUUID(data, transID, clientId);
+      // await upDateNotesAfterAsyn(transID,data?.notesResponse,clientId,type);
+      await InsertUpDateRecentViewAfterAsyn(data, data?.recent_view_id);
+      break;
 
     case transactionType.TYPE_ADD_TAGS:
       await UpdateTransactionFun(
@@ -226,9 +220,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateStepCompleteForStepsInOfflineForContent();
       break;
 
-   
-   
-      // case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
+    // case transactionType.TYPE_ADD_WORK_FLOW_STEPS:
     //   await UpdateTransactionFun(
     //     transID,
     //     data?.woworkflowstepId?.workflowStepId,
@@ -289,7 +281,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
-      case transactionType.TYPE_DELETE_MEMORY_BOARD_NOTE:
+    case transactionType.TYPE_DELETE_MEMORY_BOARD_NOTE:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
         JSON.stringify(data),
@@ -487,9 +479,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               transactionData = JSON.parse(updatedData);
 
               url = dataItem?.request_uri;
-
-            }
-            else {
+            } else {
               resolve('completed'); // Skip this item
             }
 
@@ -826,21 +816,17 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
             let transaction_data;
 
             try {
+              if (transData?.table_name === 'Memory Board Note') {
+                let exchangeId = transData?.transaction_data;
+                let UpdatedExchangeId = exchangeId.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
 
-             if (transData?.table_name === 'Memory Board Note' ){
-               let exchangeId = transData?.transaction_data;
-               let UpdatedExchangeId = exchangeId.replace(
-                new RegExp(clientUuid, 'g'),
-                serverId,
-              );
-
-              transaction_data = UpdatedExchangeId;
-               
-             } else {
-              continue;
-             }
-
-             console.log(transaction_data,"updateDependcyEndPointsMemoryBoard999t");
+                transaction_data = UpdatedExchangeId;
+              } else {
+                continue;
+              }
 
               if (requestUrl) {
                 updatePromises.push(
@@ -1082,9 +1068,6 @@ export const updatedTransactionListForNotes = (
   clientId,
   transaction_data,
 ) => {
-  console.log(requestUrl, 'updatedTransactionListForDependentEndPoint');
-  console.log(clientId, 'updatedTransactionListForDependentEndPoint');
-  console.log(transaction_data, 'updatedTransactionListForDependentEndPoint');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -1092,7 +1075,6 @@ export const updatedTransactionListForNotes = (
           `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'Notes'`,
           [transaction_data, requestUrl, clientId],
           (_, results) => {
-            console.log('Transactions Update Successful:', results);
             resolve(results);
           },
           (_, error) => {
@@ -1105,9 +1087,7 @@ export const updatedTransactionListForNotes = (
         console.error('Transaction error:', error);
         reject(error);
       },
-      () => {
-        console.log('Transaction completed successfully');
-      },
+      () => {},
     );
   });
 };
@@ -1417,7 +1397,6 @@ const UpdateTransactionDataFunFor_Work_Flow_Step_Attachment = (
   });
 };
 
-
 const UpdateWorkFlowAfterServerDataSync = async workflowData => {
   // Sequentially fetch unsynced data for each workflowData entry
   const results = [];
@@ -1578,7 +1557,6 @@ const getWorkFlowStepsUnsyncData = workflowStepsId => {
     });
   });
 };
-
 
 const UpdateWorkFlowFunction = data => {
   return new Promise(async (resolve, reject) => {
@@ -2284,8 +2262,7 @@ export const DeleteTransactionTransactionUploader = clientId => {
   });
 };
 
-export const UpdateTransactionTransactionUploader = (clientId) => {
-  console.log(clientId,"UpdateTransactionTransactionUploader999t")
+export const UpdateTransactionTransactionUploader = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2293,21 +2270,19 @@ export const UpdateTransactionTransactionUploader = (clientId) => {
         [clientId], // Pass clientId as a parameter
         async (tx, result) => {
           if (result.rowsAffected > 0) {
-            console.log('UpdateTransactionTransactionUploader999t')
             await uploadTransactions();
-          } 
+          }
 
           resolve(result.rowsAffected); // Resolve with the number of rows updated
         },
         (tx, error) => {
           console.error('Error updating records:', error.message);
           reject(error); // Reject with the error
-        }
+        },
       );
     });
   });
 };
-
 
 export const DeleteTransactionClientIdNotPresentNotesTable = clientId => {
   return new Promise((resolve, reject) => {
@@ -2392,7 +2367,6 @@ export const checkWorkFlowDb = (clientId, indexID) => {
           if (data.length === 0) {
             resolve(false);
             await DeleteTransactionTransactionUploader(clientId);
-            console.log(`No data found for clientId: ${clientId}`);
           } else {
             resolve(true);
           }
@@ -2456,10 +2430,7 @@ export const checkNotesDb = (clientId, indexID) => {
   });
 };
 
-
 export const checkRecentViewDb = (clientId, indexID) => {
-  console.log(clientId,"vosa999t")
-  console.log(indexID,"vosa999t")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

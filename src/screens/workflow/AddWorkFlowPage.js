@@ -448,8 +448,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //     }),
   //   );
 
-  //   console.log(selectedWorkflows,"lkjhy8uihgftyuh908765")
-
   //   const Today = new Date();
 
   //   insertData(
@@ -869,7 +867,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           uuidNo,
           isConnected,
         );
-        const resDelete = await DeleteOfflineCreatedWorkflow(workflow_id, sono ,work_order_workflow_id );
+        const resDelete = await DeleteOfflineCreatedWorkflow(
+          workflow_id,
+          sono,
+          work_order_workflow_id,
+        );
 
         const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
           work_order_workflow_id,

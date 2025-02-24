@@ -13,7 +13,8 @@ const CustomCheckbox = ({value, onValueChange, label, disabled}) => {
           value && styles.checkedCheckbox,
           disabled && styles.disabledCheckbox,
         ]}>
-        {value && <Text style={styles.checkmark}>✔</Text>}
+        {/* {value && <Text style={styles.checkmark}>✔</Text>} */}
+        {value && <Text style={styles.checkmark}>{'\u2713'}</Text>}
       </View>
       {label && (
         <Text style={[styles.label, disabled && styles.disabledLabel]}>
@@ -44,10 +45,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#e0e0e0',
     borderColor: '#a0a0a0',
   },
+  // checkmark: {
+  //   color: '#ffffff',
+  //   fontSize: 14,
+  //   lineHeight: 17, // Ensures the checkmark is centered vertically
+  // },
+
   checkmark: {
     color: '#ffffff',
-    fontSize: 14,
-    lineHeight: 17, // Ensures the checkmark is centered vertically
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 18, // Ensures the checkmark is centered vertically
   },
   label: {
     marginLeft: 8,

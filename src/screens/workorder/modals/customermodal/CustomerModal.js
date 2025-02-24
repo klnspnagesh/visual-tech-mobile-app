@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -29,6 +29,7 @@ import {
 } from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -48,6 +49,7 @@ const CustomerModal = ({
   customerItem,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const [communicationEnable, setCommunicationenable] = useState(false);
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;
   const wonum = customerItem?.id;
@@ -59,7 +61,13 @@ const CustomerModal = ({
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
   };
-
+useEffect(()=>{
+   const updateCommunication = async() => {
+      const communication_enable = await getUserFromStorageAsync('communication_enable');
+      setCommunicationenable(communication_enable);
+   };
+   updateCommunication();
+},[]);
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -70,12 +78,12 @@ const CustomerModal = ({
       <TouchableOpacity
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
-        <View>
-          <TouchableWithoutFeedback>
+        <View style={{width:'100%'}}>
+          <TouchableWithoutFeedback style={{width:'100%'}}>
             <View style={CustomerModalStyles.viewAlign1(orientation)}>
               <View style={CustomerModalStyles.viewAlign2}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                  <View style={CustomerModalStyles.fisrtView}>
+                  <View style={[CustomerModalStyles.fisrtView,{marginLeft:15}]}>
                     <Image
                       source={require(CustomerImg)}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -96,15 +104,16 @@ const CustomerModal = ({
                       }
                     />
                   </View>
-
-                  <View>
+                  <View style={{   paddingRight:
+                            orientation === Varaitions.LANDSCAPE ? 0 : 10,}}>
                     <TouchableOpacity
-                      onPress={handleCustomerCloseModal}
-                      style={{
-                        // backgroundColor: 'orange',
-                        height: 40,
-                        width: 40,
-                      }}>
+                      onPress={()=>handleCustomerCloseModal()} hitSlop={{top:10,bottom:10,left:10,right:10}}
+                      // style={{
+                      //   // backgroundColor: 'orange',
+                      //   height: 40,
+                      //   width: 40,
+                      // }}
+                      >
                       <Image
                         source={require(Close)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -123,16 +132,16 @@ const CustomerModal = ({
                       </Text>
                     </View>
                   )} */}
-
-                <View
-                  style={{
-                    paddingHorizontal: 10,
-                  }}>
-                  <Text
-                    style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
-                    {customerItem?.contact?.note}
-                  </Text>
-                </View>
+                {customerItem?.contact?.note?.trim().length > 0 &&
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                    }}>
+                    <Text
+                      style={{ fontSize: 14, fontFamily: FontsFamily.SOFIAPRO }}>
+                      {customerItem?.contact?.note}
+                    </Text>
+                  </View>}
 
                 <View>
                   <View
@@ -141,6 +150,7 @@ const CustomerModal = ({
                       justifyContent: 'center',
                       marginTop: 4,
                     }}>
+                      {communicationEnable === true &&
                     <TouchableOpacity
                       onPress={() => {
                         Linking.openURL(`tel:${customerItem.Customer.phone}`);
@@ -190,7 +200,8 @@ const CustomerModal = ({
                           }}
                         />
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity>}
+                    {communicationEnable === true &&
                     <TouchableOpacity
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -242,6 +253,7 @@ const CustomerModal = ({
                         />
                       </View>
                     </TouchableOpacity>
+                    }
                     <TouchableOpacity
                       onPress={() => {
                         closeCustomerModal();

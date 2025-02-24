@@ -210,27 +210,49 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           0, // internetConnection ? companyId : storedCompanyId,
         );
+
         if (internetConnection) {
-          const timestamp = Date.now();
-          const Logindate = new Date();
+          // const timestamp = Date.now();
+          // const Logindate = new Date();
 
-          // Format Logindate using moment
+          // // Format Logindate using moment
+          // // const formattedLoginDate = moment(Logindate)
+          // //   .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
+          // //   .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+
           // const formattedLoginDate = moment(Logindate)
-          //   .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
-          //   .format('YYYY-MM-DD HH:mm:ss'); // Desired format
+          //   // .utcOffset('+05:30') // Parse the input as IST
+          //   .utc() // Convert to UTC
+          //   .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
-          const formattedLoginDate = moment(Logindate)
-            // .utcOffset('+05:30') // Parse the input as IST
-            .utc() // Convert to UTC
-            .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
-
-          await saveUserInLocalStorageAsync(
-            formattedLoginDate,
-            Strings.FORMATTEDLOGINDATE,
-          );
-          const timestampString = timestamp.toString();
+          // await saveUserInLocalStorageAsync(
+          //   formattedLoginDate,
+          //   Strings.FORMATTEDLOGINDATE,
+          // );
+          // const timestampString = timestamp.toString();
 
           if (res.success === true) {
+            await saveUserInLocalStorageAsync(
+              res?.data?.create_work_order === '1' ? true : false,
+              'create_work_order',
+            );
+            await saveUserInLocalStorageAsync(
+              res?.data?.create_customer === '1' ? true : false,
+              'create_customer',
+            );
+            await saveUserInLocalStorageAsync(
+              res?.data?.create_equipment === '1' ? true : false,
+              'create_equipment',
+            );
+            await saveUserInLocalStorageAsync(
+              res?.data?.create_contact === '1' ? true : false,
+              'create_contact',
+            );
+            await saveUserInLocalStorageAsync(
+              res?.data?.communication_enable === '1' ? true : false,
+              'communication_enable',
+            );
+
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
@@ -254,10 +276,10 @@ const Login = ({navigation, EsLintIssues}) => {
               res?.data?.techid,
               Strings.TECH_ID,
             );
-            await saveLoginTimeStampAsync(
-              timestampString,
-              Strings.LOGIN_TIME_STAMP,
-            );
+            // await saveLoginTimeStampAsync(
+            //   timestampString,
+            //   Strings.LOGIN_TIME_STAMP,
+            // );
             setisvalid(false);
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);

@@ -48,7 +48,10 @@ import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import NetInfo from '@react-native-community/netinfo';
 
 import WOCommunicationList from './WOCommunicationList';
-import {readMailsFromCust} from '../../services/AuthService';
+import {
+  getModifiedWoByDate,
+  readMailsFromCust,
+} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
@@ -82,6 +85,7 @@ import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {RefreshControl} from 'react-native';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -118,7 +122,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [addEditNoteParams, setaddEditNoteParams] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -160,6 +163,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     onDeleteNote,
   } = useTabData();
 
+  const [initialLoading, setInitialLoading] = useState(!WoData);
+
   const [additionalFields, setAdditionalFields] = React.useState(false);
 
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
@@ -189,6 +194,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
   const [editContactModal, setEditContactModal] = React.useState(false);
+  const [createEqpenable, setCreateEqpenable] = React.useState(false);
+  const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const {handleIconStatusShow} = UseAppContext();
@@ -252,9 +259,20 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await getWorkOrdersDetails();
+    try {
+      const LoginDate = await getUserFromStorageAsync(
+        Strings.FORMATTEDLOGINDATE,
+      );
+      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const woRes = await getModifiedWoByDate(sono);
+      await insertOrReplaceBulkObjects(woRes);
 
-    setRefreshing(false);
+      await getWorkOrdersDetails();
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const getCount = async (workOrderId, stepComplete) => {
@@ -453,7 +471,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
-
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -622,8 +639,17 @@ const WorkOrderDetails = ({route, navigation}) => {
     resetFlagForTabRender();
   }, [WoData, triggerApiIfNeeded]);
 
+  const getEnablevalues = async () => {
+    const communication_enable = await getUserFromStorageAsync(
+      'communication_enable',
+    );
+    setCommunicationenable(communication_enable);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
+  };
   useFocusEffect(
     useCallback(() => {
+      getEnablevalues();
       checkAndUpdateData();
       checkMemoryBoard();
     }, [getWorkOrdersDetails, checkAndUpdateData]),
@@ -727,10 +753,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
-      // refreshControl={
-      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      // }
-    >
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -781,34 +806,36 @@ const WorkOrderDetails = ({route, navigation}) => {
                           style={WoDetailsStyles.grayImg(iconSize)}
                         />
                       )}
-
-                      <TouchableOpacity
-                        onPress={() => {
-                          Linking.openURL(
-                            `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,
-                          );
-                        }}>
-                        <Image
-                          source={require('../../assets/Images/Callimg.png')}
-                          style={styles.callImage(iconSize)}
-                        />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                            params: {
-                              ConArr: dataArr,
-                              sono: sono,
-                            },
-                          })
-                        }>
-                        <Image
-                          source={require('../../assets/Images/Chatbubbleimg.png')}
-                          style={styles.chatBubble(iconSize)}
-                        />
-                      </TouchableOpacity>
+                      {communicationEnable === true && (
+                        <TouchableOpacity
+                          onPress={() => {
+                            Linking.openURL(
+                              `tel:${WoData?.WorkOrderDetails?.Customer?.phone}`,
+                            );
+                          }}>
+                          <Image
+                            source={require('../../assets/Images/Callimg.png')}
+                            style={styles.callImage(iconSize)}
+                          />
+                        </TouchableOpacity>
+                      )}
+                      {communicationEnable === true && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                              screen: Strings.COMMUNICATION,
+                              params: {
+                                ConArr: dataArr,
+                                sono: sono,
+                              },
+                            })
+                          }>
+                          <Image
+                            source={require('../../assets/Images/Chatbubbleimg.png')}
+                            style={styles.chatBubble(iconSize)}
+                          />
+                        </TouchableOpacity>
+                      )}
 
                       {isInMemoryBoard ? (
                         <TouchableOpacity
@@ -1207,51 +1234,53 @@ const WorkOrderDetails = ({route, navigation}) => {
                               )}
                           </View>
                         </View>
-                        <View style={WoDetailsStyles.callUser}>
-                          {contactDisplayObj?.telephone?.length !== 0 ? (
+                        {communicationEnable === true && (
+                          <View style={WoDetailsStyles.callUser}>
+                            {contactDisplayObj?.telephone?.length !== 0 ? (
+                              <TouchableOpacity
+                                onPress={() => {
+                                  Linking.openURL(
+                                    `tel:${contactDisplayObj?.telephone}`,
+                                  );
+                                }}>
+                                <Image
+                                  source={CALL_USER}
+                                  style={WoDetailsStyles.calluserImg(iconSize)}
+                                />
+                              </TouchableOpacity>
+                            ) : (
+                              <View>
+                                <Icon
+                                  name={'call'}
+                                  size={increaseIconSize(
+                                    IconSizes.SMALL,
+                                    iconSize,
+                                  )}
+                                  color={Colors.shadow}
+                                  style={WoDetailsStyles.callusericonImg(
+                                    iconSize,
+                                  )}
+                                />
+                              </View>
+                            )}
+
                             <TouchableOpacity
-                              onPress={() => {
-                                Linking.openURL(
-                                  `tel:${contactDisplayObj?.telephone}`,
-                                );
-                              }}>
+                              onPress={() =>
+                                navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                                  screen: Strings.COMMUNICATION,
+                                  params: {
+                                    ConArr: dataArr,
+                                    sono: sono,
+                                  },
+                                })
+                              }>
                               <Image
-                                source={CALL_USER}
-                                style={WoDetailsStyles.calluserImg(iconSize)}
+                                source={CHAT_DETAILS}
+                                style={styles.chatDetails(iconSize)}
                               />
                             </TouchableOpacity>
-                          ) : (
-                            <View>
-                              <Icon
-                                name={'call'}
-                                size={increaseIconSize(
-                                  IconSizes.SMALL,
-                                  iconSize,
-                                )}
-                                color={Colors.shadow}
-                                style={WoDetailsStyles.callusericonImg(
-                                  iconSize,
-                                )}
-                              />
-                            </View>
-                          )}
-
-                          <TouchableOpacity
-                            onPress={() =>
-                              navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                                screen: Strings.COMMUNICATION,
-                                params: {
-                                  ConArr: dataArr,
-                                  sono: sono,
-                                },
-                              })
-                            }>
-                            <Image
-                              source={CHAT_DETAILS}
-                              style={styles.chatDetails(iconSize)}
-                            />
-                          </TouchableOpacity>
-                        </View>
+                          </View>
+                        )}
                       </View>
                     </View>
                   </View>
@@ -1332,31 +1361,33 @@ const WorkOrderDetails = ({route, navigation}) => {
                     ''
                   ) : (
                     <View style={WoDetailsStyles.eqptViewlatest}>
-                      <TouchableOpacity
-                        onPress={() =>
-                          SubNavigation({
-                            to: ADDEQUIPMENT,
-                            navigation: navigation,
-                            params: {
-                              sono: route.params.sono,
-                              jobStatus: route.params.jobStatus,
-                              custNo: route.params.custNo,
-                              customerName: route.params.customerName,
-                              interfacenumber: route.params.interfacenumber,
-                              customerDesc: route.params.customerDesc,
-                              work_order_workflow_id: 0,
-                              workorder_step_id: 0,
-                              pageName: 'workorder',
-                            },
-                          })
-                        }>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                          color={Colors.shadow}
-                          style={WoDetailsStyles.iconStyle}
-                        />
-                      </TouchableOpacity>
+                      {createEqpenable === true && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            SubNavigation({
+                              to: ADDEQUIPMENT,
+                              navigation: navigation,
+                              params: {
+                                sono: route.params.sono,
+                                jobStatus: route.params.jobStatus,
+                                custNo: route.params.custNo,
+                                customerName: route.params.customerName,
+                                interfacenumber: route.params.interfacenumber,
+                                customerDesc: route.params.customerDesc,
+                                work_order_workflow_id: 0,
+                                workorder_step_id: 0,
+                                pageName: 'workorder',
+                              },
+                            })
+                          }>
+                          <Icon
+                            name={Strings.ADDPLUS}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            color={Colors.shadow}
+                            style={WoDetailsStyles.iconStyle}
+                          />
+                        </TouchableOpacity>
+                      )}
                     </View>
                   )}
                 </View>
@@ -1499,108 +1530,71 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
 
-          <Collapse
-            isExpanded={!CommunicationsExpanded}
-            onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
-                style={WoDetailsStyles.collapseHeaderView}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                          params: {
-                            ConArr: dataArr,
-                            sono: sono,
-                            data: WoData,
-                          },
-                        });
-                        handleIconStatusShow();
-                      }}>
-                      <Image
-                        source={require('../../assets/Images/Chatbubbleimg.png')}
-                        style={WoDetailsStyles.chatImg(iconSize)}
-                      />
-                    </TouchableOpacity>
-                    <View>
-                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                        {Strings.COMMUNICATION}
-                      </Text>
-                      {/* <TouchableOpacity
-                        onPress={() =>
+          {communicationEnable === true && (
+            <Collapse
+              isExpanded={!CommunicationsExpanded}
+              onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
+              <CollapseHeader>
+                <TouchableOpacity
+                  onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
+                  style={WoDetailsStyles.collapseHeaderView}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.iconTxtView}>
+                      <TouchableOpacity
+                        onPress={() => {
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
                             params: {
                               ConArr: dataArr,
                               sono: sono,
+                              data: WoData,
                             },
-                          })
-                        }>
-                        <Text style={WoDetailsStyles.OpenPageStyle}>
-                          {Strings.OPENPAGE}
-                        </Text>
-                      </TouchableOpacity> */}
-                    </View>
-                    {/* <Icon
-                      name={
-                        !CommunicationsExpanded
-                          ? Strings.ARROWUP
-                          : Strings.CHEVRONDOWNOUTLINE
-                      }
-                      size={IconSizes.VERYSMALL}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconsViewchat}
-                    /> */}
-                  </View>
-                  {jobStatus === Status.COMPLETED ? (
-                    ''
-                  ) : (
-                    <View style={WoDetailsStyles.communicationadd}>
-                      <TouchableOpacity
-                        onPress={() => setSelComTypeModal(!selComTypeModal)}>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                          color={Colors.shadow}
-                          style={WoDetailsStyles.iconStyle}
+                          });
+                          handleIconStatusShow();
+                        }}>
+                        <Image
+                          source={require('../../assets/Images/Chatbubbleimg.png')}
+                          style={WoDetailsStyles.chatImg(iconSize)}
                         />
                       </TouchableOpacity>
-                      {/* <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                          params: {
-                            ConArr: dataArr,
-                            sono: sono,
-                          },
-                        })
-                      }>
-                      <Image
-                        source={require('../../assets/Images/ForwardArrow.png')}
-                        style={WoDetailsStyles.forwardArrowView}
-                      />
-                    </TouchableOpacity> */}
+                      <View>
+                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                          {Strings.COMMUNICATION}
+                        </Text>
+                      </View>
                     </View>
-                  )}
-                </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              {dataArr?.length > 0 ? (
-                <WOCommunicationList
-                  navigation={navigation}
-                  dataArr={dataArr.slice(0, 3)}
-                />
-              ) : (
-                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                  {Strings.NOCOMMUNICATION}
-                </Text>
-              )}
-            </CollapseBody>
-          </Collapse>
+                    {jobStatus === Status.COMPLETED ? (
+                      ''
+                    ) : (
+                      <View style={WoDetailsStyles.communicationadd}>
+                        <TouchableOpacity
+                          onPress={() => setSelComTypeModal(!selComTypeModal)}>
+                          <Icon
+                            name={Strings.ADDPLUS}
+                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                            color={Colors.shadow}
+                            style={WoDetailsStyles.iconStyle}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </CollapseHeader>
+              <CollapseBody>
+                {dataArr?.length > 0 ? (
+                  <WOCommunicationList
+                    navigation={navigation}
+                    dataArr={dataArr.slice(0, 3)}
+                  />
+                ) : (
+                  <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+                    {Strings.NOCOMMUNICATION}
+                  </Text>
+                )}
+              </CollapseBody>
+            </Collapse>
+          )}
           <View style={WoDetailsStyles.spacingView} />
 
           <CreateContactModal

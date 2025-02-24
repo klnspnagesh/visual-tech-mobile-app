@@ -73,7 +73,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
             for (let i = 0; i < rows.length; i++) {
               customersContactArray.push(rows.item(i));
             }
-            console.log(customersContactArray, 'linetesttt');
+
             if (customersContactArray.length > 0) {
               resolve(customersContactArray);
             } else {
