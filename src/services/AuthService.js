@@ -25,7 +25,10 @@ import {
   WO_FIREBASE_PUSH_NOTIFICATION,
   DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
-import {saveUserInLocalStorageAsync} from './LocalStorage';
+import {
+  getLoginTimeStampStorageAsync,
+  saveUserInLocalStorageAsync,
+} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -455,6 +458,48 @@ export const initialworkorderListAsync = async workOrderNum => {
 
     const responseData = await response.json();
     return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getModifiedWoByDate = async workOrderNum => {
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const TechncianDate = await getLoginTimeStampStorageAsync(
+    Strings.FORMATTEDLOGINDATE,
+  );
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: TechncianDate,
+    SponsorId: Sponsor,
+    WoNo: Number(workOrderNum),
+  };
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetWobydate`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+
+    return responseData?.data;
   } catch (error) {
     throw error;
   }

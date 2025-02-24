@@ -93,6 +93,8 @@ import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import {getModifiedWoByDate} from '../../services/AuthService';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -194,7 +196,7 @@ const WorkFlow = ({
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [createEqpenable,setCreateEqpenable] = useState(false);
+  const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
 
   // const uuid = Uuid();
@@ -1283,19 +1285,29 @@ const WorkFlow = ({
 
   const onRefresh = async () => {
     setRefreshing(true);
-    // await checkAndUpdateData();
-    fetchWOEquipmentDetails();
-    await getWoResponse();
-    setRefreshing(false);
+    try {
+      const LoginDate = await getUserFromStorageAsync(
+        Strings.FORMATTEDLOGINDATE,
+      );
+      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+
+      const workFlowRes = await getModifiedWoByDate(sono);
+      await insertOrReplaceBulkObjects(workFlowRes);
+
+      const res = await getWoResponse();
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
-      // refreshControl={
-      //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      // }
-    >
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -1380,9 +1392,8 @@ const WorkFlow = ({
                               : Status.AUTO
                           }
                           style={styles.addquipment}>
-                          {createEqpenable === true &&
+                          {createEqpenable === true && (
                             <View style={styles.addequipmentimg}>
-
                               {it?.Equipments?.length > 0 ? (
                                 <TouchableOpacity
                                   onPress={() =>
@@ -1424,7 +1435,7 @@ const WorkFlow = ({
                                 </TouchableOpacity>
                               )}
                             </View>
-                          }
+                          )}
                           {it.isInMemoryBoard || isInMemoryBoard ? (
                             <TouchableOpacity
                               onPress={() => {
@@ -1677,7 +1688,10 @@ const WorkFlow = ({
                                   onPress={
                                     hasChildren
                                       ? () =>
-                                          toggleStep(it?.work_order_workflow_id, hasChildren)
+                                          toggleStep(
+                                            it?.work_order_workflow_id,
+                                            hasChildren,
+                                          )
                                       : null
                                   }
                                   disabled={!hasChildren}>
@@ -1712,55 +1726,61 @@ const WorkFlow = ({
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
-                                {hasChildren && expandedSteps[item?.work_order_workflow_id] && (
-                                  <View>
-                                    {item?.children.map(childItem => (
-                                      <View
-                                        key={childItem?.name}
-                                        style={{
-                                          width: '100%',
-                                          alignItems: 'flex-end',
-                                          alignSelf: 'flex-end',
-                                        }}>
-                                        <ChildrenSerisSteps
-                                          // item={childItem}
-                                          item={
-                                            showInstructions
-                                              ? {
-                                                  ...childItem,
-                                                  step_instructions: undefined,
-                                                }
-                                              : childItem
-                                          }
-                                          route={route}
-                                          forwardworkflowfun={
-                                            forwardworkflowfun
-                                          }
-                                          customerNum={customerNum}
-                                          onChange={handleWorkflowData}
-                                          handleCheckbox={handleCheckbox}
-                                          navigation={navigation}
-                                          workorder_workflow_step_notes={
-                                            childItem?.notes
-                                              ?.workorder_workflow_step_notes
-                                          }
-                                          itemEquipmets={it?.Equipments}
-                                          sono={sono}
-                                          jobStatus={jobStatus}
-                                          it={it}
-                                          replaceWorkflowStep={
-                                            replaceWorkflowStep
-                                          }
-                                          forciblyCompletesFalse={
-                                            forciblyCompletesFalse
-                                          }
-                                          wWfId={it?.work_order_workflow_id}
-                                        />
-                                        <View style={WorkFlowStyles.labelGap} />
-                                      </View>
-                                    ))}
-                                  </View>
-                                )}
+                                {hasChildren &&
+                                  expandedSteps[
+                                    item?.work_order_workflow_id
+                                  ] && (
+                                    <View>
+                                      {item?.children.map(childItem => (
+                                        <View
+                                          key={childItem?.name}
+                                          style={{
+                                            width: '100%',
+                                            alignItems: 'flex-end',
+                                            alignSelf: 'flex-end',
+                                          }}>
+                                          <ChildrenSerisSteps
+                                            // item={childItem}
+                                            item={
+                                              showInstructions
+                                                ? {
+                                                    ...childItem,
+                                                    step_instructions:
+                                                      undefined,
+                                                  }
+                                                : childItem
+                                            }
+                                            route={route}
+                                            forwardworkflowfun={
+                                              forwardworkflowfun
+                                            }
+                                            customerNum={customerNum}
+                                            onChange={handleWorkflowData}
+                                            handleCheckbox={handleCheckbox}
+                                            navigation={navigation}
+                                            workorder_workflow_step_notes={
+                                              childItem?.notes
+                                                ?.workorder_workflow_step_notes
+                                            }
+                                            itemEquipmets={it?.Equipments}
+                                            sono={sono}
+                                            jobStatus={jobStatus}
+                                            it={it}
+                                            replaceWorkflowStep={
+                                              replaceWorkflowStep
+                                            }
+                                            forciblyCompletesFalse={
+                                              forciblyCompletesFalse
+                                            }
+                                            wWfId={it?.work_order_workflow_id}
+                                          />
+                                          <View
+                                            style={WorkFlowStyles.labelGap}
+                                          />
+                                        </View>
+                                      ))}
+                                    </View>
+                                  )}
                                 <View style={WorkFlowStyles.labelGap} />
                               </View>
                             );

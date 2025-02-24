@@ -12,10 +12,13 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../sqlDatabase/SqliteMainDb';
 import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import { addTransactionInUUID } from './uuidOperations';
-import { getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { UpdateTransactionFun } from './DbInteractor';
-import { uploadTransactions } from './TransactionUploader';
+import {addTransactionInUUID} from './uuidOperations';
+import {
+  getTransactionIdFun,
+  insertTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {UpdateTransactionFun} from './DbInteractor';
+import {uploadTransactions} from './TransactionUploader';
 
 // export const addMemoryBoardNoteAsync = async InpObj => {
 
@@ -138,12 +141,8 @@ import { uploadTransactions } from './TransactionUploader';
 //   }
 // };
 
-
-
-export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
+export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
-  console.log(InpObj,"kjhgfdtyuhj098765")
-  console.log(uuidNo,"kjhgfdtyuhj098765")
 
   // addobj
   //   {
@@ -182,7 +181,7 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
     await insertTransactionFun(
       'Memory Board Note',
       InpObj?.recent_view_id === 0 ? 'Add' : 'Edit',
-      InpObj?.recent_view_id !== 0 ?  InpObj?.recent_view_id : uuidNo ,
+      InpObj?.recent_view_id !== 0 ? InpObj?.recent_view_id : uuidNo,
       false,
       uuidNo,
       requestUrl,
@@ -206,18 +205,13 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
           JSON.stringify(InpObj),
         )
         .then(resp => resp.json())
-        .then(async(resJson) => {
-          console.log(resJson,"lkjhgfd908765")
-            if (resJson.success) {
-              console.log(network,"resJson.success999t")
-              console.log(resJson?.data?.recent_view_id,"resJson.success999t")
-              console.log(uuidNo,"resJson.success999t")
-              console.log(network,"resJson.success999t")
+        .then(async resJson => {
+          if (resJson.success) {
             await UpdateTransactionFun(
               transId[0]?.transaction_id,
-              '',  // zero''
+              '', // zero''
               JSON.stringify(resJson?.data),
-              resJson?.data?.recent_view_id
+              resJson?.data?.recent_view_id,
             );
           }
           return resJson;
@@ -249,7 +243,8 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
             if (network) {
               newRecentViewId = maxRecentViewId;
             } else {
-              newRecentViewId = InpObj?.recent_view_id !== 0 ?  InpObj?.recent_view_id : uuidNo;
+              newRecentViewId =
+                InpObj?.recent_view_id !== 0 ? InpObj?.recent_view_id : uuidNo;
             }
 
             const offlineData = {
@@ -321,10 +316,17 @@ export const addMemoryBoardNoteAsync = async (InpObj,uuidNo) => {
   }
 };
 
-export const deleteMemoryBoardNoteAsync = async (woId, recViewId,isConnected,uuidNo) => {
+export const deleteMemoryBoardNoteAsync = async (
+  woId,
+  recViewId,
+  isConnected,
+  uuidNo,
+) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl = DEV_NINEPACK_URL + `/customer/delete/recent/view/${recViewId}?workorder=${woId}`;
+    const requestUrl =
+      DEV_NINEPACK_URL +
+      `/customer/delete/recent/view/${recViewId}?workorder=${woId}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -345,20 +347,18 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId,isConnected,uui
 
     const transId = await getTransactionIdFun(uuidNo);
 
-
     const response = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(async(resJson) => {
-        console.log(resJson,)
+      .then(async resJson => {
         if (resJson.success) {
           await UpdateTransactionFun(
             transId[0]?.transaction_id,
-            '',  // zero''
+            '', // zero''
             JSON.stringify(resJson?.data),
-            recViewId
+            recViewId,
           );
         }
         return resJson;
@@ -371,7 +371,7 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId,isConnected,uui
   }
 };
 
-export const UpdateTransactionsForDelete = (clientId) => {
+export const UpdateTransactionsForDelete = clientId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -380,12 +380,13 @@ export const UpdateTransactionsForDelete = (clientId) => {
          WHERE index_id = ? 
          AND (transaction_type = 'Add' OR transaction_type = 'Edit')`, // Added condition
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
-        (tx, { rowsAffected }) => { // Fix: Correct callback signature
+        (tx, {rowsAffected}) => {
+          // Fix: Correct callback signature
           if (rowsAffected > 0) {
             uploadTransactions()
               .then(() => resolve(rowsAffected))
               .catch(error => {
-                console.error("Error uploading transactions:", error);
+                console.error('Error uploading transactions:', error);
                 reject(error);
               });
           } else {
@@ -395,16 +396,18 @@ export const UpdateTransactionsForDelete = (clientId) => {
         (tx, error) => {
           console.error('Error updating records:', error.message);
           reject(error);
-        }
+        },
       );
     });
   });
 };
 
-
-export const upDateRecentViewAfterAsyn = async (transID, data, clientId, type) => {
-  console.log(data,"upDateRecentViewAfterAsyn999t")
-  console.log(clientId,"upDateRecentViewAfterAsyn999t")
+export const upDateRecentViewAfterAsyn = async (
+  transID,
+  data,
+  clientId,
+  type,
+) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -422,7 +425,7 @@ export const upDateRecentViewAfterAsyn = async (transID, data, clientId, type) =
           ],
           (_, result) => {
             if (result.rowsAffected > 0) {
-              resolve({ success: true, data: { ...data, success: true } });
+              resolve({success: true, data: {...data, success: true}});
             } else {
               reject(new Error('No rows were updated in recent_view'));
             }
@@ -430,7 +433,7 @@ export const upDateRecentViewAfterAsyn = async (transID, data, clientId, type) =
           (_, error) => {
             reject(error);
             return true; // Rollback transaction
-          }
+          },
         );
       });
     } catch (error) {
@@ -439,8 +442,7 @@ export const upDateRecentViewAfterAsyn = async (transID, data, clientId, type) =
   });
 };
 
-
-export const InsertUpDateRecentViewAfterAsyn = async (data,recent_view_id) => {
+export const InsertUpDateRecentViewAfterAsyn = async (data, recent_view_id) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -463,7 +465,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data,recent_view_id) => {
                 ],
                 (_, updateResult) => {
                   if (updateResult.rowsAffected > 0) {
-                    resolve({ success: true, data: { ...data, success: true } });
+                    resolve({success: true, data: {...data, success: true}});
                   } else {
                     reject(new Error('No rows were updated in recent_view'));
                   }
@@ -471,7 +473,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data,recent_view_id) => {
                 (_, error) => {
                   reject(error);
                   return true; // Rollback transaction
-                }
+                },
               );
             } else {
               // If recent_view_id does not exist, insert new record
@@ -487,7 +489,7 @@ export const InsertUpDateRecentViewAfterAsyn = async (data,recent_view_id) => {
                 ],
                 (_, insertResult) => {
                   if (insertResult.rowsAffected > 0) {
-                    resolve({ success: true, data: { ...data, success: true } });
+                    resolve({success: true, data: {...data, success: true}});
                   } else {
                     reject(new Error('Failed to insert into recent_view'));
                   }
@@ -495,14 +497,14 @@ export const InsertUpDateRecentViewAfterAsyn = async (data,recent_view_id) => {
                 (_, error) => {
                   reject(error);
                   return true; // Rollback transaction
-                }
+                },
               );
             }
           },
           (_, error) => {
             reject(error);
             return true; // Rollback transaction
-          }
+          },
         );
       });
     } catch (error) {

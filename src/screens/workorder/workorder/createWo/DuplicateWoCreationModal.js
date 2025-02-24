@@ -822,6 +822,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     marginTop: 5,
+    paddingBottom: 10,
   },
 
   copyNote: {
@@ -830,7 +831,7 @@ const styles = StyleSheet.create({
 
   checkBoxMain: {
     display: 'flex',
-
+    paddingLeft: 5,
     // marginLeft: 8,
   },
 

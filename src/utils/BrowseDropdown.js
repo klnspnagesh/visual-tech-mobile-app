@@ -39,7 +39,6 @@ const BrowseDropdown = ({
 
               setDropdownData(parsedData);
             } else {
-              console.log('No data found');
             }
           },
           (tx, error) => {

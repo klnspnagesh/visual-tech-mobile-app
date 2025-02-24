@@ -108,14 +108,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log(
-    item,
-    transID,
-    technician,
-    workorder,
-    workOrderWorkflowid,
-    'insertEquipmentinsertEquipment',
-  );
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
