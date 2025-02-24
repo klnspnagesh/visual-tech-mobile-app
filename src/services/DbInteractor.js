@@ -2441,7 +2441,7 @@ export const checkNotesDb = (clientId, indexID) => {
           const data = rows.raw();
           if (data.length === 0) {
             resolve(false);
-            await DeleteTransactionTransactionUploader(clientId);
+            await UpdateTransactionTransactionUploader(clientId);
             // await uploadTransactions();
           } else {
             resolve(true);
