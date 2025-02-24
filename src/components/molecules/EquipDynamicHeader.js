@@ -161,6 +161,7 @@ const EquipDynamicHeader = ({
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
+    console.log(params, 'paramsparamsparams');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -295,6 +296,7 @@ const EquipDynamicHeader = ({
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
+    console.log(params, 'aslkfjsldkfjpwieupwrigu');
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
@@ -705,6 +707,45 @@ const EquipDynamicHeader = ({
         ModalVisible={() => setLibraryHeaderModalVisable(false)}
         handleModal={libraryHeaderModalVisable}
         navigation={navigation}
+      />
+      <SoStatusModal
+        props={() => setIsInSelection(false)}
+        props3={isInSelection}
+        status={route?.jobStatus}
+        navigation={navigation}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+      />
+
+      <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={attachpickerRoute}
+        selectedStep={route?.params}
+        handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
+      />
+
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        navigation={navigation}
+        route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+      />
+      <VideoModal
+        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoCloseModal={videoModalVisible}
+        navigation={navigation}
+        route={route}
+        takeVideo={RecVideo === true ? Stop : Submit}
+        RecVideo={RecVideo}
+        switchCameraFun={switchVideoFun}
+        cameraFlip={videoSwitch}
       />
     </View>
   );

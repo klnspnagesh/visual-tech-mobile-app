@@ -419,9 +419,11 @@ const WoList = ({item, params, navigation}) => {
               </View>
 
               <View style={Workorderstyles.threeIconsRow}>
+                {console.log(item?.contact_id, 'item?.contact_id')}
                 {item?.contact_id === undefined ||
                 item?.contact_id === 0 ||
                 item?.contact_id === '' ||
+                item?.contact_id === null ||
                 (Array.isArray(item?.contact_id) &&
                   item?.contact_id.length === 0) ? (
                   <Image
@@ -599,7 +601,7 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.libraryIcon(iconSize)}
                       />
 
-<CustomText
+                      <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.MEDIA} (${
                           item.attachments_count
@@ -609,7 +611,6 @@ const WoList = ({item, params, navigation}) => {
                             : 0
                         })`}
                       />
- 
                     </View>
                   </TouchableOpacity>
                 </View>

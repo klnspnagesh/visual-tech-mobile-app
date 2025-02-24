@@ -2461,9 +2461,6 @@ const WorkFlowSteps = ({
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Second Line */}
-
-                      {/* Third Line */}
                     </View>
                   </View>
                 )}
@@ -2477,7 +2474,6 @@ const WorkFlowSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
                         }}></View>
 
                       <Dropdown
@@ -2495,8 +2491,6 @@ const WorkFlowSteps = ({
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -2522,8 +2516,6 @@ const WorkFlowSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-                          // paddingHorizontal: 10,
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2597,13 +2589,9 @@ const WorkFlowSteps = ({
                         <View
                           style={{
                             marginLeft: 8,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
+
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2658,9 +2646,6 @@ const WorkFlowSteps = ({
                           </TouchableOpacity>
                         </View>
                       </View>
-                      {/* Second Line */}
-
-                      {/* Third Line */}
                     </View>
                   </View>
                 )}
@@ -2672,7 +2657,6 @@ const WorkFlowSteps = ({
                         style={{
                           flexDirection: 'row',
                           paddingHorizontal: 10,
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2745,13 +2729,9 @@ const WorkFlowSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
+
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2763,7 +2743,6 @@ const WorkFlowSteps = ({
                           </Text>
                         </View>
                       </View>
-                      {/* Second Line */}
                       <View
                         style={{
                           flexDirection: 'row',
@@ -2808,13 +2787,9 @@ const WorkFlowSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
+
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2861,7 +2836,6 @@ const WorkFlowSteps = ({
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Third Line */}
                     </View>
                   </View>
                 )}
@@ -5392,7 +5366,7 @@ const WorkFlowSteps = ({
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedStartTimeFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartTime');
@@ -5403,7 +5377,7 @@ const WorkFlowSteps = ({
         isVisible={endTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedEndTimeFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndTime');
@@ -5414,7 +5388,7 @@ const WorkFlowSteps = ({
         isVisible={startDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedStartDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
@@ -5426,7 +5400,7 @@ const WorkFlowSteps = ({
         isVisible={endDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedEndDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');

@@ -287,15 +287,12 @@ const MemoryBoardModalPreview = ({
                   style={{
                     borderWidth: 1,
                     backgroundColor: 'white',
-                    paddingHorizontal: 10,
+                    padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 35) / 100
-                        : '20%',
-                    marginVertical: isKeyboardVisible ? '10%' : '55%', // Ensuring even spacing
-                    alignSelf: 'center', // Centers the overlay
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '10%' : '55%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
@@ -512,15 +509,14 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
-                    height: isKeyboardVisible ? '80%' : '65%',
                     backgroundColor: 'white',
-                    padding: 10,
+                    padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 35) / 100
-                        : '40%',
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '10%' : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
@@ -718,15 +714,14 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
-                    height: isKeyboardVisible ? '85%' : '67%',
                     backgroundColor: 'white',
-                    padding: 10,
+                    padding: 5, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 40) / 100
-                        : '40%',
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.38, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '10%' : '50%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View>
@@ -925,16 +920,15 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    height: isKeyboardVisible ? '85%' : '67%',
-                    backgroundColor: 'white',
                     borderWidth: 1,
-                    padding: 10,
+                    backgroundColor: 'white',
+                    padding: 10, // Padding on all sides
                     borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 40) / 100
-                        : '40%',
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '10%' : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>

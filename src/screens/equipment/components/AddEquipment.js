@@ -117,9 +117,6 @@ const AddEquipment = ({route, navigation}) => {
         </TouchableOpacity>
       </View>
       <View>
-        {/* <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment from below to use on this work order.
-          </Text> */}
         <Text style={styles.descTextView(fontSize)}>
           Select a piece of equipment from below to use on this work order.
         </Text>

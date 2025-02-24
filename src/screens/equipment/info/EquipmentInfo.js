@@ -50,7 +50,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {useIsFocused} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
 
@@ -84,7 +84,7 @@ const EquipmentInfo = ({route, navigation}) => {
       ? route?.params?.params?.equipObj
       : route?.params?.equipObj,
   );
-
+  console.log(data, 'lakjfiwwghalfg', route?.params);
   const equiObject = CommonEquipObj(data);
 
   const funExpand = item => {
@@ -135,7 +135,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
-
+    console.log(res, 'equipAdditionalFieldFun', data);
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -242,11 +242,13 @@ const EquipmentInfo = ({route, navigation}) => {
 
   // };
 
-  React.useEffect(() => {
-    // Alert.alert('info');
-    getAdditionalFieldsFun();
-    getEquipmentMemoryBoard();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      // Alert.alert('info');
+      getAdditionalFieldsFun();
+      getEquipmentMemoryBoard();
+    }, [getAdditionalFieldsFun, getEquipmentMemoryBoard]),
+  );
 
   // React.useEffect(() => {
   //   getAdditionalFieldsFun();
