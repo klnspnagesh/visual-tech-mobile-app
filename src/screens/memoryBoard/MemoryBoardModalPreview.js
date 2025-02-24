@@ -288,18 +288,17 @@ const MemoryBoardModalPreview = ({
               }}>
               {preview?.type === 'WORKORDER' && (
                 <View
-                  style={{
-                    borderWidth: 1,
-                    height: isKeyboardVisible ? '88%' : '68%',
-                    backgroundColor: 'white',
-                    padding: 10,
-                    borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 35) / 100
-                        : '40%',
-                  }}>
+                style={{
+                  borderWidth: 1,
+                  backgroundColor: 'white',
+                  padding: 10, // Padding on all sides
+                  borderRadius: 5,
+                  width: '96%', // Keeps width consistent
+                  minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                  marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                  alignSelf: 'center', // Centers the modal
+                  justifyContent: 'center', // Evenly distributes content
+                }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
                       <Text style={styles.headertext(fontSize)}>
@@ -505,18 +504,17 @@ const MemoryBoardModalPreview = ({
 
               {preview?.type === 'WORKFLOW' && (
                 <View
-                  style={{
-                    borderWidth: 1,
-                    height: isKeyboardVisible ? '80%' : '65%',
-                    backgroundColor: 'white',
-                    padding: 10,
-                    borderRadius: 5,
-                    width: '96%',
-                    minHeight:
-                      orientation === Varaitions.LANDSCAPE
-                        ? (WINDOWHEIGHT * 35) / 100
-                        : '40%',
-                  }}>
+                style={{
+                  borderWidth: 1,
+                  backgroundColor: 'white',
+                  padding: 10, // Padding on all sides
+                  borderRadius: 5,
+                  width: '96%', // Keeps width consistent
+                  minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                  marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                  alignSelf: 'center', // Centers the modal
+                  justifyContent: 'center', // Evenly distributes content
+                }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
                       <Text
@@ -716,7 +714,7 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
-                    height: isKeyboardVisible ? '85%' : '67%',
+                    height: isKeyboardVisible ? '85%' : '60%',
                     backgroundColor: 'white',
                     padding: 10,
                     borderRadius: 5,
@@ -925,7 +923,7 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    height: isKeyboardVisible ? '85%' : '67%',
+                    height: isKeyboardVisible ? '85%' : '60%',
                     backgroundColor: 'white',
                     borderWidth: 1,
                     padding: 10,
