@@ -1201,7 +1201,7 @@ const styles = StyleSheet.create({
   dropdown: (highlightedFields, field) => ({
     // width: (WINDOWWIDTH * 93) / 100,
     height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    // justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     // alignSelf: 'center',

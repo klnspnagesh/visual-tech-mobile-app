@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Keyboard,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1746,7 +1747,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )} */}
             </ScrollView>
           ) : (
-            <View>
+            <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
               <View
                 style={[
                   NotesStyles.bottomLine,
@@ -1898,7 +1899,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               {/* ) : (
                    ''
                  )} */}
-            </View>
+            </ScrollView>
           )}
         </View>
       ) : (
