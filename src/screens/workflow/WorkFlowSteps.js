@@ -482,6 +482,7 @@ const WorkFlowSteps = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to process photo!', error);
       }
@@ -1159,6 +1160,8 @@ const WorkFlowSteps = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
+        setvideoModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to stop recording!', error);
       }
@@ -1245,11 +1248,12 @@ const WorkFlowSteps = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const hideDatePicker = () => {
@@ -5924,7 +5928,6 @@ const WorkFlowSteps = ({
           </View>
         )}
       </View>
-
       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
@@ -5963,24 +5966,33 @@ const WorkFlowSteps = ({
         noteStateTriggerEditPush={noteStateTriggerEditPush}
       />
 
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-      />
+      {cameraModalVisible && (
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+      )}
+      {videoModalVisible && (
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
+      )}
+
       <DateTimePickerModal
         isVisible={startTimeModalIsVisible}
         mode={'time'}

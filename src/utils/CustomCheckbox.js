@@ -13,7 +13,6 @@ const CustomCheckbox = ({value, onValueChange, label, disabled}) => {
           value && styles.checkedCheckbox,
           disabled && styles.disabledCheckbox,
         ]}>
-        {/* {value && <Text style={styles.checkmark}>✔</Text>} */}
         {value && <Text style={styles.checkmark}>{'\u2713'}</Text>}
       </View>
       {label && (

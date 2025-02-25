@@ -1747,7 +1747,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )} */}
             </ScrollView>
           ) : (
-            <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+            <ScrollView
+              scrollEnabled={false}
+              nestedScrollEnabled={true}
+              automaticallyAdjustKeyboardInsets={true}>
               <View
                 style={[
                   NotesStyles.bottomLine,

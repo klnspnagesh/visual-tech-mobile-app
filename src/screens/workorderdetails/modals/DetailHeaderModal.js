@@ -133,13 +133,13 @@ const DetailHeaderModal = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
     setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
     setCustAttachmentsModal(!custAttachmentsModal);
   };
 
@@ -207,6 +207,8 @@ const DetailHeaderModal = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
+        setvideoModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to stop recording!', error);
       }
@@ -245,8 +247,8 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
+      // setcameraModalVisible(false);
+      // setvideoModalVisible(false);
       handleWorkFlowHeaderModal();
       EventRegister.emit('EventListener for Library add', inpObj);
       // let localAttachFun = await insertattachmentlistFn(
@@ -359,6 +361,7 @@ const DetailHeaderModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to process photo!', error);
       }
@@ -597,24 +600,32 @@ const DetailHeaderModal = ({
         custNo={custId}
         navigation={navigation}
       /> */}
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-      />
+        {cameraModalVisible && (
+          <CameraModal
+            handleCameraModal={() => {
+              setcameraModalVisible(false);
+              setSelectedDocPickerModalVisible(false);
+            }} // Handle camera modal close
+            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+            takePicture={takePicture}
+            switchCameraFun={switchCameraFun}
+            cameraFlip={cameraSwitch}
+          />
+        )}
+        {videoModalVisible && (
+          <VideoModal
+            handleVideoModal={() => {
+              setvideoModalVisible(false);
+              setSelectedDocPickerModalVisible(false);
+            }}
+            handleVideoCloseModal={videoModalVisible}
+            switchCameraFun={switchVideoFun}
+            takeVideo={handleStartRecording}
+            stopRecording={stopRecording}
+            RecVideo={RecVideo}
+            cameraFlip={videoSwitch}
+          />
+        )}
         <AttachPickerModal
           handleAttachPickerModal={() => {
             setSelectedDocPickerModalVisible(false),
@@ -641,8 +652,6 @@ const DetailHeaderModal = ({
           // handleNewStatusPush={handleNewStatusPush}
           // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
         />
-
-
       </Modal>
       <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
@@ -659,7 +668,6 @@ const DetailHeaderModal = ({
         url={shareURL}
         item={item}
       />
-   
     </View>
   );
 };

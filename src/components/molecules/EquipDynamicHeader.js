@@ -248,6 +248,8 @@ const EquipDynamicHeader = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
+        setvideoModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to stop recording!', error);
       }
@@ -429,12 +431,12 @@ const EquipDynamicHeader = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleimgChange = async (
@@ -555,6 +557,7 @@ const EquipDynamicHeader = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to process photo!', error);
       }
@@ -630,6 +633,11 @@ const EquipDynamicHeader = ({
 
   return (
     <View style={{width: '100%'}}>
+      {console.log(
+        cameraModalVisible,
+        'cameraModalVisible',
+        selectedDocPickerModalVisible,
+      )}
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity onPress={handleBackButton}>
@@ -697,15 +705,21 @@ const EquipDynamicHeader = ({
         navigation={navigation}
         route={route}
       />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-      />
+
+      {videoModalVisible && (
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
+      )}
       <DetailHeaderModal
         handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
@@ -743,25 +757,18 @@ const EquipDynamicHeader = ({
         handleVideoPageNavigation={handleTakeaVideo}
       />
 
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
-        switchCameraFun={switchVideoFun}
-        cameraFlip={videoSwitch}
-      />
+      {cameraModalVisible && (
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+      )}
     </View>
   );
 };

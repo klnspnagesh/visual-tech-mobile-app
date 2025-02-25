@@ -1,5 +1,5 @@
 
- 
+$VCEnableFrameProcessors = false 
 def node_require(script)
   # Resolve script with node to allow for hoisting
   require Pod::Executable.execute_command('node', ['-p',
@@ -61,7 +61,6 @@ target 'VTMAPP' do
      use_react_native!(
       :path => config[:reactNativePath],
       :app_path => "#{Pod::Config.instance.installation_root}/..",
-      :hermes_enabled => false  # <-- Disable Hermes here
     )
   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
   
@@ -71,12 +70,23 @@ target 'VTMAPP' do
   end
  
   post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    # React Native's post install script (adjusts project settings)
     react_native_post_install(
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false
     )
+
+    # --- Force GoogleDataTransport version workaround ---
+    # This block forces GoogleDataTransport to resolve as a version compatible with ML Kit.
+    installer.pod_targets.each do |pod|
+      if pod.name == 'GoogleDataTransport'
+        # Override the version to 9.4.1 so that ML Kit dependency (which requires < 10.0) is met.
+        def pod.version
+          Gem::Version.new('9.4.1')
+        end
+      end
+    end
   end
 end
  

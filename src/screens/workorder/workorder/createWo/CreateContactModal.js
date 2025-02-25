@@ -522,6 +522,7 @@ const CreateContactModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
+        setSelectedDocPickerModalVisible(false);
       } catch (error) {
         console.error('Failed to process photo!', error);
       }
@@ -537,7 +538,7 @@ const CreateContactModal = ({
   };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   return (
@@ -786,13 +787,19 @@ const CreateContactModal = ({
           handleimg={handleimgChange}
           handleNextPageNavigation={handleTakeaPhoto}
         />
-        <CameraModal
-          handleCameraModal={() => setcameraModalVisible(false)}
-          handleCameraCloseModal={cameraModalVisible}
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-        />
+
+        {cameraModalVisible && (
+          <CameraModal
+            handleCameraModal={() => {
+              setcameraModalVisible(false);
+              setSelectedDocPickerModalVisible(false);
+            }} // Handle camera modal close
+            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+            takePicture={takePicture}
+            switchCameraFun={switchCameraFun}
+            cameraFlip={cameraSwitch}
+          />
+        )}
       </Modal>
 
       {/* camera modal  */}
