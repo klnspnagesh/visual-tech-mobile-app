@@ -110,10 +110,6 @@ const CreateEquipment = ({route, navigation}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
-  console.log(route.params,"oneone999t")
-  console.log(clientID,"oneone999t")
-  
-
   const getClientID = async equipmentData => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -166,7 +162,7 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-console.log(inpObj,"createEquipFun")
+
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
