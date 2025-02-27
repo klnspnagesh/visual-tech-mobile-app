@@ -94,8 +94,12 @@ const CreateEquipment = ({route, navigation}) => {
   useEffect(() => {
     const getId = async () => {
       try {
-        const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
-        setClientID(res);
+        if(route?.params?.screen !== "Duplicate_Equipment"){
+          const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
+          setClientID(res);
+        }else{
+          return;
+        }
         // setUuid(res);
       } catch (error) {
         console.error('Error fetching Client ID:', error);
@@ -105,6 +109,10 @@ const CreateEquipment = ({route, navigation}) => {
     getId();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
+
+  console.log(route.params,"oneone999t")
+  console.log(clientID,"oneone999t")
+  
 
   const getClientID = async equipmentData => {
     return new Promise((resolve, reject) => {
@@ -158,7 +166,7 @@ const CreateEquipment = ({route, navigation}) => {
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-
+console.log(inpObj,"createEquipFun")
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;

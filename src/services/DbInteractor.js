@@ -1988,81 +1988,153 @@ const SelectServerIdfromRefIdWf = async ref_id => {
 //   });
 // };
 
+// const UpdateNotesForStepsInOffline = async () => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
+//         [],
+//         async (_, {rows}) => {
+//           try {
+//             const data = rows.raw();
+
+//             // Process each record individually
+//             for (const transData of data) {
+//               const {request_uri, client_id, transaction_data} = transData;
+
+//               if (!request_uri) {
+//                 console.warn(
+//                   `Skipping record with missing request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Extract referenceId from request_uri
+//               const regex = /referenceId=([a-zA-Z0-9]+)/;
+//               const match = request_uri.match(regex);
+
+//               if (!match) {
+//                 console.warn(
+//                   `No referenceId found in request_uri for client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               const referenceId = match[1];
+
+//               // Fetch stepId based on referenceId
+//               const setpId = await getStepIdBasedOnReferenceId(referenceId);
+
+//               if (!setpId?.[0]?.work_order_workflow_step_id) {
+//                 console.warn(
+//                   `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
+//                 );
+//                 continue;
+//               }
+
+//               // Update requestUrl with the new stepId
+//               const updatedRequestUrl = await request_uri.replace(
+//                 /(referenceId=)[^&]*/,
+//                 `$1${setpId[0].work_order_workflow_step_id}`,
+//               );
+
+//               // Update the transaction list for the dependent endpoint
+//               // await updatedTransactionListForDependentEndPoint(
+//               //   updatedRequestUrl,
+//               //   client_id,
+//               //   transaction_data,
+//               // );
+
+//               await UpdateNotesForStepsInOfflineTransaction(
+//                 updatedRequestUrl,
+//                 client_id,
+//               );
+//             }
+
+//             resolve(data); // Resolve with the processed data
+//           } catch (error) {
+//             reject(error); // Reject the Promise if any error occurs
+//           }
+//         },
+//         (_, error) => {
+//           reject(error); // Reject the Promise if the SQL query fails
+//         },
+//       );
+//     });
+//   });
+// };
+
 const UpdateNotesForStepsInOffline = async () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, {rows}) => {
+        async (_, { rows }) => {
           try {
             const data = rows.raw();
 
-            // Process each record individually
             for (const transData of data) {
-              const {request_uri, client_id, transaction_data} = transData;
+              try {
+                let { request_uri, client_id, transaction_data } = transData;
 
-              if (!request_uri) {
-                console.warn(
-                  `Skipping record with missing request_uri for client_id: ${client_id}`,
+                if (!request_uri) {
+                  console.warn(`Skipping record with missing request_uri for client_id: ${client_id}`);
+                  continue;
+                }
+
+                // Extract referenceId from request_uri (Supports hyphens)
+                const regex = /referenceId=([\w-]+)/;
+                const match = request_uri.match(regex);
+
+                if (!match) {
+                  console.warn(`No referenceId found in request_uri for client_id: ${client_id}`);
+                  continue;
+                }
+
+                const referenceId = match[1];
+
+                // Fetch stepId based on referenceId
+                const setpId = await getStepIdBasedOnReferenceId(referenceId);
+
+                if (!setpId?.[0]?.work_order_workflow_step_id) {
+                  console.warn(`No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`);
+                  continue;
+                }
+
+                console.log(`Updating referenceId=${referenceId} to stepId=${setpId[0].work_order_workflow_step_id}`);
+
+                // Ensure request_uri is a string before replacing
+                const updatedRequestUrl = String(request_uri).replace(
+                  /(referenceId=)[\w-]+/,
+                  `$1${setpId[0].work_order_workflow_step_id}`
                 );
-                continue;
+
+                console.log(`Updated request_uri: ${updatedRequestUrl}`);
+
+                // Call the update function
+                await UpdateNotesForStepsInOfflineTransaction(updatedRequestUrl, client_id);
+              } catch (innerError) {
+                console.error(`Error processing client_id: ${transData.client_id}`, innerError);
+                continue; // Ensure other records still process
               }
-
-              // Extract referenceId from request_uri
-              const regex = /referenceId=([a-zA-Z0-9]+)/;
-              const match = request_uri.match(regex);
-
-              if (!match) {
-                console.warn(
-                  `No referenceId found in request_uri for client_id: ${client_id}`,
-                );
-                continue;
-              }
-
-              const referenceId = match[1];
-
-              // Fetch stepId based on referenceId
-              const setpId = await getStepIdBasedOnReferenceId(referenceId);
-
-              if (!setpId?.[0]?.work_order_workflow_step_id) {
-                console.warn(
-                  `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
-                );
-                continue;
-              }
-
-              // Update requestUrl with the new stepId
-              const updatedRequestUrl = request_uri.replace(
-                /(referenceId=)[^&]*/,
-                `$1${setpId[0].work_order_workflow_step_id}`,
-              );
-
-              // Update the transaction list for the dependent endpoint
-              // await updatedTransactionListForDependentEndPoint(
-              //   updatedRequestUrl,
-              //   client_id,
-              //   transaction_data,
-              // );
-
-              await UpdateNotesForStepsInOfflineTransaction(
-                updatedRequestUrl,
-                client_id,
-              );
             }
 
-            resolve(data); // Resolve with the processed data
+            resolve(data);
           } catch (error) {
-            reject(error); // Reject the Promise if any error occurs
+            console.error("Error executing transaction query", error);
+            reject(error);
           }
         },
         (_, error) => {
-          reject(error); // Reject the Promise if the SQL query fails
-        },
+          console.error("SQL query execution failed", error);
+          reject(error);
+        }
       );
     });
   });
 };
+
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,
