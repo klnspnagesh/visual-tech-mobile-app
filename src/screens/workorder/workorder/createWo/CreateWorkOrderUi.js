@@ -433,6 +433,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
+
             resolve(data);
           },
           (_, error) => {
@@ -506,6 +507,7 @@ WHERE wo.work_order_id = ?`,
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
+
                 setcustomerName(custDetails.name);
                 setCustomerId(custDetails.customer_id);
 
@@ -567,6 +569,7 @@ WHERE wo.work_order_id = ?`,
                   const Contactitem = await customerContactEdit(
                     workOrderDetails.contact_id,
                   );
+
                   setcustomerContact(
                     Contactitem.length > 0 ? Contactitem[0] : '',
                   );
@@ -1973,9 +1976,10 @@ WHERE wo.work_order_id = ?`,
                               )}
                             </View>
                             <View>
+                              {console.log(item, 'asjdhsakjhg')}
                               {item?.name &&
                               item?.active === true &&
-                              item?.browse > 0 ? (
+                              item?.browsecheck > 0 ? (
                                 <View
                                   style={{
                                     marginLeft: 10,
@@ -2017,7 +2021,8 @@ WHERE wo.work_order_id = ?`,
                                               ? 'Enter Numeric Value'
                                               : item.control_type === 'integer'
                                               ? 'Enter Numbers'
-                                              : item.control_type === 'string'
+                                              : item.control_type ===
+                                                'Character'
                                               ? 'Enter Text'
                                               : item.control_type === 'date'
                                               ? 'Select Date'
