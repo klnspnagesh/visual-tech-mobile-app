@@ -5,7 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  // Alert,
+  StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -17,14 +18,14 @@ import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, IconNames, increaseIconSize} from '../../../utils/Values';
+import {IconSizes, IconNames, increaseIconSize, FlexProps} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Loader from '../../../utils/Loader';
 import {getWorkorderAttachments} from '../../../services/WorkOrderService';
 import {LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {notesTagsTypes, PDFVIEW} from '../../../utils/constants';
+import {notesTagsTypes, PDFVIEW, PICK_MEDIA} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getEquipmentLibrary} from '../../../services/WorkFlowService';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -104,6 +105,7 @@ const EquipmentLibrary = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
+
     // const res = await getWorkorderAttachments(
     //   data.id,
     //   data.workorder_step_id,
@@ -275,7 +277,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                         {eqptWoAttachments?.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
-                            key={index}>
+                            key={index}>                            
                             <TouchableOpacity
                               onPress={() => NavigateToImage(data, index)}>
                               {data.file_type.startsWith('image/') ? (
@@ -328,29 +330,25 @@ const EquipmentLibrary = ({route, navigation}) => {
                                     },
                                   ]}
                                 />
-                              ) : (
+                              ) : data?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+                                // <TouchableOpacity
+                                // key={index}
+                                // onPress={() => showPdfFun(data, index)}>
                                 <Image
                                   source={require('../../../assets/Images/videoimage.png')}
-                                  style={[
-                                    Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here
-                                    {
-                                      transform: [
-                                        {
-                                          rotate:
-                                            data?.attachment_name?.includes(
-                                              'undefined',
-                                            ) ||
-                                            data?.attachment_name?.includes(
-                                              'Screenshot',
-                                            )
-                                              ? '0deg'
-                                              : '0deg',
-                                        },
-                                      ],
-                                    },
-                                  ]}
+                                  style={styles.excelandText(iconSize)}
                                 />
-                              )}
+                              // </TouchableOpacity>
+                              ) : data?.file_type?.includes(PICK_MEDIA.PDF) ? (
+                                // <TouchableOpacity
+                                // key={index}
+                                // onPress={() => showPdfFun(data, index)}>
+                                <Image
+                                  source={require('../../../assets/Images/pdfimg.jpg')}
+                                  style={styles.pdfwordIcon(iconSize)}
+                                />
+                              // </TouchableOpacity>
+                              ) : ('')}
                             </TouchableOpacity>
                           </View>
                         ))}
@@ -540,5 +538,21 @@ const EquipmentLibrary = ({route, navigation}) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  pdfwordIcon: iconSize => ({
+    marginLeft: 3,
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+  }),
+  excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    marginTop: 3,
+    marginLeft: 3,
+    borderRadius: 5,
+  }),
+});
 
 export default EquipmentLibrary;

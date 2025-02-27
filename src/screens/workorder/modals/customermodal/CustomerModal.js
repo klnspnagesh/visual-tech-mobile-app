@@ -30,6 +30,7 @@ import {
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import DeviceInfo from 'react-native-device-info';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -68,6 +69,7 @@ useEffect(()=>{
    };
    updateCommunication();
 },[]);
+const isTablet = DeviceInfo.isTablet();
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -105,13 +107,13 @@ useEffect(()=>{
                     />
                   </View>
                   <View style={{   paddingRight:
-                            orientation === Varaitions.LANDSCAPE ? 0 : 10,}}>
+                            orientation === Varaitions.LANDSCAPE ? 0 : 10,
+                            right: isTablet && orientation === Varaitions.LANDSCAPE ? 25 : 0,
+                            }}>
                     <TouchableOpacity
                       onPress={()=>handleCustomerCloseModal()} hitSlop={{top:10,bottom:10,left:10,right:10}}
                       // style={{
-                      //   // backgroundColor: 'orange',
-                      //   height: 40,
-                      //   width: 40,
+                      //   backgroundColor: 'orange',
                       // }}
                       >
                       <Image
