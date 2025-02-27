@@ -249,7 +249,7 @@ const DetailHeaderModal = ({
     try {
       // setcameraModalVisible(false);
       // setvideoModalVisible(false);
-      handleWorkFlowHeaderModal();
+      // handleWorkFlowHeaderModal();
       EventRegister.emit('EventListener for Library add', inpObj);
       // let localAttachFun = await insertattachmentlistFn(
       //   {},
