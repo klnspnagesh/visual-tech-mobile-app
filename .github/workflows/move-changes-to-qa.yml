@@ -1,0 +1,31 @@
+name: Auto Merge To QA
+
+on:
+   workflow_dispatch:
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repo checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  
+
+      - name: Validate branches
+        run: |
+          git fetch origin Feature:testFeature
+          git fetch origin Release:updateRelease
+
+      - name: Setting up git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge to QA
+        run: |
+          git switch updateRelease
+          git pull --rebase origin updateRelease
+          git merge --no-ff testFeature -m "auto moving changes to QA"
+          git push origin updateRelease

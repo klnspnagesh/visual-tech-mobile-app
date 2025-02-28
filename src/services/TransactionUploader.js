@@ -131,6 +131,7 @@ import {
 import {
   checkAttachmentInLocalDb,
   checkNotesDb,
+  checkRecentViewDb,
   checkTagDb,
   checkWorkFlowDb,
   DeleteTransactionClientIdNotPresentAttachmentTable,
@@ -238,7 +239,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     //   }
     // }
 
-
     let bodyData;
     let transType;
     let clientUuid;
@@ -336,6 +336,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === 'Add'
           ? 'Add step complete'
           : 'Edit step complete';
+    } else if (transactions[0].table_name === 'Memory Board Note') {
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === 'Add'
+          ? 'Add Memory Board Note'
+          : 'Edit Memory Board Note';
     } else if (transactions[0].table_name === 'Notes Delete') {
       clientUuid = await transactions[0].client_id;
       transType =
@@ -354,12 +362,19 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
         transactions[0].transaction_type === 'Delete'
           ? 'Workflow Delete'
           : 'Unknown Action';
+    } else if (transactions[0].table_name === 'Memory Board Note Delete') {
+      clientUuid = await transactions[0].client_id;
+      transType =
+        transactions[0].transaction_type === 'Delete'
+          ? 'Memory Board Note Delete'
+          : 'Unknown Action';
     } else {
     }
     const apiMethod =
       transType === 'Notes Delete' ||
       transType === 'Tag Delete' ||
-      transType === 'Workflow Delete'
+      transType === 'Workflow Delete' ||
+      transType === 'Memory Board Note Delete'
         ? APIMETHODS.DELETE
         : APIMETHODS.POST;
 
@@ -377,63 +392,96 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     let response;
-     try {
-          response = await fetch(transactions[0].request_uri, fetchOptions);
-         } catch (error) {
-          GconsoleLog('Fetch request failed:', error);
-         }
-
-    console.log(response,"beforecall999tttt");
+    try {
+      response = await fetch(transactions[0].request_uri, fetchOptions);
+    } catch (error) {
+      GconsoleLog('Fetch request failed:', error);
+    }
 
     if (transactions[0].table_name === 'attachment') {
       // Check if the attachment ID exists in the local DB
-      const isAttachmentPresent = await checkAttachmentInLocalDb(transactions[0].client_id);
-      console.log(isAttachmentPresent,"attachoffloineDelete999t")
+      const isAttachmentPresent = await checkAttachmentInLocalDb(
+        transactions[0].client_id,
+      );
+
       if (!isAttachmentPresent) {
-        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        GconsoleLog(
+          `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
         return;
       }
     }
 
     if (transactions[0].table_name === 'workorder_workflow Delete') {
       // Check if the attachment ID exists in the local DB
-      const isWorkFlowPresent = await checkWorkFlowDb(transactions[0].client_id,transactions[0].index_id);
-      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      const isWorkFlowPresent = await checkWorkFlowDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+
       if (!isWorkFlowPresent) {
-        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        GconsoleLog(
+          `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
         return;
       }
     }
 
     if (transactions[0].table_name === 'Tag Delete') {
       // Check if the attachment ID exists in the local DB
-      const isWorkFlowPresent = await checkTagDb(transactions[0].client_id,transactions[0].index_id);
-      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+      const isWorkFlowPresent = await checkTagDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+
       if (!isWorkFlowPresent) {
-        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        GconsoleLog(
+          `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
         return;
       }
     }
 
-    if (transactions[0].transType === 'Notes Delete'){
-      const isWorkFlowPresent = await checkNotesDb(transactions[0].client_id,transactions[0].index_id);
-      console.log(isWorkFlowPresent,'attachoffloineDelete999t');
+    if (transactions[0].transType === 'Notes Delete') {
+      const isWorkFlowPresent = await checkNotesDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+
       if (!isWorkFlowPresent) {
-        GconsoleLog(`Attachment with ID ${transactions[0].client_id} is not present in the local database.`);
+        GconsoleLog(
+          `Attachment with ID ${transactions[0].client_id} is not present in the local database.`,
+        );
+        return;
+      }
+    }
+
+    if (transType === 'Memory Board Note Delete') {
+      const isWorkFlowPresent = await checkRecentViewDb(
+        transactions[0].client_id,
+        transactions[0].index_id,
+      );
+
+      if (!isWorkFlowPresent) {
+        GconsoleLog(
+          `Memory Board Note Delete ${transactions[0].client_id} is not present in the local database.`,
+        );
         return;
       }
     }
 
     if (transactions.length > 0) {
       try {
-        const transactionData = JSON.parse(transactions[0].transaction_data || '{}');
+        const transactionData = JSON.parse(
+          transactions[0].transaction_data || '{}',
+        );
 
         if (Object.keys(transactionData).length === 0) {
           await DeleteTransactionTransactionUploader(transactions[0].client_id);
           return;
         }
       } catch (error) {
-        console.error("Error parsing transaction_data:", error);
+        console.error('Error parsing transaction_data:', error);
       }
     }
 
@@ -449,7 +497,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     //   await DeleteTransactionTransactionUploader(clientUuid);
     //   return;
     // }
-
 
     // GconsoleLog('Transaction uploaded successfully:', result);
 

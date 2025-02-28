@@ -94,8 +94,12 @@ const CreateEquipment = ({route, navigation}) => {
   useEffect(() => {
     const getId = async () => {
       try {
-        const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
-        setClientID(res);
+        if(route?.params?.screen !== "Duplicate_Equipment"){
+          const res = await getClientID(route.params?.equipObj?.equipment_id); // Passing data as an argument to getClientID
+          setClientID(res);
+        }else{
+          return;
+        }
         // setUuid(res);
       } catch (error) {
         console.error('Error fetching Client ID:', error);
@@ -169,7 +173,6 @@ const CreateEquipment = ({route, navigation}) => {
         work_order_workflow_id,
         inpObj,
       );
-
       if (resOfAddEquip.success) {
         const item = resOfAddEquip?.data;
 

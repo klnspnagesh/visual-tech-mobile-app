@@ -36,6 +36,7 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {useFontSize} from '../../components/FontSizeContext';
 import Loader from '../../utils/Loader';
 import {ActivityIndicator} from 'react-native';
+import { generateUuidGlobal } from '../../services/Uuid';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -84,7 +85,7 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  const saveMemoryBoardNote = async () => {
+  const saveMemoryBoardNote = async (uuidNo) => {
     try {
       if (description.trim() !== '') {
         setLoading(true); // Start loading
@@ -140,7 +141,7 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          const result = await addMemoryBoardNoteAsync(InpObj);
+          const result = await addMemoryBoardNoteAsync(InpObj,uuidNo);
 
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
@@ -245,7 +246,7 @@ const AddMemoryBoardNote = ({
                     <TouchableOpacity
                       style={styles.firstBtn}
                       onPress={handleCancelButton}>
-                      <View style={{flexDirection: 'row'}}>
+                      <View style={{flexDirection: 'row',alignItems:'center'}}>
                         <Icon
                           name={'close'}
                           size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -267,11 +268,14 @@ const AddMemoryBoardNote = ({
 
                     <TouchableOpacity
                       style={styles.secondbtn}
-                      onPress={saveMemoryBoardNote}>
+                      onPress={async()=>{
+                        const uuidNo = await generateUuidGlobal();
+                        saveMemoryBoardNote(uuidNo);
+                      }}>
                       {loading ? (
                         <ActivityIndicator />
                       ) : (
-                        <View style={{flexDirection: 'row'}}>
+                        <View style={{flexDirection: 'row',alignItems:'center'}}>
                           <Icon
                             name={IconNames.SAVE}
                             size={increaseIconSize(

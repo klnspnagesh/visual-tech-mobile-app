@@ -444,7 +444,6 @@ const AddEditNoteNewModal = ({
         //   notesTagsTypes.work_order_step, //company
         //   requestBody,
         // );
-        console.log('else offline part');
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
           noteId,
@@ -650,8 +649,10 @@ const AddEditNoteNewModal = ({
   }
 
   const handleCancelButton = () => {
+    console.log('called999ttt')
+    console.log(isEdited,'called999ttt')
     if (isEdited) {
-      setDiscription(item?.note);
+      setDiscription(item?.note ? item?.note : item?.content );
     } else {
       setDiscription('');
     }

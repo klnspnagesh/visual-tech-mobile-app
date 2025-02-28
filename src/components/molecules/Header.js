@@ -5,6 +5,7 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -42,6 +43,7 @@ import {useFontSize} from '../FontSizeContext';
 import {getTransactions} from '../../services/DbInteractor';
 import NetInfo from '@react-native-community/netinfo';
 import useIsConnected from '../atoms/useIsConnected';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -67,6 +69,7 @@ const Header = ({
   workOder,
   data,
   isFocused,
+  woListLenth,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
@@ -77,6 +80,7 @@ const Header = ({
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
+  const [createWOEnable, setCreateWOEnable] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -100,6 +104,10 @@ const Header = ({
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
+      const workorderCreateEnable = await getUserFromStorageAsync(
+        'create_work_order',
+      );
+      setCreateWOEnable(workorderCreateEnable);
       const internet = await InternetConnectionCheck();
       setIsConnected(internet);
     };
@@ -180,14 +188,18 @@ const Header = ({
     // eslint-disable-next-line react-hooks/rules-of-hooks
 
     const handlePress = () => {
-      // Vibrate for 50 milliseconds when pressed
-      // Vibration.vibrate(50);
-
-      // Call your navigation logic here
-      SubNavigation({
-        to: 'CreateWorkOrderScreen',
-        navigation: navigation,
-      });
+      if (woListLenth > 0) {
+        SubNavigation({
+          to: 'CreateWorkOrderScreen',
+          navigation: navigation,
+        });
+      } else {
+        SubNavigation({
+          to: 'CreateWorkOrderUi',
+          params: {type: 'Add'},
+          navigation: navigation,
+        });
+      }
     };
 
     return (
@@ -197,19 +209,20 @@ const Header = ({
             <ActivityIndicator size="small" />
           </View>
         )}
-
-        <TouchableOpacity onPress={handlePress}>
-          <View style={styles.addWoImg}>
-            <Image
-              source={require('../../assets/Images/Addimg.png')}
-              style={{
-                height: increaseIconSize(IconSizes.SIZE17, iconSize),
-                width: increaseIconSize(IconSizes.SIZE17, iconSize),
-                marginRight: 4,
-              }}
-            />
-          </View>
-        </TouchableOpacity>
+        {createWOEnable === true && (
+          <TouchableOpacity onPress={handlePress}>
+            <View style={styles.addWoImg}>
+              <Image
+                source={require('../../assets/Images/Addimg.png')}
+                style={{
+                  height: increaseIconSize(IconSizes.SIZE17, iconSize),
+                  width: increaseIconSize(IconSizes.SIZE17, iconSize),
+                  marginRight: 4,
+                }}
+              />
+            </View>
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           onPress={() => {

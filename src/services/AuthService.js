@@ -25,7 +25,10 @@ import {
   WO_FIREBASE_PUSH_NOTIFICATION,
   DEV_AZUREMIDDLEWARENINEPACK_URL,
 } from '../utils/constants';
-import {saveUserInLocalStorageAsync} from './LocalStorage';
+import {
+  getLoginTimeStampStorageAsync,
+  saveUserInLocalStorageAsync,
+} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -36,7 +39,62 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import moment from 'moment';
 import {Alert} from 'react-native';
 
-export const loginAsync = async (username, password, companyId) => {
+// export const loginAsync = async (username, password, companyId) => {
+//   const network = await InternetConnectionCheck();
+//   try {
+//     if (network) {
+//       const res = await RNFetchBlob.config({
+//         trusty: true,
+//       })
+//         .fetch(
+//           APIMETHODS.GET,
+//           DEV_NINEPACK_URL +
+//             `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+//           {
+//             'Content-Type': CONTENT_TYPE,
+//             // Accept: ACCEPT,
+//           },
+//         )
+//         .then(resp => resp.json())
+//         .then(async resJson => {
+//           if (resJson.success) {
+//             await saveUserInLocalStorageAsync(
+//               resJson.data.technician_name,
+//               EMP_NAME,
+//             );
+//             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
+//             await saveUserInLocalStorageAsync(
+//               resJson?.data?.contact_number,
+//               'PHONENBR',
+//             );
+//             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
+//             await saveUserInLocalStorageAsync(
+//               resJson?.data?.techcode,
+//               'USERNAME',
+//             );
+//           }
+
+//           return resJson;
+//         })
+//         .catch(err => {
+//           return err;
+//         });
+
+//       return res;
+//     } else {
+//       const success = await findByUserName(username, password);
+//       return success;
+//     }
+//   } catch (error) {}
+// };
+
+
+export const loginAsync = async (
+  username,
+  password,
+  companyId,
+  device_token,
+) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -46,14 +104,15 @@ export const loginAsync = async (username, password, companyId) => {
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=${device_token}&app_type=visual tech mobile`,
           {
             'Content-Type': CONTENT_TYPE,
-            // Accept: ACCEPT,
+            Accept: ACCEPT,
           },
         )
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -70,13 +129,14 @@ export const loginAsync = async (username, password, companyId) => {
               'USERNAME',
             );
           }
-
+ 
           return resJson;
         })
         .catch(err => {
+          console.log(err, 'skdfjpieujggb');
           return err;
         });
-
+ 
       return res;
     } else {
       const success = await findByUserName(username, password);
@@ -410,7 +470,6 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
-
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
@@ -433,7 +492,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     // CompanyId: CompanyID,
   };
   // {"TechCode":"124","TechDate":"Today","wono":"0"}
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -456,8 +514,49 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-
     return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getModifiedWoByDate = async workOrderNum => {
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const TechncianDate = await getLoginTimeStampStorageAsync(
+    Strings.FORMATTEDLOGINDATE,
+  );
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: TechncianDate,
+    SponsorId: Sponsor,
+    WoNo: Number(workOrderNum),
+  };
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetWobydate`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+
+    return responseData?.data;
   } catch (error) {
     throw error;
   }
@@ -527,7 +626,6 @@ export const getloginworkOrders = async () => {
 
 //added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
-  console.log(techId, loginDate, wonum, 'akshdjash');
   const token = await getUserFromStorageAsync(TOKEN);
   // Alert.alert('apicall');
   try {
@@ -550,9 +648,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
     );
 
     let resJson = await res.json(); // Parse JSON
-    console.log(resJson, 'ajsgdsa');
     // resJson = JSON.parse(resJson);
-    // console.log(resJson, 'linasjdasjdg');
     return resJson.data;
   } catch (err) {
     return {success: false, error: err.message}; // Provide a clear response for errors
@@ -588,22 +684,18 @@ export const generateTokenAsync = async user => {
 export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(
-      DEV_NINEPACK_URL + `/auth/reset_password`,
-      // `https://vtapi-dev.azurewebsites.net/auth/reset_password`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_email: email,
-          new_pass: newName,
-        }),
+    const response = await fetch(DEV_NINEPACK_URL + `/auth/reset_password`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({
+        user_email: email,
+        new_pass: newName,
+      }),
+    });
 
     if (!response.ok) {
       const errorDetails = await response.json();
@@ -962,7 +1054,6 @@ export const downloadAttachmentsAsync = async requestData => {
 };
 
 export const getWoThumbnails = async woNo => {
-  console.log(woNo, 'linasjdasg');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -983,7 +1074,6 @@ export const getWoThumbnails = async woNo => {
     const responseJson = await response.json();
 
     // Store downloaded attachments in AsyncStorage
-    console.log(responseJson, 'kasdhh');
     // configureBackgroundFetch(requestData);
     return responseJson;
   } catch (error) {

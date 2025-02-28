@@ -82,6 +82,12 @@ const Reducer = (state, action) => {
         attachmentTableUpdate: action.payload,
       };
 
+    case 'NOTE_DELETE_UPDATE_WORKFLOW_STEP':
+        return {
+          ...state,
+          workflowStepNoteDeleteUpdate: action.payload,
+        };
+
 
     default:
       return state;

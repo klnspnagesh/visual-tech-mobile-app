@@ -1,6 +1,23 @@
-import React, {useState} from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
-
+import React, {useState, useRef, useEffect} from 'react';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+import {
+  Camera,
+  useCameraDevices,
+  useCameraPermission,
+} from 'react-native-vision-camera';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
+import {WINDOWWIDTH} from '../../utils/constants';
+import Loader from '../../utils/Loader';
+import {useFontSize} from '../../components/FontSizeContext';
 import {
   FlexProps,
   FontsValues,
@@ -12,37 +29,46 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 
-import {RNCamera} from 'react-native-camera';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../utils/Strings';
-import Colors from '../../utils/Colors';
-import {WINDOWWIDTH} from '../../utils/constants';
-import Loader from '../../utils/Loader';
-import {useFontSize} from '../../components/FontSizeContext';
-
 const CameraModal = ({
   handleCameraModal,
   handleCameraCloseModal,
-  navigation,
-  route,
   takePicture,
   switchCameraFun,
   cameraFlip,
   scandata,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const cameraRef = React.useRef(null);
+  const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
-  const capturePhoto = async camera => {
-    try {
-      setLoading(true); // Show loader
-      await takePicture(camera);
-    } catch (error) {
-    } finally {
-      setLoading(false); // Hide loader regardless of success or failure
+  const devices = useCameraDevices();
+  const {hasPermission} = useCameraPermission();
+  const device = cameraFlip ? devices[0] : devices[1];
+
+  const capturePhoto = async () => {
+    if (cameraRef.current) {
+      try {
+        setLoading(true); // Show loader
+        // const photo = await cameraRef.current.takePhoto({
+        //   quality: 0.5,
+        // });
+
+        const photo = await cameraRef.current.takePhoto({
+          flash: 'off',
+          enableShutterSound: false,
+          quality: 0.5,
+        });
+
+        await takePicture(photo);
+      } catch (error) {
+        console.error('Failed to take photo!', error);
+      } finally {
+        setLoading(false); // Hide loader
+      }
     }
   };
+
+  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
 
   return (
     <View>
@@ -51,71 +77,42 @@ const CameraModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleCameraCloseModal}>
-        <RNCamera
-          ref={cameraRef}
-          style={styles.preview}
-          type={
-            cameraFlip === true
-              ? RNCamera.Constants.Type.back
-              : RNCamera.Constants.Type.front
-          }
-          flashMode={RNCamera.Constants.FlashMode.on}
-          androidCameraPermissionOptions={{
-            title: Strings.TITLE,
-            message: Strings.MESSAGEDESC,
-            buttonPositive: Strings.BTNPOSITIVE,
-            buttonNegative: Strings.BTNNEGITIVE,
-          }}
-          androidRecordAudioPermissionOptions={{
-            title: Strings.AUDIOTITLE,
-            message: Strings.AUDIODESC,
-            buttonPositive: Strings.BTNPOSITIVE,
-            buttonNegative: Strings.BTNNEGITIVE,
-          }}>
-          {({camera, status, recordAudioPermissionStatus}) => {
-            if (status !== Strings.READY) {
-              return;
-            }
-            return (
-              <View style={styles.container}>
-                <View style={styles.flipIconView}>
-                  <Icon
-                    name="sync"
-                    size={increaseIconSize(IconSizes.SIZE30, iconSize)}
-                    onPress={switchCameraFun}
-                    color={Colors.white}
-                  />
-                </View>
-
-                <View style={styles.buttonsView}>
-                  <TouchableOpacity
-                    style={styles.capture}
-                    onPress={() => capturePhoto(camera)}>
-                    <View>
-                      <Text style={styles.cancelbutton(fontSize)}>
-                        {scandata === true ? Strings.SCANDATA : Strings.CAPTURE}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <View style={styles.capture}>
-                    <TouchableOpacity onPress={handleCameraModal}>
-                      <Text style={styles.cancelbutton(fontSize)}>
-                        {Strings.CANCEL}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {loading && (
-                  <View style={styles.loaderContainer}>
-                    <Loader />
-                  </View>
-                )}
-              </View>
-            );
-          }}
-        </RNCamera>
+        <View style={styles.container}>
+          <Camera
+            ref={cameraRef}
+            style={styles.preview}
+            device={device}
+            isActive={true}
+            photo={true}
+          />
+          <View style={styles.flipIconView}>
+            <Icon
+              name="sync"
+              size={increaseIconSize(IconSizes.SIZE30, iconSize)}
+              onPress={switchCameraFun}
+              color={Colors.white}
+            />
+          </View>
+          <View style={styles.buttonsView}>
+            <TouchableOpacity style={styles.capture} onPress={capturePhoto}>
+              <Text style={styles.cancelbutton(fontSize)}>
+                {scandata === true ? Strings.SCANDATA : Strings.CAPTURE}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.capture}
+              onPress={handleCameraModal}>
+              <Text style={styles.cancelbutton(fontSize)}>
+                {Strings.CANCEL}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {loading && (
+            <View style={styles.loaderContainer}>
+              <Loader />
+            </View>
+          )}
+        </View>
       </Modal>
     </View>
   );
@@ -125,10 +122,11 @@ export default CameraModal;
 
 const styles = StyleSheet.create({
   preview: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: JustifyContentProps.FLEXEND,
     alignItems: alignProps.ITEMSCENTER,
   },
+  mainSub: {width: '100%'},
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
@@ -151,6 +149,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   buttonsView: {
+    position: 'absolute',
+    bottom: 20,
+    width: '100%',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },

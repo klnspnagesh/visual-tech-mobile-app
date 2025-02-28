@@ -12,8 +12,6 @@ export const initialState = {
   woScheduledDate: [],
   workodrDetailsTags: [],
   memoryBoardNote: [],
-  loading: false,
-  initialLoading: false,
   fetchFlag: false,
   fetchOdrFlag: false,
 };
@@ -48,10 +46,6 @@ export const tabDataReducer = (state, action) => {
       return {...state, contactDisplayObj: action.payload};
     case 'SET_MEMORY_BOARD_NOTE':
       return {...state, memoryBoardNote: action.payload};
-    case 'SET_LOADING':
-      return {...state, loading: action.payload};
-    case 'SET_INITIAL_LOADING':
-      return {...state, initialLoading: action.payload};
     case 'SET_FETCH_FLAG':
       return {...state, fetchFlag: action.payload};
     case 'RESET_STATE':

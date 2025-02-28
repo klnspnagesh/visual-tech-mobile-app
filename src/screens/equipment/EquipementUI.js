@@ -44,7 +44,7 @@ import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
-import {RNCamera} from 'react-native-camera';
+// import {RNCamera} from 'react-native-camera';
 
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
@@ -170,29 +170,55 @@ const EquipementUI = ({
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
 
+
+
+
   useEffect(() => {
-    if (IsConnected === true && params?.type === 'Add') {
+    if (
+      IsConnected === true &&
+      params?.type === 'Add' &&
+      params?.screen !== 'Duplicate_Equipment'
+    ) {
       setEquipID(0);
     } else if (
       IsConnected === false &&
       params?.type === 'Add' &&
-      params?.equipObj?.equipment_id === undefined
+      params?.equipObj?.equipment_id === undefined &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(uuid);
-    } else if (IsConnected === false && params?.equipObj?.equipment_id !== '') {
+    } else if (
+      IsConnected === false &&
+      params?.equipObj?.equipment_id !== '' &&
+      params?.screen !== 'Duplicate_Equipment'
+    ) {
       setEquipID(params?.equipObj?.equipment_id);
     } else if (
       IsConnected === false &&
       clientId !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(clientId);
     } else if (
       IsConnected === true &&
       data?.equipObj?.equipment_id !== '' &&
-      params?.type === 'Edit'
+      params?.type === 'Edit' &&
+      params?.screen !== 'Duplicate_Equipment'
     ) {
       setEquipID(data?.equipObj?.equipment_id);
+    } else if (
+      params?.screen === 'Duplicate_Equipment' &&
+      params?.type === 'Add' &&
+      IsConnected === false
+    ) {
+      setEquipID(uuid);
+    } else if (
+      params?.screen === 'Duplicate_Equipment' &&
+      params?.type === 'Add' &&
+      IsConnected === true
+    ) {
+      setEquipID(0);
     } else {
       setEquipID(params?.equipment_id);
     }
@@ -204,6 +230,7 @@ const EquipementUI = ({
     params,
     uuid,
   ]);
+
 
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
@@ -244,11 +271,21 @@ const EquipementUI = ({
         break;
     }
   };
+  
+  console.log(equipID,"at0000999t")
+
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
+        equipment_id:
+          params?.type === 'Add'
+            ? IsConnected
+              ? 0
+              : equipID
+            : !isNaN(equipID)
+            ? Math.trunc(equipID)
+            : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -268,7 +305,7 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
-        browse: browseData.name,
+        // browse: browseData.name,
       };
 
       parametersFun(inpObj);
@@ -307,7 +344,7 @@ const EquipementUI = ({
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
-      setEquipID(equipObject?.equipment_id);
+      // setEquipID(equipObject?.equipment_id);
       setEquipLoc(equipObject?.location);
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
@@ -370,11 +407,13 @@ const EquipementUI = ({
         }
         return field;
       });
-      const higlitField = emptyRequiredFields.filter(
-        it => it !== item?.field_id,
-      );
+      if (emptyRequiredFields.length > 0) {
+        const higlitField = emptyRequiredFields.filter(
+          it => it !== item?.field_id,
+        );
+        setEmptyRequiredFields(higlitField);
+      }
 
-      setEmptyRequiredFields(higlitField);
       return updatedFields;
     });
   };
@@ -439,7 +478,8 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          item?.active === true && item?.browse > 0 ? (
+          item?.active === true &&
+            item?.browsecheck === true ? (
             <View
               style={{
                 marginLeft: 10,
@@ -451,9 +491,7 @@ const EquipementUI = ({
               }}>
               <BrowseDropdown
                 browseData={item}
-                validationError={highlightedFields?.includes(
-                  equipementUI_keys.Browse,
-                )}
+                validationError={emptyRequiredFields?.includes(item?.field_id)}
                 handleDropdownChange={handleBrowseDropdown}
                 onChangeTextUpdate={onChangeTextHandler}
               />
@@ -470,7 +508,7 @@ const EquipementUI = ({
                   ? 'Enter Numeric Value'
                   : item.control_type === 'integer'
                   ? 'Enter Numbers'
-                  : item.control_type === 'string'
+                  : item.control_type === 'Character'
                   ? 'Enter Text'
                   : item.control_type === 'date'
                   ? 'Select Date'
@@ -741,32 +779,32 @@ const EquipementUI = ({
                 </View>
               </View>
 
-              {openCamera && (
-                <RNCamera
-                  style={styles.fullScreenCamera}
-                  type={RNCamera.Constants.Type.back}
-                  captureAudio={false}>
-                  {({camera, status}) => {
-                    if (status !== 'READY') return <View />;
-                    return (
-                      <View style={styles.cameraButtonContainer}>
-                        <TouchableOpacity
-                          onPress={() => takePicture(camera)}
-                          style={styles.cameraButton}>
-                          <Text>Scan</Text>
-                        </TouchableOpacity>
+              {openCamera &&
+                // <RNCamera
+                //   style={styles.fullScreenCamera}
+                //   type={RNCamera.Constants.Type.back}
+                //   captureAudio={false}>
+                //   {({camera, status}) => {
+                //     if (status !== 'READY') return <View />;
+                //     return (
+                //       <View style={styles.cameraButtonContainer}>
+                //         <TouchableOpacity
+                //           onPress={() => takePicture(camera)}
+                //           style={styles.cameraButton}>
+                //           <Text>Scan</Text>
+                //         </TouchableOpacity>
 
-                        {/* <TouchableOpacity
-                          onPress={handleclose}
-                          // onPress={() => takePicture(camera)}
-                          style={styles.cameraButton}>
-                          <Text>close</Text>
-                        </TouchableOpacity> */}
-                      </View>
-                    );
-                  }}
-                </RNCamera>
-              )}
+                //         {/* <TouchableOpacity
+                //           onPress={handleclose}
+                //           // onPress={() => takePicture(camera)}
+                //           style={styles.cameraButton}>
+                //           <Text>close</Text>
+                //         </TouchableOpacity> */}
+                //       </View>
+                //     );
+                //   }}
+                // </RNCamera>
+                null}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -1044,8 +1082,11 @@ const EquipementUI = ({
                 style={styles.addImageStyle(iconSize)}
               />
               <Text style={styles.addTextStyles(fontSize)}>
-                Additional Fields
+                Additional Fields:
               </Text>
+              <View style={styles.MarginProp}>
+                <Text style={styles.StarMandate}> *</Text>
+              </View>
             </View>
           </TouchableOpacity>
           {AddfieldsExpanded === true && (
@@ -1114,7 +1155,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     // marginLeft: 2,
@@ -1167,7 +1208,7 @@ const styles = StyleSheet.create({
   dropdown: (highlightedFields, field) => ({
     // width: (WINDOWWIDTH * 93) / 100,
     height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    // justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     // alignSelf: 'center',
@@ -1226,5 +1267,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  MarginProp: {
+    marginRight: 5,
+  },
+  StarMandate: {
+    color: 'red',
+    marginTop: 3,
   },
 });

@@ -22,10 +22,12 @@ import NetInfo from '@react-native-community/netinfo';
 import {deleteWorkflowNoteInLocal} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {fontSize, iconSize} = useFontSize();
+  const {handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
 
   NetInfo.fetch().then(state => {
     // setConnectionStatus(state.type);
@@ -43,6 +45,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
     let res3 = await UpdateForDeleteNote(noteId);
+    handleworkflowStepNoteDeleteUpdate();
 
     if (res) {
       props?.removeNoteForStep(noteId, referenceId, referenceType);

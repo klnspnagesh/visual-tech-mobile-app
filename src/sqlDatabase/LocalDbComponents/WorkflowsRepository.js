@@ -430,9 +430,8 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  console.log(uuid_id,"num1testing999t")
   const uuidNo = await generateUuidGlobal();
-  console.log(uuidNo,"num1testing999t")
+
   await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
 
   return new Promise((resolve, reject) => {

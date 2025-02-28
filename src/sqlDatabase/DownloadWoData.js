@@ -2,9 +2,8 @@ import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  console.log(tableData, 'kasdkasdhaskh');
   try {
-    console.log('Starting bulk insert in background');
-
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
