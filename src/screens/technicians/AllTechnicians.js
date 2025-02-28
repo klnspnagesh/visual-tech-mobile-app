@@ -55,42 +55,98 @@ const AllTechnicians = ({route, navigation}) => {
     setChecked(!checked);
   };
 
+  // const getTechniciansList = React.useCallback(async () => {
+  //   setLoading(true);
+  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+  //   try {
+  //     const network = await InternetConnectionCheck();
+  //     let res = await getTechnicianAync();
+
+  //     if (res.data) {
+  //       res = res.data;
+  //     }
+
+  //     if (techCode === 0) {
+  //       const sortedTechnicians = res.sort((a, b) =>
+  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  //       );
+
+  //       network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+  //     } else {
+  //       let filteredTechnicians1 = res.filter(item => item.id === techCode);
+
+  //       filteredTechnicians1 = filteredTechnicians1.map(item => ({
+  //         ...item,
+  //         checked: true,
+  //       }));
+
+  //       setselectedTechs(filteredTechnicians1);
+
+  //       let filteredTechnicians2 = res.filter(item => item.id !== techCode);
+
+  //       filteredTechnicians2 = filteredTechnicians2.map(item => ({
+  //         ...item,
+  //         checked: false,
+  //       }));
+
+  //       let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
+
+  //       const sortedTechnicians = totalTechs.sort((a, b) =>
+  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  //       );
+  //       network
+  //         ? setTechnicianList(sortedTechnicians)
+  //         : setTechnicianList(sortedTechnicians);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching technicians:', error);
+  //     // Handle error fetching technicians
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }, [setLoading, setTechnicianList]);
+
+
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
-    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
-
+ 
+      // Extract the data from the response if needed
       if (res.data) {
         res = res.data;
       }
-
-      if (techCode === 0) {
+      if (route?.params?.workOrderData?.technician_code === 0) {
+        // Sort the technicians alphabetically by name
         const sortedTechnicians = res.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
-
+ 
+        // Set the technician list based on network status
         network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
       } else {
-        let filteredTechnicians1 = res.filter(item => item.id === techCode);
-
+        let filteredTechnicians1 = res.filter(item =>
+          route?.params?.workOrderData?.technician_code?.includes(item?.id),
+        );
+ 
+        // Add `checked: true` to matched items
         filteredTechnicians1 = filteredTechnicians1.map(item => ({
           ...item,
           checked: true,
         }));
-
         setselectedTechs(filteredTechnicians1);
-
-        let filteredTechnicians2 = res.filter(item => item.id !== techCode);
-
+        let filteredTechnicians2 = res.filter(
+          item =>
+            !route?.params?.workOrderData?.technician_code?.includes(item?.id),
+        );
         filteredTechnicians2 = filteredTechnicians2.map(item => ({
           ...item,
           checked: false,
         }));
-
+ 
         let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
-
+ 
         const sortedTechnicians = totalTechs.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
@@ -105,7 +161,6 @@ const AllTechnicians = ({route, navigation}) => {
       setLoading(false);
     }
   }, [setLoading, setTechnicianList]);
-
   let orientation = HandleModeChange();
 
   React.useEffect(() => {
