@@ -445,6 +445,7 @@ const Workorder = ({navigation, route}) => {
         loading={loading}
         workOder={true}
         isFocused={isFocused}
+        woListLenth={workOrderList?.length}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}

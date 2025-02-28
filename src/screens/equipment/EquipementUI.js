@@ -501,7 +501,7 @@ const EquipementUI = ({
                   ? 'Enter Numeric Value'
                   : item.control_type === 'integer'
                   ? 'Enter Numbers'
-                  : item.control_type === 'string'
+                  : item.control_type === 'Character'
                   ? 'Enter Text'
                   : item.control_type === 'date'
                   ? 'Select Date'
