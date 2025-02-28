@@ -170,6 +170,9 @@ const EquipementUI = ({
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
 
+
+
+
   useEffect(() => {
     if (
       IsConnected === true &&
@@ -228,6 +231,7 @@ const EquipementUI = ({
     uuid,
   ]);
 
+
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -267,6 +271,9 @@ const EquipementUI = ({
         break;
     }
   };
+  
+  console.log(equipID,"at0000999t")
+
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
@@ -337,7 +344,7 @@ const EquipementUI = ({
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
-      setEquipID(equipObject?.equipment_id);
+      // setEquipID(equipObject?.equipment_id);
       setEquipLoc(equipObject?.location);
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
@@ -404,7 +411,6 @@ const EquipementUI = ({
         const higlitField = emptyRequiredFields.filter(
           it => it !== item?.field_id,
         );
-        Alert.alert(higlitField);
         setEmptyRequiredFields(higlitField);
       }
 
@@ -472,7 +478,8 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          item?.active === true && item?.browse > 0 ? (
+          item?.active === true &&
+            item?.browsecheck === true ? (
             <View
               style={{
                 marginLeft: 10,
@@ -501,7 +508,7 @@ const EquipementUI = ({
                   ? 'Enter Numeric Value'
                   : item.control_type === 'integer'
                   ? 'Enter Numbers'
-                  : item.control_type === 'string'
+                  : item.control_type === 'Character'
                   ? 'Enter Text'
                   : item.control_type === 'date'
                   ? 'Select Date'
@@ -1201,7 +1208,7 @@ const styles = StyleSheet.create({
   dropdown: (highlightedFields, field) => ({
     // width: (WINDOWWIDTH * 93) / 100,
     height: 40,
-    justifyContent: JustifyContentProps.FLEXSTART,
+    // justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     // alignSelf: 'center',

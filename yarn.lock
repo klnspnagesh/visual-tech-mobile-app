@@ -2604,7 +2604,7 @@
     twilsock "~0.12.2"
     uuid "^3.4.0"
 
-"@twilio/operation-retrier@^4.0.16", "@twilio/operation-retrier@^4.0.7":
+"@twilio/operation-retrier@^4.0.16":
   version "4.0.16"
   resolved "https://registry.npmjs.org/@twilio/operation-retrier/-/operation-retrier-4.0.16.tgz"
   integrity sha512-6AXZEb++Ts/ZuXLUpFaHzDwDcko5rxJ8R8TNTPWK3b2IYuhGHT66WIXLky4uSgY/SfurgPb0L6iEaqa73pEszQ==
@@ -2616,6 +2616,14 @@
   version "4.0.17-rc.0"
   resolved "https://registry.npmjs.org/@twilio/operation-retrier/-/operation-retrier-4.0.17-rc.0.tgz"
   integrity sha512-1Z7TXG5kKCqMg2jN9xKBqdVgpxpiEreMJ7WyAd+kfL066mBTBP6S2msoC0LYFUNcfJHQNdWqmp9NRkpWH8qBFA==
+  dependencies:
+    "@babel/runtime" "^7.17.0"
+    core-js "^3.17.3"
+
+"@twilio/operation-retrier@^4.0.7":
+  version "4.0.16"
+  resolved "https://registry.npmjs.org/@twilio/operation-retrier/-/operation-retrier-4.0.16.tgz"
+  integrity sha512-6AXZEb++Ts/ZuXLUpFaHzDwDcko5rxJ8R8TNTPWK3b2IYuhGHT66WIXLky4uSgY/SfurgPb0L6iEaqa73pEszQ==
   dependencies:
     "@babel/runtime" "^7.17.0"
     core-js "^3.17.3"

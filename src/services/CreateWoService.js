@@ -157,12 +157,14 @@ export const getWoAdditionalFieldsAync = async () => {
                   ).map(field => ({
                     field_id: field.field_id,
                     control_type: field.control_type,
-                    name: field.packcolumn,
+                    // name: field.packcolumn,
+                    name: field.name,
                     value: '',
                     required: field.required,
                     order: field.order,
                     active: field.active,
                     browse: field.browse,
+                    browsecheck: field.browsecheck
                   }))
                 : [];
 
@@ -203,12 +205,14 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
-              name: field.packcolumn,
+              // name: field.packcolumn,
+              name: field.name,
               value: field?.value || '',
               required: field.required,
               order: field.order,
               active: field.active,
               browse: field.browse,
+              browsecheck: field.browsecheck
             }));
 
             resolve(customerAdditionalField);
@@ -380,8 +384,8 @@ export const getContactList = async cusID => {
 
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact where sponsor_id = ? and customer_id =?',
-          [sponsor_id, cusID],
+          'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
+          [sponsor_id,cusID],
           (_, {rows}) => {
             const data = rows.raw();
 

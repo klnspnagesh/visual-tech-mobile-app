@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Keyboard,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -1568,41 +1569,43 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <WorkflowSaveLoader />
             )}
           </View>
-
-          {orientation ? (
-            <ScrollView>
-              <View
+          <View
                 style={[
                   NotesStyles.bottomLine,
                   {borderBottomColor: Colors.blue7},
                 ]}
               />
-              <View style={styles.contentView}>
-                <Text style={styles.contentText1(fontSize)}>
-                  Please select which work you would like to see. The workflow
-                  will display below.
-                </Text>
-              </View>
+          <View>
+            <View style={styles.contentView}>
+              <Text style={styles.contentText1(fontSize)}>
+                Please select which work you would like to see. The workflow
+                will display below.
+              </Text>
+            </View>
 
-              <View style={styles.searchView}>
-                <View
-                  style={WorkFlowModalStyles.searchworkflownameView2(
-                    orientation,
-                  )}>
-                  <Icon
-                    name={'search'}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    style={WorkFlowModalStyles.searchIcon}
-                  />
-                  <TextInput
-                    style={WorkFlowModalStyles.searchInput}
-                    value={searchQuery}
-                    onChangeText={handleSearchQueryChange}
-                    placeholder={Strings.ENTERSEARCH}
-                    placeholderTextColor={Colors.black}
-                  />
-                </View>
+            <View style={styles.searchView}>
+              <View
+                style={WorkFlowModalStyles.searchworkflownameView2(
+                  orientation,
+                )}>
+                <Icon
+                  name={'search'}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  style={WorkFlowModalStyles.searchIcon}
+                />
+                <TextInput
+                  style={WorkFlowModalStyles.searchInput}
+                  value={searchQuery}
+                  onChangeText={handleSearchQueryChange}
+                  placeholder={Strings.ENTERSEARCH}
+                  placeholderTextColor={Colors.black}
+                />
               </View>
+            </View>
+          </View>
+          {orientation ? (
+            <ScrollView>
+             
 
               {/* <ScrollView style={{flex: 1}}> */}
               {/* <ScrollView
@@ -1741,14 +1744,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )} */}
             </ScrollView>
           ) : (
-            <View>
-              <View
+            <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+              {/* <View
                 style={[
                   NotesStyles.bottomLine,
                   {borderBottomColor: Colors.blue7},
                 ]}
-              />
-              <View style={styles.contentView}>
+              /> */}
+              {/* <View style={styles.contentView}>
                 <Text style={styles.contentText1(fontSize)}>
                   Please select which work you would like to see. The workflow
                   will display below.
@@ -1773,7 +1776,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     placeholderTextColor={Colors.black}
                   />
                 </View>
-              </View>
+              </View> */}
 
               {/* <ScrollView style={{flex: 1}}> */}
               {/* <ScrollView
@@ -1893,7 +1896,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               {/* ) : (
                    ''
                  )} */}
-            </View>
+            </ScrollView>
           )}
         </View>
       ) : (

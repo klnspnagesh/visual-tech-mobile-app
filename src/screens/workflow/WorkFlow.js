@@ -88,7 +88,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {useUuid, Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -283,7 +283,15 @@ const WorkFlow = ({
 
         // if (NonRequiredStepRules(item))
         //   {
-        updateStepComplete(item?.workorder_step_id, false);
+        // updateStepComplete(item?.workorder_step_id, false);
+        setTimeout(async () => {
+          try {
+            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          } catch (error) {
+            console.error('Error in updateStepComplete:', error);
+          }
+        }, 2000);
         item.step_complete = 1;
         // setSoftRelaodCheck(!softRelaodCheck);
         // }
