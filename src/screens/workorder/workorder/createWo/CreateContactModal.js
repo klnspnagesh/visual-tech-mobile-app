@@ -580,12 +580,12 @@ const CreateContactModal = ({
                     {thumbnail && thumbnail?.includes('base64') ? (
                       <Image
                         source={{uri: thumbnail}}
-                        style={{height: 124, width: 124}}
+                        style={{height: 65, width: 65}}
                       />
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                        style={{height: 128, width: 124}}
+                        style={{height: 65, width: 65}}
                       />
                     )}
                   </TouchableOpacity>
@@ -595,7 +595,7 @@ const CreateContactModal = ({
 
                 {/* Create Contact first name view */}
                 <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
+                  <View style={{marginTop:5}}>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.FirstNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -622,8 +622,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact last name view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
+                <View style={{marginTop:5}}>
+                  <View >
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.LastNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -650,8 +650,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact phone number view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
+                <View style={{marginTop:5}}>
+                  <View >
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.PhoneErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -682,8 +682,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact Email view */}
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
+                <View style={{marginTop:5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.EmailErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -709,8 +709,8 @@ const CreateContactModal = ({
                   </View>
                 </View>
 
-                <View>
-                  <View style={CreateWoUiStyles.CcTextInputView}>
+                <View style={{marginTop:5}}>
+                  <View >
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {/* {validationErrors.descriptionErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 18,
+    marginTop: 5,
   },
 
   footerViewMedia: {
@@ -995,7 +995,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    marginTop: 5,
+    // marginTop: 5,
   },
 
   customBtn: {
@@ -1003,7 +1003,7 @@ const styles = StyleSheet.create({
     width: 158,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
-    height: 36,
+    height: 30,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

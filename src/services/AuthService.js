@@ -35,6 +35,56 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 
+// export const loginAsync = async (username, password, companyId) => {
+//   const network = await InternetConnectionCheck();
+//   try {
+//     if (network) {
+//       const res = await RNFetchBlob.config({
+//         trusty: true,
+//       })
+//         .fetch(
+//           APIMETHODS.GET,
+//           DEV_NINEPACK_URL +
+//             `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=12&app_type=visual tech mobile`,
+//           {
+//             'Content-Type': CONTENT_TYPE,
+//             // Accept: ACCEPT,
+//           },
+//         )
+//         .then(resp => resp.json())
+//         .then(async resJson => {
+//           if (resJson.success) {
+//             await saveUserInLocalStorageAsync(
+//               resJson.data.technician_name,
+//               EMP_NAME,
+//             );
+//             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
+//             await saveUserInLocalStorageAsync(
+//               resJson?.data?.contact_number,
+//               'PHONENBR',
+//             );
+//             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
+//             await saveUserInLocalStorageAsync(
+//               resJson?.data?.techcode,
+//               'USERNAME',
+//             );
+//           }
+
+//           return resJson;
+//         })
+//         .catch(err => {
+//           return err;
+//         });
+
+//       return res;
+//     } else {
+//       const success = await findByUserName(username, password);
+//       return success;
+//     }
+//   } catch (error) {}
+// };
+
+
 export const loginAsync = async (
   username,
   password,
@@ -75,14 +125,14 @@ export const loginAsync = async (
               'USERNAME',
             );
           }
-
+ 
           return resJson;
         })
         .catch(err => {
           console.log(err, 'skdfjpieujggb');
           return err;
         });
-
+ 
       return res;
     } else {
       const success = await findByUserName(username, password);

@@ -28,17 +28,18 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import { isTablet } from 'react-native-device-info';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
 const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
-
+ 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
-
+ 
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -49,12 +50,12 @@ const TechnicianModal = ({...props}) => {
       <TouchableOpacity
         style={CustomerModalStyles.mainView}
         onPress={props.props}>
-        <View>
-          <TouchableWithoutFeedback>
+           <View style={{width:'100%'}}>
+               <TouchableWithoutFeedback style={{width:'100%'}}>
             <View style={CustomerModalStyles.viewAlign1(orientation)}>
               <View style={CustomerModalStyles.viewAlign2}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                  <View style={CustomerModalStyles.fisrtView}>
+                   <View style={[CustomerModalStyles.fisrtView,{marginLeft:15}]}>
                     <Image
                       source={CustomerImg}
                       resizeMode={AttachmentDimensions.AttachmentDimensions}
@@ -65,8 +66,11 @@ const TechnicianModal = ({...props}) => {
                       text={props.technicianName}
                     />
                   </View>
-
-                  <View>
+ 
+                     <View style={{   paddingRight:
+                                             orientation === Varaitions.LANDSCAPE ? 0 : 10,
+                                             right: isTablet && orientation === Varaitions.LANDSCAPE ? 25 : 0,
+                                             }}>
                     <TouchableOpacity onPress={props.props}>
                       <Image
                         source={require(Close)}
@@ -76,29 +80,6 @@ const TechnicianModal = ({...props}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-
-                <View>
-                  <TouchableOpacity onPress={props.props}>
-                    <Image
-                      source={require(Close)}
-                      resizeMode={AttachmentDimensions.AttachmentDimensions}
-                      style={CustomerModalStyles.closeIcon(iconSize)}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* {props.customerdesc && (
-                    <View>
-                      <Text
-                        numberOfLines={2}
-                        style={CustomerModalStyles.custdescTxtStyle}>
-                        {props.customerdesc}
-                      </Text>
-                    </View>
-                  )} */}
-
-              <View>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -239,8 +220,21 @@ const TechnicianModal = ({...props}) => {
                     </TouchableOpacity>
                   )}
                 </View>
+ 
               </View>
-
+ 
+              {/* {props.customerdesc && (
+                    <View>
+                      <Text
+                        numberOfLines={2}
+                        style={CustomerModalStyles.custdescTxtStyle}>
+                        {props.customerdesc}
+                      </Text>
+                    </View>
+                  )} */}
+ 
+          
+ 
               {/* <View>
                     <View style={CustomerModalStyles.footerView}>
                       <TouchableOpacity
@@ -258,7 +252,7 @@ const TechnicianModal = ({...props}) => {
                           text={Strings.CALL}
                         />
                       </TouchableOpacity>
-
+ 
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -302,5 +296,5 @@ const TechnicianModal = ({...props}) => {
     </Modal>
   );
 };
-
+ 
 export default TechnicianModal;

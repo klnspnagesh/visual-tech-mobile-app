@@ -382,6 +382,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setisvalid(false);
                     }}
                     imageurl={require('../../assets/Images/User_main_fill.png')}
+                    editable={!isLoading}
                   />
 
                   <CustomTextInput
@@ -399,6 +400,7 @@ const Login = ({navigation, EsLintIssues}) => {
                     pwdSize={20}
                     pwdIconColor={Colors.gray3}
                     handlePwdSecure={handlePwdEyeIcon}
+                    editable={!isLoading}
                   />
                 </View>
               </View>

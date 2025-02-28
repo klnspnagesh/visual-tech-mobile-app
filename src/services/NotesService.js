@@ -22,8 +22,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {Alert} from 'react-native';
-import {updatedTransactionListForDependentEndPoint} from './DbInteractor';
+import {updatedTransactionListForDependentEndPoint, UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
@@ -395,6 +394,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 };
 
 export const deleteNoteOffline = async noteId => {
+  console.log(noteId,"kkkkk999ttt")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -409,10 +409,10 @@ export const deleteNoteOffline = async noteId => {
               transData?.client_id === noteId &&
               !transData?.request_uri?.includes(noteId)
             ) {
-              await DeleteTransaction(transData?.client_id);
+              await UpdateTransactionTransactionUploader(transData?.client_id);
               await DeleteNotesFromDb(noteId);
             } else if (transData?.request_uri?.includes(noteId)) {
-              await DeleteTransaction(transData?.client_id);
+              await UpdateTransactionTransactionUploader(transData?.client_id);
               await DeleteNotesFromDb(noteId);
             } else {
               continue;
@@ -470,6 +470,7 @@ export const UpdateForDeleteNote = async noteId => {
 };
 
 export const DeleteNotesFromDb = noteId => {
+  console.log(noteId,"lllllllkg987654e")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

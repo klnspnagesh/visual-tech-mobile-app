@@ -138,7 +138,7 @@ const isTablet = DeviceInfo.isTablet();
                 {customerItem?.contact?.note?.trim().length > 0 &&
                   <View
                     style={{
-                      paddingHorizontal: 10,
+                      paddingHorizontal:15,
                     }}>
                     <Text
                       style={{ fontSize: 14, fontFamily: FontsFamily.SOFIAPRO }}>

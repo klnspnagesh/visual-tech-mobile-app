@@ -80,21 +80,28 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
+   
   }, [route]);
 
-  const selectUUID = () => {
+ 
+ 
+
+  const selectUUID = async() => {
+    const name = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    console.log(name,"deviceId999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM Transactions',
+          // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order_workflow',
-          // 'SELECT * FROM note',
+          'SELECT * FROM note',
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
+          // 'SELECT * FROM attachment',
           [],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data,'mian999t');
             resolve(data);
           },
           (_, error) => {
@@ -189,6 +196,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
+    console.log(workorder,"fetchAndStoreDeviceDetails999t")
     try {
       let fcmToken = '';
       if (Platform.OS === 'ios') {
@@ -206,9 +214,11 @@ const Workorder = ({navigation, route}) => {
         device_id: deviceToken,
         device_detail_id: 0,
         work_order_ids: workorder,
-        // longitude: location?.longitude,
-        // latitude: location?.latitude,
+        longitude: location?.longitude,
+        latitude: location?.latitude,
       };
+
+      console.log(inpObj,"beforeaddDeviceDetailsfun")
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
     } catch (error) {
@@ -236,6 +246,9 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
+        console.log(workorder,"startBackgroundTaskpara999t")
+      await fetchAndStoreDeviceDetails(workorder);
+
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
@@ -434,6 +447,7 @@ const Workorder = ({navigation, route}) => {
         loading={loading}
         workOder={true}
         isFocused={isFocused}
+        woListLenth={workOrderList?.length}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}

@@ -107,7 +107,8 @@ const CustomerEditScreen = ({route, navigation}) => {
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
         </Text>
-        {item?.active === true && item?.browse > 0 ? (
+{item?.active === true &&
+          item?.browsecheck === true ? (
           <View
             style={{
               width:

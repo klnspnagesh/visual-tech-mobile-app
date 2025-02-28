@@ -5,6 +5,7 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -68,6 +69,7 @@ const Header = ({
   workOder,
   data,
   isFocused,
+  woListLenth,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
@@ -186,14 +188,18 @@ const Header = ({
     // eslint-disable-next-line react-hooks/rules-of-hooks
 
     const handlePress = () => {
-      // Vibrate for 50 milliseconds when pressed
-      // Vibration.vibrate(50);
-
-      // Call your navigation logic here
-      SubNavigation({
-        to: 'CreateWorkOrderScreen',
-        navigation: navigation,
-      });
+      if (woListLenth > 0) {
+        SubNavigation({
+          to: 'CreateWorkOrderScreen',
+          navigation: navigation,
+        });
+      } else {
+        SubNavigation({
+          to: 'CreateWorkOrderUi',
+          params: {type: 'Add'},
+          navigation: navigation,
+        });
+      }
     };
 
     return (

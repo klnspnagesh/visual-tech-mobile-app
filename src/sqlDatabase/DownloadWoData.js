@@ -2,6 +2,7 @@ import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  console.log(tableData, 'kasdkasdhaskh');
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {

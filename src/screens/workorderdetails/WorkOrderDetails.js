@@ -40,6 +40,7 @@ import {
   WINDOWWIDTH,
   notesTagsTypes,
   WINDOWHEIGHT,
+  CREATEEQUIPMENT,
 } from '../../utils/constants';
 
 import {useFocusEffect} from '@react-navigation/native';
@@ -711,6 +712,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  const refreshnewEquipment = equipement => {
+    navigation.goBack();
+  };
+
   const convertUtcToLocalDate = utcDate => {
     const utcMoment = moment.utc(utcDate);
     const localMoment = utcMoment.local();
@@ -1346,23 +1351,46 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.eqptViewlatest}>
                       {createEqpenable === true && (
                         <TouchableOpacity
-                          onPress={() =>
-                            SubNavigation({
-                              to: ADDEQUIPMENT,
-                              navigation: navigation,
-                              params: {
-                                sono: route.params.sono,
-                                jobStatus: route.params.jobStatus,
-                                custNo: route.params.custNo,
-                                customerName: route.params.customerName,
-                                interfacenumber: route.params.interfacenumber,
-                                customerDesc: route.params.customerDesc,
-                                work_order_workflow_id: 0,
-                                workorder_step_id: 0,
-                                pageName: 'workorder',
-                              },
-                            })
-                          }>
+                          onPress={() => {
+                            if (workOrderList.length > 0) {
+                              SubNavigation({
+                                to: ADDEQUIPMENT,
+                                navigation: navigation,
+                                params: {
+                                  sono: route.params.sono,
+                                  jobStatus: route.params.jobStatus,
+                                  custNo: route.params.custNo,
+                                  customerName: route.params.customerName,
+                                  interfacenumber: route.params.interfacenumber,
+                                  customerDesc: route.params.customerDesc,
+                                  work_order_workflow_id: 0,
+                                  workorder_step_id: 0,
+                                  pageName: 'workorder',
+                                },
+                              });
+                            } else {
+                              SubNavigation({
+                                to: CREATEEQUIPMENT,
+                                navigation: navigation,
+                                params: {
+                                  equipment_id: 0,
+                                  sono: route?.params?.sono,
+                                  jobStatus: route?.params?.jobStatus,
+                                  custNo: route?.params?.custNo,
+                                  customerName: route?.params?.customerName,
+                                  interfacenumber:
+                                    route?.params?.interfacenumber,
+                                  customerDesc: route?.params?.customerDesc,
+                                  work_order_workflow_id:
+                                    route?.params?.work_order_workflow_id || 0,
+                                  workorder_step_id: 0,
+                                  type: 'Add',
+                                  refreshnewEquipment: refreshnewEquipment,
+                                  pageName: route?.params?.pageName,
+                                },
+                              });
+                            }
+                          }}>
                           <Icon
                             name={Strings.ADDPLUS}
                             size={increaseIconSize(IconSizes.LARGE, iconSize)}

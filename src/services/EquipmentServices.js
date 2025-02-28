@@ -263,12 +263,14 @@ export const equipAdditionalFieldFun = async () => {
               n.push({
                 field_id: field.field_id,
                 control_type: field.control_type,
-                name: field.packcolumn,
+                name: field.name,
                 value: '',
                 required: field.required,
                 order: field.order,
                 active: field.active,
                 browse: field.browse,
+                browsecheck: field.browsecheck
+              
               });
             });
             resolve(n);
