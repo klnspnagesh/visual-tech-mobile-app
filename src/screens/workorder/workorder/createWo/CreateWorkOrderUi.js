@@ -395,19 +395,48 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return typeObj?.status;
   };
 
-  const getTechniciansList = React.useCallback(async () => {
+  // const getTechniciansList = React.useCallback(async () => {
+  //   let techItems = [];
+  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+  //   try {
+  //     const network = await InternetConnectionCheck();
+  //     let res = await getTechnicianAync();
+  //     if (network) {
+  //       techItems = res?.data?.filter(item => item.id === techCode);
+  //     } else {
+  //       techItems = res?.filter(item => item.id === techCode);
+  //     }
+  //     setWorkOrderData({...workOrderData, technician_code: []});
+
+  //     const technicianNames = techItems.map(item => item.name).join(', ');
+  //     setTechnicianName(technicianNames);
+  //     const Techids = techItems.map(item => item.id);
+  //     setvalidationErrors(prevState => ({
+  //       ...prevState,
+  //       technician_Err: false,
+  //     }));
+  //     setWorkOrderData({...workOrderData, technician_code: Techids});
+  //     return Techids;
+  //   } catch (error) {
+  //     console.error('Error fetching technicians:', error);
+  //   }
+  // }, []);
+
+
+  const getTechniciansList = React.useCallback(async ids => {
     let techItems = [];
-    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+    const idsArray = Array.isArray(ids) ? ids : [ids];
     try {
       const network = await InternetConnectionCheck();
-      let res = await getTechnicianAync();
+      const res = await getTechnicianAync();
+ 
       if (network) {
-        techItems = res?.data?.filter(item => item.id === techCode);
+        techItems = res?.data?.filter(item => idsArray.includes(item?.id));
       } else {
-        techItems = res?.filter(item => item.id === techCode);
+        techItems = res?.filter(item => idsArray.includes(item?.id));
       }
       setWorkOrderData({...workOrderData, technician_code: []});
-
+ 
       const technicianNames = techItems.map(item => item.name).join(', ');
       setTechnicianName(technicianNames);
       const Techids = techItems.map(item => item.id);
@@ -420,8 +449,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     } catch (error) {
       console.error('Error fetching technicians:', error);
     }
-  }, []);
+  }, [Technicianname]);
 
+  
   const customerContactEdit = contactId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -581,8 +611,9 @@ WHERE wo.work_order_id = ?`,
           error => {},
         );
       });
+    } else {
+      getTechniciansList(techId);
     }
-
     setgetAddFields(res);
     setLoading(false);
   }, [getTechniciansList, route]);
@@ -941,7 +972,6 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
-    getTechniciansList();
     return () => {
       // This function is called when the component unmounts or re-renders
       previousDate = new Date();
@@ -1979,7 +2009,7 @@ WHERE wo.work_order_id = ?`,
                               {console.log(item, 'asjdhsakjhg')}
                               {item?.name &&
                               item?.active === true &&
-                              item?.browsecheck > 0 ? (
+                              item?.browsecheck === true ? (
                                 <View
                                   style={{
                                     marginLeft: 10,

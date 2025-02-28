@@ -404,7 +404,6 @@ const EquipementUI = ({
         const higlitField = emptyRequiredFields.filter(
           it => it !== item?.field_id,
         );
-        Alert.alert(higlitField);
         setEmptyRequiredFields(higlitField);
       }
 
@@ -472,7 +471,8 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          item?.active === true && item?.browse > 0 ? (
+          item?.active === true &&
+            item?.browsecheck === true ? (
             <View
               style={{
                 marginLeft: 10,
