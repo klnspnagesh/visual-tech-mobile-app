@@ -1228,16 +1228,7 @@ const WorkFlowSteps = ({
     ) {
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
-      item.step_complete = 1;
-    }
+
 
     //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
