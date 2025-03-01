@@ -972,6 +972,7 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+    getTechniciansList();
     return () => {
       // This function is called when the component unmounts or re-renders
       previousDate = new Date();

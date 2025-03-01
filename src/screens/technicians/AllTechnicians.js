@@ -109,6 +109,7 @@ const AllTechnicians = ({route, navigation}) => {
 
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
     try {
       const network = await InternetConnectionCheck();
       let res = await getTechnicianAync();
@@ -117,8 +118,8 @@ const AllTechnicians = ({route, navigation}) => {
       if (res.data) {
         res = res.data;
       }
-      if (route?.params?.workOrderData?.technician_code === 0) {
-        // Sort the technicians alphabetically by name
+
+      if (techCode === 0) {
         const sortedTechnicians = res.sort((a, b) =>
           a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
         );
@@ -135,11 +136,11 @@ const AllTechnicians = ({route, navigation}) => {
           ...item,
           checked: true,
         }));
+
         setselectedTechs(filteredTechnicians1);
-        let filteredTechnicians2 = res.filter(
-          item =>
-            !route?.params?.workOrderData?.technician_code?.includes(item?.id),
-        );
+
+        let filteredTechnicians2 = res.filter(item => item.id !== techCode);
+
         filteredTechnicians2 = filteredTechnicians2.map(item => ({
           ...item,
           checked: false,

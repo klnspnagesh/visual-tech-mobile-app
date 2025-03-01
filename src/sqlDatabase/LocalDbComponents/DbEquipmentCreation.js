@@ -217,6 +217,7 @@ export const insertEquipment = async (
             item?.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
+            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
