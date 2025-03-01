@@ -2526,3 +2526,28 @@ export const checkRecentViewDb = (clientId, indexID) => {
     });
   });
 };
+
+// export const checkRecentViewDb = (clientId, indexID) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         'SELECT * FROM recent_view WHERE recent_view_id = ?',
+//         [indexID],
+//         async (_, {rows}) => {
+//           const data = rows.raw();
+//           if (data.length === 0) {
+//             resolve(false);
+//             await UpdateTransactionTransactionUploader(clientId);
+//             // await uploadTransactions();
+//           } else {
+//             resolve(true);
+//           }
+//         },
+//         (_, error) => {
+//           console.error(`Error fetching data for clientId: ${clientId}`, error);
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+// };

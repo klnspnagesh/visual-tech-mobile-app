@@ -48,7 +48,6 @@ const WoListAttachments = ({
     // const network = await InternetConnectionCheck();
     // if (network && (downloadcount < 1 || downloadcount === undefined)) {
     //   // if (data?.id) {
-
     //   fetchImagesapi(data.id);
     //   // }
     // } else {

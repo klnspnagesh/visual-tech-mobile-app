@@ -608,7 +608,7 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.libraryIcon(iconSize)}
                       />
 
-                      <CustomText
+<CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.MEDIA} (${
                           item.attachments_count
@@ -618,6 +618,7 @@ const WoList = ({item, params, navigation}) => {
                             : 0
                         })`}
                       />
+ 
                     </View>
                   </TouchableOpacity>
                 </View>

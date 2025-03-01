@@ -82,13 +82,8 @@ const Workorder = ({navigation, route}) => {
     selectUUID();
    
   }, [route]);
-
- 
- 
-
   const selectUUID = async() => {
     const name = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-    console.log(name,"deviceId999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -246,7 +241,6 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
-        console.log(workorder,"startBackgroundTaskpara999t")
       await fetchAndStoreDeviceDetails(workorder);
 
       } else {

@@ -381,7 +381,6 @@ const MemoryBoardModalPreview = ({
                             style={{
                               height: increaseIconSize(16, iconSize),
                               width: increaseIconSize(16, iconSize),
-
                               marginRight: 3,
                             }}
                             source={require('../../assets/Images/MBoardimg.png')}

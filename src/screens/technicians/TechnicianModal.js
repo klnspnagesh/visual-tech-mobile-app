@@ -45,6 +45,7 @@ const TechnicianModal = ({...props}) => {
       animationType={ModalPositions.FADE}
       supportedOrientations={['portrait', 'landscape']}
       transparent={true}
+      onRequestClose={props.props}
       propagateSwipe={true}
       visible={props.props3}>
       <TouchableOpacity

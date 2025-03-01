@@ -519,28 +519,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
     const Today = new Date();
 
-    // Check if the device is online or offline
-    const netInfo = await NetInfo.fetch();
-    // if (isConnected) {
-    //   // Online: Call insertData
-    //   insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
-    //     () => {
-    //       setSelectedOptions([]);
-    //     },
-    //   );
-    // } else {
-    //   // Offline: Call insertDataOffline
-    //   insertDataOffline(
-    //     selectedWorkflows,
-    //     sono,
-    //     user,
-    //     Today,
-    //     updatedWorkflows,
-    //   ).then(() => {
-    //     setSelectedOptions([]);
-    //   });
-    // }
-
     if (isConnected) {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(

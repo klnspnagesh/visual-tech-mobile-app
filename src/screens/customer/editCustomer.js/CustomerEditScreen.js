@@ -498,10 +498,11 @@ const CustomerEditScreen = ({route, navigation}) => {
                               </Text>
                             </View>
                           </View>
-                          <TouchableOpacity hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
-                            onPress={() => {
-                              setEditContactModal(!editContactModal);
-                              handleEditDetails(data);
+                          <View
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              flexDirection: 'row',
                             }}>
                             <Image
                               resizeMode="contain"
@@ -513,7 +514,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                               source={require('../../../assets/Images/Chatbubbleimg.png')}
                               style={styles.chatbubbleImageStyle(iconSize)}
                             />
-                          </TouchableOpacity>
+                          </View>
                         </View>
                       </View>
                     </View>

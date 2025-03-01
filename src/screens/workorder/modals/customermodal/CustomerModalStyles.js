@@ -33,8 +33,8 @@ export const CustomerModalStyles = StyleSheet.create({
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
-    // height: '50%',
-    // backgroundColor: 'red',
+    // height: 50,
+    // height: WINDOWHEIGHT,
   }),
 
   viewAlign2: {

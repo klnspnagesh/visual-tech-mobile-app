@@ -278,7 +278,14 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
+        equipment_id:
+          params?.type === 'Add'
+            ? IsConnected
+              ? 0
+              : equipID
+            : !isNaN(equipID)
+            ? Math.trunc(equipID)
+            : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,

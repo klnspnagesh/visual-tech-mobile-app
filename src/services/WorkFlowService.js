@@ -385,6 +385,75 @@ export const deleteWorkFlowAsync = async (
   } catch (error) {}
 };
 
+// export const DeleteOfflineCreatedWorkflow = async (workflow_id, sono) => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(tx => {
+//       tx.executeSql(
+//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order_workflow'`,
+//         [],
+//         async (_, {rows}) => {
+//           const data = rows.raw();
+
+//           for (let transData of data) {
+//             let requestUrl = transData?.request_uri;
+//             let clientId = transData?.client_id;
+//             let transaction_data;
+
+//             if (transData?.transaction_data) {
+//               let json;
+//               try {
+//                 json = JSON.parse(transData?.transaction_data);
+//               } catch (error) {
+//                 console.error('Failed to parse transaction_data:', error);
+//                 continue; // Skip this iteration
+//               }
+
+//               for (let workflows of json?.data?.workflows){
+//                 if (json?.data?.workorder_id  === sono && workflows?.workflow_id === workflow_id) {
+//                   let updatedWorkflows = json?.data?.workflows.filter(
+//                     item => item.workflow_id !== workflow_id
+//                   );
+
+//                   let UpdatedData = {
+//                     ...json,
+//                     data: {
+//                       ...json?.data,
+//                       workflows: updatedWorkflows,
+//                     },
+//                   };
+
+//                   console.log(UpdatedData, "Updated Data for workflow");
+
+//                   transaction_data = JSON.stringify(UpdatedData);
+
+//                   // Perform the update
+//                   await updatedTransactionListForDependentEndPoint(
+//                     requestUrl,
+//                     clientId,
+//                     transaction_data
+//                   );
+
+//                   console.log(`Deleted workflow with ID: ${workflow_id}`);
+//                   break; // Stop the loop after processing the first match
+//                 } else {
+//                   console.log("work_order_workflow_step_id does not match");
+//                 }
+//               }
+//             } else {
+//             }
+//           }
+
+//           resolve(data); // Resolve the Promise with the data if needed
+//         },
+//         (_, error) => {
+//           console.error('SQL Execution Error:', error);
+//           reject(error);
+//         },
+//       );
+//     });
+//   });
+// };
+
 export const DeleteOfflineCreatedWorkflow = async (
   workflow_id,
   sono,

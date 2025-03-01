@@ -922,7 +922,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         : ''}
                     </Text>
                   </View>
-                  <View style={WoDetailsStyles.servicedateView}>
+                  <View
+                    style={{
+                      marginLeft: -72,
+                    }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {moment
                         .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
