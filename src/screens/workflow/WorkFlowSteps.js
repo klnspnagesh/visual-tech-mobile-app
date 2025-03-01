@@ -317,19 +317,13 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected})) {
-        // const uuidNo = await generateUuidGlobal();
-        // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        setTimeout(async () => {
-          try {
-            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          } catch (error) {
-            console.error('Error in updateStepComplete:', error);
-          }
-        }, 2000);
+      const dataFlag = checkStepRules({item: item});
+      if (dataFlag) {
+        const uuidNo = await generateUuidGlobal();
+        updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
       }
+ 
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1216,16 +1210,21 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        isConnected: isConnected,
-      })
-    ) {
+
+
+    const dataFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+    });
+ 
+    if (dataFlag) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
@@ -1241,16 +1240,6 @@ const WorkFlowSteps = ({
       //   companyId,
       // );
       await PostAttachMediaAsync(inpObj);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
-      item.step_complete = 1;
-    }
   };
 
   const handleTakeaPhoto = () => {
