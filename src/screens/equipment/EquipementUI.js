@@ -52,6 +52,9 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdown';
+import RNFS from 'react-native-fs';
+import {GoogleGenerativeAI, HarmCategory, HarmBlockThreshold} from '@google/generative-ai';
+import DocumentScanner from 'react-native-document-scanner-plugin';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -611,6 +614,236 @@ const EquipementUI = ({
 
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
+
+  /*START OCR IMPLEMENTATION */
+
+  const [scannedImage, setScannedImage] = useState();
+  React.useEffect(() => {
+    const processScanner = async () => {
+      try {
+
+        const { scannedImages } = await DocumentScanner.scanDocument();
+
+        // let scannedImages=["asfasdf","dsfadfasdfas"]
+        if (scannedImages && scannedImages.length > 0 && typeof scannedImages[0] === 'string') {
+
+          // console.log('1233')
+          // let base64Image=''
+          const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
+          await RNFS.unlink(scannedImages[0]);
+           openCamera=false
+           await recognizeText( base64Image,scannedImages[0]);
+          //  console.log(base64Image)
+          // console.log(scannedImages[0])
+          console.log('getting')
+
+        } else {
+          Alert.alert('No documents found');
+        }
+      } catch (error) {
+        console.error("Scanner Error:", error);
+        Alert.alert(
+          'Scanner Error',
+          error.message || 'ERROR.'
+        );
+      } finally {
+
+        openCamera=false;
+        console.log(openCamera)
+      }
+    };
+
+    if (openCamera) {
+      processScanner();
+    }
+  }, [openCamera]);
+  const recognizeText = async (base64Image, uri) => {
+    try {
+      console.log('scanning')
+      const serialNumberRegex =
+        /(?:\bSerial(?:\s*No\.?|(?:\s*Number)?)|S\/N|Serial\s*#)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+      const modelRegex =
+        /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+        const safetySettings = [
+          { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
+          { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
+          // { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
+          { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_NONE },
+          // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
+        ];
+      const genAI = new GoogleGenerativeAI(
+        'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM'
+      );
+      const generativeModel = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        safetySettings: safetySettings,
+      });
+
+      try {
+        const imageData = {
+          inlineData: {
+            data: base64Image,
+            mimeType: 'image/jpg',
+          },
+        };
+
+        const prompt =
+          'Inspect the equipment label plate to extract the features and specifications. ' +
+          'Provide the extracted information for each identified feature or specification ' +
+          'in an json array of objects with the key value pairs.  Only return a valid json response ' +
+          'without code block markers';
+
+        const result = await generativeModel.generateContent([
+          prompt,
+          imageData,
+        ]);
+
+        const resultJsonString = await result.response.text();
+
+        const resultObject = JSON.parse(resultJsonString);
+
+        resultObject.forEach(item => {
+          const [key, value] = Object.entries(item)[0];
+          if (modelRegex.test(key)) {
+            setEquipModel(value);
+            setModel(value);
+            // console.log('model key: ', key)
+            // console.log('model: ', value)
+          }
+          // else{
+          //   console.log('model extra: ', value)
+          // }
+          if (serialNumberRegex.test(key)) {
+            setEquipSeqNo(value);
+            setSerial(value);
+            // console.log('serial key: ', key)
+            // console.log('serial: ', value)
+          }
+          // else{
+          //   console.log('serial extra: ', value)
+          // }
+        });
+        setExtractedText(resultJsonString);
+      } catch (error) {
+        console.error('Error analyzing image:', error);
+      }
+
+      const pickImageGallery = async () => {
+        const options = {
+          mediaType: 'photo',
+          quality: 1,
+          selectionLimit: 1,
+          includeBase64: true,
+        };
+
+        return new Promise((resolve, reject) => {
+          launchImageLibrary(options, response => {
+            if (response.didCancel) {
+              reject('User cancelled image picker');
+            } else if (response.error) {
+              reject(response.error);
+            } else if (response.assets) {
+              const asset = response.assets[0];
+              performTextRecognition(asset.uri);
+
+              // setImages(asset.uri);
+              // resolve(asset.uri);
+            }
+          });
+        });
+      };
+
+      const pickImageCamera = async () => {
+        const options = {
+          mediaType: 'photo',
+          quality: 1,
+          includeBase64: true,
+        };
+
+        return new Promise((resolve, reject) => {
+          launchCamera(options, response => {
+            if (response.didCancel) {
+              reject('User cancelled camera picker');
+            } else if (response.error) {
+              reject(response.error);
+            } else if (response.assets) {
+              const asset = response.assets[0];
+              // performTextRecognition(asset.uri);
+              callGoogleVisionApi(asset.base64);
+              // setImages(asset.uri);
+              // resolve(asset.uri);
+            }
+          });
+        });
+      };
+
+      const callGoogleVisionApi = async base64Data => {
+        try {
+          const imageData = {
+            inlineData: {
+              data: base64Data,
+              mimeType: 'image/jpg',
+            },
+          };
+
+          const prompt =
+            'Inspect the equipment label plate to extract the features and specifications. ' +
+            'Provide the extracted information for each identified feature or specification ' +
+            'in an json array of objects with the key value pairs.  Only return a valid json response ' +
+            'without code block markers.';
+
+          const result = await generativeModel.generateContent([
+            prompt,
+            imageData,
+          ]);
+
+          const resultJsonString = result.response.text();
+
+          const resultObject = JSON.parse(resultJsonString);
+          setExtractedText(resultJsonString);
+        } catch (error) {
+          console.error('Error analyzing image:', error);
+        }
+      };
+
+      const performTextRecognition = async imageUri => {
+        const textReconResult = await TextRecognition.recognize(imageUri);
+        //    console.log(JSON.stringify(textReconResult, null, 2));
+        console.log(textReconResult.text);
+
+        const result = {
+          serialNumber: 'not found',
+          modelNumber: 'not found',
+        };
+
+        const modelMatch = textReconResult.text.match(modelRegex);
+        if (modelMatch && modelMatch[1]) {
+          const modelValue = modelMatch[1].trim();
+          console.log(`The model is: ${modelValue}`);
+          result.modelNumber = modelValue;
+        } else {
+          console.log('Model Number Not Found');
+        }
+
+        const serialMatch = textReconResult.text.match(serialNumberRegex);
+        if (serialMatch && serialMatch[1]) {
+          const serialValue = serialMatch[1].trim();
+          console.log(`The serial is: ${serialValue}`);
+          result.serialNumber = serialValue;
+        } else {
+          console.log('Serial Number Not Found');
+        }
+
+        setExtractedText(JSON.stringify(result));
+      };
+    } catch (error) {
+      console.log(error);
+      // ToastAndroid.show('text...', ToastAndroid.SHORT);
+    }
+  };
+
+  /*END OCR IMPLEMENTATION */
 
   return (
     <View style={EquipmentInfoStyles.container}>
