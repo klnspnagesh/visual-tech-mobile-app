@@ -2180,6 +2180,7 @@ WHERE wo.work_order_id = ?`,
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
+        display="inline"
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
       />

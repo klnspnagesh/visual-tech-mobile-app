@@ -105,7 +105,6 @@ const LogoutModal = ({
   };
 
   return (
-    <View>
       <Modal
         animationType="fade"
         supportedOrientations={['portrait', 'landscape']}
@@ -162,7 +161,6 @@ const LogoutModal = ({
           </View>
         </TouchableOpacity>
       </Modal>
-    </View>
   );
 };
 

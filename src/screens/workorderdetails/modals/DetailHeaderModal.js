@@ -116,7 +116,7 @@ const DetailHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
 
   const handleAttachModal = () => {
@@ -134,13 +134,13 @@ const DetailHeaderModal = ({
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
     // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    // setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
     // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    // setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -499,7 +499,7 @@ const DetailHeaderModal = ({
                     onPress={() => {
                       // shareFun(item);
                       shareOptionModalFun(item);
-                      handleWorkFlowHeaderModal();
+                      // handleWorkFlowHeaderModal();
                     }}
                     style={DetailModalStyles.headerModal}>
                     <Icon

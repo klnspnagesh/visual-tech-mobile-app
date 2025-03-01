@@ -54,7 +54,6 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   };
 
   return (
-    <View>
       <Modal
         animationType={ModalPositions.FADE}
         supportedOrientations={['portrait', 'landscape']}
@@ -120,8 +119,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           </TouchableWithoutFeedback>
         </TouchableOpacity>
         <Toast visible={toastVisible} message={toastMessage} />
-      </Modal>
-      {url.length > 0 && (
+        {url.length > 0 && (
         <QRGenerateModal
           isVisible={qrModal}
           requestClose={() => setQRModal(false)}
@@ -130,7 +128,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           showToast={showToast}
         />
       )}
-    </View>
+      </Modal>
+
+
   );
 };
 

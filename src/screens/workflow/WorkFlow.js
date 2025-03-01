@@ -1421,12 +1421,12 @@ const WorkFlow = ({
                                       to: ADDEQUIPMENT,
                                       navigation: navigation,
                                       params: {
-                                        sono: route.params.sono,
+                                        sono: Math.trunc(route?.params?.sono),
                                         jobStatus: route.params.jobStatus,
                                         custNo: route.params.custNo,
                                         customerName: route.params.customerName,
                                         work_order_workflow_id:
-                                          it?.work_order_workflow_id,
+                                        Math.trunc(it?.work_order_workflow_id),
                                         workorder_step_id: 0,
                                         pageName: 'workflows',
                                         interfacenumber:

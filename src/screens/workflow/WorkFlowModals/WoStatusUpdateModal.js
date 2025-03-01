@@ -96,7 +96,7 @@ const WoStatusUpdateModal = ({
       setLoading(true);
       if (newstatus === 'COMPL') {
         handleCloseModal();
-        handleWorkFlowHeaderModal();
+        // handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
         EventRegister.emit(
           'EventListener for work order status change',
@@ -131,7 +131,7 @@ const WoStatusUpdateModal = ({
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
-          handleWorkFlowHeaderModal();
+          // handleWorkFlowHeaderModal();
           setLoading(false);
         }
       }
@@ -147,7 +147,7 @@ const WoStatusUpdateModal = ({
         if (res.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
-          handleWorkFlowHeaderModal();
+          // handleWorkFlowHeaderModal();
         }
       }
     };

@@ -668,18 +668,18 @@ const WoList = ({item, params, navigation}) => {
         navigation={navigation}
       />
 
-      <CustomerModal
+{CustomerModalVisible && <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
         customerItem={item}
-      />
-      <DeleteTagModal
+      />}
+ {    DeleteTagModalVisible && <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
         handleDeleteTagCloseModal={DeleteTagModalVisible}
         navigation={navigation}
         tagname={DeleteTag}
         tagupdate={value => tagUpdated(value)}
-      />
+      />}
       <TagNameModal
         handleTagNameModal={() => setTagNameModalVisible(false)}
         handleTagNameCloseModal={TagNameModalVisible}
@@ -687,12 +687,12 @@ const WoList = ({item, params, navigation}) => {
         tagfullname={TagFullName}
         workordernum={Wonum}
       />
-      <SharingOptionsModal
-        visible={sharingModal}
-        close={() => setSharingModal(false)}
-        url={shareURL}
-        item={item}
-      />
+   { sharingModal && <SharingOptionsModal
+      visible={sharingModal}
+      close={() => setSharingModal(false)}
+      url={shareURL}
+      item={item}
+    />}
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
@@ -709,7 +709,7 @@ const WoList = ({item, params, navigation}) => {
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}
-      <AddMemoryBoardNote
+  {   AddMemoryBoardModalVisible &&  <AddMemoryBoardNote
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
@@ -720,7 +720,7 @@ const WoList = ({item, params, navigation}) => {
           customerName: item?.Customer?.name,
         }}
         setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-      />
+      />}
     </View>
   );
 };

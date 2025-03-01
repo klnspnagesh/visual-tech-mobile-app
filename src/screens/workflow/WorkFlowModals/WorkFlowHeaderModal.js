@@ -73,7 +73,7 @@ const WorkFlowHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
     EventRegister.emit('SHOW_INSTUCTIONS', true);
@@ -201,7 +201,7 @@ const WorkFlowHeaderModal = ({
                   onPress={() => {
                     shareOptionModalFun(item);
                     // shareFun(item);
-                    handleWorkFlowHeaderModal();
+                    // handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
@@ -216,12 +216,12 @@ const WorkFlowHeaderModal = ({
 
                 <TouchableOpacity
                   onPress={() => {
-                    handleWorkFlowHeaderModal();
                     SubNavigation({
                       to: TAGSEARCH,
                       params: {action: true, isSearch: true},
                       navigation: navigation,
                     });
+                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <CustomIcon

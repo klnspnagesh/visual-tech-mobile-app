@@ -77,9 +77,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     custData();
   }, []);
 
-  React.useEffect(() => {
-    setDetailsHeaderModalVisable(false);
-  }, [isFocused]);
 
   const expandAllCustomersHandle = async () => {
     setcollapsableValue(!collapsableValue);
@@ -93,8 +90,8 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 
   const getActionOnHeader = async () => {
     if (title === 'Library') {
-      setDetailsHeaderModalVisable(false);
-      setAttachmentPicker(!attachmentPicker);
+      setDetailsHeaderModalVisable(true);
+      // setAttachmentPicker(!attachmentPicker);
     }
   };
 

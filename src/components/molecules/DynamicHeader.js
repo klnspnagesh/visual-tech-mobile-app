@@ -132,6 +132,17 @@ const DynamicHeader = ({
     }
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
+
+  const handleCloseDetailHeaderModal = () => {
+    setDetailsHeaderModalVisable(false)
+  };
+
+
+  const handleCloseWorkflowModal = () =>{
+    setWorkFlowsHeaderModalVisable(false)
+  }
+
+
   const expandAllWorkflowsHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
   };
@@ -351,7 +362,7 @@ const DynamicHeader = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-      <CustomerModal
+{     CustomerModalVisible && <CustomerModal
         closeCustomerModal={() => setCustomerModalVisible(false)}
         custModalVisible={CustomerModalVisible}
         custItem={route?.woObject}
@@ -362,9 +373,9 @@ const DynamicHeader = ({
         latitude={latitude}
         longitude={longitude}
         params={DYNAMICHEADER}
-      />
-      <WorkFlowHeaderModal
-        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
+      />}
+{     workFlowsHeaderModalVisable && <WorkFlowHeaderModal
+        handleWorkFlowHeaderModal={handleCloseWorkflowModal}
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
         navigation={navigation}
         route={route}
@@ -372,9 +383,11 @@ const DynamicHeader = ({
         sono={route?.sono}
         title={title}
         handleNewStatusPush={handleNewStatusPush}
-      />
-      <DetailHeaderModal
-        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+      />}
+
+      
+{detailsHeaderModalVisable && <DetailHeaderModal
+        handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
@@ -382,7 +395,7 @@ const DynamicHeader = ({
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}
-      />
+      />}
       {/* This code is required for future
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}

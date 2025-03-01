@@ -1104,6 +1104,7 @@ const EquipementUI = ({
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
+              display="inline"
           // maximumDate={maxDate}
           onCancel={() => handleDatePickerModal()}
         />
@@ -1112,6 +1113,7 @@ const EquipementUI = ({
           isVisible={warrantyDatePickerModalVisible}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
+              display="inline"
           // maximumDate={maxDate}
           date={new Date(previousWarrentyDate)}
           onCancel={() => handleDatePickerModalWarranty()}
@@ -1119,6 +1121,7 @@ const EquipementUI = ({
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
+              display="inline"
           // date={new Date()} // Set the current time as default
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}

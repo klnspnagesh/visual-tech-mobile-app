@@ -4,15 +4,17 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
+export const DEV_NINEPACK_URL = 'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net';
 // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// https://dev-api.9packsoftware.com
+// export const DEV_AZUREMIDDLEWARENINEPACK_URL =
+//   'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
-// https://dev-api.9packsoftware.com
-export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
+  'https://vt-script-middleware.azurewebsites.net/api';
+
+// export const AZURE_SHAREURL =
+//   'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 export const AZURE_SHAREURL =
-  'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
+  'https://green-beach-0a2e8a30f.4.azurestaticapps.net/';
 // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
   'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
