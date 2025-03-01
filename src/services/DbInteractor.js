@@ -2108,17 +2108,11 @@ const UpdateNotesForStepsInOffline = async () => {
                   continue;
                 }
 
-                console.log(
-                  `Updating referenceId=${referenceId} to stepId=${setpId[0].work_order_workflow_step_id}`,
-                );
-
                 // Ensure request_uri is a string before replacing
                 const updatedRequestUrl = String(request_uri).replace(
                   /(referenceId=)[\w-]+/,
                   `$1${setpId[0].work_order_workflow_step_id}`,
                 );
-
-                console.log(`Updated request_uri: ${updatedRequestUrl}`);
 
                 // Call the update function
                 await UpdateNotesForStepsInOfflineTransaction(

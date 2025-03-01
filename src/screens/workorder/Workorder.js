@@ -95,7 +95,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'mian999t');
             resolve(data);
           },
           (_, error) => {
@@ -188,7 +187,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
-    console.log(workorder, 'fetchAndStoreDeviceDetails999t');
     try {
       let fcmToken = '';
       if (Platform.OS === 'ios') {
@@ -209,8 +207,6 @@ const Workorder = ({navigation, route}) => {
         longitude: location?.longitude,
         latitude: location?.latitude,
       };
-
-      console.log(inpObj, 'beforeaddDeviceDetailsfun');
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
     } catch (error) {

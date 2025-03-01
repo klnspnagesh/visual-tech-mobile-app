@@ -442,7 +442,6 @@ export const equipRequiredFields = [
   'warranty_date',
   'install_date',
   'active',
-  'browse',
 ];
 
 export const statusArray = [

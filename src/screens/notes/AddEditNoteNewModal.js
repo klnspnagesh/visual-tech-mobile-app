@@ -649,10 +649,8 @@ const AddEditNoteNewModal = ({
   }
 
   const handleCancelButton = () => {
-    console.log('called999ttt')
-    console.log(isEdited,'called999ttt')
     if (isEdited) {
-      setDiscription(item?.note ? item?.note : item?.content );
+      setDiscription(item?.note ? item?.note : item?.content);
     } else {
       setDiscription('');
     }
