@@ -11,7 +11,7 @@ import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {generateUuidGlobal} from '../../services/Uuid';
+import {generateUuidGlobal, generateUuiduuidv4} from '../../services/Uuid';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -430,7 +430,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  const uuidNo = await generateUuidGlobal();
+  const uuidNo = await generateUuiduuidv4();
 
   await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
 

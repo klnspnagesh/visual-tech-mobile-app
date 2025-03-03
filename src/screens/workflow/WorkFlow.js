@@ -1009,6 +1009,8 @@ const WorkFlow = ({
     }
   }
 
+  console.log('workflows999t', workflows)
+
   function areAllNonRequiredStepsCompleted(workflow) {
     return !(
       workflow.Workflows_steps.filter(

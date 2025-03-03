@@ -105,7 +105,7 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, generateUuiduuidv4, useUuid, Uuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -317,13 +317,19 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item});
-      if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
+      if (checkStepRules({item: item, isConnected: isConnected})) {
+        const uuidNo = await generateUuiduuidv4();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        // setTimeout(async () => {
+        //   try {
+        //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+        //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        //   } catch (error) {
+        //     console.error('Error in updateStepComplete:', error);
+        //   }
+        // }, 2000);
         item.step_complete = 1;
       }
- 
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1201,6 +1207,8 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
+    console.log('img999t', img);
+    console.log('calledhandleimgChange');
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -1210,36 +1218,44 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-
-
-    const dataFlag = checkStepRules({
-      item: item,
-      flag: true,
-      replaceWorkflowStep: replaceWorkflowStep,
-      it: it,
-      autoCheck: true,
-    });
- 
-    if (dataFlag) {
-      const uuidNo = await generateUuidGlobal();
-      updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      item.step_complete = 1;
-    }
-      // const uuidNo = await generateUuidGlobal();
+          // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
-      //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
-      setContentState(true);
-      setWorkOrderAttachments(item?.attachment_list);
-      setSelectedDocPickerModalVisible(false);
-      // await insertattachmentlistFn(
-      //   selectedStep,
-      //   newObj,
-      //   localinpObj.file_path,
-      //   localinpObj.compressed_uri,
-      //   companyId,
-      // );
-      await PostAttachMediaAsync(inpObj);
+
+    //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
+    setContentState(true);
+    setWorkOrderAttachments(item?.attachment_list);
+    setSelectedDocPickerModalVisible(false);
+    // await insertattachmentlistFn(
+    //   selectedStep,
+    //   newObj,
+    //   localinpObj.file_path,
+    //   localinpObj.compressed_uri,
+    //   companyId,
+    // );
+    await PostAttachMediaAsync(inpObj);
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
+    // setTimeout(async () => {
+    //   try {
+    //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+    //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    //   } catch (error) {
+    //     console.error('Error in updateStepComplete:', error);
+    //   }
+    // }, 2000);
+    const uuidNo = await generateUuiduuidv4();
+    await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    item.step_complete = 1;
+  }
   };
 
   const handleTakeaPhoto = () => {
@@ -1286,16 +1302,16 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      const uuidNo = await generateUuiduuidv4();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 1;
     }
 
@@ -1460,37 +1476,37 @@ const WorkFlowSteps = ({
         });
         if (item.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            // const uuidNo = await generateUuidGlobal();
-            // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            setTimeout(async () => {
-              try {
-                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-                await updateStepComplete(
-                  item?.workorder_step_id,
-                  false,
-                  uuidNo,
-                );
-              } catch (error) {
-                console.error('Error in updateStepComplete:', error);
-              }
-            }, 2000);
+            const uuidNo = await generateUuiduuidv4();
+            updateStepComplete(item?.workorder_step_id, false, uuidNo);
+            // setTimeout(async () => {
+            //   try {
+            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            //     await updateStepComplete(
+            //       item?.workorder_step_id,
+            //       false,
+            //       uuidNo,
+            //     );
+            //   } catch (error) {
+            //     console.error('Error in updateStepComplete:', error);
+            //   }
+            // }, 2000);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
           } else {
-            // const uuidNo = await generateUuidGlobal();
-            // updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            setTimeout(async () => {
-              try {
-                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-                await updateStepComplete(
-                  item?.workorder_step_id,
-                  false,
-                  uuidNo,
-                );
-              } catch (error) {
-                console.error('Error in updateStepComplete:', error);
-              }
-            }, 2000);
+            const uuidNo = await generateUuiduuidv4();
+            updateStepComplete(item?.workorder_step_id, true, uuidNo);
+            // setTimeout(async () => {
+            //   try {
+            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            //     await updateStepComplete(
+            //       item?.workorder_step_id,
+            //       false,
+            //       uuidNo,
+            //     );
+            //   } catch (error) {
+            //     console.error('Error in updateStepComplete:', error);
+            //   }
+            // }, 2000);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
           }
@@ -1526,7 +1542,8 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = async (choiceId, uuidNo) => {
+  const handleRadioButtonPress = async ( choiceId , uuidNo) => {
+    console.log(choiceId,"log999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -1537,7 +1554,9 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
+  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
+    console.log(choiceId,"handleRadioYesNoButtonPress999t")
+    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -1572,16 +1591,16 @@ const WorkFlowSteps = ({
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.step_required === true) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, true, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      const uuidNo = await generateUuiduuidv4();
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
@@ -1663,16 +1682,16 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      const uuidNo = await generateUuiduuidv4();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 1;
     }
     // await addNoteByIdsInLocal(res);
@@ -4777,9 +4796,9 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async () => {
+                  onPress={async() => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id, uuidNo);
+                    handleRadioButtonPress(obj.choice_id,uuidNo)
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4789,9 +4808,9 @@ const WorkFlowSteps = ({
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
-                      onPress={async () => {
+                      onPress={async() => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id, uuidNo);
+                        handleRadioButtonPress(obj.choice_id,uuidNo)
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5115,10 +5134,10 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async () => {
+                    onPress={async() =>{
                       const uuidNo = await generateUuidGlobal();
-                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-                    }}>
+                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
+                    } }>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5127,9 +5146,9 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async () => {
-                            const uuidNo = await generateUuidGlobal();
-                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+                          onPress={async() =>{
+                             const uuidNo = await generateUuidGlobal();
+                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}

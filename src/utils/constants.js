@@ -8,10 +8,8 @@ import {
 
 // Dev
 export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-dev-cnendvccggcbfah7.canadacentral-01.azurewebsites.net/api  ';
-  export const AZURE_SHAREURL =
-  'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
+export const DEV_AZUREMIDDLEWARENINEPACK_URL = 'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
+export const AZURE_SHAREURL = 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 
 
   //Live
