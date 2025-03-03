@@ -1570,11 +1570,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )}
           </View>
           <View
-                style={[
-                  NotesStyles.bottomLine,
-                  {borderBottomColor: Colors.blue7},
-                ]}
-              />
+            style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
+          />
           <View>
             <View style={styles.contentView}>
               <Text style={styles.contentText1(fontSize)}>
@@ -1605,8 +1602,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           </View>
           {orientation ? (
             <ScrollView>
-             
-
               {/* <ScrollView style={{flex: 1}}> */}
               {/* <ScrollView
             ref={scrollViewRef}

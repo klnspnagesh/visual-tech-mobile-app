@@ -170,9 +170,6 @@ const EquipementUI = ({
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
 
-
-
-
   useEffect(() => {
     if (
       IsConnected === true &&
@@ -231,7 +228,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -271,14 +267,19 @@ const EquipementUI = ({
         break;
     }
   };
-  
-  console.log(equipID,"at0000999t")
 
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: !isNaN(equipID) ? Math.trunc(equipID) : equipID,
+        equipment_id:
+          params?.type === 'Add'
+            ? IsConnected
+              ? 0
+              : equipID
+            : !isNaN(equipID)
+            ? Math.trunc(equipID)
+            : equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -471,8 +472,7 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          item?.active === true &&
-            item?.browsecheck === true ? (
+          item?.active === true && item?.browsecheck === true ? (
             <View
               style={{
                 marginLeft: 10,

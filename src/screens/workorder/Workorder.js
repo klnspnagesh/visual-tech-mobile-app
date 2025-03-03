@@ -753,7 +753,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
-    console.log(workorder,"fetchAndStoreDeviceDetails999t")
     try {
       let fcmToken = '';
       if (Platform.OS === 'ios') {
@@ -774,8 +773,6 @@ const Workorder = ({navigation, route}) => {
         longitude: location?.longitude,
         latitude: location?.latitude,
       };
-
-      console.log(inpObj,"beforeaddDeviceDetailsfun")
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
     } catch (error) {
@@ -803,9 +800,7 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
-        console.log(workorder,"startBackgroundTaskpara999t")
-      await fetchAndStoreDeviceDetails(workorder);
-
+        await fetchAndStoreDeviceDetails(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);

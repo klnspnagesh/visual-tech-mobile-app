@@ -88,7 +88,6 @@ import {Alert} from 'react-native';
 //   } catch (error) {}
 // };
 
-
 export const loginAsync = async (
   username,
   password,
@@ -112,7 +111,6 @@ export const loginAsync = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -129,14 +127,13 @@ export const loginAsync = async (
               'USERNAME',
             );
           }
- 
+
           return resJson;
         })
         .catch(err => {
-          console.log(err, 'skdfjpieujggb');
           return err;
         });
- 
+
       return res;
     } else {
       const success = await findByUserName(username, password);

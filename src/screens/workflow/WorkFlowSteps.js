@@ -317,19 +317,13 @@ const WorkFlowSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected})) {
-        // const uuidNo = await generateUuidGlobal();
-        // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        setTimeout(async () => {
-          try {
-            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          } catch (error) {
-            console.error('Error in updateStepComplete:', error);
-          }
-        }, 2000);
+      const dataFlag = checkStepRules({item: item});
+      if (dataFlag) {
+        const uuidNo = await generateUuidGlobal();
+        updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
       }
+ 
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1216,42 +1210,36 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-    if (
-      checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        isConnected: isConnected,
-      })
-    ) {
+
+
+    const dataFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+    });
+ 
+    if (dataFlag) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
 
-
-    //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
-    setContentState(true);
-    setWorkOrderAttachments(item?.attachment_list);
-    setSelectedDocPickerModalVisible(false);
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
-    await PostAttachMediaAsync(inpObj);
-    setTimeout(async () => {
-      try {
-        const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      } catch (error) {
-        console.error('Error in updateStepComplete:', error);
-      }
-    }, 2000);
-    item.step_complete = 1;
-  }
+      //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
+      setContentState(true);
+      setWorkOrderAttachments(item?.attachment_list);
+      setSelectedDocPickerModalVisible(false);
+      // await insertattachmentlistFn(
+      //   selectedStep,
+      //   newObj,
+      //   localinpObj.file_path,
+      //   localinpObj.compressed_uri,
+      //   companyId,
+      // );
+      await PostAttachMediaAsync(inpObj);
   };
 
   const handleTakeaPhoto = () => {
@@ -1538,8 +1526,7 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = async ( choiceId , uuidNo) => {
-    console.log(choiceId,"log999t")
+  const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -1550,9 +1537,7 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
-    console.log(choiceId,"handleRadioYesNoButtonPress999t")
-    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -4792,9 +4777,9 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async() => {
+                  onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id,uuidNo)
+                    handleRadioButtonPress(obj.choice_id, uuidNo);
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4804,9 +4789,9 @@ const WorkFlowSteps = ({
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
-                      onPress={async() => {
+                      onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id,uuidNo)
+                        handleRadioButtonPress(obj.choice_id, uuidNo);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5130,10 +5115,10 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async() =>{
+                    onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
-                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
-                    } }>
+                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+                    }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5142,9 +5127,9 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async() =>{
-                             const uuidNo = await generateUuidGlobal();
-                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
+                          onPress={async () => {
+                            const uuidNo = await generateUuidGlobal();
+                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}

@@ -422,36 +422,37 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   //   }
   // }, []);
 
+  const getTechniciansList = React.useCallback(
+    async ids => {
+      let techItems = [];
+      const idsArray = Array.isArray(ids) ? ids : [ids];
+      try {
+        const network = await InternetConnectionCheck();
+        const res = await getTechnicianAync();
 
-  const getTechniciansList = React.useCallback(async ids => {
-    let techItems = [];
-    const idsArray = Array.isArray(ids) ? ids : [ids];
-    try {
-      const network = await InternetConnectionCheck();
-      const res = await getTechnicianAync();
- 
-      if (network) {
-        techItems = res?.data?.filter(item => idsArray.includes(item?.id));
-      } else {
-        techItems = res?.filter(item => idsArray.includes(item?.id));
+        if (network) {
+          techItems = res?.data?.filter(item => idsArray.includes(item?.id));
+        } else {
+          techItems = res?.filter(item => idsArray.includes(item?.id));
+        }
+        setWorkOrderData({...workOrderData, technician_code: []});
+
+        const technicianNames = techItems.map(item => item.name).join(', ');
+        setTechnicianName(technicianNames);
+        const Techids = techItems.map(item => item.id);
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          technician_Err: false,
+        }));
+        setWorkOrderData({...workOrderData, technician_code: Techids});
+        return Techids;
+      } catch (error) {
+        console.error('Error fetching technicians:', error);
       }
-      setWorkOrderData({...workOrderData, technician_code: []});
- 
-      const technicianNames = techItems.map(item => item.name).join(', ');
-      setTechnicianName(technicianNames);
-      const Techids = techItems.map(item => item.id);
-      setvalidationErrors(prevState => ({
-        ...prevState,
-        technician_Err: false,
-      }));
-      setWorkOrderData({...workOrderData, technician_code: Techids});
-      return Techids;
-    } catch (error) {
-      console.error('Error fetching technicians:', error);
-    }
-  }, [Technicianname]);
+    },
+    [Technicianname],
+  );
 
-  
   const customerContactEdit = contactId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -972,6 +973,7 @@ WHERE wo.work_order_id = ?`,
       } catch (error) {}
     };
     fetchData();
+
     return () => {
       // This function is called when the component unmounts or re-renders
       previousDate = new Date();
@@ -2006,7 +2008,6 @@ WHERE wo.work_order_id = ?`,
                               )}
                             </View>
                             <View>
-                              {console.log(item, 'asjdhsakjhg')}
                               {item?.name &&
                               item?.active === true &&
                               item?.browsecheck === true ? (

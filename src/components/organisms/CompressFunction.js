@@ -4,7 +4,7 @@ import RNFS from 'react-native-fs';
 export const compressImagefun = async filepath => {
   const result = await Image.compress(filepath, {
     compressionMethod: 'manual',
-    quality: 0.01,
+    quality: 0.1,
   });
 
   const base64Compressed = await RNFS.readFile(result, 'base64');

@@ -288,17 +288,17 @@ const MemoryBoardModalPreview = ({
               }}>
               {preview?.type === 'WORKORDER' && (
                 <View
-                style={{
-                  borderWidth: 1,
-                  backgroundColor: 'white',
-                  padding: 10, // Padding on all sides
-                  borderRadius: 5,
-                  width: '96%', // Keeps width consistent
-                  minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                  marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
-                  alignSelf: 'center', // Centers the modal
-                  justifyContent: 'center', // Evenly distributes content
-                }}>
+                  style={{
+                    borderWidth: 1,
+                    backgroundColor: 'white',
+                    padding: 10, // Padding on all sides
+                    borderRadius: 5,
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
+                  }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
                       <Text style={styles.headertext(fontSize)}>
@@ -504,17 +504,17 @@ const MemoryBoardModalPreview = ({
 
               {preview?.type === 'WORKFLOW' && (
                 <View
-                style={{
-                  borderWidth: 1,
-                  backgroundColor: 'white',
-                  padding: 10, // Padding on all sides
-                  borderRadius: 5,
-                  width: '96%', // Keeps width consistent
-                  minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                  marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
-                  alignSelf: 'center', // Centers the modal
-                  justifyContent: 'center', // Evenly distributes content
-                }}>
+                  style={{
+                    borderWidth: 1,
+                    backgroundColor: 'white',
+                    padding: 10, // Padding on all sides
+                    borderRadius: 5,
+                    width: '96%', // Keeps width consistent
+                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    alignSelf: 'center', // Centers the modal
+                    justifyContent: 'center', // Evenly distributes content
+                  }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
                       <Text

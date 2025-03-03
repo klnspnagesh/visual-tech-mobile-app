@@ -8,7 +8,6 @@ export const checkStepRules = ({
   replaceWorkflowStep,
   it,
   autoCheck,
-  isConnected,
 }) => {
   // Helper function to recursively check children
   const areChildrenValid = children => {
