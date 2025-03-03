@@ -21,6 +21,7 @@ import {
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
+  TOKEN,
   TWILIO_TOKEN,
   VIDEOROOM,
   WORK_ORDER,
@@ -237,25 +238,49 @@ const BottomtabsNavigation = ({navigation, route}) => {
   //   });
   // }, [getToken, navigation]);
 
-  // useEffect(() => {
-  //   // Alert.alert('called');
-  //   // Establish WebSocket connection
-  //   const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-  //   socket.on('connect', () => {});
-  //   // Alert.alert('connected');
-  //   // Join the device-specific room on connection
-  //   socket.emit('join', `device-${owndeviceId}`);
-  //   // Listen for the workOrderUpdate event specific to this device
-  //   socket.on('updateEvent', async data => {
-  //     setWorkOrderData(data);
+  const fetchToken = async () => {
+    try {
+        const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+        console.log(token, 'Token Retrieved');
+        return token;
+    } catch (error) {
+        console.error('Error fetching token:', error);
+        return null;
+    }
+};
 
-  //     await SocketChangesFunction(data);
-  //   });
-  //   return () => {
-  //     socket.off('updateEvent');
-  //     socket.disconnect();
-  //   };
-  // }, [owndeviceId]);
+useEffect(() => {
+    const initializeSocket = async () => {
+        Alert.alert('Socket Called');
+
+        const token = await fetchToken();
+        if (!token) return; // Exit if token retrieval fails
+
+        const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+
+        socket.on('connect', () => {
+            console.log('Socket connected');
+        });
+
+        // Join the device-specific room on connection
+        socket.emit('join', `device-${token}`);
+
+        // Listen for the workOrderUpdate event specific to this device
+        socket.on('updateEvent', async (data) => {
+            setWorkOrderData(data);
+            await SocketChangesFunction(data);
+        });
+
+        // Cleanup function
+        return () => {
+            socket.off('updateEvent');
+            socket.close();
+        };
+    };
+
+    initializeSocket();
+}, []);
+ 
 useEffect(()=>{
    const updateCommunication = async() => {
       const communication_enable = await getUserFromStorageAsync('communication_enable');

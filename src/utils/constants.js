@@ -4,35 +4,18 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-
-
-// Dev
 export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-dev-cnendvccggcbfah7.canadacentral-01.azurewebsites.net/api  ';
-  export const AZURE_SHAREURL =
-  'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
-
-
-  //Live
-//   export const DEV_NINEPACK_URL = 'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net';
-// export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-//   'https://vt-script-middleware.azurewebsites.net/api';
-//   export const AZURE_SHAREURL =
-//   'https://green-beach-0a2e8a30f.4.azurestaticapps.net/';
-
 // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// // export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// // https://dev-api.9packsoftware.com
-// export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-//   'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
-// // https://dev-api.9packsoftware.com
-// export const DEV_NINEPACK_URL_SHARE =
-//   'https://icy-bush-07c557d0f.4.azurestaticapps.net';
-// export const AZURE_SHAREURL =
-//   'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
-// // 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
-// // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+// https://dev-api.9packsoftware.com
+export const DEV_AZUREMIDDLEWARENINEPACK_URL =
+  'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
+// https://dev-api.9packsoftware.com
+export const DEV_NINEPACK_URL_SHARE =
+  'https://icy-bush-07c557d0f.4.azurestaticapps.net';
+export const AZURE_SHAREURL =
+  'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
+// 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
+// export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
   'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
 export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
@@ -118,14 +101,14 @@ export const PickerTypes = {
   PICKERAUDIO: 'DocumentPickerTabs.AUDIO',
   PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
 };
-
+ 
 export const Varaitions = {
   LANDSCAPE: 'LANDSCAPE',
   PORTRAIT: 'PORTRAIT',
   CHANGE: 'change',
   WINDOW: 'window',
 };
-
+ 
 export const ContentTypes = {
   CONTENT_TYPE: 'Attach Content',
   NUMERIC: 'Add Input Field',
@@ -140,7 +123,7 @@ export const ContentTypes = {
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
-
+ 
 export const DocumentPickerTabs = {
   IMAGE: 'image',
   CALENDAR: 'calendar',
@@ -150,14 +133,14 @@ export const DocumentPickerTabs = {
   PDF: 'pdf',
   textplain: 'text/plain',
 };
-
+ 
 export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',
   EMAIL: 'Emails/Other',
   COM_TYPE: 'Communication Type',
 };
-
+ 
 export const ComStatus = {
   READ: 'Read',
   UNREAD: 'Unread',
@@ -166,16 +149,16 @@ export const ComStatus = {
   STATUS: 'Status',
   CANCEL: 'Cancel',
 };
-
+ 
 export const ModalProperties = {
   ANIMATIONFADE: 'fade',
 };
-
+ 
 export const CustomerProperties = {
   PRIMARY: 'primary',
   SECONDARY: 'secondary',
 };
-
+ 
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const RESET_PASSWORD = 'ResetPassword';
@@ -253,7 +236,7 @@ export const GET_TECH_ENDPOINT = '/technician/list';
 export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
 export const EQUIPADDFIELDS_API = '/equipment/Equipmentadditional/fields';
-
+ 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';
 export const RECENT_CALLS = 'Recent Calls';
@@ -300,20 +283,20 @@ export const CustomTextInput_Values = {
   imagestyle_marginTop: 7,
   iconStyle_marginTop: 10,
 };
-
+ 
 export const AddTechnician_Values = {
   Email_Fun: 'Email Functionality need to be done',
   Other_Mem_Organization: 'OTHER MEMBERS OF YOUR ORGANIZATION',
   Tech_Filter_Name: 'EswarT',
 };
-
+ 
 export const ChatScreen_Values = {
   Type_Message: 'Type a message...',
 };
-
+ 
 export const Job = 'Job #000234';
 export const Telephone_Link = 'tel:1234567890';
-
+ 
 export const Communications_Values = {
   neutralButton_label: 'Clear',
   neutralButton_textColor: 'green',
@@ -323,21 +306,21 @@ export const Communications_Values = {
   size30: 30,
   size40: 40,
 };
-
+ 
 export const CommunicationRenderItem_Values = {
   Image_value: 'image/',
   Video_value: 'video/',
   Resize_Mode: 'contain',
 };
-
+ 
 export const Com_Status_Modal_Values = {
   ellipse_Icon: 'ellipse',
   ellipse_outline_Icon: 'ellipse-outline',
 };
-
+ 
 export const Req_Failed_Status = 'Request failed with status ';
 export const BEARER_VALUE = 'Bearer';
-
+ 
 export const BottomTabValues = {
   Chat_Focused: 'chatbubble',
   CHat_NotFocused: 'chatbubble-outline',
@@ -351,7 +334,7 @@ export let equipement_type = [];
 export const equipmentAssignArr = async data => {
   equipement_type = [...data];
 };
-
+ 
 export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
   manufacture_type = [...data];
@@ -359,11 +342,11 @@ export const manufactureAssignArr = async data => {
 export const allStatusAssignArr = async data => {
   all_status = [...data];
 };
-
+ 
 export const allCallTypesAssignArr = async data => {
   all_calltypes = [...data];
 };
-
+ 
 export const allWorkOrderTypesAssignArr = async data => {
   all_WorkOrdertypes = [...data];
 };
@@ -372,7 +355,7 @@ export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
 export const WO = 'WO #';
 export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;
-
+ 
 export const equipementUI_keys = {
   Equipment_ID: 'Equipment ID:',
   EquipID_Placeholder: 'Please enter ID.',
@@ -412,7 +395,7 @@ export const equipementUI_keys = {
   Created_By: 'Created By',
   Browse: 'browse',
 };
-
+ 
 export const createworkorderUI_keys = {
   Customer_Name: 'Customer Name:',
   Address: 'Address:',
@@ -444,11 +427,11 @@ export const createworkorderUI_keys = {
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
 };
-
+ 
 export const equipmentHeader_values = {
   WONAME: 'Work Order #',
 };
-
+ 
 export const equipRequiredFields = [
   'equipment_type',
   'location',
@@ -477,13 +460,13 @@ export const fieldDisplayNames = {
   note: 'Note',
   active: 'Status',
 };
-
+ 
 export const EquipmentFilters_values = {
   Equipment_Id: 'Equipment Id',
   Equipment_Type: 'Equipment Type',
   Modal: 'Model',
 };
-
+ 
 export const EquipmentWorkFlows_Values = {
   workflow: 'workflow',
   eventListener: 'EventListener for work order status change',
@@ -503,7 +486,7 @@ export const EquipmentWorkFlows_Values = {
   Static_custNo: '135',
   Attach_Content: 'Attach Content',
 };
-
+ 
 export const Mediacenter_values = {
   WORKORDERHIST: 'WORKORDERHIST',
   EWDate: 'EWDate',
@@ -512,7 +495,7 @@ export const Mediacenter_values = {
   Work_Order_History: 'Work Order History',
   Req_success: 'Request process is successful',
 };
-
+ 
 export const CreateEquipPage_values = {
   Alert_Title: 'Confirmation',
   Alert_Msg: 'Do you want to save your changes?',
@@ -523,13 +506,13 @@ export const CreateEquipPage_values = {
     return `Validation failed: The ${field} field is required.`;
   },
 };
-
+ 
 export const EquipmentAlert_Values = {
   Validation_Error: 'Validation Error',
   Required_Feilds: 'Required Fields :',
   OK: 'OK',
 };
-
+ 
 export const TransactionTable_Values = {
   instructions: 'Note : ',
   manufacturer: 'Manufacturer : ',
@@ -578,21 +561,21 @@ export const TransactionTable_Values = {
   SELECT_Work_order_equipment: 'SELECT * from work_order_equipment ',
   SELECT_UUID: 'SELECT * from uuid',
 };
-
+ 
 export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
 ];
-
+ 
 export const fontContext_values = {
   FontSize: 'FontSize',
   IconSize: 'IconSize',
 };
-
+ 
 export const settingsTechName = techname => {
   return `Hello ${techname}!`;
 };
-
+ 
 export const textManagerModalValues = {
   Fade: 'fade',
   HeaderText: 'Adjust Icon/Text',
@@ -602,21 +585,21 @@ export const textManagerModalValues = {
   Increase: 'Larger',
   Decrease: 'Smaller',
 };
-
+ 
 export const ViewType = {
   MEMORY_BOARD: 10,
   WORK_ORDER: 20,
   DOCUMENT: 30,
   GALLERY: 40,
 };
-
+ 
 export const referenceType = {
   CUSTOMER: 10,
   WORK_ORDER: 20,
   EQUIPMENT: 30,
   WORK_FLOW: 40,
 };
-
+ 
 export const notesTagsTypes = {
   company: 1,
   technician: 2,
@@ -632,7 +615,7 @@ export const notesTagsTypes = {
   work_order_step: 102,
   work_order_workflow_step: 102,
 };
-
+ 
 export const mappingsMeasurement = {
   Distance: {
     Inches: 'in',
@@ -740,7 +723,7 @@ export const mappingsMeasurement = {
     'Phone number input': 'tel',
   },
 };
-
+ 
 // export const transactionType = {
 //   TYPE_ADD_EQUIPMENT: 'Add Equipment',
 //   TYPE_ADD_NOTES: 'Add Notes',
@@ -748,7 +731,7 @@ export const mappingsMeasurement = {
 //   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
 //   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
 // };
-
+ 
 export const transactionType = {
   TYPE_ADD_EQUIPMENT: 'Add Equipment',
   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
@@ -770,7 +753,7 @@ export const transactionType = {
   TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
   TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
 };
-
+ 
 export const transactionTypePriority = {
   Add: 1,
   Edit: 2,

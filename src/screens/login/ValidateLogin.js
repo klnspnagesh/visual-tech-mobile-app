@@ -1,13 +1,15 @@
 import PushNotification from 'react-native-push-notification';
 import {loginAsync} from '../../services/AuthService';
-import { Platform } from 'react-native';
-import { firebase } from '@react-native-firebase/messaging';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
-import { saveUserInLocalStorageAsync } from '../../services/LocalStorage';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {firebase} from '@react-native-firebase/messaging';
+import {Alert, Platform} from 'react-native';
 import { BottomTabValues } from '../../utils/constants';
 
 export const LoginValidation = async (username, password, companyId) => {
+  console.log('entered');
+ 
   if (
     companyId.length === 0 ||
     username.length === 0 ||
@@ -16,12 +18,47 @@ export const LoginValidation = async (username, password, companyId) => {
     return false; // Invalid input, return false
   } else {
     try {
-      const res = await loginAsync(username, password, companyId);
-
+      let inpObj = await new Promise((resolve, reject) => {
+        PushNotification.configure({
+          onRegister: async function (token) {
+            try {
+              let fcmToken = '';
+              if (Platform.OS === 'ios') {
+                fcmToken = await firebase.messaging().getToken();
+              }
+ 
+              const location = await LocationService.getCurrentLocation();
+              console.log(location, 'linasdjkahsdakjsh');
+              const deviceName = await DeviceInfo.getDeviceName();
+ 
+              const obj = {
+                name: deviceName,
+                device_id: Platform.OS === 'ios' ? fcmToken : token.token,
+                longitude: location['longitude'],
+                latitude: location['latitude'],
+              };
+              await saveUserInLocalStorageAsync(
+                obj.device_id,
+                BottomTabValues.DeviceId,
+              );
+              console.log(obj, 'Final inpObj');
+              resolve(obj);
+            } catch (error) {
+              console.log(error, 'Error fetching device details');
+              reject(error);
+            }
+          },
+          requestPermissions: true,
+        });
+      });
+ 
+      console.log(inpObj, 'Before loginAsync');
+ 
+      const res = await loginAsync(username, password, companyId, inpObj);
       return res;
     } catch (error) {
+      console.log(error, 'Error during login');
       return false;
-    } finally {
     }
   }
 };

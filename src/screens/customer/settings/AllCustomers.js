@@ -77,26 +77,40 @@ const AllCustomers = ({route, navigation}) => {
     async item => {
       setLoading(true);
       try {
+        // const primaryById = await getCustomerPrimaryContactbyId(
+        //   item.customer_id,
+        // );
+
+        // const primaryContactData = primaryById?.data || [];
+
+        // const contactIdToMatch = primaryContactData[0]?.contact_id || null;
+        // const contactsArray = primaryContactData[0]?.contact || [];
+
+        // let contactToSave = null;
+
+        // // Check for matching contact
+        // if (contactIdToMatch && contactsArray.length > 0) {
+        //   const isMatch = contactsArray.find(
+        //     contact => contact?.contact_id === contactIdToMatch,
+        //   );
+
+        //   contactToSave = isMatch?.contact_id || null;
+        // }
+
+
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );
-
-        const primaryContactData = primaryById?.data || [];
-
-        const contactIdToMatch = primaryContactData[0]?.contact_id || null;
-        const contactsArray = primaryContactData[0]?.contact || [];
-
+        console.log(primaryById, 'lineaksjdh');
+        const primaryContactData = primaryById[0].contact_id || [];
+        console.log(primaryContactData, 'aksjdgjhasg');
+        const contactIdToMatch = primaryContactData ? primaryContactData : null;
+        console.log(contactIdToMatch, 'kajsdhjh');
+        const contactsArray = primaryContactData ? primaryContactData : null;
+        console.log(contactsArray, 'lineaksdgh');
         let contactToSave = null;
-
-        // Check for matching contact
-        if (contactIdToMatch && contactsArray.length > 0) {
-          const isMatch = contactsArray.find(
-            contact => contact?.contact_id === contactIdToMatch,
-          );
-
-          contactToSave = isMatch?.contact_id || null;
-        }
-
+        contactToSave = contactsArray;
+        
         await Promise.all([
           saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),

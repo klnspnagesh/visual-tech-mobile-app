@@ -3,6 +3,7 @@ package com.vtmapp
 import android.app.Application
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
+import com.dieam.reactnativepushnotification.ReactNativePushNotificationPackage
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
@@ -20,6 +21,7 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // Packages that cannot be autolinked yet can be added manually here, for example:
               // add(MyReactNativePackage())
+              ReactNativePushNotificationPackage()
             }
 
         override fun getJSMainModuleName(): String = "index"
