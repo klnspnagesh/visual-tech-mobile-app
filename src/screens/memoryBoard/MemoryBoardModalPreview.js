@@ -294,7 +294,7 @@ const MemoryBoardModalPreview = ({
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
                     width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
                     marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content

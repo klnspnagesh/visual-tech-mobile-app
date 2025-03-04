@@ -1,7 +1,8 @@
-import {ToastAndroid} from 'react-native';
+import {Alert, ToastAndroid} from 'react-native';
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import db from '../sqlDatabase/SqliteMainDb';
 
 // import Toast from 'react-native-toast-message';
 
@@ -37,5 +38,47 @@ export const SocketChangesFunction = async data => {
         localfileattachmentsoriginal,
       );
     }
+  }
+};
+
+export const SocketDataDeleteFunction = async data => {
+  console.log(data, 'Received data for deletion');
+
+  const {tableName, objects} = data;
+
+  if (!tableName || !Array.isArray(objects) || objects.length === 0) {
+    console.error('Invalid tableName or objects array');
+    return;
+  }
+
+  // Iterate through each object in the objects array
+  for (const obj of objects) {
+    const conditionStrings = [];
+    const values = [];
+
+    // Build dynamic conditions for each column in the object
+    for (const [key, value] of Object.entries(obj)) {
+      conditionStrings.push(`${key} = ?`);
+      values.push(value);
+    }
+
+    // Construct the DELETE query dynamically with conditions
+    const conditions = conditionStrings.join(' AND ');
+
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM ${tableName} WHERE ${conditions}`,
+        values,
+        (_, result) => {
+          console.log(`Deleted record from ${tableName} where ${conditions}`);
+        },
+        error => {
+          console.error(
+            `Error deleting record from ${tableName} where ${conditions}:`,
+            error,
+          );
+        },
+      );
+    });
   }
 };

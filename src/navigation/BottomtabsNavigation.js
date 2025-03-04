@@ -51,7 +51,10 @@ import DeviceInfo from 'react-native-device-info';
 // import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 
-import {SocketChangesFunction} from '../components/SocketChanges';
+import {
+  SocketChangesFunction,
+  SocketDataDeleteFunction,
+} from '../components/SocketChanges';
 import LocationService from '../services/LocationService';
 
 const Tab = createBottomTabNavigator();
@@ -240,54 +243,71 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   const fetchToken = async () => {
     try {
-        const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-        console.log(token, 'Token Retrieved');
-        return token;
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      console.log(token, 'Token Retrieved');
+      return token;
     } catch (error) {
-        console.error('Error fetching token:', error);
-        return null;
+      console.error('Error fetching token:', error);
+      return null;
     }
-};
+  };
 
-useEffect(() => {
-    const initializeSocket = async () => {
-        Alert.alert('Socket Called');
+  let socket = null; // Declare socket globally
 
-        const token = await fetchToken();
-        if (!token) return; // Exit if token retrieval fails
+  const initializeSocket = async () => {
+    Alert.alert('Socket Called');
 
-        const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+    const token = await fetchToken();
+    if (!token) return; // Exit if token retrieval fails
 
-        socket.on('connect', () => {
-            console.log('Socket connected');
-        });
+    socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
 
-        // Join the device-specific room on connection
-        socket.emit('join', `device-${token}`);
+    socket.on('connect', () => {
+      console.log('Socket connected');
+    });
 
-        // Listen for the workOrderUpdate event specific to this device
-        socket.on('updateEvent', async (data) => {
-            setWorkOrderData(data);
-            await SocketChangesFunction(data);
-        });
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${token}`);
 
-        // Cleanup function
-        return () => {
-            socket.off('updateEvent');
-            socket.close();
-        };
-    };
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      console.log(data, 'lina276767676');
+      if (data?.operation === 'DELETE') {
+        console.log('Delete event received');
+        SocketDataDeleteFunction(data);
+      } else {
+        setWorkOrderData(data);
+        await SocketChangesFunction(data);
+      }
+    });
+  };
 
+  // Function to delete WebSocket connection
+  const deleteSocketConnection = () => {
+    if (socket) {
+      socket.off('updateEvent'); // Remove specific event listener
+      socket.disconnect(); // Disconnect from the server
+      socket = null; // Reset socket variable
+      console.log('Socket connection deleted');
+    }
+  };
+
+  useEffect(() => {
     initializeSocket();
-}, []);
- 
-useEffect(()=>{
-   const updateCommunication = async() => {
-      const communication_enable = await getUserFromStorageAsync('communication_enable');
+    return () => {
+      deleteSocketConnection(); // Cleanup on unmount
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateCommunication = async () => {
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
       setCommunicationenable(communication_enable);
-   };
-   updateCommunication();
-},[]);
+    };
+    updateCommunication();
+  }, []);
   return (
     <View style={styles.bottomTabContainer}>
       <StatusBar
@@ -333,30 +353,31 @@ useEffect(()=>{
             ),
           }}
         />
-        {communicationEnable === true &&
+        {communicationEnable === true && (
           <Tab.Screen
-          name={Strings.COMMUNICATION}
-          component={Communication}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, COMMUNICATION, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: COMMUNICATION,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />}
+            name={Strings.COMMUNICATION}
+            component={Communication}
+            options={{
+              unmountOnBlur: true,
+              headerShown: false,
+              tabBarIcon: ({focused}) =>
+                handleBIcon(focused, COMMUNICATION, iconSize),
+              tabBarButton: props => (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => {
+                    SubNavigation({
+                      to: COMMUNICATION,
+                      params: {},
+                      navigation: navigation,
+                    });
+                    handleIconStatusHide();
+                  }}
+                />
+              ),
+            }}
+          />
+        )}
         <Tab.Screen
           name={Strings.MEDIACENTER}
           component={Mediacenter}

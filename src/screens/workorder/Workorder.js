@@ -50,6 +50,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
+import {EventRegister} from 'react-native-event-listeners';
 // import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
@@ -112,7 +113,7 @@ const Workorder = ({navigation, route}) => {
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
-      ? [...woListforFilter.WorkOrderList].filter(
+      ? [...woListforFilter?.WorkOrderList].filter(
           item =>
             item?.interfacenumber
               ?.toString()
@@ -163,7 +164,8 @@ const Workorder = ({navigation, route}) => {
     } catch (error) {}
   };
 
-  const startBackgroundTask = async () => {
+  const startBackgroundTask = async workorders => {
+    EventRegister.emit('LASTWORKORDER', true);
     // await yourBackgroundTask(item);
     const res = await workorderListAsync();
 
@@ -179,6 +181,9 @@ const Workorder = ({navigation, route}) => {
     );
     // const parseData = res;
     await insertOrReplaceBulkObjects(res?.data);
+    const lastWorkorder = workorders[workorders.length - 1];
+    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
+
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
     await saveLoginTimeStampAsync(
       formattedLoginDate,
