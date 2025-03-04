@@ -131,3 +131,12 @@ export const checkStepRules = ({
   // Fallback condition
   return false;
 };
+
+
+export const checkChildrenStepRules = (item) =>{
+  const incompleteChildren = item?.children?.filter(
+    child => child.step_complete !== 1,
+  );
+
+return incompleteChildren
+}
