@@ -66,6 +66,7 @@ import AIModal from '../../../../components/AIModal/AIModal';
 import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
 import BrowseDropdown from '../../../../utils/BrowseDropdown';
+import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -96,6 +97,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [customerContact, setcustomerContact] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [errorModal, setErrorModal] = useState(false);
   const inputRef = React.useRef(null);
   const [dropdownError, setdropDownError] = React.useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
@@ -134,6 +136,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       : 36,
   );
 
+  const [addressinputHeights, setAddressInputHeights] = React.useState(
+    workOrderData?.address !== undefined
+      ? workOrderData?.address?.length
+      : 36,
+  );
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
   );
@@ -152,7 +159,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     responseLabel: [],
     responseValue: [],
   });
-
+  const [modalErrors, setModalErrors] = useState([]);
   const [validationErrors, setvalidationErrors] = React.useState({
     customer_NameErr: false,
     address_Err: false,
@@ -297,7 +304,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'linetrtetr');
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -669,7 +675,7 @@ WHERE wo.work_order_id = ?`,
 
     setWorkOrderData({
       ...workOrderData,
-      address: item?.address,
+      address: item?.address + ', ' + item?.city + ', ' + item?.state + ', ' + item?.zip_code,
       contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
     });
 
@@ -777,6 +783,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         customer_NameErr: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Customer',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -785,6 +794,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         name_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Work Order name',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -793,6 +805,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         address_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Address',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -801,6 +816,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         date_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Date',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -809,6 +827,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         time_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Time',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -817,6 +838,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         workOrder_TypeErr: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Work Order type',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -825,6 +849,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         statusType_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Status type',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -833,6 +860,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         type_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Call type',
+      ]));
       Errormsg = Errormsg + 1;
     }
     if (!workOrderData.description) {
@@ -840,6 +870,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         note_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Description',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -848,6 +881,9 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         reason_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Reason',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
@@ -859,12 +895,18 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         technician_Err: true,
       }));
+      setModalErrors(prevState => ([
+        ...prevState,'Technician',
+      ]));
       Errormsg = Errormsg + 1;
     }
 
     if (workOrderData.contact_id === 0) {
       // Alert.alert('Please Select Contact');
       setiscontactEmpty(true);
+      setModalErrors(prevState => ([
+        ...prevState,'Contact',
+      ]));
       // setvalidationErrors(prevState => ({
       //   ...prevState,
       //   contact_Err: true,
@@ -878,12 +920,16 @@ WHERE wo.work_order_id = ?`,
           ...prevState,
           [item.field_id]: true,
         }));
+        setModalErrors(prevState => ([
+          ...prevState, item?.name,
+        ]));
         Errormsg = Errormsg + 1;
       }
     });
 
     if (Errormsg > 0) {
       setSpinnerSave(false);
+      setErrorModal(true);
       return Errormsg;
     } else {
       const res = await CreateWoFun();
@@ -914,6 +960,10 @@ WHERE wo.work_order_id = ?`,
     }
   };
 
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+  };
   const renderItemPartNum = (item, index, isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
@@ -1224,8 +1274,9 @@ WHERE wo.work_order_id = ?`,
                             </View>
                           </View>
                           <View
-                            style={CreateWoUiStyles.wocreateInputView(
+                            style={CreateWoUiStyles.custdiscInputView(
                               validationErrors.address_Err,
+                              addressinputHeights,
                               orientation,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
@@ -1234,7 +1285,7 @@ WHERE wo.work_order_id = ?`,
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
-                                    ),
+                                    ),{height: addressinputHeights},
                                     CreateWoUiStyles.textInput,
                                   ]}
                                   placeholder={
@@ -1243,6 +1294,15 @@ WHERE wo.work_order_id = ?`,
                                   editable={false}
                                   multiline={true}
                                   value={String(workOrderData.address)}
+                                  onContentSizeChange={e => {
+                                    if (workOrderData.address?.length > 0) {
+                                      setAddressInputHeights(
+                                        17 + e.nativeEvent.contentSize.height,
+                                      );
+                                    } else {
+                                      setAddressInputHeights(36);
+                                    }
+                                  }}
                                 />
                               </ScrollView>
                               <View style={CreateWoUiStyles.edgeiconStyle}>
@@ -2136,6 +2196,13 @@ WHERE wo.work_order_id = ?`,
         // createEquipFun={createEquipFun}
         route={route}
         navigation={navigation}
+      />
+
+      <WorkOrderErrorModal
+      errorModal={errorModal}
+      HandleCloseErrorModal={HandleCloseErrorModal}
+      dynamicFieldErrors={dynamicFieldErrors}
+      modalErrors={modalErrors}
       />
 
       <AIModal
