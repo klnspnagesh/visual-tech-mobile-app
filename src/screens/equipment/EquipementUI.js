@@ -53,7 +53,11 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdown';
 import RNFS from 'react-native-fs';
-import {GoogleGenerativeAI, HarmCategory, HarmBlockThreshold} from '@google/generative-ai';
+import {
+  GoogleGenerativeAI,
+  HarmCategory,
+  HarmBlockThreshold,
+} from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 
 let previousDate = new Date();
@@ -173,9 +177,6 @@ const EquipementUI = ({
     setWarrantyDatePicketModalVisible(!warrantyDatePickerModalVisible);
   };
 
-
-
-
   useEffect(() => {
     if (
       IsConnected === true &&
@@ -234,7 +235,6 @@ const EquipementUI = ({
     uuid,
   ]);
 
-
   const handleDropdownChange = value => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Equipment_Type,
@@ -274,8 +274,8 @@ const EquipementUI = ({
         break;
     }
   };
-  
-  console.log(equipID,"at0000999t")
+
+  console.log(equipID, 'at0000999t');
 
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
@@ -474,8 +474,7 @@ const EquipementUI = ({
           </View>
         </View>
         {item.control_type !== 'date' ? (
-          item?.active === true &&
-            item?.browsecheck === true ? (
+          item?.active === true && item?.browsecheck === true ? (
             <View
               style={{
                 marginLeft: 10,
@@ -621,35 +620,32 @@ const EquipementUI = ({
   React.useEffect(() => {
     const processScanner = async () => {
       try {
-
-        const { scannedImages } = await DocumentScanner.scanDocument();
+        const {scannedImages} = await DocumentScanner.scanDocument();
 
         // let scannedImages=["asfasdf","dsfadfasdfas"]
-        if (scannedImages && scannedImages.length > 0 && typeof scannedImages[0] === 'string') {
-
+        if (
+          scannedImages &&
+          scannedImages.length > 0 &&
+          typeof scannedImages[0] === 'string'
+        ) {
           // console.log('1233')
           // let base64Image=''
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
           await RNFS.unlink(scannedImages[0]);
-           openCamera=false
-           await recognizeText( base64Image,scannedImages[0]);
+          openCamera = false;
+          await recognizeText(base64Image, scannedImages[0]);
           //  console.log(base64Image)
           // console.log(scannedImages[0])
-          console.log('getting')
-
+          console.log('getting');
         } else {
           Alert.alert('No documents found');
         }
       } catch (error) {
-        console.error("Scanner Error:", error);
-        Alert.alert(
-          'Scanner Error',
-          error.message || 'ERROR.'
-        );
+        console.error('Scanner Error:', error);
+        Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
-
-        openCamera=false;
-        console.log(openCamera)
+        openCamera = false;
+        console.log(openCamera);
       }
     };
 
@@ -659,21 +655,30 @@ const EquipementUI = ({
   }, [openCamera]);
   const recognizeText = async (base64Image, uri) => {
     try {
-      console.log('scanning')
+      console.log('scanning');
       const serialNumberRegex =
         /(?:\bSerial(?:\s*No\.?|(?:\s*Number)?)|S\/N|Serial\s*#)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
       const modelRegex =
         /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
 
-        const safetySettings = [
-          { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
-          { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
-          // { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
-          { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_NONE },
-          // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
-        ];
+      const safetySettings = [
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        // { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
+      ];
       const genAI = new GoogleGenerativeAI(
-        'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM'
+        'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
       );
       const generativeModel = genAI.getGenerativeModel({
         model: 'gemini-1.5-flash',
@@ -700,8 +705,11 @@ const EquipementUI = ({
         ]);
 
         const resultJsonString = await result.response.text();
-
-        const resultObject = JSON.parse(resultJsonString);
+        const cleanedJsonString = resultJsonString
+          .trim()
+          .replace(/^```json|```$/g, '');
+        // const resultObject = JSON.parse(cleanedJsonString);
+        const resultObject = JSON.parse(cleanedJsonString);
 
         resultObject.forEach(item => {
           const [key, value] = Object.entries(item)[0];
@@ -724,7 +732,7 @@ const EquipementUI = ({
           //   console.log('serial extra: ', value)
           // }
         });
-        setExtractedText(resultJsonString);
+        // setExtractedText(resultJsonString);
       } catch (error) {
         console.error('Error analyzing image:', error);
       }
