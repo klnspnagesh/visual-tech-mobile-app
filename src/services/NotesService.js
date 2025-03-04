@@ -204,7 +204,7 @@ export const offlinenote = async (
         {
           id: uuid,
           workorder_id: sono,
-          created_date: new Date().toDateString(),
+          created_date: new Date().toISOString(),
           note: inpObj.content,
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
