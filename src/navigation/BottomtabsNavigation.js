@@ -255,7 +255,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
   let socket = null; // Declare socket globally
 
   const initializeSocket = async () => {
-    Alert.alert('Socket Called');
 
     const token = await fetchToken();
     if (!token) return; // Exit if token retrieval fails

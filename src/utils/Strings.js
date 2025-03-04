@@ -33,7 +33,7 @@ export default {
   SIGININTOCONTINUE: 'Sign in to continue!',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
-  COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
+  COPYRIGHT: '© 2025 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
