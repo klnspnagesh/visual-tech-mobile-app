@@ -274,7 +274,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
       console.log(data, 'lina276767676');
       if (data?.operation === 'DELETE') {
         console.log('Delete event received');
-        SocketDataDeleteFunction(data);
+       await SocketDataDeleteFunction(data);
       } else {
         setWorkOrderData(data);
         await SocketChangesFunction(data);
