@@ -633,14 +633,12 @@ const EquipementUI = ({
           scannedImages.length > 0 &&
           typeof scannedImages[0] === 'string'
         ) {
-          // console.log('1233')
-          // let base64Image=''
+
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
           await RNFS.unlink(scannedImages[0]);
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
-          //  console.log(base64Image)
-          // console.log(scannedImages[0])
+       
           console.log('getting');
         } else {
           Alert.alert('No documents found');
@@ -721,21 +719,15 @@ const EquipementUI = ({
           if (modelRegex.test(key)) {
             setEquipModel(value);
             setModel(value);
-            // console.log('model key: ', key)
-            // console.log('model: ', value)
+      
           }
-          // else{
-          //   console.log('model extra: ', value)
-          // }
+    
           if (serialNumberRegex.test(key)) {
             setEquipSeqNo(value);
             setSerial(value);
-            // console.log('serial key: ', key)
-            // console.log('serial: ', value)
+      
           }
-          // else{
-          //   console.log('serial extra: ', value)
-          // }
+      
         });
         // setExtractedText(resultJsonString);
       } catch (error) {
@@ -822,8 +814,8 @@ const EquipementUI = ({
 
       const performTextRecognition = async imageUri => {
         const textReconResult = await TextRecognition.recognize(imageUri);
-        //    console.log(JSON.stringify(textReconResult, null, 2));
-        console.log(textReconResult.text);
+     
+       
 
         const result = {
           serialNumber: 'not found',
@@ -842,10 +834,10 @@ const EquipementUI = ({
         const serialMatch = textReconResult.text.match(serialNumberRegex);
         if (serialMatch && serialMatch[1]) {
           const serialValue = serialMatch[1].trim();
-          console.log(`The serial is: ${serialValue}`);
+     
           result.serialNumber = serialValue;
         } else {
-          console.log('Serial Number Not Found');
+  
         }
 
         setExtractedText(JSON.stringify(result));

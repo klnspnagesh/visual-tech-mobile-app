@@ -8,7 +8,6 @@ import {Alert, Platform} from 'react-native';
 import { BottomTabValues } from '../../utils/constants';
 
 export const LoginValidation = async (username, password, companyId) => {
-  console.log('entered');
  
   if (
     companyId.length === 0 ||
@@ -28,7 +27,6 @@ export const LoginValidation = async (username, password, companyId) => {
               }
  
               const location = await LocationService.getCurrentLocation();
-              console.log(location, 'linasdjkahsdakjsh');
               const deviceName = await DeviceInfo.getDeviceName();
  
               const obj = {
@@ -41,23 +39,19 @@ export const LoginValidation = async (username, password, companyId) => {
                 obj.device_id,
                 BottomTabValues.DeviceId,
               );
-              console.log(obj, 'Final inpObj');
               resolve(obj);
             } catch (error) {
-              console.log(error, 'Error fetching device details');
+              
               reject(error);
             }
           },
           requestPermissions: true,
         });
       });
- 
-      console.log(inpObj, 'Before loginAsync');
- 
       const res = await loginAsync(username, password, companyId, inpObj);
       return res;
     } catch (error) {
-      console.log(error, 'Error during login');
+
       return false;
     }
   }

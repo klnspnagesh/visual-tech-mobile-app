@@ -249,7 +249,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           contentNoteValue ||
           choiceResultValue ||
           equipmentResultValue;
-        console.log(isAttachContent, 'isAttachContentisAttachContent');
+
         return {
           label,
           work_order_workflow_id,

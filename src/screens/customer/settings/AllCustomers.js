@@ -101,16 +101,11 @@ const AllCustomers = ({route, navigation}) => {
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );
-        console.log(primaryById, 'lineaksjdh');
         const primaryContactData = primaryById[0].contact_id || [];
-        console.log(primaryContactData, 'aksjdgjhasg');
         const contactIdToMatch = primaryContactData ? primaryContactData : null;
-        console.log(contactIdToMatch, 'kajsdhjh');
         const contactsArray = primaryContactData ? primaryContactData : null;
-        console.log(contactsArray, 'lineaksdgh');
         let contactToSave = null;
         contactToSave = contactsArray;
-        
         await Promise.all([
           saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
           saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),

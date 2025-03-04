@@ -181,7 +181,7 @@ const DuplicateWoCreationModal = ({
         uuid: uuidNo,
       };
       const network = await InternetConnectionCheck();
-      console.log('handleConform999t', data)
+  
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
         if (responseData?.success) {
@@ -190,12 +190,10 @@ const DuplicateWoCreationModal = ({
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
           const duplicateRes = await workorderListAsync(newWoId);
-          console.log(duplicateRes, 'duplicateRes999t');
 
           const parsedRes = duplicateRes;
 
           const respr = await insertOrReplaceBulkObjects(parsedRes.data);
-          console.log(respr, 'respr999t');
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
@@ -212,7 +210,6 @@ const DuplicateWoCreationModal = ({
             woObject: res.WorkOrderDetails,
           };
 
-          console.log(workOrderDetails, 'workOrderDetails999t')
 
           if (respr) {
             handleDuplicateModal();
@@ -243,7 +240,6 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-        console.log(responseData, 'responseData999t')
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;

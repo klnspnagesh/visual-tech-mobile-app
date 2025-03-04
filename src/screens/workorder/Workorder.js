@@ -95,7 +95,6 @@ const Workorder = ({navigation, route}) => {
     
 
     const res = createOfflineDuplicateWorder(data);
-    console.log(name,"deviceId999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -110,7 +109,6 @@ const Workorder = ({navigation, route}) => {
           [],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'mian999t');
             resolve(data);
           },
           (_, error) => {
@@ -127,10 +125,6 @@ const Workorder = ({navigation, route}) => {
      const resAssignment = await assignmentDataDuplicaeDetails(data,reswo?.work_order_id);
      const resTech = await technicianDataDuplicaeDetails(data?.technician_code);
      const resEquipment = await equipmentDataDuplicaeDetails(data?.equipments);
-     console.log(reswo,"999anisht")
-     console.log(resAssignment,"999anisht")
-     console.log(resTech,"999anisht")
-     console.log(resEquipment,"resEquipment999t")
 
      if(reswo && resAssignment && resTech){
       const DuplicateResponse =  {
@@ -157,7 +151,6 @@ const Workorder = ({navigation, route}) => {
             }
         }
     }
-    console.log(DuplicateResponse,"DuplicateResponse999t")
      }else{
       console.log("Note data found duplicate workorder");
      }
@@ -483,10 +476,8 @@ const Workorder = ({navigation, route}) => {
             telephone: data[0]?.telephone || null,
             interface_number: data[0]?.interface_number || ""
           };
-          console.log(woDetails,"workorderDuplicaeDetails999t")
           resolve(woDetails);
          }
-          console.log(rows.raw(),"workorderDuplicaeDetails999t")
           },
           error => {
             reject(error, 'error in workorderDuplicaeDetails');
@@ -497,8 +488,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const assignmentDataDuplicaeDetails = async (data , woId) =>{
-    console.log(data,"assignmentDataDuplicaeDetails999t")
-    console.log(woId,"assignmentDataDuplicaeDetails999t")
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -528,10 +517,8 @@ const Workorder = ({navigation, route}) => {
                           technician_code: data[0]?.technician_code || null,
                           interface_number: data[0]?.interface_number || null,
           };
-          console.log(AssignmentDetails,"assignmentDataDuplicaeDetails")
           resolve(AssignmentDetails);
          }
-          console.log(rows.raw(),"assignmentDataDuplicaeDetails")
           },
           error => {
             reject(error, 'error in assignmentDataDuplicaeDetails');
@@ -568,10 +555,8 @@ const Workorder = ({navigation, route}) => {
                 technician_code: data[0]?.id || null,
                 sponsor_id: data[0]?.sponsor_id || null,
               };
-              console.log(TechnicianDetails,"technicianDataDuplicaeDetails")
               resolve(TechnicianDetails);
              }
-              console.log(rows.raw(),"technicianDataDuplicaeDetails")
               },
               error => {
                 reject(error, 'error in technicianDataDuplicaeDetails');
@@ -583,12 +568,8 @@ const Workorder = ({navigation, route}) => {
   };
 
   const equipmentDataDuplicaeDetails = async (data) => {
-    console.log(data, "equipmentDataDuplicaeDetails");
-  
-    // Array to store promises
+   // Array to store promises
     const promises = data.map((equipId) => {
-      console.log(equipId, "equipId999t");
-  
       return new Promise((resolve, reject) => {
         db.transaction((tx) => {
           tx.executeSql(
@@ -653,8 +634,6 @@ const Workorder = ({navigation, route}) => {
                   active: data[0]?.active || null,
                   unit_reference: data[0]?.unit_reference || null,
                 };
-  
-                console.log(EquipmentDetails, "equipmentDataDuplicaeDetails");
                 resolve(EquipmentDetails);
               } else {
                 resolve(null); // No data found, return null

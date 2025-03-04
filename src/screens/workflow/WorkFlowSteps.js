@@ -1542,7 +1542,6 @@ const WorkFlowSteps = ({
   // };
 
   const handleRadioButtonPress = async ( choiceId , uuidNo) => {
-    console.log(choiceId,"log999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -1554,8 +1553,6 @@ const WorkFlowSteps = ({
   };
 
   const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
-    console.log(choiceId,"handleRadioYesNoButtonPress999t")
-    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(

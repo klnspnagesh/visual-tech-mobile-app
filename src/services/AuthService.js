@@ -506,7 +506,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json();
-    console.log(responseData, 'lineakasdssjdh');
     return responseData;
   } catch (error) {
     throw error;
