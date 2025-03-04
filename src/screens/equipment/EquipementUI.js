@@ -638,8 +638,6 @@ const EquipementUI = ({
           await RNFS.unlink(scannedImages[0]);
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
-       
-          console.log('getting');
         } else {
           Alert.alert('No documents found');
         }
@@ -648,7 +646,6 @@ const EquipementUI = ({
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
-        console.log(openCamera);
       }
     };
 
@@ -659,12 +656,12 @@ const EquipementUI = ({
   const recognizeText = async (base64Image, uri) => {
     try {
       console.log('scanning');
-      const serialNumberRegex =
-        /(?:\bSerial(?:\s*No\.?|(?:\s*Number)?)|S\/N|Serial\s*#)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-      const modelRegex =
-        /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
 
-      const safetySettings = [
+      const serialNumberRegex = 
+  /(?:\bSerial(?:\s*(?:No\.?|Number)?)|S\/N|Serial\s*#|SER\s*NO\.?|SERIAL\s*ID|SN\s*[:\-]?|S\s*[-:]?\s?(?![A-Z]))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+  const modelRegex = /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|MOD\.?NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.|T))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+  const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
           threshold: HarmBlockThreshold.BLOCK_NONE,
@@ -714,21 +711,23 @@ const EquipementUI = ({
         // const resultObject = JSON.parse(cleanedJsonString);
         const resultObject = JSON.parse(cleanedJsonString);
 
-        resultObject.forEach(item => {
-          const [key, value] = Object.entries(item)[0];
-          if (modelRegex.test(key)) {
-            setEquipModel(value);
-            setModel(value);
-      
-          }
-    
-          if (serialNumberRegex.test(key)) {
-            setEquipSeqNo(value);
-            setSerial(value);
-      
-          }
-      
-        });
+resultObject.forEach(item => {
+  Object.entries(item).forEach(([key, value]) => {
+
+
+      // Ensure "Manufacturer" is NOT in the key before testing modelRegex
+      if (!/MANUFACTURER/i.test(key) && modelRegex.test(key)) {
+          setEquipModel(value);
+          setModel(value);
+      }
+
+      if (serialNumberRegex.test(key)) {
+          setEquipSeqNo(value);
+          setSerial(value);
+      }
+  });
+});
+
         // setExtractedText(resultJsonString);
       } catch (error) {
         console.error('Error analyzing image:', error);
@@ -825,10 +824,9 @@ const EquipementUI = ({
         const modelMatch = textReconResult.text.match(modelRegex);
         if (modelMatch && modelMatch[1]) {
           const modelValue = modelMatch[1].trim();
-          console.log(`The model is: ${modelValue}`);
           result.modelNumber = modelValue;
         } else {
-          console.log('Model Number Not Found');
+
         }
 
         const serialMatch = textReconResult.text.match(serialNumberRegex);
