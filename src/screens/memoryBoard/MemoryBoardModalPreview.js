@@ -82,6 +82,7 @@ const MemoryBoardModalPreview = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [loading, setLoading] = React.useState(false);
+  const [isRemoveProgress, setisRemoveProgress] = React.useState(false);
   const IsConnected = useIsConnected();
 
   const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
@@ -200,6 +201,7 @@ const MemoryBoardModalPreview = ({
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     try {
+      setisRemoveProgress(true);
       let res = await findAndRemoveIfExists(woId, recentViewId);
 
       if (res) {
@@ -226,6 +228,7 @@ const MemoryBoardModalPreview = ({
       console.error('Error occurred:', error);
       // Handle errors as needed
     }
+    setisRemoveProgress(false);
   }, []);
 
   const editmbnote = async (memoryBoardNote, uuidNo) => {
@@ -369,31 +372,36 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                          }}>
-                          <Image
+                        {isRemoveProgress === true ? (<ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                        />) : (
+                          <View 
                             style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
-                          />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
+                              flexDirection: 'row',
                             }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
+                        )}
                       </TouchableOpacity>
                     </View>
 
@@ -587,7 +595,12 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        <View
+                        {isRemoveProgress === true ?
+                        (<ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                        />) : (
+                          <View
                           style={{
                             flexDirection: 'row',
                           }}>
@@ -612,6 +625,8 @@ const MemoryBoardModalPreview = ({
                             {'Remove from Memory Board'}
                           </Text>
                         </View>
+                        )}
+                        
                       </TouchableOpacity>
                     </View>
 
@@ -797,6 +812,11 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
+                        {isRemoveProgress === true ?
+                        (<ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                        />) : (
                         <View style={{flexDirection: 'row'}}>
                           <Image
                             style={{
@@ -819,6 +839,7 @@ const MemoryBoardModalPreview = ({
                             {'Remove from Memory Board'}
                           </Text>
                         </View>
+                        )}
                       </TouchableOpacity>
                     </View>
 
@@ -1010,6 +1031,11 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
+                        {isRemoveProgress === true ?
+                        (<ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                        />) : (
                         <View style={{flexDirection: 'row'}}>
                           <Image
                             style={{
@@ -1032,6 +1058,7 @@ const MemoryBoardModalPreview = ({
                             {'Remove from Memory Board'}
                           </Text>
                         </View>
+                        )}
                       </TouchableOpacity>
                     </View>
 

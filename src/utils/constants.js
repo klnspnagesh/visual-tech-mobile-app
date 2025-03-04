@@ -443,12 +443,12 @@ export const equipRequiredFields = [
   'install_date',
   'active',
 ];
-
+ 
 export const statusArray = [
   {status: 'Active', statusId: 1},
   {status: 'InActive', statusId: 0},
 ];
-
+ 
 export const fieldDisplayNames = {
   equipment_type: 'Type',
   location: 'Location',
