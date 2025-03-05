@@ -1807,9 +1807,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     nestedScrollEnabled={true}
                   />
                   {combinedWorkflowsRef.current.length > 0 ? (
-                    <View style={{padding: 0}} />
+                    <View style={{padding: 10}} />
                   ) : (
-                    <View style={{paddingBottom: 200}} />
+                    <View style={{paddingBottom: 30}} />
                   )}
 
                   {specificWorkFlow.length > 0 && (
