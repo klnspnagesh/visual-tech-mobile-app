@@ -26,108 +26,108 @@ import {useUuid} from './src/services/Uuid';
 import {notesTagsTypes} from './src/utils/constants';
 import CommonHeader from './src/utils/CommonHeader';
 import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
-
-const PdfComView = props => {
+ 
+const PdfComView = ({ route, navigation }) => {
+  const {
+    workorder,
+    workflow_step_id,
+    workorder_workflow,
+    workflow_id,
+  } = route.params;
   const uuid_id = useUuid();
   const {saveFlagForTabRender} = useTabData();
   const [versionCode, setVersionCode] = useState('');
   const [filedPath, setFiledPath] = useState(null);
   const [pdfMap, setPdfMap] = useState(false);
   const readerRef = useRef();
-
-  // Initialize and get version code
+  const [isInitialized, setIsInitialized] = useState(false);
+ 
   useEffect(() => {
-    const initializeApp = async () => {
-      const version = await ComPDFKit.getVersionCode();
-      setVersionCode(version);
-    };
-
-    initializeApp();
+    getVersionCode();
+    initialize();
   }, []);
-  const {
-    workorder,
-    workflow_step_id,
-    workorder_workflow,
-    workflow_id,
-    navigation,
-  } = props.route.params;
-  // Fetch filePath from navigation params
+ 
   useEffect(() => {
-    const {filePath} = props.route.params;
+    const filePath = route?.params?.filePath;
     if (filePath) {
       setFiledPath(filePath);
-    }
-  }, [props.route.params]);
-
-  // Initialize ComPDFKit
-  const initializeComPDFKit = async () => {
-    let result;
-    const licenseKeyAndroid = 'compdfkit android license';
-    const licenseKeyIOS = 'compdfkit ios license';
-
-    result = await ComPDFKit.initialize(licenseKeyAndroid, licenseKeyIOS);
-
-    if (Platform.OS === 'android') {
-      result = await ComPDFKit.init_(
-        'cNqfXRBKrukXMWxZY9Fji8Pg7Y8l2pUiRD5lwAcFjy9rer27ZUeHXMyFgx0yi+B2ny6PlliUtBjefz7bWnf6nG+9EY1op5IkH6HOLxZaNiyjYUfH892T6NyU79lft9MW104ovQYbqyUS9ESfCfaVjb9spIIHCp6BQsXaTbtbmZbaUHMO222abcwyi4MKBAhmyxSGXe4wsDCFPP9DA7R9Y/7TcHrTuOMZUMBtTcDuvXtIc0NEbZnG4wBEKA2TZiCWodQN9YcuqBR5eJokhbpACpBlucVnaaCFml7/xwIghnmc8gHefk8tgHiz0ZHqp5ktDqp51ItZUGppt2VpUhBm1mu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvmR4UJNTXScL30EkmAUQjffAiZfXnIvZXk8BPa2oRNAWZzjFc6ffiGdUHCkCUah62YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst2eQI24BSqNTc0J5bz7JJIXzG/R98MLFyM92cEU3BFdoG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
-      );
     } else {
-      result = await ComPDFKit.init_(licenseKeyIOS);
+      console.error('File path not provided in navigation params.');
+      Alert.alert('Error', 'File path not provided.');
+    }
+  }, [route?.params?.filePath]);
+ 
+  const getVersionCode = async () => {
+    try {
+      const version = await ComPDFKit.getVersionCode();
+      setVersionCode(version);
+    } catch (error) {
+      console.error('Error getting version code:', error);
     }
   };
-
-  // Open sample PDF
-  const openSample = filePath => {
-    const samplePDF =
-      Platform.OS === 'android' ? `file://${filePath}` : 'warranty2.pdf';
+ 
+ 
+  const initialize = async () => {
+    try {
+      const result = await ComPDFKit.init_('cNqfXRBKrukXMWxZY9Fji8Pg7Y8l2pUiRD5lwAcFjy9rer27ZUeHXMyFgx0yi+B2ny6PlliUtBjefz7bWnf6nG+9EY1op5IkH6HOLxZaNiyjYUfH892T6NyU79lft9MW104ovQYbqyUS9ESfCfaVjb9spIIHCp6BQsXaTbtbmZbaUHMO222abcwyi4MKBAhmyxSGXe4wsDCFPP9DA7R9Y/7TcHrTuOMZUMBtTcDuvXtIc0NEbZnG4wBEKA2TZiCWodQN9YcuqBR5eJokhbpACpBlucVnaaCFml7/xwIghnmc8gHefk8tgHiz0ZHqp5ktDqp51ItZUGppt2VpUhBm1mu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvmR4UJNTXScL30EkmAUQjffAiZfXnIvZXk8BPa2oRNAWZzjFc6ffiGdUHCkCUah62YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst2eQI24BSqNTc0J5bz7JJIXzG/R98MLFyM92cEU3BFdoG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=');
+      console.log('ComPDFKit initialized:', result);
+      setIsInitialized(true);
+    } catch (error) {
+      console.error('Error initializing ComPDFKit:', error);
+    }
+  };
+ 
+ 
+    // Pick a PDF file
+    const pickPDFFile = async () => {
+      try {
+        const pickerResult = await DocumentPicker.pick({
+          type: [DocumentPicker.types.pdf],
+        });
+ 
+        console.log('error', pickerResult);
+        const config = ComPDFKit.getDefaultConfig({});
+        ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
+      } catch (err) {
+        console.log('err: ', err);
+      }
+    };
+ 
+  const openSample = () => {
+    const samplePDF = Platform.OS === 'android' ? `file://${filedPath}` : 'PDF_Document.pdf';
+    console.log(samplePDF, 'filePath>>>');
     const config = ComPDFKit.getDefaultConfig({});
     ComPDFKit.openDocument(samplePDF, '', config);
   };
-
-  // Pick a PDF file
-  const pickPDFFile = async () => {
-    try {
-      const pickerResult = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf],
-      });
-
-      console.log('error', pickerResult);
-      const config = ComPDFKit.getDefaultConfig({});
-      ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
-    } catch (err) {
-      console.log('err: ', err);
-    }
+ 
+  const onPageChanged = (pageIndex) => {
+    console.log('Page changed:', pageIndex);
   };
-
-  // Handler for page changes
-  const onPageChanged = pageIndex => {
-    console.log('ComPDFKitRN --- onPageChanged:', pageIndex);
-  };
-
+ 
   const saveDocument = () => {
     updateDatabaseFields();
   };
-
+ 
   const extractFieldsFromPdfBase64 = async filePath => {
     try {
       // Step 1: Load the PDF document from the file path
       const existingPdfDoc = await PDFDocument.load(
         await RNFS.readFile(filePath, 'base64'),
       );
-
+ 
       // Step 2: Extract the form from the PDF
       const form = existingPdfDoc.getForm();
-
+ 
       // Step 3: Create an array to store extracted field information
       const extractedFieldsArray = [];
-
+ 
       // Step 4: Iterate through each field in the form
       form.getFields().forEach(field => {
         const fieldName = field.getName();
         const fieldType = field.constructor.name;
-
+ 
         let fieldValue = ''; // Default value for the field
-
+ 
         try {
           // Handle different field types
           if (fieldType === 'PDFTextField') {
@@ -139,7 +139,7 @@ const PdfComView = props => {
           } else if (fieldType === 'PDFButton') {
             fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
           }
-
+ 
           // Push field details into the array
           extractedFieldsArray.push({
             key: fieldName,
@@ -150,7 +150,7 @@ const PdfComView = props => {
           console.error(`Error processing field "${fieldName}":`, error);
         }
       });
-
+ 
       // Step 5: Return the extracted field values as an array
       return extractedFieldsArray;
     } catch (error) {
@@ -159,7 +159,7 @@ const PdfComView = props => {
       return {success: false, data: [], reason: error.message};
     }
   };
-
+ 
   const updateDatabaseFields = async () => {
     try {
       const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
@@ -175,7 +175,7 @@ const PdfComView = props => {
       console.error('Error processing the PDF:', error);
     }
   };
-
+ 
   async function updatePdfmapping_fields(
     workorderId,
     step,
@@ -256,7 +256,7 @@ const PdfComView = props => {
           });
         }),
       ]);
-
+ 
       // Fetch customer and contact data in parallel
       const [customerData, contactData] = await Promise.all([
         new Promise((resolve, reject) => {
@@ -286,7 +286,7 @@ const PdfComView = props => {
           });
         }),
       ]);
-
+ 
       // Fetch choices and notes data in parallel
       const [choicesRes, noteSummary] = await Promise.all([
         new Promise((resolve, reject) => {
@@ -322,7 +322,7 @@ const PdfComView = props => {
           });
         }),
       ]);
-
+ 
       let stepp = workflowSteps.find(item => item.workflow_step_id === step);
       let master_form = stepp['master_form'];
       let masterformArr = JSON.parse(master_form);
@@ -344,7 +344,7 @@ const PdfComView = props => {
             );
           });
         });
-
+ 
         if (!mappings) {
           return {
             success: false,
@@ -365,7 +365,7 @@ const PdfComView = props => {
             reason: 'Invalid JSON format in pdf_mapping_fields.',
           };
         }
-
+ 
         if (!Array.isArray(pdfMappingFields)) {
           return {
             success: false,
@@ -373,10 +373,10 @@ const PdfComView = props => {
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
+ 
         for (const field of pdfMappingFields) {
           let fieldValue = '';
-
+ 
           const fieldName = field?.uuid;
           const updatedText =
             jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
@@ -384,7 +384,7 @@ const PdfComView = props => {
           let data;
           let key = field.field_name; // 'key' is declared but not used
           let value = updatedText;
-
+ 
           switch (field?.table_name) {
             case 'customer':
               let customerId = customerData.customer_id;
@@ -400,14 +400,14 @@ const PdfComView = props => {
                 data.whereArgs,
               );
               break;
-
+ 
             case 'work_order':
               let woid = workOrder.work_order_id;
               let workconditions = {
                 work_order_id: woid,
               };
               data = await frameWhereCondition(workconditions);
-
+ 
               await updateRecord(
                 field?.table_name,
                 field.field_name,
@@ -416,7 +416,7 @@ const PdfComView = props => {
                 data.whereArgs,
               );
               break;
-
+ 
             case 'contact':
               let contactconditiions = {
                 contact_id: contactData?.contact_id,
@@ -430,7 +430,7 @@ const PdfComView = props => {
                 data.whereArgs,
               );
               break;
-
+ 
             case 'assignment':
               let assignmentconditiions = {
                 technician_code: assignmentData?.technician_code,
@@ -444,13 +444,13 @@ const PdfComView = props => {
                 data.whereArgs,
               );
               break;
-
+ 
             case 'sponsor':
               let sponsorconditiions = {
                 sponsor_id: sponsorData?.sponsor_id,
               };
               data = await frameWhereCondition(sponsorconditiions);
-
+ 
               await updateRecord(
                 field?.table_name,
                 field.field_name,
@@ -459,18 +459,18 @@ const PdfComView = props => {
                 data.whereArgs,
               );
               break;
-
+ 
             case 'workflow':
               let masterFieldName =
                 field.step_type_field !== 'Input Value'
                   ? field.name.replace(/_[^_]*$/, '')
                   : field.name;
-
+ 
               const matchedStep = workflowSteps.find(
                 step => step.master_form_field === masterFieldName,
               );
               const stepId = matchedStep ? matchedStep.workflow_step_id : null;
-
+ 
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
               );
@@ -518,7 +518,7 @@ const PdfComView = props => {
                     //     note_id: 0,
                     //   },
                     // ];
-
+ 
                     await addWorkFlowNotesAsync(
                       0,
                       workOrder.work_order_id,
@@ -536,7 +536,7 @@ const PdfComView = props => {
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
-
+ 
                     // await insertOrUpdateNotesToDb(
                     //   note,
                     //   false,
@@ -591,26 +591,26 @@ const PdfComView = props => {
                         choic.response === optionPart,
                     );
                   }
-
+ 
                   if (woStep && choices) {
                     if (updatedText === 'checked') {
                       const updatedObject = {
                         ...woStep,
                         workorder_step_id: woStep.work_order_workflow_step_id,
                       };
-                      await addinputFunction(
-                        updatedObject,
-                        choices['workflow_step_choice_id'],
-                        'dropdown',
-                      );
-
+                      // await addinputFunction(
+                      //   updatedObject,
+                      //   choices['workflow_step_choice_id'],
+                      //   'dropdown',
+                      // );
+ 
                       // console.log(updatedText, 'updatedTextchecked');
                       // let choicesconditiions = {
                       //   work_order_workflow_step_id:
                       //     woStep.work_order_workflow_step_id,
                       // };
                       // data = await frameWhereCondition(choicesconditiions);
-
+ 
                       // await updateRecord(
                       //   'work_order_workflow_step',
                       //   'choice_result',
@@ -622,18 +622,18 @@ const PdfComView = props => {
                   }
                 }
               }
-
+ 
               break;
           }
-
+ 
           field.value = fieldValue;
         }
-
+ 
         try {
           const pdfContent = mappings.original_path_url
             ? await ReadFilesFromLocalStorage(mappings.original_path_url)
             : null;
-
+ 
           mappingsFields.push({
             workflows: workflowStepDetails,
             name: mappings.name,
@@ -654,7 +654,7 @@ const PdfComView = props => {
       return {success: false, data: {}, reason: error};
     }
   }
-
+ 
   const updateRecord = async (
     tableName,
     fieldName,
@@ -665,7 +665,7 @@ const PdfComView = props => {
     // Dynamically construct the WHERE condition
     let whereClause = '';
     let whereArgsArray = [];
-
+ 
     // Check if whereCondition is an object, then convert it to SQL WHERE condition
     if (typeof whereCondition === 'object') {
       const whereKeys = Object.keys(whereCondition);
@@ -675,7 +675,7 @@ const PdfComView = props => {
       whereClause = whereCondition;
       whereArgsArray = whereArgs;
     }
-
+ 
     return new Promise((resolve, reject) => {
       const query = `UPDATE ${tableName} SET ${fieldName} = ? WHERE ${whereClause};`;
       db.transaction(tx => {
@@ -697,17 +697,17 @@ const PdfComView = props => {
       });
     });
   };
-
+ 
   const frameWhereCondition = async conditions => {
     const keys = Object.keys(conditions);
-
+ 
     const whereCondition = keys.map(key => `${key} = ?`).join(' AND ');
-
+ 
     const whereArgs = keys.map(key => conditions[key]);
-
+ 
     return {whereCondition, whereArgs};
   };
-
+ 
   // Handle button press for saving document
   const handlePress = () => {
     if (readerRef.current) {
@@ -716,27 +716,22 @@ const PdfComView = props => {
       console.log('CPDFReaderView is not working');
     }
   };
-
-  // If filePath is null, show loading screen
-  if (filedPath === null) {
+ 
+ 
+  const config = ComPDFKit.getDefaultConfig({});
+  console.log(isInitialized, filedPath, 'filePath>>>');
+ 
+  if (!isInitialized || !filedPath) {
     return (
-      <SafeAreaView
-        style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <Text>Loading PDF...</Text>
       </SafeAreaView>
     );
   }
-
+ 
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        width: '100%',
-        height: '100%',
-        marginTop: 20,
-        backgroundColor: 'red',
-      }}>
-      <CommonHeader
+    <SafeAreaView style={{ flex: 1, marginTop: 20 }}>
+        <CommonHeader
         title="Pdf Screen"
         onBackPress={() => {
           navigation.goBack();
@@ -748,13 +743,16 @@ const PdfComView = props => {
         document={`file://${filedPath}`}
         onPageChanged={onPageChanged}
         saveDocument={saveDocument}
-        configuration={ComPDFKit.getDefaultConfig({})}
-        style={{flex: 1, width: '100%', height: '100%'}}
+        configuration={config}
+        style={{ flex: 1 }}
+        onError={(error) => console.error('Error loading PDF:', error)}
       />
     </SafeAreaView>
   );
 };
-
+ 
+ 
+ 
 const styles = StyleSheet.create({
   appBar: {
     height: 56,
@@ -795,5 +793,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
 });
-
+ 
 export default PdfComView;
