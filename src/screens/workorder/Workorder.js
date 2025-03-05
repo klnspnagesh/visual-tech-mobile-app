@@ -530,7 +530,7 @@ const Workorder = ({navigation, route}) => {
 
   const technicianDataDuplicaeDetails = async (data) =>{
       for(let techId of data){
-        console.log(techId,"techId999t")
+       
         return new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(

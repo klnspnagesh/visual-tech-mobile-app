@@ -700,7 +700,7 @@ const DuplicateWoCreationModal = ({
                             style={{
                               // marginTop: 5,
                               marginLeft: 8,
-                            }}>{`${item.first_name} ${item.last_name}`}</Text>
+                            }}>{`${item.name}`}</Text>
                         </View>
                       </View>
                     );

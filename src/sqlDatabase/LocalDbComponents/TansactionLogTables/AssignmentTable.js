@@ -24,7 +24,7 @@ import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const AssignmentTable = ({context}) => {
-  console.log(context, 'linedededede');
+ 
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {

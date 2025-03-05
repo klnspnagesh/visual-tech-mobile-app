@@ -340,7 +340,7 @@ export const getwoAttachmentDetails = async work_order_id => {
 // }
 
 function formatDate(date) {
-  console.log(date, 'line34444');
+
   const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are 0-indexed, using UTC
   const day = String(date.getUTCDate()).padStart(2, '0');
   const year = date.getUTCFullYear();

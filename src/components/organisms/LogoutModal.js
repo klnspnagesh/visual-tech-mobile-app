@@ -77,7 +77,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const logoutFun = async () => {
     try {
       // Delete the socket connection before logging out
-      await deleteSocketConnection();
+      // await deleteSocketConnection();
  
       // Remove async storage data
       await removeUserFromStorageAsync(Strings.EWWWDATE);

@@ -100,10 +100,7 @@ export const generateUuiduuidv4 = async () => {
 
   // Generate a base UUID using uuidv4 (ensuring a new UUID on every call)
   const baseUuid = uuidv4();
-  console.log(
-    `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`,
-    'UUID',
-  );
+
   // Combine the device id, timestamp, and generated UUID to create a unique identifier.
   return `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };

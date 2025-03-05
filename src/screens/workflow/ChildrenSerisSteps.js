@@ -3377,15 +3377,11 @@ const ChildrenSerisSteps = ({
               </View>
             )}
 
-            {contentState ? (
               <View>
                 <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
                   Content :
                 </Text>
               </View>
-            ) : (
-              ''
-            )}
 
                 {loading ? (
                   <TouchableOpacity>

@@ -711,7 +711,7 @@ const EquipementUI = ({
           'The **Manufacturer** refers to the company that produced the equipment. ' +
           'Return the extracted information as a **valid JSON object** with these exact keys: ' +
           '{"Model Number": "<value>", "Serial Number": "<value>", "Location": "<value>", "Manufacturer": "<value>"}. ' +
-          'If any value is missing, attempt to infer it from nearby text. If still not found, set it as "Not Found". ' +
+          'If any value is missing, attempt to infer it from nearby text. If still not found, set it as "". ' +
           'Do not include any extra text, explanations, or code block markers.';
  
         const result = await generativeModel.generateContent([

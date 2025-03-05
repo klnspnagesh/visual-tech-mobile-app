@@ -244,7 +244,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const fetchToken = async () => {
     try {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-      console.log(token, 'Token Retrieved');
       return token;
     } catch (error) {
       console.error('Error fetching token:', error);
@@ -262,7 +261,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
     socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
 
     socket.on('connect', () => {
-      console.log('Socket connected');
     });
 
     // Join the device-specific room on connection
@@ -270,9 +268,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
     // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
-      console.log(data, 'lina276767676');
       if (data?.operation === 'DELETE') {
-        console.log('Delete event received');
        await SocketDataDeleteFunction(data);
       } else {
         setWorkOrderData(data);

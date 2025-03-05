@@ -18,7 +18,6 @@ export const LoginValidation = async (username, password, companyId) => {
   } else {
     try {
       let fcmToken = await firebase.messaging().getToken();
-            Alert.alert(fcmToken)
  
               const location = await LocationService.getCurrentLocation();
               const deviceName = await DeviceInfo.getDeviceName();

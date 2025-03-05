@@ -36,7 +36,7 @@ const DbTransaction = ({navigation}) => {
           for (let i = 0; i < res.rows.length; ++i) {
             temp.push(res.rows.item(i));
           }
-          console.log(temp, 'line93849384');
+         
           SetTransactionData(temp);
         },
       );
@@ -71,7 +71,7 @@ const DbTransaction = ({navigation}) => {
           for (let i = 0; i < res.rows.length; ++i) {
             temp.push(res.rows.item(i));
           }
-          console.log(temp, 'line82372873');
+          
           setAllTablesData(array => ({...array, ...{Assignment: temp}}));
         },
       );
