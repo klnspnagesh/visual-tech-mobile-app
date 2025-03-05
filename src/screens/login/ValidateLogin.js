@@ -1,4 +1,4 @@
-import PushNotification from 'react-native-push-notification';
+// import PushNotification from 'react-native-push-notification';
 import {loginAsync} from '../../services/AuthService';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
@@ -8,7 +8,7 @@ import {Alert, Platform} from 'react-native';
 import { BottomTabValues } from '../../utils/constants';
 
 export const LoginValidation = async (username, password, companyId) => {
- 
+
   if (
     companyId.length === 0 ||
     username.length === 0 ||
@@ -17,37 +17,23 @@ export const LoginValidation = async (username, password, companyId) => {
     return false; // Invalid input, return false
   } else {
     try {
-      let inpObj = await new Promise((resolve, reject) => {
-        PushNotification.configure({
-          onRegister: async function (token) {
-            try {
-              let fcmToken = '';
-              if (Platform.OS === 'ios') {
-                fcmToken = await firebase.messaging().getToken();
-              }
+      let fcmToken = await firebase.messaging().getToken();
+            Alert.alert(fcmToken)
  
               const location = await LocationService.getCurrentLocation();
               const deviceName = await DeviceInfo.getDeviceName();
  
-              const obj = {
+              const inpObj = {
                 name: deviceName,
-                device_id: Platform.OS === 'ios' ? fcmToken : token.token,
+                device_id: fcmToken,
                 longitude: location['longitude'],
                 latitude: location['latitude'],
               };
               await saveUserInLocalStorageAsync(
-                obj.device_id,
+                inpObj.device_id,
                 BottomTabValues.DeviceId,
               );
-              resolve(obj);
-            } catch (error) {
-              
-              reject(error);
-            }
-          },
-          requestPermissions: true,
-        });
-      });
+        
       const res = await loginAsync(username, password, companyId, inpObj);
       return res;
     } catch (error) {
