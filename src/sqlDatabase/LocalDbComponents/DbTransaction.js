@@ -36,6 +36,7 @@ const DbTransaction = ({navigation}) => {
           for (let i = 0; i < res.rows.length; ++i) {
             temp.push(res.rows.item(i));
           }
+          console.log(temp, 'line93849384');
           SetTransactionData(temp);
         },
       );
@@ -59,6 +60,19 @@ const DbTransaction = ({navigation}) => {
             temp.push(res.rows.item(i));
           }
           setAllTablesData(array => ({...array, ...{Tags: temp}}));
+        },
+      );
+
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Assignment,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          console.log(temp, 'line82372873');
+          setAllTablesData(array => ({...array, ...{Assignment: temp}}));
         },
       );
       tx.executeSql(
@@ -247,7 +261,6 @@ const DbTransaction = ({navigation}) => {
         },
       );
     });
-    
   }, [SetTransactionData]);
 
   const handleDropdownChange = async value => {

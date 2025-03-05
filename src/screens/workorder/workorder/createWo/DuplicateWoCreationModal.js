@@ -34,7 +34,10 @@ import {
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {CreateDuplicateAsyn, createOfflineDuplicateWorder} from '../../../../services/CustomerService';
+import {
+  CreateDuplicateAsyn,
+  createOfflineDuplicateWorder,
+} from '../../../../services/CustomerService';
 import {
   DbWorkOrderDuplicate,
   insertEquipmentDuplicateWoCreate,
@@ -181,7 +184,7 @@ const DuplicateWoCreationModal = ({
         uuid: uuidNo,
       };
       const network = await InternetConnectionCheck();
-  
+
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
         if (responseData?.success) {
@@ -209,8 +212,6 @@ const DuplicateWoCreationModal = ({
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
-
-
           if (respr) {
             handleDuplicateModal();
 
@@ -265,32 +266,28 @@ const DuplicateWoCreationModal = ({
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
+          handleDuplicateModal();
 
-         
-       
-            handleDuplicateModal();
-
-            //  onPress={() => {
-            SubNavigation({
-              to: 'CreateWorkOrderUi',
-              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
-              navigation: navigation,
-            });
-            // }}
-            // SubNavigation({
-            //   to: TOP_TABS_NAVIGATION,
-            //   screen: Strings.DETAILS,
-            //   params: {
-            //     sono: newWoId,
-            //     interfacenumber: newWoId,
-            //     custNo: customerId,
-            //     customerName: customerDetails.name,
-            //     customerDesc: totalItem.description,
-            //     jobStatus: 'To Do',
-            //   },
-            //   navigation: navigation,
-            // });
-          
+          //  onPress={() => {
+          SubNavigation({
+            to: 'CreateWorkOrderUi',
+            params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
+            navigation: navigation,
+          });
+          // }}
+          // SubNavigation({
+          //   to: TOP_TABS_NAVIGATION,
+          //   screen: Strings.DETAILS,
+          //   params: {
+          //     sono: newWoId,
+          //     interfacenumber: newWoId,
+          //     custNo: customerId,
+          //     customerName: customerDetails.name,
+          //     customerDesc: totalItem.description,
+          //     jobStatus: 'To Do',
+          //   },
+          //   navigation: navigation,
+          // });
         } else {
           console.error('Failed to create duplicate work order', responseData);
         }

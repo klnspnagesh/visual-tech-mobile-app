@@ -164,7 +164,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                     active: field.active,
                     browse: field.browse,
-                    browsecheck: field.browsecheck
+                    browsecheck: field.browsecheck,
                   }))
                 : [];
 
@@ -212,7 +212,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               order: field.order,
               active: field.active,
               browse: field.browse,
-              browsecheck: field.browsecheck
+              browsecheck: field.browsecheck,
             }));
 
             resolve(customerAdditionalField);
@@ -385,7 +385,7 @@ export const getContactList = async cusID => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
-          [sponsor_id,cusID],
+          [sponsor_id, cusID],
           (_, {rows}) => {
             const data = rows.raw();
 

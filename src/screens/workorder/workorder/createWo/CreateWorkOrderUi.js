@@ -137,9 +137,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   );
 
   const [addressinputHeights, setAddressInputHeights] = React.useState(
-    workOrderData?.address !== undefined
-      ? workOrderData?.address?.length
-      : 36,
+    workOrderData?.address !== undefined ? workOrderData?.address?.length : 36,
   );
   const [inputnameHeights, setInputnameHeights] = React.useState(
     workOrderData?.name !== undefined ? workOrderData?.name?.length : 36,
@@ -302,8 +300,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_type: workOrderData?.work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-
+      console.log(createWorkOrderData, workOrderData, 'jhghgjhghgf');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+      console.log(res, 'newwwwwo');
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -675,7 +674,14 @@ WHERE wo.work_order_id = ?`,
 
     setWorkOrderData({
       ...workOrderData,
-      address: item?.address + ', ' + item?.city + ', ' + item?.state + ', ' + item?.zip_code,
+      address:
+        item?.address +
+        ', ' +
+        item?.city +
+        ', ' +
+        item?.state +
+        ', ' +
+        item?.zip_code,
       contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
     });
 
@@ -783,9 +789,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         customer_NameErr: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Customer',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Customer']);
       Errormsg = Errormsg + 1;
     }
 
@@ -794,9 +798,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         name_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Work Order name',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Work Order name']);
       Errormsg = Errormsg + 1;
     }
 
@@ -805,9 +807,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         address_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Address',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Address']);
       Errormsg = Errormsg + 1;
     }
 
@@ -816,9 +816,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         date_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Date',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Date']);
       Errormsg = Errormsg + 1;
     }
 
@@ -827,9 +825,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         time_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Time',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Time']);
       Errormsg = Errormsg + 1;
     }
 
@@ -838,9 +834,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         workOrder_TypeErr: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Work Order type',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Work Order type']);
       Errormsg = Errormsg + 1;
     }
 
@@ -849,9 +843,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         statusType_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Status type',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Status type']);
       Errormsg = Errormsg + 1;
     }
 
@@ -860,9 +852,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         type_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Call type',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Call type']);
       Errormsg = Errormsg + 1;
     }
     if (!workOrderData.description) {
@@ -870,9 +860,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         note_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Description',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Description']);
       Errormsg = Errormsg + 1;
     }
 
@@ -881,9 +869,7 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         reason_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Reason',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Reason']);
       Errormsg = Errormsg + 1;
     }
 
@@ -895,18 +881,14 @@ WHERE wo.work_order_id = ?`,
         ...prevState,
         technician_Err: true,
       }));
-      setModalErrors(prevState => ([
-        ...prevState,'Technician',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Technician']);
       Errormsg = Errormsg + 1;
     }
 
     if (workOrderData.contact_id === 0) {
       // Alert.alert('Please Select Contact');
       setiscontactEmpty(true);
-      setModalErrors(prevState => ([
-        ...prevState,'Contact',
-      ]));
+      setModalErrors(prevState => [...prevState, 'Contact']);
       // setvalidationErrors(prevState => ({
       //   ...prevState,
       //   contact_Err: true,
@@ -920,9 +902,7 @@ WHERE wo.work_order_id = ?`,
           ...prevState,
           [item.field_id]: true,
         }));
-        setModalErrors(prevState => ([
-          ...prevState, item?.name,
-        ]));
+        setModalErrors(prevState => [...prevState, item?.name]);
         Errormsg = Errormsg + 1;
       }
     });
@@ -1285,7 +1265,8 @@ WHERE wo.work_order_id = ?`,
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
-                                    ),{height: addressinputHeights},
+                                    ),
+                                    {height: addressinputHeights},
                                     CreateWoUiStyles.textInput,
                                   ]}
                                   placeholder={
@@ -2199,10 +2180,10 @@ WHERE wo.work_order_id = ?`,
       />
 
       <WorkOrderErrorModal
-      errorModal={errorModal}
-      HandleCloseErrorModal={HandleCloseErrorModal}
-      dynamicFieldErrors={dynamicFieldErrors}
-      modalErrors={modalErrors}
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        dynamicFieldErrors={dynamicFieldErrors}
+        modalErrors={modalErrors}
       />
 
       <AIModal
