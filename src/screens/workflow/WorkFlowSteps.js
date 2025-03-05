@@ -105,7 +105,12 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {generateUuidGlobal, generateUuiduuidv4, useUuid, Uuid} from '../../services/Uuid';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+  Uuid,
+} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -241,7 +246,7 @@ const WorkFlowSteps = ({
   const [StepnotesViewExpanded, setstepNotesViewExpanded] =
     React.useState(true);
   const [isListening, setIsListening] = React.useState(false);
-  const [recognizedText, setRecognizedText] = React.useState('');  
+  const [recognizedText, setRecognizedText] = React.useState('');
   const [imgSrc, setImgSrc] = React.useState(null);
   // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
@@ -325,8 +330,8 @@ const WorkFlowSteps = ({
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
       }
-      const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+      const result = areAllCompeted(it);
+      updateSoftCheck(result);
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1214,24 +1219,24 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
 
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      const dataFlag = checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        areAllCompeted
-      });
-   
-      if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        item.step_complete = 1;
-      }
-      const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    // const uuidNo = await generateUuidGlobal();
+    // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    const dataFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+      areAllCompeted,
+    });
+
+    if (dataFlag) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
 
     //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
@@ -1245,7 +1250,7 @@ const WorkFlowSteps = ({
     //   companyId,
     // );
     await PostAttachMediaAsync(inpObj);
-  }
+  };
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
@@ -1289,20 +1294,19 @@ const WorkFlowSteps = ({
         it: it,
         autoCheck: true,
         isConnected: isConnected,
-
       })
     ) {
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        try {
-          const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
+      try {
+        const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      } catch (error) {
+        console.error('Error in updateStepComplete:', error);
+      }
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
+    const result = areAllCompeted(it);
     updateSoftCheck(result);
     item.resallowAttachment = true;
     setContentState(true);
@@ -1368,8 +1372,8 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
-      const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, text, extra, uuidNo);
+    const uuidNo = await generateUuidGlobal();
+    addinputFunction(item, text, extra, uuidNo);
   };
 
   const refreshnewEquipment = equipment => {
@@ -1460,56 +1464,53 @@ const WorkFlowSteps = ({
             },
           );
         });
-        const NonReq =  NonRequiredStepRules(item)
+        const NonReq = NonRequiredStepRules(item);
 
-          if (NonReq) {
-            const uuidNo = await generateUuiduuidv4();
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            // setTimeout(async () => {
-            //   try {
-            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            //     await updateStepComplete(
-            //       item?.workorder_step_id,
-            //       false,
-            //       uuidNo,
-            //     );
-            //   } catch (error) {
-            //     console.error('Error in updateStepComplete:', error);
-            //   }
-            // }, 2000);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-          } else {
-            const uuidNo = await generateUuiduuidv4();
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            // setTimeout(async () => {
-            //   try {
-            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            //     await updateStepComplete(
-            //       item?.workorder_step_id,
-            //       false,
-            //       uuidNo,
-            //     );
-            //   } catch (error) {
-            //     console.error('Error in updateStepComplete:', error);
-            //   }
-            // }, 2000);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-          }
+        if (NonReq) {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+        } else {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+        }
 
-          let hasTriggered = false;
+        let hasTriggered = false;
 
-          
-          const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
-          
-          if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-            const result = areAllCompeted(it);
-            updateSoftCheck(result); 
-            hasTriggered = true; 
-          }
-          
-        
+        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          const result = areAllCompeted(it);
+          updateSoftCheck(result);
+          hasTriggered = true;
+        }
       });
     } catch (error) {}
   };
@@ -1541,7 +1542,7 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = async ( choiceId , uuidNo) => {
+  const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -1552,7 +1553,7 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -1588,19 +1589,19 @@ const WorkFlowSteps = ({
 
     if (item?.step_required === true) {
       const uuidNo = await generateUuiduuidv4();
-updateStepComplete(item?.workorder_step_id, true, uuidNo);
-// setTimeout(async () => {
-//   try {
-//     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-//     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-//   } catch (error) {
-//     console.error('Error in updateStepComplete:', error);
-//   }
-// }, 2000);
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 0;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
@@ -1640,8 +1641,8 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
 
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
   };
   //   noteId,
   //   reference_id,
@@ -1694,8 +1695,8 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
       // }, 2000);
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     // await addNoteByIdsInLocal(res);
   };
 
@@ -1709,6 +1710,10 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
+  }, [item?.notes?.workorder_workflow_step_notes]);
 
   function getShorterForm(inputField, unit) {
     if (
@@ -2025,7 +2030,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
 
       const folderName = 'ninepack';
       const fileName = 'original_' + response.data[0].name;
-  
+
       const externalDir = RNFS.ExternalDirectoryPath;
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
@@ -2083,7 +2088,15 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
       // Open the updated PDF with the "Open with" dialog
-      await FileViewer.open(filePath);
+      // await FileViewer.open(filePath);
+      navigation.navigate('PdfComView', {
+        filePath: filePath,
+        workorder: sono,
+        workflow_step_id: stepId,
+        workorder_workflow: woworkflowId,
+        workflow_id: workFlowId,
+        navigation: navigation,
+      });
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -2343,7 +2356,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
-                    String(woStep?.work_order_workflow_step_id),
+                      String(woStep?.work_order_workflow_step_id),
                   );
                 }
                 fieldValue = note?.note;
@@ -2374,7 +2387,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                       ? 'Checked'
                       : '';
                 }
-                }
+              }
               break;
           }
 
@@ -3087,7 +3100,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                           </View>
                         </TouchableOpacity>
                       </View>
-                         {/* Second Line */}
+                      {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -3145,7 +3158,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                       <View
                         style={{
                           flexDirection: 'row',
-                                         // paddingHorizontal: 10,
+                          // paddingHorizontal: 10,
                           // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
@@ -3281,7 +3294,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                           </TouchableOpacity>
                         </View>
                       </View>
-                          {/* Second Line */}
+                      {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -4144,7 +4157,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                         replaceWorkflowStep: replaceWorkflowStep,
                         it: it,
                         autoCheck: true,
-        isConnected: isConnected,
+                        isConnected: isConnected,
                       }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4175,13 +4188,13 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
               </View>
             )}
 
-                <View>
-                  <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                    Content :
-                  </Text>
-                </View>
-            
-                {loading ? (
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                Content :
+              </Text>
+            </View>
+
+            {loading ? (
               <TouchableOpacity>
                 <View
                   style={{
@@ -4239,7 +4252,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                 </View>
               </TouchableOpacity>
             )}
-            
+
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -4289,55 +4302,53 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
               ''
             )}
 
-            
-
-                <ScrollView>
-                  <View style={WorkFlowStyles.attachmentView}>
-                    <View key={workOrderAttachments}>
-                      <WorkFlowAttachments
-                        key={workOrderAttachments}
-                        media={workOrderAttachments}
-                        route={route}
-                        // data={imageget}
-                        showPdfFun={showPdfFun}
-                      />
-                    </View>
-                  </View>
-                  {imageViewExpanded && workOrderAttachments.length > 1 && (
-                    <View style={Workorderstyles.mainexpandimagetagView}>
-                      {chunkArray(workOrderAttachments.slice(5), 5).map(
-                        (chunk, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map(it => (
-                              <View style={Workorderstyles.specificImg} key={it.ID}>
-                                <TouchableOpacity
-                                  onPress={() => NavigateToImage(it)}>
-                                  <Image
-                                    source={{ uri: it.thumbnail }}
-                                    style={Workorderstyles.imageStyle(iconSize)}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
+            <ScrollView>
+              <View style={WorkFlowStyles.attachmentView}>
+                <View key={workOrderAttachments}>
+                  <WorkFlowAttachments
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
+                    route={route}
+                    // data={imageget}
+                    showPdfFun={showPdfFun}
+                  />
+                </View>
+              </View>
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
+                <View style={Workorderstyles.mainexpandimagetagView}>
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
+                    (chunk, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={Workorderstyles.secondimgExpanded}>
+                        {chunk.map(it => (
+                          <View style={Workorderstyles.specificImg} key={it.ID}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(it)}>
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={Workorderstyles.imageStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
                           </View>
-                        ),
-                      )}
-                      {imageViewExpanded === true && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(false)}>
-                          <Icon
-                            name={IconNames.CHEVRONUPOUTLINE}
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                            color={Colors.black2}
-                            style={Workorderstyles.imgLstIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
+                        ))}
+                      </View>
+                    ),
                   )}
-                </ScrollView>
+                  {imageViewExpanded === true && (
+                    <TouchableOpacity
+                      onPress={() => setimageViewExpanded(false)}>
+                      <Icon
+                        name={IconNames.CHEVRONUPOUTLINE}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={Colors.black2}
+                        style={Workorderstyles.imgLstIcon}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+            </ScrollView>
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View
@@ -4785,9 +4796,9 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async() => {
+                  onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id,uuidNo)
+                    handleRadioButtonPress(obj.choice_id, uuidNo);
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4797,9 +4808,9 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
-                      onPress={async() => {
+                      onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id,uuidNo)
+                        handleRadioButtonPress(obj.choice_id, uuidNo);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5123,10 +5134,10 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async() =>{
+                    onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
-                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
-                    } }>
+                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+                    }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5135,9 +5146,9 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async() =>{
-                             const uuidNo = await generateUuidGlobal();
-                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
+                          onPress={async () => {
+                            const uuidNo = await generateUuidGlobal();
+                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
@@ -5624,9 +5635,9 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                   onPress={() => {
-                    recognizeFromCamera(item);
-                  }}>
+                      onPress={() => {
+                        recognizeFromCamera(item);
+                      }}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}
@@ -5776,8 +5787,11 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       disabled={
-                        checkChildrenStepRules(item).length === 0 && 
-                        checkStepRules({ item: item, isConnected: isConnected }) === true
+                        checkChildrenStepRules(item).length === 0 &&
+                        checkStepRules({
+                          item: item,
+                          isConnected: isConnected,
+                        }) === true
                       }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>

@@ -81,6 +81,7 @@ import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerCo
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
+import PdfComView from '../../PdfComView';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -431,6 +432,13 @@ const HomepageStack = () => (
       component={MyPDFViewer}
       options={{
         headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={'PdfComView'}
+      component={PdfComView}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen

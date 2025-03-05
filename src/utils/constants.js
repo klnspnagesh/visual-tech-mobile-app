@@ -4,16 +4,11 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// https://dev-api.9packsoftware.com
+import config from '../config/config';
+export const DEV_NINEPACK_URL = config.DEV_NINEPACK_URL;
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api';
-// https://dev-api.9packsoftware.com
-export const DEV_NINEPACK_URL_SHARE =
-  'https://icy-bush-07c557d0f.4.azurestaticapps.net';
-export const AZURE_SHAREURL =
-  'https://thankful-field-07bf45b0f.4.azurestaticapps.net/';
+  config.DEV_AZUREMIDDLEWARENINEPACK_URL;
+export const AZURE_SHAREURL = config.AZURE_SHAREURL;
 // 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
