@@ -2076,6 +2076,17 @@ const WorkFlowSteps = ({
         });
       }
 
+      SubNavigation({
+        to: 'PdfComView',
+        navigation: navigation,
+        params: {
+          filePath: filePath,
+          workorder: sono,
+          workflow_step_id: stepId,
+          workorder_workflow: woworkflowId,
+          workflow_id: workFlowId,
+        },
+      });
       // Save the modified PDF
       const updatedPdfBytes = await existingPdfDoc.save({
         useObjectStreams: false,
@@ -2089,14 +2100,6 @@ const WorkFlowSteps = ({
 
       // Open the updated PDF with the "Open with" dialog
       // await FileViewer.open(filePath);
-      navigation.navigate('PdfComView', {
-        filePath: filePath,
-        workorder: sono,
-        workflow_step_id: stepId,
-        workorder_workflow: woworkflowId,
-        workflow_id: workFlowId,
-        navigation: navigation,
-      });
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {

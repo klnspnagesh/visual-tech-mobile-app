@@ -19,7 +19,7 @@ const ENV = {
 const getConfig = () => {
   console.log(process, 'NODE_ENV');
   if (process.env.NODE_ENV === 'production') {
-    return ENV.live;
+    return ENV.dev;
   }
   return ENV.dev;
 };
