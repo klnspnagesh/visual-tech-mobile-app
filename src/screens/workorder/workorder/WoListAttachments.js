@@ -26,6 +26,9 @@ import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import { WorkOrderUseContext } from './createWo/CreateWorkOrderContext/WorkOrderContext';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+
 
 const WoListAttachments = ({
   data,
@@ -35,6 +38,9 @@ const WoListAttachments = ({
   attachmentList,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const ContextData = WorkOrderUseContext();
+
+  console.log(attachmentList, 'attachmentListpoiuytre')
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -42,6 +48,8 @@ const WoListAttachments = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
+  const isConnected = useIsConnected();
+  
 
   const getAttachemetnsList = React.useCallback(async () => {
     // const downloadcount = await getUserFromStorageAsync('DownloadCount');
@@ -58,6 +66,13 @@ const WoListAttachments = ({
         reason: '',
       };
       setwolistImages(res);
+    }else if(!isConnected){
+   const res = {
+        success: true,
+        data: attachmentList,
+        reason: '',
+      };
+      setwolistImages(res);
     } else {
       fetchImagesapi(data.id);
     }
@@ -66,7 +81,7 @@ const WoListAttachments = ({
 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList ,ContextData.attachmentTableUpdate]);
 
   const fetchImagesapi = async woId => {
     try {
@@ -193,7 +208,10 @@ const WoListAttachments = ({
     }
   };
 
+
+
   const firstRow = wolistImages?.data?.slice(0, 6);
+  console.log(firstRow, 'firstRow999r')
   const remainingAttachments = wolistImages?.data?.slice(6);
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 

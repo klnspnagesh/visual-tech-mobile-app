@@ -5970,6 +5970,7 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        // reference_id={item?.workorder_step_id}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

@@ -180,6 +180,9 @@ const DuplicateWoCreationModal = ({
         equipments: eqId,
         uuid: uuidNo,
       };
+
+      console.log(data,"handleConformDuplicateD")
+
       const network = await InternetConnectionCheck();
       console.log('handleConform999t', data)
       if (network) {
@@ -243,7 +246,7 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-        console.log(responseData, 'responseData999t')
+        console.log(responseData, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
@@ -277,7 +280,7 @@ const DuplicateWoCreationModal = ({
             //  onPress={() => {
             SubNavigation({
               to: 'CreateWorkOrderUi',
-              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
+              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId,screen:'DUPLICATE_WORKORDER'},
               navigation: navigation,
             });
             // }}

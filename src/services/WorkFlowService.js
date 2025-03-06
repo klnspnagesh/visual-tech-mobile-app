@@ -1785,16 +1785,31 @@ export const workflowUpDateStep = async (
     return;
   }
 
+  console.log(woWorkflowid,"woWorkflowid999t")
+  console.log(wostepId,"woWorkflowid999t")
+  console.log(type,"woWorkflowid999t")
+  console.log(uuid,"woWorkflowid999t")
+
+
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
 
+    // const updateStepobj = {
+    //   woWorkflowid: woWorkflowid,
+    //   wostepId: wostepId,
+    //   type: type ? type : 0,
+    // };
+
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: wostepId,
-      type: type ? type : 0,
+      Type: type ? String(type) : "0",
     };
+    
+
+    console.log(updateStepobj,"updateStepobj999t")
 
     await insertTransactionFun(
       'step complete',
@@ -1824,6 +1839,7 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,"resJsonuuid999t")
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,
