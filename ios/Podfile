@@ -63,6 +63,8 @@ target 'VTMAPP' do
       :app_path => "#{Pod::Config.instance.installation_root}/..",
     )
   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
+     pod "ComPDFKit", podspec:'https://www.compdf.com/download/ios/cocoapods/xcframeworks/compdfkit/2.3.0-beta.podspec'
+  pod "ComPDFKit_Tools", podspec:'https://www.compdf.com/download/ios/cocoapods/xcframeworks/compdfkit_tools/2.3.0-beta.podspec'
   
   target 'VTMAPPTests' do
     inherit! :complete

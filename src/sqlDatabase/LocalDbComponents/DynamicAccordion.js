@@ -40,6 +40,7 @@ import ContactTables from './TansactionLogTables/ContactTables';
 import work_order_equipmentTable from './TansactionLogTables/work_order_equipmentTable';
 import {useFontSize} from '../../components/FontSizeContext';
 import UuidTable from './TansactionLogTables/UuidTable';
+import AssignmentTable from './TansactionLogTables/AssignmentTable';
 
 const DynamicAccordion = ({allTablesData}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -134,6 +135,12 @@ const DynamicAccordion = ({allTablesData}) => {
       title: 'UUID',
       component: UuidTable,
       content: allTablesData.UUID,
+    },
+    {
+      id: 17,
+      title: 'assignment',
+      component: AssignmentTable,
+      content: allTablesData.Assignment,
     },
   ];
 

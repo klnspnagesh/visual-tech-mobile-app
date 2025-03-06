@@ -34,7 +34,7 @@ import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 // import StepNotes from '../workflow/StepNotes';
-import {checkStepRules} from './CheckStepRules';
+import {checkChildrenStepRules, checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
   NOTES,
@@ -97,7 +97,12 @@ import {
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+  Uuid,
+} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -135,6 +140,8 @@ const WorkFlowSteps = ({
   forciblyCompletesFalse,
   wWfId,
   forwardworkflowfun,
+  areAllCompeted,
+  updateSoftCheck,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -313,6 +320,8 @@ const WorkFlowSteps = ({
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
       }
+      const result = areAllCompeted(it);
+      updateSoftCheck(result);
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1203,21 +1212,24 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
 
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      const dataFlag = checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-      });
-   
-      if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        item.step_complete = 1;
-      }
+    // const uuidNo = await generateUuidGlobal();
+    // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    const dataFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+      areAllCompeted,
+    });
+
+    if (dataFlag) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
 
     //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
@@ -1231,7 +1243,7 @@ const WorkFlowSteps = ({
     //   companyId,
     // );
     await PostAttachMediaAsync(inpObj);
-  }
+  };
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
@@ -1280,17 +1292,16 @@ const WorkFlowSteps = ({
     ) {
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      try {
+        const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      } catch (error) {
+        console.error('Error in updateStepComplete:', error);
+      }
       item.step_complete = 1;
     }
-
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     item.resallowAttachment = true;
     setContentState(true);
     setcameraModalVisible(false);
@@ -1354,12 +1365,9 @@ const WorkFlowSteps = ({
     }
   };
 
-  const debouncedAddInputFunction = (item, text, extra) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(async () => {
-      const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, text, extra, uuidNo);
-    }, 3000);
+  const debouncedAddInputFunction = async (item, text, extra) => {
+    const uuidNo = await generateUuidGlobal();
+    addinputFunction(item, text, extra, uuidNo);
   };
 
   const refreshnewEquipment = equipment => {
@@ -1450,42 +1458,52 @@ const WorkFlowSteps = ({
             },
           );
         });
-        if (item.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            // const uuidNo = await generateUuidGlobal();
-            // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            setTimeout(async () => {
-              try {
-                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-                await updateStepComplete(
-                  item?.workorder_step_id,
-                  false,
-                  uuidNo,
-                );
-              } catch (error) {
-                console.error('Error in updateStepComplete:', error);
-              }
-            }, 2000);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-          } else {
-            // const uuidNo = await generateUuidGlobal();
-            // updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            setTimeout(async () => {
-              try {
-                const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-                await updateStepComplete(
-                  item?.workorder_step_id,
-                  false,
-                  uuidNo,
-                );
-              } catch (error) {
-                console.error('Error in updateStepComplete:', error);
-              }
-            }, 2000);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-          }
+        const NonReq = NonRequiredStepRules(item);
+
+        if (NonReq) {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+        } else {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+        }
+
+        let hasTriggered = false;
+
+        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          const result = areAllCompeted(it);
+          updateSoftCheck(result);
+          hasTriggered = true;
         }
       });
     } catch (error) {}
@@ -1518,8 +1536,7 @@ const WorkFlowSteps = ({
   //   } catch (err) {}
   // };
 
-  const handleRadioButtonPress = async ( choiceId , uuidNo) => {
-    console.log(choiceId,"log999t")
+  const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     addinputFunction(
@@ -1530,9 +1547,7 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
-    console.log(choiceId,"handleRadioYesNoButtonPress999t")
-    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
+  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -1567,18 +1582,20 @@ const WorkFlowSteps = ({
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
     if (item?.step_required === true) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, true, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      const uuidNo = await generateUuiduuidv4();
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 0;
     }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
@@ -1624,6 +1641,8 @@ const WorkFlowSteps = ({
 
       item.step_complete = 1;
     }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
   };
   //   noteId,
   //   reference_id,
@@ -1665,18 +1684,20 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      setTimeout(async () => {
-        try {
-          const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
-      }, 2000);
+      const uuidNo = await generateUuiduuidv4();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 1;
     }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     // await addNoteByIdsInLocal(res);
   };
 
@@ -1690,6 +1711,10 @@ const WorkFlowSteps = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
+  }, [item?.notes?.workorder_workflow_step_notes]);
 
   function getShorterForm(inputField, unit) {
     if (
@@ -2059,6 +2084,17 @@ const WorkFlowSteps = ({
         });
       }
 
+      SubNavigation({
+        to: 'PdfComView',
+        navigation: navigation,
+        params: {
+          filePath: filePath,
+          workorder: sono,
+          workflow_step_id: stepId,
+          workorder_workflow: woworkflowId,
+          workflow_id: workFlowId,
+        },
+      });
       // Save the modified PDF
       const updatedPdfBytes = await existingPdfDoc.save({
         useObjectStreams: false,
@@ -2070,7 +2106,7 @@ const WorkFlowSteps = ({
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
       // Open the updated PDF with the "Open with" dialog
-      await FileViewer.open(filePath);
+      // await FileViewer.open(filePath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -4223,9 +4259,9 @@ const WorkFlowSteps = ({
                 <View>
                   <FlatList
                     data={localdbnotes}
-                    // extraData={localdbnotes}
+                    extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
-                    // initialNumToRender={localdbnotes.noteslength}
+                    initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       // <StepNotes
@@ -4242,7 +4278,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={false}
+                        isDetailsNotes={true}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
@@ -4751,9 +4787,9 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async() => {
+                  onPress={async () => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id,uuidNo)
+                    handleRadioButtonPress(obj.choice_id, uuidNo);
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4763,9 +4799,9 @@ const WorkFlowSteps = ({
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
-                      onPress={async() => {
+                      onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id,uuidNo)
+                        handleRadioButtonPress(obj.choice_id, uuidNo);
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -5089,10 +5125,10 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async() =>{
+                    onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
-                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
-                    } }>
+                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+                    }}>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -5101,9 +5137,9 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async() =>{
-                             const uuidNo = await generateUuidGlobal();
-                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
+                          onPress={async () => {
+                            const uuidNo = await generateUuidGlobal();
+                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
@@ -5742,12 +5778,11 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       disabled={
+                        checkChildrenStepRules(item).length === 0 &&
                         checkStepRules({
                           item: item,
                           isConnected: isConnected,
                         }) === true
-                          ? true
-                          : false
                       }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
@@ -5789,11 +5824,11 @@ const WorkFlowSteps = ({
                 </View>
               )}
 
-              <View>
+              {/* <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                   Content :
                 </Text>
-              </View>
+              </View> */}
               {/* <TouchableOpacity onPress={handleAttachModal}>
                 <View style={styles.attachContentMain}>
                   <View style={styles.attachContentSub}>

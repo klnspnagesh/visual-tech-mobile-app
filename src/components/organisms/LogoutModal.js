@@ -36,6 +36,7 @@ import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import io from 'socket.io-client';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -55,45 +56,87 @@ const LogoutModal = ({
     handleClearPassword,
   } = state;
 
-  const clearAsyncStorage = async () => {
-    try {
-      await AsyncStorage.clear();
-    } catch (e) {
-      // handle error
-    }
-  };
+  // const logoutFun = async () => {
+  //   // await removeUserFromStorageAsync('DownloadCount');
+  //   await removeUserFromStorageAsync(Strings.EWWWDATE);
+  //   await removeUserFromStorageAsync(Strings.LASTDATE);
+  //   await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+
+  //   if (hasPin && usePasswordLogin) {
+  //     SubNavigation({
+  //       to: ENTERPASSCODE,
+  //       params: '',
+  //       navigation: navigation,
+  //     });
+  //     handleCloseLogoutModal();
+  //     handleHideResetPin();
+  //   } else {
+  //     db.transaction(tx => {
+  //       dropqueries.forEach(query => {
+  //         tx.executeSql(query, [], (_, resultSet) => {});
+  //       });
+  //     });
+  //     LogoutNavigation({
+  //       to: Strings.AUTHPAGE,
+  //       params: '',
+  //       navigation: navigation,
+  //     });
+  //     handleCloseLogoutModal();
+  //   }
+  // };
 
   const logoutFun = async () => {
-    // await removeUserFromStorageAsync('DownloadCount');
-    await removeUserFromStorageAsync(Strings.EWWWDATE);
-    await removeUserFromStorageAsync(Strings.LASTDATE);
-    await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-
-    if (hasPin && usePasswordLogin) {
-      console.log('ENTERPASSCODE');
-      handleCloseLogoutModal();
-      ModalVisible();
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: '',
-        navigation: navigation,
-      });
-      handleHideResetPin();
-    } else {
-      db.transaction(tx => {
-        dropqueries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {});
+    try {
+      // Delete the socket connection before logging out
+      // await deleteSocketConnection();
+ 
+      // Remove async storage data
+      await removeUserFromStorageAsync(Strings.EWWWDATE);
+      await removeUserFromStorageAsync(Strings.LASTDATE);
+      await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+ 
+      if (hasPin && usePasswordLogin) {
+        SubNavigation({
+          to: ENTERPASSCODE,
+          params: '',
+          navigation: navigation,
         });
-      });
-      console.log('AUTHPAGE');
-      handleCloseLogoutModal();
-      ModalVisible();
-      LogoutNavigation({
-        to: Strings.AUTHPAGE,
-        params: '',
-        navigation: navigation,
-      });
+        handleCloseLogoutModal();
+        handleHideResetPin();
+      } else {
+        db.transaction(tx => {
+          dropqueries.forEach(query => {
+            tx.executeSql(query, [], (_, resultSet) => {
+              console.log('Query executed:', resultSet);
+            });
+          });
+        });
+ 
+        // Ensure navigation happens after cleanup
+        setTimeout(() => {
+          LogoutNavigation({
+            to: Strings.AUTHPAGE,
+            params: '',
+            navigation: navigation,
+          });
+          handleCloseLogoutModal();
+        }, 500);
+      }
+    } catch (error) {
+      console.error('Logout failed:', error);
     }
+  };
+  const deleteSocketConnection = async () => {
+    return new Promise(resolve => {
+      let socket = io('https://vtapi-dev.azurewebsites.net'); // Declare the socket globally
+      if (socket) {
+        socket.off('updateEvent'); // Remove specific event listener
+        socket.disconnect(); // Disconnect from the server
+        socket = null; // Reset socket variable
+        console.log('Socket connection deleted');
+      }
+      resolve();
+    });
   };
 
   const closeModalAndNavigateBack = () => {

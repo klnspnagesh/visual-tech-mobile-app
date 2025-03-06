@@ -2070,16 +2070,18 @@ const UpdateNotesForStepsInOffline = async () => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           try {
             const data = rows.raw();
 
             for (const transData of data) {
               try {
-                let { request_uri, client_id, transaction_data } = transData;
+                let {request_uri, client_id, transaction_data} = transData;
 
                 if (!request_uri) {
-                  console.warn(`Skipping record with missing request_uri for client_id: ${client_id}`);
+                  console.warn(
+                    `Skipping record with missing request_uri for client_id: ${client_id}`,
+                  );
                   continue;
                 }
 
@@ -2088,7 +2090,9 @@ const UpdateNotesForStepsInOffline = async () => {
                 const match = request_uri.match(regex);
 
                 if (!match) {
-                  console.warn(`No referenceId found in request_uri for client_id: ${client_id}`);
+                  console.warn(
+                    `No referenceId found in request_uri for client_id: ${client_id}`,
+                  );
                   continue;
                 }
 
@@ -2098,43 +2102,46 @@ const UpdateNotesForStepsInOffline = async () => {
                 const setpId = await getStepIdBasedOnReferenceId(referenceId);
 
                 if (!setpId?.[0]?.work_order_workflow_step_id) {
-                  console.warn(`No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`);
+                  console.warn(
+                    `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
+                  );
                   continue;
                 }
-
-                console.log(`Updating referenceId=${referenceId} to stepId=${setpId[0].work_order_workflow_step_id}`);
 
                 // Ensure request_uri is a string before replacing
                 const updatedRequestUrl = String(request_uri).replace(
                   /(referenceId=)[\w-]+/,
-                  `$1${setpId[0].work_order_workflow_step_id}`
+                  `$1${setpId[0].work_order_workflow_step_id}`,
                 );
 
-                console.log(`Updated request_uri: ${updatedRequestUrl}`);
-
                 // Call the update function
-                await UpdateNotesForStepsInOfflineTransaction(updatedRequestUrl, client_id);
+                await UpdateNotesForStepsInOfflineTransaction(
+                  updatedRequestUrl,
+                  client_id,
+                );
               } catch (innerError) {
-                console.error(`Error processing client_id: ${transData.client_id}`, innerError);
+                console.error(
+                  `Error processing client_id: ${transData.client_id}`,
+                  innerError,
+                );
                 continue; // Ensure other records still process
               }
             }
 
             resolve(data);
           } catch (error) {
-            console.error("Error executing transaction query", error);
+            console.error('Error executing transaction query', error);
             reject(error);
           }
         },
         (_, error) => {
-          console.error("SQL query execution failed", error);
+          console.error('SQL query execution failed', error);
           reject(error);
-        }
+        },
       );
     });
   });
 };
-
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,

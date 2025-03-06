@@ -54,8 +54,13 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-// import {ProgressBar} from '@react-native-community/progress-bar-android';
-
+import {ProgressBar} from '@react-native-community/progress-bar-android';
+import db from '../../../../sqlDatabase/SqliteMainDb';
+import { EquipmentCannotBeSavedModalStyles } from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
+import { generateUuidGlobal } from '../../../../services/Uuid';
+import { DeleteAttachmentFromDb, deleteAttachmentOffline, DeleteAttachmnetById } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
+const trash = '../../../../assets/Images/trash.png';
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -209,6 +214,15 @@ export const WoListImageModal = ({
   };
 
   const progress = duration > 0 ? currentPosition / duration : 0;
+//   const isConnected = useIsConnected();
+//   const attachmentsDelete = async() => {
+//     let attachId = activeObject?.id ? activeObject?.id : activeObject?.attachment_id;
+//     console.log(attachId,'res1');
+//     const uuidNo = await generateUuidGlobal();
+//     const res = await DeleteAttachmnetById(isConnected,uuidNo,attachId);
+//     const res1 = await DeleteAttachmentFromDb(attachId);
+// console.log(res,res1,'res1');
+//   };
 
   return (
     <Modal
@@ -595,6 +609,41 @@ export const WoListImageModal = ({
                   </View>
                 </View>
               </TouchableOpacity>
+              {/* <TouchableOpacity
+                onPress={()=>attachmentsDelete()}
+                style={{
+                  height: 30,
+                  width: '47%',
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  borderRadius: 8,
+                  backgroundColor: '#e9ebec',
+                }}>
+                <View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <Icon
+                      name={IconNames.TRASH}
+                      size={IconSizes.VERYSMALL}
+                      style={EquipmentCannotBeSavedModalStyles.icon2}
+                    />
+                    <Text
+                      style={{
+                        textAlign: 'center',
+                        fontSize: 15,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        letterSpacing: 0.5,
+                      }}>
+                      Delete
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity> */}
               {mediaButtonFlag === true ? (
                 <TouchableOpacity
                   style={{

@@ -88,7 +88,7 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {generateUuidGlobal, useUuid, Uuid} from '../../services/Uuid';
+import {generateUuidGlobal, generateUuiduuidv4, useUuid, Uuid} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -182,6 +182,7 @@ const WorkFlow = ({
     React.useState(null);
   const [requiredCountWorkflow, setRequiredCountWorkflow] =
     React.useState(null);
+    const [softCheckMap, setSoftCheckMap] = useState({});
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -198,6 +199,7 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
+  
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -283,14 +285,12 @@ const WorkFlow = ({
         // if (NonRequiredStepRules(item))
         //   {
         // updateStepComplete(item?.workorder_step_id, false);
-        setTimeout(async () => {
           try {
-            const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+            const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
             await updateStepComplete(item?.workorder_step_id, false, uuidNo);
           } catch (error) {
             console.error('Error in updateStepComplete:', error);
           }
-        }, 2000);
         item.step_complete = 1;
         // setSoftRelaodCheck(!softRelaodCheck);
         // }
@@ -622,6 +622,13 @@ const WorkFlow = ({
 
       setLoading(false);
       setInitialLoading(false);
+
+      if(response?.length > 0 ){
+        response[0].forEach((workflow, index) => {
+          const result =   areAllCompeted(workflow, index);
+          updateSoftCheck(index, result);
+        });
+      }
     } catch (error) {
       console.error('Error in getWoResponse:', error);
       setLoading(false);
@@ -668,6 +675,11 @@ const WorkFlow = ({
         setInitialLoading(false);
       }
       triggerApiIfNeeded();
+    } else {
+      workflows.forEach((workflow, index) => {
+        const result =   areAllCompeted(workflow, index);
+        updateSoftCheck(index, result);
+      });
     }
 
     if (parsedReturnFlag) {
@@ -998,16 +1010,25 @@ const WorkFlow = ({
     });
   };
 
-  function areAllCompeted(workflow) {
+
+  const updateSoftCheck = (index, value) => {
+    setSoftCheckMap(prevState => ({ ...prevState, [index]: value }));
+  };
+
+  const areAllCompeted = (workflow, index) => {
     if (softRefersh) {
-      return (
-        workflow.Workflows_steps.filter(step => step?.step_complete === 1)
-          .length === workflow.Workflows_steps.length
-      );
+      const softCheckValue = workflow.Workflows_steps.filter(step => step?.step_complete === 1)
+        .length === workflow.Workflows_steps.length;
+      updateSoftCheck(index, softCheckValue);
+      return softCheckValue;
     } else {
+      updateSoftCheck(index, false);
       return false;
     }
-  }
+  };
+
+
+
 
   function areAllNonRequiredStepsCompleted(workflow) {
     return !(
@@ -1015,7 +1036,7 @@ const WorkFlow = ({
         step => !step?.step_required && step?.step_complete === 0,
       ).length > 1
     );
-  }
+  } 
 
   function replaceWorkflowStep(workflow) {
     let softRelaod = areAllRequiredStepsCompleted(workflow);
@@ -1356,10 +1377,10 @@ const WorkFlow = ({
                               }}
                               // onPress={() => handleCheckbox(item)}
                               // disabled={areAllRequiredStepsCompleted(it)}
-                              disabled={areAllCompeted(it)}
+                              disabled={softCheckMap[index]}
                               activeOpacity={0.8}>
                               <View style={WorkFlowStyles.checkmarkView}>
-                                {areAllCompeted(it) ? (
+                                { softCheckMap[index] ? (
                                   <Icon
                                     name={IconNames.CHECKMARK}
                                     size={increaseIconSize(
@@ -1692,7 +1713,7 @@ const WorkFlow = ({
                                 }}>
                                 {/* Parent Workflow Step */}
                                 <TouchableOpacity
-                                  // onPress={() =>
+                                      // onPress={() =>
                                   //   toggleStep(item?.name, hasChildren)
                                   // }
                                   onPress={
@@ -1733,6 +1754,8 @@ const WorkFlow = ({
                                       forciblyCompletesFalse
                                     }
                                     wWfId={it?.work_order_workflow_id}
+                                    areAllCompeted={(workflow) => areAllCompeted(workflow, index)} // Pass index to the function
+                                    updateSoftCheck={(value) => updateSoftCheck(index, value)} // Callback to update state
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
