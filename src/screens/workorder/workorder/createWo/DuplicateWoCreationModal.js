@@ -34,7 +34,7 @@ import {
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {CreateDuplicateAsyn, createOfflineDuplicateWorder, insertWorkoredrDataDuplicate} from '../../../../services/CustomerService';
+import {CreateDuplicateAsyn, createOfflineDuplicateWorder, insertAssignmentDataDuplicate, insertWorkoredrDataDuplicate} from '../../../../services/CustomerService';
 import {
   DbWorkOrderDuplicate,
   insertEquipmentDuplicateWoCreate,
@@ -247,8 +247,10 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-        const insertIntoTable = await insertWorkoredrDataDuplicate(responseData?.data?.WorkOrderData?.data);
-        console.log(insertIntoTable, 'responseData999t');
+        const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(responseData?.data?.WorkOrderData?.data);
+        const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
+        const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
+        console.log(insertIntoWrokflowTable, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
@@ -282,7 +284,7 @@ const DuplicateWoCreationModal = ({
             //  onPress={() => {
             SubNavigation({
               to: 'CreateWorkOrderUi',
-              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId,screen:'DUPLICATE_WORKORDER'},
+              params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId,screen:'DUPLICATE_WORKORDER',sono:responseData?.data?.WorkOrderData?.data?.work_order_id},
               navigation: navigation,
             });
             // }}

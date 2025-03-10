@@ -52,6 +52,8 @@ import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
 import {generateUuiduuidv4} from '../../services/Uuid';
+import { io } from 'socket.io-client';
+import { SocketChangesFunction, SocketDataDeleteFunction } from '../../components/SocketChanges';
 // import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
@@ -68,11 +70,70 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
+  const [workOrderDataSocket, setWorkOrderDataSocket] = React.useState(null);
   const isFirstLoad = useRef(true);
+  const [isConnected,setIsConnected] = useState(false);
+  
+
+
+
+  const fetchToken = async () => {
+    try {
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      return token;
+    } catch (error) {
+      console.error('Error fetching token:', error);
+      return null;
+    }
+  };
+
+  let socket = null; // Declare socket globally
+
+  const initializeSocket = async () => {
+    console.log("configureBackgroundFetch -> initializeSocket","calledwhenonlineofflinechange")
+    const token = await fetchToken();
+    console.log(token, 'fetchToken999T');
+    if (!token) return; // Exit if token retrieval fails
+
+    socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+
+    socket.on('connect', () => {});
+
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${token}`);
+
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      Alert.alert('WEBSOCKET999T', JSON.stringify(data));
+      console.log(data, 'WEBSOCKET999TupdateEvent');
+      if (data?.operation === 'DELETE') {
+        console.log(data, 'WEBSOCKET999TDELETE');
+        await SocketDataDeleteFunction(data);
+      } else {
+        setWorkOrderDataSocket(data);
+        await SocketChangesFunction(data);
+      }
+    });
+  };
+
+  useEffect(() => {
+    // Subscribe to network state changes
+    const unsubscribeNetInfo = NetInfo.addEventListener(async state => {
+      setIsConnected(state.isConnected);
+      initializeSocket();
+    });
+
+    return () => unsubscribeNetInfo(); // Clean up on unmount
+  }, []);
+
+  console.log(workOrderDataSocket,"WEBSOCKET999T");
 
   const backgroundFetchHeadlessTask = async event => {
+    console.log('called me when online');
     if (event.taskId) {
       await uploadTransactions();
+      await initializeSocket();
+console.log('called me when online99999999');
       BackgroundFetch.finish(event.taskId);
     }
   };
@@ -100,12 +161,13 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
-          'SELECT * FROM work_order_workflow_step',
+          'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           // 'SELECT * FROM note',
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
-          [],
+          // 'SELECT * FROM assignment',
+          [13488],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data, 'mian999t');

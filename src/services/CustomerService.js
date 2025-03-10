@@ -14,7 +14,8 @@ import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
 import { generateUuiduuidv4 } from './Uuid';
-import { generateUuiduuidv4 } from './Uuid';
+import { insertWorkOrderStepData } from './WorkFlowService';
+
 
 export const getCustomersAsync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -248,6 +249,114 @@ export const insertWorkoredrDataDuplicate = async (data) => {
   });
 };
 
+export const insertAssignmentDataDuplicate = (asigData) =>{
+  console.log(asigData,"asigData999t")
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        // Iterate over the asigData array to insert each record
+        asigData.forEach(assignment => {
+          tx.executeSql(
+            'INSERT INTO assignment (assignment_id , sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
+            [
+              assignment.assignment_id,
+              assignment.sponsor_id,
+              assignment.status,
+              assignment.note,
+              assignment.scheduled, // Assuming each assignment object has 'scheduled'
+              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.transaction_id,
+              'test', // Assuming uuid_id is a fixed value 'test'
+              assignment.technician_code,
+              assignment.interface_number,
+              assignment.work_order_id,
+            ],
+            () => {
+              // Success callback (optional, handle as needed)
+            },
+            error => {
+              console.error('Error inserting record:', error);
+              reject(error);
+            },
+          );
+        });
+        resolve(); // Resolve promise after all inserts
+      },
+      error => {
+        console.error('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+}
+
+export const insertWorkFlowDataDuplicate = (dataArray) =>{
+  return new Promise((resolve, reject) => {
+    let updatedWorkflows = []; // Initialize the updatedWorkflows array
+    db.transaction(tx => {
+      // Directly map dataArray and execute SQL inside the map
+      const promises = dataArray?.map(data => {
+        return new Promise((resolve, reject) => {
+          tx.executeSql(
+            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            [
+              data?.WoWorkflow?.workflow_id,
+              data?.WoWorkflow?.work_order_workflow_id,
+              data?.WoWorkflow?.work_order_id,
+              data?.WoWorkflow?.sponsor_id,
+              data?.WoWorkflow?.label_workflow,
+              data?.WoWorkflow?.note || null,
+              data?.WoWorkflow?.created_by,
+              data?.WoWorkflow?.created_date,
+              true,
+              data?.WoWorkflow?.line_number,
+            ],
+            (tx, result) => {
+              if (result.rowsAffected > 0) {
+                insertWorkOrderStepData(data?.Steps)
+                  .then(async () => {
+                    // const addedWorkflow = await woFlowResponse(
+                    //   data?.WoWorkflow?.work_order_id,
+                    //   data?.WoWorkflow?.work_order_workflow_id,
+                    // );
+
+                    // If addedWorkflow has data, push it to updatedWorkflows
+                    // if (addedWorkflow?.length > 0) {
+                    //   updatedWorkflows.push(addedWorkflow[0]);
+                    // }
+                    resolve('Workflow inserted successfully');
+                  })
+                  .catch(error => {
+                    console.error('Error inserting steps:', error);
+                    reject(error);
+                  });
+              } else {
+                reject('No rows were affected by the insert operation.');
+              }
+            },
+            (tx, error) => {
+              console.error('Error during workflow insert:', error);
+              reject(error);
+            },
+          );
+        });
+      });
+
+      // Wait for all insert operations to complete
+      Promise.all(promises)
+        .then(() => {
+          resolve({
+            message: 'All data inserted successfully!',
+            updatedWorkflows,
+          });
+        })
+        .catch(err => {
+          reject(err);
+        });
+    });
+  });
+}
+
 
 export const createOfflineDuplicateWorder = async (data) =>{
   try{
@@ -255,10 +364,13 @@ export const createOfflineDuplicateWorder = async (data) =>{
   const resAssignment = await assignmentDataDuplicaeDetails(data,reswo?.work_order_id);
   const resTech = await technicianDataDuplicaeDetails(data?.technician_code);
   const resEquipment = await equipmentDataDuplicaeDetails(data?.equipments);
+  const resWorkflow = await workFlowDataDuplicateDetails(data?.workorders_workflow , reswo?.work_order_id);
+  // const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(data?.workorders_workflow);
   console.log(reswo,"999anisht")
   console.log(resAssignment,"999anisht")
   console.log(resTech,"999anisht")
   console.log(resEquipment,"resEquipment999t")
+  console.log("resWorkflowStepsresEquipment999t")
 
   if(reswo && resAssignment && resTech){
    const DuplicateResponse =  {
@@ -274,7 +386,9 @@ export const createOfflineDuplicateWorder = async (data) =>{
              reason: "Created Successfully"
          },
          workflowData: [
-            
+            {
+             ...resWorkflow,
+          }
          ],
          equipments: {
           
@@ -610,7 +724,7 @@ const workorderDuplicaeDetails = async data =>{
          user_id: data[0]?.user_id || null,
          transaction_id: data[0]?.transaction_id || null,
          telephone: data[0]?.telephone || null,
-         interface_number: data[0]?.interface_number || ""
+         interface_number: uuidNo || ""
        };
        console.log(woDetails,"workorderDuplicaeDetails999t")
        resolve(woDetails);
@@ -801,6 +915,120 @@ const equipmentDataDuplicaeDetails = async (data) => {
  const results = await Promise.all(promises);
  return results.filter(Boolean); // Remove null values if no records were found
 };
+
+const workFlowDataDuplicateDetails = async (data,sono) => {
+  const promises = data.map((WFId) => {
+    console.log(WFId, "workFlowDataDuplicateDetails999t");
+ 
+    return new Promise((resolve, reject) => {
+      db.transaction((tx) => {
+        tx.executeSql(
+          `SELECT * FROM work_order_workflow  WHERE work_order_workflow_id = ?`,
+          [WFId],
+          async (_tx, { rows }) => {
+            if (rows.raw().length > 0) {
+              const uuidNo = await generateUuiduuidv4();
+              const rowData = rows.raw()[0];
+ 
+              const workFlowDetails = {
+                work_order_workflow_id: uuidNo,
+                workflow_id: rowData?.workflow_id,
+                work_order_id: sono,
+                sponsor_id: rowData?.sponsor_id,
+                label_workflow: rowData?.label_workflow,
+                note: rowData?.note,
+                created_by: rowData?.created_by,
+                modified_by: rowData?.modified_by,
+                created_date: rowData?.created_date,
+                modified_date: rowData?.modified_date,
+                uuid: uuidNo,
+                workflow: rowData?.workflow, // Added workflow field
+                display_order: rowData?.display_order,
+                line_number: rowData?.line_number,
+              };
+
+              const resWorkflowSteps = await workFlowStepsDataDuplicateDetails(WFId ,workFlowDetails?.work_order_workflow_id , sono);
+ 
+
+             const workflowData = {
+                WoWorkflow: {
+                  ...workFlowDetails
+                },
+                Steps: [
+                  ...resWorkflowSteps,
+                ],
+              };
+              console.log(workflowData, "workFlowDataDuplicateDetails");
+              resolve(workflowData);
+            } else {
+              resolve(null); // No data found, return null
+            }
+          },
+          (error) => {
+            reject(error);
+          }
+        );
+      });
+    });
+  });
+ 
+  // Wait for all database calls to finish
+  const results = await Promise.all(promises);
+  return results.filter(Boolean); // Remove null values if no records were found
+}
+
+
+const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
+  console.log(WFId, "stepsId999t");
+
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?`,
+        [WFId],
+        async (_tx, { rows }) => {
+          const rowData = rows.raw(); // Get all records
+
+          if (rowData.length > 0) {
+            const uuidNo = await generateUuiduuidv4();
+            const workFlowDetails = await Promise.all(
+              rowData.map(async (row) => ({
+                work_order_workflow_step_id: uuidNo,
+                sponsor_id: row.sponsor_id,
+                work_order_id: sono,
+                workflow_step_id: row.workflow_step_id,
+                workflow_id: row.workflow_id,
+                line_number: row.line_number,
+                work_order_workflow_id: WFUUID,
+                created_by: row.created_by,
+                modified_by: row.modified_by,
+                created_date: row.created_date,
+                modified_date: row.modified_date,
+                step_complete: row.step_complete,
+                uuid:uuidNo, // Ensure each entry gets a unique UUID
+                content_note: row.content_note,
+                step_icon_id: row.step_icon_id,
+                choice_result: row.choice_result,
+                attachment_id_list: row.attachment_id_list,
+              }))
+            );
+
+            console.log(workFlowDetails, "workFlowStepsDataDuplicateDetails");
+            resolve(workFlowDetails);
+          } else {
+            resolve([]); // Return an empty array if no records found
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+
+
 
 // export const CreateDuplicateAsyn = async data => {
 //   try {

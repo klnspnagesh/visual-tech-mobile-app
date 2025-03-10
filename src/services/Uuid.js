@@ -2,7 +2,7 @@ import {useState, useEffect, useRef} from 'react';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
 import { uuidv4 } from 'react-native-compressor';
-import { uuidv4 } from 'react-native-compressor';
+
 
 export const Uuid = () => {
   const [uuid, setUUid] = useState('');

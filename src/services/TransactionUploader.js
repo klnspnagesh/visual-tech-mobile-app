@@ -31,6 +31,7 @@ import {DeleteTransaction} from './NotesService';
 const processedTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
+  console.log('uploadTransactionscalledonlineoffline');
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);

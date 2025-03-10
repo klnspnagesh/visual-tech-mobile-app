@@ -101,10 +101,10 @@ const CreateEQHeader = ({
                 //   );
                 // }}
                 style={styles.rightSideViewStyle}>
-                <Image
+                {/* <Image
                   source={require('../../assets/Images/Cameraimg.png')}
                   style={styles.backbutton(iconSize)}
-                />
+                /> */}
               </TouchableOpacity>
             </View>
             <View style={styles.rightSideButton}>

@@ -79,6 +79,7 @@ let previousDate = new Date();
 let previousTime = new Date();
 
 const CreateWorkOrderUi = ({route, navigation}) => {
+  console.log(route, 'CreateWorkOrderUiroute999t');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
