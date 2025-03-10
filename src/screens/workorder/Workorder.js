@@ -525,7 +525,7 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
-        await fetchAndStoreDeviceDetails(workorder);
+        // await fetchAndStoreDeviceDetails(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);

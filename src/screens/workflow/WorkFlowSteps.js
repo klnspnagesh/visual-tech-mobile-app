@@ -2074,6 +2074,16 @@ const WorkFlowSteps = ({
           }
         });
       }
+      // Save the modified PDF
+      const updatedPdfBytes = await existingPdfDoc.save({
+        useObjectStreams: false,
+        defaultUpdateAppearances: true,
+      });
+
+      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
+
+      // Save the updated PDF back to the same path
+      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
       SubNavigation({
         to: 'PdfComView',
@@ -2086,17 +2096,6 @@ const WorkFlowSteps = ({
           workflow_id: workFlowId,
         },
       });
-      // Save the modified PDF
-      const updatedPdfBytes = await existingPdfDoc.save({
-        useObjectStreams: false,
-        defaultUpdateAppearances: true,
-      });
-
-      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-
-      // Save the updated PDF back to the same path
-      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
-
       // Open the updated PDF with the "Open with" dialog
       // await FileViewer.open(filePath);
     } catch (error) {
