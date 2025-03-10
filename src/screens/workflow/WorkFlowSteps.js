@@ -1959,7 +1959,7 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (!textObj || !field_values) return;
+    // if (!textObj || !field_values) return;
 
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
@@ -1971,14 +1971,14 @@ const WorkFlowSteps = ({
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
 
-    if (updatedText) {
+    // if (updatedText) {
       textObj.setText(updatedText); // Update the text field value
 
       // Ensure the text field remains editable
       textObj.enableEditing();
       // textObj.acroField.setFlag(1, false);
       // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
-    }
+    // }
   };
 
   const HandleUpdateCheckBox = useCallback(
