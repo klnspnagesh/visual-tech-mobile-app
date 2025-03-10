@@ -1094,10 +1094,10 @@
     deepmerge "^3.2.0"
     hoist-non-react-statics "^3.3.0"
 
-"@compdfkit_pdf_sdk/react_native@^2.3.0-beta.1":
-  version "2.3.0-beta.1"
-  resolved "https://registry.npmjs.org/@compdfkit_pdf_sdk/react_native/-/react_native-2.3.0-beta.1.tgz"
-  integrity sha512-iS/JzYQ3H7Ny6wGqdIkebBz9CKPGJwANTkebCDXJi5vTTTkFK4X6C1nQrQfgXprtgJXLmJuNtWZjqKylOtELuA==
+"@compdfkit_pdf_sdk/react_native@^2.2.2":
+  version "2.2.2"
+  resolved "https://registry.npmjs.org/@compdfkit_pdf_sdk/react_native/-/react_native-2.2.2.tgz"
+  integrity sha512-6gVRM811qWHV4nZImS1F/UIdQ83DlSFOGd4MwcFB+a1ZlOGjYYpEprY25TeXZUb8aDj/Rrf/D/4RKalYmU73fQ==
   dependencies:
     deprecated-react-native-prop-types "*"
 
@@ -4561,11 +4561,6 @@ fs.realpath@^1.0.0:
   version "1.0.0"
   resolved "https://registry.npmjs.org/fs.realpath/-/fs.realpath-1.0.0.tgz"
   integrity sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==
-
-fsevents@^2.3.2:
-  version "2.3.3"
-  resolved "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz"
-  integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
 function-bind@^1.1.2:
   version "1.1.2"

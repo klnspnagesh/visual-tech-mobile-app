@@ -132,7 +132,6 @@ const WoListAttachments = ({
     //   const lastWorkorder = await getUserFromStorageAsync('LastWorkorder');
     //   // This will always execute after the try/catch block
     //   if (woId === lastWorkorder) {
-
     //     EventRegister.emit('LASTWORKORDER', false);
     //     // Perform any additional actions needed for woId
     //   }

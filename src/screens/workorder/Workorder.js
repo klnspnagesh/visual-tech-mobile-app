@@ -471,7 +471,6 @@ const Workorder = ({navigation, route}) => {
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
-
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
     await saveLoginTimeStampAsync(
       formattedLoginDate,
@@ -516,7 +515,6 @@ const Workorder = ({navigation, route}) => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
-
         // const parseData = JSON.parse(res);
         // const item = parseData;
         let workorder = [];
@@ -544,41 +542,41 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  const originalWoDownLoadAttachments = async inputList => {
-    for (const input of inputList) {
-      try {
-        // const attachments = await downloadAttachmentsAsync(input);
-        // const conpanyId = await getUserFromStorageAsync('companyId');
+  // const originalWoDownLoadAttachments = async inputList => {
+  //   for (const input of inputList) {
+  //     try {
+  //       // const attachments = await downloadAttachmentsAsync(input);
+  //       // const conpanyId = await getUserFromStorageAsync('companyId');
 
-        for (const attachment of attachments) {
-          for (const operation of attachment) {
-            const localfileattachmentsthumbnail =
-              await storeLocalDeviceAttachments(
-                operation.filename,
-                operation.thumbnail_content,
-              );
-            const localfileattachmentsoriginal =
-              await storeLocalDeviceAttachments(
-                'original_' + operation.filename,
-                operation.content,
-              );
+  //       for (const attachment of attachments) {
+  //         for (const operation of attachment) {
+  //           const localfileattachmentsthumbnail =
+  //             await storeLocalDeviceAttachments(
+  //               operation.filename,
+  //               operation.thumbnail_content,
+  //             );
+  //           const localfileattachmentsoriginal =
+  //             await storeLocalDeviceAttachments(
+  //               'original_' + operation.filename,
+  //               operation.content,
+  //             );
 
-            const attachmentsUpload = await insertAttachment(
-              operation,
-              localfileattachmentsthumbnail,
-              localfileattachmentsoriginal,
-            );
-          }
-        }
-      } catch (error) {
-        console.error(
-          'downloadAttachmentsAsync::res',
-          'Error downloading attachment:',
-          error,
-        );
-      }
-    }
-  };
+  //           const attachmentsUpload = await insertAttachment(
+  //             operation,
+  //             localfileattachmentsthumbnail,
+  //             localfileattachmentsoriginal,
+  //           );
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error(
+  //         'downloadAttachmentsAsync::res',
+  //         'Error downloading attachment:',
+  //         error,
+  //       );
+  //     }
+  //   }
+  // };
 
   const getUTCDate = () => {
     const now = new Date();
