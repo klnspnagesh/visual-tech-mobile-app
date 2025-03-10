@@ -53,7 +53,7 @@
 
     "CREATE TABLE IF NOT EXISTS uuid(sponsor_id INTEGER,uuid_uuid VARCHAR(200), created_date TEXT, modified_date TEXT, created_by INTEGER, modified_by INTEGER,  reference_id INTEGER, reference_type INTEGER,interface_number VARCHAR(50),interface_sub_number VARCHAR(50),transaction_id INT,uuid_id VARCHAR(200))",
 
-    "CREATE TABLE IF NOT EXISTS assignment(assignment_id INTEGER PRIMARY KEY AUTOINCREMENT,sponsor_id INTEGER(15),work_order_id VARCHAR(200),status character varying(50),note VARCHAR(2000),scheduled TEXT,scheduled_time TEXT,transaction_id INTEGER,uuid_id VARCHAR(52),technician_code VARCHAR(10),interface_number VARCHAR(100),modified_by INTEGER)",
+    "CREATE TABLE IF NOT EXISTS assignment(assignment_id INTEGER PRIMARY KEY,sponsor_id INTEGER(15),work_order_id VARCHAR(200),status character varying(50),note VARCHAR(2000),scheduled TEXT,scheduled_time TEXT,transaction_id INTEGER,uuid_id VARCHAR(32),technician_code VARCHAR(10),interface_number VARCHAR(100),modified_by INTEGER)",
 
     "CREATE TABLE IF NOT EXISTS status(sponsor_id INTEGER,status_id INTEGER PRIMARY KEY,status character varying(250))",
 

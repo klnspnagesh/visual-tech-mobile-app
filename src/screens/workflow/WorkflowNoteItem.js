@@ -181,11 +181,18 @@ const WorkflowNoteItem = ({
 
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
+                {item?.modified_date ? (
+                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
+                    {moment(item?.modified_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
+                    - {moment(item?.modified_date).format(YEARMONTHDATE.HHMMA)}
+                  </Text>
+                ) : (
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}{' '}
                     - {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
-                </View>
+                )}
+                </View>            
 
                 {showDeleteIcon && (
                   <TouchableOpacity
@@ -306,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
     padding: 10,
-    backgroundColor: '#E9EBEC',
+    // backgroundColor: '#E9EBEC',
     width: '98%',
     borderRadius: 4,
   },

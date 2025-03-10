@@ -507,188 +507,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   });
 };
 
-// const updateDependcyEndPoints = async (clientUuid, serverId) => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name != 'work_order'`,
-//         [],
-//         async (_, {rows}) => {
-//           const data = await rows.raw();
-
-//           const updatePromises = []; // Store promises for updates
-//           for (let transData of data) {
-//             let requestUrl;
-//             let clientId = transData?.client_id;
-//             let transaction_data;
-
-//             if (transData?.table_name === 'equipment') {
-//               requestUrl = transData?.request_uri?.replace(
-//                 clientUuid,
-//                 serverId,
-//               );
-//               clientId = transData?.client_id;
-//               transaction_data = transData?.transaction_data;
-//               await updateWorkorderEquipmentWOID(serverId, clientUuid);
-//             } else if (transData?.table_name === 'Notes') {
-//               // requestUrl = transData?.request_uri,
-//               // ?.replace(`woId=${clientUuid}`, `woId=${serverId}`)
-//               // ?.replace(`referenceId=${clientUuid}`, `referenceId=${serverId}`);
-//               requestUrl = await transData?.request_uri.replace(
-//                 new RegExp(clientUuid, 'g'),
-//                 serverId,
-//               );
-//               clientId = transData?.client_id;
-//               transaction_data = transData?.transaction_data;
-//             } else if (transData?.table_name === 'tags') {
-//               let json = await JSON.parse(transData?.transaction_data);
-//               requestUrl = transData?.request_uri;
-//               if (
-//                 json?.work_order_id === clientUuid &&
-//                 json?.referenceId === clientUuid
-//               ) {
-//                 const UpdataedData = {
-//                     ...json,
-//                     work_order_id: serverId,
-//                     referenceId: serverId,
-//                 };
-//                 transaction_data = JSON.stringify(UpdataedData);
-//               }
-
-//               if (
-//                 json?.work_order_id === clientUuid &&
-//                 json?.referenceType === 30
-//               ) {
-//                 const UpdataedData = {
-//                   ...json,
-//                   work_order_id: serverId,
-//                 };
-//                 transaction_data = JSON.stringify(UpdataedData);
-//               }
-
-//               if (
-//                 json?.work_order_id === clientUuid &&
-//                 json?.referenceType === 11
-//               ) {
-//                 const updatedData = {
-//                   ...json,
-//                   work_order_id: serverId,
-//                 };
-
-//                 transaction_data = JSON.stringify(updatedData);
-//               }
-
-//               if (
-//                 json?.work_order_id === clientUuid &&
-//                 json?.referenceType === 101
-//               ) {
-//                 const updatedData = {
-//                   ...json,
-//                   work_order_id: serverId,
-//                 };
-//                 transaction_data = JSON.stringify(updatedData);
-//                 console.log(transaction_data,"qwerty9876543")
-//               }
-
-//             } else if (transData?.table_name === 'work_order_workflow') {
-//               const TransacData = await JSON.parse(transData?.transaction_data);
-//               clientId = transData?.client_id;
-//               requestUrl = transData?.request_uri;
-//               let UpdatedData;
-//               let UpDatedTransData;
-//               if (TransacData?.data?.workorder_id === clientUuid) {
-//                 UpdatedData = {
-//                   ...TransacData?.data,
-//                   workorder_id: serverId,
-//                 };
-//               }
-//               UpDatedTransData = {
-//                 ...TransacData,
-//                 data: UpdatedData,
-//               };
-//               transaction_data = JSON.stringify(UpDatedTransData);
-//             } else if (transData?.table_name === 'work_order_workflow_steps') {
-//               const TransacData = await JSON.parse(transData?.transaction_data);
-//               clientId = transData?.client_id;
-//               requestUrl = transData?.request_uri;
-//               let UpdatedData;
-//               let UpDatedTransData;
-//               if (TransacData?.data?.work_order_id === clientUuid) {
-//                 UpdatedData = {
-//                   ...TransacData?.data,
-//                   work_order_id: serverId,
-//                 };
-//               }
-//               UpDatedTransData = {
-//                 ...TransacData,
-//                 data: UpdatedData,
-//               };
-//               transaction_data = JSON.stringify(UpDatedTransData);
-//             } else if (transData?.table_name === 'attachment') {
-//               const TransacData = await JSON.parse(transData?.transaction_data);
-
-//               clientId = transData?.client_id;
-//               requestUrl = transData?.request_uri;
-//               let UpdatedData = Object.keys(TransacData).reduce((acc, key) => {
-//                 // Check if the value is a string and replace occurrences of clientUuid
-//                 if (typeof TransacData[key] === 'string') {
-//                   acc[key] = TransacData[key].replace(
-//                     new RegExp(clientUuid, 'g'),
-//                     serverId,
-//                   );
-//                 } else {
-//                   // If the value is not a string, keep it unchanged
-//                   acc[key] = TransacData[key];
-//                 }
-//                 return acc;
-//               }, {});
-
-//               transaction_data = JSON.stringify(UpdatedData);
-//             } else if (transData?.table_name === 'step complete') {
-//               const TransacData = await JSON.parse(transData?.transaction_data);
-//               clientId = transData?.client_id;
-//               requestUrl = transData?.request_uri;
-//               let UpdatedData;
-//               let UpDatedTransData;
-//               if (TransacData?.workorder_id === clientUuid) {
-//                 UpdatedData = {
-//                   ...TransacData,
-//                   workorder_id: serverId,
-//                 };
-//               }
-//               console.log(UpdatedData,"stepsiiirr999t")
-//               transaction_data = JSON.stringify(UpdatedData);
-//             } else {
-//               continue;
-//             }
-
-//             if (requestUrl) {
-//               updatePromises.push(
-//                 updatedTransactionListForDependentEndPoint(
-//                   requestUrl,
-//                   clientId,
-//                   transaction_data,
-//                 ),
-//               );
-//             }
-//           }
-
-//           try {
-//             // Wait for all update operations to complete
-//             await Promise.all(updatePromises);
-//             resolve(data);
-//           } catch (error) {
-//             reject(error);
-//           }
-//         },
-//         (_, error) => {
-//           reject(error);
-//         },
-//       );
-//     });
-//   });
-// };
-
 const updateDependcyEndPoints = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -2070,16 +1888,18 @@ const UpdateNotesForStepsInOffline = async () => {
       tx.executeSql(
         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
         [],
-        async (_, { rows }) => {
+        async (_, {rows}) => {
           try {
             const data = rows.raw();
 
             for (const transData of data) {
               try {
-                let { request_uri, client_id, transaction_data } = transData;
+                let {request_uri, client_id, transaction_data} = transData;
 
                 if (!request_uri) {
-                  console.warn(`Skipping record with missing request_uri for client_id: ${client_id}`);
+                  console.warn(
+                    `Skipping record with missing request_uri for client_id: ${client_id}`,
+                  );
                   continue;
                 }
 
@@ -2088,7 +1908,9 @@ const UpdateNotesForStepsInOffline = async () => {
                 const match = request_uri.match(regex);
 
                 if (!match) {
-                  console.warn(`No referenceId found in request_uri for client_id: ${client_id}`);
+                  console.warn(
+                    `No referenceId found in request_uri for client_id: ${client_id}`,
+                  );
                   continue;
                 }
 
@@ -2098,43 +1920,46 @@ const UpdateNotesForStepsInOffline = async () => {
                 const setpId = await getStepIdBasedOnReferenceId(referenceId);
 
                 if (!setpId?.[0]?.work_order_workflow_step_id) {
-                  console.warn(`No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`);
+                  console.warn(
+                    `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
+                  );
                   continue;
                 }
-
-                console.log(`Updating referenceId=${referenceId} to stepId=${setpId[0].work_order_workflow_step_id}`);
 
                 // Ensure request_uri is a string before replacing
                 const updatedRequestUrl = String(request_uri).replace(
                   /(referenceId=)[\w-]+/,
-                  `$1${setpId[0].work_order_workflow_step_id}`
+                  `$1${setpId[0].work_order_workflow_step_id}`,
                 );
 
-                console.log(`Updated request_uri: ${updatedRequestUrl}`);
-
                 // Call the update function
-                await UpdateNotesForStepsInOfflineTransaction(updatedRequestUrl, client_id);
+                await UpdateNotesForStepsInOfflineTransaction(
+                  updatedRequestUrl,
+                  client_id,
+                );
               } catch (innerError) {
-                console.error(`Error processing client_id: ${transData.client_id}`, innerError);
+                console.error(
+                  `Error processing client_id: ${transData.client_id}`,
+                  innerError,
+                );
                 continue; // Ensure other records still process
               }
             }
 
             resolve(data);
           } catch (error) {
-            console.error("Error executing transaction query", error);
+            console.error('Error executing transaction query', error);
             reject(error);
           }
         },
         (_, error) => {
-          console.error("SQL query execution failed", error);
+          console.error('SQL query execution failed', error);
           reject(error);
-        }
+        },
       );
     });
   });
 };
-
 
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,

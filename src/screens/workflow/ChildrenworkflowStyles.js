@@ -529,6 +529,8 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginBottom: 8,
+    marginTop: 8,
   },
   camMainView: {
     height: 27,
@@ -612,7 +614,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
   },
   addInpt: {
     borderWidth: 1,
-    borderColor: '#F9F5F5',
+    borderColor: Colors.TXTINPT,
     marginTop: 5,
     padding: 5,
     borderRadius: 8,
@@ -654,7 +656,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     // margin: 8,
     // backgroundColor: 'red',
     //justifyContent: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-evenly',
     // alignSelf: 'center',
     padding: 5,
     // marginHorizontal: -50,

@@ -34,7 +34,10 @@ import {
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {CreateDuplicateAsyn} from '../../../../services/CustomerService';
+import {
+  CreateDuplicateAsyn,
+  createOfflineDuplicateWorder,
+} from '../../../../services/CustomerService';
 import {
   DbWorkOrderDuplicate,
   insertEquipmentDuplicateWoCreate,
@@ -117,7 +120,8 @@ const DuplicateWoCreationModal = ({
     const stringArray = workflowIDs.map(number => String(Math.trunc(number)));
     setWoWf(stringArray);
 
-    const techIDs = selectedTech.map(item => item.technician_code);
+    // const techIDs = selectedTech.map(item => item.technician_code);
+    const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => Number(number));
 
     setTectUserId(tech);
@@ -184,6 +188,7 @@ const DuplicateWoCreationModal = ({
         uuid: uuidNo,
       };
       const network = await InternetConnectionCheck();
+
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
         if (responseData?.success) {
@@ -211,7 +216,6 @@ const DuplicateWoCreationModal = ({
             attachment: [],
             woObject: res.WorkOrderDetails,
           };
-
           if (respr) {
             handleDuplicateModal();
 
@@ -240,7 +244,57 @@ const DuplicateWoCreationModal = ({
           console.error('Failed to create duplicate work order', responseData);
         }
       } else {
-        console.warn('No network connection detected');
+        const responseData = await createOfflineDuplicateWorder(data);
+        if (responseData?.success) {
+          const newWoId =
+            responseData?.data?.WorkOrderData?.data?.work_order_id;
+          const newInterfaceNo =
+            responseData?.data?.WorkOrderData?.data?.interface_number;
+          // const duplicateRes = await workorderListAsync(newWoId);
+
+          // const parsedRes = duplicateRes;
+
+          // const respr = await insertOrReplaceBulkObjects(parsedRes.data);
+
+          const res = {
+            WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
+          };
+
+          const workOrderDetails = {
+            sono: newWoId,
+            interfacenumber: newInterfaceNo,
+            custNo: customerId,
+            customerName: 'YOSHINO AMERICA CORP PVT LTD US',
+            customerDesc: '',
+            jobStatus: 'To Do',
+            attachment: [],
+            woObject: res.WorkOrderDetails,
+          };
+          handleDuplicateModal();
+
+          //  onPress={() => {
+          SubNavigation({
+            to: 'CreateWorkOrderUi',
+            params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
+            navigation: navigation,
+          });
+          // }}
+          // SubNavigation({
+          //   to: TOP_TABS_NAVIGATION,
+          //   screen: Strings.DETAILS,
+          //   params: {
+          //     sono: newWoId,
+          //     interfacenumber: newWoId,
+          //     custNo: customerId,
+          //     customerName: customerDetails.name,
+          //     customerDesc: totalItem.description,
+          //     jobStatus: 'To Do',
+          //   },
+          //   navigation: navigation,
+          // });
+        } else {
+          console.error('Failed to create duplicate work order', responseData);
+        }
       }
     } catch (error) {
       console.error('Error in handleConform:', error);
@@ -651,7 +705,7 @@ const DuplicateWoCreationModal = ({
                             style={{
                               // marginTop: 5,
                               marginLeft: 8,
-                            }}>{`${item.first_name} ${item.last_name}`}</Text>
+                            }}>{`${item.name}`}</Text>
                         </View>
                       </View>
                     );

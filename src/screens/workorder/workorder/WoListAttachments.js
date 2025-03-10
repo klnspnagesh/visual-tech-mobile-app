@@ -26,6 +26,8 @@ import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import {EventRegister} from 'react-native-event-listeners';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const WoListAttachments = ({
   data,
@@ -35,6 +37,7 @@ const WoListAttachments = ({
   attachmentList,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -52,6 +55,13 @@ const WoListAttachments = ({
     //   // }
     // } else {
     if (attachmentList?.length > 0) {
+      const res = {
+        success: true,
+        data: attachmentList,
+        reason: '',
+      };
+      setwolistImages(res);
+    } else if (!isConnected) {
       const res = {
         success: true,
         data: attachmentList,
@@ -92,14 +102,13 @@ const WoListAttachments = ({
               : attachment;
           });
 
-          originalWoDownLoadAttachments(updatedAttachments);
+          originalWoDownLoadAttachments(updatedAttachments, woId);
         } catch (bgError) {}
       })();
     } catch (error) {}
   };
 
-  // Function to handle background processing of attachments
-  const originalWoDownLoadAttachments = async inputList => {
+  const originalWoDownLoadAttachments = async (inputList, woId) => {
     try {
       for (const attachment of inputList) {
         const localFileThumbnail = await storeLocalDeviceAttachments(
@@ -119,7 +128,17 @@ const WoListAttachments = ({
         );
       }
     } catch (error) {}
+    // finally {
+    //   const lastWorkorder = await getUserFromStorageAsync('LastWorkorder');
+    //   // This will always execute after the try/catch block
+    //   if (woId === lastWorkorder) {
+
+    //     EventRegister.emit('LASTWORKORDER', false);
+    //     // Perform any additional actions needed for woId
+    //   }
+    // }
   };
+
   const getAttachementsFromLocalDB = work_order_id => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {

@@ -1,4 +1,11 @@
-import {FlatList, View, ToastAndroid, Alert, KeyboardAvoidingView, Platform} from 'react-native';
+import {
+  FlatList,
+  View,
+  ToastAndroid,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -38,7 +45,6 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
-// import {Importance} from 'react-native-push-notification';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
@@ -59,60 +65,57 @@ const ChatScreen = ({route, navigation}) => {
   const getMessages = useCallback(async () => {
     try {
       const {chatId} = route.params;
-    setLoading(true);
-    const user = await getUserFromStorageAsync(EMP_NAME);
-    setUserId(user);
-    const res = await getContactsAsync();
-    
+      setLoading(true);
+      const user = await getUserFromStorageAsync(EMP_NAME);
+      setUserId(user);
+      const res = await getContactsAsync();
 
-    const deviceDetailsList = await getDeviceDetailsList();
-    const technicianList = res.filter(
-      item => item.name !== user && item.id !== 'EswarT',
-    );
-
-    const lastDeviceDetailsByTechnician = {};
-    deviceDetailsList.forEach(device => {
-      const matchingTechnician = technicianList.find(
-        tech => tech.id === device.technician_code,
+      const deviceDetailsList = await getDeviceDetailsList();
+      const technicianList = res.filter(
+        item => item.name !== user && item.id !== 'EswarT',
       );
-      if (matchingTechnician) {
-        const deviceWithTechnician = {
-          ...device,
-          avatar: matchingTechnician.avatar,
-          name: matchingTechnician.name,
-          email: matchingTechnician.email,
-        };
-        lastDeviceDetailsByTechnician[device.technician_code] =
-          deviceWithTechnician;
+
+      const lastDeviceDetailsByTechnician = {};
+      deviceDetailsList.forEach(device => {
+        const matchingTechnician = technicianList.find(
+          tech => tech.id === device.technician_code,
+        );
+        if (matchingTechnician) {
+          const deviceWithTechnician = {
+            ...device,
+            avatar: matchingTechnician.avatar,
+            name: matchingTechnician.name,
+            email: matchingTechnician.email,
+          };
+          lastDeviceDetailsByTechnician[device.technician_code] =
+            deviceWithTechnician;
+        }
+      });
+      console.info(lastDeviceDetailsByTechnician, 'kfksdjflksjdklf');
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversation = await client.getConversationBySid(chatId);
+      await getParticipantDeviceIDs(
+        conversation,
+        lastDeviceDetailsByTechnician,
+        user,
+      );
+      setConversationId(conversation);
+      const messagesCount = await conversation.getMessagesCount();
+      if (messagesCount === 0) {
+        setLoading(false);
+        setMessagesArr([]);
+      } else {
+        const messagesList = await conversation.getMessages(messagesCount);
+
+        setMessagesArr(messagesList.items);
+        setDupMsgArr(messagesList.items);
+        setLoading(false);
       }
-    });
-    console.info(lastDeviceDetailsByTechnician,'kfksdjflksjdklf')
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    const client = TwilioClient(Ttoken);
-    const conversation = await client.getConversationBySid(chatId);
-    await getParticipantDeviceIDs(
-      conversation,
-      lastDeviceDetailsByTechnician,
-      user,
-    );
-    setConversationId(conversation);
-    const messagesCount = await conversation.getMessagesCount();
-    if (messagesCount === 0) {
-      setLoading(false);
-      setMessagesArr([]);
-    } else {
-      const messagesList = await conversation.getMessages(messagesCount);
-
-      setMessagesArr(messagesList.items);
-      setDupMsgArr(messagesList.items);
-      setLoading(false);
-    }
-
     } catch (error) {
-      setLoading(false)
-      console.log(error,'errroororo');
+      setLoading(false);
+      console.log(error, 'errroororo');
     }
-    
   }, [route.params]);
 
   const TwilioClient = Ttoken => {
@@ -150,31 +153,30 @@ const ChatScreen = ({route, navigation}) => {
         ToastAndroid.SHORT,
         ToastAndroid.CENTER,
       );
-    } 
-    else {
+    } else {
       try {
-      setMsgLoading(true);
-      const body = {
-        "message":{
-          token:participantsDeviceIds[0],
-        notification: {
-          title: userId,
-          body: message,
-        },
-        data: {
-          type: CHATSCREEN,
-          sender: userId,
-          conversationId: conversationId.sid,
-        },
-      }};
+        setMsgLoading(true);
+        const body = {
+          message: {
+            token: participantsDeviceIds[0],
+            notification: {
+              title: userId,
+              body: message,
+            },
+            data: {
+              type: CHATSCREEN,
+              sender: userId,
+              conversationId: conversationId.sid,
+            },
+          },
+        };
         const res = await pushnotifcationasync(body);
         if (res?.error) {
           // conversationId.sendMessage(message);
-          Alert.alert(res?.error?.message)
+          Alert.alert(res?.error?.message);
           setMessage('');
-          setMsgLoading(false);           
-        }
-        else{
+          setMsgLoading(false);
+        } else {
           {
             conversationId.sendMessage(message);
             setMessage('');
@@ -306,56 +308,60 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
       />
       <View style={ChatScreenStyle.BorderLine} />
-      <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
-      {!loading ? (
-        <View style={ChatScreenStyle.flatListView}>
-          <FlatList
-            ref={FlatListRef}
-            data={messagesArr}
-            onContentSizeChange={() =>
-              messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
-            }
-            onLayout={() =>
-              messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
-            }
-            keyExtractor={item => item.sid}
-            renderItem={({item}) => <MessageBox item={item} userId={userId} />}
+      <KeyboardAvoidingView
+        style={{flex: 1, justifyContent: 'center'}}
+        behavior={Platform.OS === 'ios' ? 'padding' : null}>
+        {!loading ? (
+          <View style={ChatScreenStyle.flatListView}>
+            <FlatList
+              ref={FlatListRef}
+              data={messagesArr}
+              onContentSizeChange={() =>
+                messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
+              }
+              onLayout={() =>
+                messagesArr.length > 0 && FlatListRef.current.scrollToEnd()
+              }
+              keyExtractor={item => item.sid}
+              renderItem={({item}) => (
+                <MessageBox item={item} userId={userId} />
+              )}
+            />
+          </View>
+        ) : (
+          <Loader />
+        )}
+        <View style={ChatScreenStyle.footerView}>
+          {!attachLoading ? (
+            <CustomButton
+              btnStyle={ChatScreenStyle.attachButtonView}
+              imageUrl={require('../../../../assets/Images/Attach.png')}
+              imageStyle={ChatScreenStyle.attachImage}
+              onClick={attachmentFun}
+            />
+          ) : (
+            <AttachLoader />
+          )}
+          <CustomTextInput
+            placeholder={ChatScreen_Values.Type_Message}
+            style={ChatScreenStyle.textInputView}
+            placeholderTextColor={Colors.black}
+            inputStyle={ChatScreenStyle.textInput}
+            value={message}
+            onChangeText={text => setMessage(text)}
           />
+          {!msgLoading ? (
+            <CustomButton
+              btnStyle={ChatScreenStyle.sendButtonView}
+              imageUrl={require('../../../../assets/Images/Send_main.png')}
+              imageStyle={ChatScreenStyle.sendImage}
+              onClick={onSend}
+              msgLoading={msgLoading}
+            />
+          ) : (
+            <MessageLoader />
+          )}
         </View>
-      ) : (
-        <Loader />
-      )}
-      <View style={ChatScreenStyle.footerView}>
-        {!attachLoading ? (
-          <CustomButton
-            btnStyle={ChatScreenStyle.attachButtonView}
-            imageUrl={require('../../../../assets/Images/Attach.png')}
-            imageStyle={ChatScreenStyle.attachImage}
-            onClick={attachmentFun}
-          />
-        ) : (
-          <AttachLoader />
-        )}
-        <CustomTextInput
-          placeholder={ChatScreen_Values.Type_Message}
-          style={ChatScreenStyle.textInputView}
-          placeholderTextColor={Colors.black}
-          inputStyle={ChatScreenStyle.textInput}
-          value={message}
-          onChangeText={text => setMessage(text)}
-        />
-        {!msgLoading ? (
-          <CustomButton
-            btnStyle={ChatScreenStyle.sendButtonView}
-            imageUrl={require('../../../../assets/Images/Send_main.png')}
-            imageStyle={ChatScreenStyle.sendImage}
-            onClick={onSend}
-            msgLoading={msgLoading}
-          />
-        ) : (
-          <MessageLoader />
-        )}
-      </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

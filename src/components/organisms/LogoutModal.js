@@ -36,6 +36,7 @@ import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import io from 'socket.io-client';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -55,44 +56,74 @@ const LogoutModal = ({
     handleClearPassword,
   } = state;
 
-  const clearAsyncStorage = async () => {
-    try {
-      await AsyncStorage.clear();
-    } catch (e) {
-      // handle error
-    }
-  };
+  // const logoutFun = async () => {
+  //   // await removeUserFromStorageAsync('DownloadCount');
+  //   await removeUserFromStorageAsync(Strings.EWWWDATE);
+  //   await removeUserFromStorageAsync(Strings.LASTDATE);
+  //   await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+
+  //   if (hasPin && usePasswordLogin) {
+  //     SubNavigation({
+  //       to: ENTERPASSCODE,
+  //       params: '',
+  //       navigation: navigation,
+  //     });
+  //     handleCloseLogoutModal();
+  //     handleHideResetPin();
+  //   } else {
+  //     db.transaction(tx => {
+  //       dropqueries.forEach(query => {
+  //         tx.executeSql(query, [], (_, resultSet) => {});
+  //       });
+  //     });
+  //     LogoutNavigation({
+  //       to: Strings.AUTHPAGE,
+  //       params: '',
+  //       navigation: navigation,
+  //     });
+  //     handleCloseLogoutModal();
+  //   }
+  // };
 
   const logoutFun = async () => {
-    // await removeUserFromStorageAsync('DownloadCount');
-    await removeUserFromStorageAsync(Strings.EWWWDATE);
-    await removeUserFromStorageAsync(Strings.LASTDATE);
-    await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+    try {
+      // Delete the socket connection before logging out
+      // await deleteSocketConnection();
 
-    if (hasPin && usePasswordLogin) {
-      console.log('ENTERPASSCODE');
-      handleCloseLogoutModal();
-      ModalVisible();
-      SubNavigation({
-        to: ENTERPASSCODE,
-        params: '',
-        navigation: navigation,
-      });
-      handleHideResetPin();
-    } else {
-      db.transaction(tx => {
-        dropqueries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {});
+      // Remove async storage data
+      await removeUserFromStorageAsync(Strings.EWWWDATE);
+      await removeUserFromStorageAsync(Strings.LASTDATE);
+      await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+
+      if (hasPin && usePasswordLogin) {
+        SubNavigation({
+          to: ENTERPASSCODE,
+          params: '',
+          navigation: navigation,
         });
-      });
-      console.log('AUTHPAGE');
-      handleCloseLogoutModal();
-      ModalVisible();
-      LogoutNavigation({
-        to: Strings.AUTHPAGE,
-        params: '',
-        navigation: navigation,
-      });
+        handleCloseLogoutModal();
+        handleHideResetPin();
+      } else {
+        db.transaction(tx => {
+          dropqueries.forEach(query => {
+            tx.executeSql(query, [], (_, resultSet) => {
+              console.log('Query executed:', resultSet);
+            });
+          });
+        });
+
+        // Ensure navigation happens after cleanup
+        setTimeout(() => {
+          LogoutNavigation({
+            to: Strings.AUTHPAGE,
+            params: '',
+            navigation: navigation,
+          });
+          handleCloseLogoutModal();
+        }, 500);
+      }
+    } catch (error) {
+      console.error('Logout failed:', error);
     }
   };
 
@@ -105,62 +136,62 @@ const LogoutModal = ({
   };
 
   return (
-      <Modal
-        animationType="fade"
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}>
-        <TouchableOpacity
-          onPress={closeModalAndNavigateBack}
-          style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
-                <View>
-                  <CustomText
-                    txtStyle={styles.headertextLogout(fontSize)}
-                    text={Strings.LOGOUT}
-                  />
-                </View>
-
-                <View style={styles.logoutView}>
-                  <CustomText
-                    txtStyle={styles.SubtitleLogout(fontSize)}
-                    text={Strings.SUBTITLELOGOUT}
-                  />
-                </View>
-
-                <View style={styles.ConformCancelMainView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleCloseLogoutModal();
-                    }}
-                    style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CANCEL}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      logoutFun();
-                      handleShowResetPin();
-                      saveUserInLocalStorageAsync(
-                        true,
-                        Strings.USE_PASSCODE_LOGIN,
-                      );
-                    }}
-                    style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CONFIRM}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+    <Modal
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+      propagateSwipe={true}
+      visible={handleModal}>
+      <TouchableOpacity
+        onPress={closeModalAndNavigateBack}
+        style={styles.modalfirst}>
+        <View style={styles.centeredView}>
+          <TouchableWithoutFeedback style={styles.pswdmodalView}>
+            <View style={styles.pswdmodalView}>
+              <View>
+                <CustomText
+                  txtStyle={styles.headertextLogout(fontSize)}
+                  text={Strings.LOGOUT}
+                />
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+
+              <View style={styles.logoutView}>
+                <CustomText
+                  txtStyle={styles.SubtitleLogout(fontSize)}
+                  text={Strings.SUBTITLELOGOUT}
+                />
+              </View>
+
+              <View style={styles.ConformCancelMainView}>
+                <TouchableOpacity
+                  onPress={() => {
+                    handleCloseLogoutModal();
+                  }}
+                  style={styles.CancelView}>
+                  <Text style={styles.ConformCancelText(fontSize)}>
+                    {Strings.CANCEL}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    logoutFun();
+                    handleShowResetPin();
+                    saveUserInLocalStorageAsync(
+                      true,
+                      Strings.USE_PASSCODE_LOGIN,
+                    );
+                  }}
+                  style={styles.ConformView}>
+                  <Text style={styles.ConformCancelText(fontSize)}>
+                    {Strings.CONFIRM}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableOpacity>
+    </Modal>
   );
 };
 
