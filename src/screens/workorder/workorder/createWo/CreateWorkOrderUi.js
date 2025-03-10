@@ -192,6 +192,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
+  console.log(workOrderData, 'workOrderData999test');
+
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
     ContextData.handleContactModal();

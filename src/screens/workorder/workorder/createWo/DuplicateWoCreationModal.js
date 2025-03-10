@@ -34,7 +34,7 @@ import {
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {CreateDuplicateAsyn, createOfflineDuplicateWorder} from '../../../../services/CustomerService';
+import {CreateDuplicateAsyn, createOfflineDuplicateWorder, insertWorkoredrDataDuplicate} from '../../../../services/CustomerService';
 import {
   DbWorkOrderDuplicate,
   insertEquipmentDuplicateWoCreate,
@@ -184,7 +184,7 @@ const DuplicateWoCreationModal = ({
       console.log(data,"handleConformDuplicateD")
 
       const network = await InternetConnectionCheck();
-      console.log('handleConform999t', data)
+      console.log('handleConform999t', data);
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
         if (responseData?.success) {
@@ -246,7 +246,8 @@ const DuplicateWoCreationModal = ({
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
-        console.log(responseData, 'responseData999t');
+        const insertIntoTable = await insertWorkoredrDataDuplicate(responseData?.data?.WorkOrderData?.data);
+        console.log(insertIntoTable, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;
