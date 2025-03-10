@@ -105,7 +105,12 @@ import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
-import {generateUuidGlobal, generateUuiduuidv4, useUuid, Uuid} from '../../services/Uuid';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+  Uuid,
+} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -325,8 +330,8 @@ const WorkFlowSteps = ({
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
         item.step_complete = 1;
       }
-      const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+      const result = areAllCompeted(it);
+      updateSoftCheck(result);
 
       if (res.success) {
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
@@ -1058,7 +1063,6 @@ const WorkFlowSteps = ({
                         'dropdown',
                       );
 
-                      // console.log(updatedText, 'updatedTextchecked');
                       // let choicesconditiions = {
                       //   work_order_workflow_step_id:
                       //     woStep.work_order_workflow_step_id,
@@ -1214,24 +1218,24 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
 
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      const dataFlag = checkStepRules({
-        item: item,
-        flag: true,
-        replaceWorkflowStep: replaceWorkflowStep,
-        it: it,
-        autoCheck: true,
-        areAllCompeted
-      });
-   
-      if (dataFlag) {
-        const uuidNo = await generateUuidGlobal();
-        updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        item.step_complete = 1;
-      }
-      const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    // const uuidNo = await generateUuidGlobal();
+    // updateStepComplete(item?.workorder_step_id, false, uuidNo);
+    const dataFlag = checkStepRules({
+      item: item,
+      flag: true,
+      replaceWorkflowStep: replaceWorkflowStep,
+      it: it,
+      autoCheck: true,
+      areAllCompeted,
+    });
+
+    if (dataFlag) {
+      const uuidNo = await generateUuidGlobal();
+      updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      item.step_complete = 1;
+    }
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
 
     //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
@@ -1245,7 +1249,7 @@ const WorkFlowSteps = ({
     //   companyId,
     // );
     await PostAttachMediaAsync(inpObj);
-  }
+  };
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
@@ -1294,15 +1298,15 @@ const WorkFlowSteps = ({
     ) {
       // const uuidNo = await generateUuidGlobal();
       // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        try {
-          const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-        } catch (error) {
-          console.error('Error in updateStepComplete:', error);
-        }
+      try {
+        const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+        await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      } catch (error) {
+        console.error('Error in updateStepComplete:', error);
+      }
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
+    const result = areAllCompeted(it);
     updateSoftCheck(result);
     item.resallowAttachment = true;
     setContentState(true);
@@ -1368,8 +1372,8 @@ const WorkFlowSteps = ({
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
-      const uuidNo = await generateUuidGlobal();
-      addinputFunction(item, text, extra, uuidNo);
+    const uuidNo = await generateUuidGlobal();
+    addinputFunction(item, text, extra, uuidNo);
   };
 
   const refreshnewEquipment = equipment => {
@@ -1460,56 +1464,53 @@ const WorkFlowSteps = ({
             },
           );
         });
-        const NonReq =  NonRequiredStepRules(item)
+        const NonReq = NonRequiredStepRules(item);
 
-          if (NonReq) {
-            const uuidNo = await generateUuiduuidv4();
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            // setTimeout(async () => {
-            //   try {
-            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            //     await updateStepComplete(
-            //       item?.workorder_step_id,
-            //       false,
-            //       uuidNo,
-            //     );
-            //   } catch (error) {
-            //     console.error('Error in updateStepComplete:', error);
-            //   }
-            // }, 2000);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-          } else {
-            const uuidNo = await generateUuiduuidv4();
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            // setTimeout(async () => {
-            //   try {
-            //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-            //     await updateStepComplete(
-            //       item?.workorder_step_id,
-            //       false,
-            //       uuidNo,
-            //     );
-            //   } catch (error) {
-            //     console.error('Error in updateStepComplete:', error);
-            //   }
-            // }, 2000);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-          }
+        if (NonReq) {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+        } else {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          // setTimeout(async () => {
+          //   try {
+          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+          //     await updateStepComplete(
+          //       item?.workorder_step_id,
+          //       false,
+          //       uuidNo,
+          //     );
+          //   } catch (error) {
+          //     console.error('Error in updateStepComplete:', error);
+          //   }
+          // }, 2000);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+        }
 
-          let hasTriggered = false;
+        let hasTriggered = false;
 
-          
-          const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
-          
-          if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-            const result = areAllCompeted(it);
-            updateSoftCheck(result); 
-            hasTriggered = true; 
-          }
-          
-        
+        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          const result = areAllCompeted(it);
+          updateSoftCheck(result);
+          hasTriggered = true;
+        }
       });
     } catch (error) {}
   };
@@ -1591,19 +1592,19 @@ const WorkFlowSteps = ({
 
     if (item?.step_required === true) {
       const uuidNo = await generateUuiduuidv4();
-updateStepComplete(item?.workorder_step_id, true, uuidNo);
-// setTimeout(async () => {
-//   try {
-//     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-//     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-//   } catch (error) {
-//     console.error('Error in updateStepComplete:', error);
-//   }
-// }, 2000);
+      updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      // setTimeout(async () => {
+      //   try {
+      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
+      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+      //   } catch (error) {
+      //     console.error('Error in updateStepComplete:', error);
+      //   }
+      // }, 2000);
       item.step_complete = 0;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
@@ -1643,8 +1644,8 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
 
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
   };
   //   noteId,
   //   reference_id,
@@ -1697,8 +1698,8 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
       // }, 2000);
       item.step_complete = 1;
     }
-    const result =   areAllCompeted(it);
-              updateSoftCheck(result);
+    const result = areAllCompeted(it);
+    updateSoftCheck(result);
     // await addNoteByIdsInLocal(res);
   };
 
@@ -1712,6 +1713,10 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
+  }, [item?.notes?.workorder_workflow_step_notes]);
 
   function getShorterForm(inputField, unit) {
     if (
@@ -2073,7 +2078,6 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
           }
         });
       }
-
       // Save the modified PDF
       const updatedPdfBytes = await existingPdfDoc.save({
         useObjectStreams: false,
@@ -2085,8 +2089,19 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
+      SubNavigation({
+        to: 'PdfComView',
+        navigation: navigation,
+        params: {
+          filePath: filePath,
+          workorder: sono,
+          workflow_step_id: stepId,
+          workorder_workflow: woworkflowId,
+          workflow_id: workFlowId,
+        },
+      });
       // Open the updated PDF with the "Open with" dialog
-      await FileViewer.open(filePath);
+      // await FileViewer.open(filePath);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -4178,111 +4193,11 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
               </View>
             )}
 
-       {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={workOrderAttachments}>
-                  <WorkFlowAttachments
-                    key={workOrderAttachments}
-                    media={workOrderAttachments}
-                    route={route}
-                    // data={imageget}
-                    showPdfFun={showPdfFun}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && workOrderAttachments.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(workOrderAttachments.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle(iconSize)}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-            {localdbnotes?.length > 0 && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Notes :
-                </Text>
-              </View>
-            )}
-
-            {localdbnotes?.length > 0 ? (
-              <View>
-                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
-                <View>
-                  <FlatList
-                    data={localdbnotes}
-                    extraData={localdbnotes}
-                    keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
-                      <WorkflowNoteItem
-                        item={item}
-                        // params={route.params}
-                        action={false}
-                        refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
-                        id={userId}
-                        when={del => {}}
-                        isDetailsNotes={true}
-                        handleDetailsSelectedNoteId={() => {}}
-                        numberOfLinesTwo={true}
-                        removeNoteForStep={removeNoteForStep}
-                        editNoteForStepSoftReload={editNoteForStepSoftReload}
-                        sono={sono}
-                        isEdited={true}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                Content :
+              </Text>
+            </View>
 
             {loading ? (
               <TouchableOpacity>
@@ -4342,6 +4257,103 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                 </View>
               </TouchableOpacity>
             )}
+
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
+
+            {localdbnotes?.length > 0 ? (
+              <View>
+                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
+                <View>
+                  <FlatList
+                    data={localdbnotes}
+                    extraData={localdbnotes}
+                    keyExtractor={localdbnotes.id}
+                    initialNumToRender={localdbnotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      // <StepNotes
+                      //   item={item}
+                      //   params={route.params}
+                      //   action={false}
+                      //   // selectedNoteId={selectedNoteId2}
+                      // />
+                      <WorkflowNoteItem
+                        item={item}
+                        // params={route.params}
+                        action={false}
+                        refresh={isFocused}
+                        selectedNoteId={selectedNoteId2}
+                        id={userId}
+                        when={del => {}}
+                        isDetailsNotes={true}
+                        handleDetailsSelectedNoteId={() => {}}
+                        numberOfLinesTwo={true}
+                        removeNoteForStep={removeNoteForStep}
+                        editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
+                      />
+                    )}
+                  />
+                </View>
+              </View>
+            ) : (
+              ''
+            )}
+
+            <ScrollView>
+              <View style={WorkFlowStyles.attachmentView}>
+                <View key={workOrderAttachments}>
+                  <WorkFlowAttachments
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
+                    route={route}
+                    // data={imageget}
+                    showPdfFun={showPdfFun}
+                  />
+                </View>
+              </View>
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
+                <View style={Workorderstyles.mainexpandimagetagView}>
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
+                    (chunk, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={Workorderstyles.secondimgExpanded}>
+                        {chunk.map(it => (
+                          <View style={Workorderstyles.specificImg} key={it.ID}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(it)}>
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={Workorderstyles.imageStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    ),
+                  )}
+                  {imageViewExpanded === true && (
+                    <TouchableOpacity
+                      onPress={() => setimageViewExpanded(false)}>
+                      <Icon
+                        name={IconNames.CHEVRONUPOUTLINE}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={Colors.black2}
+                        style={Workorderstyles.imgLstIcon}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+            </ScrollView>
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View
@@ -5780,8 +5792,11 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
                       disabled={
-                        checkChildrenStepRules(item).length === 0 && 
-                        checkStepRules({ item: item, isConnected: isConnected }) === true
+                        checkChildrenStepRules(item).length === 0 &&
+                        checkStepRules({
+                          item: item,
+                          isConnected: isConnected,
+                        }) === true
                       }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
@@ -5823,11 +5838,11 @@ updateStepComplete(item?.workorder_step_id, true, uuidNo);
                 </View>
               )}
 
-              <View>
+              {/* <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                   Content :
                 </Text>
-              </View>
+              </View> */}
               {/* <TouchableOpacity onPress={handleAttachModal}>
                 <View style={styles.attachContentMain}>
                   <View style={styles.attachContentSub}>

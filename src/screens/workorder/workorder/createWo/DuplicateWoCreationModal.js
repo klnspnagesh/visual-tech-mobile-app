@@ -117,7 +117,8 @@ const DuplicateWoCreationModal = ({
     const stringArray = workflowIDs.map(number => String(number));
     setWoWf(stringArray);
 
-    const techIDs = selectedTech.map(item => item.technician_code);
+    // const techIDs = selectedTech.map(item => item.technician_code);
+    const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => Number(number));
 
     setTectUserId(tech);
@@ -711,7 +712,7 @@ const DuplicateWoCreationModal = ({
                             style={{
                               // marginTop: 5,
                               marginLeft: 8,
-                            }}>{`${item.first_name} ${item.last_name}`}</Text>
+                            }}>{`${item.name}`}</Text>
                         </View>
                       </View>
                     );

@@ -38,7 +38,6 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
-import {Importance} from 'react-native-push-notification';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 

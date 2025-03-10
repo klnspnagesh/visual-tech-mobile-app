@@ -52,6 +52,13 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdown';
+import RNFS from 'react-native-fs';
+import {
+  GoogleGenerativeAI,
+  HarmCategory,
+  HarmBlockThreshold,
+} from '@google/generative-ai';
+import DocumentScanner from 'react-native-document-scanner-plugin';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -611,6 +618,242 @@ const EquipementUI = ({
 
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
+
+  /*START OCR IMPLEMENTATION */
+
+  const [scannedImage, setScannedImage] = useState();
+  React.useEffect(() => {
+    const processScanner = async () => {
+      try {
+        const {scannedImages} = await DocumentScanner.scanDocument();
+
+        // let scannedImages=["asfasdf","dsfadfasdfas"]
+        if (
+          scannedImages &&
+          scannedImages.length > 0 &&
+          typeof scannedImages[0] === 'string'
+        ) {
+          const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
+          await RNFS.unlink(scannedImages[0]);
+          openCamera = false;
+          await recognizeText(base64Image, scannedImages[0]);
+        } else {
+          Alert.alert('No documents found');
+        }
+      } catch (error) {
+        console.error('Scanner Error:', error);
+        Alert.alert('Scanner Error', error.message || 'ERROR.');
+      } finally {
+        openCamera = false;
+      }
+    };
+
+    if (openCamera) {
+      processScanner();
+    }
+  }, [openCamera]);
+  const recognizeText = async (base64Image, uri) => {
+    try {
+      const serialNumberRegex =
+        /\b(?:S\/N|SERIAL\s*(?:NO\.?|NUMBER|#)?|SERIAL\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+      const modelRegex =
+        /\b(?:MODEL|MODEL\s*NO\.?|MODEL\s*NUMBER|MOD\.?\s*NO\.?|M\/N)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+      const locationRegex =
+        /\b(?:Location|LOC|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
+      //     const serialNumberRegex =
+      // /(?:\bSerial(?:\s*(?:No\.?|Number)?)|S\/N|Serial\s*#|SER\s*NO\.?|SERIAL\s*ID|SN\s*[:\-]?|S\s*[-:]?\s?(?![A-Z]))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+
+      // const modelRegex = /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|MOD\.?NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.|T))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
+      const safetySettings = [
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        // { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
+      ];
+      const genAI = new GoogleGenerativeAI(
+        'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
+      );
+      const generativeModel = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        safetySettings: safetySettings,
+      });
+
+      try {
+        const imageData = {
+          inlineData: {
+            data: base64Image,
+            mimeType: 'image/jpg',
+          },
+        };
+
+        // const prompt =
+        //   'Inspect the equipment label plate to extract the features and specifications. ' +
+        //   'Provide the extracted information for each identified feature or specification ' +
+        //   'in an json array of objects with the key value pairs.  Only return a valid json response ' +
+        //   'without code block markers';
+        const prompt =
+          'Extract the following details from the equipment label plate: **Model Number, Serial Number, Location, and Manufacturer**. ' +
+          'The **Location** refers to any mention of where the equipment is installed, stored, or used (e.g., city, state, facility name, or address). ' +
+          'The **Manufacturer** refers to the company that produced the equipment. ' +
+          'Return the extracted information as a **valid JSON object** with these exact keys: ' +
+          '{"Model Number": "<value>", "Serial Number": "<value>", "Location": "<value>", "Manufacturer": "<value>"}. ' +
+          'If any value is missing, attempt to infer it from nearby text. If still not found, set it as "". ' +
+          'Do not include any extra text, explanations, or code block markers.';
+
+        const result = await generativeModel.generateContent([
+          prompt,
+          imageData,
+        ]);
+
+        const resultJsonString = await result.response.text();
+        const cleanedJsonString = resultJsonString
+          .trim()
+          .replace(/^```json|```$/g, '');
+        // const resultObject = JSON.parse(cleanedJsonString);
+        const resultObject = JSON.parse(cleanedJsonString);
+
+        Object.entries(resultObject).forEach(([key, value]) => {
+          if (modelRegex.test(key)) {
+            setEquipModel(value);
+            setModel(value);
+          }
+
+          if (serialNumberRegex.test(key)) {
+            setEquipSeqNo(value);
+            setSerial(value);
+          }
+          if (locationRegex.test(key)) {
+            setEquipLoc(value);
+          }
+        });
+        // setExtractedText(resultJsonString);
+      } catch (error) {
+        console.error('Error analyzing image:', error);
+      }
+
+      // const pickImageGallery = async () => {
+      //   const options = {
+      //     mediaType: 'photo',
+      //     quality: 1,
+      //     selectionLimit: 1,
+      //     includeBase64: true,
+      //   };
+
+      //   return new Promise((resolve, reject) => {
+      //     launchImageLibrary(options, response => {
+      //       if (response.didCancel) {
+      //         reject('User cancelled image picker');
+      //       } else if (response.error) {
+      //         reject(response.error);
+      //       } else if (response.assets) {
+      //         const asset = response.assets[0];
+      //         performTextRecognition(asset.uri);
+
+      //         // setImages(asset.uri);
+      //         // resolve(asset.uri);
+      //       }
+      //     });
+      //   });
+      // };
+
+      // const pickImageCamera = async () => {
+      //   const options = {
+      //     mediaType: 'photo',
+      //     quality: 1,
+      //     includeBase64: true,
+      //   };
+
+      //   return new Promise((resolve, reject) => {
+      //     launchCamera(options, response => {
+      //       if (response.didCancel) {
+      //         reject('User cancelled camera picker');
+      //       } else if (response.error) {
+      //         reject(response.error);
+      //       } else if (response.assets) {
+      //         const asset = response.assets[0];
+      //         // performTextRecognition(asset.uri);
+      //         callGoogleVisionApi(asset.base64);
+      //         // setImages(asset.uri);
+      //         // resolve(asset.uri);
+      //       }
+      //     });
+      //   });
+      // };
+
+      // const callGoogleVisionApi = async base64Data => {
+      //   try {
+      //     const imageData = {
+      //       inlineData: {
+      //         data: base64Data,
+      //         mimeType: 'image/jpg',
+      //       },
+      //     };
+
+      //     const prompt =
+      //       'Inspect the equipment label plate to extract the features and specifications. ' +
+      //       'Provide the extracted information for each identified feature or specification ' +
+      //       'in an json array of objects with the key value pairs.  Only return a valid json response ' +
+      //       'without code block markers.';
+
+      //     const result = await generativeModel.generateContent([
+      //       prompt,
+      //       imageData,
+      //     ]);
+
+      //     const resultJsonString = result.response.text();
+
+      //     const resultObject = JSON.parse(resultJsonString);
+      //     setExtractedText(resultJsonString);
+      //   } catch (error) {
+      //     console.error('Error analyzing image:', error);
+      //   }
+      // };
+
+      // const performTextRecognition = async imageUri => {
+      //   const textReconResult = await TextRecognition.recognize(imageUri);
+
+      //   const result = {
+      //     serialNumber: 'not found',
+      //     modelNumber: 'not found',
+      //   };
+
+      //   const modelMatch = textReconResult.text.match(modelRegex);
+      //   if (modelMatch && modelMatch[1]) {
+      //     const modelValue = modelMatch[1].trim();
+
+      //     result.modelNumber = modelValue;
+      //   } else {
+
+      //   }
+
+      //   const serialMatch = textReconResult.text.match(serialNumberRegex);
+      //   if (serialMatch && serialMatch[1]) {
+      //     const serialValue = serialMatch[1].trim();
+
+      //     result.serialNumber = serialValue;
+      //   } else {
+      //   }
+
+      //   setExtractedText(JSON.stringify(result));
+      // };
+    } catch (error) {
+      // ToastAndroid.show('text...', ToastAndroid.SHORT);
+    }
+  };
+
+  /*END OCR IMPLEMENTATION */
 
   return (
     <View style={EquipmentInfoStyles.container}>

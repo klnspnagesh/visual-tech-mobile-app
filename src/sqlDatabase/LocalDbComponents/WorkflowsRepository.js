@@ -85,6 +85,35 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
   } catch (error) {}
 };
 
+export const getWorkflowEquipmentsOnWorkorderWorkflowId =
+  async workOrderWorkflowId => {
+    try {
+      return await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT equipment_id FROM work_order_workflow WHERE work_order_workflow_id = ?',
+            [workOrderWorkflowId],
+            (tx2, results) => {
+              if (results.rows.length > 0) {
+          
+                const equipmentId = results.rows.item(0)?.equipment_id;
+                resolve(equipmentId && equipmentId !== '0'); // Return true if valid
+              } else {
+                resolve(false); // No matching record found
+              }
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
+      });
+    } catch (error) {
+      console.error(error);
+      return false; // Return false in case of an error
+    }
+  };
+
 export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   return new Promise((resolve, reject) => {
     db.transaction(

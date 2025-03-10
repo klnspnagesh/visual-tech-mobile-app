@@ -88,12 +88,7 @@ import {Alert} from 'react-native';
 //   } catch (error) {}
 // };
 
-export const loginAsync = async (
-  username,
-  password,
-  companyId,
-  device_token,
-) => {
+export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -103,7 +98,7 @@ export const loginAsync = async (
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=${device_token}&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,

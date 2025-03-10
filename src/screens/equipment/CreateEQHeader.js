@@ -91,7 +91,7 @@ const CreateEQHeader = ({
             </Text>
           </View>
           <View style={styles.rightSideView(orientation)}>
-            {/* <View style={styles.rightSideButton}>
+            <View style={styles.rightSideButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
                 // onPress={() => {
@@ -106,7 +106,7 @@ const CreateEQHeader = ({
                   style={styles.backbutton(iconSize)}
                 />
               </TouchableOpacity>
-            </View> */}
+            </View>
             <View style={styles.rightSideButton}>
               {!spinnerSave ? (
                 <TouchableOpacity onPress={handleSaveFun}>

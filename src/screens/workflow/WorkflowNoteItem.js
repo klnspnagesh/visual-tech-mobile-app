@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
     padding: 10,
-    backgroundColor: '#E9EBEC',
+    // backgroundColor: '#E9EBEC',
     width: '98%',
     borderRadius: 4,
   },

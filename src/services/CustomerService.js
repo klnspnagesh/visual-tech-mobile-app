@@ -14,6 +14,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
 import { generateUuiduuidv4 } from './Uuid';
+import { generateUuiduuidv4 } from './Uuid';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
