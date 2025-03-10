@@ -396,10 +396,33 @@ const Workorder = ({navigation, route}) => {
     setinternetConnection(state.isConnected);
   });
 
+  // const searchFilterFunction = text => {
+  //   const lowercaseText = text.toLowerCase();
+  //   const searchResults = text
+  //     ? [...woListforFilter?.WorkOrderList].filter(
+  //         item =>
+  //           item?.interfacenumber
+  //             ?.toString()
+  //             .toLowerCase()
+  //             .includes(lowercaseText) ||
+  //           item?.description?.toLowerCase().includes(lowercaseText) ||
+  //           item?.tags?.some(tag =>
+  //             tag.name?.toLowerCase().includes(lowercaseText),
+  //           ),
+  //       )
+  //     : woListforFilter.WorkOrderList;
+  //   setWorkOrderList(searchResults);
+  //   setSearch(text);
+  // };
+
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
-      ? [...woListforFilter?.WorkOrderList].filter(
+      ? [
+          ...(workOrderList?.WorkOrderList
+            ? workOrderList?.WorkOrderList
+            : workOrderList),
+        ].filter(
           item =>
             item?.interfacenumber
               ?.toString()
@@ -410,7 +433,9 @@ const Workorder = ({navigation, route}) => {
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
         )
-      : woListforFilter.WorkOrderList;
+      : woListforFilter?.WorkOrderList
+      ? woListforFilter.WorkOrderList
+      : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
   };

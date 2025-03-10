@@ -535,7 +535,7 @@ const PdfComView = ({route, navigation}) => {
                     // );
                   }
                 } else {
-                  if (updatedText != '' && note?.notes != updatedText) {
+                  if (note?.notes != updatedText) {
                     await addWorkFlowNotesAsync(
                       note.note_id,
                       workOrder.work_order_id,

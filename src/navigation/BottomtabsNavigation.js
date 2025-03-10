@@ -161,9 +161,9 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   useEffect(() => {
     initializeSocket();
-    return () => {
-      deleteSocketConnection(); // Cleanup on unmount
-    };
+    // return () => {
+    //   deleteSocketConnection(); // Cleanup on unmount
+    // };
   }, []);
 
   useEffect(() => {
