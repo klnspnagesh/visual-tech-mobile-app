@@ -3,6 +3,9 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
+apply plugin: 'com.google.gms.google-services'
+ 
+
 react {
     /* Autolinking */
     autolinkLibrariesWithApp()
@@ -10,7 +13,7 @@ react {
 
 def enableProguardInReleaseBuilds = true
 def jscFlavor = 'org.webkit:android-jsc:+'
-def enableHermes = true
+def enableHermes = false
 
 android {
     ndkVersion rootProject.ext.ndkVersion

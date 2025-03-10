@@ -105,7 +105,6 @@ export const insertWOinAssignmentTable = async (
                   }
 
                   assignmentsData = assignmentsData.concat(assignments); // Append to the final array
-
                   // Increment the counter and check if all are done
                   processedCount++;
                   if (processedCount === technician.length) {
@@ -219,7 +218,6 @@ export const updateAssignments = async (asigData, client_id) => {
           tx.executeSql(
             `UPDATE assignment 
              SET 
-               assignment_id = ?, 
                sponsor_id = ?, 
                status = ?, 
                note = ?, 
@@ -233,7 +231,6 @@ export const updateAssignments = async (asigData, client_id) => {
              WHERE 
                work_order_id = ?`,
             [
-              assignment.assignment_id,
               assignment.sponsor_id,
               assignment.status,
               assignment.note,

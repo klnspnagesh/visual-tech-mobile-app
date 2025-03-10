@@ -81,6 +81,7 @@ import {
   getNotesCountBasedOnWorkOrderWorkflowId,
   insertAndStepForWorkflow,
   updateWorkflowNote,
+  getWorkflowEquipmentsOnWorkorderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -233,18 +234,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           attachmentsCount,
           contentNoteValue,
           choiceResultValue,
+          equipmentResultValue,
         ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
           getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
+          getWorkflowEquipmentsOnWorkorderWorkflowId(work_order_workflow_id),
         ]);
 
         const isAttachContent =
           notesCount > 0 ||
           attachmentsCount > 0 ||
           contentNoteValue ||
-          choiceResultValue;
+          choiceResultValue ||
+          equipmentResultValue;
 
         return {
           label,
@@ -1600,52 +1604,53 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
           </View>
-          {orientation ? (
-            <ScrollView>
-              {/* <ScrollView style={{flex: 1}}> */}
-              {/* <ScrollView
+          <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
+            {orientation ? (
+              <ScrollView>
+                {/* <ScrollView style={{flex: 1}}> */}
+                {/* <ScrollView
             ref={scrollViewRef}
             nestedScrollEnabled={true}
             style={{flex: 1, backgroundColor: 'orange'}}
             // scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
           > */}
-              <View
-                style={{
-                  height:
-                    combinedWorkflowsRef.current.length > 0
-                      ? (WINDOWHEIGHT * 37) / 100
-                      : WINDOWHEIGHT,
-                  position: 'relative',
-                  // backgroundColor: 'orange',
-                }}>
-                <FlatList
-                  ref={scrollViewRef}
-                  data={filteredWorkflows}
-                  renderItem={renderWoAddItem}
-                  keyExtractor={item => item?.workflow_id?.toString()}
-                  onEndReached={handleEndReached}
-                  onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
-                  onScroll={handleScroll}
-                  nestedScrollEnabled={true}
-                />
-                {combinedWorkflowsRef.current.length > 0 ? (
-                  <View style={{padding: 0}} />
-                ) : (
-                  <View />
-                )}
+                <View
+                  style={{
+                    height:
+                      combinedWorkflowsRef.current.length > 0
+                        ? (WINDOWHEIGHT * 37) / 100
+                        : WINDOWHEIGHT,
+                    position: 'relative',
+                    // backgroundColor: 'orange',
+                  }}>
+                  <FlatList
+                    ref={scrollViewRef}
+                    data={filteredWorkflows}
+                    renderItem={renderWoAddItem}
+                    keyExtractor={item => item?.workflow_id?.toString()}
+                    onEndReached={handleEndReached}
+                    onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                    onScroll={handleScroll}
+                    nestedScrollEnabled={true}
+                  />
+                  {combinedWorkflowsRef.current.length > 0 ? (
+                    <View style={{padding: 0}} />
+                  ) : (
+                    <View />
+                  )}
 
-                {specificWorkFlow.length > 0 && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      backgroundColor: 'red',
-                      bottom:
-                        combinedWorkflowsRef.current.length > 0
-                          ? (WINDOWHEIGHT * 45) / 500
-                          : (WINDOWHEIGHT * 43) / 130,
-                      right: 0,
-                    }}>
-                    {/* {!isArrowDown && (
+                  {specificWorkFlow.length > 0 && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        backgroundColor: 'red',
+                        bottom:
+                          combinedWorkflowsRef.current.length > 0
+                            ? (WINDOWHEIGHT * 45) / 500
+                            : (WINDOWHEIGHT * 43) / 130,
+                        right: 0,
+                      }}>
+                      {/* {!isArrowDown && (
                       <ActionButton
                         buttonColor="white"
                         // offsetY={
@@ -1671,37 +1676,39 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         }
                       />
                     )} */}
-                  </View>
-                )}
-              </View>
-              {/* </ScrollView> */}
-
-              {/* Display added workflows */}
-              {/* {selectedWorkflows.length > 0 ? ( */}
-              <View
-                style={[
-                  styles.displyAddedWf,
-                  {display: isAddedExist ? 'none' : 'flex'},
-                ]}>
-                {/*  added workflows */}
-
-                <View style={styles.workflowName}>
-                  <View style={styles.workflowNameSub}>
-                    <Text style={styles.workflownametxt(fontSize)}>
-                      Workflow Name:
-                    </Text>
-                  </View>
-                  <View style={styles.noteTitle}>
-                    <Text style={styles.workflownametxt(fontSize)}>Note:</Text>
-                  </View>
+                    </View>
+                  )}
                 </View>
-                <View>
-                  <View
-                    style={{
-                      height: (WINDOWHEIGHT * 38) / 100,
-                      // backgroundColor: 'red',
-                    }}>
-                    {/* <ScrollView nestedScrollEnabled={true}>
+                {/* </ScrollView> */}
+
+                {/* Display added workflows */}
+                {/* {selectedWorkflows.length > 0 ? ( */}
+                <View
+                  style={[
+                    styles.displyAddedWf,
+                    {display: isAddedExist ? 'none' : 'flex'},
+                  ]}>
+                  {/*  added workflows */}
+
+                  <View style={styles.workflowName}>
+                    <View style={styles.workflowNameSub}>
+                      <Text style={styles.workflownametxt(fontSize)}>
+                        Workflow Name:
+                      </Text>
+                    </View>
+                    <View style={styles.noteTitle}>
+                      <Text style={styles.workflownametxt(fontSize)}>
+                        Note:
+                      </Text>
+                    </View>
+                  </View>
+                  <View>
+                    <View
+                      style={{
+                        height: (WINDOWHEIGHT * 38) / 100,
+                        // backgroundColor: 'red',
+                      }}>
+                      {/* <ScrollView nestedScrollEnabled={true}>
                       <FlatList
                         data={selectedWorkflows}
                         renderItem={selected}
@@ -1718,35 +1725,35 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         style={{flexGrow: 0}}
                       />
                     </ScrollView> */}
-                    <GestureHandlerRootView style={{flex: 1}}>
-                      <DraggableFlatList
-                        data={combinedWorkflowsRef.current}
-                        renderItem={renderItem}
-                        keyExtractor={(item, index) =>
-                          item.work_order_workflow_id
-                            ? item.work_order_workflow_id.toString()
-                            : item?.uuid_id.toString()
-                        }
-                        onDragEnd={onDragEnd}
-                        style={{flexGrow: 1}}
-                      />
-                    </GestureHandlerRootView>
+                      <GestureHandlerRootView style={{flex: 1}}>
+                        <DraggableFlatList
+                          data={combinedWorkflowsRef.current}
+                          renderItem={renderItem}
+                          keyExtractor={(item, index) =>
+                            item.work_order_workflow_id
+                              ? item.work_order_workflow_id.toString()
+                              : item?.uuid_id.toString()
+                          }
+                          onDragEnd={onDragEnd}
+                          style={{flexGrow: 1}}
+                        />
+                      </GestureHandlerRootView>
+                    </View>
                   </View>
                 </View>
-              </View>
-              {/* ) : (
+                {/* ) : (
               ''
             )} */}
-            </ScrollView>
-          ) : (
-            <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
-              {/* <View
+              </ScrollView>
+            ) : (
+              <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+                {/* <View
                 style={[
                   NotesStyles.bottomLine,
                   {borderBottomColor: Colors.blue7},
                 ]}
               /> */}
-              {/* <View style={styles.contentView}>
+                {/* <View style={styles.contentView}>
                 <Text style={styles.contentText1(fontSize)}>
                   Please select which work you would like to see. The workflow
                   will display below.
@@ -1773,50 +1780,50 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </View>
               </View> */}
 
-              {/* <ScrollView style={{flex: 1}}> */}
-              {/* <ScrollView
+                {/* <ScrollView style={{flex: 1}}> */}
+                {/* <ScrollView
                  ref={scrollViewRef}
                  nestedScrollEnabled={true}
                  style={{flex: 1, backgroundColor: 'orange'}}
                  // scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
                > */}
-              <View
-                style={{
-                  height:
-                    combinedWorkflowsRef.current.length > 0
-                      ? (WINDOWHEIGHT * 37) / 100
-                      : WINDOWHEIGHT,
-                  position: 'relative',
-                  // backgroundColor: 'orange',
-                }}>
-                <FlatList
-                  ref={scrollViewRef}
-                  data={filteredWorkflows}
-                  renderItem={renderWoAddItem}
-                  keyExtractor={item => item?.workflow_id?.toString()}
-                  onEndReached={handleEndReached}
-                  onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
-                  onScroll={handleScroll}
-                  nestedScrollEnabled={true}
-                />
-                {combinedWorkflowsRef.current.length > 0 ? (
-                  <View style={{padding: 0}} />
-                ) : (
-                  <View style={{paddingBottom: 200}} />
-                )}
+                <View
+                  style={{
+                    height:
+                      combinedWorkflowsRef.current.length > 0
+                        ? (WINDOWHEIGHT * 37) / 100
+                        : WINDOWHEIGHT,
+                    position: 'relative',
+                    // backgroundColor: 'orange',
+                  }}>
+                  <FlatList
+                    ref={scrollViewRef}
+                    data={filteredWorkflows}
+                    renderItem={renderWoAddItem}
+                    keyExtractor={item => item?.workflow_id?.toString()}
+                    onEndReached={handleEndReached}
+                    onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                    onScroll={handleScroll}
+                    nestedScrollEnabled={true}
+                  />
+                  {combinedWorkflowsRef.current.length > 0 ? (
+                    <View style={{padding: 10}} />
+                  ) : (
+                    <View style={{paddingBottom: 30}} />
+                  )}
 
-                {specificWorkFlow.length > 0 && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      backgroundColor: 'red',
-                      bottom:
-                        combinedWorkflowsRef.current.length > 0
-                          ? (WINDOWHEIGHT * 45) / 500
-                          : (WINDOWHEIGHT * 43) / 130,
-                      right: 0,
-                    }}>
-                    {/* {!isArrowDown && (
+                  {specificWorkFlow.length > 0 && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        backgroundColor: 'red',
+                        bottom:
+                          combinedWorkflowsRef.current.length > 0
+                            ? (WINDOWHEIGHT * 45) / 500
+                            : (WINDOWHEIGHT * 43) / 130,
+                        right: 0,
+                      }}>
+                      {/* {!isArrowDown && (
                       <ActionButton
                         buttonColor="white"
                         // offsetY={
@@ -1842,57 +1849,60 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         }
                       />
                     )} */}
-                  </View>
-                )}
-              </View>
-              {/* </ScrollView> */}
+                    </View>
+                  )}
+                </View>
+                {/* </ScrollView> */}
 
-              {/* Display added workflows */}
-              {/* {selectedWorkflows.length > 0 ? ( */}
-              <View
-                style={[
-                  styles.displyAddedWf,
-                  {display: isAddedExist ? 'none' : 'flex'},
-                ]}>
-                {/*  added workflows */}
+                {/* Display added workflows */}
+                {/* {selectedWorkflows.length > 0 ? ( */}
+                <View
+                  style={[
+                    styles.displyAddedWf,
+                    {display: isAddedExist ? 'none' : 'flex'},
+                  ]}>
+                  {/*  added workflows */}
 
-                <View style={styles.workflowName}>
-                  <View style={styles.workflowNameSub}>
-                    <Text style={styles.workflownametxt(fontSize)}>
-                      Workflow Name:
-                    </Text>
+                  <View style={styles.workflowName}>
+                    <View style={styles.workflowNameSub}>
+                      <Text style={styles.workflownametxt(fontSize)}>
+                        Workflow Name:
+                      </Text>
+                    </View>
+                    <View style={styles.noteTitle}>
+                      <Text style={styles.workflownametxt(fontSize)}>
+                        Note:
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.noteTitle}>
-                    <Text style={styles.workflownametxt(fontSize)}>Note:</Text>
+                  <View>
+                    <View
+                      style={{
+                        height: (WINDOWHEIGHT * 38) / 100,
+                        // backgroundColor: 'red',
+                      }}>
+                      <GestureHandlerRootView style={{flex: 1}}>
+                        <DraggableFlatList
+                          data={combinedWorkflowsRef.current}
+                          renderItem={renderItem}
+                          keyExtractor={(item, index) =>
+                            item.work_order_workflow_id
+                              ? item.work_order_workflow_id.toString()
+                              : item?.uuid_id.toString()
+                          }
+                          onDragEnd={onDragEnd}
+                          style={{flexGrow: 1}}
+                        />
+                      </GestureHandlerRootView>
+                    </View>
                   </View>
                 </View>
-                <View>
-                  <View
-                    style={{
-                      height: (WINDOWHEIGHT * 38) / 100,
-                      // backgroundColor: 'red',
-                    }}>
-                    <GestureHandlerRootView style={{flex: 1}}>
-                      <DraggableFlatList
-                        data={combinedWorkflowsRef.current}
-                        renderItem={renderItem}
-                        keyExtractor={(item, index) =>
-                          item.work_order_workflow_id
-                            ? item.work_order_workflow_id.toString()
-                            : item?.uuid_id.toString()
-                        }
-                        onDragEnd={onDragEnd}
-                        style={{flexGrow: 1}}
-                      />
-                    </GestureHandlerRootView>
-                  </View>
-                </View>
-              </View>
-              {/* ) : (
+                {/* ) : (
                    ''
                  )} */}
-            </ScrollView>
-          )}
+              </ScrollView>
+            )}
+          </View>
         </View>
       ) : (
         <View style={styles.displayMoreWf}>

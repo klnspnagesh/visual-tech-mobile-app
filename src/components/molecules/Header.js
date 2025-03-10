@@ -81,6 +81,7 @@ const Header = ({
   const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
+  const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
 
   useEffect(() => {
     setDetails(data);
@@ -90,6 +91,18 @@ const Header = ({
     const data = await getTransactions();
     setTransData(data);
   };
+
+  React.useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'LASTWORKORDER',
+      newStatus => {
+        setBgDwonloadLoader(newStatus);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(async () => {
@@ -289,6 +302,13 @@ const Header = ({
                     }}
                   />
                 </TouchableOpacity>
+              )}
+              {!bgDownloadLoader ? (
+                <View></View>
+              ) : (
+                <View>
+                  <ActivityIndicator size="small" />
+                </View>
               )}
             </View>
           )}

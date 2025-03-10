@@ -1603,7 +1603,7 @@ const ChildrenSerisSteps = ({
         key={item.name}
         style={{
           // flex: 1,
-          width: '95%',
+          width: '100%',
           // alignSelf: 'flex-end',
           // backgroundColor: 'red',
           // justifyContent: 'flex-end',
@@ -3377,11 +3377,114 @@ const ChildrenSerisSteps = ({
               </View>
             )}
 
-            {contentState ? (
               <View>
                 <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
                   Content :
                 </Text>
+              </View>
+
+                {loading ? (
+                  <TouchableOpacity>
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginBottom: 6,
+                      }}>
+                      <View
+                        style={{
+                          flex: 1,
+                          height: 30,
+                          width: 100,
+                          backgroundColor: '#E9EBEC',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 6,
+                        }}>
+                        <ActivityIndicator size="small" color={Colors.blue7} />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() =>
+                      onFormSubmit(
+                        item?.workflow_step_id,
+                        item?.work_order_workflow_id,
+                        item?.workflow_id,
+                      )
+                    }>
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginBottom: 6,
+                      }}>
+                      <View
+                        style={{
+                          flex: 1,
+                          height: 30,
+                          width: 100,
+                          backgroundColor: '#E9EBEC',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 6,
+                          borderColor: 'black',
+                          borderWidth: 1,
+                        }}>
+                        <Text style={{ color: 'black', letterSpacing: 0.5 }}>
+                          View Form
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
+                {localdbnotes?.length > 0 && (
+                  <View>
+                    <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                      Notes :
+                    </Text>
+                  </View>
+                )}
+
+            {localdbnotes?.length > 0 ? (
+              <View>
+                <View>
+                  <FlatList
+                    data={localdbnotes}
+                    extraData={localdbnotes}
+                    keyExtractor={localdbnotes.id}
+                    initialNumToRender={localdbnotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      // <StepNotes
+                      //   item={item}
+                      //   params={route.params}
+                      //   action={false}
+                      //   // selectedNoteId={selectedNoteId2}
+                      // />
+                      <WorkflowNoteItem
+                        item={item}
+                        params={route.params}
+                        action={false}
+                        refresh={isFocused}
+                        selectedNoteId={selectedNoteId2}
+                        id={userId}
+                        when={del => {}}
+                        isDetailsNotes={true}
+                        handleDetailsSelectedNoteId={() => {}}
+                        numberOfLinesTwo={true}
+                        removeNoteForStep={removeNoteForStep}
+                        editNoteForStepSoftReload={editNoteForStepSoftReload}
+                        sono={sono}
+                        isEdited={true}
+                      />
+                    )}
+                  />
+                </View>
               </View>
             ) : (
               ''
@@ -3434,112 +3537,9 @@ const ChildrenSerisSteps = ({
                 </View>
               )}
             </ScrollView>
-            {localdbnotes?.length > 0 && (
-              <View>
-                <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                  Notes :
-                </Text>
-              </View>
-            )}
+            
 
-            {localdbnotes?.length > 0 ? (
-              <View>
-                <View>
-                  <FlatList
-                    data={localdbnotes}
-                    extraData={localdbnotes}
-                    keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
-                      <WorkflowNoteItem
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
-                        id={userId}
-                        when={del => {}}
-                        isDetailsNotes={true}
-                        handleDetailsSelectedNoteId={() => {}}
-                        numberOfLinesTwo={true}
-                        removeNoteForStep={removeNoteForStep}
-                        editNoteForStepSoftReload={editNoteForStepSoftReload}
-                        sono={sono}
-                        isEdited={true}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
-
-            {loading ? (
-              <TouchableOpacity>
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginBottom: 6,
-                  }}>
-                  <View
-                    style={{
-                      flex: 1,
-                      height: 30,
-                      width: 100,
-                      backgroundColor: '#E9EBEC',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 6,
-                    }}>
-                    <ActivityIndicator size="small" color={Colors.blue7} />
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={() =>
-                  onFormSubmit(
-                    item?.workflow_step_id,
-                    item?.work_order_workflow_id,
-                    item?.workflow_id,
-                  )
-                }>
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginBottom: 6,
-                  }}>
-                  <View
-                    style={{
-                      flex: 1,
-                      height: 30,
-                      width: 100,
-                      backgroundColor: '#E9EBEC',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 6,
-                      borderColor: 'black',
-                      borderWidth: 1,
-                    }}>
-                    <Text style={{color: 'black', letterSpacing: 0.5}}>
-                      View Form
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            )}
+            
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
@@ -4695,6 +4695,85 @@ const ChildrenSerisSteps = ({
                     // value={item.content_note} */}
               </View>
             </View>
+
+            <View style={ChildrenworkflowStyles.scanView}>
+              {addedEquipment?.equipment_id ? (
+                <View style={ChildrenworkflowStyles.addedEquip}>
+                  <Text
+                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                    Added Equipment
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  <Text
+                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                    Content :
+                  </Text>
+
+                  <View style={ChildrenworkflowStyles.reconizeFromCamView}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            work_order_workflow_id: item.work_order_workflow_id,
+                            workorder_step_id: item.workorder_step_id,
+                            type: 'Add',
+                            refreshnewEquipment: refreshnewEquipment,
+                          },
+                        })
+                      }>
+                      <View style={ChildrenworkflowStyles.galleryView}>
+                        <Icon
+                          name={'add'}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={ChildrenworkflowStyles.manual}
+                        />
+                        <Text
+                          style={ChildrenworkflowStyles.galleryText(fontSize)}>
+                          Manually Create
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        recognizeFromCamera(item);
+                      }}>
+                      <View style={ChildrenworkflowStyles.galleryView}>
+                        <Icon
+                          name={'camera'}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                          style={ChildrenworkflowStyles.manual}
+                        />
+                        <Text
+                          style={ChildrenworkflowStyles.galleryText(fontSize)}>
+                          Scan Data Plate
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {item.content_note ? (
+                <View>
+                  <Text style={ChildrenworkflowStyles.recognizedData(fontSize)}>
+                    {Strings.RECOGNIZDATA}
+                  </Text>
+                  <Text style={ChildrenworkflowStyles.emptyText(fontSize)}>
+                    {item.content_note}
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
@@ -4788,83 +4867,7 @@ const ChildrenSerisSteps = ({
                 </View>
               )}
             </ScrollView>
-            <View style={ChildrenworkflowStyles.scanView}>
-              {addedEquipment?.equipment_id ? (
-                <View style={ChildrenworkflowStyles.addedEquip}>
-                  <Text
-                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                    Added Equipment
-                  </Text>
-                </View>
-              ) : (
-                <View>
-                  <Text
-                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                    Content :
-                  </Text>
-
-                  <View style={ChildrenworkflowStyles.reconizeFromCamView}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        SubNavigation({
-                          to: CREATEEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            sono: route.params.sono,
-                            jobStatus: route.params.jobStatus,
-                            custNo: route.params.custNo,
-                            customerName: route.params.customerName,
-                            work_order_workflow_id: item.work_order_workflow_id,
-                            workorder_step_id: item.workorder_step_id,
-                            type: 'Add',
-                            refreshnewEquipment: refreshnewEquipment,
-                          },
-                        })
-                      }>
-                      <View style={ChildrenworkflowStyles.galleryView}>
-                        <Icon
-                          name={'add'}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={ChildrenworkflowStyles.manual}
-                        />
-                        <Text
-                          style={ChildrenworkflowStyles.galleryText(fontSize)}>
-                          Manually Create
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
-                      <View style={ChildrenworkflowStyles.galleryView}>
-                        <Icon
-                          name={'camera'}
-                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                          style={ChildrenworkflowStyles.manual}
-                        />
-                        <Text
-                          style={ChildrenworkflowStyles.galleryText(fontSize)}>
-                          Scan Data Plate
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              )}
-              {item.content_note ? (
-                <View>
-                  <Text style={ChildrenworkflowStyles.recognizedData(fontSize)}>
-                    {Strings.RECOGNIZDATA}
-                  </Text>
-                  <Text style={ChildrenworkflowStyles.emptyText(fontSize)}>
-                    {item.content_note}
-                  </Text>
-                </View>
-              ) : (
-                ''
-              )}
-            </View>
+            
           </View>
         ) : ContentTypes.NOTEONLY === item.type ? (
           <View>

@@ -21,6 +21,7 @@ import {
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
+  TOKEN,
   TWILIO_TOKEN,
   VIDEOROOM,
   WORK_ORDER,
@@ -50,7 +51,10 @@ import DeviceInfo from 'react-native-device-info';
 // import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 
-import {SocketChangesFunction} from '../components/SocketChanges';
+import {
+  SocketChangesFunction,
+  SocketDataDeleteFunction,
+} from '../components/SocketChanges';
 import LocationService from '../services/LocationService';
 
 const Tab = createBottomTabNavigator();
@@ -112,157 +116,65 @@ const BottomtabsNavigation = ({navigation, route}) => {
 
   const {handleIconStatusHide} = UseAppContext();
 
-  // useEffect(() => {
-  //   getToken();
-  //   PushNotification.configure({
-  //     onRegister: async function (token) {
-  //       try {
-  //         let fcmToken = '';
-  //         if (Platform.OS === 'ios') {
-  //           fcmToken = await firebase.messaging().getToken();
-  //         }
+  const fetchToken = async () => {
+    try {
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      return token;
+    } catch (error) {
+      console.error('Error fetching token:', error);
+      return null;
+    }
+  };
 
-  //         const deviceName = await DeviceInfo.getDeviceName();
-  //         const inpObj = {
-  //           name: deviceName,
-  //           device_id: Platform.OS === 'ios' ? fcmToken : token.token,
-  //           device_detail_id: 0,
-  //         };
+  let socket = null; // Declare socket globally
 
-  //         const devicedetails = await addDeviceDetailsfun(inpObj);
-  //         setowndeviceId(devicedetails?.data.device_id);
-  //         await saveUserInLocalStorageAsync(
-  //           Platform.OS === 'ios' ? fcmToken : token.token,
-  //           BottomTabValues.DeviceId,
-  //         );
-  //       } catch (error) {}
-  //     },
+  const initializeSocket = async () => {
+    const token = await fetchToken();
+    if (!token) return; // Exit if token retrieval fails
 
-  //     onNotification: async function (notification) {
-  //       if (notification.userInteraction === true) {
-  //         // if (notification.data.type === VIDEOROOM) {
-  //         //   const userId = await getUserFromStorageAsync(EMP_NAME);
-  //         //   const {roomname} = notification.data;
-  //         //   CheckPermissions(async () => {
-  //         //     const data = await generateVideoToken(userId, roomname);
-  //         //     if (data.token) {
-  //         //       const token = data.token;
-  //         //       navigation.navigate(notification.data.type, {
-  //         //         roomname,
-  //         //         token,
-  //         //       });
-  //         //     }
-  //         //   });
-  //         // } else {
-  //         //   SubNavigation({
-  //         //     to: CHATSCREEN,
-  //         //     params: {chatId: notification.data.conversationId},
-  //         //     navigation: navigation,
-  //         //   });
-  //         // }
+    socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
 
-  //         if (notification.data.type === VIDEOROOM) {
-  //           const userId = await getUserFromStorageAsync(EMP_NAME);
-  //           const {roomname} = notification.data;
-  //           CheckPermissions(async () => {
-  //             const data = await generateVideoToken(userId, roomname);
-  //             if (data.token) {
-  //               const token = data.token;
-  //               navigation.navigate(notification.data.type, {
-  //                 roomname,
-  //                 token,
-  //               });
-  //             }
-  //           });
-  //         } else if (notification.data.type === CHATSCREEN) {
-  //           SubNavigation({
-  //             to: CHATSCREEN,
-  //             params: {chatId: notification.data.conversationId},
-  //             navigation: navigation,
-  //           });
-  //         } else {
-  //         }
-  //       }
-  //     },
-  //     permissions: {
-  //       alert: true,
-  //       badge: true,
-  //       sound: true,
-  //     },
-  //     popInitialNotification: true,
-  //     requestPermissions: true,
-  //   });
+    socket.on('connect', () => {});
 
-  //   firebase.messaging().onMessage(async message => {
-  //     if (Platform.OS === 'ios') {
-  //       PushNotificationIOS.presentLocalNotification({
-  //         alertTitle: message.notification.title,
-  //         alertBody: message.notification.body,
-  //         userInfo: message.data, // Include data if needed
-  //       });
-  //     } else {
-  //       PushNotification.localNotification({
-  //         channelId: CHANNEL_ID,
-  //         title: message?.notification?.title,
-  //         message: message?.notification?.body,
-  //         data: message?.data,
-  //         vibrate: true,
-  //         importance: Importance.HIGH,
-  //         foreground: true,
-  //         invokeApp: false,
-  //       });
-  //     }
-  //   });
+    // Join the device-specific room on connection
+    socket.emit('join', `device-${token}`);
 
-  //   firebase.messaging().onNotificationOpenedApp(async message => {
-  //     if (Platform.OS === 'ios') {
-  //       PushNotificationIOS.presentLocalNotification({
-  //         alertTitle: message.notification.title,
-  //         alertBody: message.notification.body,
-  //         userInfo: message.data, // Include data if needed
-  //       });
-  //     } else {
-  //       PushNotification.localNotification({
-  //         channelId: CHANNEL_ID,
-  //         title: message?.notification?.title,
-  //         message: message?.notification?.body,
-  //         data: message?.data,
-  //         vibrate: true,
-  //         foreground: true,
-  //         importance: Importance.HIGH,
-  //         // actions: ['Accept', 'Reject'],
-  //         invokeApp: false,
-  //       });
-  //     }
-  //   });
-  // }, [getToken, navigation]);
+    // Listen for the workOrderUpdate event specific to this device
+    socket.on('updateEvent', async data => {
+      if (data?.operation === 'DELETE') {
+        await SocketDataDeleteFunction(data);
+      } else {
+        setWorkOrderData(data);
+        await SocketChangesFunction(data);
+      }
+    });
+  };
 
-  // useEffect(() => {
-  //   // Alert.alert('called');
-  //   // Establish WebSocket connection
-  //   const socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-  //   socket.on('connect', () => {});
-  //   // Alert.alert('connected');
-  //   // Join the device-specific room on connection
-  //   socket.emit('join', `device-${owndeviceId}`);
-  //   // Listen for the workOrderUpdate event specific to this device
-  //   socket.on('updateEvent', async data => {
-  //     setWorkOrderData(data);
+  // Function to delete WebSocket connection
+  const deleteSocketConnection = () => {
+    if (socket) {
+      socket.off('updateEvent'); // Remove specific event listener
+      socket.disconnect(); // Disconnect from the server
+      socket = null; // Reset socket variable
+    }
+  };
 
-  //     await SocketChangesFunction(data);
-  //   });
-  //   return () => {
-  //     socket.off('updateEvent');
-  //     socket.disconnect();
-  //   };
-  // }, [owndeviceId]);
-useEffect(()=>{
-   const updateCommunication = async() => {
-      const communication_enable = await getUserFromStorageAsync('communication_enable');
+  useEffect(() => {
+    initializeSocket();
+    return () => {
+      deleteSocketConnection(); // Cleanup on unmount
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateCommunication = async () => {
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
       setCommunicationenable(communication_enable);
-   };
-   updateCommunication();
-},[]);
+    };
+    updateCommunication();
+  }, []);
   return (
     <View style={styles.bottomTabContainer}>
       <StatusBar
@@ -308,30 +220,31 @@ useEffect(()=>{
             ),
           }}
         />
-        {communicationEnable === true &&
+        {communicationEnable === true && (
           <Tab.Screen
-          name={Strings.COMMUNICATION}
-          component={Communication}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, COMMUNICATION, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: COMMUNICATION,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />}
+            name={Strings.COMMUNICATION}
+            component={Communication}
+            options={{
+              unmountOnBlur: true,
+              headerShown: false,
+              tabBarIcon: ({focused}) =>
+                handleBIcon(focused, COMMUNICATION, iconSize),
+              tabBarButton: props => (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => {
+                    SubNavigation({
+                      to: COMMUNICATION,
+                      params: {},
+                      navigation: navigation,
+                    });
+                    handleIconStatusHide();
+                  }}
+                />
+              ),
+            }}
+          />
+        )}
         <Tab.Screen
           name={Strings.MEDIACENTER}
           component={Mediacenter}

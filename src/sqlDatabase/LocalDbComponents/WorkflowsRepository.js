@@ -11,7 +11,7 @@ import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {generateUuidGlobal} from '../../services/Uuid';
+import {generateUuidGlobal, generateUuiduuidv4} from '../../services/Uuid';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -84,6 +84,35 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
     });
   } catch (error) {}
 };
+
+export const getWorkflowEquipmentsOnWorkorderWorkflowId =
+  async workOrderWorkflowId => {
+    try {
+      return await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT equipment_id FROM work_order_workflow WHERE work_order_workflow_id = ?',
+            [workOrderWorkflowId],
+            (tx2, results) => {
+              if (results.rows.length > 0) {
+          
+                const equipmentId = results.rows.item(0)?.equipment_id;
+                resolve(equipmentId && equipmentId !== '0'); // Return true if valid
+              } else {
+                resolve(false); // No matching record found
+              }
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
+      });
+    } catch (error) {
+      console.error(error);
+      return false; // Return false in case of an error
+    }
+  };
 
 export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   return new Promise((resolve, reject) => {
@@ -430,7 +459,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag, uuid_id) => {
-  const uuidNo = await generateUuidGlobal();
+  const uuidNo = await generateUuiduuidv4();
 
   await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
 
