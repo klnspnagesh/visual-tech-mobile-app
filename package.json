@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.22.0",
-    "@compdfkit_pdf_sdk/react_native": "^2.3.0-beta.1",
+    "@compdfkit_pdf_sdk/react_native": "^2.2.2",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "7.9.0",
@@ -22,8 +22,7 @@
     "@react-native-community/netinfo": "^11.4.1",
     "@react-native-community/progress-bar-android": "^1.0.5",
     "@react-native-community/push-notification-ios": "^1.11.0",
-    "@react-native-firebase/app": "^21.11.0",
-    "@react-native-firebase/messaging": "^21.11.0",
+    "@react-native-ml-kit/text-recognition": "^1.5.2",
     "@react-native-voice/voice": "^3.1.5",
     "@react-navigation/bottom-tabs": "^6.6.1",
     "@react-navigation/material-top-tabs": "^6.6.14",

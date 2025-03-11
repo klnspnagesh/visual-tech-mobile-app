@@ -3,7 +3,6 @@ import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData, 'kasdkasdhaskh');
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
@@ -34,8 +33,6 @@ const insertOrReplaceBulkObjects = async tableData => {
             }
           }
         });
-
-        console.log('Bulk insert completed successfully');
       } catch (error) {
         console.error('Error in bulk insert', error.message);
       } finally {

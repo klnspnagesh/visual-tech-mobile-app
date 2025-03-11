@@ -1054,7 +1054,6 @@ const WorkFlowSteps = ({
                         'dropdown',
                       );
 
-                      // console.log(updatedText, 'updatedTextchecked');
                       // let choicesconditiions = {
                       //   work_order_workflow_step_id:
                       //     woStep.work_order_workflow_step_id,
@@ -1608,13 +1607,7 @@ const WorkFlowSteps = ({
     newContent,
   ) => {
     // item.notes.workorder_workflow_step_notes =
-    console.log(target, 'noteissuenoeverendingissue999t');
-    console.log(
-      item.notes.workorder_workflow_step_notes[0],
-      'item.notes.workorder_workflow_step_notes[0]',
-    );
-    console.log(newContent, 'noteissuenoeverendingissue999t');
-    console.log(internetConnection, 'noteissuenoeverendingissue999t');
+
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
@@ -1662,7 +1655,6 @@ const WorkFlowSteps = ({
   // };
 
   const addNoteForStepSoftReload = async res => {
-    console.log(res, 'noteissuenoeverendingissue999t');
     if (!internetConnection) {
       setSelectedNoteId2(res?.id);
     } else {
@@ -1961,9 +1953,7 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    if (!textObj || !field_values) {
-      return;
-    }
+    // if (!textObj || !field_values) return;
 
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
@@ -1972,20 +1962,17 @@ const WorkFlowSteps = ({
     if (!isValidField) {
       return;
     }
-
     const updatedText = field_values
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
-
-    if (updatedText) {
-      textObj.acroField.setFlag(1, false);
+    // if (updatedText) {
       textObj.setText(updatedText); // Update the text field value
 
       // Ensure the text field remains editable
       textObj.enableEditing();
       // textObj.acroField.setFlag(1, false);
       // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
-    }
+    // }
   };
 
   const HandleUpdateCheckBox = useCallback(
@@ -2055,7 +2042,6 @@ const WorkFlowSteps = ({
         await RNFS.readFile(filePath, 'base64'),
       );
       const form = existingPdfDoc.getForm();
-
       // Loop through the fields and update them with the new values
       for (const item of response.data) {
         form.getFields().forEach(field => {
@@ -2083,7 +2069,15 @@ const WorkFlowSteps = ({
           }
         });
       }
+      // Save the modified PDF
+      const updatedPdfBytes = await existingPdfDoc.save({
+        useObjectStreams: false,
+        defaultUpdateAppearances: true,
+      });
 
+      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
+      // Save the updated PDF back to the same path
+      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
       SubNavigation({
         to: 'PdfComView',
         navigation: navigation,
@@ -2095,16 +2089,6 @@ const WorkFlowSteps = ({
           workflow_id: workFlowId,
         },
       });
-      // Save the modified PDF
-      const updatedPdfBytes = await existingPdfDoc.save({
-        useObjectStreams: false,
-        defaultUpdateAppearances: true,
-      });
-
-      const updatedPdfBase64 = Buffer.from(updatedPdfBytes).toString('base64');
-      // Save the updated PDF back to the same path
-      await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
-
       // Open the updated PDF with the "Open with" dialog
       // await FileViewer.open(filePath);
     } catch (error) {
@@ -2437,8 +2421,6 @@ const WorkFlowSteps = ({
     setselectedWorkflowstepItem(item?.notes?.workorder_workflow_step_notes[0]);
     setNoteState(true);
   };
-
-  console.log(selectedWorkflowstepItem, 'selectedWorkflowstepItem9999ttt');
 
   return (
     <View

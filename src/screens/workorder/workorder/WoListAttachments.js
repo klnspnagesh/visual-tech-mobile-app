@@ -27,6 +27,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {EventRegister} from 'react-native-event-listeners';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const WoListAttachments = ({
   data,
@@ -36,6 +37,7 @@ const WoListAttachments = ({
   attachmentList,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -53,6 +55,13 @@ const WoListAttachments = ({
     //   // }
     // } else {
     if (attachmentList?.length > 0) {
+      const res = {
+        success: true,
+        data: attachmentList,
+        reason: '',
+      };
+      setwolistImages(res);
+    } else if (!isConnected) {
       const res = {
         success: true,
         data: attachmentList,
@@ -123,9 +132,6 @@ const WoListAttachments = ({
     //   const lastWorkorder = await getUserFromStorageAsync('LastWorkorder');
     //   // This will always execute after the try/catch block
     //   if (woId === lastWorkorder) {
-    //     console.log(
-    //       `All attachments processed for lastWorkorder Order ID: ${woId}`,
-    //     );
     //     EventRegister.emit('LASTWORKORDER', false);
     //     // Perform any additional actions needed for woId
     //   }

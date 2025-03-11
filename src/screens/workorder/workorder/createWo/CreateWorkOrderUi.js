@@ -302,7 +302,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
       console.log(createWorkOrderData, workOrderData, 'jhghgjhghgf');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-      console.log(res, 'newwwwwo');
       return res;
     } catch (error) {
       setSpinnerSave(false);

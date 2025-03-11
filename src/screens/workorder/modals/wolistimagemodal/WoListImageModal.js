@@ -56,9 +56,13 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import db from '../../../../sqlDatabase/SqliteMainDb';
-import { EquipmentCannotBeSavedModalStyles } from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
-import { generateUuidGlobal } from '../../../../services/Uuid';
-import { DeleteAttachmentFromDb, deleteAttachmentOffline, DeleteAttachmnetById } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
+import {generateUuidGlobal} from '../../../../services/Uuid';
+import {
+  DeleteAttachmentFromDb,
+  deleteAttachmentOffline,
+  DeleteAttachmnetById,
+} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 const trash = '../../../../assets/Images/trash.png';
 const closeImg = '../../../../assets/Images/close.png';
@@ -214,15 +218,15 @@ export const WoListImageModal = ({
   };
 
   const progress = duration > 0 ? currentPosition / duration : 0;
-//   const isConnected = useIsConnected();
-//   const attachmentsDelete = async() => {
-//     let attachId = activeObject?.id ? activeObject?.id : activeObject?.attachment_id;
-//     console.log(attachId,'res1');
-//     const uuidNo = await generateUuidGlobal();
-//     const res = await DeleteAttachmnetById(isConnected,uuidNo,attachId);
-//     const res1 = await DeleteAttachmentFromDb(attachId);
-// console.log(res,res1,'res1');
-//   };
+  //   const isConnected = useIsConnected();
+  //   const attachmentsDelete = async() => {
+  //     let attachId = activeObject?.id ? activeObject?.id : activeObject?.attachment_id;
+
+  //     const uuidNo = await generateUuidGlobal();
+  //     const res = await DeleteAttachmnetById(isConnected,uuidNo,attachId);
+  //     const res1 = await DeleteAttachmentFromDb(attachId);
+
+  //   };
 
   return (
     <Modal

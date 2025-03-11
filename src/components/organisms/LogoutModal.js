@@ -34,8 +34,6 @@ import {
 } from '../../services/LocalStorage';
 import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
-import {HandleModeChange} from '../../utils/OrientationChange';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import io from 'socket.io-client';
 
 const LogoutModal = ({
@@ -89,12 +87,10 @@ const LogoutModal = ({
     try {
       // Delete the socket connection before logging out
       // await deleteSocketConnection();
- 
       // Remove async storage data
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
- 
       if (hasPin && usePasswordLogin) {
         SubNavigation({
           to: ENTERPASSCODE,
@@ -111,7 +107,6 @@ const LogoutModal = ({
             });
           });
         });
- 
         // Ensure navigation happens after cleanup
         setTimeout(() => {
           LogoutNavigation({
