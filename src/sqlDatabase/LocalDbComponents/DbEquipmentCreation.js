@@ -182,7 +182,7 @@ export const insertEquipment = async (
             item.modified_date || '', // assuming item object has a modified_date property
             item.sequence_id || 0, // assuming item object has a sequence_id property
             sponcer_id || 0, // assuming item object has a sponsor_id property
-            item.active === '0' ? 0 : 1, // assuming item object has an active property
+            item.active, // assuming item object has an active property
             item.unit_reference || '', // assuming item object has a unit_reference property
             item?.equipmentAdditionalField[0]?.value || '', // extra_field_1
             item?.equipmentAdditionalField[1]?.value || '', // extra_field_2
@@ -217,7 +217,6 @@ export const insertEquipment = async (
             item?.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
-            console.log(results, 'resultsresults');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',

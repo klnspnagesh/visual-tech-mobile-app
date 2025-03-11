@@ -88,13 +88,7 @@ import {Alert} from 'react-native';
 //   } catch (error) {}
 // };
 
-
-export const loginAsync = async (
-  username,
-  password,
-  companyId,
-  device_token,
-) => {
+export const loginAsync = async (username, password, companyId, inpObj) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -104,7 +98,7 @@ export const loginAsync = async (
         .fetch(
           APIMETHODS.GET,
           DEV_NINEPACK_URL +
-            `/auth/${username}/${password}/company/${companyId}?ip_address=12&os=12&device=${device_token}&app_type=visual tech mobile`,
+            `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -112,7 +106,6 @@ export const loginAsync = async (
         )
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log(resJson, 'skdfjpieujggb');
           if (resJson.success) {
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
@@ -129,14 +122,13 @@ export const loginAsync = async (
               'USERNAME',
             );
           }
- 
+
           return resJson;
         })
         .catch(err => {
-          console.log(err, 'skdfjpieujggb');
           return err;
         });
- 
+
       return res;
     } else {
       const success = await findByUserName(username, password);
@@ -520,6 +512,42 @@ export const initialworkorderListAsync = async workOrderNum => {
   }
 };
 
+export const getUpdatedWorkOrdersData = async workOrderNum => {
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: LoginDate,
+    device_id: '',
+  };
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetUpdatedWorkOrdersData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const getModifiedWoByDate = async workOrderNum => {
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -575,7 +603,6 @@ export const getmaintenanceData = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -602,7 +629,6 @@ export const getloginworkOrders = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -624,7 +650,6 @@ export const getloginworkOrders = async () => {
   }
 };
 
-//added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   const token = await getUserFromStorageAsync(TOKEN);
   // Alert.alert('apicall');
@@ -634,7 +659,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
     }).fetch(
       APIMETHODS.POST,
       DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
-      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

@@ -14,7 +14,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
-    borderColor: '#f9f5f5',
+    borderColor: Colors.TXTINPT,
     marginTop: 5,
     paddingHorizontal: 5,
     borderRadius: 8,

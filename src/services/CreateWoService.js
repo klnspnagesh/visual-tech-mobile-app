@@ -164,7 +164,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                     active: field.active,
                     browse: field.browse,
-                    browsecheck: field.browsecheck
+                    browsecheck: field.browsecheck,
                   }))
                 : [];
 
@@ -212,7 +212,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               order: field.order,
               active: field.active,
               browse: field.browse,
-              browsecheck: field.browsecheck
+              browsecheck: field.browsecheck,
             }));
 
             resolve(customerAdditionalField);
@@ -385,7 +385,7 @@ export const getContactList = async cusID => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ? and customer_id=?',
-          [sponsor_id,cusID],
+          [sponsor_id, cusID],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -473,7 +473,7 @@ export const getWorkOrderTech = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT DISTINCT us.first_name, us.user_id, us.last_name,us.technician_code FROM assignment assign INNER JOIN user us ON assign.technician_code = us.technician_code WHERE assign.work_order_id = ?',
+        'SELECT DISTINCT us.name, us.id FROM assignment assign INNER JOIN technician us ON assign.technician_code = us.id WHERE assign.work_order_id = ?',
         [sono],
         (_, {rows}) => {
           const data = rows.raw();

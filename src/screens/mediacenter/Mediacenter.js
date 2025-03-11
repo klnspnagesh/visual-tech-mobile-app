@@ -49,6 +49,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const Mediacenter = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -112,10 +113,11 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const getMemoryInfo = React.useCallback(async () => {
+    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM recent_view',
-        [],
+        'SELECT * FROM recent_view where technician_code = ?',
+        [techId],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];
@@ -126,6 +128,7 @@ const Mediacenter = ({route, navigation}) => {
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
+            console.log(res, 'alkjsdigjslgkhjg');
             setmemoryBoardNote(res);
             setLoading(false);
           } else {

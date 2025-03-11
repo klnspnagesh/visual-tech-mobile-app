@@ -4,15 +4,11 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://vtapi-qa.azurewebsites.net';
-// export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
-// https://dev-api.9packsoftware.com
+import config from '../config/config';
+export const DEV_NINEPACK_URL = config.DEV_NINEPACK_URL;
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  'https://vtmiddleware-qa-cnendvccggcbfah7.canadacentral-01.azurewebsites.net/api';
-// https://dev-api.9packsoftware.com
-export const DEV_NINEPACK_URL_SHARE = 'https://icy-bush-07c557d0f.4.azurestaticapps.net';
-export const AZURE_SHAREURL =
-  'https://icy-bush-07c557d0f.4.azurestaticapps.net/';
+  config.DEV_AZUREMIDDLEWARENINEPACK_URL;
+export const AZURE_SHAREURL = config.AZURE_SHAREURL;
 // 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 // export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const FIREBASE_PUSH_NOTIFICATION =
@@ -441,7 +437,6 @@ export const equipRequiredFields = [
   'warranty_date',
   'install_date',
   'active',
-  'browse',
 ];
 
 export const statusArray = [
@@ -546,6 +541,7 @@ export const TransactionTable_Values = {
   SELECT_Transactions: 'SELECT * from Transactions',
   SELECT_Work_order: 'SELECT * from work_order',
   SELECT_Tag: 'SELECT * from tag',
+  SELECT_Assignment: 'SELECT * from assignment',
   SELECT_Notes: 'SELECT * from note',
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',

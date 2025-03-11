@@ -3,8 +3,12 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
-import {notesTagsTypes} from '../../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, DEV_NINEPACK_URL, notesTagsTypes, TOKEN} from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import RNFetchBlob from 'rn-fetch-blob';
+import { addTransactionInUUID } from '../../services/uuidOperations';
+import { insertTransactionFun, UpdateTransactionFun } from './CommonTransaction';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -267,6 +271,7 @@ export const getWorkOrderAttachments = async work_order_id => {
                     original_file_path: results.rows.item(i).original_path_url,
                     attachment_name: results.rows.item(i).filename,
                     file_type: results.rows.item(i).file_type,
+                    attachment_id: results.rows.item(i).id,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
@@ -366,6 +371,78 @@ export const insertAttachment = async (
   } catch (error) {
     console.error('Unexpected error in insertAttachment:', error);
   }
+};
+
+export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
+  try {
+    const requestUrl = DEV_NINEPACK_URL + `/attachment/attachment/${attachId}/delete`;
+    await addTransactionInUUID('', uuidNo);
+    await insertTransactionFun(
+      'Attachment Delete',
+      'Delete',
+      attachId,
+      false,
+      uuidNo,
+      requestUrl,
+      JSON.stringify({ Attachment: `Delete${attachId}` }),
+      isConnected,
+    );
+    if (isConnected) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await UpdateTransactionFun(
+              isConnected,
+              attachId,
+              uuidNo,
+              JSON.stringify(resJson),
+            );
+          }
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to delete Attachment online');
+        });
+
+      return res;
+    }
+  }
+  catch (error) {
+    console.error('Error in DeleteAttachmnetById:', error);
+    return { success: false, error: error.message };
+  }
+
+};
+
+export const DeleteAttachmentFromDb = attachId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'DELETE FROM attachment WHERE id = ?', // SQL query to delete a note by its ID
+        [attachId], // Replace the placeholder with the actual tagId
+        async (innertx, results) => {
+          if (results && results.rowsAffected > 0) {
+            resolve(true); // Successfully deleted
+          } else {
+            resolve(false); // No rows were deleted (note might not exist)
+          }
+        },
+        error => {
+          reject(error); // Reject the promise if there is an error
+        },
+      );
+    });
+  });
 };
 
 export default insertattachmentlistFn;

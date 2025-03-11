@@ -22,7 +22,10 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {updatedTransactionListForDependentEndPoint, UpdateTransactionTransactionUploader} from './DbInteractor';
+import {
+  updatedTransactionListForDependentEndPoint,
+  UpdateTransactionTransactionUploader,
+} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
@@ -201,7 +204,7 @@ export const offlinenote = async (
         {
           id: uuid,
           workorder_id: sono,
-          created_date: new Date().toDateString(),
+          created_date: new Date().toISOString(),
           note: inpObj.content,
           title: inpObj.title,
           transId: transId[0]?.transaction_id,
@@ -388,7 +391,6 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 };
 
 export const deleteNoteOffline = async noteId => {
-  console.log(noteId,"kkkkk999ttt")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -464,7 +466,6 @@ export const UpdateForDeleteNote = async noteId => {
 };
 
 export const DeleteNotesFromDb = noteId => {
-  console.log(noteId,"lllllllkg987654e")
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

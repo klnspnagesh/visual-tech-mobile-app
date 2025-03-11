@@ -61,8 +61,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       const res = await workorderListAsync(user);
 
       setWorkOrderList(res?.WorkOrderList);
-    } catch (error) {}
-    setLoading(false);
+    } catch (error) {
+    } finally {
+      setLoading(false); // Ensures loading stops only after data is processed
+    }
   }, []);
 
   React.useEffect(() => {
@@ -71,6 +73,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const res = await fetchWoListBasedOnTech();
 
@@ -95,7 +98,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
         // if (res) {
         //   setCID(res?.work_order_id);
         // }
-      } catch (error) {}
+      } catch (error) {
+      } finally {
+        setLoading(false); // Stops spinner only after the data is fetched
+      }
     };
 
     fetchData();

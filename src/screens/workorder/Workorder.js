@@ -6,11 +6,8 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   addDeviceDetailsfun,
-  downloadAttachmentsAsync,
-  generateTokenAsync,
+  getUpdatedWorkOrdersData,
   initialworkorderListAsync,
-  refreshWorkOrdersAsync,
-  WolistdownloadAttachmentsAsync,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -33,7 +30,6 @@ import {
 } from '../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 
-// import { DAYS, FilterDate} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -50,6 +46,8 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
+import {EventRegister} from 'react-native-event-listeners';
+
 // import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
@@ -80,16 +78,16 @@ const Workorder = ({navigation, route}) => {
 
   useEffect(() => {
     selectUUID();
-   
   }, [route]);
-  const selectUUID = async() => {
-    const name = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+  const selectUUID = async () => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           // 'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
-          'SELECT * FROM note',
+          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM note',
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
@@ -110,10 +108,33 @@ const Workorder = ({navigation, route}) => {
     setinternetConnection(state.isConnected);
   });
 
+  // const searchFilterFunction = text => {
+  //   const lowercaseText = text.toLowerCase();
+  //   const searchResults = text
+  //     ? [...woListforFilter?.WorkOrderList].filter(
+  //         item =>
+  //           item?.interfacenumber
+  //             ?.toString()
+  //             .toLowerCase()
+  //             .includes(lowercaseText) ||
+  //           item?.description?.toLowerCase().includes(lowercaseText) ||
+  //           item?.tags?.some(tag =>
+  //             tag.name?.toLowerCase().includes(lowercaseText),
+  //           ),
+  //       )
+  //     : woListforFilter.WorkOrderList;
+  //   setWorkOrderList(searchResults);
+  //   setSearch(text);
+  // };
+
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
-      ? [...woListforFilter.WorkOrderList].filter(
+      ? [
+          ...(workOrderList?.WorkOrderList
+            ? workOrderList?.WorkOrderList
+            : workOrderList),
+        ].filter(
           item =>
             item?.interfacenumber
               ?.toString()
@@ -124,7 +145,9 @@ const Workorder = ({navigation, route}) => {
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
         )
-      : woListforFilter.WorkOrderList;
+      : woListforFilter?.WorkOrderList
+      ? woListforFilter.WorkOrderList
+      : woListforFilter;
     setWorkOrderList(searchResults);
     setSearch(text);
   };
@@ -151,35 +174,20 @@ const Workorder = ({navigation, route}) => {
     setWorkOrderList(sortedWList);
   };
 
-  const yourBackgroundTask = async item => {
-    try {
-      const res = await workorderListAsync(item);
-      // const parseData = JSON.parse(res);
-      await insertOrReplaceBulkObjects(res?.data);
+  const startBackgroundTask = async workorders => {
+    EventRegister.emit('LASTWORKORDER', true);
 
-      // if (item.length > 0) {
-      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // }
-      //await fetchAndStoreDeviceDetails(item);
-    } catch (error) {}
-  };
-
-  const startBackgroundTask = async () => {
-    // await yourBackgroundTask(item);
     const res = await workorderListAsync();
 
-    const timestamp = Date.now();
+    await insertOrReplaceBulkObjects(res?.data);
+    const lastWorkorder = workorders[workorders.length - 1];
+    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
 
+    const timestamp = Date.now();
     const formattedLoginDate = moment(timestamp)
       .utc() // Convert to UTC
       .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
-    await saveUserInLocalStorageAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-    // const parseData = res;
-    await insertOrReplaceBulkObjects(res?.data);
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
     await saveLoginTimeStampAsync(
       formattedLoginDate,
@@ -188,7 +196,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const fetchAndStoreDeviceDetails = async workorder => {
-    console.log(workorder,"fetchAndStoreDeviceDetails999t")
     try {
       let fcmToken = '';
       if (Platform.OS === 'ios') {
@@ -209,8 +216,6 @@ const Workorder = ({navigation, route}) => {
         longitude: location?.longitude,
         latitude: location?.latitude,
       };
-
-      console.log(inpObj,"beforeaddDeviceDetailsfun")
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
     } catch (error) {
@@ -238,8 +243,7 @@ const Workorder = ({navigation, route}) => {
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
-      await fetchAndStoreDeviceDetails(workorder);
-
+        // await fetchAndStoreDeviceDetails(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
@@ -255,42 +259,6 @@ const Workorder = ({navigation, route}) => {
       isFirstLoad.current = false;
     }
   });
-
-  // const processDownLoadAttachments = async inputList => {
-  //   for (const input of inputList) {
-  //     try {
-  //       const attachments = await downloadAttachmentsAsync(input);
-  //       // const conpanyId = await getUserFromStorageAsync('companyId');
-
-  //       for (const attachment of attachments) {
-  //         for (const operation of attachment) {
-  //           const localfileattachmentsthumbnail =
-  //             await storeLocalDeviceAttachments(
-  //               operation.filename,
-  //               operation.thumbnail_content,
-  //             );
-  //           const localfileattachmentsoriginal =
-  //             await storeLocalDeviceAttachments(
-  //               'original_' + operation.filename,
-  //               operation.content,
-  //             );
-
-  //           const attachmentsUpload = await insertAttachment(
-  //             operation,
-  //             localfileattachmentsthumbnail,
-  //             localfileattachmentsoriginal,
-  //           );
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.error(
-  //         'downloadAttachmentsAsync::res',
-  //         'Error downloading attachment:',
-  //         error,
-  //       );
-  //     }
-  //   }
-  // };
 
   const originalWoDownLoadAttachments = async inputList => {
     for (const input of inputList) {
@@ -365,60 +333,17 @@ const Workorder = ({navigation, route}) => {
     });
   };
 
-  const onRefresh = async (startDate, endDate) => {
+  const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const LoginDate = await getUserFromStorageAsync(
-        Strings.FORMATTEDLOGINDATE,
-      );
-      // Alert.alert('entered');
-      const newLoginDate = getUTCDate();
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-
       isFirstLoad.current = true;
-      const res = await initialworkorderListAsync();
+      // const res = await initialworkorderListAsync();
+      const res = await getUpdatedWorkOrdersData();
+      await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
-
-      // const parseData = JSON.parse(res);
-      // const item = parseData;
-      let totaLworkorder = [];
-      res?.data.map(workOrder => {
-        totaLworkorder.push(workOrder?.id);
-      });
-      let updatedWorkorders = [];
-      // Assuming `technicianCode` is already defined
-      await getWorkOrderIdsByTechnicianCode(TechId)
-        .then(workOrderIds => {
-          // Remove common workorder_ids from totaLworkorder
-          updatedWorkorders = totaLworkorder.filter(
-            id => !workOrderIds.includes(id),
-          );
-
-          // updatedWorkorders will now contain the workorder_ids excluding those present in workOrderIds
-        })
-        .catch(error => {
-          console.error('Error:', error);
-        });
-
-      setWorkOrderList(res?.data);
-      setLoading(false);
-      // startBackgroundTask(updatedWorkorders);
-      updatedWorkorders.map(async workOrder => {
-        await yourBackgroundTask(Number(workOrder));
-      });
-
-      // if (
-      //   Array.isArray(Wores.WorkOrderList) &&
-      //   Wores.WorkOrderList.length > 0
-      // ) {
-      //   setWorkOrderList(Wores.WorkOrderList);
-      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // } else {
-      //   setWorkOrderList([]);
-      // }
-
-      // // Update the filter data
-      // setWoListforFilter(Wores);
+      const Wores = await fetchWoList(TechId);
+      setWorkOrderList(Wores?.WorkOrderList);
     } catch (error) {
     } finally {
       setisRefreshing(false);
