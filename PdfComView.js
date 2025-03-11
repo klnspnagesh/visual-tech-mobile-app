@@ -1,0 +1,783 @@
+import React, {useState, useEffect, useRef} from 'react';
+import DocumentPicker from 'react-native-document-picker';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  SafeAreaView,
+  Button,
+  Alert,
+} from 'react-native';
+import {
+  ComPDFKit,
+  CPDFDocument,
+  CPDFReaderView,
+} from '@compdfkit_pdf_sdk/react_native';
+import {Platform} from 'react-native';
+import {PDFDocument} from 'pdf-lib';
+import RNFS from 'react-native-fs';
+import {addWorkFlowNotesAsync} from './src/services/NotesService';
+import {ReadFilesFromLocalStorage} from './src/services/LocalDeviceStorage';
+import {getUserFromStorageAsync} from './src/services/LocalStorage';
+import db from './src/sqlDatabase/SqliteMainDb';
+import Strings from './src/utils/Strings';
+import {useUuid} from './src/services/Uuid';
+import {notesTagsTypes} from './src/utils/constants';
+import CommonHeader from './src/utils/CommonHeader';
+import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
+
+const PdfComView = ({route, navigation}) => {
+  const {workorder, workflow_step_id, workorder_workflow, workflow_id} =
+    route.params;
+  const uuid_id = useUuid();
+  const {saveFlagForTabRender} = useTabData();
+  const [versionCode, setVersionCode] = useState('');
+  const [filedPath, setFiledPath] = useState(null);
+  const [pdfMap, setPdfMap] = useState(false);
+  const readerRef = useRef();
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  useEffect(() => {
+    getVersionCode();
+    initialize();
+  }, []);
+
+  useEffect(() => {
+    const filePath = route?.params?.filePath;
+    if (filePath) {
+      setFiledPath(filePath);
+    } else {
+      console.error('File path not provided in navigation params.');
+      Alert.alert('Error', 'File path not provided.');
+    }
+  }, [route?.params?.filePath]);
+
+  const getVersionCode = async () => {
+    try {
+      const version = await ComPDFKit.getVersionCode();
+      setVersionCode(version);
+    } catch (error) {
+      console.error('Error getting version code:', error);
+    }
+  };
+
+  const initialize = async () => {
+    try {
+      const result = await ComPDFKit.init_(
+        'cNqfXRBKrukXMWxZY9Fji8Pg7Y8l2pUiRD5lwAcFjy9rer27ZUeHXMyFgx0yi+B2ny6PlliUtBjefz7bWnf6nG+9EY1op5IkH6HOLxZaNiyjYUfH892T6NyU79lft9MW104ovQYbqyUS9ESfCfaVjb9spIIHCp6BQsXaTbtbmZbaUHMO222abcwyi4MKBAhmyxSGXe4wsDCFPP9DA7R9Y/7TcHrTuOMZUMBtTcDuvXtIc0NEbZnG4wBEKA2TZiCWodQN9YcuqBR5eJokhbpACpBlucVnaaCFml7/xwIghnmc8gHefk8tgHiz0ZHqp5ktDqp51ItZUGppt2VpUhBm1mu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvmR4UJNTXScL30EkmAUQjffAiZfXnIvZXk8BPa2oRNAWZzjFc6ffiGdUHCkCUah62YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst2eQI24BSqNTc0J5bz7JJIXzG/R98MLFyM92cEU3BFdoG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
+      );
+      setIsInitialized(true);
+    } catch (error) {
+      console.error('Error initializing ComPDFKit:', error);
+    }
+  };
+
+  // Pick a PDF file
+  const pickPDFFile = async () => {
+    try {
+      const pickerResult = await DocumentPicker.pick({
+        type: [DocumentPicker.types.pdf],
+      });
+
+      const config = ComPDFKit.getDefaultConfig({});
+      ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
+    } catch (err) {}
+  };
+
+  const openSample = () => {
+    const samplePDF =
+      Platform.OS === 'android' ? `file://${filedPath}` : 'PDF_Document.pdf';
+
+    const config = ComPDFKit.getDefaultConfig({});
+    ComPDFKit.openDocument(samplePDF, '', config);
+  };
+
+  const onPageChanged = pageIndex => {};
+
+  const saveDocument = () => {
+    updateDatabaseFields();
+  };
+
+  const extractFieldsFromPdfBase64 = async filePath => {
+    try {
+      // Step 1: Load the PDF document from the file path
+      const existingPdfDoc = await PDFDocument.load(
+        await RNFS.readFile(filePath, 'base64'),
+      );
+
+      // Step 2: Extract the form from the PDF
+      const form = existingPdfDoc.getForm();
+
+      // Step 3: Create an array to store extracted field information
+      const extractedFieldsArray = [];
+
+      // Step 4: Iterate through each field in the form
+      form.getFields().forEach(field => {
+        const fieldName = field.getName();
+        const fieldType = field.constructor.name;
+
+        let fieldValue = ''; // Default value for the field
+
+        try {
+          // Handle different field types
+          if (fieldType === 'PDFTextField') {
+            fieldValue = field.getText() || ''; // Get text from text fields
+          } else if (fieldType === 'PDFCheckBox') {
+            fieldValue = field.isChecked() ? 'checked' : 'unchecked'; // Get checkbox state
+          } else if (fieldType === 'PDFDropdown') {
+            fieldValue = field.getSelected() || ''; // Get selected value from dropdowns
+          } else if (fieldType === 'PDFButton') {
+            fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
+          }
+
+          // Push field details into the array
+          extractedFieldsArray.push({
+            key: fieldName,
+            value: fieldValue,
+            type: fieldType,
+          });
+        } catch (error) {
+          console.error(`Error processing field "${fieldName}":`, error);
+        }
+      });
+
+      // Step 5: Return the extracted field values as an array
+      return extractedFieldsArray;
+    } catch (error) {
+      // Handle errors and return an empty array with the error reason
+      console.error('Error processing PDF:', error.message);
+      return {success: false, data: [], reason: error.message};
+    }
+  };
+
+  const updateDatabaseFields = async () => {
+    try {
+      const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
+      const pdfMapping = await updatePdfmapping_fields(
+        workorder,
+        workflow_step_id,
+        workorder_workflow,
+        workflow_id,
+        jsonPdf,
+      );
+      setPdfMap(pdfMapping?.success);
+    } catch (error) {
+      console.error('Error processing the PDF:', error);
+    }
+  };
+
+  async function updatePdfmapping_fields(
+    workorderId,
+    step,
+    workorder_workflow_id,
+    workflow_id,
+    jsonPdf,
+  ) {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+    try {
+      // Execute main database fetches in parallel
+      const [
+        workOrder,
+        workflowSteps,
+        workOrderWorkflowStep,
+        workflowStepDetails,
+        assignmentData,
+        sponsorData,
+      ] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order WHERE work_order_id = ?',
+              [workorderId],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
+              [workorderId, workorder_workflow_id],
+              (_, results) => resolve(results.rows.raw()),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
+              [step],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE technician_code = ?',
+              [techCode],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM sponsor WHERE sponsor_id = ?',
+              [sponsor_id],
+              (_, results) => resolve(results.rows.item(0)),
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch customer and contact data in parallel
+      const [customerData, contactData] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM customer WHERE customer_id = ?',
+              [workOrder.customer_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No customer found'),
+              error => reject(error),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id],
+              (_, result) =>
+                result.rows.length > 0
+                  ? resolve(result.rows.item(0))
+                  : reject('No contact found'),
+              error => reject(error),
+            );
+          });
+        }),
+      ]);
+
+      // Fetch choices and notes data in parallel
+      const [choicesRes, noteSummary] = await Promise.all([
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM workflow_step_choice WHERE workflow_id = ?',
+              [workflow_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM note WHERE work_order_id = ?',
+              [workOrder.work_order_id],
+              (_, results) => {
+                const rows = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  rows.push(results.rows.item(i));
+                }
+                resolve(rows);
+              },
+              (_, err) => reject(err),
+            );
+          });
+        }),
+      ]);
+
+      let stepp = workflowSteps.find(item => item.workflow_step_id === step);
+      let master_form = stepp['master_form'];
+      let masterformArr = JSON.parse(master_form);
+      const mappingsFields = [];
+      for (let master_form_id of masterformArr) {
+        const mappings = await new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT pdf_mapping_fields, original_path_url,name FROM master_form WHERE master_form_id = ?',
+              [master_form_id.master_form_id],
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0));
+                } else {
+                  reject('No mapping found for the provided master_form_id');
+                }
+              },
+              error => reject(error),
+            );
+          });
+        });
+
+        if (!mappings) {
+          return {
+            success: false,
+            data: {},
+            reason: `Mapping for sponsor ${sponsor_id} not found`,
+          };
+        }
+        let pdfMappingFields;
+        try {
+          pdfMappingFields =
+            typeof mappings.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings.pdf_mapping_fields)
+              : mappings.pdf_mapping_fields;
+        } catch (error) {
+          return {
+            success: false,
+            data: {},
+            reason: 'Invalid JSON format in pdf_mapping_fields.',
+          };
+        }
+
+        if (!Array.isArray(pdfMappingFields)) {
+          return {
+            success: false,
+            data: {},
+            reason: 'pdf_mapping_fields must be an array.',
+          };
+        }
+
+        for (const field of pdfMappingFields) {
+          let fieldValue = '';
+
+          const fieldName = field?.uuid;
+          const updatedText =
+            jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
+            '';
+          let data;
+          let key = field.field_name; // 'key' is declared but not used
+          let value = updatedText;
+
+          switch (field?.table_name) {
+            case 'customer':
+              let customerId = customerData.customer_id;
+              let conditions = {
+                customer_id: customerId,
+              }; // Use 'key' here
+              data = await frameWhereCondition(conditions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'work_order':
+              let woid = workOrder.work_order_id;
+              let workconditions = {
+                work_order_id: woid,
+              };
+              data = await frameWhereCondition(workconditions);
+
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'contact':
+              let contactconditiions = {
+                contact_id: contactData?.contact_id,
+              };
+              data = await frameWhereCondition(contactconditiions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'assignment':
+              let assignmentconditiions = {
+                technician_code: assignmentData?.technician_code,
+              };
+              data = await frameWhereCondition(assignmentconditiions);
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'sponsor':
+              let sponsorconditiions = {
+                sponsor_id: sponsorData?.sponsor_id,
+              };
+              data = await frameWhereCondition(sponsorconditiions);
+
+              await updateRecord(
+                field?.table_name,
+                field.field_name,
+                updatedText,
+                data.whereCondition,
+                data.whereArgs,
+              );
+              break;
+
+            case 'workflow':
+              let masterFieldName =
+                field.step_type_field !== 'Input Value'
+                  ? field.name.replace(/_[^_]*$/, '')
+                  : field.name;
+
+              const matchedStep = workflowSteps.find(
+                step => step.master_form_field === masterFieldName,
+              );
+              const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+
+              const woStep = workOrderWorkflowStep.find(
+                step => step.workflow_step_id === stepId,
+              );
+              // Update conditions to use 'key'
+              if (field.step_type_field === 'Input Value') {
+                let Inputconditiions = {
+                  work_order_workflow_step_id:
+                    woStep.work_order_workflow_step_id,
+                };
+                data = await frameWhereCondition(Inputconditiions);
+                await updateRecord(
+                  'work_order_workflow_step',
+                  'content_note',
+                  updatedText,
+                  data.whereCondition,
+                  data.whereArgs,
+                );
+              } else if (field.step_type_field === 'Comment') {
+                let note;
+                if (woStep) {
+                  note = noteSummary?.find(
+                    note =>
+                      String(note?.reference_id) ===
+                      String(woStep?.work_order_workflow_step_id),
+                  );
+                }
+                const inpObj = {title: '', content: updatedText};
+                if (!note) {
+                  if (updatedText) {
+                    // const note = [
+                    //   {
+                    //     note_id: 0,
+                    //     workorder_id: workOrder.work_order_id,
+                    //     type: '',
+                    //     notes: updatedText,
+                    //     title: updatedText,
+                    //     reference_type: notesTagsTypes.work_order_step,
+                    //     reference_id: woStep?.work_order_workflow_step_id,
+                    //     created_by: '',
+                    //     created_date: '',
+                    //     modified_by: '',
+                    //     modified_date: '',
+                    //     uuid_id: '',
+                    //     transaction_id: 0,
+                    //     note_id: 0,
+                    //   },
+                    // ];
+
+                    await addWorkFlowNotesAsync(
+                      0,
+                      workOrder.work_order_id,
+                      workOrder.work_order_id,
+                      '',
+                      inpObj,
+                      102,
+                      workOrder.customer_id,
+                      undefined,
+                      uuid_id,
+                      true,
+                      // false,
+                      // undefined,
+                      0,
+                      notesTagsTypes.work_order_step,
+                      woStep?.work_order_workflow_step_id,
+                    );
+
+                    // await insertOrUpdateNotesToDb(
+                    //   note,
+                    //   false,
+                    //   workOrder.customer_id,
+                    // );
+                  }
+                } else {
+                  if (note?.notes != updatedText) {
+                    await addWorkFlowNotesAsync(
+                      note.note_id,
+                      workOrder.work_order_id,
+                      workOrder.work_order_id,
+                      '',
+                      inpObj,
+                      102,
+                      workOrder.customer_id,
+                      undefined,
+                      uuid_id,
+                      true,
+                      // false,
+                      // undefined,
+                      note.note_id,
+                      notesTagsTypes.work_order_step,
+                      woStep?.work_order_workflow_step_id,
+                    );
+                  }
+                  // await updateRecord(
+                  //   'note',
+                  //   'notes',
+                  //   updatedText,
+                  //   data.whereCondition,
+                  //   data.whereArgs,
+                  // );
+                }
+              } else if (
+                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+              ) {
+                if (updatedText === 'checked') {
+                  let choices;
+                  if (['Yes', 'No'].includes(field?.step_type_field)) {
+                    choices = choicesRes.find(
+                      choic =>
+                        choic.workflow_step_id === stepId &&
+                        choic.response === field?.step_type_field,
+                    );
+                  } else {
+                    const parts = field.name.split('_');
+                    const optionPart = parts.pop();
+                    choices = choicesRes.find(
+                      choic =>
+                        choic.workflow_step_id === stepId &&
+                        choic.response === optionPart,
+                    );
+                  }
+
+                  if (woStep && choices) {
+                    if (updatedText === 'checked') {
+                      const updatedObject = {
+                        ...woStep,
+                        workorder_step_id: woStep.work_order_workflow_step_id,
+                      };
+                      // await addinputFunction(
+                      //   updatedObject,
+                      //   choices['workflow_step_choice_id'],
+                      //   'dropdown',
+                      // );
+
+                      // console.log(updatedText, 'updatedTextchecked');
+                      // let choicesconditiions = {
+                      //   work_order_workflow_step_id:
+                      //     woStep.work_order_workflow_step_id,
+                      // };
+                      // data = await frameWhereCondition(choicesconditiions);
+
+                      // await updateRecord(
+                      //   'work_order_workflow_step',
+                      //   'choice_result',
+                      //   choices['workflow_step_choice_id'],
+                      //   data.whereCondition,
+                      //   data.whereArgs,
+                      // );
+                    }
+                  }
+                }
+              }
+
+              break;
+          }
+
+          field.value = fieldValue;
+        }
+
+        try {
+          const pdfContent = mappings.original_path_url
+            ? await ReadFilesFromLocalStorage(mappings.original_path_url)
+            : null;
+
+          mappingsFields.push({
+            workflows: workflowStepDetails,
+            name: mappings.name,
+            pdf: pdfContent
+              ? pdfContent.toString()
+              : mappings.pdf
+              ? mappings.pdf.toString()
+              : null,
+            field_values: pdfMappingFields,
+          });
+        } catch (error) {
+          console.error('Error reading file from local storage:', error);
+        }
+      }
+      return {success: true, data: mappingsFields};
+    } catch (error) {
+      return {success: false, data: {}, reason: error};
+    }
+  }
+
+  const updateRecord = async (
+    tableName,
+    fieldName,
+    value,
+    whereCondition,
+    whereArgs,
+  ) => {
+    // Dynamically construct the WHERE condition
+    let whereClause = '';
+    let whereArgsArray = [];
+
+    // Check if whereCondition is an object, then convert it to SQL WHERE condition
+    if (typeof whereCondition === 'object') {
+      const whereKeys = Object.keys(whereCondition);
+      whereClause = whereKeys.map(key => `${key} = ?`).join(' AND ');
+      whereArgsArray = whereKeys.map(key => whereCondition[key]);
+    } else {
+      whereClause = whereCondition;
+      whereArgsArray = whereArgs;
+    }
+
+    return new Promise((resolve, reject) => {
+      const query = `UPDATE ${tableName} SET ${fieldName} = ? WHERE ${whereClause};`;
+      db.transaction(tx => {
+        tx.executeSql(
+          query,
+          [value, ...whereArgsArray], // Bind value and where condition arguments
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true, message: 'Record updated successfully.'});
+            } else {
+              resolve({success: false, message: 'No rows were updated.'});
+            }
+          },
+          error => {
+            console.error('Error executing query:', error);
+            reject({success: false, message: error.message});
+          },
+        );
+      });
+    });
+  };
+
+  const frameWhereCondition = async conditions => {
+    const keys = Object.keys(conditions);
+
+    const whereCondition = keys.map(key => `${key} = ?`).join(' AND ');
+
+    const whereArgs = keys.map(key => conditions[key]);
+
+    return {whereCondition, whereArgs};
+  };
+
+  // Handle button press for saving document
+  const handlePress = () => {
+    if (readerRef.current) {
+      readerRef.current.save();
+    } else {
+    }
+  };
+
+  const config = ComPDFKit.getDefaultConfig({});
+
+  if (!isInitialized || !filedPath) {
+    return (
+      <SafeAreaView
+        style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+        <Text>Loading PDF...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={{flex: 1, marginTop: 25}}>
+      <CommonHeader
+        title="Pdf Screen"
+        onBackPress={() => {
+          navigation.goBack();
+          pdfMap && saveFlagForTabRender(true);
+        }}
+      />
+      <CPDFReaderView
+        ref={readerRef}
+        document={`file://${filedPath}`}
+        onPageChanged={onPageChanged}
+        saveDocument={saveDocument}
+        configuration={config}
+        style={{flex: 1}}
+        onError={error => console.error('Error loading PDF:', error)}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  appBar: {
+    height: 56,
+    backgroundColor: '#FAFCFF',
+    elevation: 4,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+  },
+  mediumTitle: {
+    fontSize: 16,
+  },
+  body2: {
+    textAlign: 'center',
+    fontSize: 12,
+  },
+  scaffold: {
+    flex: 1,
+  },
+  container: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    flex: 1,
+  },
+  funItem: {
+    height: 56,
+    justifyContent: 'center',
+    textAlign: 'center',
+  },
+  dividingLine: {
+    height: 0.5,
+    backgroundColor: '#4D333333',
+    width: '100%',
+  },
+  buttom: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+});
+
+export default PdfComView;
