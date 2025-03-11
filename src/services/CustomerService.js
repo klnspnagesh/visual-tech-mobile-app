@@ -15,6 +15,7 @@ import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer
 import Strings from '../utils/Strings';
 import { generateUuiduuidv4 } from './Uuid';
 import { insertWorkOrderStepData } from './WorkFlowService';
+import { insertStepsCommon } from './WorkFlowServicesDemo';
 
 
 export const getCustomersAsync = async () => {
@@ -303,7 +304,7 @@ export const insertWorkFlowDataDuplicate = (dataArray) =>{
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
-              data[index]?.WoWorkflow?.workflow_id,
+              data?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
               data?.WoWorkflow?.work_order_id,
               data?.WoWorkflow?.sponsor_id,
@@ -311,12 +312,12 @@ export const insertWorkFlowDataDuplicate = (dataArray) =>{
               data?.WoWorkflow?.note || null,
               data?.WoWorkflow?.created_by,
               data?.WoWorkflow?.created_date,
-              true,
+              false,
               data?.WoWorkflow?.line_number,
             ],
             (tx, result) => {
               if (result.rowsAffected > 0) {
-                insertWorkOrderStepData(data?.Steps)
+                insertStepsCommon(data?.Steps)
                   .then(async () => {
                     // const addedWorkflow = await woFlowResponse(
                     //   data?.WoWorkflow?.work_order_id,
@@ -389,9 +390,7 @@ export const createOfflineDuplicateWorder = async (data) =>{
              reason: "Created Successfully"
          },
          workflowData: [
-            {
              ...resWorkflow,
-          }
          ],
          equipments: {
           
@@ -788,44 +787,52 @@ const assignmentDataDuplicaeDetails = async (data , woId) =>{
 }
 
 const technicianDataDuplicaeDetails = async (data) =>{
-   for(let techId of data){
-     console.log(techId,"techId999t")
-     return new Promise((resolve, reject) => {
-       db.transaction(tx => {
-         tx.executeSql(
-           `SELECT * FROM technician WHERE id = ?`,
-           [techId],
-           async(_tx, {rows}) => {
-          if(rows.raw().length > 0 ){
-           const data = rows.raw();
-           const TechnicianDetails = {
-             technician_id: data[0]?.technician_id || null,
-             name: data[0]?.name || null,
-             email: data[0]?.email || null,
-             phone: data[0]?.phone || null,
-             password: data[0]?.password || null,
-             division_id: data[0]?.division_id || null,
-             avatar: data[0]?.avatar || null,
-             status: data[0]?.status || null,
-             created_by: data[0]?.created_by || null,
-             modified_by: data[0]?.modified_by || null,
-             created_date: data[0]?.created_date || null,
-             modified_date: data[0]?.modified_date || null,
-             technician_code: data[0]?.id || null,
-             sponsor_id: data[0]?.sponsor_id || null,
-           };
-           console.log(TechnicianDetails,"technicianDataDuplicaeDetails")
-           resolve(TechnicianDetails);
-          }
-           console.log(rows.raw(),"technicianDataDuplicaeDetails")
-           },
-           error => {
-             reject(error, 'error in technicianDataDuplicaeDetails');
-           },
-         );
-       });
-     });
-   }
+  try {
+    const technicianPromises = data.map((techId) => {
+      return new Promise((resolve, reject) => {
+        db.transaction((tx) => {
+          tx.executeSql(
+            `SELECT * FROM technician WHERE id = ?`,
+            [techId],
+            async (_tx, { rows }) => {
+              const rowData = rows.raw ? rows.raw() : Array.from(rows); // Convert to array if needed
+
+              if (rowData.length > 0) {
+                const technicianDetails = {
+                  technician_id: rowData[0]?.technician_id || null,
+                  name: rowData[0]?.name || null,
+                  email: rowData[0]?.email || null,
+                  phone: rowData[0]?.phone || null,
+                  password: rowData[0]?.password || null,
+                  division_id: rowData[0]?.division_id || null,
+                  avatar: rowData[0]?.avatar || null,
+                  status: rowData[0]?.status || null,
+                  created_by: rowData[0]?.created_by || null,
+                  modified_by: rowData[0]?.modified_by || null,
+                  created_date: rowData[0]?.created_date || null,
+                  modified_date: rowData[0]?.modified_date || null,
+                  technician_code: rowData[0]?.id || null,
+                  sponsor_id: rowData[0]?.sponsor_id || null,
+                };
+
+                console.log(technicianDetails, "technicianDataDuplicateDetails");
+                resolve(technicianDetails);
+              } else {
+                resolve(null); // If no data found, resolve with null
+              }
+            },
+            (error) => reject(error) // Reject on SQL error
+          );
+        });
+      });
+    });
+
+    const results = await Promise.all(technicianPromises);
+    return results.filter(Boolean); // Remove `null` values (i.e., technicians not found)
+  } catch (error) {
+    console.error("Error fetching technician details:", error);
+    throw error;
+  }
 };
 
 const equipmentDataDuplicaeDetails = async (data) => {
@@ -991,31 +998,34 @@ const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
         [WFId],
         async (_tx, { rows }) => {
           const rowData = rows.raw(); // Get all records
-
+  
           if (rowData.length > 0) {
-            const uuidNo = await generateUuiduuidv4();
             const workFlowDetails = await Promise.all(
-              rowData.map(async (row) => ({
-                work_order_workflow_step_id: uuidNo,
-                sponsor_id: row.sponsor_id,
-                work_order_id: sono,
-                workflow_step_id: row.workflow_step_id,
-                workflow_id: row.workflow_id,
-                line_number: row.line_number,
-                work_order_workflow_id: WFUUID,
-                created_by: row.created_by,
-                modified_by: row.modified_by,
-                created_date: row.created_date,
-                modified_date: row.modified_date,
-                step_complete: row.step_complete,
-                uuid:uuidNo, // Ensure each entry gets a unique UUID
-                content_note: row.content_note,
-                step_icon_id: row.step_icon_id,
-                choice_result: row.choice_result,
-                attachment_id_list: row.attachment_id_list,
-              }))
-            );
+              rowData.map(async (row) => {
+                const uuidNo = await generateUuiduuidv4(); // Generate a unique UUID per row
 
+                return {
+                  work_order_workflow_step_id: uuidNo,
+                  sponsor_id: row.sponsor_id,
+                  work_order_id: sono,
+                  workflow_step_id: row.workflow_step_id,
+                  workflow_id: row.workflow_id,
+                  line_number: row.line_number,
+                  work_order_workflow_id: WFUUID,
+                  created_by: row.created_by,
+                  modified_by: row.modified_by,
+                  created_date: row.created_date,
+                  modified_date: row.modified_date,
+                  step_complete: row.step_complete,
+                  uuid: uuidNo, // Unique UUID for each row
+                  content_note: row.content_note,
+                  step_icon_id: row.step_icon_id,
+                  choice_result: row.choice_result,
+                  attachment_id_list: row.attachment_id_list,
+                };
+              })
+            );
+  
             console.log(workFlowDetails, "workFlowStepsDataDuplicateDetails");
             resolve(workFlowDetails);
           } else {
@@ -1028,6 +1038,7 @@ const workFlowStepsDataDuplicateDetails = async (WFId,WFUUID,sono) => {
       );
     });
   });
+  
 };
 
 

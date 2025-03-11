@@ -378,3 +378,60 @@ function insertSteps(stepEntries) {
     );
   });
 }
+
+
+export const insertStepsCommon = (stepEntries) => {
+  return new Promise((resolve, reject) => {
+    if (!stepEntries || stepEntries.length === 0) {
+      return resolve("No entries to insert.");
+    }
+
+    db.transaction(
+      async (tx) => {
+        try {
+          const insertPromises = stepEntries.map((step) => {
+            return new Promise((res, rej) => {
+              tx.executeSql(
+                `INSERT INTO work_order_workflow_step 
+                (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, 
+                work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, 
+                work_order_workflow_step_id, exchangeId, uuid_id) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                  step.sponsor_id || null,
+                  step.work_order_id || null,
+                  step.workflow_step_id || null,
+                  step.content_note || null,
+                  step.workflow_id || null,
+                  step.line_number || null,
+                  step.work_order_workflow_id || null,
+                  step.created_by || null,
+                  step.modified_by || null,
+                  step.created_date || null,
+                  step.modified_date || null,
+                  step.step_complete || 0, // Assuming boolean (0 or 1)
+                  step.work_order_workflow_step_id || null,
+                  false, // exchangeId (constant value for now)
+                  step.uuid_id || null,
+                ],
+                (_, result) => res(result),
+                (_, error) => {
+                  console.error("Error inserting step:", error);
+                  rej(error);
+                }
+              );
+            });
+          });
+
+          await Promise.all(insertPromises);
+          resolve("All steps inserted successfully!");
+        } catch (error) {
+          reject(error);
+        }
+      },
+      (error) => reject(error)
+    );
+  });
+};
+
+

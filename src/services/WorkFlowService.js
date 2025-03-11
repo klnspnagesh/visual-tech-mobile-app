@@ -1126,6 +1126,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
+  console.log(dataArray, 'dataArraysteps999t')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
