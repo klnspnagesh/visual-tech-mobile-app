@@ -291,16 +291,19 @@ export const insertAssignmentDataDuplicate = (asigData) =>{
 }
 
 export const insertWorkFlowDataDuplicate = (dataArray) =>{
+  console.log(dataArray,"dataArray999t")
   return new Promise((resolve, reject) => {
     let updatedWorkflows = []; // Initialize the updatedWorkflows array
     db.transaction(tx => {
       // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray?.map(data => {
+      const promises = dataArray?.map((data,index) => {
+        console.log(data,"maoArrayt999")
+        console.log(data?.WoWorkflow,"maoArrayt999")
         return new Promise((resolve, reject) => {
           tx.executeSql(
             'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId, line_number) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
-              data?.WoWorkflow?.workflow_id,
+              data[index]?.WoWorkflow?.workflow_id,
               data?.WoWorkflow?.work_order_workflow_id,
               data?.WoWorkflow?.work_order_id,
               data?.WoWorkflow?.sponsor_id,
@@ -370,7 +373,7 @@ export const createOfflineDuplicateWorder = async (data) =>{
   console.log(resAssignment,"999anisht")
   console.log(resTech,"999anisht")
   console.log(resEquipment,"resEquipment999t")
-  console.log("resWorkflowStepsresEquipment999t")
+  console.log("resWorkflowStepsresEquipment999t");
 
   if(reswo && resAssignment && resTech){
    const DuplicateResponse =  {

@@ -34,7 +34,7 @@ import {
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {CreateDuplicateAsyn, createOfflineDuplicateWorder, insertAssignmentDataDuplicate, insertWorkoredrDataDuplicate} from '../../../../services/CustomerService';
+import {CreateDuplicateAsyn, createOfflineDuplicateWorder, insertAssignmentDataDuplicate, insertWorkFlowDataDuplicate, insertWorkoredrDataDuplicate} from '../../../../services/CustomerService';
 import {
   DbWorkOrderDuplicate,
   insertEquipmentDuplicateWoCreate,
@@ -249,7 +249,7 @@ const DuplicateWoCreationModal = ({
         const responseData = await createOfflineDuplicateWorder(data);
         const insertIntoWorkorderTable = await insertWorkoredrDataDuplicate(responseData?.data?.WorkOrderData?.data);
         const insertIntoAssignmentTable = await insertAssignmentDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
-        const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(responseData?.data?.WorkOrderData?.data?.assignmentData);
+        const insertIntoWrokflowTable = await insertWorkFlowDataDuplicate(responseData?.data?.workflowData);
         console.log(insertIntoWrokflowTable, 'responseData999t');
         if (responseData?.success) {
           const newWoId =
