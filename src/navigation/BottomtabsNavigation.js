@@ -57,6 +57,7 @@ import {
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
 import LocationService from '../services/LocationService';
+import config from '../config/config';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -132,7 +133,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const initializeSocket = async () => {
     const token = await fetchToken();
     if (!token) return; // Exit if token retrieval fails
-    socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
+    socket = io(config.DEV_NINEPACK_URL); // Replace with your backend server URL
     socket.on('connect', () => {
     });
     socket.emit('join', `device-${token}`);

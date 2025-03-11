@@ -2169,7 +2169,13 @@ const WorkFlowSteps = ({
             tx.executeSql(
               'SELECT * FROM assignment WHERE technician_code = ?',
               [techCode ? techCode : 0],
-              (_, results) => resolve(results.rows.item(0)),
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0)); // Contact found
+                } else {
+                  resolve(null); // No contact found, resolve with null instead of rejecting
+                }
+              },
               (_, err) => reject(err),
             );
           });
@@ -2179,7 +2185,13 @@ const WorkFlowSteps = ({
             tx.executeSql(
               'SELECT * FROM sponsor WHERE sponsor_id = ?',
               [sponsor_id ? sponsor_id : 0],
-              (_, results) => resolve(results.rows.item(0)),
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0)); // Contact found
+                } else {
+                  resolve(null); // No contact found, resolve with null instead of rejecting
+                }
+              },
               (_, err) => reject(err),
             );
           });
@@ -2193,28 +2205,48 @@ const WorkFlowSteps = ({
             tx.executeSql(
               'SELECT * FROM customer WHERE customer_id = ?',
               [workOrder.customer_id ? workOrder.customer_id : 0],
-              (_, result) =>
-                result.rows.length > 0
-                  ? resolve(result.rows.item(0))
-                  : reject('No customer found'),
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0)); // Contact found
+                } else {
+                  resolve(null); // No contact found, resolve with null instead of rejecting
+                }
+              },
               error => reject(error),
             );
           });
         }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM contact WHERE contact_id = ?',
-              [workOrder.contact_id ? workOrder.contact_id : 0],
-              (_, result) =>
-                result.rows.length > 0
-                  ? resolve(result.rows.item(0))
-                  : reject('No contact found'),
-              error => reject(error),
-            );
-          });
-        }),
-      ]);
+      //   new Promise((resolve, reject) => {
+      //     db.transaction(tx => {
+      //       tx.executeSql(
+      //         'SELECT * FROM contact WHERE contact_id = ?',
+      //         [workOrder.contact_id ? workOrder.contact_id : 0],
+      //         (_, result) =>
+      //           result.rows.length > 0
+      //             ? resolve(result.rows.item(0))
+      //             : reject('No contact found'),
+      //         error => reject(error),
+      //       );
+      //     });
+      //   }),
+      // ]);
+      new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM contact WHERE contact_id = ?',
+            [workOrder.contact_id ? workOrder.contact_id : 0],
+            (_, result) => {
+              if (result.rows.length > 0) {
+                resolve(result.rows.item(0)); // Contact found
+              } else {
+                resolve(null); // No contact found, resolve with null instead of rejecting
+              }
+            },
+            error => reject(error) // Handle SQL execution errors
+          );
+        });
+      }),
+    ]);
 
       // Fetch choices and notes data in parallel
       const [choicesRes, noteSummary] = await Promise.all([
@@ -2311,7 +2343,7 @@ const WorkFlowSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
+console.log(pdfMappingFields,'pdfMappingFields');
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;
