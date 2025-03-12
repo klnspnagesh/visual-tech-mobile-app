@@ -94,7 +94,7 @@ const WoStatusUpdateModal2 = ({
 
     if (action) {
       setLoading(true);
-      if (newstatus === 'COMPL') {
+      if (newstatus === 'COMPL' || newstatus === 'Completed') {
         handleModal(!modalVisible);
         setLoading(false);
         handleCloseModal();
@@ -105,9 +105,7 @@ const WoStatusUpdateModal2 = ({
         // res = await wostatusasync(params?.sono, newstatus);
 
         // updateOfflineStatus(params?.sono, newstatus);
-      }
-
-      if (newstatus !== 'COMPL') {
+      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
         if (internetConnection) {
           await updateOfflineStatus(params?.sono, newstatus);
           res = {
@@ -138,7 +136,7 @@ const WoStatusUpdateModal2 = ({
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
         setPrvS(status ? status : params?.jobStatus);
-        if (status === 'COMPL') {
+        if (status === 'COMPL' || status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) {}

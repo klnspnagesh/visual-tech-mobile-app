@@ -3,33 +3,38 @@ import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  console.log(tableData, 'tabledata');
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
           for (const {tableName, objects} of tableData) {
-            if (
-              objects?.length &&
-              tableName !== 'attachment' &&
-              tableName !== 'master_field'
-            ) {
-              const columns = Object.keys(objects[0]).join(', ');
-              const placeholders = Object.keys(objects[0])
-                .map(() => '?')
-                .join(', ');
-              const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
+            console.log(tableName, objects, 'line15555');
 
-              console.log(`Executing query for ${tableName}`);
+            if (objects !== null) {
+              if (
+                objects?.length &&
+                tableName !== 'attachment' &&
+                tableName !== 'master_field'
+              ) {
+                const columns = Object.keys(objects[0]).join(', ');
+                const placeholders = Object.keys(objects[0])
+                  .map(() => '?')
+                  .join(', ');
+                const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
-              // Prepare batch execution
-              const queries = objects.map(object => ({
-                sql: insertOrReplaceQuery,
-                args: Object.values(object),
-              }));
+                console.log(`Executing query for ${tableName}`);
 
-              // Execute queries in batch
-              await executeBatch(tx, queries);
+                // Prepare batch execution
+                const queries = objects.map(object => ({
+                  sql: insertOrReplaceQuery,
+                  args: Object.values(object),
+                }));
+
+                // Execute queries in batch
+                await executeBatch(tx, queries);
+              }
             }
           }
         });
