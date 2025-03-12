@@ -37,7 +37,7 @@ const WoListAttachments = ({
   attachmentList,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const isConnected = useIsConnected();
+
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -45,6 +45,8 @@ const WoListAttachments = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
+  const isConnected = useIsConnected();
+  
 
   const getAttachemetnsList = React.useCallback(async () => {
     // const downloadcount = await getUserFromStorageAsync('DownloadCount');
@@ -76,7 +78,7 @@ const WoListAttachments = ({
 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList ]);
 
   const fetchImagesapi = async woId => {
     try {
@@ -211,6 +213,8 @@ const WoListAttachments = ({
       SetWoImage(wolistImages[activeIndex]);
     }
   };
+
+
 
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);

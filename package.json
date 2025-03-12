@@ -12,8 +12,9 @@
     "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.22.0",
     "@compdfkit_pdf_sdk/react_native": "^2.3.0-beta.1",
+    "@google/generative-ai": "^0.22.0",
+    "@kesha-antonov/react-native-background-downloader": "^3.2.6",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-clipboard/clipboard": "^1.15.0",
