@@ -143,62 +143,62 @@ const LogoutModal = ({
   };
 
   return (
-      <Modal
-        animationType="fade"
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}>
-        <TouchableOpacity
-          onPress={closeModalAndNavigateBack}
-          style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
-                <View>
-                  <CustomText
-                    txtStyle={styles.headertextLogout(fontSize)}
-                    text={Strings.LOGOUT}
-                  />
-                </View>
-
-                <View style={styles.logoutView}>
-                  <CustomText
-                    txtStyle={styles.SubtitleLogout(fontSize)}
-                    text={Strings.SUBTITLELOGOUT}
-                  />
-                </View>
-
-                <View style={styles.ConformCancelMainView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleCloseLogoutModal();
-                    }}
-                    style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CANCEL}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      logoutFun();
-                      handleShowResetPin();
-                      saveUserInLocalStorageAsync(
-                        true,
-                        Strings.USE_PASSCODE_LOGIN,
-                      );
-                    }}
-                    style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText(fontSize)}>
-                      {Strings.CONFIRM}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+    <Modal
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+      propagateSwipe={true}
+      visible={handleModal}>
+      <TouchableOpacity
+        onPress={closeModalAndNavigateBack}
+        style={styles.modalfirst}>
+        <View style={styles.centeredView}>
+          <TouchableWithoutFeedback style={styles.pswdmodalView}>
+            <View style={styles.pswdmodalView}>
+              <View>
+                <CustomText
+                  txtStyle={styles.headertextLogout(fontSize)}
+                  text={Strings.LOGOUT}
+                />
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+
+              <View style={styles.logoutView}>
+                <CustomText
+                  txtStyle={styles.SubtitleLogout(fontSize)}
+                  text={Strings.SUBTITLELOGOUT}
+                />
+              </View>
+
+              <View style={styles.ConformCancelMainView}>
+                <TouchableOpacity
+                  onPress={() => {
+                    handleCloseLogoutModal();
+                  }}
+                  style={styles.CancelView}>
+                  <Text style={styles.ConformCancelText(fontSize)}>
+                    {Strings.CANCEL}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    logoutFun();
+                    handleShowResetPin();
+                    saveUserInLocalStorageAsync(
+                      true,
+                      Strings.USE_PASSCODE_LOGIN,
+                    );
+                  }}
+                  style={styles.ConformView}>
+                  <Text style={styles.ConformCancelText(fontSize)}>
+                    {Strings.CONFIRM}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableOpacity>
+    </Modal>
   );
 };
 

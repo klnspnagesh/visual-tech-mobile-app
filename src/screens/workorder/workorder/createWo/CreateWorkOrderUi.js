@@ -1107,8 +1107,7 @@ WHERE wo.work_order_id = ?`,
 
       <View style={CreateWoUiStyles.verticalLine} />
 
-      <ScrollView
-        automaticallyAdjustKeyboardInsets={true}>
+      <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <TouchableWithoutFeedback>
           <View>
             <View style={CreateWoUiStyles.scrollTopView}>
@@ -1267,7 +1266,10 @@ WHERE wo.work_order_id = ?`,
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    {height: addressinputHeights},
+                                    {
+                                      height: addressinputHeights,
+                                      paddingTop: 10,
+                                    },
                                     CreateWoUiStyles.textInput,
                                   ]}
                                   placeholder={

@@ -2,8 +2,6 @@ import {loginAsync} from '../../services/AuthService';
 import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {firebase} from '@react-native-firebase/messaging';
-import {Alert, Platform} from 'react-native';
 import {BottomTabValues} from '../../utils/constants';
 
 export const LoginValidation = async (username, password, companyId) => {

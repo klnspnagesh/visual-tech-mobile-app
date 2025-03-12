@@ -45,10 +45,7 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
-// import {firebase} from '@react-native-firebase/messaging';
-// import PushNotification, {Importance} from 'react-native-push-notification';
 import DeviceInfo from 'react-native-device-info';
-// import PushNotificationIOS from '@react-native-community/push-notification-ios';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 import NetInfo from '@react-native-community/netinfo';
 

@@ -375,11 +375,13 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ? (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                          <View 
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          <View
                             style={{
                               flexDirection: 'row',
                             }}>
@@ -606,38 +608,38 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                          <View
-                          style={{
-                            flexDirection: 'row',
-                          }}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
+                        ) : (
+                          <View
                             style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
+                              flexDirection: 'row',
                             }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
-                        
                       </TouchableOpacity>
                     </View>
 
@@ -822,33 +824,34 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                        <View style={{flexDirection: 'row'}}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
                       </TouchableOpacity>
                     </View>
@@ -1040,33 +1043,34 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                        <View style={{flexDirection: 'row'}}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPRO,
+                                color: Colors.black3,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
                       </TouchableOpacity>
                     </View>

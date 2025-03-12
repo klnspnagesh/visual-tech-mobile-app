@@ -82,7 +82,6 @@ const Header = ({
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
-
   useEffect(() => {
     setDetails(data);
   }, [isFocused, data]);

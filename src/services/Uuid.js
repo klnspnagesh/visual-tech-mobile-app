@@ -27,7 +27,6 @@ export const Uuid = () => {
   return uuid;
 };
 
-
 export const useUuid = () => {
   const uuidRef = useRef(null);
 
@@ -57,7 +56,6 @@ export const useUuid = () => {
   return uuidRef.current;
 };
 
-
 export const generateUuidGlobal = async () => {
   const now = new Date();
   const year = now.getFullYear();
@@ -77,7 +75,6 @@ export const generateUuidGlobal = async () => {
   // const baseUuid = uuidv4();
   // return `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };
-
 
 export const generateUuiduuidv4 = async () => {
   // Retrieve the current date and time components
@@ -99,7 +96,10 @@ export const generateUuiduuidv4 = async () => {
 
   // Generate a base UUID using uuidv4 (ensuring a new UUID on every call)
   const baseUuid = uuidv4();
-
+  console.log(
+    `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`,
+    'UUIDV4',
+  );
   // Combine the device id, timestamp, and generated UUID to create a unique identifier.
   return `${deviceId}-${day}${month}${year}-${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };

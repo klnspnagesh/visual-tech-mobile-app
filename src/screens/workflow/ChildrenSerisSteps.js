@@ -55,8 +55,8 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-// import TextRecognition from '@react-native-ml-kit/text-recognition';
-// import DocumentPicker from 'react-native-document-picker';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+import DocumentPicker from 'react-native-document-picker';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -100,6 +100,7 @@ import {generateUuidGlobal, useUuid} from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -142,7 +143,7 @@ const ChildrenSerisSteps = ({
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
 
-    const isConnected = useIsConnected();
+  const isConnected = useIsConnected();
 
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -283,9 +284,7 @@ const ChildrenSerisSteps = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-             
-
-      if (checkStepRules({item:item,isConnected:isConnected})) {
+      if (checkStepRules({item: item, isConnected: isConnected})) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -499,9 +498,16 @@ const ChildrenSerisSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
 
-
-
-    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -550,8 +556,16 @@ const ChildrenSerisSteps = ({
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
 
-
-    if ( checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -641,30 +655,30 @@ const ChildrenSerisSteps = ({
     } catch (e) {}
   };
 
-  // const recognizeTextFromImage = async (path, item2) => {
-  //   try {
-  //     const recognizedText2 = await TextRecognition.recognize(path);
-  //     setText(recognizedText2.text);
-  //     item2.content_note = recognizedText2.text;
-  //     addinputFunction(item2, item2.content_note, '');
-  //   } catch (err) {
-  //     setText('');
-  //   }
-  //   setProgress(0);
-  //   progress;
-  // };
+  const recognizeTextFromImage = async (path, item2) => {
+    try {
+      const recognizedText2 = await TextRecognition.recognize(path);
+      setText(recognizedText2.text);
+      item2.content_note = recognizedText2.text;
+      addinputFunction(item2, item2.content_note, '');
+    } catch (err) {
+      setText('');
+    }
+    setProgress(0);
+    progress;
+  };
 
-  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-  //   try {
-  //     const image = await ImagePicker.openCamera(options);
-  //     await recognizeTextFromImage(image.path, item3);
-  //     setImgSrc({uri: image.path});
-  //     imgSrc;
-  //   } catch (err) {
-  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
-  //     }
-  //   }
-  // };
+  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+    try {
+      const image = await ImagePicker.openCamera(options);
+      await recognizeTextFromImage(image.path, item3);
+      setImgSrc({uri: image.path});
+      imgSrc;
+    } catch (err) {
+      if (err.message !== Strings.USERCALLEDIMGSECTION) {
+      }
+    }
+  };
 
   // const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
@@ -866,9 +880,16 @@ const ChildrenSerisSteps = ({
 
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
-   
-
-    if (checkStepRules({item:item, flag:true,replaceWorkflowStep:replaceWorkflowStep, it:it,autoCheck: true , isConnected:isConnected})) {
+    if (
+      checkStepRules({
+        item: item,
+        flag: true,
+        replaceWorkflowStep: replaceWorkflowStep,
+        it: it,
+        autoCheck: true,
+        isConnected: isConnected,
+      })
+    ) {
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
@@ -1729,19 +1750,23 @@ const ChildrenSerisSteps = ({
                     )}
                   </View>
 
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {checkStepRules({
-                        item:item,
-                        flag:true,
-                        replaceWorkflowStep:replaceWorkflowStep,
-                        it:it,
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
                         autoCheck: true,
-                        isConnected:isConnected,
+                        isConnected: isConnected,
                       }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -2022,20 +2047,24 @@ const ChildrenSerisSteps = ({
                   ''
                 )} */}
 
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      { checkStepRules({
-                        item:item, 
-                        flag:true,
-                        replaceWorkflowStep:replaceWorkflowStep, 
-                        it:it,
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
                         autoCheck: true,
-                        isConnected:isConnected,
-                      })? (
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3338,21 +3367,23 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
-
-
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false }
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {checkStepRules({
-                        item:item, 
-                        flag:true,
-                        replaceWorkflowStep:replaceWorkflowStep, 
-                        it:it,
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
                         autoCheck: true,
-                        isConnected:isConnected,
+                        isConnected: isConnected,
                       }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -3383,78 +3414,78 @@ const ChildrenSerisSteps = ({
               </View>
             )}
 
-              <View>
-                <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View>
+            <View>
+              <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                Content :
+              </Text>
+            </View>
 
-                {loading ? (
-                  <TouchableOpacity>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 6,
-                      }}>
-                      <View
-                        style={{
-                          flex: 1,
-                          height: 30,
-                          width: 100,
-                          backgroundColor: '#E9EBEC',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 6,
-                        }}>
-                        <ActivityIndicator size="small" color={Colors.blue7} />
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    onPress={() =>
-                      onFormSubmit(
-                        item?.workflow_step_id,
-                        item?.work_order_workflow_id,
-                        item?.workflow_id,
-                      )
-                    }>
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 6,
-                      }}>
-                      <View
-                        style={{
-                          flex: 1,
-                          height: 30,
-                          width: 100,
-                          backgroundColor: '#E9EBEC',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 6,
-                          borderColor: 'black',
-                          borderWidth: 1,
-                        }}>
-                        <Text style={{ color: 'black', letterSpacing: 0.5 }}>
-                          View Form
-                        </Text>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                )}
-
-                {localdbnotes?.length > 0 && (
-                  <View>
-                    <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
-                      Notes :
+            {loading ? (
+              <TouchableOpacity>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: '#E9EBEC',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                    }}>
+                    <ActivityIndicator size="small" color={Colors.blue7} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() =>
+                  onFormSubmit(
+                    item?.workflow_step_id,
+                    item?.work_order_workflow_id,
+                    item?.workflow_id,
+                  )
+                }>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                  }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 30,
+                      width: 100,
+                      backgroundColor: '#E9EBEC',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 6,
+                      borderColor: 'black',
+                      borderWidth: 1,
+                    }}>
+                    <Text style={{color: 'black', letterSpacing: 0.5}}>
+                      View Form
                     </Text>
                   </View>
-                )}
+                </View>
+              </TouchableOpacity>
+            )}
+
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
 
             {localdbnotes?.length > 0 ? (
               <View>
@@ -3543,9 +3574,6 @@ const ChildrenSerisSteps = ({
                 </View>
               )}
             </ScrollView>
-            
-
-            
           </View>
         ) : ContentTypes.TABLE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
@@ -3670,22 +3698,24 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
-
-
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      { checkStepRules({
-                        item:item, 
-                        flag:true,
-                        replaceWorkflowStep:replaceWorkflowStep, 
-                        it:it,
+                      {checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
                         autoCheck: true,
-                        isConnected:isConnected,
-                      })? (
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3936,21 +3966,24 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
-
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item,isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {checkStepRules({
-                      item:item, 
-                      flag:true,
-                      replaceWorkflowStep:replaceWorkflowStep,
-                      it:it,
-                      autoCheck: true,
-                      isConnected:isConnected,
-                    }) ? (
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4262,19 +4295,23 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {checkStepRules({
-                        item:item, 
-                        flag:true,
-                        replaceWorkflowStep:replaceWorkflowStep, 
-                        it:it,
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
                         autoCheck: true,
-                        isConnected:isConnected,
+                        isConnected: isConnected,
                       }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4647,21 +4684,24 @@ const ChildrenSerisSteps = ({
                     ''
                   )} */}
 
-
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={checkStepRules({item:item , isConnected:isConnected}) === true ? true : false}
+                    disabled={
+                      checkStepRules({item: item, isConnected: isConnected}) ===
+                      true
+                        ? true
+                        : false
+                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
                       {checkStepRules({
-                      item:item,
-                      flag:true,
-                      replaceWorkflowStep:replaceWorkflowStep,
-                      it:it,
-                      autoCheck: true,
-                      isConnected:isConnected,
-                    }) ? (
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4873,7 +4913,6 @@ const ChildrenSerisSteps = ({
                 </View>
               )}
             </ScrollView>
-            
           </View>
         ) : ContentTypes.NOTEONLY === item.type ? (
           <View>

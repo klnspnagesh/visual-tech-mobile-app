@@ -54,16 +54,6 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-import {ProgressBar} from '@react-native-community/progress-bar-android';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
-import {generateUuidGlobal} from '../../../../services/Uuid';
-import {
-  DeleteAttachmentFromDb,
-  deleteAttachmentOffline,
-  DeleteAttachmnetById,
-} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import useIsConnected from '../../../../components/atoms/useIsConnected';
 const trash = '../../../../assets/Images/trash.png';
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';

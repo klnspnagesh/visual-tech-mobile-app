@@ -64,14 +64,16 @@ const PdfComView = ({route, navigation}) => {
 
   const initialize = async () => {
     try {
-      let result
-      if(Platform.OS == 'android') {
-    result = await ComPDFKit.init_(
-        'cNqfXRBKrukXMWxZY9Fji8Pg7Y8l2pUiRD5lwAcFjy9rer27ZUeHXMyFgx0yi+B2ny6PlliUtBjefz7bWnf6nG+9EY1op5IkH6HOLxZaNiyjYUfH892T6NyU79lft9MW104ovQYbqyUS9ESfCfaVjb9spIIHCp6BQsXaTbtbmZbaUHMO222abcwyi4MKBAhmyxSGXe4wsDCFPP9DA7R9Y/7TcHrTuOMZUMBtTcDuvXtIc0NEbZnG4wBEKA2TZiCWodQN9YcuqBR5eJokhbpACpBlucVnaaCFml7/xwIghnmc8gHefk8tgHiz0ZHqp5ktDqp51ItZUGppt2VpUhBm1mu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvmR4UJNTXScL30EkmAUQjffAiZfXnIvZXk8BPa2oRNAWZzjFc6ffiGdUHCkCUah62YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst2eQI24BSqNTc0J5bz7JJIXzG/R98MLFyM92cEU3BFdoG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
-      );
-    } else {
-      result = await ComPDFKit.init_('1PLZCzClssHJLEeQrIaMCNPMXxKWbylcZHMEvdLi9hAQEv/b8i9YbUC7Up5U/LsiTCx67NZXdWs4e5/UfjcjM9JoMy06IhhyP0ExtURcww42qIThO3Vl2yP+T4zdzaGEQluNXICt2Y3ZQxysOuHH0j8/z8lxpro5hlI/7wB5HbmpSh0tgljWp6xmMNK2PN18y6chqIFPo6gZNoEnQWcYObb/jjsZhaOJoFRWqwddCfjL+tlaO6nhv/jW00VLsBc9fJL5eFIOs1vmbF+FnmyyGTPGtvN6VSP3xEibQOouIhlpYLAYI8VESvyjqLdToEPmRiCtwQVQZTQMGpZ2laW8PK8kD+Q9C95FZo3W7DLPF5J41QbkSyEMs5ffPlNC3tbjoIrL3FsqhLgMXbIc7jTZFsD/3MsM7N4yVFpLCQ4sLfuzwnl0z9Lcwb4/70nJqxIW85O0QGnKeEiuBYUGp8ODzrmkLiq0ZlDhqUGOc2QgmYIC8sRgGgX5JHTjuHThCHGTBtWTLZAv/x3AGhRYzxcniAcwiPhmitzFT21UfM6yM4YYommsdpEAYEIurnL5+0pjIY2A9o7vFFdTFuhphCOIkBT9J+kNZLfU7A90Jb1p/G7UqhvNKE4QqZreNtV9KONmWov9TZA4vk0G4+FC9rbSiRMUV1ryaAhawcdJ+cxWma0lImIHj3L6HFIgMCGVmDVK48RlPL8TmbfKOzv4LiJvwWuV9a18HbxZydI24m2i1gAtY9g29lkoKl42/60YimlM1rtfnLPcCJuoBNlj12eq0FlNGJrQ8J+9WmX3PX6DyIbCo8z8ODaudUGDP0lPTK0ZuJj6zOAxMB7EYvSml654/Q==')
-    }
+      let result;
+      if (Platform.OS === 'android') {
+        result = await ComPDFKit.init_(
+          'cNqfXRBKrukXMWxZY9Fji8Pg7Y8l2pUiRD5lwAcFjy9rer27ZUeHXMyFgx0yi+B2ny6PlliUtBjefz7bWnf6nG+9EY1op5IkH6HOLxZaNiyjYUfH892T6NyU79lft9MW104ovQYbqyUS9ESfCfaVjb9spIIHCp6BQsXaTbtbmZbaUHMO222abcwyi4MKBAhmyxSGXe4wsDCFPP9DA7R9Y/7TcHrTuOMZUMBtTcDuvXtIc0NEbZnG4wBEKA2TZiCWodQN9YcuqBR5eJokhbpACpBlucVnaaCFml7/xwIghnmc8gHefk8tgHiz0ZHqp5ktDqp51ItZUGppt2VpUhBm1mu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvmR4UJNTXScL30EkmAUQjffAiZfXnIvZXk8BPa2oRNAWZzjFc6ffiGdUHCkCUah62YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMst2eQI24BSqNTc0J5bz7JJIXzG/R98MLFyM92cEU3BFdoG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=',
+        );
+      } else {
+        result = await ComPDFKit.init_(
+          '1PLZCzClssHJLEeQrIaMCNPMXxKWbylcZHMEvdLi9hAQEv/b8i9YbUC7Up5U/LsiTCx67NZXdWs4e5/UfjcjM9JoMy06IhhyP0ExtURcww42qIThO3Vl2yP+T4zdzaGEQluNXICt2Y3ZQxysOuHH0j8/z8lxpro5hlI/7wB5HbmpSh0tgljWp6xmMNK2PN18y6chqIFPo6gZNoEnQWcYObb/jjsZhaOJoFRWqwddCfjL+tlaO6nhv/jW00VLsBc9fJL5eFIOs1vmbF+FnmyyGTPGtvN6VSP3xEibQOouIhlpYLAYI8VESvyjqLdToEPmRiCtwQVQZTQMGpZ2laW8PK8kD+Q9C95FZo3W7DLPF5J41QbkSyEMs5ffPlNC3tbjoIrL3FsqhLgMXbIc7jTZFsD/3MsM7N4yVFpLCQ4sLfuzwnl0z9Lcwb4/70nJqxIW85O0QGnKeEiuBYUGp8ODzrmkLiq0ZlDhqUGOc2QgmYIC8sRgGgX5JHTjuHThCHGTBtWTLZAv/x3AGhRYzxcniAcwiPhmitzFT21UfM6yM4YYommsdpEAYEIurnL5+0pjIY2A9o7vFFdTFuhphCOIkBT9J+kNZLfU7A90Jb1p/G7UqhvNKE4QqZreNtV9KONmWov9TZA4vk0G4+FC9rbSiRMUV1ryaAhawcdJ+cxWma0lImIHj3L6HFIgMCGVmDVK48RlPL8TmbfKOzv4LiJvwWuV9a18HbxZydI24m2i1gAtY9g29lkoKl42/60YimlM1rtfnLPcCJuoBNlj12eq0FlNGJrQ8J+9WmX3PX6DyIbCo8z8ODaudUGDP0lPTK0ZuJj6zOAxMB7EYvSml654/Q==',
+        );
+      }
       setIsInitialized(true);
     } catch (error) {
       console.error('Error initializing ComPDFKit:', error);

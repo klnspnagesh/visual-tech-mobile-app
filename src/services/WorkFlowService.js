@@ -1355,7 +1355,7 @@ export const workflowUpDateStep = async (
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: Math.trunc(wostepId),
-      type: type ? type : 0,
+      Type: type ? String(type) : '0',
     };
 
     await insertTransactionFun(

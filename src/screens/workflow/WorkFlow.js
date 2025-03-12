@@ -88,7 +88,12 @@ import {
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TagItems from '../workorder/workorder/tags/TagItems';
-import {generateUuidGlobal, generateUuiduuidv4, useUuid, Uuid} from '../../services/Uuid';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+  Uuid,
+} from '../../services/Uuid';
 import ChildrenSerisSteps from './ChildrenSerisSteps';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -182,7 +187,7 @@ const WorkFlow = ({
     React.useState(null);
   const [requiredCountWorkflow, setRequiredCountWorkflow] =
     React.useState(null);
-    const [softCheckMap, setSoftCheckMap] = useState({});
+  const [softCheckMap, setSoftCheckMap] = useState({});
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -199,7 +204,6 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
-  
   // const uuid = Uuid();
   // NetInfo.fetch().then(state => {
   //   setinternetConnection(!state.isConnected);
@@ -285,12 +289,12 @@ const WorkFlow = ({
         // if (NonRequiredStepRules(item))
         //   {
         // updateStepComplete(item?.workorder_step_id, false);
-          try {
-            const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          } catch (error) {
-            console.error('Error in updateStepComplete:', error);
-          }
+        try {
+          const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {
+          console.error('Error in updateStepComplete:', error);
+        }
         item.step_complete = 1;
         // setSoftRelaodCheck(!softRelaodCheck);
         // }
@@ -623,9 +627,9 @@ const WorkFlow = ({
       setLoading(false);
       setInitialLoading(false);
 
-      if(response?.length > 0 ){
+      if (response?.length > 0) {
         response[0].forEach((workflow, index) => {
-          const result =   areAllCompeted(workflow, index);
+          const result = areAllCompeted(workflow, index);
           updateSoftCheck(index, result);
         });
       }
@@ -677,7 +681,7 @@ const WorkFlow = ({
       triggerApiIfNeeded();
     } else {
       workflows.forEach((workflow, index) => {
-        const result =   areAllCompeted(workflow, index);
+        const result = areAllCompeted(workflow, index);
         updateSoftCheck(index, result);
       });
     }
@@ -1010,15 +1014,15 @@ const WorkFlow = ({
     });
   };
 
-
   const updateSoftCheck = (index, value) => {
-    setSoftCheckMap(prevState => ({ ...prevState, [index]: value }));
+    setSoftCheckMap(prevState => ({...prevState, [index]: value}));
   };
 
   const areAllCompeted = (workflow, index) => {
     if (softRefersh) {
-      const softCheckValue = workflow.Workflows_steps.filter(step => step?.step_complete === 1)
-        .length === workflow.Workflows_steps.length;
+      const softCheckValue =
+        workflow.Workflows_steps.filter(step => step?.step_complete === 1)
+          .length === workflow.Workflows_steps.length;
       updateSoftCheck(index, softCheckValue);
       return softCheckValue;
     } else {
@@ -1027,16 +1031,13 @@ const WorkFlow = ({
     }
   };
 
-
-
-
   function areAllNonRequiredStepsCompleted(workflow) {
     return !(
       workflow.Workflows_steps.filter(
         step => !step?.step_required && step?.step_complete === 0,
       ).length > 1
     );
-  } 
+  }
 
   function replaceWorkflowStep(workflow) {
     let softRelaod = areAllRequiredStepsCompleted(workflow);
@@ -1380,7 +1381,7 @@ const WorkFlow = ({
                               disabled={softCheckMap[index]}
                               activeOpacity={0.8}>
                               <View style={WorkFlowStyles.checkmarkView}>
-                                { softCheckMap[index] ? (
+                                {softCheckMap[index] ? (
                                   <Icon
                                     name={IconNames.CHECKMARK}
                                     size={increaseIconSize(
@@ -1446,8 +1447,9 @@ const WorkFlow = ({
                                         jobStatus: route.params.jobStatus,
                                         custNo: route.params.custNo,
                                         customerName: route.params.customerName,
-                                        work_order_workflow_id:
-                                        Math.trunc(it?.work_order_workflow_id),
+                                        work_order_workflow_id: Math.trunc(
+                                          it?.work_order_workflow_id,
+                                        ),
                                         workorder_step_id: 0,
                                         pageName: 'workflows',
                                         interfacenumber:
@@ -1713,7 +1715,7 @@ const WorkFlow = ({
                                 }}>
                                 {/* Parent Workflow Step */}
                                 <TouchableOpacity
-                                      // onPress={() =>
+                                  // onPress={() =>
                                   //   toggleStep(item?.name, hasChildren)
                                   // }
                                   onPress={
@@ -1754,8 +1756,12 @@ const WorkFlow = ({
                                       forciblyCompletesFalse
                                     }
                                     wWfId={it?.work_order_workflow_id}
-                                    areAllCompeted={(workflow) => areAllCompeted(workflow, index)} // Pass index to the function
-                                    updateSoftCheck={(value) => updateSoftCheck(index, value)} // Callback to update state
+                                    areAllCompeted={workflow =>
+                                      areAllCompeted(workflow, index)
+                                    } // Pass index to the function
+                                    updateSoftCheck={value =>
+                                      updateSoftCheck(index, value)
+                                    } // Callback to update state
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}

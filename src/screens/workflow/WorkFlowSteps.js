@@ -1968,10 +1968,10 @@ const WorkFlowSteps = ({
     // if (updatedText) {
       textObj.setText(updatedText); // Update the text field value
 
-      // Ensure the text field remains editable
-      textObj.enableEditing();
-      // textObj.acroField.setFlag(1, false);
-      // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
+    // Ensure the text field remains editable
+    textObj.enableEditing();
+    // textObj.acroField.setFlag(1, false);
+    // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     // }
   };
 
@@ -4260,7 +4260,7 @@ const WorkFlowSteps = ({
                         selectedNoteId={selectedNoteId2}
                         id={userId}
                         when={del => {}}
-                        isDetailsNotes={true}
+                        isDetailsNotes={false}
                         handleDetailsSelectedNoteId={() => {}}
                         numberOfLinesTwo={true}
                         removeNoteForStep={removeNoteForStep}
