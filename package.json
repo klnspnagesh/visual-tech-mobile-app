@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.22.0",
-    "@compdfkit_pdf_sdk/react_native": "^2.2.2",
+    "@compdfkit_pdf_sdk/react_native": "^2.1.3-2",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "7.9.0",

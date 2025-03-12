@@ -61,6 +61,7 @@ target 'VTMAPP' do
      use_react_native!(
       :path => config[:reactNativePath],
       :app_path => "#{Pod::Config.instance.installation_root}/..",
+      :hermes_enabled => true
     )
   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
   pod "ComPDFKit", podspec:'https://www.compdf.com/download/ios/cocoapods/xcframeworks/compdfkit/2.3.0-beta.podspec'

@@ -2360,7 +2360,7 @@ const WorkFlowSteps = ({
                 if (woStep) {
                   note = noteSummary?.find(
                     note =>
-                      String(note.reference_id) ===
+                      String(Math.trunc(note.reference_id)) ===
                       String(Math.trunc(woStep?.work_order_workflow_step_id)),
                   );
                 }

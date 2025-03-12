@@ -161,7 +161,7 @@ const PdfComView = ({route, navigation}) => {
   const updateDatabaseFields = async () => {
     try {
       const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
-      const pdfMapping = await updatePdfmapping_fields(
+      const pdfMapping = updatePdfmapping_fields(
         workorder,
         workflow_step_id,
         workorder_workflow,
@@ -171,6 +171,8 @@ const PdfComView = ({route, navigation}) => {
       setPdfMap(pdfMapping?.success);
     } catch (error) {
       console.error('Error processing the PDF:', error);
+    } finally {
+      setPdfMap(true);
     }
   };
 
@@ -735,7 +737,7 @@ const PdfComView = ({route, navigation}) => {
       />
       <CPDFReaderView
         ref={readerRef}
-        document={`file://${filedPath}`}
+        document={`file:///${filedPath}`}
         onPageChanged={onPageChanged}
         saveDocument={saveDocument}
         configuration={config}
