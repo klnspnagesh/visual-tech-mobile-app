@@ -384,18 +384,15 @@ export const createOfflineDuplicateWorder = async (data) =>{
              success: true,
              data: {
                    ...reswo,
-                 assignmentData: [resAssignment],
-                 techncians: [resTech],
+                 assignmentData:resAssignment,
+                 techncians:resTech,
              },
              reason: "Created Successfully"
          },
          workflowData: [
              ...resWorkflow,
          ],
-         equipments: {
-          
-       
-         },
+         equipments: {},
          newEquipment: {
       
          }
@@ -741,50 +738,104 @@ const workorderDuplicaeDetails = async data =>{
  });
 };
 
-const assignmentDataDuplicaeDetails = async (data , woId) =>{
- console.log(data,"assignmentDataDuplicaeDetails999t")
- console.log(woId,"assignmentDataDuplicaeDetails999t")
- return new Promise((resolve, reject) => {
-   db.transaction(tx => {
-     tx.executeSql(
-       `SELECT * FROM assignment WHERE work_order_id = ?`,
-       [data?.workorder_id],
-       async(_tx, {rows}) => {
-      if(rows.raw().length > 0 ){
-       const uuidNo = await generateUuiduuidv4();
-       const data = rows.raw();
-       const AssignmentDetails = {
-                       assignment_id:uuidNo || null,
-                       sponsor_id: data[0]?.sponsor_id || null,
-                       work_order_id: woId || null,
-                       status: data[0]?.status || null,
-                       note:data[0]?.note || null,
-                       created_date: data[0]?.created_date || null,
-                       modified_date:data[0]?.modified_date || null,
-                       created_by: data[0]?.created_by || '',
-                       modified_by: data[0]?.modified_by || '',
-                       scheduled: data[0]?.scheduled || '',
-                       received: data[0]?.received || '',
-                       arrived: data[0]?.arrived || null,
-                       departed: data[0]?.departed || null ,
-                       scheduled_time:data[0]?.scheduled_time || null,
-                       transaction_id: data[0]?.transaction_id || null,
-                       uuid_id: uuidNo,
-                       technician_code: data[0]?.technician_code || null,
-                       interface_number: data[0]?.interface_number || null,
-       };
-       console.log(AssignmentDetails,"assignmentDataDuplicaeDetails")
-       resolve(AssignmentDetails);
-      }
-       console.log(rows.raw(),"assignmentDataDuplicaeDetails")
-       },
-       error => {
-         reject(error, 'error in assignmentDataDuplicaeDetails');
-       },
-     );
-   });
- });
-}
+// const assignmentDataDuplicaeDetails = async (data , woId) =>{
+//  console.log(data,"assignmentDataDuplicaeDetails999t")
+//  console.log(woId,"assignmentDataDuplicaeDetails999t")
+//  return new Promise((resolve, reject) => {
+//    db.transaction(tx => {
+//      tx.executeSql(
+//        `SELECT * FROM assignment WHERE work_order_id = ?`,
+//        [data?.workorder_id],
+//        async(_tx, {rows}) => {
+//       if(rows.raw().length > 0 ){
+//        const uuidNo = await generateUuiduuidv4();
+//        const data = rows.raw();
+//        const AssignmentDetails = {
+//                        assignment_id:uuidNo || null,
+//                        sponsor_id: data[0]?.sponsor_id || null,
+//                        work_order_id: woId || null,
+//                        status: data[0]?.status || null,
+//                        note:data[0]?.note || null,
+//                        created_date: data[0]?.created_date || null,
+//                        modified_date:data[0]?.modified_date || null,
+//                        created_by: data[0]?.created_by || '',
+//                        modified_by: data[0]?.modified_by || '',
+//                        scheduled: data[0]?.scheduled || '',
+//                        received: data[0]?.received || '',
+//                        arrived: data[0]?.arrived || null,
+//                        departed: data[0]?.departed || null ,
+//                        scheduled_time:data[0]?.scheduled_time || null,
+//                        transaction_id: data[0]?.transaction_id || null,
+//                        uuid_id: uuidNo,
+//                        technician_code: data[0]?.technician_code || null,
+//                        interface_number: data[0]?.interface_number || null,
+//        };
+//        console.log(AssignmentDetails,"assignmentDataDuplicaeDetails")
+//        resolve(AssignmentDetails);
+//       }
+//        console.log(rows.raw(),"assignmentDataDuplicaeDetails")
+//        },
+//        error => {
+//          reject(error, 'error in assignmentDataDuplicaeDetails');
+//        },
+//      );
+//    });
+//  });
+// }
+
+
+const assignmentDataDuplicaeDetails = async (data, woId) => {
+  console.log(data, "assignmentDataDuplicateDetails999t");
+  console.log(woId, "assignmentDataDuplicateDetails999t");
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM assignment WHERE work_order_id = ?`,
+        [data?.workorder_id],
+        async (_tx, { rows }) => {
+          const rowData = rows.raw ? rows.raw() : Array.from(rows); // Convert to array if needed
+
+          if (rowData.length > 0) {
+            const assignments = await Promise.all(
+              rowData.map(async (row) => {
+                const uuidNo = await generateUuiduuidv4(); // Generate a unique UUID for each row
+                
+                return {
+                  assignment_id: uuidNo || null,
+                  sponsor_id: row?.sponsor_id || null,
+                  work_order_id: woId || null,
+                  status: row?.status || null,
+                  note: row?.note || null,
+                  created_date: row?.created_date || null,
+                  modified_date: row?.modified_date || null,
+                  created_by: row?.created_by || '',
+                  modified_by: row?.modified_by || '',
+                  scheduled: row?.scheduled || '',
+                  received: row?.received || '',
+                  arrived: row?.arrived || null,
+                  departed: row?.departed || null,
+                  scheduled_time: row?.scheduled_time || null,
+                  transaction_id: row?.transaction_id || null,
+                  uuid_id: uuidNo,
+                  technician_code: row?.technician_code || null,
+                  interface_number: row?.interface_number || null,
+                };
+              })
+            );
+
+            console.log(assignments, "assignmentDataDuplicateDetails");
+            resolve(assignments);
+          } else {
+            resolve([]); // Return an empty array if no data is found
+          }
+        },
+        (error) => reject(error) // Properly handle errors
+      );
+    });
+  });
+};
+
 
 const technicianDataDuplicaeDetails = async (data) =>{
   try {
@@ -814,6 +865,7 @@ const technicianDataDuplicaeDetails = async (data) =>{
                   technician_code: rowData[0]?.id || null,
                   sponsor_id: rowData[0]?.sponsor_id || null,
                 };
+
 
                 console.log(technicianDetails, "technicianDataDuplicateDetails");
                 resolve(technicianDetails);
