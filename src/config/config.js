@@ -12,7 +12,7 @@ const ENV = {
     DEV_AZUREMIDDLEWARENINEPACK_URL:
       'https://vt-script-middleware.azurewebsites.net/api',
     AZURE_SHAREURL:
-      'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/',
+      'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
   },
 };
 
