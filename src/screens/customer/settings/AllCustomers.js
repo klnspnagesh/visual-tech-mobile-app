@@ -97,7 +97,6 @@ const AllCustomers = ({route, navigation}) => {
         //   contactToSave = isMatch?.contact_id || null;
         // }
 
-
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );

@@ -47,12 +47,14 @@ import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
 import DeviceInfo from 'react-native-device-info';
 import CheckPermissions from '../components/organisms/CheckPermissions';
+import NetInfo from '@react-native-community/netinfo';
 
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
 import LocationService from '../services/LocationService';
+import config from '../config/config';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -128,15 +130,10 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const initializeSocket = async () => {
     const token = await fetchToken();
     if (!token) return; // Exit if token retrieval fails
-
-    socket = io('https://vtapi-dev.azurewebsites.net'); // Replace with your backend server URL
-
-    socket.on('connect', () => {});
-
-    // Join the device-specific room on connection
+    socket = io(config.DEV_NINEPACK_URL); // Replace with your backend server URL
+    socket.on('connect', () => {
+    });
     socket.emit('join', `device-${token}`);
-
-    // Listen for the workOrderUpdate event specific to this device
     socket.on('updateEvent', async data => {
       if (data?.operation === 'DELETE') {
         await SocketDataDeleteFunction(data);
@@ -145,9 +142,10 @@ const BottomtabsNavigation = ({navigation, route}) => {
         await SocketChangesFunction(data);
       }
     });
+    socket.on('disconnect', () => {
+    });
   };
 
-  // Function to delete WebSocket connection
   const deleteSocketConnection = () => {
     if (socket) {
       socket.off('updateEvent'); // Remove specific event listener
@@ -156,12 +154,30 @@ const BottomtabsNavigation = ({navigation, route}) => {
     }
   };
 
+  const handleNetworkChange = (state) => {
+
+    if (state.isConnected) {
+      if (!socket || socket.connected === false) {
+        initializeSocket();
+      }
+    } else {
+      if (socket && socket.connected) {
+        socket.disconnect(); // Disconnect if the device goes offline
+      }
+    }
+  };
+
   useEffect(() => {
     initializeSocket();
+
+    const unsubscribe = NetInfo.addEventListener(state => {
+      handleNetworkChange(state);
+    });
     return () => {
-      deleteSocketConnection(); // Cleanup on unmount
+      unsubscribe(); // Stop listening for network changes
+      deleteSocketConnection(); // Cleanup the socket connection
     };
-  }, []);
+  }, []); // Empty dependency array to run the effect only once on mount
 
   useEffect(() => {
     const updateCommunication = async () => {
