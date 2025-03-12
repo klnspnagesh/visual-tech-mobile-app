@@ -62,7 +62,6 @@ const WoListAttachments = ({
     //   setwolistImages(res);
     // }
     else {
-      console.log(attachmentList, 'attachmentListserverr');
       fetchImagesapi(data.id);
     }
     // }
@@ -73,11 +72,9 @@ const WoListAttachments = ({
   }, [attachmentList, getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
-    console.log(woId, 'linerer');
-
     try {
       const Woattachments = await getWoThumbnails(woId);
-      console.log(Woattachments, 'line9898');
+
       setwolistImages(Woattachments);
 
       (async () => {

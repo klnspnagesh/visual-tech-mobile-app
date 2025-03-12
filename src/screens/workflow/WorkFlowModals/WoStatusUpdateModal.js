@@ -92,12 +92,10 @@ const WoStatusUpdateModal = ({
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
-    console.log(newstatus, action, 'lineadsas');
     let res;
     if (action) {
       setLoading(true);
       if (newstatus === 'COMPL' || newstatus === 'Completed') {
-        console.log(newstatus, action, 'lineadsasInIF');
         handleCloseModal();
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
@@ -120,7 +118,6 @@ const WoStatusUpdateModal = ({
         }
         setLoading(false);
       } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
-        console.log(newstatus, action, 'lineadsasInELSE');
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {

@@ -3,15 +3,12 @@ import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData, 'tabledata');
   try {
     // Move to background using InteractionManager
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
           for (const {tableName, objects} of tableData) {
-            console.log(tableName, objects, 'line15555');
-
             if (objects !== null) {
               if (
                 objects?.length &&
