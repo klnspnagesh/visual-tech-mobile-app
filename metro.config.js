@@ -24,12 +24,15 @@ const config = {
         keep_classnames: true,
         keep_fnames: true,
       },
+      compress: false, // Disable compression
+      properties: {
+        keep_quoted: true, // Preserve quoted object properties
+      },
     },
   },
   resolver: {
-    // Add custom extensions to handle custom file types
-    assetExts: [...defaultConfig.resolver.assetExts],
-    sourceExts: [...defaultConfig.resolver.sourceExts], // Make sure to include any custom extensions (e.g., .ts, .tsx)
+    assetExts: [...defaultConfig.resolver.assetExts, 'json', 'ttf', 'otf'],
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'ts', 'tsx', 'json'],
   },
   resetCache: true,
 };

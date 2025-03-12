@@ -6,11 +6,8 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   addDeviceDetailsfun,
-  downloadAttachmentsAsync,
-  generateTokenAsync,
+  getUpdatedWorkOrdersData,
   initialworkorderListAsync,
-  refreshWorkOrdersAsync,
-  WolistdownloadAttachmentsAsync,
   workorderListAsync,
 } from '../../services/AuthService';
 
@@ -33,7 +30,6 @@ import {
 } from '../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 
-// import { DAYS, FilterDate} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -51,7 +47,7 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
-import {generateUuiduuidv4} from '../../services/Uuid';
+
 // import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
@@ -463,38 +459,20 @@ const Workorder = ({navigation, route}) => {
     setWorkOrderList(sortedWList);
   };
 
-  const yourBackgroundTask = async item => {
-    try {
-      const res = await workorderListAsync(item);
-      // const parseData = JSON.parse(res);
-      await insertOrReplaceBulkObjects(res?.data);
-
-      // if (item.length > 0) {
-      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // }
-      //await fetchAndStoreDeviceDetails(item);
-    } catch (error) {}
-  };
-
   const startBackgroundTask = async workorders => {
     EventRegister.emit('LASTWORKORDER', true);
-    // await yourBackgroundTask(item);
+
     const res = await workorderListAsync();
 
-    const timestamp = Date.now();
+    await insertOrReplaceBulkObjects(res?.data);
+    const lastWorkorder = workorders[workorders.length - 1];
+    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
 
+    const timestamp = Date.now();
     const formattedLoginDate = moment(timestamp)
       .utc() // Convert to UTC
       .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
 
-    await saveUserInLocalStorageAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-    // const parseData = res;
-    await insertOrReplaceBulkObjects(res?.data);
-    const lastWorkorder = workorders[workorders.length - 1];
-    await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
     await saveLoginTimeStampAsync(
       formattedLoginDate,
@@ -639,60 +617,17 @@ const Workorder = ({navigation, route}) => {
     });
   };
 
-  const onRefresh = async (startDate, endDate) => {
+  const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const LoginDate = await getUserFromStorageAsync(
-        Strings.FORMATTEDLOGINDATE,
-      );
-      // Alert.alert('entered');
-      const newLoginDate = getUTCDate();
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-
       isFirstLoad.current = true;
-      const res = await initialworkorderListAsync();
+      // const res = await initialworkorderListAsync();
+      const res = await getUpdatedWorkOrdersData();
+      await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
-
-      // const parseData = JSON.parse(res);
-      // const item = parseData;
-      let totaLworkorder = [];
-      res?.data.map(workOrder => {
-        totaLworkorder.push(workOrder?.id);
-      });
-      let updatedWorkorders = [];
-      // Assuming `technicianCode` is already defined
-      await getWorkOrderIdsByTechnicianCode(TechId)
-        .then(workOrderIds => {
-          // Remove common workorder_ids from totaLworkorder
-          updatedWorkorders = totaLworkorder.filter(
-            id => !workOrderIds.includes(id),
-          );
-
-          // updatedWorkorders will now contain the workorder_ids excluding those present in workOrderIds
-        })
-        .catch(error => {
-          console.error('Error:', error);
-        });
-
-      setWorkOrderList(res?.data);
-      setLoading(false);
-      // startBackgroundTask(updatedWorkorders);
-      updatedWorkorders.map(async workOrder => {
-        await yourBackgroundTask(Number(workOrder));
-      });
-
-      // if (
-      //   Array.isArray(Wores.WorkOrderList) &&
-      //   Wores.WorkOrderList.length > 0
-      // ) {
-      //   setWorkOrderList(Wores.WorkOrderList);
-      //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // } else {
-      //   setWorkOrderList([]);
-      // }
-
-      // // Update the filter data
-      // setWoListforFilter(Wores);
+      const Wores = await fetchWoList(TechId);
+      setWorkOrderList(Wores?.WorkOrderList);
     } catch (error) {
     } finally {
       setisRefreshing(false);

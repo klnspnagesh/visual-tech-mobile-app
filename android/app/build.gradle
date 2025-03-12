@@ -13,7 +13,7 @@ react {
 
 def enableProguardInReleaseBuilds = true
 def jscFlavor = 'org.webkit:android-jsc:+'
-def enableHermes = false
+def enableHermes = true
 
 android {
     ndkVersion rootProject.ext.ndkVersion

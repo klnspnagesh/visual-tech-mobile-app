@@ -538,6 +538,42 @@ export const initialworkorderListAsync = async workOrderNum => {
   }
 };
 
+export const getUpdatedWorkOrdersData = async workOrderNum => {
+  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: LoginDate,
+    device_id: '',
+  };
+
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetUpdatedWorkOrdersData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const getModifiedWoByDate = async workOrderNum => {
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -593,7 +629,6 @@ export const getmaintenanceData = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -620,7 +655,6 @@ export const getloginworkOrders = async () => {
     const response = await fetch(
       DEV_NINEPACK_URL +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      // `https://vtapi-dev.azurewebsites.net/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -642,7 +676,6 @@ export const getloginworkOrders = async () => {
   }
 };
 
-//added newly
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
   const token = await getUserFromStorageAsync(TOKEN);
   // Alert.alert('apicall');
@@ -652,7 +685,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
     }).fetch(
       APIMETHODS.POST,
       DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechDetails`,
-      // `https://vt-script-middleware.azurewebsites.net/api/CommonData/GetTechDetails`,
+
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

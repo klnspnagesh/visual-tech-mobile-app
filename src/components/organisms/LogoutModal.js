@@ -102,9 +102,7 @@ const LogoutModal = ({
       } else {
         db.transaction(tx => {
           dropqueries.forEach(query => {
-            tx.executeSql(query, [], (_, resultSet) => {
-              console.log('Query executed:', resultSet);
-            });
+            tx.executeSql(query, [], (_, resultSet) => {});
           });
         });
         // Ensure navigation happens after cleanup
