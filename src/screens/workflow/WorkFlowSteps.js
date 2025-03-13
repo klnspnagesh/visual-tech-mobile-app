@@ -6092,7 +6092,7 @@ const WorkFlowSteps = ({
         isVisible={startDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedStartDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
@@ -6104,7 +6104,7 @@ const WorkFlowSteps = ({
         isVisible={endDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedEndDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');

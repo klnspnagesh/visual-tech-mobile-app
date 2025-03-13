@@ -300,7 +300,7 @@ const EquipDynamicHeader = ({
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-
+    console.log(params, 'aslkfjsldkfjpwieupwrigu');
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);

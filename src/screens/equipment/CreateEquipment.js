@@ -21,6 +21,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -162,39 +163,41 @@ const CreateEquipment = ({route, navigation}) => {
         const EquipmentImage = await getUserFromStorageAsync(
           Strings.EQUIPMENTIMAGE,
         );
+        if (EquipmentImage !== undefined) {
+          const localfileattachmentsoriginal =
+            await storeLocalDeviceAttachments(
+              'original_' + item.equipment_id + item.equipment_type + '.jpg',
+              EquipmentImage,
+            );
 
-        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-          'original_' + item.equipment_id + item.equipment_type + '.jpg',
-          EquipmentImage,
-        );
+          const localfileattachmentscompressed =
+            await storeLocalDeviceAttachments(
+              item.equipment_id + item.equipment_type + '.jpg',
+              EquipmentImage,
+            );
 
-        const localfileattachmentscompressed =
-          await storeLocalDeviceAttachments(
-            item.equipment_id + item.equipment_type + '.jpg',
-            EquipmentImage,
-          );
+          const uuidNo = await generateUuidGlobal();
 
-        const uuidNo = await generateUuidGlobal();
+          const EqImageInpObj = {
+            file_type: 'image/jpg',
+            filename: item.equipment_id + item.equipment_type + '.jpg',
+            content: EquipmentImage,
+            work_order_id: sono,
+            reference_id: item?.equipment_id,
+            reference_type: notesTagsTypes.equipment,
+            uuid_uuid: uuidNo,
+            id: uuidNo,
+            thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
+            'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
+            thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
+            attachment_name: item.equipment_id + item.equipment_type + '.jpg',
+            file_path: localfileattachmentscompressed,
+            original_file_path: localfileattachmentsoriginal,
+            isConnected: internetConnection,
+          };
 
-        const EqImageInpObj = {
-          file_type: 'image/jpg',
-          filename: item.equipment_id + item.equipment_type + '.jpg',
-          content: EquipmentImage,
-          work_order_id: sono,
-          reference_id: item?.equipment_id,
-          reference_type: notesTagsTypes.equipment,
-          uuid_uuid: uuidNo,
-          id: uuidNo,
-          thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-          'thumbnail-name': item.equipment_id + item.equipment_type + '.jpg',
-          thumbnail_original: `data:'image/jpg';base64,${EquipmentImage}`,
-          attachment_name: item.equipment_id + item.equipment_type + '.jpg',
-          file_path: localfileattachmentscompressed,
-          original_file_path: localfileattachmentsoriginal,
-          isConnected: internetConnection,
-        };
-
-        await PostAttachMediaAsync(EqImageInpObj);
+          await PostAttachMediaAsync(EqImageInpObj);
+        }
 
         navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
           screen: Strings.EQUIPMENT_INFO,
@@ -225,6 +228,7 @@ const CreateEquipment = ({route, navigation}) => {
               : route.params.customerName,
           },
         });
+        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
         setSpinnerSave(false);
       } else {
         Alert.alert(resOfAddEquip.reason);
