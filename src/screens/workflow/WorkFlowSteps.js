@@ -1712,6 +1712,7 @@ const WorkFlowSteps = ({
 
   React.useEffect(() => {
     setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
+    setWorkOrderAttachments(item?.attachment_list);
   }, [item?.notes?.workorder_workflow_step_notes]);
 
   function getShorterForm(inputField, unit) {
@@ -2094,6 +2095,7 @@ const WorkFlowSteps = ({
           workflow_step_id: stepId,
           workorder_workflow: woworkflowId,
           workflow_id: workFlowId,
+          item: item,
         },
       });
       // Open the updated PDF with the "Open with" dialog
