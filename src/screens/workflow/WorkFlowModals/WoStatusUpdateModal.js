@@ -92,9 +92,10 @@ const WoStatusUpdateModal = ({
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
+    let res;
     if (action) {
       setLoading(true);
-      if (newstatus === 'COMPL') {
+      if (newstatus === 'COMPL' || newstatus === 'Completed') {
         handleCloseModal();
         // handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
@@ -105,7 +106,10 @@ const WoStatusUpdateModal = ({
         // res = await wostatusasync(sono, newstatus);
         // updateOfflineStatus(sono, newstatus);
 
-        if (newstatus === 'COMPL' && WFStatus?.workFlowStatus === false) {
+        if (
+          newstatus === 'COMPL' ||
+          (newstatus === 'Completed' && WFStatus?.workFlowStatus === false)
+        ) {
           SubNavigation({
             to: Strings.WORKFLOW,
             navigation: navigation,
@@ -113,9 +117,7 @@ const WoStatusUpdateModal = ({
           handleWorkFlowModalOpen();
         }
         setLoading(false);
-      }
-      let res;
-      if (newstatus !== 'COMPL') {
+      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
           res = {

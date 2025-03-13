@@ -1713,6 +1713,7 @@ const WorkFlowSteps = ({
 
   React.useEffect(() => {
     setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
+    setWorkOrderAttachments(item?.attachment_list);
   }, [item?.notes?.workorder_workflow_step_notes]);
 
   function getShorterForm(inputField, unit) {
@@ -1824,7 +1825,8 @@ const WorkFlowSteps = ({
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    const {[keyToRemove]: _, ...updatedLocalDateAndTime} = localDateAndTime;
+    const {[keyToRemove]: _, ...updatedLocalDateAndTime} =
+      localDateAndTime || {};
     setLocalDateAndTime(updatedLocalDateAndTime);
     const stringify = JSON.stringify(updatedLocalDateAndTime);
     item.content_note = stringify;
@@ -2098,6 +2100,7 @@ const WorkFlowSteps = ({
           workflow_step_id: stepId,
           workorder_workflow: woworkflowId,
           workflow_id: workFlowId,
+          item: item,
         },
       });
       // Open the updated PDF with the "Open with" dialog
@@ -2152,7 +2155,10 @@ const WorkFlowSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-              [workorderId ? workorderId : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+              [
+                workorderId ? workorderId : 0,
+                workorder_workflow_id ? workorder_workflow_id : 0,
+              ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
             );
@@ -2220,37 +2226,37 @@ const WorkFlowSteps = ({
             );
           });
         }),
-      //   new Promise((resolve, reject) => {
-      //     db.transaction(tx => {
-      //       tx.executeSql(
-      //         'SELECT * FROM contact WHERE contact_id = ?',
-      //         [workOrder.contact_id ? workOrder.contact_id : 0],
-      //         (_, result) =>
-      //           result.rows.length > 0
-      //             ? resolve(result.rows.item(0))
-      //             : reject('No contact found'),
-      //         error => reject(error),
-      //       );
-      //     });
-      //   }),
-      // ]);
-      new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM contact WHERE contact_id = ?',
-            [workOrder.contact_id ? workOrder.contact_id : 0],
-            (_, result) => {
-              if (result.rows.length > 0) {
-                resolve(result.rows.item(0)); // Contact found
-              } else {
-                resolve(null); // No contact found, resolve with null instead of rejecting
-              }
-            },
-            error => reject(error) // Handle SQL execution errors
-          );
-        });
-      }),
-    ]);
+        //   new Promise((resolve, reject) => {
+        //     db.transaction(tx => {
+        //       tx.executeSql(
+        //         'SELECT * FROM contact WHERE contact_id = ?',
+        //         [workOrder.contact_id ? workOrder.contact_id : 0],
+        //         (_, result) =>
+        //           result.rows.length > 0
+        //             ? resolve(result.rows.item(0))
+        //             : reject('No contact found'),
+        //         error => reject(error),
+        //       );
+        //     });
+        //   }),
+        // ]);
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id ? workOrder.contact_id : 0],
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0)); // Contact found
+                } else {
+                  resolve(null); // No contact found, resolve with null instead of rejecting
+                }
+              },
+              error => reject(error), // Handle SQL execution errors
+            );
+          });
+        }),
+      ]);
 
       // Fetch choices and notes data in parallel
       const [choicesRes, noteSummary] = await Promise.all([
@@ -2347,7 +2353,7 @@ const WorkFlowSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-console.log(pdfMappingFields,'pdfMappingFields');
+
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;

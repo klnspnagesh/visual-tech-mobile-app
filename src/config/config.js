@@ -11,8 +11,7 @@ const ENV = {
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
     DEV_AZUREMIDDLEWARENINEPACK_URL:
       'https://vt-script-middleware.azurewebsites.net/api',
-    AZURE_SHAREURL:
-      'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
+    AZURE_SHAREURL: 'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
   },
 };
 

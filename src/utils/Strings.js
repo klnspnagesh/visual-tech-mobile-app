@@ -319,6 +319,7 @@ export default {
   FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
+  EQUIPMENTIMAGE: 'EquipmentImage',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',

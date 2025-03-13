@@ -22,15 +22,23 @@ import {ReadFilesFromLocalStorage} from './src/services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import db from './src/sqlDatabase/SqliteMainDb';
 import Strings from './src/utils/Strings';
-import {useUuid} from './src/services/Uuid';
+import {generateUuiduuidv4, useUuid} from './src/services/Uuid';
 import {notesTagsTypes} from './src/utils/constants';
 import CommonHeader from './src/utils/CommonHeader';
 import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from './src/components/atoms/useIsConnected';
+import {PostAttachMediaAsync} from './src/services/WorkFlowService';
 
 const PdfComView = ({route, navigation}) => {
-  const {workorder, workflow_step_id, workorder_workflow, workflow_id} =
-    route.params;
+  const {
+    workorder,
+    workflow_step_id,
+    workorder_workflow,
+    workflow_id,
+    item: selectedStep,
+  } = route.params;
   const uuid_id = useUuid();
+  const isConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
   const [versionCode, setVersionCode] = useState('');
   const [filedPath, setFiledPath] = useState(null);
@@ -160,6 +168,7 @@ const PdfComView = ({route, navigation}) => {
 
   const updateDatabaseFields = async () => {
     try {
+      const uuidNo = await generateUuiduuidv4();
       const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
       const pdfMapping = updatePdfmapping_fields(
         workorder,
@@ -168,7 +177,39 @@ const PdfComView = ({route, navigation}) => {
         workflow_id,
         jsonPdf,
       );
+      console.log(pdfMapping, 'pdfMapping>>>>>');
       setPdfMap(pdfMapping?.success);
+
+      const inpObj = {
+        file_type: 'application/pdf',
+        filename: 'original' + '_' + pdfMapping?.data[0]?.name,
+        content: pdfMapping?.data[0]?.pdf,
+        work_order_id: workorder,
+        reference_id: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep?.equipmentId
+          ? selectedStep.equipmentId
+          : reference_id,
+        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
+        reference_type: notesTagsTypes.work_order_step,
+        content_original: pdfMapping ? pdfMapping?.data[0]?.pdf : '',
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: isConnected,
+        pdfExists: selectedStep?.attachment_list?.some(item =>
+          item.file_path.includes('original_warranty.pdf'),
+        ),
+      };
+      let img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj?.filename,
+        file_path: `file://${filedPath}`,
+        original_file_path: `file://${filedPath}`,
+        file_type: inpObj?.file_type,
+      };
+      await PostAttachMediaAsync({...inpObj, ...img});
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -525,7 +566,7 @@ const PdfComView = ({route, navigation}) => {
                       workOrder.work_order_id,
                       '',
                       inpObj,
-                      102,
+                      notesTagsTypes.work_order_step,
                       workOrder.customer_id,
                       undefined,
                       uuid_id,
@@ -551,7 +592,7 @@ const PdfComView = ({route, navigation}) => {
                       workOrder.work_order_id,
                       '',
                       inpObj,
-                      102,
+                      notesTagsTypes.work_order_step,
                       workOrder.customer_id,
                       undefined,
                       uuid_id,

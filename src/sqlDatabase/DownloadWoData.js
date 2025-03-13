@@ -9,27 +9,29 @@ const insertOrReplaceBulkObjects = async tableData => {
       try {
         await executeTransaction(async tx => {
           for (const {tableName, objects} of tableData) {
-            if (
-              objects?.length &&
-              tableName !== 'attachment' &&
-              tableName !== 'master_field'
-            ) {
-              const columns = Object.keys(objects[0]).join(', ');
-              const placeholders = Object.keys(objects[0])
-                .map(() => '?')
-                .join(', ');
-              const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
+            if (objects !== null) {
+              if (
+                objects?.length &&
+                tableName !== 'attachment' &&
+                tableName !== 'master_field'
+              ) {
+                const columns = Object.keys(objects[0]).join(', ');
+                const placeholders = Object.keys(objects[0])
+                  .map(() => '?')
+                  .join(', ');
+                const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
-              console.log(`Executing query for ${tableName}`);
+                console.log(`Executing query for ${tableName}`);
 
-              // Prepare batch execution
-              const queries = objects.map(object => ({
-                sql: insertOrReplaceQuery,
-                args: Object.values(object),
-              }));
+                // Prepare batch execution
+                const queries = objects.map(object => ({
+                  sql: insertOrReplaceQuery,
+                  args: Object.values(object),
+                }));
 
-              // Execute queries in batch
-              await executeBatch(tx, queries);
+                // Execute queries in batch
+                await executeBatch(tx, queries);
+              }
             }
           }
         });

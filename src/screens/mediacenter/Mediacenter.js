@@ -129,7 +129,7 @@ const Mediacenter = ({route, navigation}) => {
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
-            console.log(res, 'alkjsdigjslgkhjg');
+
             setmemoryBoardNote(res);
             setLoading(false);
           } else {
