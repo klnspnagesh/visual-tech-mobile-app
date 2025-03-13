@@ -29,10 +29,25 @@ const EquipmentCannotBeSavedModal = ({
   let orientation = HandleModeChange();
 
   const handleDiscard = () => {
+    let transformedData = {};
+    if (equipObj?.equipmentAdditionalField) {
+      transformedData = {
+        ...equipObj,
+        ...equipObj.equipmentAdditionalField.reduce((acc, field, index) => {
+          acc[`extra_field_${index + 1}`] = field.value;
+          return acc;
+        }, {}),
+      };
+
+      // delete transformedData.equipmentAdditionalField;
+
+      console.log(transformedData, 'transformedData');
+    }
     setEquipObj(equipObj);
     onClose();
 
     if (route?.params?.type === 'Edit') {
+      // navigation.pop(1);
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
         screen: Strings.EQUIPMENT_INFO,
@@ -42,7 +57,9 @@ const EquipmentCannotBeSavedModal = ({
           equipmentId: equipObj?.equipment_id,
           id: equipObj?.id,
           route: route,
-          equipObj: equipObj,
+          equipObj: equipObj?.equipmentAdditionalField
+            ? transformedData
+            : equipObj,
           editable: false,
           sono: route?.params?.sono,
           pageName: route?.params?.pageName,
@@ -143,11 +160,7 @@ const EquipmentCannotBeSavedModal = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setEquipObj(equipObj);
-                          navigation.goBack();
-                        }}>
+                      <TouchableOpacity onPress={handleDiscard}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonDiscard

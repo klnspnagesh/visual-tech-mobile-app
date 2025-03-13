@@ -315,11 +315,13 @@ const Workorderstyles = StyleSheet.create({
   woEqipLibInsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 3,
+    alignItems: 'center',
   },
   woEquipLibMainView: {
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: 'center',
   },
   statusCompleted: {
     backgroundColor: Colors.cmptdStatusbg,
@@ -479,7 +481,7 @@ const Workorderstyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     marginRight: 2,
-    marginBottom: 3,
+    // marginBottom: 3,
   }),
   headerStyle: {
     width: '98%',

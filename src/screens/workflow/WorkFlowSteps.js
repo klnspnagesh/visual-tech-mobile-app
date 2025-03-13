@@ -1823,7 +1823,8 @@ const WorkFlowSteps = ({
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    const {[keyToRemove]: _, ...updatedLocalDateAndTime} = localDateAndTime;
+    const {[keyToRemove]: _, ...updatedLocalDateAndTime} =
+      localDateAndTime || {};
     setLocalDateAndTime(updatedLocalDateAndTime);
     const stringify = JSON.stringify(updatedLocalDateAndTime);
     item.content_note = stringify;

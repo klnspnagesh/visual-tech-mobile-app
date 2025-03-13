@@ -377,24 +377,27 @@ const EquipmentCard = ({
               </View> */}
             </View>
           )}
-
-          <View>
-            <TouchableOpacity onPress={() => seteqptImageModalVisible(true)}>
-              <Image
-                // key={it?.id}
-                // source={{
-                //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
-                // }}
-                source={{
-                  uri: eqptWoAttachments?.thumbnail_content
-                    ? `data:${eqptWoAttachments?.file_type};base64,${eqptWoAttachments?.thumbnail_content}`
-                    : `file://${eqptWoAttachments?.path_url}`,
-                }}
-                style={{height: 48, width: 48}}
-                resizeMode="stretch"
-              />
-            </TouchableOpacity>
-          </View>
+          {Object.keys(eqptWoAttachments).length > 0 ? (
+            <View>
+              <TouchableOpacity onPress={() => seteqptImageModalVisible(true)}>
+                <Image
+                  // key={it?.id}
+                  // source={{
+                  //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
+                  // }}
+                  source={{
+                    uri: eqptWoAttachments?.thumbnail_content
+                      ? `data:${eqptWoAttachments?.file_type};base64,${eqptWoAttachments?.thumbnail_content}`
+                      : `file://${eqptWoAttachments?.path_url}`,
+                  }}
+                  style={{height: 48, width: 48}}
+                  resizeMode="stretch"
+                />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            ''
+          )}
 
           <View style={EquipmentStyles.tagsBottomMargin} />
 
