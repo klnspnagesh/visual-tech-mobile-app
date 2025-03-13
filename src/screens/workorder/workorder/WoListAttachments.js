@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Text,
-  Alert,
-} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
@@ -16,7 +9,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getWoOriginalImages,
   getWoThumbnails,
-  WolistdownloadAttachmentsAsync,
 } from '../../../services/AuthService';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -24,10 +16,7 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {EventRegister} from 'react-native-event-listeners';
-import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const WoListAttachments = ({
   data,
@@ -37,7 +26,7 @@ const WoListAttachments = ({
   attachmentList,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-
+  // const isConnected = useIsConnected();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -45,7 +34,7 @@ const WoListAttachments = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
-  const isConnected = useIsConnected();
+
   
 
   const getAttachemetnsList = React.useCallback(async () => {
@@ -56,24 +45,29 @@ const WoListAttachments = ({
     //   fetchImagesapi(data.id);
     //   // }
     // } else {
-    if (attachmentList?.length > 0) {
+    const network = await InternetConnectionCheck();
+
+    if ((attachmentList != null && attachmentList?.length > 0) || !network) {
       const res = {
         success: true,
-        data: attachmentList,
+        data: attachmentList?.length > 0 ? attachmentList : [],
         reason: '',
       };
       setwolistImages(res);
-    } else if (!isConnected) {
-      const res = {
-        success: true,
-        data: attachmentList,
-        reason: '',
-      };
-      setwolistImages(res);
-    } else {
+    }
+    // } else if (!isConnected) {
+    //   const res = {
+    //     success: true,
+    //     data: attachmentList,
+    //     reason: '',
+    //   };
+    //   setwolistImages(res);
+    // }
+    else {
       fetchImagesapi(data.id);
     }
     // }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attachmentList, data.id]);
 
   React.useEffect(() => {
