@@ -13,11 +13,11 @@ import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
-  FilterDate,
+  GEMINI_VERSION,
+  GoogleGenerativeAI_KEY,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
-  equipRequiredFields,
   equipementUI_keys,
   equipement_type,
   manufacture_type,
@@ -44,8 +44,6 @@ import CommonEquipObj from './CommonEquipObj';
 
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
-// import {RNCamera} from 'react-native-camera';
-
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
@@ -59,6 +57,7 @@ import {
   HarmBlockThreshold,
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -72,9 +71,7 @@ const EquipementUI = ({
   setEmptyRequiredFields,
   clientId,
   editable,
-  handleScanDataFun,
   openCamera,
-  handleclose,
 }) => {
   const ContextData = WorkOrderUseContext();
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -82,19 +79,13 @@ const EquipementUI = ({
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
 
-  const waran_date =
-    equipObject?.warranty_date &&
-    moment(equipObject?.warranty_date).format('YYYY-MM-DD');
   const paramsObj = params;
-  const [EWDate, setEWDate] = React.useState(waran_date || '');
-  const [isDatePickerVisibleEW, setDatePickerVisibilityEW] = useState(false);
   const [equipID, setEquipID] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-  const [browseData, setbrowseData] = useState([]);
 
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -103,12 +94,8 @@ const EquipementUI = ({
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [selectedStatus, setselectedStatus] = useState({});
-  const [inputHeight, setInputHeight] = useState(0); // initial height
+  const [inputHeight, setInputHeight] = useState(0);
   const IsConnected = useIsConnected();
-  const [cameraVisible, setCameraVisible] = React.useState(false);
-  const [image, setImage] = React.useState(false);
-  const [text, setText] = React.useState('');
-  const [scandata, setscanData] = React.useState('');
   const [model, setModel] = React.useState('');
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
@@ -116,33 +103,24 @@ const EquipementUI = ({
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
 
-  // const [previousDate, setPreviousDate] = React.useState(new Date());
-  // const [previousWarrentyDate, setpreviousWarrentyDate] = React.useState(
-  //   new Date(),
-  // );
-
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const uuid = Uuid();
-  const showDatePickerEW = () => {
-    setDatePickerVisibilityEW(true);
-  };
 
   const statusArray = [
     {status: 'Active', statusId: 1},
     {status: 'InActive', statusId: 0},
   ];
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const handleDateConfirm = dateVal => {
     const date = new Date(dateVal);
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setInstallDate(formattedDate);
-    // setPreviousDate(dateVal);
     previousDate = dateVal;
     handleDatePickerModal();
     const higlitField = highlightedFields.filter(
@@ -155,12 +133,11 @@ const EquipementUI = ({
   const handleDateConfirmWarranty = dateVal => {
     const date = new Date(dateVal);
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() returns 0-11, so adding 1
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const formattedDate = `${year}-${month}-${day}`;
     setWarrantyDate(formattedDate);
     previousWarrentyDate = dateVal;
-    // setpreviousWarrentyDate(dateVal);
     handleDatePickerModalWarranty();
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Warranty_Date,
@@ -243,22 +220,11 @@ const EquipementUI = ({
     setEquipType(value);
   };
 
-  const handleBrowseDropdown = value => {
+  const handleBrowseDropdown = () => {
     const higlitField = highlightedFields.filter(
       it => it !== equipementUI_keys.Browse,
     );
     setHighlightedFields(higlitField);
-    setbrowseData(value);
-  };
-
-  const handleConfirmEndofWarnty = date => {
-    let FDate = moment(date).format(FilterDate);
-    setEWDate(FDate);
-    hideDatePickerEW();
-  };
-
-  const hideDatePickerEW = () => {
-    setDatePickerVisibilityEW(false);
   };
 
   const funExpand = item => {
@@ -278,15 +244,18 @@ const EquipementUI = ({
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
+      let equipment_id;
+
+      if (params?.type === 'Add') {
+        equipment_id = IsConnected ? 0 : equipID;
+      } else if (!isNaN(equipID)) {
+        equipment_id = Math.trunc(equipID);
+      } else {
+        equipment_id = equipID;
+      }
       const inpObj = {
-        equipment_id:
-          params?.type === 'Add'
-            ? IsConnected
-              ? 0
-              : equipID
-            : !isNaN(equipID)
-            ? Math.trunc(equipID)
-            : equipID,
+        equipment_id: equipment_id,
+
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         // equipment_type_name: equipType?.equipment_type_name || 0,
@@ -345,7 +314,6 @@ const EquipementUI = ({
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
-      // setEquipID(equipObject?.equipment_id);
       setEquipLoc(equipObject?.location);
       setEquipModel(equipObject?.model_number);
       setEquipSeqNo(equipObject?.serial_number);
@@ -437,7 +405,6 @@ const EquipementUI = ({
   const showDatePicker = (index, field_id, item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id, item: item});
     setTimeout(() => handleAddFieldDateModal(), 100);
-    // handleAddFieldDateModal();
   };
 
   const handleAddDateConfirm = date => {
@@ -592,21 +559,6 @@ const EquipementUI = ({
     );
   };
 
-  const takePicture = async camera => {
-    try {
-      const options = {quality: 0.5, base64: true};
-      const dataI = await camera.takePictureAsync(options);
-
-      setImage(true);
-      setscanData(dataI.uri);
-      handleclose();
-      return (
-        <View>
-          <Image source={{uri: data.uri}} />
-        </View>
-      );
-    } catch (error) {}
-  };
   const convertToDateFormat = date => {
     if (!date) return '';
 
@@ -619,21 +571,21 @@ const EquipementUI = ({
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
 
-  /*START OCR IMPLEMENTATION */
-
-  const [scannedImage, setScannedImage] = useState();
   React.useEffect(() => {
     const processScanner = async () => {
       try {
         const {scannedImages} = await DocumentScanner.scanDocument();
-
-        // let scannedImages=["asfasdf","dsfadfasdfas"]
         if (
           scannedImages &&
           scannedImages.length > 0 &&
           typeof scannedImages[0] === 'string'
         ) {
           const base64Image = await RNFS.readFile(scannedImages[0], 'base64');
+
+          await saveUserInLocalStorageAsync(
+            base64Image,
+            Strings.EQUIPMENTIMAGE,
+          );
           await RNFS.unlink(scannedImages[0]);
           openCamera = false;
           await recognizeText(base64Image, scannedImages[0]);
@@ -641,7 +593,6 @@ const EquipementUI = ({
           Alert.alert('No documents found');
         }
       } catch (error) {
-        console.error('Scanner Error:', error);
         Alert.alert('Scanner Error', error.message || 'ERROR.');
       } finally {
         openCamera = false;
@@ -662,10 +613,6 @@ const EquipementUI = ({
 
       const locationRegex =
         /\b(?:Location|LOC|Manufactured\s*In|Assembled\s*In|Made\s*In)\s*[:\-]?\s*([A-Za-z0-9\s\-.,]+)/i;
-      //     const serialNumberRegex =
-      // /(?:\bSerial(?:\s*(?:No\.?|Number)?)|S\/N|Serial\s*#|SER\s*NO\.?|SERIAL\s*ID|SN\s*[:\-]?|S\s*[-:]?\s?(?![A-Z]))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
-
-      // const modelRegex = /\b(?:MODEL\b|MODEL\s*#|MODEL\s*NUM|MODEL\s*N(?![^\s])|MODEL\s*NM|MODEL\s*NO|MODEL\s*NUMBER|MOD\.?\s*NO\.?|MOD\.?NO\.?|M\/N\b|M\s*[-:]?\s?(?!FR|OT|OT\.|FR\.|T))\s*[:\-]?\s*([A-Z0-9\-]+)/i;
       const safetySettings = [
         {
           category: HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -682,11 +629,9 @@ const EquipementUI = ({
         },
         // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
       ];
-      const genAI = new GoogleGenerativeAI(
-        'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM',
-      );
+      const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
       const generativeModel = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: GEMINI_VERSION,
         safetySettings: safetySettings,
       });
 
@@ -698,11 +643,6 @@ const EquipementUI = ({
           },
         };
 
-        // const prompt =
-        //   'Inspect the equipment label plate to extract the features and specifications. ' +
-        //   'Provide the extracted information for each identified feature or specification ' +
-        //   'in an json array of objects with the key value pairs.  Only return a valid json response ' +
-        //   'without code block markers';
         const prompt =
           'Extract the following details from the equipment label plate: **Model Number, Serial Number, Location, and Manufacturer**. ' +
           'The **Location** refers to any mention of where the equipment is installed, stored, or used (e.g., city, state, facility name, or address). ' +
@@ -717,11 +657,11 @@ const EquipementUI = ({
           imageData,
         ]);
 
-        const resultJsonString = await result.response.text();
+        const resultJsonString = result.response.text();
         const cleanedJsonString = resultJsonString
           .trim()
           .replace(/^```json|```$/g, '');
-        // const resultObject = JSON.parse(cleanedJsonString);
+
         const resultObject = JSON.parse(cleanedJsonString);
 
         Object.entries(resultObject).forEach(([key, value]) => {
@@ -738,119 +678,8 @@ const EquipementUI = ({
             setEquipLoc(value);
           }
         });
-        // setExtractedText(resultJsonString);
-      } catch (error) {
-        console.error('Error analyzing image:', error);
-      }
-
-      // const pickImageGallery = async () => {
-      //   const options = {
-      //     mediaType: 'photo',
-      //     quality: 1,
-      //     selectionLimit: 1,
-      //     includeBase64: true,
-      //   };
-
-      //   return new Promise((resolve, reject) => {
-      //     launchImageLibrary(options, response => {
-      //       if (response.didCancel) {
-      //         reject('User cancelled image picker');
-      //       } else if (response.error) {
-      //         reject(response.error);
-      //       } else if (response.assets) {
-      //         const asset = response.assets[0];
-      //         performTextRecognition(asset.uri);
-
-      //         // setImages(asset.uri);
-      //         // resolve(asset.uri);
-      //       }
-      //     });
-      //   });
-      // };
-
-      // const pickImageCamera = async () => {
-      //   const options = {
-      //     mediaType: 'photo',
-      //     quality: 1,
-      //     includeBase64: true,
-      //   };
-
-      //   return new Promise((resolve, reject) => {
-      //     launchCamera(options, response => {
-      //       if (response.didCancel) {
-      //         reject('User cancelled camera picker');
-      //       } else if (response.error) {
-      //         reject(response.error);
-      //       } else if (response.assets) {
-      //         const asset = response.assets[0];
-      //         // performTextRecognition(asset.uri);
-      //         callGoogleVisionApi(asset.base64);
-      //         // setImages(asset.uri);
-      //         // resolve(asset.uri);
-      //       }
-      //     });
-      //   });
-      // };
-
-      // const callGoogleVisionApi = async base64Data => {
-      //   try {
-      //     const imageData = {
-      //       inlineData: {
-      //         data: base64Data,
-      //         mimeType: 'image/jpg',
-      //       },
-      //     };
-
-      //     const prompt =
-      //       'Inspect the equipment label plate to extract the features and specifications. ' +
-      //       'Provide the extracted information for each identified feature or specification ' +
-      //       'in an json array of objects with the key value pairs.  Only return a valid json response ' +
-      //       'without code block markers.';
-
-      //     const result = await generativeModel.generateContent([
-      //       prompt,
-      //       imageData,
-      //     ]);
-
-      //     const resultJsonString = result.response.text();
-
-      //     const resultObject = JSON.parse(resultJsonString);
-      //     setExtractedText(resultJsonString);
-      //   } catch (error) {
-      //     console.error('Error analyzing image:', error);
-      //   }
-      // };
-
-      // const performTextRecognition = async imageUri => {
-      //   const textReconResult = await TextRecognition.recognize(imageUri);
-
-      //   const result = {
-      //     serialNumber: 'not found',
-      //     modelNumber: 'not found',
-      //   };
-
-      //   const modelMatch = textReconResult.text.match(modelRegex);
-      //   if (modelMatch && modelMatch[1]) {
-      //     const modelValue = modelMatch[1].trim();
-
-      //     result.modelNumber = modelValue;
-      //   } else {
-
-      //   }
-
-      //   const serialMatch = textReconResult.text.match(serialNumberRegex);
-      //   if (serialMatch && serialMatch[1]) {
-      //     const serialValue = serialMatch[1].trim();
-
-      //     result.serialNumber = serialValue;
-      //   } else {
-      //   }
-
-      //   setExtractedText(JSON.stringify(result));
-      // };
-    } catch (error) {
-      // ToastAndroid.show('text...', ToastAndroid.SHORT);
-    }
+      } catch (error) {}
+    } catch (error) {}
   };
 
   /*END OCR IMPLEMENTATION */
@@ -1063,7 +892,7 @@ const EquipementUI = ({
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
-                        value={model ? model : String(equipModel)}
+                        value={model || String(equipModel)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Model_Number,
@@ -1099,7 +928,7 @@ const EquipementUI = ({
                       <TextInput
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                        value={serial ? serial : String(equipSeqNo)}
+                        value={serial || String(equipSeqNo)}
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Serial_Number,
@@ -1194,7 +1023,7 @@ const EquipementUI = ({
                         placeholder={'Select Install Date'}
                         // value={String(installDate)}
                         value={convertToDateFormat(String(installDate))}
-                        onChangeText={text => {
+                        onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Install_Date,
                           );
@@ -1247,7 +1076,7 @@ const EquipementUI = ({
                         placeholder={'Select Warranty Date'}
                         // value={String(warrantyDate)}
                         value={convertToDateFormat(String(warrantyDate))}
-                        onChangeText={text => {
+                        onChangeText={() => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Warranty_Date,
                           );

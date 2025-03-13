@@ -6,6 +6,8 @@ import {
 } from '../screens/equipment/components/EquipDropDownAPI';
 import config from '../config/config';
 export const DEV_NINEPACK_URL = config.DEV_NINEPACK_URL;
+export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
+export const GEMINI_VERSION = 'gemini-1.5-flash';
 export const DEV_AZUREMIDDLEWARENINEPACK_URL =
   config.DEV_AZUREMIDDLEWARENINEPACK_URL;
 export const AZURE_SHAREURL = config.AZURE_SHAREURL;
