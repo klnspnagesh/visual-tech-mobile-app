@@ -41,7 +41,6 @@ const insertOrReplaceBulkObjects = async tableData => {
         EventRegister.emit('LASTWORKORDER', false);
       }
     });
-    EventRegister.emit('LASTWORKORDER', false);
     return true; // Immediately return to unblock UI
   } catch (error) {
     console.error('Bulk insert start error', error.message);

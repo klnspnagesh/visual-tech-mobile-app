@@ -428,7 +428,7 @@ const WorkFlowSteps = ({
         filename: item.workorder_step_id + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
-        reference_id: item?.workorder_step_id,
+        reference_id: Math.trunc(item?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
@@ -2353,7 +2353,6 @@ const WorkFlowSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;

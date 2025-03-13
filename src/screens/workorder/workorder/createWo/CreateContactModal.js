@@ -10,6 +10,9 @@ import {
   FlatList,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -548,9 +551,14 @@ const CreateContactModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <View style={styles.modalfirst}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? -55 : 0}
+          style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
+            <TouchableWithoutFeedback
+              style={styles.pswdmodalView}
+              onPress={() => Keyboard.dismiss()}>
               <View style={styles.pswdmodalView}>
                 <View style={styles.headerView}>
                   <View>
@@ -595,7 +603,7 @@ const CreateContactModal = ({
 
                 {/* Create Contact first name view */}
                 <View>
-                  <View style={{marginTop:5}}>
+                  <View style={{marginTop: 5}}>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.FirstNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -622,8 +630,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact last name view */}
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.LastNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -650,8 +658,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact phone number view */}
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.PhoneErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -682,7 +690,7 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact Email view */}
-                <View style={{marginTop:5}}>
+                <View style={{marginTop: 5}}>
                   <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.EmailErr ? (
@@ -709,8 +717,8 @@ const CreateContactModal = ({
                   </View>
                 </View>
 
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {/* {validationErrors.descriptionErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -778,7 +786,7 @@ const CreateContactModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </View>
+        </KeyboardAvoidingView>
         <AttachPickerContactModal
           handleAttachPickerModal={() =>
             setSelectedDocPickerModalVisible(false)

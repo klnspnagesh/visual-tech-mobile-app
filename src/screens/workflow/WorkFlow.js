@@ -1994,20 +1994,18 @@ const WorkFlow = ({
             />
           )}
 
-          {RequiredStepExistAllModalVisible && (
-            <RequiredStepsExistAllModal
-              props={() => setRequiredStepExistAllModalVisible(false)}
-              props3={RequiredStepExistAllModalVisible}
-              viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-              isAllStepsChecked={isAllStepsChecked}
-              nonRequiredCount={nonRequiredCount}
-              requiredCount={requiredCount}
-              forciblyCompletesAll={forciblyCompletesAll}
-              wflows={wWflows}
-              work_order_id={sono}
-              status={Status.COMPLETED}
-            />
-          )}
+          <RequiredStepsExistAllModal
+            props={() => setRequiredStepExistAllModalVisible(false)}
+            props3={RequiredStepExistAllModalVisible}
+            viewRemaingOpenStepsFun={viewRemainingOpenSteps}
+            isAllStepsChecked={isAllStepsChecked}
+            nonRequiredCount={nonRequiredCount}
+            requiredCount={requiredCount}
+            forciblyCompletesAll={forciblyCompletesAll}
+            wflows={wWflows}
+            work_order_id={sono}
+            status={Status.COMPLETED}
+          />
         </View>
       )}
     </ScrollView>

@@ -36,32 +36,21 @@ const WoListAttachments = ({
   const [woAttachments, setWOAttachments] = React.useState([]);
 
   const getAttachemetnsList = React.useCallback(async () => {
-    // const downloadcount = await getUserFromStorageAsync('DownloadCount');
+    const network = await InternetConnectionCheck(); // const downloadcount = await getUserFromStorageAsync('DownloadCount');
     // const network = await InternetConnectionCheck();
     // if (network && (downloadcount < 1 || downloadcount === undefined)) {
     //   // if (data?.id) {
     //   fetchImagesapi(data.id);
     //   // }
     // } else {
-    const network = await InternetConnectionCheck();
-
     if ((attachmentList != null && attachmentList?.length > 0) || !network) {
       const res = {
         success: true,
-        data: attachmentList?.length > 0 ? attachmentList : [],
+        data: attachmentList,
         reason: '',
       };
       setwolistImages(res);
-    }
-    // } else if (!isConnected) {
-    //   const res = {
-    //     success: true,
-    //     data: attachmentList,
-    //     reason: '',
-    //   };
-    //   setwolistImages(res);
-    // }
-    else {
+    } else {
       fetchImagesapi(data.id);
     }
     // }
@@ -74,7 +63,7 @@ const WoListAttachments = ({
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-
+      console.log(Woattachments, 'WoattachmentsWoattachments');
       setwolistImages(Woattachments);
 
       (async () => {

@@ -250,10 +250,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         customer_id: CustomerId,
         technician_code: workOrderData?.technician_code,
         work_order_id: route?.params?.sono
-          ? route?.params?.sono
+          ? Math.trunc(route?.params?.sono)
           : IsConnected === false
           ? uuid
-          : 0,
+          : Math.trunc(0),
         status: workOrderData?.status,
         name: workOrderData.name,
         note: '',
@@ -300,7 +300,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_type: workOrderData?.work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-
+      console.log(createWorkOrderData, uuid, route, 'euwtoierfghdfjghdfjg');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
 
       return res;
@@ -449,6 +449,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           ...prevState,
           technician_Err: false,
         }));
+        console.log(Techids, 'alkjflksdjflksdjfksdjf');
         setWorkOrderData({...workOrderData, technician_code: Techids});
         return Techids;
       } catch (error) {

@@ -131,10 +131,10 @@ const BottomtabsNavigation = ({navigation, route}) => {
     const token = await fetchToken();
     if (!token) return; // Exit if token retrieval fails
     socket = io(config.DEV_NINEPACK_URL); // Replace with your backend server URL
-    socket.on('connect', () => {
-    });
+    socket.on('connect', () => {});
     socket.emit('join', `device-${token}`);
     socket.on('updateEvent', async data => {
+      console.log(data, 'datadata');
       if (data?.operation === 'DELETE') {
         await SocketDataDeleteFunction(data);
       } else {
@@ -142,8 +142,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
         await SocketChangesFunction(data);
       }
     });
-    socket.on('disconnect', () => {
-    });
+    socket.on('disconnect', () => {});
   };
 
   const deleteSocketConnection = () => {
@@ -154,8 +153,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
     }
   };
 
-  const handleNetworkChange = (state) => {
-
+  const handleNetworkChange = state => {
     if (state.isConnected) {
       if (!socket || socket.connected === false) {
         initializeSocket();

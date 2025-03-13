@@ -97,7 +97,7 @@ const WoStatusUpdateModal = ({
       setLoading(true);
       if (newstatus === 'COMPL' || newstatus === 'Completed') {
         handleCloseModal();
-        // handleWorkFlowHeaderModal();
+        handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
         EventRegister.emit(
           'EventListener for work order status change',
@@ -133,7 +133,7 @@ const WoStatusUpdateModal = ({
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
-          // handleWorkFlowHeaderModal();
+          handleWorkFlowHeaderModal();
           setLoading(false);
         }
       }
@@ -204,7 +204,10 @@ const WoStatusUpdateModal = ({
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleCloseModal} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                      <TouchableOpacity
+                        style={{}}
+                        onPress={handleCloseModal}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(

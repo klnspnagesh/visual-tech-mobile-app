@@ -120,10 +120,10 @@ const WoStatusUpdateModal2 = ({
 
         if (res?.success) {
           setPrvS(res?.data?.status);
-          handleModal(!modalVisible);
           handleWoStatusFun(res);
           saveUserInLocalStorageAsync(true, 'GOBACKHOME');
           saveUserInLocalStorageAsync(newstatus, 'PrevS');
+          handleModal();
           setLoading(false);
         }
       }
@@ -305,18 +305,17 @@ const WoStatusUpdateModal2 = ({
           </View>
         </TouchableOpacity>
         <StatusChangeAlert
-        props={async () => {
-          setStatusChangeAlertVisible(false);
-          await saveUserInLocalStorageAsync(false, 'GOBACKHOME');
-          await removeUserFromStorageAsync('PrevS');
-        }}
-        props3={statusChangeAlertVisible}
-        navigation={navigation}
-        params={params}
-        prvS={prvS}
-      />
+          props={async () => {
+            setStatusChangeAlertVisible(false);
+            await saveUserInLocalStorageAsync(false, 'GOBACKHOME');
+            await removeUserFromStorageAsync('PrevS');
+          }}
+          props3={statusChangeAlertVisible}
+          navigation={navigation}
+          params={params}
+          prvS={prvS}
+        />
       </Modal>
-      
     </View>
   );
 };
