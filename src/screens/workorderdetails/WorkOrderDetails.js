@@ -85,7 +85,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {RefreshControl} from 'react-native';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -162,7 +162,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
     onDeleteNote,
   } = useTabData();
-  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
@@ -245,8 +245,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           });
         }
       })
-      .catch(error => {
-      });
+      .catch(error => {});
   }, [
     dispatch,
     sono,
@@ -583,11 +582,16 @@ const WorkOrderDetails = ({route, navigation}) => {
     // Fetch both flags
     // const socketFlag = await getFlagForSocketRender();
     const tabFlag = await getFlagForTabRender();
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    console.log(fetchFlag, workOrderData, 'fetchFlag, workOrderData')
-        // const tabFlag = fetchFlag && (WoData.length === 0 || WoData.some(woid => woid.id === workOrderData))
-    // If either flag is true or there's no `WoData`
-    if (!WoData || tabFlag) {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+
+    let socketFlag = false;
+
+    if (workOrderData?.length > 0 && workOrderData[0]?.objects?.length > 0) {
+      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+    }
+
+    if (!WoData || tabFlag || socketFlag) {
       if (!WoData) {
         setInitialLoading(true);
       } else {
@@ -595,14 +599,14 @@ const WorkOrderDetails = ({route, navigation}) => {
       }
       triggerApiIfNeeded(); // Trigger API call if required
     }
-  
+
     // If any flag is true, set loading
     if (tabFlag) {
       setLoading(true);
     }
-  
+
     // Reset both flags after processing
-    // if (socketFlag) resetFlagForSocketRender();
+    if (socketFlag) resetFlagForSocketRender();
     if (tabFlag) resetFlagForTabRender();
   }, [WoData, getFlagForSocketRender, getFlagForTabRender, triggerApiIfNeeded]);
 
@@ -949,7 +953,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                 )}
-
               </View>
 
               <View>
