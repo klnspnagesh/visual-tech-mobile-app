@@ -47,7 +47,6 @@ export const DetailModalStyles = StyleSheet.create({
   wfHeadermodalView: {
     backgroundColor: Colors.white,
     paddingVertical: '2%',
-    // height: '1%',
     width: '50%',
     paddingHorizontal: '3%',
     borderRadius: 10,
@@ -398,7 +397,6 @@ export const DetailModalStyles = StyleSheet.create({
   },
   woheadericon: {marginLeft: 4},
   sharetxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -406,7 +404,6 @@ export const DetailModalStyles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   sharecompletedtxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -415,7 +412,6 @@ export const DetailModalStyles = StyleSheet.create({
     color: '#ebe9e6',
   }),
   sharetxtcomplete: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,

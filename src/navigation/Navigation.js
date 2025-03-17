@@ -14,7 +14,6 @@ import {
   FORGET_PASSWORD,
   BOTTOM_TAB_NAVIGATION,
   DYNAMIC_HEADER,
-  CUSTOMER,
   WORKFLOW,
   EQUIPMENT,
   LIBRARY,
@@ -35,7 +34,6 @@ import {
   DBTRANSACTION,
   CREATEEQUIPMENT,
   ADD_WORKFLOW_PAGE,
-  ENTERPIN,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
   RESET_PASSWORD,
@@ -67,7 +65,6 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import PinLogin from '../screens/login/PinLogin';
-import EnterPin from '../screens/login/EnterPin';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';

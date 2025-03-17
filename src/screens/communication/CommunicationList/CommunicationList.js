@@ -8,7 +8,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 const CommunicationList = React.memo(
   ({conversations, params, navigation, token}) => {
-    const {fontSize, iconSize} = useFontSize();
+    const {fontSize} = useFontSize();
 
     const renderHeader = ({section}) => {
       return (

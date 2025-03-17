@@ -47,14 +47,9 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   contactsMainView: {
-    // flex: 1,
     width: '100%',
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // padding: 10,
     marginTop: 7,
     paddingHorizontal: 10,
-    // backgroundColor: 'red',
   },
   contactsSubView: {
     flex: 1,
@@ -95,7 +90,6 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 10,
   }),
   callusericonImg: iconSize => ({
-    // marginTop: 3,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginRight: 10,
@@ -155,8 +149,6 @@ export const WoDetailsStyles = StyleSheet.create({
   detailsMaintimeView: {
     paddingHorizontal: paddingValues.PADDING_10,
     alignItems: 'flex-end',
-    // flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: ,
     marginTop: 2,
   },
   servicedateView: {
@@ -198,7 +190,6 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black3,
-    // marginLeft: 5,
     marginTop: 1,
   }),
   nameservicetypeText: {
@@ -234,8 +225,6 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.details,
     marginLeft: 10,
-    // padding: 10,
-    // width: 90,
   }),
   DetailsRighttagView: {
     height: 20,
@@ -569,7 +558,6 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 5,
     backgroundColor: 'red',
-    // width: (WINDOWWIDTH * 90) / 100,
   }),
   IconNoteView: {
     flex: 1,
@@ -602,7 +590,6 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   NoteSubjectView: fontSize => ({
-    // width: 120,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,

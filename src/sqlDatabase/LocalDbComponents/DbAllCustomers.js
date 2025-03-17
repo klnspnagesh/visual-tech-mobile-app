@@ -41,13 +41,11 @@ export const localdbAllCustomers = async () => {
           ],
           (_tx, results) => {},
           (tx, error) => {
-            console.error('Error inserting or updating customer:', error);
             return false;
           },
         );
       });
     });
   } catch (error) {
-    console.error('Error fetching customers:', error);
   }
 };

@@ -17,11 +17,11 @@ import {
   VC_ROOM_CONNECT,
   VC_ROOM_CONNECTING,
 } from '../../../utils/constants';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {increaseIconSize} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const Videoroom = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const {roomName, token} = route.params;
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [status, setStatus] = useState('disconnected');

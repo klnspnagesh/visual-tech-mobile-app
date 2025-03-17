@@ -3,7 +3,6 @@ import Colors from '../../../utils/Colors';
 import {
   FontsValues,
   FontsFamily,
-  paddingValues,
   FlexProps,
   alignProps,
   increaseFontSize,

@@ -1,4 +1,3 @@
-import {Alert} from 'react-native';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../SqliteMainDb';
@@ -28,14 +27,6 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
             ],
             async (txinsert, results) => {
               if (results.rowsAffected > 0) {
-                // await insertTransactionFun(
-                //   'note',
-                //   'add',
-                //   it.note_id,
-                //   true,
-                //   it.note_id,
-                //   JSON.stringify(it),
-                // );
               }
 
               resolve(it);
@@ -292,7 +283,6 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
           ],
           async (_, results) => {
             if (results.rowsAffected > 0) {
-              console.warn(results);
               resolve(data);
             } else {
               // No rows were updated
@@ -337,13 +327,11 @@ export const getnotesDetails = async (
           },
           (tx, error) => {
             // Corrected parameter name from error to error
-            console.error('Error executing SQL query:', error);
             reject(error);
           },
         );
       });
     } catch (error) {
-      console.error('Error in getnotesDetails:', error);
       reject(error);
     }
   });

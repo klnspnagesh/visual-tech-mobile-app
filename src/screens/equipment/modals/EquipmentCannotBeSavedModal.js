@@ -29,10 +29,25 @@ const EquipmentCannotBeSavedModal = ({
   let orientation = HandleModeChange();
 
   const handleDiscard = () => {
+    let transformedData = {};
+    if (equipObj?.equipmentAdditionalField) {
+      transformedData = {
+        ...equipObj,
+        ...equipObj.equipmentAdditionalField.reduce((acc, field, index) => {
+          acc[`extra_field_${index + 1}`] = field.value;
+          return acc;
+        }, {}),
+      };
+
+      // delete transformedData.equipmentAdditionalField;
+
+      console.log(transformedData, 'transformedData');
+    }
     setEquipObj(equipObj);
     onClose();
 
     if (route?.params?.type === 'Edit') {
+      // navigation.pop(1);
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
         screen: Strings.EQUIPMENT_INFO,
@@ -42,13 +57,14 @@ const EquipmentCannotBeSavedModal = ({
           equipmentId: equipObj?.equipment_id,
           id: equipObj?.id,
           route: route,
-          equipObj: equipObj,
+          equipObj: equipObj?.equipmentAdditionalField
+            ? transformedData
+            : equipObj,
           editable: false,
           sono: route?.params?.sono,
           pageName: route?.params?.pageName,
           interfacenumber: route?.params?.interfacenumber,
           customerDesc: route?.params?.customerDesc,
-          // mBoardProps,
           jobStatus: route?.params?.jobStatus
             ? route?.params?.jobStatus
             : route?.params?.status,
@@ -107,24 +123,6 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
-                      {/* <TouchableOpacity
-                        onPress={() => {
-                          const {user, sono, work_order_workflow_id} =
-                            route?.params;
-                          setEquipObj(currentEquipObj => {
-                            // Assuming createEquipFun is a function defined somewhere else
-                            createEquipFun(
-                              currentEquipObj,
-                              user,
-                              sono,
-                              work_order_workflow_id,
-                            );
-                            onClose(!isVisible);
-                            // onCloseAlert(!isVisible);
-                            // Assuming you need to return the updated object or state
-                            return currentEquipObj; // or whatever your updated object should be
-                          });
-                        }}> */}
                       <TouchableOpacity onPress={onClose}>
                         <View
                           style={
@@ -143,11 +141,7 @@ const EquipmentCannotBeSavedModal = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setEquipObj(equipObj);
-                          navigation.goBack();
-                        }}>
+                      <TouchableOpacity onPress={handleDiscard}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonDiscard

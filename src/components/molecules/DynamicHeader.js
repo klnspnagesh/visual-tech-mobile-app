@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -22,12 +22,11 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Status, WINDOWHEIGHT} from '../../utils/constants';
+import {Status} from '../../utils/constants';
 
 import {Image} from 'react-native';
 import {
   ADD_WORKFLOW_PAGE,
-  BOTTOM_TAB_NAVIGATION,
   DYNAMICHEADER,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -39,15 +38,12 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/Addimg.png';
-import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import db from '../../sqlDatabase/SqliteMainDb';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 const DynamicHeader = ({
@@ -108,7 +104,6 @@ const DynamicHeader = ({
     if (title === Strings.MEDIACENTER2) {
       setIsWorkflowTitleOpacity(false);
       setDetailsHeaderModalVisable(true);
-      // setLibraryHeaderModalVisable(true);
     }
   };
 
@@ -158,12 +153,6 @@ const DynamicHeader = ({
                 });
               }
             }}
-            // SubNavigation({
-            //   to: Strings.WORKORDERS,
-            //   screen: Strings.WORKORDERS,
-            //   params: {},
-            //   navigation: navigation,
-            // });
           >
             <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
           </TouchableOpacity>
@@ -179,7 +168,6 @@ const DynamicHeader = ({
                   nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
                 ]}>
                 {Strings.WORKORDER3}
-                {/* {route?.sono ? route.sono : route?.interfacenumber} */}
                 {route?.interfacenumber}
               </Text>
             </TouchableOpacity>
@@ -193,8 +181,6 @@ const DynamicHeader = ({
                 ]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
-                {/* {route?.sono ? route.sono : route?.interfacenumber}
-                {route?.interfacenumber ? route?.interfacenumber : route.sono} */}
               </Text>
             </TouchableOpacity>
           )}
@@ -230,7 +216,6 @@ const DynamicHeader = ({
               style={{
                 flexDirection: 'row',
                 marginRight: 10,
-                // backgroundColor: 'orange',
               }}>
               {route?.jobStatus === Status.COMPLETED ? (
                 ''
@@ -252,16 +237,8 @@ const DynamicHeader = ({
               )}
             </View>
           ) : (
-            <View>
-              {/* //Commented Code is required for future */}
-              {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
-                  <Image
-                    style={styles.filterMain}
-                    source={require(FilterMain)}
-                    color={Colors.shadow}
-                  />
-                </TouchableOpacity> */}
-            </View>
+            <View />
+
           )}
           <TouchableOpacity onPress={() => getActionOnHeader()}>
             <Icon
@@ -285,25 +262,8 @@ const DynamicHeader = ({
                 status: route.jobStatus,
                 interfacenumber: route.interfacenumber,
                 custName: route.customerName,
-
-                // setCustName(route?.Customer?.name),
-                //    setCustDesc(route?.Customer?.description)
-                //    setcustPhone(route?.Customer?.phone)
-                //   setLatitude(route?.Customer?.latitude || '38.8951')
-                //    setLongitude(route?.Customer?.longitude || '-77.0364')
-                // params: {
-                //   ...props,
-                // },
               });
             }}
-            // onPress={() => {
-            //   setCustomerModalVisible(true);
-            //   setCustName(route?.Customer?.name);
-            //   setCustDesc(route?.Customer?.description);
-            //   setcustPhone(route?.Customer?.phone);
-            //   setLatitude(route?.Customer?.latitude || '38.8951');
-            //   setLongitude(route?.Customer?.longitude || '-77.0364');
-            // }}
           >
             <Text
               numberOfLines={1}
@@ -313,7 +273,6 @@ const DynamicHeader = ({
           </TouchableOpacity>
         </View>
         <View>
-          {/* <Text style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}> */}
           <Text
             style={{
               alignSelf: alignProps.FLEXEND,
@@ -325,26 +284,10 @@ const DynamicHeader = ({
             {route?.jobStatus}
           </Text>
         </View>
-        {/* {action ? (
-          <TouchableOpacity onPress={() => setIsInSelection(true)}>
-            <Text
-              style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
-              {route?.jobStatus}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity>
-            <Text
-              style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
-              {route?.jobStatus}
-            </Text>
-          </TouchableOpacity>
-        )} */}
       </View>
       <View
         style={[
           styles.bottomLine(orientation),
-          // {borderBottomColor: getColor()},
         ]}
       />
       <SoStatusModal
@@ -387,17 +330,6 @@ const DynamicHeader = ({
         handleNewStatusPush={handleNewStatusPush}
         title={title}
       />
-      {/* This code is required for future
-        <WorkFlowFilterModal
-          modalVisible={filterHeaderModalVisable}
-          handleModal={() => setFilterHeaderModalVisable(false)}
-          navigation={navigation}
-        /> */}
-      {/* <LibraryFilterModal
-          ModalVisible={() => setLibraryHeaderModalVisable(false)}
-          handleModal={libraryHeaderModalVisable}
-          navigation={navigation}
-        /> */}
     </View>
   );
 };
@@ -428,8 +360,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
-    // marginTop: 5,
-    // marginLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHAUTO
@@ -438,20 +368,12 @@ const styles = StyleSheet.create({
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
-    // marginTop: 2,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   titleColor: (fontSize, orientation) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
-
-    // backgroundColor: 'red',
-    // width:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWHEIGHT * 70) / 100
-    //     : (WINDOWWIDTH * 70) / 100,
-    // width: (WINDOWWIDTH * 70) / 100,
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({

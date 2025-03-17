@@ -25,10 +25,6 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 const CreateWoSaveDiscardModal = ({
   isVisible,
   onClose,
-  // onCloseAlert,
-  //   equipObj,
-  //   setEquipObj,
-  //   createEquipFun,
   route,
   navigation,
 }) => {

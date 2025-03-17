@@ -13,18 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   JustifyContentProps,
-  SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import Navigation from '../../navigation/Navigation';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';
-// import {Image} from 'react-native-compressor';
 
 const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
 const CHAT_USER = require('../../assets/Images/ChatUser.png');
@@ -82,21 +79,7 @@ const CustomerContact = ({route, navigation}) => {
         </View>
 
         <View style={styles.borderLine} />
-        <View style={WoDetailsStyles.searchTop}>
-          {/* <Search
-          onChangeText={handleSearchChange}
-          placeholder={Strings.SEARCHCUSTOMER}
-          placeholderTextColor={Colors.detailsSearch}
-          width={'95%'}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.searchbgColor}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={2}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-          iconColor={Colors.iconColor}
-        /> */}
-        </View>
+        <View style={WoDetailsStyles.searchTop} />
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>

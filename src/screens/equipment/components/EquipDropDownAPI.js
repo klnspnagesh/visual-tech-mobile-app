@@ -4,7 +4,6 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   GETEQUIPMENTMANUF_TYPE,
   TOKEN,
   allCallTypesAssignArr,
@@ -17,6 +16,7 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
+import Environment from '../../../config/Environment';
 
 export const localEquipAndManufactureTypes = async manufactureTypes => {
   if (manufactureTypes === undefined) {
@@ -28,7 +28,7 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
         const res = await RNFetchBlob.config({
           trusty: true,
         })
-          .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GETEQUIPMENTMANUF_TYPE, {
+          .fetch(APIMETHODS.GET, Environment.DEV_NINEPACK_URL + GETEQUIPMENTMANUF_TYPE, {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,

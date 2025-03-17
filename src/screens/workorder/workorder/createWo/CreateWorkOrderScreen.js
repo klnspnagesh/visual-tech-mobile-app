@@ -36,7 +36,6 @@ import DuplicateWoCreationModal from './DuplicateWoCreationModal';
 import Colors from '../../../../utils/Colors';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleton';
-import {getWODuplicateList} from '../../../../services/CreateWoService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -92,12 +91,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);
         }
-
-        // setData(updatedData);
-
-        // if (res) {
-        //   setCID(res?.work_order_id);
-        // }
       } catch (error) {
       } finally {
         setLoading(false); // Stops spinner only after the data is fetched
@@ -158,15 +151,11 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           <View
             style={{
               flexDirection: 'row',
-
-              // width: '30%',
               width: orientation === Strings.LANDSCAPE ? 'auto' : 'auto',
               paddingHorizontal: 10,
               borderColor: 'gray',
               borderWidth: 1,
               borderRadius: 8,
-              // justifyContent: 'center',
-              // alignItems: 'center',
             }}>
             <View
               style={{
@@ -196,7 +185,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       <ScrollView style={{height: '86%'}}>
         {loading ? (
           <View>
-            {/* <Loader /> */}
             <WorkOrderSkeleton />
           </View>
         ) : (
@@ -209,12 +197,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
-                      {/* <CustomText
-                        txtStyle={styles.woNameText(fontSize)}
-                        text={`${item?.name || ''} #${
-                          item?.work_order_id || ''
-                        }`}
-                      /> */}
 
                       <CustomText
                         txtStyle={styles.woNameText(fontSize)}
@@ -288,26 +270,18 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   mainView: {
-    // flex: 1,
     width: WINDOWWIDTH,
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // paddingVertical: 4,
     paddingHorizontal: 10,
   },
   headerView: orientation => ({
-    // flex: 1,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // marginTop: 1,
-    // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
   }),
   backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({
@@ -320,27 +294,16 @@ const styles = StyleSheet.create({
   createView: orientation => ({
     marginTop: 8,
     marginLeft: 10,
-    // height: 'auto',
-    // width: 'auto',
-    // width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
     borderWidth: 1,
     borderColor: Colors.black,
-    // borderRadius: 10,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
   }),
   innerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // width: 'auto',
-    // backgroundColor: 'red',
   },
   wobtn: fontSize => ({
     marginLeft: 4,
-    // marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // backgroundColor: 'violet',
   }),
   descView: {paddingHorizontal: 10, marginTop: 4},
   descTextView: fontSize => ({
@@ -382,10 +345,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     width: '60%',
     paddingHorizontal: 5,
-
-    // width: 170,
-    // marginLeft: 5,
-    // backgroundColor: 'red',
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),

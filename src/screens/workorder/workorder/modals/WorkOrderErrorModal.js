@@ -8,12 +8,9 @@ import {
     StyleSheet,
   } from 'react-native';
 import { alignProps, JustifyContentProps, ModalPositions } from '../../../../utils/Values';
-// import { CustomerModalStyles } from '../../modals/customermodal/CustomerModalStyles';
-// import { CreateWoSaveDiscardStyles } from './CreateWoSaveDiscardStyles';
 import Colors from '../../../../utils/Colors';
 import { WINDOWWIDTH } from '../../../../utils/constants';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
-// import { useFontSize } from '../../../../components/FontSizeContext';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 
@@ -23,8 +20,6 @@ const WorkOrderErrorModal = ({
     dynamicFieldErrors,
     modalErrors,
 }) => {
-
-// const {fontSize, iconSize} = useFontSize();
 
     return (
         <View>
@@ -108,8 +103,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         height: 20,
-
-        // paddingLeft: 15,
     },
     errorList: {
       maxHeight: 310,

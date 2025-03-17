@@ -19,16 +19,11 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    // width: '100%',
-    // justifyContent: 'flex-end',
-    // backgroundColor: 'yellow',
     width: '100%',
   },
 
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // paddingHorizontal: ,
-    // fontWeight: FontWeight.BOLD,
     color: Colors.gray10,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -37,11 +32,9 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
-    // backgroundColor: 'green',
   },
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    // paddingHorizontal: ,
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,

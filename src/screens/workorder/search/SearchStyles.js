@@ -13,7 +13,6 @@ export const SearchStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderBottomWidth: 2,
     borderBottomColor: Colors.shadowColor,
-    // marginTop: 5,
   }),
   searchInput: {
     paddingLeft: 10,

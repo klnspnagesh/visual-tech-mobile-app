@@ -3,9 +3,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
-import React, {useState, useRef} from 'react';
+import React, {useState} from 'react';
 import {
   Collapse,
   CollapseHeader,

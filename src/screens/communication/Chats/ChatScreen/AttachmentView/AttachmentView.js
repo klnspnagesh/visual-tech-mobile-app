@@ -7,7 +7,7 @@ const PDF_LOGO = require('../../../../../assets/Images/Pdflogo.png');
 const VIDEO_LOGO = require('../../../../../assets/Images/Videologo.png');
 
 const AttachmentView = ({item}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const [mediaUrl, setMediaUrl] = useState('');
 
   const getMediaUrl = useCallback(async () => {

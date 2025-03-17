@@ -15,7 +15,7 @@ const CommunicationFilters = ({
   handleCDatefilter,
   handleCStatusFilter,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <View style={CommunicationFiltersStyle.container}>
       <CustomButton

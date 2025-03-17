@@ -1,5 +1,4 @@
 import {StyleSheet, Dimensions} from 'react-native';
-import {FontsFamily, FontsValues} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
 const {width, height} = Dimensions.get('window');

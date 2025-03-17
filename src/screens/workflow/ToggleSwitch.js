@@ -183,14 +183,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 16.5,
     backgroundColor: Colors.white,
-    // borderColor: 'black',
     marginTop: 2,
-    // marginRight:20
   },
   closeIconImage: {
     width: 20,
     height: 20,
     backgroundColor: Colors.white,
-    // marginRight:30
   },
 });

@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -43,7 +42,6 @@ const CustomDropdown = ({
         {/* Uncomment if you want to add an icon */}
         <Icon
           name={isOpen ? 'arrow-up' : 'arrow-down'}
-          //   type="font-awesome"
           style={iconStyle}
         />
       </TouchableOpacity>
@@ -94,8 +92,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 5,
     backgroundColor: '#fff',
-    // position: 'absolute',
-    // zIndex: 1,
   },
   searchInput: {
     padding: 10,

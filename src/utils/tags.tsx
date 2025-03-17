@@ -39,12 +39,8 @@ export interface Attachments {
   company_id: number;
   workorder_id: number;
   equipment_id: number;
-  // workorder_workflowid: any;
-  // workorder_stepid: any;
   woworkflowid:number;
   wostepid:number;
-  // workorder_workflowid:number;
-  // workorder_stepid:number;
   technician_id: number;
   attachment_name: string;
   thumbnail: any;
@@ -59,4 +55,3 @@ export interface WoTags {
 
 // Assign the data from the JSON files to the variables
 export const workorder: Workorder[] = WorkOrderscriptList;
-// export const attachments: Attachments[] = ;

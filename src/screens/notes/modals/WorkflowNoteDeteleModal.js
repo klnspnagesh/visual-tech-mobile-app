@@ -17,9 +17,7 @@ import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalSt
 import CustomButton from '../../../components/atoms/CustomButton';
 import {ModalPositions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {deleteWorkflowNoteByIdsInLocal} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import NetInfo from '@react-native-community/netinfo';
-import {deleteWorkflowNoteInLocal} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -30,7 +28,6 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {handleworkflowStepNoteDeleteUpdate} = WorkOrderUseContext();
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
 
@@ -38,8 +35,6 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     noteId,
     referenceId,
     referenceType,
-    // workOrderWorkflowId,
-    // workOrderStepId,
   ) => {
     const uuidNo = await generateUuidGlobal();
     let res = await deleteNoteAsync(noteId, uuidNo);
@@ -54,56 +49,12 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   };
 
   return (
-    // <Modal
-    //   animationType="fade"
-    //   transparent={true}
-    //   propagateSwipe={true}
-    //   visible={props.props3}>
-    //   <TouchableOpacity
-    //     style={NoteDelete2Styles.mainView}
-    //     onPress={props.props}>
-    //     <TouchableWithoutFeedback>
-    //       <View style={NoteDelete2Styles.modalView}>
-    //         <View style={NoteDelete2Styles.ImageGalleryView}>
-    //           <View style={NoteDelete2Styles.fisrtView}>
-    //             <CustomText
-    //               txtStyle={NoteDelete2Styles.ImageGallerytxt}
-    //               text={Strings.AREYOUSUREDELETE}
-    //             />
-    //           </View>
-    //         </View>
-    //         <View>
-    //           <Text
-    //             numberOfLines={2}
-    //             style={NoteDelete2Styles.custdescTxtStyle}>
-    //             {'    ' + props.content}
-    //           </Text>
-    //         </View>
-    //         <View style={styles.buttonContainerView4}>
-    //           <View style={styles.buttonContainer4}>
-    //             <TouchableOpacity onPress={() => deleteNote(props.noteId)}>
-    //               <View>
-    //                 <Text>Yes</Text>
-    //               </View>
-    //             </TouchableOpacity>
-    //             <TouchableOpacity onPress={props.props}>
-    //               <View>
-    //                 <Text>No</Text>
-    //               </View>
-    //             </TouchableOpacity>
-    //           </View>
-    //         </View>
-    //       </View>
-    //     </TouchableWithoutFeedback>
-    //   </TouchableOpacity>
-    // </Modal>
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
       <TouchableOpacity
-        // onPress={handleDeleteTagModal}
         style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
@@ -136,14 +87,12 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                         props?.workOrderStepId,
                       )
                     }
-                    // onClick={DeleteTag}
                   />
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.CANCEL}
                     textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                     onClick={props.props}
-                    // onClick={handleDeleteTagModal}
                   />
                 </View>
               </View>

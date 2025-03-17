@@ -1,6 +1,5 @@
 import db from '../SqliteMainDb';
 import {
-  getSponsorAync,
   getSponsorMaintenanceAync,
 } from '../../services/SponsorService';
 
@@ -41,12 +40,10 @@ export const localdbSponsorMaintanance = async () => {
               }
             },
             error => {
-              console.error(error);
             },
           );
         },
         error => {
-          console.error(error);
         },
       );
     });

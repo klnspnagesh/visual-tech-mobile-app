@@ -8,7 +8,6 @@ const MyPDFViewer = ({navigation, route}) => {
       <Pdf
         trustAllCerts={false}
         source={{
-          // uri: route.params.uri,
           uri: route?.params?.uri.includes('base64')
             ? route?.params?.uri
             : `data:${

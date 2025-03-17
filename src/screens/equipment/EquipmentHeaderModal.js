@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   sharetxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,

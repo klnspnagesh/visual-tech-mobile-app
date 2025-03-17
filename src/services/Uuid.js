@@ -18,7 +18,6 @@ export const Uuid = () => {
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
     let res = await DeviceInfo.getUniqueId();
-    //uuid formate res = device id , dd-mm-yy , hr-min-sec
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
@@ -67,16 +66,11 @@ export const generateUuidGlobal = async () => {
   const hours = now.getHours();
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
-  // const milliseconds = now.getMilliseconds();
   let res = await DeviceInfo.getUniqueId();
-  // UUID format: device id, dd-mm-yy, hr-min-sec
   if (Platform.OS === 'ios') {
     res = res.replace(/-/g, '');
   }
   return `${res}${day}${month}${year}${hours}${minutes}${seconds}`;
-
-  // const baseUuid = uuidv4();
-  // return `${res}${day}${month}${year}${hours}${minutes}${seconds}${milliseconds}-${baseUuid}`;
 };
 
 

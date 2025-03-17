@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   Image,
   Linking,
-  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerModalStyles';
@@ -27,19 +26,16 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import { isTablet } from 'react-native-device-info';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
 const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
- 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   let orientation = HandleModeChange();
- 
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -94,11 +90,6 @@ const TechnicianModal = ({...props}) => {
                     <View
                       style={{
                         height: 30,
-                        // width: 70,
-                        // width:
-                        //   orientation === Varaitions.LANDSCAPE ? 60 : 70,
-                        // paddingHorizontal:
-                        //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
                         paddingHorizontal:
                           props?.techItem?.length === 1
                             ? orientation === Varaitions.LANDSCAPE
@@ -143,10 +134,6 @@ const TechnicianModal = ({...props}) => {
                     <View
                       style={{
                         height: 30,
-                        // paddingHorizontal:
-                        //   orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                        // width:
-                        //   orientation === Varaitions.LANDSCAPE ? 130 : 100,
                         paddingHorizontal:
                           props?.techItem?.length === 1
                             ? orientation === Varaitions.LANDSCAPE
@@ -191,8 +178,6 @@ const TechnicianModal = ({...props}) => {
                           height: 30,
                           paddingHorizontal:
                             orientation === Varaitions.LANDSCAPE ? 10 : 8,
-                          // width:
-                          //   orientation === Varaitions.LANDSCAPE ? 170 : 160,
                           borderWidth: 1,
                           borderRadius: 6,
                           borderColor: 'black',
@@ -223,73 +208,6 @@ const TechnicianModal = ({...props}) => {
                 </View>
  
               </View>
- 
-              {/* {props.customerdesc && (
-                    <View>
-                      <Text
-                        numberOfLines={2}
-                        style={CustomerModalStyles.custdescTxtStyle}>
-                        {props.customerdesc}
-                      </Text>
-                    </View>
-                  )} */}
- 
-          
- 
-              {/* <View>
-                    <View style={CustomerModalStyles.footerView}>
-                      <TouchableOpacity
-                        style={CustomerModalStyles.callView}
-                        onPress={() => {
-                          Linking.openURL(`tel:${props.Phone}`);
-                        }}>
-                        <Image
-                          source={require(CallImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.calltxtStyle}
-                          text={Strings.CALL}
-                        />
-                      </TouchableOpacity>
- 
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                          })
-                        }
-                        style={CustomerModalStyles.chatViewStyle}>
-                        <Image
-                          source={require(ChatImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.chatTxtStyle}
-                          text={Strings.MESSAGE}
-                        />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() =>
-                          Linking.openURL(
-                            `google.navigation:q=${props.latitude}+${props.longitude}`,
-                          )
-                        }
-                        style={CustomerModalStyles.locationViewStyle}>
-                        <Image
-                          source={require(LocationImg)}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.locationTxtStyle}
-                          text={Strings.DIRECTION}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View> */}
             </View>
           </TouchableWithoutFeedback>
         </View>

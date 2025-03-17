@@ -1,6 +1,5 @@
 import db from '../SqliteMainDb';
 import {getStepsSummary} from '../../services/WorkFlowService';
-import {Alert} from 'react-native';
 
 export const localdbStepSummary = async stepsSummary => {
   let workOrderStepsSummary = {};
@@ -109,7 +108,6 @@ export const localdbStepSummary = async stepsSummary => {
                       }
                     },
                     (_tx, error) => {
-                      console.error('SQL execution error:', error);
                     },
                   );
                 }
@@ -133,7 +131,6 @@ const verifyData = workflowStepId => {
         }
       },
       (_tx, error) => {
-        console.error('Error verifying data:', error);
       },
     );
   });

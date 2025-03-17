@@ -74,7 +74,6 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     padding: 4,
-    // marginBottom: 3,
     letterSpacing: 0.5,
   }),
   closeIcon: {

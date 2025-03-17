@@ -1,17 +1,15 @@
-import {Alert} from 'react-native';
 import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
   TOKEN,
-  equipement_type,
   notesTagsTypes,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {generateUuidGlobal, generateUuiduuidv4} from '../../services/Uuid';
+import {generateUuiduuidv4} from '../../services/Uuid';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -109,7 +107,6 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
         });
       });
     } catch (error) {
-      console.error(error);
       return false; // Return false in case of an error
     }
   };
@@ -232,46 +229,6 @@ export const updateNoteByIdsInLocal = async (
     }
   });
 };
-
-// export const addNoteByIdsInLocal = async res => {
-//   return new Promise(async (resolve, reject) => {
-//     try {
-//       db.transaction(async txnotes => {
-//         txnotes.executeSql(
-//           'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
-//           [
-//             res?.id,
-//             res?.wrk_ord_nbr,
-//             '',
-//             res?.content,
-//             res?.title,
-//             res?.reference_type
-//               ? res?.reference_type
-//               : notesTagsTypes.work_order_work_flow,
-//             res?.reference_id ? res?.reference_id : res?.workorder_step_id,
-//             res?.date_created,
-//             '',
-//             '',
-//           ],
-//           async (_txinsert, notesresults) => {
-//             if (notesresults.rowsAffected > 0) {
-
-//               resolve(true);
-//             } else {
-//               resolve(false);
-//             }
-//           },
-//           error => {
-//             reject(error);
-
-//           },
-//         );
-//       });
-//     } catch (error) {
-//       reject(error);
-//     }
-//   });
-// };
 
 //To find attach content faster
 
@@ -499,7 +456,7 @@ export const updateStepCompleteOffline = async data => {
               data.work_order_workflow_step_id,
             ],
             (_, resultSet) => {},
-            (_, error) => console.error(`Error updating row:`, error),
+            (_, error) => {},
           );
         } else {
         }

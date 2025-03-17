@@ -1,6 +1,5 @@
-import {Alert} from 'react-native';
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import {CONTENT_TYPE, ContentTypes} from '../../utils/constants';
+import {ContentTypes} from '../../utils/constants';
 
 export const checkStepRules = ({
   item,
@@ -12,7 +11,6 @@ export const checkStepRules = ({
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
-      // child => checkStepRules(child, false) && child.step_complete === 1,
       child => child.step_complete === 1,
     );
 
@@ -60,32 +58,14 @@ export const checkStepRules = ({
       }
       replaceWorkflowStep(it, item);
     }
-    // if (
-    //   item.notes.workorder_workflow_step_notes.length > 0 &&
-    //   item.attachment_list.length > 0
-    // ) {
     if (item.type === ContentTypes.NUMERIC) {
       if (item.content_note === '' || item.content_note === null) {
         return false;
       }
     }
-    //     return true;
-    //   }
-    //   // Check `item.content_note` only if it's non-empty
-    //   // if (!item.content_note) {
-    //   //   return false;
-    //   // }
-    //   return true;
-    // }
 
     return true;
 
-    // return item.notes.workorder_workflow_step_notes.length > 0 &&
-    //   item.attachment_list.length > 0 &&
-    //   item.type === ContentTypes.NUMERIC &&
-    //   item.content_note !== ''
-    //   ? true
-    //   : false;
   } else if (!item?.step_required && item?.step_complete === 1) {
     return true;
   } else if (
@@ -103,15 +83,8 @@ export const checkStepRules = ({
         item?.attachment_list?.length > 0 &&
         item?.notes?.workorder_workflow_step_notes.length > 0) ||
       item.type === ContentTypes.COMPLETEFORM ||
-      //  &&
-      // item?.attachment_list?.length > 0 &&
-      // item?.notes?.workorder_workflow_step_notes.length > 0
       item.type === ContentTypes.TABLE ||
-      // &&
-      // item?.attachment_list?.length > 0 &&
-      // item?.notes?.workorder_workflow_step_notes.length > 0
       item.type === ContentTypes.MULTIPLECHOICE ||
-      // && item.choice_result
       item.type === ContentTypes.YESNO)
   ) {
     if (

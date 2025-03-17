@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
@@ -23,12 +22,8 @@ import {WINDOWWIDTH, notesTagsTypes} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
-import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
-
-import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {Image, Video} from 'react-native-compressor';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {
@@ -37,14 +32,10 @@ import {
   originalImageCompressFun,
   originalVideoCompressFun,
 } from '../../../components/organisms/CompressFunction';
-import moment from 'moment';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
-// import RNFetchBlob from 'rn-fetch-blob';
-// import {compressImagefun} from '../../../components/organisms/CompressFunction';
-// import Loginstyles from '../../login/LoginStyles';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -71,7 +62,6 @@ const AttachPickerModal = ({
 
   const openDocumentPicker = async type => {
     const companyId = await getUserFromStorageAsync('companyId');
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
       switch (type) {
@@ -79,12 +69,10 @@ const AttachPickerModal = ({
           handleNextPageNavigation();
           break;
         case PickerTypes.DOCUMENT:
-          // setLoading(true);
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
-          // Alert.alert('clicked');
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -102,7 +90,6 @@ const AttachPickerModal = ({
           break;
       }
     } catch (err) {
-      // setLoading(false);
     }
   };
   const closeModal = () => {
@@ -134,7 +121,6 @@ const AttachPickerModal = ({
       } else {
         try {
           base64Content = await RNFS.readFile(item.uri, 'base64');
-          // base64Content_original = await RNFS.readFile(item.uri, 'base64');
         } catch (error) {}
       }
 
@@ -166,29 +152,6 @@ const AttachPickerModal = ({
         );
       }
 
-      // await insertattachmentlistFn(
-      //   selectedStep,
-      //   localinpObj,
-      //   localinpObj.file_path,
-      //   localinpObj.compressed_uri,
-      //   companyId,
-      // );
-
-      // const inpObj = {
-      //   file_type: item?.type,
-      //   filename: selectedStep.workorder_step_id + '_' + item.name,
-      //   content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-      //   technician: JSON.parse(user),
-      //   customer: custNo,
-      //   workorder: sono,
-      //   equipment: 0,
-      //   workorder_workflow: selectedStep?.work_order_workflow_id,
-      //   workorder_step: selectedStep?.workorder_step_id,
-      //   content_original: base64Content_original?.base64_original
-      //     ? base64Content_original?.base64_original
-      //     : '',
-      // };
-
       const inpObj = {
         file_type: item?.type,
         filename: (uuid_id ? uuid_id : reference_id) + '_' + item.name,
@@ -199,7 +162,6 @@ const AttachPickerModal = ({
           : selectedStep?.equipmentId
           ? selectedStep.equipmentId
           : reference_id,
-        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
         reference_type:
           wonum !== undefined && sono === undefined
             ? reference_type
@@ -223,28 +185,11 @@ const AttachPickerModal = ({
         original_file_path: item?.fileCopyUri,
         file_type: inpObj?.file_type,
       };
-      // if (internet) {
-      //   const res = await PostAttachMediaAsync(inpObj);
-      //   if (res.success) {
       mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
       setLoading(false);
       handleAttachPickerModal();
       closeModal();
-      //   }
-      // } else {
-      //   mediapicker === 'true' && handleMediaImg(inpObj);
-      //   handleimg(
-      //     img,
-      //     {...inpObj, ...img},
-      //     selectedStep,
-      //     localinpObj,
-      //     companyId,
-      //   );
-      //   setLoading(false);
-      //   handleAttachPickerModal();
-      //   closeModal();
-      // }
     } catch (error) {}
   };
 

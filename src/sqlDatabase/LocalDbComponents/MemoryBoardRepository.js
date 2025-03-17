@@ -1,4 +1,3 @@
-import {Alert} from 'react-native';
 import {equipement_type} from '../../utils/constants';
 import db from '../SqliteMainDb';
 const fetchSingeResultSet = request => {
@@ -37,7 +36,6 @@ const fetchSingeResultSet = request => {
             } else if (referenceType === 'EQUIPMENT') {
               query =
                 'SELECT rv.*, rv.note AS recent_view_note, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
-              // 'SELECT rv.*, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
             } else if (referenceType === 'WORKORDER') {
               query = `
                 SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, customer.name AS customer_name
@@ -238,97 +236,3 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
     throw error;
   }
 };
-
-// export const findAndRemoveIfExists = async (woId, recentViewId) => {
-
-//   try {
-//     return new Promise((resolve, reject) => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'SELECT * FROM recent_view WHERE work_order_id = ? AND recent_view_id = ?',
-//           [woId, recentViewId],
-//           (tx2, results) => {
-
-//             for (let i = 0; i < results.rows.length; i++) {
-//               const row = results.rows.item(i);
-
-//             }
-
-//             if (results.rows.length > 0) {
-//               tx.executeSql(
-//                 'DELETE FROM recent_view WHERE work_order_id = ? AND recent_view_id = ?',
-//                 [woId, recentViewId],
-//                 () => {
-
-//                   resolve(true);
-//                 },
-//                 (tx3, error) => {
-//                   console.error('Error executing DELETE:', error);
-//                   reject(error);
-//                 },
-//               );
-//             } else {
-//               resolve(false);
-//             }
-//           },
-//           (tx2, error) => {
-//             console.error('Error executing SELECT:', error);
-//             reject(error);
-//           },
-//         );
-//       });
-//     });
-//   } catch (error) {
-//     console.error('Error in transaction:', error);
-//     throw error;
-//   }
-// };
-
-// export const findAndRemoveIfExists = async (woId, recentViewId) => {
-
-//   try {
-//     return await new Promise((resolve, reject) => {
-//       return new Promise((resolve, reject) => {
-//         db.transaction(tx => {
-//           tx.executeSql(
-//             'SELECT * FROM recent_view',
-//             [],
-//             (tx2, results) => {
-
-//               for (let i = 0; i < results.rows.length; i++) {
-//                 const row = results.rows.item(i);
-
-//               }
-//               resolve(results.rows);
-//               // const count = results.rows.item(0).count;
-
-//               // if (count > 0) {
-//               //   tx.executeSql(
-//               //     'DELETE FROM recent_view WHERE reference_id = ? AND recent_view_id = ?',
-//               //     [woId, recentViewId],
-//               //     () => {
-
-//               //       resolve(true);
-//               //     },
-//               //     error => {
-
-//               //       reject(error);
-//               //     },
-//               //   );
-//               // } else {
-
-//               //   resolve(false);
-//               // }
-//             },
-//             error => {
-
-//               reject(error);
-//             },
-//           );
-//         });
-//       });
-//     });
-//   } catch (error) {
-//     throw error;
-//   }
-// };
