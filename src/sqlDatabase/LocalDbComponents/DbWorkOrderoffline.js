@@ -123,7 +123,7 @@ function fetchTagDetails(workorderId) {
   });
 }
 
-function fetchTechnicians(techId, workorder) {
+function fetchTechnicians(_techId, workorder) {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -135,13 +135,6 @@ function fetchTechnicians(techId, workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               techs.push(res.rows.item(i));
             }
-            const uniqueArray = techs.filter(
-              (value, index, self) =>
-                index ===
-                self.findIndex(
-                  t => t.technician_code === value.technician_code,
-                ),
-            );
             resolve(techs);
           },
           (_, error) => {
@@ -225,12 +218,11 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
 
         tx.executeSql(
-          'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type NOT IN (10, 11)',
+          'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type NOT IN (10)',
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     attachment_name: results.rows.item(i).filename,
@@ -266,11 +258,10 @@ export const getwoAttachmentDetails = async work_order_id => {
 };
 
 function formatDate(date) {
-
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are 0-indexed, using UTC
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
   const day = String(date.getUTCDate()).padStart(2, '0');
   const year = date.getUTCFullYear();
-  return `${year}-${month}-${day}`; // Returns date in UTC format (YYYY-MM-DD)
+  return `${year}-${month}-${day}`;
 }
 
 export async function fetchWoListBasedOnTech(techcode) {
@@ -361,7 +352,6 @@ const getDateRange = tech_date => {
   return {startDate, endDate};
 };
 
-
 export async function fetchWoList(techcode, date) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, date);
@@ -376,9 +366,9 @@ export async function fetchWoList(techcode, date) {
             wo.customer_id,
           );
 
-          return workorder; // Return the work order detail object
+          return workorder;
         } catch (error) {
-          return null; // Skip failed work order details
+          return null;
         }
       }),
     );
@@ -412,14 +402,13 @@ export const getadditionalFields = (wono, additionalFields) => {
               return {...field, value: updatedValue};
             });
 
-            resolve(updatedFields); // Resolve with the updated fields
+            resolve(updatedFields);
           } else {
-            // No work order found with the given ID
-            resolve([]); // Resolve with an empty array
+            resolve([]);
           }
         },
         error => {
-          reject(error); // Reject with the error message
+          reject(error);
         },
       );
     });
@@ -448,7 +437,7 @@ const customerContactDetail = contactId => {
   });
 };
 
-export async function fetchDetails(techcode, workorder, customer) {
+export async function fetchDetails(_techcode, workorder, customer) {
   try {
     const [
       woDetails,

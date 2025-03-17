@@ -22,7 +22,8 @@ export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    padding: 10,
+    // alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
 

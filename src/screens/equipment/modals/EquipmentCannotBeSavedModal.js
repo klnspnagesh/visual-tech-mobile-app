@@ -11,23 +11,16 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {HandleModeChange} from '../../../utils/OrientationChange';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
   onClose,
-  onCloseAlert,
   equipObj,
   setEquipObj,
-  createEquipFun,
   route,
   navigation,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  let orientation = HandleModeChange();
-
   const handleDiscard = () => {
     let transformedData = {};
     if (equipObj?.equipmentAdditionalField) {
@@ -38,16 +31,11 @@ const EquipmentCannotBeSavedModal = ({
           return acc;
         }, {}),
       };
-
-      // delete transformedData.equipmentAdditionalField;
-
-      console.log(transformedData, 'transformedData');
     }
     setEquipObj(equipObj);
     onClose();
 
     if (route?.params?.type === 'Edit') {
-      // navigation.pop(1);
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
         screen: Strings.EQUIPMENT_INFO,
