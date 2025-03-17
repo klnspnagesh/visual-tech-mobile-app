@@ -40,7 +40,6 @@ const AddNoteModal = ({
   const [internetConnection, setinternetConnection] = React.useState(false);
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(state.isConnected);
   });
 
@@ -101,7 +100,6 @@ const AddNoteModal = ({
             ItemObj.notes.workorder_workflow_step_notes.length > 0
               ? ItemObj.notes.workorder_workflow_step_notes[0].id
               : 0,
-            // note_id, //id
             0, //equipmentid
             user, //technician
             sono,
@@ -151,8 +149,6 @@ const AddNoteModal = ({
             }
 
             note_id = res?.data?.id;
-
-            // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
             setisvalid(false);
             handleAddedNote(res.data, ItemObj);
             setDiscription('');
@@ -222,7 +218,6 @@ const AddNoteModal = ({
                               server_note_response200;
                           }
                           handleAddNoteModal();
-                          // setDiscription('');
                           setisvalid(false);
                           handleAddedNote(
                             notesFinalArr.workorder_workflow_step_notes[0],
@@ -230,7 +225,6 @@ const AddNoteModal = ({
                           );
                         } else {
                           setisvalid(true);
-                          // seterrTxt(res.reason);
                         }
                       },
                       error => {
@@ -280,13 +274,7 @@ const AddNoteModal = ({
                               );
                             },
                           );
-
-                          //  temp.push(results.rows.item(i));
-                          //  return temp;
                         }
-
-                        // setuser_id(temp.id);
-                        // setUserListItems(temp);
                       },
                     );
                     ///notes insertion
@@ -306,7 +294,6 @@ const AddNoteModal = ({
                       ItemObj.notes.workorder_workflow_step_notes[0] = Input2;
                     }
                     handleAddNoteModal();
-                    // setDiscription('');
                     setisvalid(false);
                     handleAddedNote(
                       notesFinArray.workorder_workflow_step_notes[0],
@@ -314,7 +301,6 @@ const AddNoteModal = ({
                     );
                   } else {
                     setisvalid(true);
-                    // seterrTxt(res.reason);
                   }
                 },
                 error => {
@@ -369,26 +355,8 @@ const AddNoteModal = ({
                       />
                     </View>
                   )
-                  // : (
-                  //   <View style={LoginStyles.errorTextView}>
-                  //     <CustomText
-                  //       txtStyle={LoginStyles.errorText}
-                  //       text={errTxt}
-                  //     />
-                  //   </View>
-                  // )
                 }
                 <View style={WorkFlowModalStyles.customTxtInptView}>
-                  {/* <CustomTextInput
-                    style={WorkFlowModalStyles.customtxtnpttitleTxt}
-                    multiline
-                    placeholder={Strings.ENTERINPTTITLE}
-                    value={title}
-                    onChangeText={text => {
-                      setTitle(text);
-                      setisvalid(false);
-                    }}
-                  /> */}
 
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnptdescTxt}

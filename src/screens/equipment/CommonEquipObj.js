@@ -22,7 +22,6 @@ export const CommonEquipObj = EObject => {
       typeof EObject?.active === 'object'
         ? getStatusType(EObject?.active?.statusId)
         : getStatusType(EObject?.active),
-    // active: getStatusType(EObject?.active),
     customer_id: EObject?.customer_id,
     equipment_id: EObject?.equipment_id,
     equipment_type: EObject?.equipment_type,

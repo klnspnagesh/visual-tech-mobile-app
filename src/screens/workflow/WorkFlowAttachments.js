@@ -40,7 +40,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
 
   const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
-    // setOriginalAndCompressedModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
@@ -54,25 +53,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       setimagedata(prevImageData => [...prevImageData, data]);
     }
   }, [data, media]);
-
-  //commented code will be used further
-  // const handleLongPress = imageID => {
-  //   Alert.alert(
-  //     'Delete Image',
-  //     'Are you sure you want to delete ?',
-  //     [
-  //       {
-  //         text: 'Cancel',
-  //         style: 'cancel',
-  //       },
-  //       {
-  //         text: 'Delete',
-  //         // onPress: () => handleDeleteImage(imageID),
-  //       },
-  //     ],
-  //     {cancelable: true},
-  //   );
-  // };
   return (
     <View>
       <View style={styles.mainView}>
@@ -248,7 +228,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                             <TouchableOpacity
                               key={it.ID}
                               onPress={() => NavigateToImage(it)}>
-                              {/* onLongPress={() => handleLongPress(it.ID)}> */}
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={WorkFlowStyles.stepattachment(iconSize)}

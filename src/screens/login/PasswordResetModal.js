@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   Modal,
   View,
@@ -26,14 +26,6 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
       navigation: navigation,
     });
   };
-  // const handleLogout = async () => {
-  //   await AsyncStorage.clear();
-  //   closeModal();
-  //   LogoutNavigation({
-  //     to: Strings.AUTHPAGE,
-  //     navigation: navigation,
-  //   });
-  // };
 
   return (
     <Modal

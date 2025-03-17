@@ -1,11 +1,10 @@
-import React, {useRef, useState} from 'react';
+import React, {useRef} from 'react';
 import {
   View,
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
-  Text,
   Alert,
   ActivityIndicator,
 } from 'react-native';
@@ -23,21 +22,19 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
 import {
-  AZURE_SHAREURL,
   BOTTOM_TAB_NAVIGATION,
   Varaitions,
 } from '../../utils/constants';
 import {Buffer} from 'buffer';
-import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PasswordResetModal from './PasswordResetModal';
 import Loginstyles from './LoginStyles';
+import Environment from '../../config/Environment';
 
 const ResetPassword = ({navigation}) => {
   const state = UseAppContext();
 
   const {handleClearPassword, handleHideResetPin} = state;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [realName, setRealName] = React.useState('');
 
   const userVerifyRef = useRef({newName: '', newEmail: ''});
@@ -61,21 +58,6 @@ const ResetPassword = ({navigation}) => {
     if (!newName?.trim()) {
       return Strings.PASSWORDS_REQUIRED;
     }
-    // if (!newEmail?.trim()) {
-    //   return Strings.EMAIL_REQUIRED;
-    // }
-    // if (!emailRegex.test(newEmail.trim())) {
-    //   return Strings.EMAIL_INVALID;
-    // }
-    // if (newEmail.trim().toLowerCase() !== email.trim().toLowerCase()) {
-    //   return Strings.EMAIL_MISMATCH;
-    // }
-    // if (!newPassword?.trim() || !confirmPassword?.trim()) {
-    //   return Strings.PASSWORDS_REQUIRED;
-    // }
-    // if (newPassword !== confirmPassword) {
-    //   return Strings.PASSWORDS_MISMATCH;
-    // }
 
     return null;
   };
@@ -123,10 +105,6 @@ const ResetPassword = ({navigation}) => {
       setisValid(true);
       return;
     }
-    // if (!newPassword?.trim() && !confirmPassword?.trim()) {
-    //   setisValid(true);
-    //   return;
-    // }
 
     const validationError = validateInputs(newName, TechEmail);
 
@@ -140,7 +118,7 @@ const ResetPassword = ({navigation}) => {
     const encryptedEmail = Buffer.from(TechEmail).toString('base64');
     const encryptedUserId = Buffer.from(newName).toString('base64');
 
-    const resetLink = `${AZURE_SHAREURL}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
+    const resetLink = `${Environment.AZURE_SHAREURL}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
     const emailContent = `<p>Please click the following link to change your password:</p><a href="${resetLink}" target="_blank">${resetLink}</a>`;
 
     try {
@@ -153,21 +131,6 @@ const ResetPassword = ({navigation}) => {
       if (responce.success) {
         setCHnagePWDpage(true);
       }
-      // handleClearPassword();
-      // Alert.alert(Strings.PASSWORDRESET, Strings.PSWDTXT(TechEmail), [
-      //   {
-      //     text: 'Return to Login Screen',
-      //     onPress: () => {
-      //       AsyncStorage.clear();
-      //       LogoutNavigation({
-      //         to: Strings.AUTHPAGE,
-      //         navigation: navigation,
-      //       });
-      //     },
-      //   },
-      // ]);
-      // setPasswordModalVisible(true);
-      // handleHideResetPin();
     } catch (error) {
       Alert.alert('Error', error.message || 'Network error, please try again.');
     } finally {
@@ -241,7 +204,6 @@ const ResetPassword = ({navigation}) => {
         // Clear password fields and close reset pin modal on success
         handleClearPassword();
         handleHideResetPin();
-        // setPasswordModalVisible(true);
         handleLogout();
       }
     } catch (error) {
@@ -289,18 +251,6 @@ const ResetPassword = ({navigation}) => {
                 handlePwdSecure={handlePwdEyeIcon}
               />
             </View>
-            {/* <View style={LoginStyles.loginInputBox}>
-              <CustomTextInput
-                style={LoginStyles.customTIResetstyle(fontSize)}
-                placeholder={Strings.ENTEREMAIL}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
-                onChangeText={text => {
-                  userVerifyRef.current.newEmail = text;
-                  setisValid(false);
-                }}
-                imageurl={require('../../assets/Images/user.png')}
-              />
-            </View> */}
           </View>
         </View>
 
@@ -417,18 +367,9 @@ const ResetPassword = ({navigation}) => {
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
               text={'Change Password'}
-              // text={Strings.WELCOME}
             />
           </View>
           <View />
-          {/* <CustomText
-            txtStyle={LoginStyles.welcomeText(fontSize)}
-            text={Strings.WELCOME}
-          />
-          <CustomText
-            txtStyle={LoginStyles.signintocontinue(fontSize)}
-            text={Strings.PLEASEFILLYOUREMAILBELOWFORUPDATE}
-          /> */}
           <View />
           <View style={LoginStyles.errorTextView}>
             {emailError ? (
@@ -457,7 +398,6 @@ const ResetPassword = ({navigation}) => {
                     navigation: navigation,
                   });
                 } catch (error) {
-                  console.error('Error in navigation:', error);
                   // Optionally, show a toast or alert to inform the user of the error
                 }
               }}>
@@ -472,12 +412,6 @@ const ResetPassword = ({navigation}) => {
             />
           </View>
         </View>
-        {/* <PasswordResetModal
-          visible={passwordModalVisible}
-          closeModal={() => setPasswordModalVisible(false)}
-          navigation={navigation}
-          TechEmail={techEmailId}
-        /> */}
       </KeyboardAvoidingView>
     </ScrollView>
   );

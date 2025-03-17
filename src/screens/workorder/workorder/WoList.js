@@ -8,7 +8,6 @@ import {
   ScrollView,
 } from 'react-native';
 import React from 'react';
-import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -19,8 +18,6 @@ import {
   LIBRARY,
   MEDIA,
   WORK_FLOW,
-  APPLICATIONSLASH,
-  AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -32,9 +29,7 @@ import {
   FontsFamily,
   FontsValues,
   FontWeight,
-  IconSizes,
   increaseFontSize,
-  increaseIconSize,
   JustifyContentProps,
   LettersSpacing,
 } from '../../../utils/Values';
@@ -46,7 +41,6 @@ import WoListAttachments from './WoListAttachments';
 import {useFontSize} from '../../../components/FontSizeContext';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import EllipseHorizontal from '../../../assets/Images/elipsehorizontal.png';
 import Librry from '../../../assets/Images/filledbook.png';
 import Vektor from '../../../assets/Images/Eqptimg.png';
 import Wrench from '../../../assets/Images/Wrench2img.png';
@@ -66,7 +60,7 @@ import 'react-native-get-random-values';
 
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-// import WoListImages from './woListImages';
+import Environment from '../../../config/Environment';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -241,12 +235,11 @@ const WoList = ({item, params, navigation}) => {
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
       // Generating the shareable URL
-      const Url = `${AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      const Url = `${Environment.AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
     } catch (error) {
-      console.error('Error in shareOptionModalFun:', error);
     }
   };
 
@@ -258,7 +251,6 @@ const WoList = ({item, params, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
-            // screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               interfacenumber: item?.interfacenumber,
@@ -291,7 +283,6 @@ const WoList = ({item, params, navigation}) => {
                   style={Workorderstyles.woNameTextname(fontSize)}
                   numberOfLines={1}>
                   #{item?.interfacenumber}
-                  {/* #{item?.id} */}
                 </Text>
               </View>
 
@@ -343,8 +334,6 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
-                    // marginTop: 4,
-                    // width: 80,
                   }}>
                   <CustomText
                     txtStyle={{
@@ -386,25 +375,11 @@ const WoList = ({item, params, navigation}) => {
               />
             </View>
 
-            {/* {item?.Customer?.address?.zip && (
-              <View style={Workorderstyles.addressView}>
-                <CustomText
-                  txtStyle={Workorderstyles.reqDate(fontSize)}
-                  text={`${
-                    item?.Customer?.address?.zip
-                      ? `${item.Customer.address.zip}, `
-                      : ''
-                  }`}
-                />
-              </View>
-            )} */}
-
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    // text={moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                     text={moment
                       .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
                       .local()
@@ -416,12 +391,7 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    // text={woScheduledDate?.scheduled}
                     text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
-                    // text={moment(
-                    //   woScheduledDate?.scheduled,
-                    //   'YYYY-MM-DD',
-                    // ).format('MM/DD/YYYY')}
                   />
                 </View>
               </View>
@@ -528,7 +498,6 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.wrenchIconstyle(iconSize)}
                       />
                       <CustomText
-                        // numberOfLines={2}
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
@@ -554,7 +523,6 @@ const WoList = ({item, params, navigation}) => {
                           jobStatus: item?.status,
                           pageName: 'equipment',
                           params: {
-                            // equipmentName: Strings.ACUNIT,
                             route: {
                               sono: item?.id,
                               customerName: item?.Customer?.name,
@@ -633,8 +601,6 @@ const WoList = ({item, params, navigation}) => {
                 )}
 
                 <WoListAttachments
-                  // item={item}
-                  // key={it}
                   attachmentList={item?.attachments}
                   data={item}
                   imageViewExpanded={imageViewExpanded}
@@ -698,7 +664,6 @@ const WoList = ({item, params, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // wolisttype={true}
           removeItem={removeItem}
           mBoardProps={{
             sono: item.id,

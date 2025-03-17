@@ -3,15 +3,11 @@ import DocumentPicker from 'react-native-document-picker';
 import {
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
   SafeAreaView,
-  Button,
   Alert,
 } from 'react-native';
 import {
   ComPDFKit,
-  CPDFDocument,
   CPDFReaderView,
 } from '@compdfkit_pdf_sdk/react_native';
 import {Platform} from 'react-native';
@@ -22,15 +18,23 @@ import {ReadFilesFromLocalStorage} from './src/services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from './src/services/LocalStorage';
 import db from './src/sqlDatabase/SqliteMainDb';
 import Strings from './src/utils/Strings';
-import {useUuid} from './src/services/Uuid';
+import {generateUuiduuidv4, useUuid} from './src/services/Uuid';
 import {notesTagsTypes} from './src/utils/constants';
 import CommonHeader from './src/utils/CommonHeader';
 import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from './src/components/atoms/useIsConnected';
+import {PostAttachMediaAsync} from './src/services/WorkFlowService';
 
 const PdfComView = ({route, navigation}) => {
-  const {workorder, workflow_step_id, workorder_workflow, workflow_id} =
-    route.params;
+  const {
+    workorder,
+    workflow_step_id,
+    workorder_workflow,
+    workflow_id,
+    item: selectedStep,
+  } = route.params;
   const uuid_id = useUuid();
+  const isConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
   const [versionCode, setVersionCode] = useState('');
   const [filedPath, setFiledPath] = useState(null);
@@ -48,7 +52,6 @@ const PdfComView = ({route, navigation}) => {
     if (filePath) {
       setFiledPath(filePath);
     } else {
-      console.error('File path not provided in navigation params.');
       Alert.alert('Error', 'File path not provided.');
     }
   }, [route?.params?.filePath]);
@@ -58,7 +61,6 @@ const PdfComView = ({route, navigation}) => {
       const version = await ComPDFKit.getVersionCode();
       setVersionCode(version);
     } catch (error) {
-      console.error('Error getting version code:', error);
     }
   };
 
@@ -69,7 +71,6 @@ const PdfComView = ({route, navigation}) => {
       );
       setIsInitialized(true);
     } catch (error) {
-      console.error('Error initializing ComPDFKit:', error);
     }
   };
 
@@ -138,7 +139,6 @@ const PdfComView = ({route, navigation}) => {
             type: fieldType,
           });
         } catch (error) {
-          console.error(`Error processing field "${fieldName}":`, error);
         }
       });
 
@@ -146,13 +146,13 @@ const PdfComView = ({route, navigation}) => {
       return extractedFieldsArray;
     } catch (error) {
       // Handle errors and return an empty array with the error reason
-      console.error('Error processing PDF:', error.message);
       return {success: false, data: [], reason: error.message};
     }
   };
 
   const updateDatabaseFields = async () => {
     try {
+      const uuidNo = await generateUuiduuidv4();
       const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
       const pdfMapping = await updatePdfmapping_fields(
         workorder,
@@ -161,9 +161,40 @@ const PdfComView = ({route, navigation}) => {
         workflow_id,
         jsonPdf,
       );
+      console.log(pdfMapping, 'pdfMapping>>>>>');
       setPdfMap(pdfMapping?.success);
+
+      const inpObj = {
+        file_type: 'application/pdf',
+        filename: 'original' + '_' + pdfMapping?.data[0]?.name,
+        content: pdfMapping?.data[0]?.pdf,
+        work_order_id: workorder,
+        reference_id: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep?.equipmentId
+          ? selectedStep.equipmentId
+          : reference_id,
+        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
+        reference_type: notesTagsTypes.work_order_step,
+        content_original: pdfMapping ? pdfMapping?.data[0]?.pdf : '',
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: isConnected,
+        pdfExists: selectedStep?.attachment_list?.some(item =>
+          item.file_path.includes('original_warranty.pdf'),
+        ),
+      };
+      let img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj?.filename,
+        file_path: `file://${filedPath}`,
+        original_file_path: `file://${filedPath}`,
+        file_type: inpObj?.file_type,
+      };
+      await PostAttachMediaAsync({...inpObj, ...img});
     } catch (error) {
-      console.error('Error processing the PDF:', error);
     }
   };
 
@@ -491,48 +522,21 @@ const PdfComView = ({route, navigation}) => {
                 const inpObj = {title: '', content: updatedText};
                 if (!note) {
                   if (updatedText) {
-                    // const note = [
-                    //   {
-                    //     note_id: 0,
-                    //     workorder_id: workOrder.work_order_id,
-                    //     type: '',
-                    //     notes: updatedText,
-                    //     title: updatedText,
-                    //     reference_type: notesTagsTypes.work_order_step,
-                    //     reference_id: woStep?.work_order_workflow_step_id,
-                    //     created_by: '',
-                    //     created_date: '',
-                    //     modified_by: '',
-                    //     modified_date: '',
-                    //     uuid_id: '',
-                    //     transaction_id: 0,
-                    //     note_id: 0,
-                    //   },
-                    // ];
-
                     await addWorkFlowNotesAsync(
                       0,
                       workOrder.work_order_id,
                       workOrder.work_order_id,
                       '',
                       inpObj,
-                      102,
+                      notesTagsTypes.work_order_step,
                       workOrder.customer_id,
                       undefined,
                       uuid_id,
                       true,
-                      // false,
-                      // undefined,
                       0,
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
-
-                    // await insertOrUpdateNotesToDb(
-                    //   note,
-                    //   false,
-                    //   workOrder.customer_id,
-                    // );
                   }
                 } else {
                   if (note?.notes != updatedText) {
@@ -542,25 +546,16 @@ const PdfComView = ({route, navigation}) => {
                       workOrder.work_order_id,
                       '',
                       inpObj,
-                      102,
+                      notesTagsTypes.work_order_step,
                       workOrder.customer_id,
                       undefined,
                       uuid_id,
                       true,
-                      // false,
-                      // undefined,
                       note.note_id,
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
                   }
-                  // await updateRecord(
-                  //   'note',
-                  //   'notes',
-                  //   updatedText,
-                  //   data.whereCondition,
-                  //   data.whereArgs,
-                  // );
                 }
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
@@ -589,26 +584,7 @@ const PdfComView = ({route, navigation}) => {
                         ...woStep,
                         workorder_step_id: woStep.work_order_workflow_step_id,
                       };
-                      // await addinputFunction(
-                      //   updatedObject,
-                      //   choices['workflow_step_choice_id'],
-                      //   'dropdown',
-                      // );
 
-                      // console.log(updatedText, 'updatedTextchecked');
-                      // let choicesconditiions = {
-                      //   work_order_workflow_step_id:
-                      //     woStep.work_order_workflow_step_id,
-                      // };
-                      // data = await frameWhereCondition(choicesconditiions);
-
-                      // await updateRecord(
-                      //   'work_order_workflow_step',
-                      //   'choice_result',
-                      //   choices['workflow_step_choice_id'],
-                      //   data.whereCondition,
-                      //   data.whereArgs,
-                      // );
                     }
                   }
                 }
@@ -636,7 +612,6 @@ const PdfComView = ({route, navigation}) => {
             field_values: pdfMappingFields,
           });
         } catch (error) {
-          console.error('Error reading file from local storage:', error);
         }
       }
       return {success: true, data: mappingsFields};
@@ -680,7 +655,6 @@ const PdfComView = ({route, navigation}) => {
             }
           },
           error => {
-            console.error('Error executing query:', error);
             reject({success: false, message: error.message});
           },
         );

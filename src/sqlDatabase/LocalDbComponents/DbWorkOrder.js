@@ -6,11 +6,6 @@ import insertwoequipmentlistFn from './DbWorkOrderEquipment';
 
 const insertWorkorderlistFn = async route => {
   const woitem = route.workorders;
-
-  //Need this code for future use
-  // const syncingworkorders = await getSpecificWorkOrdersAsync(user, date);
-  // await syncingworkorders.data.workorders.map(async (item, index) => {
-  // return new Promise(async (resolve, reject) => {
   try {
     db.transaction(async tx => {
       tx.executeSql(

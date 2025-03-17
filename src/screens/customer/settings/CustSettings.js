@@ -24,7 +24,6 @@ import moment from 'moment';
 import {
   TOP_TABS_NAVIGATION,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -33,7 +32,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import Loader from '../../../utils/Loader';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const CustSettings = ({route, navigation, data}) => {
@@ -146,7 +144,6 @@ const CustSettings = ({route, navigation, data}) => {
                           numberOfLines={1}
                           txtStyle={styles.woNameText(fontSize)}
                           text={item.name + ' #' + item?.interface_number}
-                          // text={item.name + ' #' + item?.work_order_id}
                         />
                       </View>
 

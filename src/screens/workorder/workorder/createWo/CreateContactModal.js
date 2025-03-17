@@ -8,7 +8,6 @@ import {
   Image,
   TextInput,
   FlatList,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -35,13 +34,12 @@ import {
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import DbContact, {
+import {
   DbContactSave,
 } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
-  isPossiblePhoneNumber,
   getCountryCallingCode,
 } from 'libphonenumber-js';
 import db from '../../../../sqlDatabase/SqliteMainDb';
@@ -51,7 +49,6 @@ import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStora
 import {compressImagefun} from '../../../../components/organisms/CompressFunction';
 import {DocumentPickerTabs} from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
-// import DocumentPicker from 'react-native-document-picker';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/save.png');
@@ -96,7 +93,6 @@ const CreateContactModal = ({
 
   const closeModalAndNavigateBack = () => {
     handleModalContact();
-    // handleReset();
   };
 
   const handleFirstName = text => {
@@ -235,47 +231,6 @@ const CreateContactModal = ({
       }));
     }
 
-    // if (description.trim() === '') {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: true,
-    //   }));
-    //   isValid = false;
-    // }
-    // else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     descriptionErr: false,
-    //   }));
-    // }
-
-    // if (!phoneRegex.test(phNum.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     PhoneErr: false,
-    //   }));
-    // }
-
-    // // Validate Email
-    // if (!emailRegex.test(email.trim())) {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: true,
-    //   }));
-    //   isValid = false;
-    // } else {
-    //   setvalidationErrors(prev => ({
-    //     ...prev,
-    //     EmailErr: false,
-    //   }));
-    // }
-
     const isPhoneValid = phoneRegex.test(phNum.trim());
     const isEmailValid = emailRegex.test(email.trim());
 
@@ -395,7 +350,6 @@ const CreateContactModal = ({
 
       closeModalAndNavigateBack();
     } catch (error) {
-      console.error('Error during save operation:', error);
     } finally {
       setLoading(false); // Hide loading spinner
     }
@@ -416,7 +370,7 @@ const CreateContactModal = ({
       cropping: true,
     })
       .then(res => {})
-      .catch(e => console.log('error in camera', e));
+      .catch();
   };
 
   const handleGalary = () => {
@@ -470,7 +424,6 @@ const CreateContactModal = ({
               const callingCode = getCountryCallingCode(countryCode); // Retrieve calling code dynamically
               setCountryCode(callingCode);
             } else {
-              console.error(`No mapping found for country: ${userCountry}`);
             }
           }
         },
@@ -502,10 +455,8 @@ const CreateContactModal = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
 
@@ -564,7 +515,6 @@ const CreateContactModal = ({
         );
         setcameraModalVisible(false);
       } catch (error) {
-        console.error('Failed to process photo!', error);
       }
     }
   };
@@ -580,16 +530,6 @@ const CreateContactModal = ({
     setcameraModalVisible(!cameraModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
-
-  // const resetErrFields = () => {
-  //   setvalidationErrors({
-  //     FirstNamErr: false,
-  //     LastNamErr: false,
-  //     PhoneErr: false,
-  //     EmailErr: false,
-  //     descriptionErr: false,
-  //   });
-  // };
 
   return (
     <View>
@@ -630,7 +570,6 @@ const CreateContactModal = ({
                   <TouchableOpacity
                     onPress={() => {
                       handleAttachModal();
-                      // handleMediaModal();
                     }}>
                     {thumbnail && thumbnail?.includes('base64') ? (
                       <Image
@@ -771,13 +710,6 @@ const CreateContactModal = ({
                 <View style={{marginTop:5}}>
                   <View >
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {/* {validationErrors.descriptionErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Description.
-                        </Text>
-                      ) : (
-                        'Description'
-                      )} */}
                       Description
                     </Text>
                   </View>
@@ -860,7 +792,6 @@ const CreateContactModal = ({
 
                   <TouchableOpacity
                     onPress={() => {
-                      // handleMediaModal();
                     }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
@@ -886,18 +817,6 @@ const CreateContactModal = ({
                       }}>
                       <Text>Image</Text>
                     </TouchableOpacity>
-
-                    {/* <TouchableOpacity style={{
-      height:105,
-      width:105,
-      backgroundColor:'lightgray',
-      justifyContent:'center',
-      alignItems:'center',
-    }}
-    onPress={()=>{handleDocument()}}
-    >
-      <Text>Document</Text>
-      </TouchableOpacity> */}
 
                     <View style={{height: '69.5%'}}>
                       <FlatList
@@ -1043,7 +962,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    // marginTop: 5,
   },
 
   customBtn: {

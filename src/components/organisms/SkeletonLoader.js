@@ -125,7 +125,6 @@ export const MessageListLoader = () => {
             <ShimmerPlaceholder
               style={{
                 backgroundColor: 'gray',
-                //  left:'90%',
                 borderRadius: 3,
                 width: '10%',
                 height: 20,
@@ -137,7 +136,6 @@ export const MessageListLoader = () => {
             <ShimmerPlaceholder
               style={{
                 backgroundColor: 'gray',
-                //  left:'90%',
                 borderRadius: 3,
                 width: '10%',
                 height: 20,
@@ -149,7 +147,6 @@ export const MessageListLoader = () => {
             <ShimmerPlaceholder
               style={{
                 backgroundColor: 'gray',
-                //  left:'90%',
                 borderRadius: 3,
                 width: '10%',
                 height: 20,

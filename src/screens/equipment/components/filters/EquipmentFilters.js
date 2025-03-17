@@ -23,15 +23,12 @@ const EquipmentFilters = ({
     setSerNoBool(!bool);
   };
   const handleModelfilter = bool => {
-    //type
     handleWODatefilter(!bool);
-    // setSerNoBool(!bool);
     seteqtypebool(!bool);
   };
   const handleEqTypeFilter = bool => {
     handleStatusFilter(!bool);
     setmodalbool(!bool);
-    // setSerNoBool(!bool);
   };
   return (
     <View style={EquipmentFilterStyles.container(orientation)}>
@@ -48,7 +45,6 @@ const EquipmentFilters = ({
         text={EquipmentFilters_values.Equipment_Type}
         textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
         onClick={() => handleModelfilter(eqtypebool)}
-        // onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
       />
@@ -57,7 +53,6 @@ const EquipmentFilters = ({
         text={EquipmentFilters_values.Modal}
         textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
         onClick={() => handleEqTypeFilter(eqmodalbool)}
-        // onClick={() => handleModelfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
       />

@@ -52,7 +52,6 @@ export const addWorkflowSummaryFromUuid = async (
       transactionId,
     );
   } catch (error) {
-    console.error('Error adding workflow:', error);
   }
 
   return {
@@ -113,14 +112,6 @@ async function addWorkflow(data, token, uuid, sono) {
         steps.map(async step => {
           let uuid_workflowstepresults;
           uuid_workflowstepresults = await generateUuid();
-          // do {
-          //   uuid_workflowstepresults = await generateUuid();
-          // } while (uuidSet.has(uuid_workflowstepresults)); // Ensure it's unique
-
-          // uuidSet.add(uuid_workflowstepresults);
-
-          // const uuid_workflowstepresults = await generateUuid();
-          // const uuid_workflowstepresults = await generateUuid();
           return {
             sponsor_id: token.sponsor,
             work_order_id: sono,
@@ -289,48 +280,6 @@ function getWorkflowSteps(workflow_id) {
     });
   });
 }
-
-// function insertSteps(stepEntries) {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(
-//       tx => {
-//         stepEntries.forEach(step => {
-//           tx.executeSql(
-//             `INSERT INTO work_order_workflow_step (sponsor_id, work_order_id, workflow_step_id, content_note, workflow_id, line_number, work_order_workflow_id, created_by, modified_by, created_date, modified_date, step_complete, work_order_workflow_step_id, exchangeId , uuid_id)
-//                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? )`,
-//             [
-//               step.sponsor_id,
-//               step.work_order_id,
-//               step.workflow_step_id,
-//               step.content_note,
-//               step.workflow_id,
-//               step.line_number,
-//               step.work_order_workflow_id,
-//               step.created_by,
-//               step.modified_by,
-//               step.created_date,
-//               step.modified_date,
-//               step.step_complete,
-//               step.work_order_workflow_step_id,
-//               false,
-//               step?.uuid_id,
-//             ],
-//             (_, result) => {},
-//             (_, error) => {
-//               return false; // Stops further execution of this specific query on failure
-//             },
-//           );
-//         });
-//       },
-//       error => {
-//         reject(error);
-//       },
-//       () => {
-//         resolve();
-//       },
-//     );
-//   });
-// }
 function insertSteps(stepEntries) {
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {

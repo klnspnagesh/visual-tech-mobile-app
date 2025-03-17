@@ -8,7 +8,6 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
-  SearchDimensions,
   increaseFontSize,
   increaseIconSize,
   IconSizes,
@@ -31,13 +30,7 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingVertical: 0,
   }),
   txtInptStylenew: flag => ({
-    // marginTop: 1,
-    // height: 28,
-    // borderColor: Colors.bgColor,
-    // borderWidth: 1,
     width: WINDOWWIDTH,
-    // borderRadius: 8,
-    // paddingHorizontal: 10,
     paddingVertical: 0,
   }),
   customTextInputsec2: {
@@ -154,9 +147,6 @@ export const WorkFlowStyles = StyleSheet.create({
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
 
-    // width: 'auto',
-    // backgroundColor: 'blue',
-    // maxWidth: '80%',
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -170,9 +160,6 @@ export const WorkFlowStyles = StyleSheet.create({
     width: increaseIconSize(38, iconSize),
     borderRadius: 2,
     marginTop: 6,
-    // width: '1%',
-    // backgroundColor: 'violet',
-    // padding: 4,
   }),
   titleAttachImgYESView: iconSize => ({
     height: increaseIconSize(36, iconSize),
@@ -262,10 +249,8 @@ export const WorkFlowStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-    // lineHeight: 20,
     marginTop: 5,
     paddingHorizontal: 2,
-    // marginLeft: -6,
   }),
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -320,7 +305,6 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    // width: (WINDOWWIDTH * 16) / 100,
     width: 'auto',
     padding: 7,
     borderWidth: 1,
@@ -341,7 +325,6 @@ export const WorkFlowStyles = StyleSheet.create({
   customTextInputsecsound: {
     height: 30,
     paddingHorizontal: 5,
-    // width: (WINDOWWIDTH * 40) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
@@ -384,7 +367,6 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 22,
     borderWidth: 1,
     marginTop: 8,
-    // marginVertical: 5,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -409,9 +391,7 @@ export const WorkFlowStyles = StyleSheet.create({
   nameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
-    // backgroundColor: 'red',
     width: '10%',
-    // paddingRight: 5,
   },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -649,9 +629,6 @@ export const WorkFlowStyles = StyleSheet.create({
   topview: {marginTop: 5},
   topradio: {
     marginTop: 8,
-    // width: '70%',
-    // backgroundColor: 'red',
-    // justifyContent: 'center',
     justifyContent: 'space-evenly',
   },
   btnstyle2: {
@@ -667,7 +644,6 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
-    // marginLeft: 5,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:

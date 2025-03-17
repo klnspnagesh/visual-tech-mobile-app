@@ -37,7 +37,7 @@ const Search = ({
   isIconVisible,
   isSearch,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   return (
     <View
       style={[

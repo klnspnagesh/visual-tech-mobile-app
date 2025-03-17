@@ -8,8 +8,6 @@ import {
   FontsValues,
   FontsFamily,
   FlexProps,
-  JustifyContentProps,
-  LettersSpacing,
   increaseFontSize,
   increaseIconSize,
   IconSizes,
@@ -19,9 +17,7 @@ import {Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
-import {getCustomerInfoAsync} from '../services/WorkOrderService';
-import {Status, Varaitions, WINDOWWIDTH} from '../utils/constants';
+import {Status, Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -65,74 +61,6 @@ const renderCustEquipments = (route, navigation, info) => (
     data={info}
   />
 );
-
-// const renderCustInfo = ({route, navigation, info}) => {
-//   const isFocused = useIsFocused();
-//   const [shouldRender, setShouldRender] = React.useState(false);
-
-//   useEffect(() => {
-//     setShouldRender(isFocused);
-//   }, [isFocused]);
-
-//   return shouldRender ? (
-//     <CustInfo
-//       route={route?.params?.params !== undefined ? route?.params : route}
-//       navigation={navigation}
-//       data={info}
-//     />
-//   ) : null;
-// };
-
-// const renderCustLibrary = ({route, navigation, info}) => {
-//   const isFocused = useIsFocused();
-//   const [shouldRender, setShouldRender] = React.useState(false);
-
-//   useEffect(() => {
-//     setShouldRender(isFocused);
-//   }, [isFocused]);
-
-//   return shouldRender ? (
-//     <CustLibrary
-//       route={route?.params?.params !== undefined ? route?.params : route}
-//       navigation={navigation}
-//       data={info}
-//     />
-//   ) : null;
-// };
-
-// const renderSettings = ({route, navigation, info}) => {
-//   const isFocused = useIsFocused();
-//   const [shouldRender, setShouldRender] = React.useState(false);
-
-//   useEffect(() => {
-//     setShouldRender(isFocused);
-//   }, [isFocused]);
-
-//   return shouldRender ? (
-//     <CustSettings
-//       route={route?.params?.params !== undefined ? route?.params : route}
-//       navigation={navigation}
-//       data={info}
-//     />
-//   ) : null;
-// };
-
-// const renderCustEquipments = ({route, navigation, info}) => {
-//   const isFocused = useIsFocused();
-//   const [shouldRender, setShouldRender] = React.useState(false);
-
-//   useEffect(() => {
-//     setShouldRender(isFocused);
-//   }, [isFocused]);
-
-//   return shouldRender ? (
-//     <CustEquipments
-//       route={route?.params?.params !== undefined ? route?.params : route}
-//       navigation={navigation}
-//       data={info}
-//     />
-//   ) : null;
-// };
 
 const CustomTabLabel = (label, focused, fontSize) => (
   <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
@@ -266,17 +194,13 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         screenOptions={{
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            // width: Dimensions.get(Varaitions.WINDOW).width / 3.9,
-            // paddingHorizontal: 5,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
-            // marginLeft: 10,
             alignItems: 'center',
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
             width: Dimensions.get(Varaitions.WINDOW).width / 4,
-            // justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
             elevation: 0,
@@ -301,8 +225,6 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTSETTINGS}
           component={CustWorkOrderComponent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
             tabBarLabel: ({focused}) =>
@@ -314,8 +236,6 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTEQUIPMENTS}
           component={CustEquipmentComponent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
             tabBarLabel: ({focused}) =>
@@ -327,8 +247,6 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLELIBRARY}
           component={CustLibraryComponent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLELIBRARY, iconSize),

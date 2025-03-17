@@ -34,7 +34,7 @@ const CheckPermissions = callback => {
           {
             text: 'OK',
             onPress: () =>
-              openSettings().catch(() => console.warn('cannot open settings')),
+              openSettings().catch(),
           },
         ],
       );

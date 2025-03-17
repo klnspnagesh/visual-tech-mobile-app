@@ -1,13 +1,10 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  // SafeAreaView,
-  StatusBar,
-  ToastAndroid,
 } from 'react-native';
 import {
   FontsValues,
@@ -23,7 +20,6 @@ import {
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {
-  Status,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -32,10 +28,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
-import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
@@ -59,7 +53,6 @@ const CreateEQHeader = ({
 
       setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
     } catch (error) {
-      console.error('Error fetching customer name:', error);
     }
   };
 
@@ -77,12 +70,7 @@ const CreateEQHeader = ({
                 size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={styles.backbutton(iconSize)}
-                // style={NotesStyles.IconLeftMarginnotes}
               />
-              {/* <Image
-                source={require('../../assets/Images/BackArrow.png')}
-                style={styles.backbutton(iconSize)}
-              /> */}
             </TouchableOpacity>
           </View>
           <View style={styles.titleView}>
@@ -94,12 +82,6 @@ const CreateEQHeader = ({
             <View style={styles.rightSideButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
-                // onPress={() => {
-                //   ToastAndroid.show(
-                //     'This feature will be available in a future update.',
-                //     ToastAndroid.SHORT,
-                //   );
-                // }}
                 style={styles.rightSideViewStyle}>
                 <Image
                   source={require('../../assets/Images/Cameraimg.png')}
@@ -163,7 +145,6 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   titleView: {
-    // marginLeft: 15,
     width: '75%',
     alignItems: 'center',
     alignSelf: 'center',
@@ -196,7 +177,6 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    // marginRight: 20,
   }),
   headerDetails: orientation => ({
     width: '100%',
@@ -208,7 +188,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 10,
   }),
   filterMain: {
     marginTop: 2,
@@ -224,6 +203,5 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '10%' : '15%',
     alignSelf: 'center',
     justifyContent: 'space-around',
-    // marginRight: 99,
   }),
 });

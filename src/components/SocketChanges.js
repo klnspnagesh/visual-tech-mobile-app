@@ -1,4 +1,3 @@
-import {Alert, ToastAndroid} from 'react-native';
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -7,16 +6,10 @@ import db from '../sqlDatabase/SqliteMainDb';
 export const SocketChangesFunction = async data => {
   let tableData = [];
 
-  // tableData.push(data);
 
   if (data && data[0].tableName !== 'attachment') {
     const socketData = await insertOrReplaceBulkObjects(data);
     if (socketData === true) {
-      // Toast.show({
-      //   type: 'success',
-      //   text1: 'New data available. Refresh the app.',
-      //   props: {style: {backgroundColor: 'green'}},
-      // });
     }
   } else {
     let attachments = data?.length > 0 ? data[0].objects : [];
@@ -44,7 +37,6 @@ export const SocketDataDeleteFunction = async data => {
   const {tableName, objects} = data;
 
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
-    console.error('Invalid tableName or objects array');
     return;
   }
 

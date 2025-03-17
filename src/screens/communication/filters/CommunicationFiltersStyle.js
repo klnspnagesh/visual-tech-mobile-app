@@ -1,7 +1,5 @@
 import {StyleSheet} from 'react-native';
 import {
-  FontsValues,
-  FontsFamily,
   AttachmentDimensions,
   JustifyContentProps,
   alignProps,
@@ -17,7 +15,6 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // marginTop: 8,
   },
   iconStyle3: {
     width: 18,

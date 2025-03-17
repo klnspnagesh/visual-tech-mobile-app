@@ -1,6 +1,4 @@
 import db from '../SqliteMainDb';
-import {getTechnicianAync} from '../../services/TechnicianService';
-import {Alert} from 'react-native';
 
 export const localdbAllMemoryBoardData = async result => {
   let item = result.data.message;
@@ -44,7 +42,6 @@ export const localdbAllMemoryBoardData = async result => {
               ],
               (_tx, updateResults) => {
                 if (updateResults.rowsAffected > 0) {
-                  // Alert.alert('updated success fully');
                 }
               },
               (_tx, error) => {},
@@ -70,7 +67,6 @@ export const localdbAllMemoryBoardData = async result => {
               ],
               (_tx, insertResults) => {
                 if (insertResults.rowsAffected > 0) {
-                  // Alert.alert('inserted success fully');
                 }
               },
               (_tx, error) => {},

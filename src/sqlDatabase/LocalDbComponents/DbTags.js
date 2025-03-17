@@ -49,27 +49,6 @@ export const inserttaglistFn = async item => {
   return tagArray;
 };
 
-// export const gettagDetails = async (work_order_id, WoWfId) => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         'SELECT * FROM tag WHERE work_order_id = ? AND reference_id = ? AND reference_type=50',
-//         [work_order_id, WoWfId],
-//         (_, results) => {
-//           let tagsArray = [];
-//           for (let i = 0; i < results.rows.length; i++) {
-//             tagsArray.push(results.rows.item(i));
-//           }
-//           resolve(tagsArray);
-//         },
-//         (_, error) => {
-//           reject(error);
-//         },
-//       );
-//     });
-//   });
-// };
-
 export const gettagDetails = async (work_order_id, WoWfId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -112,27 +91,6 @@ export const getEquiptagDetails = async (work_order_id, eqpId) => {
     });
   });
 };
-
-// export const getCusttagDetails = async customer_id => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         'SELECT tag.* FROM tag INNER JOIN work_order ON tag.work_order_id = work_order.work_order_id WHERE work_order.customer_id = ?',
-//         [customer_id],
-//         (_, results) => {
-//           let tagsArray = [];
-//           for (let i = 0; i < results.rows.length; i++) {
-//             tagsArray.push(results.rows.item(i));
-//           }
-//           resolve(tagsArray);
-//         },
-//         (_, error) => {
-//           reject(error);
-//         },
-//       );
-//     });
-//   });
-// };
 
 export const getCusttagDetails = async customer_id => {
   return new Promise((resolve, reject) => {
@@ -199,7 +157,6 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                   }
                 },
                 error => {
-                  console.error('Error updating tag:', error);
                   reject(error);
                 },
               );
@@ -246,20 +203,17 @@ export const createandUpdateTagFn = async (tagItem, uuid) => {
                   }
                 },
                 error => {
-                  console.error('Error inserting tag:', error);
                   reject(error);
                 },
               );
             }
           },
           error => {
-            console.error('Error checking tag existence:', error);
             reject(error);
           },
         );
       });
     } catch (error) {
-      console.error('Transaction error:', error);
       reject(error); // Rethrow the error to be caught by the caller
     }
   });
@@ -302,13 +256,11 @@ export const updateTagFnWithUUID = async (tagItem, uuid) => {
             }
           },
           error => {
-            console.error('Error updating tag:', error);
             reject(error);
           },
         );
       });
     } catch (error) {
-      console.error('Transaction error:', error);
       reject(error); // Rethrow the error to be caught by the caller
     }
   });

@@ -13,10 +13,6 @@ import {
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
-/** below line is useful for another functionality dont remove it */
-// import { Varaitions } from '../../../utils/constants';
-// const windowWidth = Dimensions.get('window').width;
-// const windowHeight = Dimensions.get(Varaitions.WINDOW).height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openChatButton: {
@@ -87,8 +83,6 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: alignProps.ITEMSCENTER,
     width: CustModal.CALLCHATLOCHEIGHT,
-    /** below line is useful for another functionality dont remove it */
-    // page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
   }),
   userIconStyle: iconSize => ({
     width: increaseIconSize(35, iconSize),

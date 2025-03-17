@@ -1,13 +1,7 @@
-import {Alert} from 'react-native';
 import {
-  downloadAttachmentsAsync,
   getMultiplePdfs,
 } from '../../services/AuthService';
-import {getCustomersOnlineAsync} from '../../services/CustomerService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
-import {insertAttachment} from './DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 
 export const localdbMultiplePdfs = async () => {
@@ -23,11 +17,6 @@ export const localdbMultiplePdfs = async () => {
       );
       const pdf = item?.pdfData?.data?.pdf;
       const Original_path_url = await processmultiplePdfs(pdfName, pdf);
-
-      // dataArray = pdfMappingFields.map(obj => {
-      //   const {coordinates, ...rest} = obj; // Destructure and exclude 'coordinates'
-      //   return rest; // Return the object without 'coordinates'
-      // });
 
       if (masterFormId) {
         db.transaction(tx => {
@@ -52,10 +41,8 @@ export const localdbMultiplePdfs = async () => {
                     masterFormId,
                   ],
                   (_tx, results) => {
-                    // Alert.alert('Update successful');
                   },
                   (tx, error) => {
-                    console.error('Error updating master_form:', error);
                     return false; // Rollback the current transaction only
                   },
                 );
@@ -85,37 +72,27 @@ export const localdbMultiplePdfs = async () => {
                             insertedObject.pdf_mapping_fields,
                           );
                         } else {
-                          console.error('Inserted object not found');
                         }
                       },
                       (tx, error) => {
-                        console.error('Error fetching inserted object:', error);
                       },
                     );
                   },
                   (tx, error) => {
-                    console.error('Error inserting into master_form:', error);
                     return false;
                   },
                 );
               }
             },
             (tx, error) => {
-              console.error('Error checking master_form existence:', error);
               return false;
             },
           );
         });
       } else {
-        console.warn('Missing data in item:', {
-          masterFormId,
-          pdfName,
-          pdfMappingFields,
-        });
       }
     });
   } catch (error) {
-    console.error('Error fetching PDFs:', error);
   }
 };
 
@@ -127,10 +104,5 @@ const processmultiplePdfs = async (filename, content) => {
     );
     return localfileattachmentsoriginal;
   } catch (error) {
-    console.error(
-      'downloadAttachmentsAsync::res',
-      'Error downloading attachment:',
-      error,
-    );
   }
 };

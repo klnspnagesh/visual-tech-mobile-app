@@ -5,22 +5,14 @@ import {FontSizeProvider} from './src/components/FontSizeContext';
 import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
 
-// import Toast from 'react-native-toast-message';
-// import SplashScreen from 'react-native-splash-screen'
-
 export default function App() {
   LogBox.ignoreAllLogs();
-
-  // useEffect(()=>{
-  //   SplashScreen.hide();
-  // },[]);
 
   return (
     <FontSizeProvider>
       <WorkOrderProvider>
         <TabDataProvider>
           <Navigation />
-          {/* <Toast/> */}
         </TabDataProvider>
       </WorkOrderProvider>
     </FontSizeProvider>

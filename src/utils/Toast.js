@@ -1,5 +1,5 @@
 import React, {useRef, useEffect} from 'react';
-import {View, Text, Animated, StyleSheet} from 'react-native';
+import {Text, Animated, StyleSheet} from 'react-native';
 
 const Toast = ({visible, message, duration = 2000}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;

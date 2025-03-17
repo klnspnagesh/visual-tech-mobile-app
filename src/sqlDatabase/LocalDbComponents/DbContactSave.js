@@ -1,7 +1,4 @@
-import {Alert} from 'react-native';
 import db from '../SqliteMainDb';
-import NetInfo from '@react-native-community/netinfo';
-import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
@@ -82,12 +79,10 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
           }
         },
         error => {
-          console.error('Transaction error:', error);
           reject(error);
         },
       );
     } catch (err) {
-      console.error('Unexpected error:', err);
       reject(err);
     }
   });

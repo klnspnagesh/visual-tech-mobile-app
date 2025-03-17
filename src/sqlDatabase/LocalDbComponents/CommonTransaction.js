@@ -65,7 +65,6 @@ export const insertTransactionFun = (
           resolve(results); // Resolve the promise with the results
         },
         error => {
-          console.error('Error inserting transaction:', error);
           reject(error); // Reject the promise with the error
         },
       );
@@ -88,17 +87,14 @@ export const UpdateTransactionFun = (
           'UPDATE Transactions SET index_id=?, server_sync=?, server_id=? , transaction_data = ? WHERE client_id = ?',
           [severId, serversync, severId, transData, clientId],
           (_, results) => {
-            console.error('Transactions Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('Transactions Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

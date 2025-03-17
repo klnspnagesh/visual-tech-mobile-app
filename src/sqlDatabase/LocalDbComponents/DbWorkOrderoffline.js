@@ -1,7 +1,5 @@
 import db from '../SqliteMainDb';
-import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getWoAdditionalFieldsAync} from '../../services/CreateWoService';
-import {Alert} from 'react-native';
 import {
   selectAllEquipmentTypes,
   selectAllManufactureTypes,
@@ -85,13 +83,11 @@ function fetchDetailsPageNotes(workorder) {
             resolve(detailsPageNotes); // Resolve with the array of notes
           },
           (_, error) => {
-            console.error('Error executing SQL query:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Error in transaction:', error);
         reject(error);
       },
     );
@@ -234,12 +230,6 @@ export const getwoAttachmentDetails = async work_order_id => {
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
-                // const content_type_compressed = await ReadFilesFromLocalStorage(
-                //   results.rows.item(i).path_url,
-                // );
-                // const content_type_original = await ReadFilesFromLocalStorage(
-                //   results.rows.item(i).original_path_url,
-                // );
 
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
@@ -253,17 +243,10 @@ export const getwoAttachmentDetails = async work_order_id => {
                     technician_id: results.rows.item(i).technician_id,
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,
-                    // thumbnail_name : results.rows.item(i).filename,
-                    // thumbnail: `data:${
-                    //   results.rows.item(i).file_type
-                    // };base64,${content_type_compressed}`,
                     workorder_id: results.rows.item(i).work_order_id,
                     workorder_step_id: results.rows.item(i).workorder_step_id,
                     workorder_workflow_id:
                       results.rows.item(i).workorder_workflow_id,
-
-                    // thumbnail: content_type_compressed,
-                    // Original: content_type_original,
                   });
                 }
               }
@@ -281,63 +264,6 @@ export const getwoAttachmentDetails = async work_order_id => {
     }
   });
 };
-//code is required for future use
-// function fetchAttachmentDetails(workorderId) {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(
-//       tx => {
-//         tx.executeSql(
-//           'SELECT * FROM attachment WHERE workorder_id=?',
-//           [workorderId],
-//           async (_, res) => {
-//             const attachmentsResponse = [];
-//             for (let i = 0; i < res.rows.length; i++) {
-//               attachmentsResponse.push(res.rows.item(i));
-//             }
-//             resolve(attachmentsResponse);
-//           },
-//           (_, error) => {
-//             reject(error);
-//           },
-//         );
-//       },
-//       error => {
-
-//         reject(error);
-//       },
-//       () => {
-//         // Transaction completed successfully if needed
-//       },
-//     );
-//   });
-// }
-
-// async function findByUserName(userName) {
-//   try {
-//     const res = await new Promise((resolve, reject) => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'SELECT user_id FROM users WHERE user_name = ?',
-//           [userName],
-//           (txn, results) => {
-//             if (results.rows.length > 0) {
-//               const userId = results.rows.item(0).user_id;
-//               resolve(userId);
-//             } else {
-//               resolve(null); // Resolve with null if no results found
-//             }
-//           },
-//           error => {
-//             reject(error);
-//           },
-//         );
-//       });
-//     });
-//     return res;
-//   } catch (error) {
-//     throw error;
-//   }
-// }
 
 function formatDate(date) {
 
@@ -435,237 +361,6 @@ const getDateRange = tech_date => {
   return {startDate, endDate};
 };
 
-// async function fetchWoListBasedOnTech(techcode, userId) {
-//   try {
-//     const results = await new Promise((resolve, reject) => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           //remove techId it will work
-//           'SELECT * FROM work_order  ORDER BY work_order_id DESC',
-//           // 'SELECT * FROM work_order',
-//           [],
-//           (techtx, woresults) => {
-//             const wolist = [];
-//             for (let i = 0; i < woresults.rows.length; i++) {
-//               wolist.push(woresults.rows.item(i));
-//             }
-
-//             resolve(wolist);
-//           },
-//           error => {
-//             reject(error);
-//           },
-//         );
-//       });
-//     });
-
-//     return results;
-//   } catch (error) {
-//     throw error;
-//   }
-// }
-//further functionality need to be implemented
-// async function fetchEquipAttachments(db, equipmentId, workorder) {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(
-//       tx => {
-//         tx.executeSql(
-//           'SELECT * FROM attachment WHERE equipment_id=? AND workorder_id=?',
-//           [equipmentId, workorder],
-//           async (_, {rows}) => {
-//             const attachmentsResponse = [];
-//             for (let i = 0; i < rows.length; i++) {
-//               attachmentsResponse.push(rows.item(i));
-//             }
-//             resolve(attachmentsResponse);
-//           },
-//           (_, error) => {
-//             reject(error);
-//           },
-//         );
-//       },
-//       error => {
-//         reject(error);
-//       },
-//     );
-//   });
-// }
-
-// async function getEachAttachment(
-//   folder,
-//   id,
-//   filename,
-//   type,
-//   file_type,
-//   assigned,
-//   created,
-//   thumbnail,
-//   attach,
-// ) {
-//   try {
-//     let path = join(FileSystem.documentDirectory, folder, thumbnail); // Use react-native-unimodules' FileSystem
-
-//     let video_format = [
-//       'mp4',
-//       'mov',
-//       'avi',
-//       'mkv',
-//       'flv',
-//       'wmv',
-//       'divx',
-//       'h.264',
-//       'xvid',
-//       'rm',
-//     ];
-//     let audio_format = [
-//       'mp3',
-//       'wav',
-//       'aiff',
-//       'au',
-//       'flac',
-//       'mpeg-4',
-//       'shorten',
-//       'tta',
-//       'atrac',
-//       'wma',
-//       'opus',
-//     ];
-//     let document_format = ['pdf'];
-//     let word_format = ['docx'];
-//     let excel_format = ['xlsx'];
-
-//     if (video_format.includes(file_type)) {
-//       path = join(
-//         FileSystem.documentDirectory,
-//         'aux_files',
-//         'video-thumbnail.png',
-//       );
-//     } else {
-//       if (audio_format.includes(file_type)) {
-//         path = join(
-//           FileSystem.documentDirectory,
-//           'aux_files',
-//           'audio-thumbnail.png',
-//         );
-//       } else {
-//         if (document_format.includes(file_type)) {
-//           path = join(
-//             FileSystem.documentDirectory,
-//             'aux_files',
-//             'documents-thumbnail.png',
-//           );
-//         } else {
-//           if (word_format.includes(file_type)) {
-//             path = join(
-//               FileSystem.documentDirectory,
-//               'aux_files',
-//               'word-thumbnail.png',
-//             );
-//           } else {
-//             if (excel_format.includes(file_type)) {
-//               path = join(
-//                 FileSystem.documentDirectory,
-//                 'aux_files',
-//                 'excel-thumbnail.png',
-//               );
-//             } else {
-//               path = join(
-//                 FileSystem.documentDirectory,
-//                 'aux_files',
-//                 'file-thumbnail.png',
-//               );
-//             }
-//           }
-//         }
-//       }
-//     }
-
-//     let base64Thumbnail = await FileSystem.readAsStringAsync(path, {
-//       encoding: FileSystem.EncodingType.Base64,
-//     });
-
-//     let attachs = {};
-
-//     if (attach.type === 'Equipment') {
-//       attachs = {
-//         id: id || '',
-//         attachment_type: attach.type || '',
-//         file_type: file_type || '',
-//         customer_id: attach.customer_id || '',
-//         company_id: attach.company_id || '',
-//         equipment_id: attach.equipment_id || '',
-//         workorder_id: attach.workorder_id || '',
-//         technician_id: attach.created_by || '',
-//         attachment_name: filename || '',
-//         thumbnail: `data:${file_type};base64,${base64Thumbnail}`,
-//         'thumbnail-name': thumbnail,
-//       };
-//     } else {
-//       if (attach.type === 'WorkOrder') {
-//         attachs = {
-//           id: id || '',
-//           attachment_type: attach.type || '',
-//           file_type: file_type || '',
-//           customer_id: attach.customer_id || '',
-//           company_id: attach.company_id || '',
-//           workorder_id: attach.workorder_id || '',
-//           equipment_id: 0,
-//           technician_id: attach.created_by || '',
-//           attachment_name: filename || '',
-//           thumbnail: `data:${file_type};base64,${base64Thumbnail}`,
-//           'thumbnail-name': thumbnail,
-//         };
-//       } else {
-//         if (attach.type === 'Workflow') {
-//           attachs = {
-//             id: id || '',
-//             attachment_type: attach.type || '',
-//             file_type: file_type || '',
-//             customer_id: attach.customer_id || 0,
-//             company_id: attach.company_id || '',
-//             workorder_id: attach.workorder_id || 0,
-//             equipment_id: 0,
-//             workorder_workflow_id: attach.workorder_workflow_id || 0,
-//             workorder_step_id: attach.workorder_step_id || 0,
-//             technician_id: attach.created_by || 0,
-//             attachment_name: filename || '',
-//             thumbnail: `data:${file_type};base64,${base64Thumbnail}`,
-//             'thumbnail-name': thumbnail,
-//           };
-//         }
-//       }
-//     }
-
-//     return attachs;
-//   } catch (err) {
-
-//   }
-// }
-// export async function fetchWoList(techcode, userId) {
-//   try {
-//     const wolist = await fetchWoListBasedOnTech(techcode, userId);
-
-//     const workorders = [];
-
-//     for (const wo of wolist) {
-//       try {
-//         const workorder = await fetchDetails(
-//           techcode,
-//           wo.work_order_id,
-//           wo.customer_id,
-//         );
-
-//         await selectAllEquipmentTypes();
-//         await selectAllManufactureTypes();
-//         workorders.push(workorder);
-//       } catch (error) {}
-//     }
-
-//     return {WorkOrderList: workorders};
-//   } catch (error) {
-//     throw error;
-//   }
-// }
 
 export async function fetchWoList(techcode, date) {
   try {
@@ -776,7 +471,6 @@ export async function fetchDetails(techcode, workorder, customer) {
     ]);
 
     const wotechnician =
-      // woDetails.length > 0 && woDetails[0].technician_code
       woDetails.length > 0
         ? await fetchTechnicians(woDetails[0].technician_code, workorder)
         : [];
@@ -835,274 +529,6 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     return serviceOrder;
   } catch (error) {
-    console.error('Error in fetchDetails:', error);
     throw error;
   }
 }
-
-// export async function fetchDetails(techcode, workorder, customer) {
-//   try {
-//     const woDetails = await fetchWorkOrders(workorder);
-
-//     const customers = await fetchCustomerDetails(customer);
-
-//     const tags = await fetchTagDetails(workorder);
-//     let equipments = [];
-//     equipments = await fetchEquipmentDetails(workorder);
-
-//     let wotechnician = []; // Declare using let instead of const
-//     if (woDetails.length > 0) {
-//       wotechnician = await fetchTechnicians(
-//         woDetails[0].technician_code,
-//         workorder,
-//       );
-//     }
-//     const notesres = await fetchDetailsPageNotes(workorder);
-//     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
-//     const attachmentsResponse = await getwoAttachmentDetails(workorder);
-
-//     //need to get from select
-//     // const additionalFields = await getadditionalFields(workorder);
-//     const resAddFields = await getWoAdditionalFieldsAync(workorder);
-//     // const res = await getWoAdditionalFieldsAync();
-//     const resAdditional = await getadditionalFields(workorder, resAddFields);
-//     let equipments_no = equipments.length || 0;
-//     let library_no = attachmentsResponse.length || 0;
-//     let workoflow_no = woWorkflowResponse.length || 0;
-//     let contactDetailItem = []; // Change from "contactDetailItem" to "contactDetailItem"
-//     if (woDetails[0].contact_id > 0) {
-//       await customerContactDetail(woDetails[0].contact_id)
-//         .then(Contactitem => {
-//           contactDetailItem.push(Contactitem[0]); // Change "Push" to "push"
-//         })
-//         .catch(error => {});
-//     }
-
-//     // let attachmentContent = [];
-
-//     // if (attachmentsResponse) {
-//     //   for (const attach of attachmentsResponse) {
-//     //     let folder_name;
-//     //     let assigned = 0;
-
-//     //     if (attach.type === 'WorkOrder') {
-//     //       folder_name = `./files/${customer}/workorder/`;
-//     //       assigned = parseInt(workorder);
-//     //     }
-
-//     //     if (attach.type === 'Workflow') {
-//     //       assigned = attach.workorder_workflow_id;
-//     //       folder_name = `./files/${customer}/workflow/${attach.workorder_workflow_id}/`;
-//     //     }
-
-//     //     let attachment = await getEachAttachment(
-//     //       folder_name,
-//     //       attach.id,
-//     //       attach.filename,
-//     //       attach.type,
-//     //       attach.file_type,
-//     //       assigned,
-//     //       attach.created_date,
-//     //       attach.thumbnail,
-//     //       attach,
-//     //     );
-//     //     attachmentContent.push(attachment);
-//     //   }
-//     // }
-
-//     // let ids = [];
-
-//     // This we can do later !important
-//     // for (const equip of equipments) {
-
-//     //         let equipmentAttachment = await this.getEquipAttachments(equip['equipment_id'], customer, parseInt(workorder)).then()
-//     //         if (equipmentAttachment.length > 0) {
-//     //             if (equipmentAttachment[0]['id'] != ids.find(element => element == equipmentAttachment[0]['id'])) {
-//     //                 ids.push(equipmentAttachment[0]['id'])
-//     //                 equipmentAttachment.forEach(element => {
-//     //                     attachmentContent.push(element)
-//     //                 });
-//     //             }
-//     //         }
-//     //     }
-
-//     let serviceOrder = woDetails.map(details => ({
-//       id: details.work_order_id,
-//       interfacenumber: details.interface_number,
-//       contact_id: details.contact_id,
-//       description: details.description || '',
-//       reason: details.reason || '',
-//       name: details.name || '',
-//       request_date: details.work_order_date || '',
-//       problem_code: details.reason || '',
-//       status: `${details.status.replace('Open', 'In Progress')}` || '',
-//       branch: details?.customers?.city || '',
-//       equipment_count: equipments_no || 0,
-//       library_count: library_no || 0,
-//       workflow_count: workoflow_no || 0,
-//       Customer: {
-//         id: details.customer_id || '',
-//         name: customers?.name || '',
-//         phone: customers?.telephone || '',
-//         email: customers?.email || '',
-//         longitude: customers?.longitude || '',
-//         latitude: customers?.latitude || '',
-//         address: {
-//           street_1: customers?.address || '',
-//           street_2: customers?.address2 || '',
-//           city: customers?.city || '',
-//           state: customers?.country || '',
-//           zip: customers?.postal_code || '',
-//         },
-//       },
-//       attachments: attachmentsResponse,
-
-//       tags: tags?.map(tagdetail => ({
-//         id: tagdetail.tag_id,
-//         name: tagdetail.tag_data,
-//         color: tagdetail.color,
-//       })),
-//       equipments: equipments,
-//       notes: notesres,
-//       Technician: wotechnician,
-//       additional_fields: resAdditional,
-//       contact: contactDetailItem.length > 0 ? contactDetailItem[0] : [],
-//       work_order_type: details.work_order_type,
-//       // additional_fields: woDetails.additional_fields?.map(it => ({
-//       //   name: it.name,
-//       //   value: it.value,
-//       // })),
-//     }));
-
-//     return serviceOrder[0];
-//   } catch (error) {
-//     console.error('Error in fetchDetails:', error);
-//     throw error;
-//   } finally {
-//   }
-// }
-
-// export async function fetchDetails(techcode, workorder, customer) {
-
-//   try {
-//     const woDetails = await fetchWorkOrders(workorder);
-
-//     const customers = await fetchCustomerDetails(customer);
-//     const tags = await fetchTagDetails(workorder);
-
-//     const equipments = await fetchEquipmentDetails(workorder);
-
-//     const wotechnician = await fetchTechnicians(woDetails[0].technician_id);
-
-//     const notesres = await fetchDetailsPageNotes(workorder);
-
-//     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
-//     const attachmentsResponse = await getwoAttachmentDetails(workorder);
-
-//     //need to get from select
-//     // const additionalFields = await getadditionalFields(workorder);
-//     const resAddFields = await getWoAdditionalFieldsAync(workorder);
-
-//     // const res = await getWoAdditionalFieldsAync();
-//     const resAdditional = await getadditionalFields(workorder, resAddFields);
-
-//     let equipments_no = equipments.length || 0;
-//     let library_no = attachmentsResponse.length || 0;
-//     let workoflow_no = woWorkflowResponse.length || 0;
-//     // let attachmentContent = [];
-
-//     // if (attachmentsResponse) {
-//     //   for (const attach of attachmentsResponse) {
-//     //     let folder_name;
-//     //     let assigned = 0;
-
-//     //     if (attach.type === 'WorkOrder') {
-//     //       folder_name = `./files/${customer}/workorder/`;
-//     //       assigned = parseInt(workorder);
-//     //     }
-
-//     //     if (attach.type === 'Workflow') {
-//     //       assigned = attach.workorder_workflow_id;
-//     //       folder_name = `./files/${customer}/workflow/${attach.workorder_workflow_id}/`;
-//     //     }
-
-//     //     let attachment = await getEachAttachment(
-//     //       folder_name,
-//     //       attach.id,
-//     //       attach.filename,
-//     //       attach.type,
-//     //       attach.file_type,
-//     //       assigned,
-//     //       attach.created_date,
-//     //       attach.thumbnail,
-//     //       attach,
-//     //     );
-//     //     attachmentContent.push(attachment);
-//     //   }
-//     // }
-
-//     // let ids = [];
-
-//     // This we can do later !important
-//     // for (const equip of equipments) {
-
-//     //         let equipmentAttachment = await this.getEquipAttachments(equip['equipment_id'], customer, parseInt(workorder)).then()
-//     //         if (equipmentAttachment.length > 0) {
-//     //             if (equipmentAttachment[0]['id'] != ids.find(element => element == equipmentAttachment[0]['id'])) {
-//     //                 ids.push(equipmentAttachment[0]['id'])
-//     //                 equipmentAttachment.forEach(element => {
-//     //                     attachmentContent.push(element)
-//     //                 });
-//     //             }
-//     //         }
-//     //     }
-//     let serviceOrder = woDetails.map(details => ({
-//       id: details.work_order_id,
-//       description: details.note || '',
-//       reason: details.reason || '',
-//       name: details.name || '',
-//       request_date: details.work_order_date || '',
-//       problem_code: details.reason || '',
-//       status: `${details.status.replace('Open', 'In Progress')}` || '',
-//       branch: details?.customers?.city || '',
-//       equipment_count: equipments_no || 0,
-//       library_count: library_no || 0,
-//       workflow_count: workoflow_no || 0,
-//       Customer: {
-//         id: details.customer_id || '',
-//         name: customers?.name || '',
-//         phone: customers?.telephone || '',
-//         email: customers?.email || '',
-//         longitude: details?.customers?.longitude || '',
-//         latitude: details?.customers?.latitude || '',
-//         address: {
-//           street_1: customers?.address || '',
-//           street_2: customers?.address2 || '',
-//           city: customers?.city || '',
-//           state: customers?.country || '',
-//           zip: customers?.postal_code || '',
-//         },
-//       },
-//       attachments: attachmentsResponse,
-
-//       tags: tags?.map(tagdetail => ({
-//         id: tagdetail.tag_id,
-//         name: tagdetail.tag_data,
-//         color: tagdetail.color,
-//       })),
-//       equipments: equipments,
-//       notes: notesres,
-//       Technician: wotechnician,
-//       additional_fields: resAdditional,
-//       // additional_fields: woDetails.additional_fields?.map(it => ({
-//       //   name: it.name,
-//       //   value: it.value,
-//       // })),
-//     }));
-
-//     return serviceOrder[0];
-//   } catch (error) {
-//     throw error;
-//   } finally {
-//   }
-// }

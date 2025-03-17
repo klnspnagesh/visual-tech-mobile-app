@@ -19,7 +19,7 @@ const BrowseDropdown = ({
   handleDropdownChange,
   onChangeTextUpdate,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [dropdownData, setDropdownData] = useState([]);
   const [selectedValue, setSelectedValue] = useState(null);
 
@@ -42,12 +42,10 @@ const BrowseDropdown = ({
             }
           },
           (tx, error) => {
-            console.error('Error executing SQL:', error);
           },
         );
       });
     } catch (error) {
-      console.error('Error fetching data from local DB:', error);
     }
   };
 
@@ -103,7 +101,6 @@ const styles = StyleSheet.create({
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    // color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,

@@ -4,16 +4,12 @@ import {
   Text,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
-  Image,
   StyleSheet,
   Alert,
-  ActivityIndicator,
   ScrollView,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {
-  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
@@ -39,18 +35,8 @@ import {
   createOfflineDuplicateWorder,
 } from '../../../../services/CustomerService';
 import {
-  DbWorkOrderDuplicate,
-  insertEquipmentDuplicateWoCreate,
-} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
-import {
-  TOP_TABS_NAVIGATION,
-  fontContext_values,
-} from '../../../../utils/constants';
-import {
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
-  insertWorkflowData,
-  insertWorkflowDataDuplicate,
 } from '../../../../services/WorkFlowService';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -61,8 +47,6 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 import Icon from 'react-native-vector-icons/Ionicons';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import {CommunicationStatusModalStyle} from '../../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
-import {insertAssignments} from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {workorderListAsync} from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
@@ -70,7 +54,6 @@ import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrde
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 
-const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 
@@ -119,8 +102,6 @@ const DuplicateWoCreationModal = ({
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
     const stringArray = workflowIDs.map(number => String(number));
     setWoWf(stringArray);
-
-    // const techIDs = selectedTech.map(item => item.technician_code);
     const techIDs = selectedTech.map(item => item?.id);
     const tech = techIDs.map(number => Number(number));
 
@@ -180,7 +161,6 @@ const DuplicateWoCreationModal = ({
         workorder_id: `${cID}`,
         workorders_workflow: woWf,
         technician_code: techUserId.map(String),
-        // technician_id: `${101}`,
         equipments: eqId,
         uuid: uuidNo,
       };
@@ -216,29 +196,13 @@ const DuplicateWoCreationModal = ({
           if (respr) {
             handleDuplicateModal();
 
-            //  onPress={() => {
             SubNavigation({
               to: 'CreateWorkOrderUi',
               params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
               navigation: navigation,
             });
-            // }}
-            // SubNavigation({
-            //   to: TOP_TABS_NAVIGATION,
-            //   screen: Strings.DETAILS,
-            //   params: {
-            //     sono: newWoId,
-            //     interfacenumber: newWoId,
-            //     custNo: customerId,
-            //     customerName: customerDetails.name,
-            //     customerDesc: totalItem.description,
-            //     jobStatus: 'To Do',
-            //   },
-            //   navigation: navigation,
-            // });
           }
         } else {
-          console.error('Failed to create duplicate work order', responseData);
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
@@ -247,11 +211,6 @@ const DuplicateWoCreationModal = ({
             responseData?.data?.WorkOrderData?.data?.work_order_id;
           const newInterfaceNo =
             responseData?.data?.WorkOrderData?.data?.interface_number;
-          // const duplicateRes = await workorderListAsync(newWoId);
-
-          // const parsedRes = duplicateRes;
-
-          // const respr = await insertOrReplaceBulkObjects(parsedRes.data);
 
           const res = {
             WorkOrderDetails: await fetchDetails(user, newWoId, customerId),
@@ -269,32 +228,15 @@ const DuplicateWoCreationModal = ({
           };
           handleDuplicateModal();
 
-          //  onPress={() => {
           SubNavigation({
             to: 'CreateWorkOrderUi',
             params: {...workOrderDetails, type: 'Edit', uuid_id: newWoId},
             navigation: navigation,
           });
-          // }}
-          // SubNavigation({
-          //   to: TOP_TABS_NAVIGATION,
-          //   screen: Strings.DETAILS,
-          //   params: {
-          //     sono: newWoId,
-          //     interfacenumber: newWoId,
-          //     custNo: customerId,
-          //     customerName: customerDetails.name,
-          //     customerDesc: totalItem.description,
-          //     jobStatus: 'To Do',
-          //   },
-          //   navigation: navigation,
-          // });
         } else {
-          console.error('Failed to create duplicate work order', responseData);
         }
       }
     } catch (error) {
-      console.error('Error in handleConform:', error);
       // Optionally, show a user-friendly error message
     } finally {
       setLoading(false); // Stop loading
@@ -545,14 +487,8 @@ const DuplicateWoCreationModal = ({
 
         Promise.all(promises)
           .then(() => {
-            // setSpinnerSave(false);
             // All tasks completed successfully, navigate here
             navigation.goBack();
-            // SubNavigation({
-            //   to: TOP_TABS_NAVIGATION,
-            //   params: { ...route?.params, isRefresh: true },
-            //   navigation: navigation,
-            // });
             resolve();
           })
           .catch(error => {
@@ -571,11 +507,6 @@ const DuplicateWoCreationModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={duplicateModalStatus}>
-        {/* <TouchableOpacity
-          style={CustomerModalStyles.mainView}
-          onPress={() => {
-            handleDuplicateModal();
-          }}> */}
         <View style={CustomerModalStyles.mainView}>
           <View style={CustomerModalStyles.viewAlign1(orientation)}>
             <View style={CustomerModalStyles.viewAlign2}>
@@ -593,7 +524,6 @@ const DuplicateWoCreationModal = ({
                       handleDuplicateModal();
                     }}
                     style={{
-                      // backgroundColor: 'orange',
                       height: 40,
                       width: 40,
                       justifyContent: 'center',
@@ -604,11 +534,6 @@ const DuplicateWoCreationModal = ({
                       size={20}
                       style={{height: 20, width: 20, marginBottom: 10}}
                     />
-                    {/* <Image
-                          source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closeIcon(iconSize)}
-                        /> */}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -699,7 +624,6 @@ const DuplicateWoCreationModal = ({
 
                           <Text
                             style={{
-                              // marginTop: 5,
                               marginLeft: 8,
                             }}>{`${item.name}`}</Text>
                         </View>
@@ -778,14 +702,6 @@ const DuplicateWoCreationModal = ({
                         <Text>Loading.....</Text>
                       </View>
                     ) : (
-                      // <ActivityIndicator
-                      //   size="small"
-                      //   color="#ffffff" // Ensure this contrasts with the button background
-                      //   style={{
-                      //     alignSelf: 'center',
-                      //     position: 'absolute', // Ensures the spinner is centered
-                      //   }}
-                      // />
                       <CustomButton
                         btnStyle={styles.customBtn}
                         IconUrl={SaveIcon}
@@ -798,36 +714,11 @@ const DuplicateWoCreationModal = ({
                       />
                     )}
                   </View>
-
-                  {/* <View>
-                        {loading ? (
-                          <ActivityIndicator
-                            size="small"
-                            color="#ffffff" // Adjust color to match your button style
-                            style={{
-                              alignSelf: 'center', // Center within the button
-                              position: 'absolute', // Ensures it doesn't affect the layout
-                            }}
-                          />
-                        ) : (
-                          <CustomButton
-                            btnStyle={styles.customBtn}
-                            IconUrl={SaveIcon}
-                            text={loading ? null : Strings.CONFIRM} // Hide text when loading
-                            iconStyle={styles.iconSaveStyle}
-                            textStyle={styles.buttonText(fontSize)}
-                            onClick={() => {
-                              handleConform();
-                            }}
-                          />
-                        )}
-                      </View> */}
                 </View>
               </View>
             </View>
           </View>
         </View>
-        {/* </TouchableOpacity> */}
       </Modal>
     </View>
   );
@@ -859,7 +750,6 @@ const styles = StyleSheet.create({
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // paddingLeft: 10,
   }),
 
   iconSaveStyle: {
@@ -886,7 +776,6 @@ const styles = StyleSheet.create({
   checkBoxMain: {
     display: 'flex',
     paddingLeft: 4,
-    // marginLeft: 8,
   },
 
   checkBoxView1: {
@@ -895,7 +784,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 10,
-    // marginLeft: -6,
   },
 
   checkBoxView2: {
@@ -905,6 +793,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     left: 20,
     marginTop: 10,
-    // top: -2,
   },
 });

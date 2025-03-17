@@ -32,7 +32,6 @@ import {
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import {WoDetailsStyles} from '../info/CustInfoStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -184,7 +183,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             setCustomerData([]);
           }
         },
-        error => console.error('Error executing query', error),
+        error => {},
       );
     });
   }, [custNo, getAdditionalFieldsFun]);
@@ -267,7 +266,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              // backgroundColor: 'red',
             }}>
             <Image
               source={BACK_ICON}
@@ -542,14 +540,6 @@ const CustomerEditScreen = ({route, navigation}) => {
             keyExtractor={item => item?.field_id}
             renderItem={renderItemFun}
           />
-
-          {/* <AdditionalFields
-            additionalFields={addtionalFields}
-            setAdditionalFields={() => setAdditionalFields(!addtionalFields)}
-            navigation={navigation}
-            funExpand={funExpand}
-            additionalFieldsRes={custAdditionalFields}
-          /> */}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
@@ -577,7 +567,6 @@ const styles = StyleSheet.create({
   cardInnerView: {flexDirection: 'row', justifyContent: 'space-between'},
   contactsCard: {
     paddingHorizontal: 5,
-    // height: 70,
     width: '98%',
     padding: 5,
 
@@ -632,7 +621,6 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     width: '35%',
     paddingHorizontal: 10,
-    // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -672,7 +660,6 @@ const styles = StyleSheet.create({
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
-    // backgroundColor: 'red',
   }),
   MarginProp: {
     marginRight: 5,
@@ -692,6 +679,5 @@ const styles = StyleSheet.create({
     tintColor: 'black',
     marginTop: 2,
     marginRight: 10,
-    // marginBottom: 2,
   }),
 });

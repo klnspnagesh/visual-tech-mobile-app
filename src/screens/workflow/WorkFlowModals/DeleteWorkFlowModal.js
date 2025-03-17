@@ -19,7 +19,7 @@ const DeleteWorkFlowModal = ({
   delobject,
   DeleteWorkFlowsFun,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <View>
       <Modal

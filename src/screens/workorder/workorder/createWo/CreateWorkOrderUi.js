@@ -48,7 +48,6 @@ import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
 import {
-  FontsValues,
   IconSizes,
   increaseIconSize,
 } from '../../../../utils/Values';
@@ -84,7 +83,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
   const [isVisible, setVisible] = React.useState(false);
-  // const [isModalVisible, setModalVisible] = React.useState(false);
   const [getAddFields, setgetAddFields] = React.useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [getWoType, setgetWoType] = React.useState([]);
@@ -120,9 +118,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
-
-  // const [previousDate, setPreviousDate] = React.useState(new Date());
-  // const [previousTime, setPreviousTime] = React.useState(new Date());
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
@@ -190,10 +185,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     reason: '',
     work_order_additional_fields: [],
     browse_type: browseData?.name || '',
-    // selectedDate: '',
     scheduled: '',
     scheduled_time: '',
-    // selectedTime: '',
     contact_id: 0,
   });
 
@@ -224,7 +217,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     route?.params?.type === 'Add'
       ? 'Create Work Order'
       : `Work Order #${route?.params?.interfacenumber || ''}`;
-  // : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
     const CombinedScheduledDate = moment.utc(
@@ -235,8 +227,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
     const CombinedScheduledTime = moment(
       `${
-        // workOrderData.selectedTime
-        //   ? workOrderData.selectedTime
         workOrderData.scheduled_time
       }`,
       'hh:mm',
@@ -260,7 +250,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         call_type_code: workOrderData?.call_type_code,
         address: workOrderData.address,
         reason: workOrderData.reason,
-        // created_date: formattedDateTime,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
@@ -369,9 +358,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   }, []); // Add dependencies here if needed
 
   React.useEffect(() => {
-    // getWorkorderType();
-    // getCallTypesList();
-    // getStatusList();
     getAllAssignments();
     getAdditionalFields();
   }, [getAdditionalFields]);
@@ -400,33 +386,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return typeObj?.status;
   };
 
-  // const getTechniciansList = React.useCallback(async () => {
-  //   let techItems = [];
-  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-  //   try {
-  //     const network = await InternetConnectionCheck();
-  //     let res = await getTechnicianAync();
-  //     if (network) {
-  //       techItems = res?.data?.filter(item => item.id === techCode);
-  //     } else {
-  //       techItems = res?.filter(item => item.id === techCode);
-  //     }
-  //     setWorkOrderData({...workOrderData, technician_code: []});
-
-  //     const technicianNames = techItems.map(item => item.name).join(', ');
-  //     setTechnicianName(technicianNames);
-  //     const Techids = techItems.map(item => item.id);
-  //     setvalidationErrors(prevState => ({
-  //       ...prevState,
-  //       technician_Err: false,
-  //     }));
-  //     setWorkOrderData({...workOrderData, technician_code: Techids});
-  //     return Techids;
-  //   } catch (error) {
-  //     console.error('Error fetching technicians:', error);
-  //   }
-  // }, []);
-
   const getTechniciansList = React.useCallback(
     async ids => {
       let techItems = [];
@@ -452,7 +411,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         setWorkOrderData({...workOrderData, technician_code: Techids});
         return Techids;
       } catch (error) {
-        console.error('Error fetching technicians:', error);
       }
     },
     [Technicianname],
@@ -487,7 +445,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const handleAddDateConfirm = date => {
-    // const formattedDate = date.toLocaleDateString(); // Format the date if needed
     const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
 
     setSelectedDate(formattedDate);
@@ -584,7 +541,11 @@ WHERE wo.work_order_id = ?`,
                   ),
                   customer_id: custDetails.customer_id,
                   telephone: workOrderDetails.telephone,
-                  address: custDetails.address + ', ' + custDetails.city,
+                  address:
+                  custDetails.address + ', ' +
+                  custDetails.city + ', ' +
+                  custDetails?.state + ', ' +
+                  custDetails?.zip_code,
                   reason:
                     workOrderDetails.reason === null
                       ? ''
@@ -633,16 +594,13 @@ WHERE wo.work_order_id = ?`,
 
     setWorkOrderData({
       ...workOrderData,
-      // selectedDate: formattedDate,
       scheduled: formattedDate,
     });
     previousDate = date;
-    // setPreviousDate(date);
     handleDatePickerModal();
   };
 
   const handleTimeConfirm = date => {
-    // const formattedTime = moment(date).format('hh:mm A');
     const formattedTime = moment(date).format('HH:mm A');
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -650,11 +608,9 @@ WHERE wo.work_order_id = ?`,
     }));
     setWorkOrderData({
       ...workOrderData,
-      // selectedTime: formattedTime,
       scheduled_time: formattedTime,
     });
     previousTime = date;
-    // setPreviousTime(date);
     handleTimePickerModal();
   };
 
@@ -666,7 +622,6 @@ WHERE wo.work_order_id = ?`,
   });
 
   const getUserFromStorage = async item => {
-    // setCustomerId(item.customer_id);
     const contactstoredId = await getUserFromStorageAsync('CONTACT_ID');
     setcontactidNo(contactstoredId);
 
@@ -684,16 +639,12 @@ WHERE wo.work_order_id = ?`,
         item?.zip_code,
       contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
     });
-
-    // setContactAllData(res[0]);
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
     setcustomerEmail(item?.email);
     setcustomerPhNum(item?.telephone);
-
     setiscontactEmpty(false);
-    // setcustomerContact('');
     setvalidationErrors(prevState => ({
       ...prevState,
       customer_NameErr: false,
@@ -702,8 +653,6 @@ WHERE wo.work_order_id = ?`,
       ...prevState,
       address_Err: false,
     }));
-    // setcustomerContact('');
-    // setWorkOrderData({...workOrderData, contact_id: 0});
   };
 
   const getTechFromStorage = items => {
@@ -731,10 +680,6 @@ WHERE wo.work_order_id = ?`,
   };
 
   const handleChangeText = (value, item) => {
-    // const updatedFields = getAddFields?.map((field, i) => {
-    //   return i === index ? {...field, value: value} : field;
-    // });
-
     setgetAddFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === item?.field_id) {
@@ -886,13 +831,8 @@ WHERE wo.work_order_id = ?`,
     }
 
     if (workOrderData.contact_id === 0) {
-      // Alert.alert('Please Select Contact');
       setiscontactEmpty(true);
       setModalErrors(prevState => [...prevState, 'Contact']);
-      // setvalidationErrors(prevState => ({
-      //   ...prevState,
-      //   contact_Err: true,
-      // }));
       Errormsg = Errormsg + 1;
     }
 
@@ -927,7 +867,6 @@ WHERE wo.work_order_id = ?`,
             customerDesc: res?.data?.workOrderResponse?.data?.note || '',
             jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
-            // attachment: workOrderData?.attachments,
             woObject: workOrderData,
           },
           navigation: navigation,
@@ -979,7 +918,6 @@ WHERE wo.work_order_id = ?`,
       </View>
     );
   };
-  // renderCallType;
 
   const contactModalOpen = item => {
     setCreateContactModal(!createContactModal);
@@ -992,8 +930,6 @@ WHERE wo.work_order_id = ?`,
       setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
-
-        // // setstoredContData(contactId);
 
         if (cusID) {
           const contactData = await getContactList(cusID);
@@ -1188,10 +1124,6 @@ WHERE wo.work_order_id = ?`,
                             </View>
                           </View>
                           <View
-                            // style={CreateWoUiStyles.custdiscInputView(
-                            //   validationErrors.note_Err,
-                            //   inputHeights,
-                            // )}
                             style={CreateWoUiStyles.wonameInputView(
                               validationErrors.name_Err,
                               inputnameHeights,
@@ -1199,11 +1131,6 @@ WHERE wo.work_order_id = ?`,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
                               <TextInput
-                                // style={[
-                                //   CreateWoUiStyles.custEquipNbrInput(
-                                //     fontSize,
-                                //   ),
-                                // ]}
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(
                                     fontSize,
@@ -1413,46 +1340,6 @@ WHERE wo.work_order_id = ?`,
                               <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
                           </View>
-                          {/* 
-                          <Dropdown
-                            style={EquipmentInfoStyles.dropdown(
-                              validationErrors.workOrder_TypeErr,
-                              orientation,
-                            )}
-                            placeholderStyle={CreateWoUiStyles.placeholderStyle(
-                              fontSize,
-                            )}
-                            // selectedTextStyle={{color: 'red'}}
-                            selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
-                              fontSize,
-                            )}
-                            labelField={'work_order_type_code'}
-                            valueField={'work_order_type_code'}
-                            iconStyle={CreateWoUiStyles.iconStyle}
-                            data={getWoType}
-                            searchPlaceholder="Search Work Order Type"
-                            search={getWoType?.length > 5}
-                            maxHeight={250}
-                            placeholder={
-                              WorkOrderTypeObj?.work_order_type_code ||
-                              createworkorderUI_keys.Select_WoType
-                            }
-                            onChange={item => {
-                              setWorkOrderTypeObj(item);
-                              setWorkOrderData({
-                                ...workOrderData,
-                                work_order_type:
-                                  item?.work_order_type_code || '',
-                              });
-                              setvalidationErrors({
-                                ...validationErrors,
-                                workOrder_TypeErr: false,
-                              });
-
-                              setdropDownError(false);
-                            }}
-                            renderItem={renderItemPartNum}
-                          /> */}
 
                           <Dropdown
                             style={EquipmentInfoStyles.dropdown(
@@ -1548,7 +1435,6 @@ WHERE wo.work_order_id = ?`,
                             placeholderStyle={CreateWoUiStyles.placeholderStyle(
                               fontSize,
                             )}
-                            // selectedTextStyle={{color: 'red'}}
                             selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
                               fontSize,
                             )}
@@ -1602,7 +1488,6 @@ WHERE wo.work_order_id = ?`,
                             placeholderStyle={CreateWoUiStyles.placeholderStyle(
                               fontSize,
                             )}
-                            // selectedTextStyle={{color: 'red'}}
                             selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
                               fontSize,
                             )}
@@ -1654,7 +1539,6 @@ WHERE wo.work_order_id = ?`,
                             )}>
                             <View style={CreateWoUiStyles.textinputIcon}>
                               <TextInput
-                                // ref={inputRef}
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(fontSize),
                                   {height: inputHeights},
@@ -1764,11 +1648,6 @@ WHERE wo.work_order_id = ?`,
                                       height: inputHeight,
                                     }, // Dynamic height
                                   ]}
-                                  // style={[
-                                  //   CreateWoUiStyles.custEquipNbrInput(
-                                  //     fontSize,
-                                  //   ),
-                                  // ]}
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
                                   }
@@ -1834,13 +1713,6 @@ WHERE wo.work_order_id = ?`,
                                 </Text>
                               </View>
                             </View>
-
-                            {/* <Text style={CreateWoUiStyles.InfoText(fontSize)}>
-                              Contacts:
-                            </Text>
-                            <View style={CreateWoUiStyles.MarginProp}>
-                              <Text style={CreateWoUiStyles.starfields}>*</Text>
-                            </View> */}
                           </View>
                         </TouchableOpacity>
                         {createCnctenable === true && (
@@ -1930,7 +1802,6 @@ WHERE wo.work_order_id = ?`,
                                           style={CreateWoUiStyles.headingTextNAME(
                                             fontSize,
                                           )}>
-                                          {/* {customerContact?.name} */}
                                           {customerContact?.name
                                             ? customerContact?.name
                                             : `${customerContact.first_name} ${customerContact.last_name}`}
@@ -2026,7 +1897,6 @@ WHERE wo.work_order_id = ?`,
                                     style={CreateWoUiStyles.extrafieldText(
                                       fontSize,
                                     )}>
-                                    {/* {item?.name} :{' '} */}
                                     {item?.name}
                                   </Text>
                                 )}
@@ -2165,16 +2035,10 @@ WHERE wo.work_order_id = ?`,
 
         <View style={CreateWoUiStyles.buttonSubView} />
       </ScrollView>
-      {/* <View style={CreateWoUiStyles.marginBottomProp} /> */}
 
       <CreateWoSaveDiscardModal
         isVisible={isVisible}
-        // backButtonFun={backBtnFun}
         onClose={() => setVisible(false)}
-        // onCloseAlert={() => setModalVisible(false)}
-        // equipObj={equipObj}
-        // setEquipObj={setEquipObj}
-        // createEquipFun={createEquipFun}
         route={route}
         navigation={navigation}
       />
@@ -2201,8 +2065,6 @@ WHERE wo.work_order_id = ?`,
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
         date={new Date(previousDate)}
-        // date={workOrderData?.scheduled ? workOrderData?.scheduled : new Date()}
-        // maximumDate={maxDate}
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
       />

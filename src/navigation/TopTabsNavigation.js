@@ -16,8 +16,7 @@ import {
   increaseIconSize,
   AttachmentDimensions,
 } from '../utils/Values';
-import {Dimensions, StyleSheet} from 'react-native';
-import {Image, View, Text, Alert} from 'react-native';
+import {Image, View, Text, StyleSheet} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -28,15 +27,11 @@ import {
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
-import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../services/LocalStorage';
+import {saveUserInLocalStorageAsync} from '../services/LocalStorage';
 
 import {Varaitions} from '../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 
-const screenWidth = Dimensions.get(Varaitions.WINDOW).width;
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -248,7 +243,6 @@ const TopTabsNavigation = ({route, navigation}) => {
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 33) / 100
                 : (WINDOWWIDTH * 33) / 100,
-            // paddingTop: 4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
@@ -268,7 +262,6 @@ const TopTabsNavigation = ({route, navigation}) => {
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 33) / 100
                 : (WINDOWWIDTH * 33) / 100,
-            // marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
             alignItems: 'center',
           },
@@ -280,7 +273,6 @@ const TopTabsNavigation = ({route, navigation}) => {
             width:
               orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
             alignSelf: 'center',
-            // alignItems: 'stretch',
           },
           tabBarIconStyle: {
             height: 40,
@@ -290,13 +282,9 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarLabel: ({focused}) =>
               handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, WORK_ORDER_DETAILS, iconSize),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
@@ -305,13 +293,9 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarLabel: ({focused}) =>
               handleLabel(focused, WORK_FLOW, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, WORK_FLOW, iconSize),
           }}
           listeners={() => setTitle(WORKFLOWS)}
         />
@@ -320,13 +304,9 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.MEDIACENTER2}
           component={LibraryComponent}
           options={{
-            // lazy: true,
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarLabel: ({focused}) =>
               handleLabel(focused, MEDIA_CENTER, fontSize),
-            // tabBarIcon: ({focused}) =>
-            //   handleBIcon(focused, MEDIA_CENTER, iconSize),
           }}
           listeners={() => setTitle(MEDIA_CENTER)}
         />
@@ -345,7 +325,6 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    // marginBottom: 14,
     marginRight: 5,
   }),
   detailsView: {
@@ -353,14 +332,10 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
     marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
-
     justifyContent: 'center',
     alignItems: 'flex-start',
   },
   iconStyles: {
-    // height: 50,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -376,18 +351,9 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
     marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
 
     justifyContent: 'center',
     alignItems: 'flex-start',
-    // width: 80,
-    // height: 40,
-    // backgroundColor: 'red',
-    // // justifyContent: alignProps.ITEMSCENTER,
-    // justifyContent: 'flex-start',
-    // alignItems: alignProps.ITEMSCENTER,
-    // marginRight: 10,
   },
   workflowText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
@@ -401,21 +367,14 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
     marginHorizontal: 0,
-    // marginBottom: 3,
-    // backgroundColor: 'red',
 
     justifyContent: 'center',
     alignItems: 'flex-start',
-    // width: 95,
-    // justifyContent: 'flex-start',
-    // alignItems: alignProps.ITEMSCENTER,
-    // height: 40,
   },
   mediatext: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    // letterSpacing: 0.2,
     color: focused ? Colors.black : Colors.grey35,
   }),
 });

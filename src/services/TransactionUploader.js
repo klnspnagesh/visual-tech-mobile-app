@@ -5,7 +5,6 @@ import {
   BEARER_VALUE,
   CONTENT_TYPE,
   TOKEN,
-  transactionType,
 } from '../utils/constants';
 import {
   checkAttachmentInLocalDb,
@@ -13,19 +12,12 @@ import {
   checkRecentViewDb,
   checkTagDb,
   checkWorkFlowDb,
-  DeleteTransactionClientIdNotPresentAttachmentTable,
-  DeleteTransactionClientIdNotPresentNotesTable,
-  DeleteTransactionClientIdNotPresentTable,
-  DeleteTransactionClientIdNotPresentTagTable,
   DeleteTransactionTransactionUploader,
-  EditTransactionFun,
   getTransactions,
-  UpdateDependentTransactionFun,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
-import {DeleteTransaction} from './NotesService';
 
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
@@ -308,7 +300,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
           return;
         }
       } catch (error) {
-        console.error('Error parsing transaction_data:', error);
       }
     }
 
@@ -319,13 +310,6 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
-
-    // if (response.status === 400 &&  transType === 'Tag Delete' ){
-    //   await DeleteTransactionTransactionUploader(clientUuid);
-    //   return;
-    // }
-
-    // GconsoleLog('Transaction uploaded successfully:', result);
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);

@@ -47,7 +47,6 @@ const NotesItemFlows = ({
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
-  // const [notesViewExpanded, setNotesViewExpanded] = useState(false);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
@@ -67,7 +66,7 @@ const NotesItemFlows = ({
   const handlePressOut = () => {
     setTimeout(() => {
       setShowDeleteIcon(false);
-    }, 7000); // 10 seconds in milliseconds
+    }, 7000);
   };
 
   const handleDeletenote = noteId => {
@@ -137,10 +136,6 @@ const NotesItemFlows = ({
                     {+item?.owner === +id && <Text>(You)</Text>}
                   </Text>
                 </View>
-                {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                  {item?.title}
-                  <Text>{+item?.owner === +id && <Text>(You)</Text>}</Text>
-                </Text> */}
               </View>
 
               <View style={WoDetailsStyles.oneView}>
@@ -189,16 +184,6 @@ const NotesItemFlows = ({
           )}
         </TouchableOpacity>
       </View>
-
-      {/* {lock ? (
-        <View style={WoDetailsStyles.lineCenterView2}>
-          <View style={WoDetailsStyles.lineViewNotes2} />
-        </View>
-      ) : (
-        <View style={WoDetailsStyles.lineCenterView}>
-          <View style={WoDetailsStyles.lineViewNotes(orientation)} />
-        </View>
-      )} */}
 
       {lock ? (
         <View />

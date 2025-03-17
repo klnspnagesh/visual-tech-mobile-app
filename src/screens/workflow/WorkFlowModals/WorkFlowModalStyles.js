@@ -11,7 +11,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
 export const WorkFlowModalStyles = StyleSheet.create({
   modalfirst: {
@@ -94,7 +94,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    // height: 140,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -110,7 +109,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 10,
     width: '30%',
     alignSelf: alignProps.SELFCENTER,
-    // backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
@@ -123,7 +121,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '34%',
     alignSelf: alignProps.SELFCENTER,
-    // backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -200,7 +197,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
   }),
@@ -299,7 +295,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
   closeImgaddnote: iconSize => ({
     height: increaseIconSize(20, iconSize),
     width: increaseIconSize(20, iconSize),
-    // marginTop: 10,
     marginRight: 15,
   }),
   attachmediaIcons: {
@@ -442,16 +437,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
   searchworkflownameView2: orientation => ({
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    // marginTop: 10,
     height: 34,
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
-    // width: '100%',
-
-    // width: (WINDOWWIDTH * 95) / 100,
     width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-    // backgroundColor: 'red',
   }),
   searchIcon: {marginTop: 3, color: Colors.grey35},
   searchTxt: {marginLeft: 10, marginTop: 5},

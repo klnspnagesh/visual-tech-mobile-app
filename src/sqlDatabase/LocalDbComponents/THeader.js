@@ -14,7 +14,7 @@ import {
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
-import {dropdownOptions, equipementUI_keys} from '../../utils/constants';
+import {dropdownOptions} from '../../utils/constants';
 import EquipmentInfoStyles from '../../screens/equipment/info/EquipmentInfoStyles';
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -81,9 +81,7 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    // padding: 10,
     backgroundColor: Colors.white,
-    // elevation: 5,
     justifyContent: 'space-between',
   },
   subView: {

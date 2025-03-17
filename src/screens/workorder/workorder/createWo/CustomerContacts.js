@@ -13,7 +13,6 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../search/Search';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
-import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../../utils/Colors';
 import {
   FlexProps,
@@ -28,12 +27,6 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../../utils/constants';
-import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -48,18 +41,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
-  // const [cidNo, setCIdNo] = React.useState(null);
-  // const [conData, setConData] = useState([]);
-  // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
-
-  // let orientation = HandleModeChange();
-
-  // useEffect(() => {
-  //   setData(contextData?.data);
-  //   setFilteredData(contextData?.data);
-  // }, [contextData, navigation]);
-
   useEffect(() => {
     let sortedData = [];
 
@@ -89,14 +71,7 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
 
       const reverse = res.reverse();
       setcustomerAllContactsList(reverse);
-      // network ? setCustomerList(res.data) : setCustomerList(res);
-      // setCustomerList(res);
-      // setFilteredCustomerList(res.data[0].objects);
-      // network
-      //   ? setFilteredCustomerList(res.data[0].objects)
-      //   : setFilteredCustomerList(res); // Initialize filtered list with all customers
     } catch (error) {}
-    // setLoading(false);
   }, [route?.params?.customerIdforContact]);
 
   React.useEffect(() => {
@@ -104,63 +79,31 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
   }, [getCustomerContactsList, createContactModal]);
 
   const setNewContact = item => {
-    // setLoading(true);
     setcustomerAllContactsList(contactList => [item, ...contactList]);
-    // setLoading(false);
   };
-
-  // React.useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const cusID = await getUserFromStorageAsync('CUST_ID');
-  //       if (cusID !== null) {
-  //         const contactData = await getContactList(cusID);
-
-  //         if (contactData) {
-  //           setConData(contactData);
-  //           setFilteredData(contactData);
-  //         }
-  //         setCIdNo(cusID);
-  //       }
-  //     } catch (error) {
-
-  //     }
-  //   };
-  //   fetchData();
-  // }, []);
 
   const handleContactPress = selectedItem => {
     route?.params?.getContactFromStorage(selectedItem);
     navigation.goBack();
-    // route.params.getUserFromStorage(item);
-    // navigation.goBack();
-    // Pass the selected item to the parent component
-    // onItemSelected(selectedItem);
   };
 
   const renderItem = ({item}) => (
     <TouchableOpacity
       onPress={() => !route.params.custinfoParam && handleContactPress(item)}
       disabled={!!route.params.custinfoParam}
-      // onPress={() => handleContactPress(item)}
       style={{
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
       }}>
-      {/* onPress={handleContactPress} */}
       <View
         style={{
           flex: 1,
           padding: 3,
-
-          // padding: 5,
           borderWidth: 1,
           borderColor: 'black',
           borderRadius: 4,
           marginTop: 7,
-          // marginBottom: 2,
           width: '98%',
-          // width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
           <View
@@ -188,7 +131,6 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
               <View
                 style={{
                   marginLeft: 3,
-                  // height: 40,
                 }}>
                 <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                   {item?.name
@@ -214,7 +156,6 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
               flexDirection: 'row',
               justifyContent: 'center',
               alignItems: 'center',
-              // marginTop: 3,
             }}>
             <Image source={CALL_USER} style={styles.callUserImage(iconSize)} />
             <Image
