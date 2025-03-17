@@ -78,6 +78,7 @@ let previousDate = new Date();
 let previousTime = new Date();
 
 const CreateWorkOrderUi = ({route, navigation}) => {
+  console.log(route, 'CreateWorkOrderUiroute999t');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -189,6 +190,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     scheduled_time: '',
     contact_id: 0,
   });
+
+  console.log(workOrderData, 'workOrderData999test');
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);

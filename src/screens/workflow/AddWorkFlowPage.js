@@ -36,11 +36,14 @@ import Strings from '../../utils/Strings';
 import {
   getTransactionIdFun,
   insertTransactionFun,
+  UpdateReqBodyInTransaction,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
   WINDOWHEIGHT,
+  action,
   notesTagsTypes,
+  referenceType,
 } from '../../utils/constants';
 import { WorkFlowModalStyles } from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
@@ -532,11 +535,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           );
 
           const transId = await getTransactionIdFun(request_body?.uuid);
-
+          request_body.device_local_db_id = transId[0].transaction_id;
           await UpdateTransactionIdInUUID(
             transId[0].transaction_id, // Client-TransactionId
             request_body?.uuid,
           );
+          await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
 
           if (isConnected) {
             const response = await workflowApiCall(
@@ -638,10 +642,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           // Initialize request_body inside the loop so it resets every iteration
           let request_body = {
             device_local_db_id: 2,
-            device_id: 12,
-            action: 'post',
+            device_id: referenceType?.device_id,
+            action:action?.POST,
             uuid: await generateUuid(), // or use data?.uuid_id if needed
-            reference_type: 100,
+            reference_type: referenceType?.WORK_FLOW,
             data: {
               workorder_id: wono,
               workflows: [],
@@ -681,10 +685,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           );
 
           const transId = await getTransactionIdFun(data?.uuid_id);
+          request_body.device_local_db_id = transId[0].transaction_id;
           await UpdateTransactionIdInUUID(
             transId[0].transaction_id,
             data?.uuid_id,
           );
+
+          await UpdateReqBodyInTransaction(transId[0].transaction_id,JSON.stringify(request_body));
 
           try {
             const result = await addWorkflowSummaryFromUuid(

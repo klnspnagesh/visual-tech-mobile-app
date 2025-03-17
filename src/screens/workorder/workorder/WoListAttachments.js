@@ -34,6 +34,8 @@ const WoListAttachments = ({
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
 
+  
+
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
 
@@ -52,7 +54,7 @@ const WoListAttachments = ({
 
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, getAttachemetnsList ]);
 
   const fetchImagesapi = async woId => {
     try {
@@ -168,6 +170,8 @@ const WoListAttachments = ({
       SetWoImage(wolistImages[activeIndex]);
     }
   };
+
+
 
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);

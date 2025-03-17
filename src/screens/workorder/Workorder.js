@@ -62,11 +62,16 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const workOrderState = WorkOrderUseContext();
+  const [workOrderDataSocket, setWorkOrderDataSocket] = React.useState(null);
   const isFirstLoad = useRef(true);
+  const [isConnected,setIsConnected] = useState(false);
+
 
   const backgroundFetchHeadlessTask = async event => {
+    console.log('called me when online');
     if (event.taskId) {
       await uploadTransactions();
+      console.log('called me when online99999999');
       BackgroundFetch.finish(event.taskId);
     }
   };
@@ -81,10 +86,21 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM Transactions',
+          // 'SELECT * FROM work_order',
+          // 'SELECT * FROM work_order_workflow',
+          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
+          // 'SELECT * FROM work_order_workflow_step',
+          // 'SELECT * FROM note',
+          // 'SELECT * FROM equipment',
+          // 'SELECT * FROM recent_view',
+          // 'SELECT * FROM attachment',
+          // 'SELECT * FROM assignment',
+          'SELECT * FROM work_order_equipment',
           [],
           (_, {rows}) => {
             const data = rows.raw();
+            console.log(data, 'mian999t');
             resolve(data);
           },
           (_, error) => {

@@ -1,9 +1,11 @@
 import {GconsoleLog} from '../Helpers/Helpers';
 import {
   ACCEPT,
+  action,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  referenceType,
   TOKEN,
 } from '../utils/constants';
 import {
@@ -23,6 +25,7 @@ import NetInfo from '@react-native-community/netinfo';
 const processedTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
+  console.log('uploadTransactionscalledonlineoffline');
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -65,11 +68,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (transactions[0].table_name === 'Notes') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-        device_local_db_id: 2, //client side transaction id
-        device_id: 12,
-        action: 'post',
+        device_local_db_id: transactions[0].transaction_id, //client side transaction id
+        device_id: referenceType?.device_id,
+        action: action.POST,
         uuid: transactions[0].client_id,
-        reference_type: 0,
+        reference_type: referenceType?.NOTE,
         data: jsonData,
       };
       // eslint-disable-next-line no-sequences
@@ -81,11 +84,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'work_order') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-        device_local_db_id: 2, //client side transaction id
-        device_id: 12,
-        action: 'post',
+        device_local_db_id: transactions[0].transaction_id, //client side transaction id
+        device_id: referenceType?.device_id,
+        action: action.POST,
         uuid: transactions[0].client_id,
-        reference_type: 100,
+        reference_type: referenceType.WORK_ORDER,
         data: jsonData,
       };
       (clientUuid = await transactions[0].client_id),
@@ -96,14 +99,14 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'equipment') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-        device_local_db_id: 2, // client side transaction id
-        device_id: 12,
-        action: 'post',
+        device_local_db_id: transactions[0].transaction_id, // client side transaction id
+        device_id:referenceType?.device_id,
+        action: action.POST,
         uuid: transactions[0].client_id,
-        reference_type: 100,
+        reference_type: referenceType.EQUIPMENT,
         data: jsonData.data,
       };
-      (clientUuid = await transactions[0].client_id),
+      (clientUuid = await transactions[0].client_id);
         (transType =
           transactions[0].transaction_type === 'Add'
             ? 'Add Equipment'
@@ -111,11 +114,11 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     } else if (transactions[0].table_name === 'tags') {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
-        device_local_db_id: 1,
-        device_id: 1,
-        action: 'post',
+        device_local_db_id: transactions[0].transaction_id,
+        device_id: referenceType?.device_id,
+        action: action.POST,
         uuid: transactions[0].client_id,
-        reference_type: 100,
+        reference_type:referenceType.TAG,
         data: jsonData,
       };
       (clientUuid = await transactions[0].client_id),
@@ -209,6 +212,8 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     if (apiMethod !== APIMETHODS.DELETE) {
       fetchOptions.body = JSON.stringify(bodyData);
     }
+
+    console.log('fetchOptions999TTTTT', fetchOptions);
 
     let response;
     try {
