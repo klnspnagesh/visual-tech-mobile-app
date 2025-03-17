@@ -86,6 +86,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
@@ -114,6 +115,9 @@ const WorkFlow = ({
     getFlagForTabRender,
     resetFlagForTabRender,
   } = useTabData();
+
+    const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+  
 
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -513,12 +517,12 @@ const WorkFlow = ({
     }
   }, [softRefersh, getWoResponse]);
 
+
   const checkAndUpdateData = useCallback(async () => {
     if (loading) return;
-
-    const parsedReturnFlag = await getFlagForTabRender();
-
-    if (workflows?.length === 0 || parsedReturnFlag) {
+    const parsedTabFlag = await getFlagForTabRender();
+    // const parsedSocketFlag = await getFlagForSocketRender();
+    if (workflows?.length === 0 || parsedTabFlag || parsedSocketFlag) {
       if (workflows?.length === 0) {
         setInitialLoading(true);
       } else {
@@ -531,11 +535,16 @@ const WorkFlow = ({
         updateSoftCheck(index, result);
       });
     }
-
-    if (parsedReturnFlag) {
+  
+    if (parsedTabFlag) {
       setLoading(true);
       resetFlagForTabRender();
     }
+  
+    // if (parsedSocketFlag) {
+    //   setLoading(true);
+    //   resetFlagForSocketRender();
+    // }
   }, [workflows, loading, triggerApiIfNeeded]);
 
   const getEnabledvalues = async () => {
@@ -546,7 +555,7 @@ const WorkFlow = ({
     useCallback(() => {
       getEnabledvalues();
       checkAndUpdateData();
-    }, [loading]),
+    }, [loading, checkAndUpdateData]),
   );
 
   const checkMemoryBoard = async () => {

@@ -47,10 +47,13 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -290,6 +293,25 @@ const Workorder = ({navigation, route}) => {
       }
     });
   };
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (getFlagForSocketRender()) {
+        try {
+          const TechId = await getUserFromStorageAsync('TECH_ID');
+          const Wores = await fetchWoList(TechId);
+          setWorkOrderList(Wores?.WorkOrderList || []);
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
+      }
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const onRefresh = async () => {
     setisRefreshing(true);

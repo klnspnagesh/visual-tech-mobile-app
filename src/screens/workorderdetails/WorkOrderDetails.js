@@ -85,6 +85,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {RefreshControl} from 'react-native';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -161,6 +162,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
     onDeleteNote,
   } = useTabData();
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
@@ -578,20 +580,31 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [showWorkOrderDetailsHandle]);
 
   const checkAndUpdateData = useCallback(async () => {
-    const parsedReturnFlag = await getFlagForTabRender();
-    if (!WoData || parsedReturnFlag) {
+    // Fetch both flags
+    // const socketFlag = await getFlagForSocketRender();
+    const tabFlag = await getFlagForTabRender();
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+    console.log(fetchFlag, workOrderData, 'fetchFlag, workOrderData')
+        // const tabFlag = fetchFlag && (WoData.length === 0 || WoData.some(woid => woid.id === workOrderData))
+    // If either flag is true or there's no `WoData`
+    if (!WoData || tabFlag) {
       if (!WoData) {
         setInitialLoading(true);
       } else {
         setInitialLoading(false);
       }
-      triggerApiIfNeeded();
+      triggerApiIfNeeded(); // Trigger API call if required
     }
-    if (parsedReturnFlag) {
+  
+    // If any flag is true, set loading
+    if (tabFlag) {
       setLoading(true);
     }
-    resetFlagForTabRender();
-  }, [WoData, triggerApiIfNeeded]);
+  
+    // Reset both flags after processing
+    // if (socketFlag) resetFlagForSocketRender();
+    if (tabFlag) resetFlagForTabRender();
+  }, [WoData, getFlagForSocketRender, getFlagForTabRender, triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
