@@ -2,9 +2,11 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from './LocalStorage';
 import {
   ACCEPT,
+  action,
   APIMETHODS,
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
+  referenceType,
   TOKEN,
 } from '../utils/constants';
 import {
@@ -52,20 +54,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
     await addTransactionInUUID(inputObj, uuid);
 
     const requestUrl = DEV_NINEPACK_URL + '/tag/addTagUuid';
-    const obj = {
-      device_local_db_id: 1,
-      device_id: 1,
-      action: 'post',
-      uuid: uuid,
-      reference_type: inputObj?.referenceType,
-      data: {
-        work_order_id: inputObj?.work_order_id,
-        referenceType: inputObj?.referenceType,
-        referenceId: inputObj?.referenceId,
-        name: inputObj?.name,
-        color: inputObj?.color,
-      },
-    };
+  
 
     await insertTransactionFun(
       'tags',
@@ -84,6 +73,23 @@ export const postTagsAsync = async (inputObj, uuid) => {
       transId[0].transaction_id, // Client-TransactionId
       uuid,
     );
+
+    const obj = {
+      device_local_db_id: transId[0].transaction_id,
+      device_id: referenceType?.device_id,
+      action: action?.POST,
+      uuid: uuid,
+      reference_type: inputObj?.referenceType,
+      data: {
+        work_order_id: inputObj?.work_order_id,
+        referenceType: inputObj?.referenceType,
+        referenceId: inputObj?.referenceId,
+        name: inputObj?.name,
+        color: inputObj?.color,
+      },
+    };
+
+    console.log('obj0987654', obj);
 
     if (!isConnected) {
       const res = await createandUpdateTagFn(inputObj, uuid);

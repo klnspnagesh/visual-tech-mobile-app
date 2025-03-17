@@ -6,6 +6,8 @@ import {
   APIMETHODS,
   TOKEN,
   Mediacenter_values,
+  action,
+  referenceType,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
@@ -73,20 +75,13 @@ export const addWorkFlowNotesAsync = async (
   try {
     const uuidNo1 = await generateUuidGlobal();
     await addTransactionInUUID(inpObj, uuidNo1);
-    const referenceType = refType ? refType : type;
+    const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
     const requestUrl =
       DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
-    const obj = {
-      device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid: uuidNo1,
-      reference_type: refType ? refType : type,
-      data: inpObj,
-    };
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
+  
 
     await insertTransactionFun(
       'Notes',
@@ -107,6 +102,15 @@ export const addWorkFlowNotesAsync = async (
     // Check internet connection
     const network = await InternetConnectionCheck();
     const transId = await getTransactionIdFun(uuidNo1);
+
+    const obj = {
+      device_local_db_id:transId[0]?.transaction_id, //client side transaction id
+      device_id: referenceType?.device_id,
+      action: action?.POST,
+      uuid: uuidNo1,
+      reference_type: refType ? refType : type,
+      data: inpObj,
+    };
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -178,7 +182,7 @@ export const addWorkFlowNotesAsync = async (
         customerId,
         uuidNo1,
         id,
-        referenceType,
+        ReferenceType,
         referenceId,
       );
 

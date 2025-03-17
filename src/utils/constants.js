@@ -52,6 +52,11 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
+
+export const action = {
+  POST:'post',
+};
+
 export const KeyBoardTypes = {
   Number_Pad: 'number-pad',
 };
@@ -594,6 +599,9 @@ export const referenceType = {
   WORK_ORDER: 20,
   EQUIPMENT: 30,
   WORK_FLOW: 40,
+  TAG:60,
+  NOTE:70,
+  device_id:0,  //kept for testing purpose
 };
 
 export const notesTagsTypes = {
