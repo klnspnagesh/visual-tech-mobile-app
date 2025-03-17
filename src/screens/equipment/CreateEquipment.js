@@ -23,6 +23,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
