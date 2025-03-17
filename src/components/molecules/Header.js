@@ -5,7 +5,6 @@ import {
   View,
   Dimensions,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -16,9 +15,7 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
-  UpdateAppModal,
   FlexProps,
-  increaseFontSize,
   increaseIconSize,
   IconSizes,
 } from '../../utils/Values';
@@ -38,21 +35,14 @@ import {EventRegister} from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
 import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {useFontSize} from '../FontSizeContext';
 import {getTransactions} from '../../services/DbInteractor';
-import NetInfo from '@react-native-community/netinfo';
 import useIsConnected from '../atoms/useIsConnected';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
-const AddWo = require('../../assets/Images/Addimg.png');
-//This code is required for offline sync
-// const FilterMain = require('../../assets/Images/FilterIcon.png');
-// const LightDownload = require('../../assets/Images/LightDownload.png');
-// const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
 const Header = ({
   IconWidth,
@@ -127,33 +117,7 @@ const Header = ({
     checkInternetConnection();
   }, []);
 
-  //This code is required for offline sync
-  // const [iconSource, setIconSource] = useState(LightDownload);
-  // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
-  // const [preAuthTracker, setPreAuthTracker] = useState(false);
   let orientation = HandleModeChange();
-
-  // need this code for offline sync and download indicator for future use
-
-  //Need terse commented code for offline sync indicator as well downloader for future ref
-  // useEffect(() => {
-  //   setShouldChangeIcons(loading && preAuthTracker);
-  //   const intervalId = setInterval(async () => {
-  //     const getPreAuthTracker = (await getUserFromStorageAsync(
-  //       'preAuthTracker',
-  //     ))
-  //       ? true
-  //       : false;
-  //     setPreAuthTracker(getPreAuthTracker);
-  //     if (shouldChangeIcons && getPreAuthTracker) {
-  //       setIconSource(prevSource =>
-  //         prevSource === LightDownload ? DarkDownload : LightDownload,
-  //       );
-  //     }
-  //   }, 400); // Change icons every 500 milliseconds
-
-  //   return () => clearInterval(intervalId); // Cleanup interval on component unmount
-  // }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
 
   const expandAllWorkOrdersHandle = async () => {
     setcollapsableValue(!collapsableValue);
@@ -187,9 +151,6 @@ const Header = ({
               imageStyle={{
                 height: IconHeight,
                 width: IconWidth,
-
-                // alignItems: 'center',
-                // marginTop: 18,
               }}
             />
           </View>
@@ -361,18 +322,14 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    // marginVertical: 5,
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'red',
     width: '15%',
     alignItems: 'flex-end',
-    // marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
   }),
   backbtnIconStyle: {
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // backgroundColor: 'green',
     width: '15%',
     alignItems: 'flex-start',
   },
@@ -381,7 +338,6 @@ const styles = StyleSheet.create({
     fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
-    // color: 'white',
   }),
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
@@ -389,8 +345,6 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: 2,
     width: '70%',
-    // marginBottom: 3,
-    // backgroundColor: 'green',
   },
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,

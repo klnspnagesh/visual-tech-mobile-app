@@ -17,6 +17,8 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {EventRegister} from 'react-native-event-listeners';
 
 const WoListAttachments = ({
   data,
@@ -25,8 +27,7 @@ const WoListAttachments = ({
   navigation,
   attachmentList,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  // const isConnected = useIsConnected();
+  const {iconSize} = useFontSize();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -36,13 +37,8 @@ const WoListAttachments = ({
   const [woAttachments, setWOAttachments] = React.useState([]);
 
   const getAttachemetnsList = React.useCallback(async () => {
-    const network = await InternetConnectionCheck(); // const downloadcount = await getUserFromStorageAsync('DownloadCount');
-    // const network = await InternetConnectionCheck();
-    // if (network && (downloadcount < 1 || downloadcount === undefined)) {
-    //   // if (data?.id) {
-    //   fetchImagesapi(data.id);
-    //   // }
-    // } else {
+    const network = await InternetConnectionCheck();
+
     if ((attachmentList != null && attachmentList?.length > 0) || !network) {
       const res = {
         success: true,
@@ -53,7 +49,6 @@ const WoListAttachments = ({
     } else {
       fetchImagesapi(data.id);
     }
-    // }
   }, [attachmentList, data.id]);
 
   React.useEffect(() => {
@@ -92,7 +87,19 @@ const WoListAttachments = ({
 
   const originalWoDownLoadAttachments = async (inputList, woId) => {
     try {
-      for (const attachment of inputList) {
+      const lastWorkOrderId = await getUserFromStorageAsync('LastWorkorder');
+
+      if (!lastWorkOrderId) {
+        console.error('Last Work Order ID not found in storage.');
+        return;
+      }
+
+      const lastWorkOrderIdStr = lastWorkOrderId.toString();
+      const currentWorkOrderIdStr = woId.toString();
+
+      for (let i = 0; i < inputList.length; i++) {
+        const attachment = inputList[i];
+
         const localFileThumbnail = await storeLocalDeviceAttachments(
           attachment.filename,
           attachment.thumbnail_content,
@@ -103,21 +110,30 @@ const WoListAttachments = ({
           attachment.content,
         );
 
-        const attachmentsUpload = await insertAttachment(
+        const result = await insertAttachment(
           attachment,
           localFileThumbnail,
           localFileOriginal,
         );
+        console.log('Attachment Inserted:', result);
+
+        const isLastAttachment = i === inputList.length - 1;
+
+        console.log(
+          `Comparing: ${currentWorkOrderIdStr} === ${lastWorkOrderIdStr}, 
+          i: ${i}, isLastAttachment: ${isLastAttachment}`,
+        );
+
+        if (currentWorkOrderIdStr === lastWorkOrderIdStr && isLastAttachment) {
+          console.log(
+            `Last attachment of Work Order ${woId} inserted. Emitting event.`,
+          );
+          EventRegister.emit('LASTWORKORDER', false);
+        }
       }
-    } catch (error) {}
-    // finally {
-    //   const lastWorkorder = await getUserFromStorageAsync('LastWorkorder');
-    //   // This will always execute after the try/catch block
-    //   if (woId === lastWorkorder) {
-    //     EventRegister.emit('LASTWORKORDER', false);
-    //     // Perform any additional actions needed for woId
-    //   }
-    // }
+    } catch (error) {
+      console.error('Error in originalWoDownLoadAttachments:', error);
+    }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -141,26 +157,16 @@ const WoListAttachments = ({
                 technician_id: results.rows.item(i).technician_id,
                 file_path: results.rows.item(i).path_url,
                 original_file_path: results.rows.item(i).original_path_url,
-                // thumbnail_name : results.rows.item(i).filename,
-                // thumbnail: `data:${
-                //   results.rows.item(i).file_type
-                // };base64,${content_type_compressed}`,
-                // workorder_id: results.rows.item(i).workorder_id,
                 workorder_id: results.rows.item(i).work_order_id,
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
-
-                // thumbnail: content_type_compressed,
-                // Original: content_type_original,
               });
-              // attachments.push(results.rows.item(i)); // Push each row into array
             }
             setWOAttachments(attachments);
             resolve(attachments); // Return the array
           },
           error => {
-            console.error('Error fetching attachments:', error);
             reject(error);
           },
         );
@@ -316,9 +322,6 @@ const WoListAttachments = ({
                         onPress={() => showPdfFun(it)}>
                         <Image
                           key={it?.id}
-                          // source={{
-                          //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
-                          // }}
                           source={{
                             uri: it?.thumbnail_content
                               ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
@@ -401,9 +404,7 @@ const WoListAttachments = ({
                 {isLastRow && (
                   <TouchableOpacity
                     onPress={() => setShowAll(false)}
-                    style={Workorderstyles.newView}
-                    // hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
-                  >
+                    style={Workorderstyles.newView}>
                     <Icon
                       name={Strings.UPARROW}
                       size={20}
@@ -421,7 +422,6 @@ const WoListAttachments = ({
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        // customerNum={CustNo}
         workOrderAttachments={woAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
@@ -454,7 +454,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // justifyContent: 'center',
     alignItems: 'center',
     padding: 4,
   },

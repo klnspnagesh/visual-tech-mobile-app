@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  Text,
   StyleSheet,
 } from 'react-native';
 import {
@@ -15,7 +14,6 @@ import {
   ImageDimensions,
   LettersSpacing,
   ModalPositions,
-  YEARMONTHDATE,
   alignProps,
   increaseFontSize,
   increaseIconSize,
@@ -23,8 +21,6 @@ import {
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
-import moment from 'moment';
-// import styles from './NoteDeleteModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../utils/constants';
@@ -70,34 +66,8 @@ const NotesHistoryModal = ({
                 </View>
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>
-                    {/* <CustomText
-                      txtStyle={{
-                        fontsize: increaseFontSize(
-                          FontsValues.SEMISMALL,
-                          fontSize,
-                        ),
-                        fontfamily: FontsFamily.SOFIAPRO,
-                      }}
-                      text={moment(params?.created_date).format(
-                        YEARMONTHDATE.MMDDYYYY,
-                      )}
-                    /> */}
                   </View>
                 </View>
-                {/* <View style={styles.bothViews}>
-                  <View style={styles.dateandtext}>
-                    <CustomText
-                      txtStyle={styles.headertext3}
-                      text={Strings.CREATED}
-                    />
-                    <CustomText
-                      txtStyle={styles.headertext2}
-                      text={moment(params?.created_date).format(
-                        YEARMONTHDATE.MMDYYYYATHMM,
-                      )}
-                    />
-                  </View>
-                </View> */}
                 <ScrollView>
                   <CustomText
                     txtStyle={styles.headertextnotes(fontSize)}
@@ -142,14 +112,11 @@ const styles = StyleSheet.create({
     justifyContent: alignProps.SPACEBETWEEN,
   },
   pswdmodalView: {
-    // flex: 1,
     backgroundColor: Colors.white,
-    // maxHeight: '30%',
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
     width: '100%',
-    // width: '95%',
   },
   contentheadertext: fontSize => ({paddingHorizontal: 5}),
   headertext: fontSize => ({

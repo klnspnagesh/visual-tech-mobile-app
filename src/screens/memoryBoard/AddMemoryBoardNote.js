@@ -12,7 +12,7 @@ import {
   Platform,
   Keyboard,
 } from 'react-native';
-import {Varaitions, ViewType, referenceType} from '../../utils/constants';
+import {Varaitions, ViewType} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
@@ -37,7 +37,6 @@ import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import Loader from '../../utils/Loader';
 import {ActivityIndicator} from 'react-native';
 import { generateUuidGlobal } from '../../services/Uuid';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
@@ -60,18 +59,6 @@ const AddMemoryBoardNote = ({
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false); // State for loading
 
-  // const handleChange = text => {
-
-  //   if (text.length > 200) {
-  //     Alert.alert(
-  //       'Character Limit Exceeded',
-  //       'You can only enter up to 200 characters.',
-  //     );
-  //     return; // Do not update the state if the limit is exceeded
-  //   }
-  //   setDescription(text);
-  //   setDescriptionError(false);
-  // };
 
   const handleChange = text => {
     if (text.length > 200) {
@@ -239,11 +226,6 @@ const AddMemoryBoardNote = ({
                         margin: 8, // Adjust the value as needed
                       }}
                     />
-                    {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                   </View>
                 </View>
 
@@ -359,7 +341,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
     height: '70%', // Set the height of the container View
   },
 

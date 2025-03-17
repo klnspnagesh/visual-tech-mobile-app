@@ -5,13 +5,12 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import React, {useEffect} from 'react';
+import React from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
-import db from '../../../sqlDatabase/SqliteMainDb';
 
 const WorkorderList = ({
   workorderList,
@@ -22,7 +21,7 @@ const WorkorderList = ({
   isRefreshing,
   onRefresh,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const filteredWorkOrders =
     selectedStatus && selectedStatus?.length
       ? workorderList.filter(order => selectedStatus.includes(order.status))
@@ -59,12 +58,6 @@ const WorkorderList = ({
             text={Strings.THEREARENOWOTODISPLAY}
           />
         </ScrollView>
-        // <View style={Workorderstyles.noWoView}>
-        //   <CustomText
-        //     txtStyle={Workorderstyles.noWoTxt(fontSize)}
-        //     text={Strings.THEREARENOWOTODISPLAY}
-        //   />
-        // </View>
       )}
     </View>
   );

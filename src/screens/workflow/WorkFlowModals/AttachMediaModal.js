@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
-// import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {
   IconSizes,
@@ -56,9 +55,6 @@ const AttachMediaModal = ({
   const [discription, setDiscription] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
-  // const [titleIsValid, setTitleIsValid] = React.useState(true);
-  // const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  // const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -160,34 +156,8 @@ const AttachMediaModal = ({
   }, [photoObj]);
 
   const handleSaveNoteAndAttachment = async () => {
-    // let isValid = true;
-
-    // if (title.length === 0) {
-    //   setTitleIsValid(false);
-    //   isValid = false;
-    // } else {
-    //   setTitleIsValid(true);
-    // }
-
-    // if (discription.length === 0) {
-    //   setDescriptionIsValid(false);
-    //   isValid = false;
-    // } else {
-    //   setDescriptionIsValid(true);
-    // }
     await PostAttachmentMedia();
 
-    // if (base64Data.length === 0) {
-    //   setIsNoteWithAttach(false);
-    // } else {
-    //   setIsNoteWithAttach(true);
-    // }
-
-    // if (isValid) {
-    //   isNoteWithAttach
-    //     ? await PostAttachmentMedia()
-    //     : await WorkFlowaddNoteFun();
-    // }
   };
 
   const combinedImages = [
@@ -288,52 +258,6 @@ const AttachMediaModal = ({
                   </View>
                 </View>
 
-                {/* <View style={WorkFlowModalStyles.errMainView}>
-                  {!titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERALLFIELDS}
-                    </Text>
-                  )}
-
-                  {!titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLEDESC}
-                    </Text>
-                  )}
-                  {!titleIsValid && descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLE}
-                    </Text>
-                  )}
-                  {titleIsValid && !descriptionIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERDESC}
-                    </Text>
-                  )}
-                </View>
-
-                <View style={WorkFlowModalStyles.txtinptMainView}>
-                  <View style={WorkFlowModalStyles.txtInptSubView}>
-                    <CustomTextInput
-                      style={WorkFlowModalStyles.customtxtnptTxt}
-                      placeholder={Strings.ENTERINPTTITLE}
-                      value={title}
-                      onChangeText={text => {
-                        setTitle(text);
-                      }}
-                    />
-                    <View style={WorkFlowModalStyles.inptDivider} />
-                    <CustomTextInput
-                      style={WorkFlowModalStyles.customtxtnptTxttitle}
-                      multiline={true}
-                      value={discription}
-                      onChangeText={text => {
-                        setDiscription(text);
-                      }}
-                      placeholder={Strings.ENTERINPDESC}
-                    />
-                  </View>
-                </View> */}
 
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0

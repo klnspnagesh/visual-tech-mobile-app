@@ -32,20 +32,11 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
+import {ENTERPASSCODE} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
-import {HandleModeChange} from '../../utils/OrientationChange';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import io from 'socket.io-client';
 
-const LogoutModal = ({
-  handlePswdModal,
-  handleModal,
-  navigation,
-  when,
-  ModalVisible,
-}) => {
-  const {fontSize, iconSize} = useFontSize();
+const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+  const {fontSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -56,40 +47,8 @@ const LogoutModal = ({
     handleClearPassword,
   } = state;
 
-  // const logoutFun = async () => {
-  //   // await removeUserFromStorageAsync('DownloadCount');
-  //   await removeUserFromStorageAsync(Strings.EWWWDATE);
-  //   await removeUserFromStorageAsync(Strings.LASTDATE);
-  //   await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-
-  //   if (hasPin && usePasswordLogin) {
-  //     SubNavigation({
-  //       to: ENTERPASSCODE,
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //     handleCloseLogoutModal();
-  //     handleHideResetPin();
-  //   } else {
-  //     db.transaction(tx => {
-  //       dropqueries.forEach(query => {
-  //         tx.executeSql(query, [], (_, resultSet) => {});
-  //       });
-  //     });
-  //     LogoutNavigation({
-  //       to: Strings.AUTHPAGE,
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //     handleCloseLogoutModal();
-  //   }
-  // };
-
   const logoutFun = async () => {
     try {
-      // Delete the socket connection before logging out
-      // await deleteSocketConnection();
-
       // Remove async storage data
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
@@ -120,9 +79,7 @@ const LogoutModal = ({
           handleCloseLogoutModal();
         }, 500);
       }
-    } catch (error) {
-      console.error('Logout failed:', error);
-    }
+    } catch (error) {}
   };
 
   const closeModalAndNavigateBack = () => {

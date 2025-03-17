@@ -10,7 +10,6 @@ const generateUuid = async () => {
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
   let res = await DeviceInfo.getUniqueId();
-  // UUID format: device id, dd-mm-yy, hr-min-sec
   if (Platform.OS === 'ios') {
     res = res.replace(/-/g, '');
   }

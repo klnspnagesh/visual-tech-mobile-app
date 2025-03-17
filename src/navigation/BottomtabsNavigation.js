@@ -1,12 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {
-  View,
-  StatusBar,
-  StyleSheet,
-  Image,
-  Platform,
-  Alert,
-} from 'react-native';
+import {View, StatusBar, StyleSheet, Image} from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -16,16 +9,11 @@ import Mediacenter from '../screens/mediacenter/Mediacenter';
 
 import {
   BottomTabValues,
-  CHANNEL_ID,
-  CHATSCREEN,
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
-  TOKEN,
   TWILIO_TOKEN,
-  VIDEOROOM,
   WORK_ORDER,
-  WORKORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
@@ -34,27 +22,20 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
-import {
-  addDeviceDetailsfun,
-  generateTokenAsync,
-  generateVideoToken,
-} from '../services/AuthService';
+import {generateTokenAsync} from '../services/AuthService';
 import {FlexProps} from '../utils/Values';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
-import DeviceInfo from 'react-native-device-info';
-import CheckPermissions from '../components/organisms/CheckPermissions';
 import NetInfo from '@react-native-community/netinfo';
 
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
-import LocationService from '../services/LocationService';
-import config from '../config/config';
+import Environment from '../config/Environment';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -120,7 +101,6 @@ const BottomtabsNavigation = ({navigation, route}) => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
       return token;
     } catch (error) {
-      console.error('Error fetching token:', error);
       return null;
     }
   };
@@ -130,7 +110,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
   const initializeSocket = async () => {
     const token = await fetchToken();
     if (!token) return; // Exit if token retrieval fails
-    socket = io(config.DEV_NINEPACK_URL); // Replace with your backend server URL
+    socket = io(Environment.DEV_NINEPACK_URL); // Replace with your backend server URL
     socket.on('connect', () => {});
     socket.emit('join', `device-${token}`);
     socket.on('updateEvent', async data => {
@@ -303,6 +283,5 @@ const styles = StyleSheet.create({
   iconStyle: orientation => ({
     marginTop: 5,
     width: orientation === Strings.LANDSCAPE ? 25 : SearchDimensions.WIDTHAUTO,
-    // resizeMode: 'contain',
   }),
 });

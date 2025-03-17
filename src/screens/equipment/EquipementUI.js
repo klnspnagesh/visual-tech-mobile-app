@@ -257,7 +257,6 @@ const EquipementUI = ({
 
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
-        // equipment_type_name: equipType?.equipment_type_name || 0,
         location: equipLoc,
         manufacturer_code: manufactureID?.manufacturer_code
           ? manufactureID?.manufacturer_code
@@ -274,7 +273,6 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
-        // browse: browseData.name,
       };
       parametersFun(inpObj);
     }
@@ -493,14 +491,7 @@ const EquipementUI = ({
         ) : (
           <View>
             <TouchableOpacity
-              onPress={() =>
-                showDatePicker(
-                  index,
-                  item.field_id,
-                  // text,
-                  item,
-                )
-              }
+              onPress={() => showDatePicker(index, item.field_id, item)}
               style={styles.addInputStyle(
                 emptyRequiredFields,
                 item?.field_id,
@@ -601,7 +592,7 @@ const EquipementUI = ({
       processScanner();
     }
   }, [openCamera]);
-  const recognizeText = async (base64Image, uri) => {
+  const recognizeText = async (base64Image, _uri) => {
     try {
       const serialNumberRegex =
         /\b(?:S\/N|SERIAL\s*(?:NO\.?|NUMBER|#)?|SERIAL\s*#?)\s*[:\-]?\s*([A-Z0-9\-]+)/i;
@@ -620,12 +611,10 @@ const EquipementUI = ({
           category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
           threshold: HarmBlockThreshold.BLOCK_NONE,
         },
-        // { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
         {
           category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
           threshold: HarmBlockThreshold.BLOCK_NONE,
         },
-        // { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE }
       ];
       const genAI = new GoogleGenerativeAI(GoogleGenerativeAI_KEY);
       const generativeModel = genAI.getGenerativeModel({
@@ -842,32 +831,7 @@ const EquipementUI = ({
                 </View>
               </View>
 
-              {openCamera &&
-                // <RNCamera
-                //   style={styles.fullScreenCamera}
-                //   type={RNCamera.Constants.Type.back}
-                //   captureAudio={false}>
-                //   {({camera, status}) => {
-                //     if (status !== 'READY') return <View />;
-                //     return (
-                //       <View style={styles.cameraButtonContainer}>
-                //         <TouchableOpacity
-                //           onPress={() => takePicture(camera)}
-                //           style={styles.cameraButton}>
-                //           <Text>Scan</Text>
-                //         </TouchableOpacity>
-
-                //         {/* <TouchableOpacity
-                //           onPress={handleclose}
-                //           // onPress={() => takePicture(camera)}
-                //           style={styles.cameraButton}>
-                //           <Text>close</Text>
-                //         </TouchableOpacity> */}
-                //       </View>
-                //     );
-                //   }}
-                // </RNCamera>
-                null}
+              {openCamera && null}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -1020,7 +984,6 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
-                        // value={String(installDate)}
                         value={convertToDateFormat(String(installDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1073,7 +1036,6 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}
-                        // value={String(warrantyDate)}
                         value={convertToDateFormat(String(warrantyDate))}
                         onChangeText={() => {
                           const higlitField = highlightedFields.filter(
@@ -1169,7 +1131,6 @@ const EquipementUI = ({
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
           display="inline"
-          // maximumDate={maxDate}
           onCancel={() => handleDatePickerModal()}
         />
 
@@ -1178,7 +1139,6 @@ const EquipementUI = ({
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
           display="inline"
-          // maximumDate={maxDate}
           date={new Date(previousWarrentyDate)}
           onCancel={() => handleDatePickerModalWarranty()}
         />
@@ -1186,7 +1146,6 @@ const EquipementUI = ({
           isVisible={addfieldsDatePickerStatus}
           mode={Strings.DATEE}
           display="inline"
-          // date={new Date()} // Set the current time as default
           onConfirm={handleAddDateConfirm}
           onCancel={() => handleAddFieldDateModal()}
         />
@@ -1225,7 +1184,6 @@ const styles = StyleSheet.create({
     width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
-    // marginLeft: 2,
     paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
@@ -1253,7 +1211,6 @@ const styles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 8,
     width: '35%',
-    // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1263,7 +1220,6 @@ const styles = StyleSheet.create({
     width: '65%',
     height: 36,
     marginLeft: 10,
-    // paddingHorizontal: 30,
     borderRadius: 8,
     paddingLeft: 10,
     paddingVertical: 0,
@@ -1273,12 +1229,9 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   dropdown: (highlightedFields, field) => ({
-    // width: (WINDOWWIDTH * 93) / 100,
     height: 40,
-    // justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    // alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
@@ -1289,10 +1242,7 @@ const styles = StyleSheet.create({
   dropdownmanufacturer: (highlightedFields, field) => ({
     width: '99%',
     height: 40,
-    // justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
-    // alignItems: alignProps.ITEMSCENTER,
-    // alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
@@ -1301,8 +1251,6 @@ const styles = StyleSheet.create({
   }),
 
   fullScreenCamera: {
-    // width: WINDOWWIDTH,
-    // height: WINDOWHEIGHT,
     position: 'absolute',
     top: 0,
     left: 0,

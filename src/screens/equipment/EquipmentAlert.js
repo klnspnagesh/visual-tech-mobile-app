@@ -19,7 +19,7 @@ import {EquipmentAlert_Values, Status} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 
 const EquipmentAlert = ({isVisible, message, onClose}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <Modal
       visible={isVisible}

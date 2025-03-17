@@ -1,7 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import {
-  Alert,
-  // Alert,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -15,7 +13,6 @@ import {
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
-  equipement_type,
   manufacture_type,
   notesTagsTypes,
 } from '../../../utils/constants';
@@ -39,13 +36,11 @@ import CommonEquipObj from '../CommonEquipObj';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
-import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
   findByRecordeRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
@@ -92,9 +87,6 @@ const EquipmentInfo = ({route, navigation}) => {
       case 'Info':
         setinfoExpanded(!infoExpanded);
         break;
-      // case Strings.WODETAILSNOTES:
-      //   setNotesExpanded(!NotesExpanded);
-      // break;
 
       default:
         break;
@@ -124,9 +116,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused ]);
-
-  // const data = route?.params?.params ? route?.params?.params : route?.params;
+  }, [data?.equipment_id, sono, route, isFocused]);
 
   const getManufType = key => {
     return manufacture_type?.find(item => item?.manufacturer_id === key)
@@ -169,13 +159,9 @@ const EquipmentInfo = ({route, navigation}) => {
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
             const filteredData = memoryNoteData;
-            // .filter(
-            //   item => item.reference_type !== 100,
-            // );
 
             let res = await fetchSingeResultSet(filteredData);
 
-            // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
             // Handle case when there are no results
@@ -196,9 +182,6 @@ const EquipmentInfo = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
           note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
@@ -222,8 +205,6 @@ const EquipmentInfo = ({route, navigation}) => {
               ...prevState,
               ...memoryNoteEqipmentData,
             ]);
-
-            // setMemoryBoardEqpt(memoryNoteEqipmentData);
           } else {
           }
         },
@@ -233,47 +214,20 @@ const EquipmentInfo = ({route, navigation}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
-  // const pushToEquiObject = () => {
-  //   // Assuming you have memoryNoteEquipmentData available
-  //   let newData = [];
-
-  //   // Update equiObject state with newData
-  //   setEquipmentObject(prevState => [...prevState, ...newData]);
-
-  // };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      // Alert.alert('info');
-      getAdditionalFieldsFun();
-      getEquipmentMemoryBoard();
-    }, [getAdditionalFieldsFun, getEquipmentMemoryBoard]),
-  );
-
-  // React.useEffect(() => {
-  //   getAdditionalFieldsFun();
-  //   getEquipmentTags();
-  //   getEquipmentMemoryBoard();
-  // }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
+  React.useEffect(() => {
+    getAdditionalFieldsFun();
+    getEquipmentMemoryBoard();
+  }, []);
 
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {/* {item?.value?.length > 0 && ( */}
         <View>
           {eqptAdditionalFields === true && (
-            // <Text style={styles.headingText(fontSize)}>
-            //   * {item?.name}:{' '}
-            //   <Text style={styles.requiredStyles(fontSize)}>
-            //     {item?.value}
-            //   </Text>
-            // </Text>
-
             <View style={{flexDirection: 'row'}}>
               <View style={{flexDirection: 'row'}}>
                 <Text
                   style={{
-                    // width: 100,
                     width:
                       orientation === Varaitions.LANDSCAPE
                         ? (WINDOWHEIGHT * 25) / 100
@@ -305,7 +259,6 @@ const EquipmentInfo = ({route, navigation}) => {
             </View>
           )}
         </View>
-        {/* )} */}
       </View>
     );
   };
@@ -317,8 +270,6 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const handleClearAction = () => {
     setServiceId('');
-    // setEquipmentId('');
-    // setWorkflowId('');
   };
 
   React.useEffect(() => {
@@ -348,7 +299,9 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const tagUpdated = value => {
     const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = equipTags?.filter(it => (it?.id ? it?.id : it?.tag_id)  !== tagId);
+    const updateTagArr = equipTags?.filter(
+      it => (it?.id ? it?.id : it?.tag_id) !== tagId,
+    );
     setEquipTags(updateTagArr);
   };
 
@@ -370,7 +323,6 @@ const EquipmentInfo = ({route, navigation}) => {
                   />
                   <Text style={styles.addTextStyles(fontSize)}>Info</Text>
                 </View>
-                {/*  */}
                 <View
                   pointerEvents={
                     route?.params?.status === 'Completed' ? 'none' : 'auto'
@@ -381,9 +333,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      // onPress={() => {
-                      //   setAddMemoryBoardModalVisible(true);
-                      // }}
                       style={{marginRight: 10, marginTop: 10}}>
                       <Image
                         source={require('../../../assets/Images/MBoardBlue.png')}
@@ -483,7 +432,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         style={{
                           height: 20,
                           backgroundColor: '#def2ed',
-                          // width: '23%',
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 15,
@@ -495,8 +443,6 @@ const EquipmentInfo = ({route, navigation}) => {
                         style={{
                           height: 20,
                           backgroundColor: '#e49342',
-                          // width: '23%',
-                          // padding: 10,
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 15,
@@ -541,14 +487,6 @@ const EquipmentInfo = ({route, navigation}) => {
                       isEquipmentTag={true}
                     />
                   ))}
-                  {/* {equipTags?.length > 4 && !tagViewExpanded && (
-              <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                <Image
-                  source={require('../../../assets/Images/elipsehorizontal.png')}
-                  style={Workorderstyles.threedots}
-                />
-              </TouchableOpacity>
-            )} */}
                 </View>
                 <View style={styles.EquipView}>
                   <View>
@@ -583,15 +521,6 @@ const EquipmentInfo = ({route, navigation}) => {
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />
-
-            {/* <AdditionalFields
-              additionalFields={additionalFields}
-              setAdditionalFields={() => setAdditionalFields(!additionalFields)}
-              navigation={navigation}
-              funExpand={funExpand}
-              additionalFieldsRes={additionalFields}
-            /> */}
-
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
@@ -634,13 +563,10 @@ const EquipmentInfo = ({route, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // eqptType={true}
           removeItem={removeItem}
           eqptinfo={true}
           mBoardProps={{
             sono: route?.params?.sono,
-            // custNo: item?.Customer?.id,
-            // customerName: item?.Customer?.name,
           }}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
@@ -720,13 +646,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.Icon_black,
     borderRadius: 5,
-    // marginTop: 2,
     letterSpacing: 0.01,
-    // paddingLeft: 12,
     width:
       orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '70%',
-    // height: 33,
-    // textAlign: UpdateAppModal.LEFT,
   }),
   addInputStyle: (highlightedFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -760,8 +682,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
-    // fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    // fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
   requiredStyles: fontSize => ({
     color: Colors.black3,
@@ -780,9 +700,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: 0.14,
-    // justifyContent: 'flex-end',
-    // width: 130,
-    // width: (WINDOWWIDTH * 60) / 100,
   }),
   noteTextStyle: fontSize => ({
     color: Colors.black2,
@@ -845,13 +762,10 @@ const styles = StyleSheet.create({
 
   extraField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    // alignItems: alignProps.ITEMSCENTER,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTH25
         : SearchDimensions.WIDTHORIENTATION,
-    // height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
     fontSize: 14,

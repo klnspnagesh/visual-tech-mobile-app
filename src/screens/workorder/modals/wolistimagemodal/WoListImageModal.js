@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-
 import {
   AttachmentDimensions,
   FlexProps,
@@ -39,7 +38,6 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -175,29 +173,23 @@ export const WoListImageModal = ({
 
   const progress = duration > 0 ? currentPosition / duration : 0;
 
-  console.log(activeObject, 'jhghgfhg');
-
   return (
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
-      // propagateSwipe={true}
       visible={handleImage}>
       <View
         style={{
           flex: 1,
           backgroundColor: 'white',
-          // backgroundColor: 'orange',
         }}>
         <View
           style={{
             flex: 1,
-            // backgroundColor: 'red',
             width:
               orientation === Varaitions.LANDSCAPE
                 ? (WINDOWHEIGHT * 90) / 100
                 : WINDOWWIDTH,
-            // height: WINDOWHEIGHT,
           }}>
           <View
             style={{
@@ -221,22 +213,12 @@ export const WoListImageModal = ({
               </View>
             </TouchableOpacity>
           </View>
-
-          {/* <TouchableOpacity onPress={ImageModal}>
-            <Image
-              source={require(closeImg)}
-              resizeMode={AttachmentDimensions.RESIZEMODE}
-              style={WoListImgModalStyles.closeIcon(iconSize)}
-            />
-          </TouchableOpacity> */}
         </View>
         <View style={WoListImgModalStyles.mainView}>
           <View>
             <View
               style={{
                 flex: 1,
-                // backgroundColor: 'green',
-                // height: (WINDOWHEIGHT * 30) / 100,
               }}>
               <View style={WoListImgModalStyles.mainImgView}>
                 {loading ? (
@@ -250,13 +232,6 @@ export const WoListImageModal = ({
                         style={{
                           flex: 1,
                           marginBottom: (WINDOWHEIGHT * 30) / 100,
-                          // height:
-                          //   orientation === Varaitions.LANDSCAPE
-                          //     ? '100%'
-                          //     : WINDOWHEIGHT,
-                          // width: WINDOWWIDTH,
-
-                          // alignSelf: 'center',
                           justifyContent: 'center',
                         }}>
                         <View style={styles.webViewStyle(orientation)}>
@@ -298,23 +273,16 @@ export const WoListImageModal = ({
                         PICK_MEDIA.IMAGE,
                       ) ||
                       activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
-                      // <View
-                      //   style={{
-                      //     flex: 1,
-                      //   }}>
                       <View
                         style={{
                           flex: 1,
                           position: 'relative',
                           flexDirection: 'row',
-                          // justifyContent: 'space-between',
-                          // alignItems: 'center',
                         }}>
                         <View
                           style={{
                             position: 'absolute',
                             zIndex: 1,
-                            // top: '50%',
                             left: '2%',
                           }}>
                           {Index > 0 && (
@@ -324,12 +292,10 @@ export const WoListImageModal = ({
                                 color: 'white',
                                 height: 30,
                                 width: 30,
-                                // position: 'absolute',
                                 borderRadius: 15,
                                 backgroundColor: Colors.gray9,
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                // zIndex: 1,
                               }}>
                               <Icon
                                 name={IconNames.CHEVRONBACKOUTLINE}
@@ -343,34 +309,13 @@ export const WoListImageModal = ({
                             </TouchableOpacity>
                           )}
                         </View>
-                        {/* <View>
-                          <Image
-                            source={require('../../../../assets/Images/AttachImg.png')}
-                            style={WorkFlowStyles.titleAttachImgView}
-                          />
-                        </View> */}
                         <View
                           style={{
-                            // height:
-                            //   orientation === Varaitions.LANDSCAPE
-                            //     ? '100%'
-                            //     : '60%',
-                            // width: '100%',
                             alignSelf: 'center',
                             justifyContent: 'center',
-                            // position: 'relative',
                           }}>
-                          {/* <ImageZoom
-                          cropWidth={'100%'}
-                          cropHeight={'100%'}
-                          imageWidth={'100%'}
-                          imageHeight={'100%'}
-                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}> */}
-
                           <View
                             style={{
-                              // borderWidth: 5,
-                              // flexShrink: 1,
                               height:
                                 orientation === Varaitions.LANDSCAPE
                                   ? (WINDOWHEIGHT * 30) / 100
@@ -434,15 +379,12 @@ export const WoListImageModal = ({
                               />
                             </ReactNativeZoomableView>
                           </View>
-
-                          {/* </ImageZoom> */}
                         </View>
 
                         <View
                           style={{
                             position: 'absolute',
                             zIndex: 1,
-                            // top: '50%',
                             left: '90%',
                           }}>
                           {Index < lastIndex && (
@@ -470,8 +412,7 @@ export const WoListImageModal = ({
                           )}
                         </View>
                       </View>
-                    ) : // </View>
-                    workOrderAttachImage?.file_type?.startsWith(
+                    ) : workOrderAttachImage?.file_type?.startsWith(
                         PICK_MEDIA.AUDIOMP3,
                       ) ||
                       activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
@@ -555,41 +496,6 @@ export const WoListImageModal = ({
                   </View>
                 </View>
               </TouchableOpacity>
-              {/* <TouchableOpacity
-                onPress={()=>attachmentsDelete()}
-                style={{
-                  height: 30,
-                  width: '47%',
-                  borderWidth: 1,
-                  borderColor: 'black',
-                  justifyContent: 'center',
-                  borderRadius: 8,
-                  backgroundColor: '#e9ebec',
-                }}>
-                <View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Icon
-                      name={IconNames.TRASH}
-                      size={IconSizes.VERYSMALL}
-                      style={EquipmentCannotBeSavedModalStyles.icon2}
-                    />
-                    <Text
-                      style={{
-                        textAlign: 'center',
-                        fontSize: 15,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        letterSpacing: 0.5,
-                      }}>
-                      Delete
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity> */}
               {mediaButtonFlag === true ? (
                 <TouchableOpacity
                   style={{
@@ -609,13 +515,7 @@ export const WoListImageModal = ({
                         interfacenumber: libProps?.sono,
                         custNo: libProps?.custNo,
                         customerName: libProps?.customerName,
-                        // customerDesc: item?.Customer?.description
-                        //   ? item?.Customer?.description
-                        //   : '',
                         jobStatus: libProps?.jobStatus,
-                        // cookies: params?.cookies,
-                        // attachment: item?.attachments,
-                        // woObject: item,
                         screen: MEDIA,
                       },
                       navigation: navigation,
@@ -697,19 +597,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  videoView: {
-    // flex: 1,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
-  },
+  videoView: {},
   webViewStyle: orientation => ({
     height:
       orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWHEIGHT * 60) / 100,
     width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 15,
-    // marginTop: 30,
   }),
   webViewaudioStyle: orientation => ({
     height:
@@ -721,7 +615,6 @@ const styles = StyleSheet.create({
         ? (WINDOWHEIGHT * 40) / 100
         : (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,
-    // marginTop: 30,
     justifyContent: 'center',
     alignSelf: 'center',
   }),

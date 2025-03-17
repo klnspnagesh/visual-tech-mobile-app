@@ -5,7 +5,6 @@ import {MessageBoxStyle} from './MessageBoxStyle';
 import AttachmentView from '../AttachmentView/AttachmentView';
 import Strings from '../../../../../utils/Strings';
 import {useFontSize} from '../../../../../components/FontSizeContext';
-import {increaseFontSize} from '../../../../../utils/Values';
 
 const UserIcon = require('../../../../../assets/Images/UserCircle.png');
 

@@ -92,7 +92,6 @@ const CreateEquipment = ({route, navigation}) => {
     };
 
     getId();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
   const getClientID = async equipmentData => {
@@ -223,7 +222,6 @@ const CreateEquipment = ({route, navigation}) => {
             customerDesc: route?.params?.customerDesc
               ? route?.params?.customerDesc
               : '',
-            // mBoardProps,
             status: route?.params?.jobStatus
               ? route?.params?.jobStatus
               : 'TO DO',

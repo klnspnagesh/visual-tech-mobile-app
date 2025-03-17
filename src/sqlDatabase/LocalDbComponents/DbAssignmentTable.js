@@ -1,4 +1,3 @@
-import {Alert} from 'react-native';
 import db from '../SqliteMainDb';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
@@ -54,7 +53,6 @@ export const insertWOinAssignmentTable = async (
                         );
                       },
                       error => {
-                        console.error('Error updating record:', error);
                         reject(error);
                       },
                     );
@@ -81,14 +79,12 @@ export const insertWOinAssignmentTable = async (
                     handlePostUpdate(innertx, insertResults, techCode);
                   },
                   error => {
-                    console.error('Error inserting new record:', error);
                     reject(error);
                   },
                 );
               }
             },
             error => {
-              console.error('Error checking for existing record:', error);
               reject(error);
             },
           );
@@ -121,7 +117,6 @@ export const insertWOinAssignmentTable = async (
                   }
                 },
                 error => {
-                  console.error('Error fetching updated record:', error);
                   reject(error);
                 },
               );
@@ -130,7 +125,6 @@ export const insertWOinAssignmentTable = async (
         },
 
         error => {
-          console.error('Error checking if record exists:', error);
           reject(error);
         },
       );
@@ -140,7 +134,6 @@ export const insertWOinAssignmentTable = async (
 
 export const deleteWoAssignment = async (technician, woId) => {
   if (!technician) {
-    console.error('Technician ID is required to delete the assignment');
     return;
   }
 
@@ -158,7 +151,6 @@ export const deleteWoAssignment = async (technician, woId) => {
           }
         },
         txError => {
-          console.error('Error deleting assignment:', txError);
           reject(txError); // Handle error
         },
       );
@@ -191,7 +183,6 @@ export const insertAssignments = async asigData => {
               // Success callback (optional, handle as needed)
             },
             error => {
-              console.error('Error inserting record:', error);
               reject(error);
             },
           );
@@ -199,7 +190,6 @@ export const insertAssignments = async asigData => {
         resolve(); // Resolve promise after all inserts
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -247,7 +237,6 @@ export const updateAssignments = async (asigData, client_id) => {
               // Success callback (optional, handle as needed)
             },
             error => {
-              console.error('Error updating record:', error);
               reject(error);
             },
           );
@@ -255,7 +244,6 @@ export const updateAssignments = async (asigData, client_id) => {
         resolve(); // Resolve promise after all updates
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

@@ -24,8 +24,6 @@ import Strings from '../../../../utils/Strings';
 import {
   BOTTOM_TAB_NAVIGATION,
   Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
 } from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -40,13 +38,6 @@ const logout = '../../../../assets/Images/logout.png';
 const CustomerModal = ({
   closeCustomerModal,
   custModalVisible,
-  // customerName,
-  // customerdesc,
-  // custNo,
-  // Phone,
-  // latitude,
-  // longitude,
-  // params,
   customerItem,
 }) => {
   const {fontSize, iconSize} = useFontSize();
@@ -113,9 +104,6 @@ const isTablet = DeviceInfo.isTablet();
                             }}>
                     <TouchableOpacity
                       onPress={()=>handleCustomerCloseModal()} hitSlop={{top:10,bottom:10,left:10,right:10}}
-                      // style={{
-                      //   backgroundColor: 'orange',
-                      // }}
                       >
                       <Image
                         source={require(Close)}
@@ -125,16 +113,6 @@ const isTablet = DeviceInfo.isTablet();
                     </TouchableOpacity>
                   </View>
                 </View>
-
-                {/* {customerdesc && (
-                    <View>
-                      <Text
-                        numberOfLines={2}
-                        style={CustomerModalStyles.custdescTxtStyle}>
-                        {customerdesc}
-                      </Text>
-                    </View>
-                  )} */}
                 {customerItem?.contact?.note?.trim().length > 0 &&
                   <View
                     style={{
@@ -161,9 +139,6 @@ const isTablet = DeviceInfo.isTablet();
                       <View
                         style={{
                           height: 30,
-                          // width: 70,
-                          // width:
-                          //   orientation === Varaitions.LANDSCAPE ? 70 : 70,
                           paddingHorizontal:
                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                           borderWidth: 1,
@@ -214,8 +189,6 @@ const isTablet = DeviceInfo.isTablet();
                       <View
                         style={{
                           height: 30,
-                          // width:
-                          //   orientation === Varaitions.LANDSCAPE ? 140 : 100,
                           paddingHorizontal:
                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                           borderWidth: 1,
@@ -263,29 +236,16 @@ const isTablet = DeviceInfo.isTablet();
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                           screen: 'INFO_CUSTOMER',
                           pageName: 'Customer',
-
-                          // closeCustomerModal,
-                          // custModalVisible,
                           custItem,
                           wonum,
                           status,
                           custName,
                           interface_number,
-                          // customerName,
-                          // customerdesc,
-                          // custNo,
-                          // Phone,
-                          // latitude,
-                          // longitude,
-                          // params: {
-                          //   params,
-                          // },
                         });
                       }}>
                       <View
                         style={{
                           height: 30,
-                          // width: 134,
                           paddingHorizontal:
                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                           borderWidth: 1,
@@ -316,61 +276,6 @@ const isTablet = DeviceInfo.isTablet();
                     </TouchableOpacity>
                   </View>
                 </View>
-
-                {/* <View>
-                    <View style={CustomerModalStyles.footerView}>
-                      <TouchableOpacity
-                        style={CustomerModalStyles.callView}
-                        onPress={() => {
-                          Linking.openURL(`tel:${Phone}`);
-                        }}>
-                        <Image
-                          source={require(CallImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.calltxtStyle}
-                          text={Strings.CALL}
-                        />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                          })
-                        }
-                        style={CustomerModalStyles.chatViewStyle}>
-                        <Image
-                          source={require(ChatImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.chatTxtStyle}
-                          text={Strings.MESSAGE}
-                        />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() =>
-                          Linking.openURL(
-                            `google.navigation:q=${latitude}+${longitude}`,
-                          )
-                        }
-                        style={CustomerModalStyles.locationViewStyle}>
-                        <Image
-                          source={require(LocationImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.locationIcon}
-                        />
-                        <CustomText
-                          txtStyle={CustomerModalStyles.locationTxtStyle}
-                          text={Strings.DIRECTION}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View> */}
               </View>
             </View>
           </TouchableWithoutFeedback>

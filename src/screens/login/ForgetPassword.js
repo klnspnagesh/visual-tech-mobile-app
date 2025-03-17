@@ -1,11 +1,10 @@
-import React, {useRef, useState} from 'react';
+import React from 'react';
 import {
   View,
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
-  Text,
   ActivityIndicator,
   Alert,
 } from 'react-native';
@@ -18,10 +17,9 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {forgetPasswordAPI} from '../../services/AuthService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {LOGIN, Varaitions, WINDOWWIDTH} from '../../utils/constants';
+import {LOGIN, Varaitions} from '../../utils/constants';
 import CustomButton from '../../components/atoms/CustomButton';
 
 const ForgetPassword = ({navigation}) => {
@@ -79,10 +77,6 @@ const ForgetPassword = ({navigation}) => {
       return;
     }
 
-    // if (!trimmedUsername) {
-    //   setEmailError(Strings.USERNAME_REQUIRED);
-    //   return;
-    // }
 
     if (!trimmedEmail) {
       setEmailError(Strings.EMAIL_REQUIRED);
@@ -128,12 +122,7 @@ const ForgetPassword = ({navigation}) => {
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
               text={'Forgot Password'}
-              // text={Strings.WELCOME}
             />
-            {/* <CustomText
-              txtStyle={LoginStyles.signintocontinue(fontSize)}
-              text={Strings.PLEASEFILLYOUREMAILBELOWFORGOT}
-            /> */}
             <View />
 
             <View style={LoginStyles.errorTextView}>
@@ -153,16 +142,6 @@ const ForgetPassword = ({navigation}) => {
               style={{
                 width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
               }}>
-              {/* <View style={LoginStyles.loginInputBox}>
-                <CustomTextInput
-                  style={LoginStyles.customTIResetstyle(fontSize)}
-                  placeholder={Strings.USER_NAME}
-                  value={username}
-                  inputStyle={LoginStyles.inputStyle(fontSize)}
-                  onChangeText={text => handleFieldChange(text, 'username')}
-                  imageurl={require('../../assets/Images/user.png')}
-                />
-              </View> */}
 
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
@@ -178,17 +157,11 @@ const ForgetPassword = ({navigation}) => {
 
             <View
               style={{
-                // backgroundColor: 'red',
                 width: '100%',
-                // paddingHorizontal: '10%',
-                // justifyContent: 'center',
-                // alignItems: 'center',
               }}>
               <View
                 style={{
-                  // backgroundColor: 'blue',
                   width: '100%',
-                  // paddingHorizontal: '10%',
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>

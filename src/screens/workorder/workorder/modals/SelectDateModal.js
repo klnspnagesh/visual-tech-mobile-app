@@ -101,13 +101,6 @@ const SelectDateModal = ({...props}) => {
     return formattedDate;
   };
 
-  // const today = new Date();
-  // const maximumDate = new Date(
-  //   today.getFullYear(),
-  //   today.getMonth(),
-  //   today.getDate(),
-  // );
-
   React.useEffect(() => {
     (async () => {
       try {
@@ -233,7 +226,6 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
-                        // maximumDate={maximumDate}
                       />
                     </View>
 
@@ -243,7 +235,6 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
-                        // maximumDate={maximumDate}
                       />
                     </View>
                   </View>

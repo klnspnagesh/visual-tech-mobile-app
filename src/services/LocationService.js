@@ -1,9 +1,6 @@
 import { Alert, Linking, PermissionsAndroid, Platform, ToastAndroid } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import appConfig from '../../app.json';
-import { getUserFromStorageAsync } from './LocalStorage';
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, DEV_NINEPACK_URL } from '../utils/constants';
-import RNFetchBlob from 'rn-fetch-blob';
 
 const LocationService = {
   async hasPermissionIOS() {

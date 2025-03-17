@@ -1,23 +1,14 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
-import Colors from '../../../utils/Colors';
 import ColorModal from '../../workorderdetails/ColorModal';
-import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {
-  equipement_type,
-  notesTagsTypes,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -29,7 +20,6 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {SubNavigation} from '../../../navigation/SubNavigation';
 import {EqptImageModal} from '../../workorder/modals/wolistimagemodal/EqptImageModal';
 
 const EquipmentCard = ({
@@ -60,7 +50,6 @@ const EquipmentCard = ({
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
@@ -70,7 +59,7 @@ const EquipmentCard = ({
     React.useState(false);
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
-  const [eqptTagView, seteqptTagView] = React.useState(false);
+
   const [eqID, setEqID] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -136,12 +125,8 @@ const EquipmentCard = ({
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
             const filteredData = memoryNoteData;
-            // .filter(
-            //   item => item.reference_type !== 100,
-            // );
 
             let res = await fetchSingeResultSet(filteredData);
-
             setmemoryBoardNote(res);
           } else {
             // Handle case when there are no results
@@ -162,9 +147,6 @@ const EquipmentCard = ({
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
           note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
@@ -177,8 +159,6 @@ const EquipmentCard = ({
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
-        // woId,
-        // route?.params?.sono?,
       );
 
       setIsInMemoryBoard(flag);
@@ -239,7 +219,6 @@ const EquipmentCard = ({
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              // custNo: route?.params?.custNo ? route?.params?.custNo : null,
               custNo: route?.params?.custNo
                 ? route?.params?.custNo
                 : route?.params?.custItem,
@@ -356,57 +335,6 @@ const EquipmentCard = ({
                   ))}
                 </View>
               </ScrollView>
-              {/* <View style={Workorderstyles.tagView}>
-                {tagsArr?.slice(0, 4).map((it, index2) => (
-                  <TagItems
-                    key={it.id}
-                    it={it}
-                    item={item}
-                    handlerClick={handlerClick}
-                    handlerLongClick={handlerLongClick}
-                    isEquipmentTag={true}
-                  />
-                ))}
-                {tagsArr?.length > 4 && !tagViewExpanded && (
-                  <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                    <Image
-                      source={require('../../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.threedots(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {tagViewExpanded && tagsArr?.length > 1 && (
-                <View style={Workorderstyles.tagSecondView}>
-                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
-                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
-                      {chunk.map(it => (
-                        <TagItems
-                          key={it.id}
-                          it={it}
-                          item={item}
-                          handlerClick={handlerClick}
-                          handlerLongClick={handlerLongClick}
-                        />
-                      ))}
-                      {rowIndex ===
-                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                        <TouchableOpacity
-                          onPress={() => settagViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                          <Icon
-                            name="chevron-up-outline"
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                            color={Colors.black2}
-                            style={Workorderstyles.ChevronupIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
-              </View> */}
             </View>
           )}
           {Object.keys(eqptWoAttachments).length > 0 ? (
@@ -458,7 +386,6 @@ const EquipmentCard = ({
                   ? route?.params?.pageName
                   : pageName
               }
-              // eqptType={true}
               route={route}
               // eqptType={true}
               removeItem={removeItem}

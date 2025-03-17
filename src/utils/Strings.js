@@ -84,7 +84,6 @@ export default {
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
-  // MEDIACENTER: 'Mediacenter',
   WORKORDERDETAILS: 'WorkOrderDetails',
   THEREARENOWOTODISPLAY: 'There are no Work orders to display',
   DESCRIPTION:

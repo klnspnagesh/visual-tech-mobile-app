@@ -1,14 +1,12 @@
-import {Alert} from 'react-native';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-import Strings from '../../utils/Strings';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, DEV_NINEPACK_URL, notesTagsTypes, TOKEN} from '../../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, notesTagsTypes, TOKEN} from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
-import useIsConnected from '../../components/atoms/useIsConnected';
 import RNFetchBlob from 'rn-fetch-blob';
 import { addTransactionInUUID } from '../../services/uuidOperations';
 import { insertTransactionFun, UpdateTransactionFun } from './CommonTransaction';
+import Environment from '../../config/Environment';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -38,14 +36,9 @@ const insertattachmentlistFn = async (
       // For example, you can continue with inserting into other tables or performing other operations
     } else {
       // The attachment already existed and was not inserted again
-      console.info(
-        'The attachment already existed and was not inserted again:',
-        inpObj,
-      );
     }
   } catch (error) {
     // Handle any errors that occur during attachment insertion
-    console.error('Error inserting attachment:', error);
     throw error;
   }
 };
@@ -319,7 +312,6 @@ export const insertAttachment = async (
               const count = results.rows.item(0).count;
 
               if (count > 0) {
-                console.warn('Attachment already exists, skipping insertion.');
                 return;
               }
             }
@@ -355,27 +347,23 @@ export const insertAttachment = async (
               values,
               () => {},
               error => {
-                console.error('Error inserting attachment:', error);
               },
             );
           },
           error => {
-            console.error('Error checking existing attachment:', error);
           },
         );
       },
       txError => {
-        console.error('Transaction error:', txError);
       },
     );
   } catch (error) {
-    console.error('Unexpected error in insertAttachment:', error);
   }
 };
 
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
-    const requestUrl = DEV_NINEPACK_URL + `/attachment/attachment/${attachId}/delete`;
+    const requestUrl = Environment.DEV_NINEPACK_URL + `/attachment/attachment/${attachId}/delete`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Attachment Delete',
@@ -418,7 +406,6 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
     }
   }
   catch (error) {
-    console.error('Error in DeleteAttachmnetById:', error);
     return { success: false, error: error.message };
   }
 

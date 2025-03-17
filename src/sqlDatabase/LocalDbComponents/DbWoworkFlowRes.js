@@ -105,7 +105,6 @@ export const getRequiredNonCompletedWorkflowSteps = (
   stepChoice,
   steprequired,
 ) => {
-  // 'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? or step.note_required=? or step.image_required=? ORDER BY CAST(wostep.work_order_workflow_step_id AS INTEGER) ASC',
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -293,8 +292,6 @@ export const HandleSeriesSubArr = data => {
 
   const result = [...groupedResult, ...nullSeriesResult];
   return result;
-
-  // setIsStepdata(result);
 };
 
 const woresponse = async sono => {
@@ -705,19 +702,6 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
                 modified_date: choice.modified_date,
               }));
             }
-
-            //further functionality need to be implemented
-            // let queryAttachment = {
-            //   workorder: sono,
-            //   workflow: woworkflowitem.work_order_workflow_id,
-            //   step: wostepitem.work_order_step_id,
-            //   customer: 0,
-            // };
-            // let queryNotes = {
-            //   workorder: sono,
-            //   workorder_workflow: wostepitem.workorder_workflow_id,
-            //   workorder_step: wostepitem.work_order_step_id,
-            // };
             work_order_step.push({
               work_order_step_id: wostepitem.work_order_workflow_step_id || '',
               content_note: wostepitem.content_note || '',
@@ -777,10 +761,6 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             woworkflowitem.work_order_workflow_id,
           );
           const flag = await findByRecordeRcentViewExists(
-            // viewType,
-            // referenceId,
-            // referenceType,
-            // workorderId,
             10,
             woworkflowitem.work_order_workflow_id,
             notesTagsTypes.work_order_work_flow,
@@ -920,19 +900,6 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                 modified_date: choice.modified_date,
               }));
             }
-
-            //further functionality need to be implemented
-            // let queryAttachment = {
-            //   workorder: sono,
-            //   workflow: woworkflowitem.work_order_workflow_id,
-            //   step: wostepitem.work_order_step_id,
-            //   customer: 0,
-            // };
-            // let queryNotes = {
-            //   workorder: sono,
-            //   workorder_workflow: wostepitem.workorder_workflow_id,
-            //   workorder_step: wostepitem.work_order_step_id,
-            // };
             work_order_step.push({
               work_order_step_id: wostepitem.work_order_workflow_step_id || '',
               content_note: wostepitem.content_note || '',

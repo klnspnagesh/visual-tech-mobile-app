@@ -16,12 +16,10 @@ export const localdbAllTechnicians = async () => {
             }
           },
           (_tx, error) => {
-            console.error('Error inserting or updating technician:', error);
           },
         );
       });
     } catch (error) {
-      console.error('Error inserting or updating technician:', error);
     }
   });
 };

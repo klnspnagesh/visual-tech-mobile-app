@@ -66,7 +66,6 @@ const EquipmentCannotBeSavedModal = ({
           pageName: route?.params?.pageName,
           interfacenumber: route?.params?.interfacenumber,
           customerDesc: route?.params?.customerDesc,
-          // mBoardProps,
           jobStatus: route?.params?.jobStatus
             ? route?.params?.jobStatus
             : route?.params?.status,
@@ -126,24 +125,6 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
-                      {/* <TouchableOpacity
-                        onPress={() => {
-                          const {user, sono, work_order_workflow_id} =
-                            route?.params;
-                          setEquipObj(currentEquipObj => {
-                            // Assuming createEquipFun is a function defined somewhere else
-                            createEquipFun(
-                              currentEquipObj,
-                              user,
-                              sono,
-                              work_order_workflow_id,
-                            );
-                            onClose(!isVisible);
-                            // onCloseAlert(!isVisible);
-                            // Assuming you need to return the updated object or state
-                            return currentEquipObj; // or whatever your updated object should be
-                          });
-                        }}> */}
                       <TouchableOpacity onPress={onClose}>
                         <View
                           style={

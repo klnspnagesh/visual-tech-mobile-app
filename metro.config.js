@@ -8,7 +8,7 @@ const defaultConfig = getDefaultConfig(__dirname);
  *
  * @type {import('metro-config').MetroConfig}
  */
-
+process.env.MY_ENV = process.env.MY_ENV || 'dev';
 const config = {
   transformer: {
     getTransformOptions: async () => ({

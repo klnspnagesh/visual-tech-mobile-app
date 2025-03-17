@@ -1,5 +1,4 @@
 import {
-  Alert,
   Modal,
   StyleSheet,
   Text,
@@ -41,7 +40,6 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   const handleCopyToClipboard = url => {
     Clipboard.setString(url);
     setIsCopied(true); // Update the state to show the icon
-    // Alert.alert('Copied to Clipboard', 'The URL has been copied successfully!');
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -80,7 +78,6 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       imageStyle={styles.closeImg(iconSize)}
                     />
                   </TouchableOpacity>
-                  {/* </View> */}
                 </View>
                 <View style={styles.copyContainer}>
                   <TouchableOpacity
@@ -166,10 +163,8 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
   },
   textclipStyle: {
-    // borderRadius: 8,
     width: '90%',
     height: 40,
-    // paddingLeft: 10,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -179,7 +174,6 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   clipboardIcon: {
-    // marginLeft: 10,
   },
   buttonsView: {
     flexDirection: 'row',

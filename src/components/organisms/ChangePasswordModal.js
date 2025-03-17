@@ -37,7 +37,7 @@ const ChangePasswordModal = ({
   navigation,
   when,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal

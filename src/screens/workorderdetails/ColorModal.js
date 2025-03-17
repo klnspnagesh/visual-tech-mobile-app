@@ -5,8 +5,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Text,
-  TextInput,
   Image,
   Platform,
   ActivityIndicator,
@@ -17,14 +15,11 @@ import {
   FontsFamily,
   FontsValues,
   LettersSpacing,
-  paddingValues,
   alignProps,
   JustifyContentProps,
   FlexProps,
   ModalPositions,
-  SearchDimensions,
   increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -32,13 +27,10 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import ColorPickerModal from './ColorPickerModal';
-import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
@@ -81,7 +73,6 @@ const ColorModal = ({
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
     let res = await DeviceInfo.getUniqueId();
-    // UUID format: device id, dd-mm-yy, hr-min-sec
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
@@ -107,7 +98,6 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          // referenceType: referenceType ? referenceType : 100,
           referenceType: referenceType,
           referenceId: equipmentId ? equipmentId : serviceId,
           name: title,
@@ -115,14 +105,6 @@ const ColorModal = ({
           uuid: uuid,
           work_order_id: serviceId,
           id: resp?.tag_id,
-
-          // color: oldColor,
-          // id: resp?.data?.tag?.tag_id,
-          // name: title,
-          // workorder_workflow: workorderworkflowId,
-          // workflow_id: resp?.data?.tag?.workflow_id,
-          // work_order_id: serviceId,
-          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -132,52 +114,12 @@ const ColorModal = ({
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
-        // let item = [];
-
-        // item.unshift({
-        //   work_order_id: Number(serviceId),
-        //   workflow_id: resp?.workflow_id || 0,
-        //   tag_data: title,
-        //   color: oldColor,
-        //   equipment_id: resp?.equipment_id || undefined,
-        //   tag_id: resp?.tag_id,
-        //   workorder_workflow_id: workorderworkflowId,
-        //   workorder_step_id: 0,
-        //   created_by: resp?.created_by,
-        //   modified_by: resp?.modified_by,
-        //   created_date: resp?.created_date,
-        //   modified_date: resp?.modified_date,
-        //   sponsor_id: resp?.sponsor_id,
-        // });
-        // item.sort((a, b) => b.tag_id - a.tag_id);
-
-        // await inserttaglistFn(item, serviceId);
-
         handleClearAction();
       };
 
       try {
-        // const inpObj = {
-        //   referenceType: workorderworkflowId ? 50 : 100,
-        //   referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
-        //   name: title,
-        //   color: oldColor,
-        //   uuid: 'string',
-        //   work_order_id: serviceId || 0,
-
-        // workflow: workflowId || 0,
-        // workorder: serviceId || 0,
-        // equipment: equipmentId || 0,
-        // workorder_workflow: workorderworkflowId || 0,
-        // sponsor: 0,
-        // technician: user,
-        // name: title,
-        // color: oldColor,
-        // };
-
         const inpObj = {
           work_order_id: customertag === true ? 0 : serviceId,
-          // referenceType: referenceType ? referenceType : 100,
           referenceType: referenceType,
           referenceId: equipmentId
             ? equipmentId
@@ -249,38 +191,13 @@ const ColorModal = ({
           <TouchableWithoutFeedback>
             <View style={styles.modalContent}>
               <View style={styles.headerContainer}>
-                {/* <CustomText
-                  txtStyle={styles.headerText(fontSize)}
-                  text={customertag ? Strings.TEXTCUSTTAG : Strings.TEXTTAG}
-                /> */}
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
                   />
-                  {/* <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={
-                      customertag
-                        ? Strings.TEXTCUSTTAG
-                        : equipmentTag
-                        ? Strings.TEXTEQUIPTAG
-                        : workflowTag
-                        ? Strings.TEXTWORKFLOWTAG
-                        : Strings.TEXTTAG
-                    }
-                  /> */}
 
                   <View>
-                    {/* <CustomText
-                      txtStyle={styles.headerText(fontSize)}
-                      // text={`#${equipmentId ? equipmentId : serviceId}`}
-                      text={`${
-                        customertag
-                          ? `#${custNo}`
-                          : `#${equipmentId ? equipmentId : serviceId}`
-                      }`}
-                    /> */}
                   </View>
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
@@ -290,7 +207,6 @@ const ColorModal = ({
                       style={{
                         height: 20,
                         width: 20,
-                        // marginRight: 5,
                         resizeMode: 'contain',
                       }}
                     />
@@ -300,9 +216,6 @@ const ColorModal = ({
 
               <View>
                 <View style={styles.inputContainer}>
-                  {/* <Text style={styles.labelText(fontSize)}>
-                    {Strings.TAGNAME}
-                  </Text> */}
                   {isValid && !title && (
                     <CustomText
                       txtStyle={styles.errorText(fontSize)}
@@ -382,7 +295,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'orange',
   },
   modalContent: {
     backgroundColor: Colors.white,
@@ -393,14 +305,12 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // marginBottom: 10,
   },
   headerText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    // width: (WINDOWWIDTH * 30) / 100,
   }),
   bodyContainer: {
     flex: 1,
@@ -411,20 +321,15 @@ const styles = StyleSheet.create({
   labelText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // marginBottom: 5,
     marginTop: 5,
   }),
   textInput: fontSize => ({
     height: 'auto', // Allows height to adjust based on content
-    // backgroundColor: '#E9EBEC',
     borderWidth: 1.5,
-    // paddingVertical: 4,
     borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // paddingHorizontal: 10,
-    // borderBottomColor: Colors.inptContainerColor,
     borderRadius: 5,
     alignItems: 'center',
   }),
@@ -435,8 +340,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     maxHeight: (WINDOWHEIGHT * 60) / 100,
-
-    // marginBottom: 5,
   }),
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -447,8 +350,6 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    // paddingVertical: 10,
-    // marginBottom: 5,
   },
   saveButton: {
     flexDirection: 'row',

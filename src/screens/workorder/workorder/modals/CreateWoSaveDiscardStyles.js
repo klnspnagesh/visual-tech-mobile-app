@@ -5,7 +5,6 @@ import {
   FontsFamily,
   LettersSpacing,
   CustModal,
-  paddingValues,
   FlexProps,
   JustifyContentProps,
   alignProps,
@@ -14,7 +13,7 @@ import {
   IconSizes,
   increaseIconSize,
 } from '../../../../utils/Values';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {WINDOWWIDTH} from '../../../../utils/constants';
 
 export const CreateWoSaveDiscardStyles = StyleSheet.create({
   mainView: {
@@ -35,9 +34,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
   },
   modalView: {
     padding: 7,
-    // margin: 20,
     backgroundColor: Colors.white,
-    // marginTop: 10,
     shadowColor: Colors.shadow,
     height: 'auto',
     width: (WINDOWWIDTH * 95) / 100,
@@ -51,7 +48,6 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     borderRadius: 8,
   },
   ImageGalleryView: {
-    // padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -86,7 +82,6 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginLeft: 5,
-    // marginBottom: 3,
   }),
   closeIcon: {
     height: 20,

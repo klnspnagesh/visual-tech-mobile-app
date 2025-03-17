@@ -10,7 +10,7 @@ const VOICE_CALL = require('../../../../assets/Images/Call.png');
 const VIDEO_CALL = require('../../../../assets/Images/videocam.png');
 
 const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   return (
     <View>

@@ -26,15 +26,12 @@ import {
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
-  TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -87,7 +84,6 @@ const WoStatusUpdateModal = ({
 
       setStatusUpdagte(updatedStatus.status);
     } else {
-      console.error('Status not found!');
     }
   };
 
@@ -103,8 +99,6 @@ const WoStatusUpdateModal = ({
           'EventListener for work order status change',
           newstatus,
         );
-        // res = await wostatusasync(sono, newstatus);
-        // updateOfflineStatus(sono, newstatus);
 
         if (
           newstatus === 'COMPL' ||
@@ -164,8 +158,6 @@ const WoStatusUpdateModal = ({
 
         setallStatus(data);
       } catch (err) {
-        console.error('Failed to fetch statuses:', err);
-        // setError(err);
       }
     };
 
@@ -190,13 +182,6 @@ const WoStatusUpdateModal = ({
               <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
-                    {/* <View>
-                      <Image
-                        style={styles.filterIcon(iconSize)}
-                        source={require(FilterMain)}
-                        color={Colors.shadow}
-                      />
-                    </View> */}
                     <View style={styles.headerTextView}>
                       <CustomText
                         txtStyle={styles.headertext(fontSize)}
@@ -220,12 +205,6 @@ const WoStatusUpdateModal = ({
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
 
                 <View
@@ -273,7 +252,6 @@ const WoStatusUpdateModal = ({
                                 iconSize,
                               )}
                               style={styles.closebtn}
-                              // color={Colors.gray4}
                             />
                           </View>
                         </View>
@@ -324,17 +302,13 @@ export default WoStatusUpdateModal;
 
 const styles = StyleSheet.create({
   statusView: {
-    // alignItems: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginLeft: (WINDOWWIDTH * 10) / 100,
-    // alignItems: alignProps.ITEMSCENTER,
-    // marginRight: 60,
   },
   iconStyle: {paddingRight: 5, marginLeft: 10},
   closeIcon: {borderRadius: 5},
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
-    // marginRight: 40,
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
@@ -353,7 +327,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // paddingHorizontal: 18,
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
   cancelView: {
@@ -376,12 +349,10 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingBottom: 10,
-    // width: (WINDOWWIDTH * 90) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // margin: 25,
     borderRadius: 5,
   }),
   closebtn: {
@@ -426,7 +397,6 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // alignItems: alignProps.ITEMSCENTER,
   },
   changeStautsTopView: {
     marginTop: 10,

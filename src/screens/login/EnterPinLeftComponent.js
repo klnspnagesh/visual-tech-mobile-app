@@ -78,9 +78,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: 'black',
     marginLeft: '25%',
-    // lineHeight: 16,
     fontFamily: FontsFamily.ROBOTO,
-    // marginTop: '3%',
   }),
 
   LeftComponentCancelLandscape: fontSize => ({

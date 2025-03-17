@@ -18,7 +18,6 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
-  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -31,7 +30,6 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  IconNames,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -50,7 +48,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {findAndRemoveIfExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
-import CustomText from '../../components/atoms/CustomText';
 import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
@@ -141,16 +138,13 @@ const MemoryBoardModalPreview = ({
 
               const descText = mNote?.note;
 
-              // const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
 
               setmemoryBoardNote(mNote);
             } else {
             }
           },
-          (_, error) => {
-            console.error('SQL error:', error);
-          },
+          (_, error) => {},
         );
       });
     },
@@ -172,7 +166,6 @@ const MemoryBoardModalPreview = ({
     } else if (preview && preview.type === 'CUSTOMER') {
       getMemoryInfoPreview(preview?.reference_id, notesTagsTypes.customer); //10
     } else {
-      console.warn('Unknown preview type');
       return;
     }
   }, [preview, getMemoryInfoPreview]);
@@ -182,23 +175,6 @@ const MemoryBoardModalPreview = ({
   };
 
   let orientation = HandleModeChange();
-  // const handlePress = React.useCallback(
-  //   async (viewType, referenceId, refType, recentViewId) => {
-  //     try {
-  //       // Call the database function to find and remove if exists
-  //       let res = await findAndRemoveIfExists(
-  //         viewType,
-  //         referenceId,
-  //         refType,
-  //         recentViewId,
-  //       );
-  //       res && removeItem(viewType, referenceId, refType, recentViewId);
-  //       !res && Alert.alert('Record not exist');
-  //       ModalVisible();
-  //     } catch (error) {}
-  //   },
-  //   [ModalVisible, removeItem],
-  // );
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     try {
@@ -226,7 +202,6 @@ const MemoryBoardModalPreview = ({
         Alert.alert('Record not exist');
       }
     } catch (error) {
-      console.error('Error occurred:', error);
       // Handle errors as needed
     }
     setisRemoveProgress(false);
@@ -249,7 +224,6 @@ const MemoryBoardModalPreview = ({
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          // onRefresh(result?.data);
           onRefresh({
             ...result?.data,
             recent_view_note: description,
@@ -348,11 +322,6 @@ const MemoryBoardModalPreview = ({
                         }}
                         editable={true}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -362,7 +331,6 @@ const MemoryBoardModalPreview = ({
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
-                            // 10,
                             preview?.work_order_id
                               ? preview?.work_order_id
                               : preview?.id,
@@ -441,7 +409,6 @@ const MemoryBoardModalPreview = ({
                                 },
                                 navigation: navigation,
                               });
-                              // handleCancelButton();
                             }}
                             style={styles.secondbtn}>
                             <View
@@ -472,11 +439,9 @@ const MemoryBoardModalPreview = ({
                             </View>
                           </TouchableOpacity>
                         )}
-                        {/* )} */}
 
                         <TouchableOpacity
                           style={styles.firstBtn}
-                          // onPress={ModalVisible}
                           disabled={loading}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
@@ -521,7 +486,6 @@ const MemoryBoardModalPreview = ({
                   </View>
                 </View>
               )}
-              {/* </View> */}
 
               {preview?.type === 'WORKFLOW' && (
                 <View
@@ -582,11 +546,6 @@ const MemoryBoardModalPreview = ({
                         }}
                         editable={true}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -650,9 +609,7 @@ const MemoryBoardModalPreview = ({
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
-                          }}
-                          // onPress={ModalVisible}
-                        >
+                          }}>
                           {loading ? (
                             <ActivityIndicator
                               size="small"
@@ -859,7 +816,6 @@ const MemoryBoardModalPreview = ({
                     <View style={styles.btnsView}>
                       <TouchableOpacity
                         style={styles.firstBtn}
-                        // onPress={ModalVisible}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           editmbnote(memoryBoardNote, uuidNo);
@@ -1019,11 +975,6 @@ const MemoryBoardModalPreview = ({
                         }}
                         editable={true}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -1078,7 +1029,6 @@ const MemoryBoardModalPreview = ({
                     <View style={styles.btnsView}>
                       <TouchableOpacity
                         style={styles.firstBtn}
-                        // onPress={ModalVisible}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           editmbnote(memoryBoardNote, uuidNo);
@@ -1217,13 +1167,10 @@ const styles = StyleSheet.create({
   },
 
   memorycontainer: {
-    // flex: 1,
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 8,
     marginTop: 5,
-    // backgroundColor: 'green',
-    // padding: 8,
     height: '50%',
     minWidth: '96%',
   },
@@ -1235,18 +1182,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
     height: 'auto',
   },
 
   memorycontainereqpttt: {
-    // flex: 1,
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
     height: '50%',
   },
 
@@ -1299,7 +1243,6 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     backgroundColor: Colors.searchbgColor,
-    // marginTop: 10,
   },
   IconStyle: {marginRight: 3},
 });

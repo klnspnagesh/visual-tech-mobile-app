@@ -1,12 +1,11 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {View, Modal, Text, StyleSheet, Pressable} from 'react-native';
+import React, {useRef} from 'react';
+import {View, Modal, Text, StyleSheet, Pressable, Alert} from 'react-native';
 import {
   Camera,
   useCameraDevices,
   useCameraPermission,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
   FontsValues,
@@ -54,7 +53,6 @@ const VideoModal = ({
               enableZoomGesture
               onRecordingFinished={video => stopRecording(cameraRef, video)}
               onRecordingError={error => {
-                console.error('Recording error:', error);
                 Alert.alert(
                   'Recording Error',
                   'An error occurred while recording the video.',

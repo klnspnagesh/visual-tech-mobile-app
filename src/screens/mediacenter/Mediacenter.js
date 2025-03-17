@@ -21,9 +21,7 @@ import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
   IconSizes,
-  IconNames,
   FontsValues,
-  FontsFamily,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
@@ -212,8 +210,6 @@ const Mediacenter = ({route, navigation}) => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-      {/* <View style={MediacenterStyles.subView} /> */}
-      {/* {!loading ? ( */}
 
       <ScrollView
         refreshControl={
@@ -243,11 +239,6 @@ const Mediacenter = ({route, navigation}) => {
           </CollapseHeader>
 
           <CollapseBody>
-            {/* {loading && memoryBoardNote?.length === 0 ? (
-              <View>
-                <WorkOrderSkeleton />
-              </View>
-            ) :  */}
             {memoryBoardNote?.length > 0 ? (
               <View style={{flex: 1, alignItems: 'center'}}>
                 {memoryBoardNote?.map((item, index) => (
@@ -275,9 +266,6 @@ const Mediacenter = ({route, navigation}) => {
 
         <View style={MediacenterStyles.bottomLineTop} />
       </ScrollView>
-      {/* ) : (
-        <Loader />
-      )} */}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

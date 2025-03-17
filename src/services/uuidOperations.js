@@ -10,7 +10,6 @@ export const generateUUID = async () => {
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
   const deviceId = await DeviceInfo.getUniqueId();
-  // UUID format: device id + dd-mm-yyyy + hr-min-sec
   return `${deviceId}${day}${month}${year}${hours}${minutes}${seconds}`;
 };
 
@@ -56,13 +55,11 @@ export const addTransactionInUUID = (items, uuid) => {
             resolve(results);
           },
           (_, error) => {
-            console.error('Insert error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -82,17 +79,14 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
             clientUUID,
           ],
           (_, results) => {
-            console.error('UUID Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('UUID Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -120,17 +114,14 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
             clientUUID,
           ],
           (_, results) => {
-            console.error('UUID Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('UUID Update error:', error);
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

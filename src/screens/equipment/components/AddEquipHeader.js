@@ -1,4 +1,4 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {
   FlexProps,
@@ -10,11 +10,10 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Status, WINDOWWIDTH} from '../../../utils/constants';
+import {Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Strings from '../../../utils/Strings';
-import NotesStyles from '../../notes/notesStyles';
 
 const AddEquipHeader = ({uiBackHandler, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -27,7 +26,6 @@ const AddEquipHeader = ({uiBackHandler, route}) => {
             size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
             color={Colors.shadow}
             style={styles.backbutton(iconSize)}
-            // style={NotesStyles.IconLeftMarginnotes}
           />
         </TouchableOpacity>
         <View style={styles.titleView}>
@@ -54,8 +52,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   container: {
-    // height: 37,
-    // backgroundColor: 'red',
   },
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -64,12 +60,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   titleView: {
-    // marginRight: '35%',
-    // marginLeft: 15,
     width: '98%',
     justifyContent: 'center',
     alignItems: 'center',
-    // alignSelf: Status.AUTO,
   },
   backbutton: iconSize => ({
     marginTop: 2,
@@ -88,7 +81,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
-    // marginLeft: 10,
   }),
   subTitleView: {
     marginLeft: 5,

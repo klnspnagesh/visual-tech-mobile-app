@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
   Image,
 } from 'react-native';
@@ -24,7 +23,6 @@ import {
   paddingValues,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 // import Clipboard from '@react-native-clipboard/clipboard';
 
@@ -90,26 +88,6 @@ export default function TransactionList({item}) {
                       {item.transaction_id}
                     </Text>
 
-                    {/* <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.grey12,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      Transaction Data :
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.blue7,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      {item.transaction_data}
-                    </Text> */}
                   </View>
                 </View>
                 <View
@@ -231,8 +209,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.blue7,
-    // letterSpacing: 1,
-    // paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
   }),
   transactionValue: fontSize => ({

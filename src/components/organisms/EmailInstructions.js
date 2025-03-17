@@ -18,19 +18,16 @@ import {
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {
   LOGIN,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
 const logoutFun = navigation => {
-  //   AsyncStorage.clear();
   LogoutNavigation({
     to: LOGIN,
     navigation: navigation,
@@ -44,7 +41,7 @@ const Emailinstructions = ({
   when,
   userName,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   let orientation = HandleModeChange();
 
@@ -79,7 +76,6 @@ const Emailinstructions = ({
                 <View style={styles.viewTxt}>
                   <CustomText
                     txtStyle={styles.textdesc(fontSize)}
-                    // text={Strings.FORGOTPSWDTXT}
                     text={`${Strings.FORGOTPSWDTXT} ${userName}`}
                   />
                 </View>
@@ -120,10 +116,7 @@ const styles = StyleSheet.create({
   }),
   pswdmodalView: orientation => ({
     margin: 20,
-    // justifyContent: 'center',
-    // alignItems: 'center',
     backgroundColor: Colors.white,
-    // height: '20%',
     height:
       orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 38) / 100 : '19%',
     width: ChangePswdModal.WIDTH,

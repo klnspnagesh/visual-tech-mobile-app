@@ -1,6 +1,5 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {UpdateTransactionInUUID} from '../../services/uuidOperations';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
@@ -33,17 +32,9 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
               created_by: userId,
               modified_by: 0,
             };
-            // await insertTransactionFun(
-            //   'work_order_equipment',
-            //   'add',
-            //   wequipmentdata.equipment_id,
-            //   network ? true : false,
-            //   wequipmentdata.equipment_id,
-            //   JSON.stringify(wequipmentdata),
-            // );
           }
         },
-        (_err, error) => console.error('Error inserting data: ', error.message),
+        (_err, error) => {},
       );
     });
   } catch (error) {
@@ -63,12 +54,11 @@ export const updateWorkorderEquipment = async (item, transID) => {
           if (results.rowsAffected > 0) {
           }
         },
-        (_err, error) => console.error('Error inserting data: ', error.message),
+        (_err, error) =>{},
       );
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-    console.error('Error in updateWorkorderEquipment:', error);
     throw error; // Rethrow the error to propagate it upwards
   }
 };
@@ -326,14 +316,7 @@ export const updateEquipment = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
+
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -420,14 +403,6 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],
@@ -514,14 +489,6 @@ export const updateEquipmentAfterSyncEdit = async item => {
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-              // await insertTransactionFun(
-              //   'equipment',
-              //   'update',
-              //   item.equipment_id,
-              //   network ? true : false,
-              //   item.equipment_id,
-              //   JSON.stringify(item),
-              // );
               ttx.executeSql(
                 'SELECT * FROM equipment WHERE equipment_id = ?',
                 [item.equipment_id],

@@ -33,7 +33,7 @@ const ColorPickerModal = ({
   navigation,
   onColorChange,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const colorPickerRef = React.useRef(null);
   let orientation = HandleModeChange();

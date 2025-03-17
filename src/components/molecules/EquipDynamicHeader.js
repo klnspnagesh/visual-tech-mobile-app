@@ -1,6 +1,5 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {
-  // SafeAreaView,
   View,
   Text,
   TouchableOpacity,
@@ -16,7 +15,6 @@ import {
   FontWeight,
   SearchDimensions,
   JustifyContentProps,
-  AttachmentDimensions,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -27,12 +25,8 @@ import {
   DocumentPickerTabs,
   Status,
   TOP_TABS_NAVIGATION,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
   WORK_FLOW,
   equipement_type,
-  equipmentHeader_values,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -46,7 +40,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import db from '../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -168,7 +161,6 @@ const EquipDynamicHeader = ({
         sono: params?.sono,
         jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
         custNo: params?.custNo ? params?.custNo : params?.custnum,
-        // custNo: params?.custNo,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
           ? params?.customerName
@@ -191,7 +183,6 @@ const EquipDynamicHeader = ({
         await cameraRef.current.startRecording({
           flash: 'off',
           onRecordingError: error => {
-            console.error('Recording failed!', error);
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -200,7 +191,6 @@ const EquipDynamicHeader = ({
           },
         });
       } catch (error) {
-        console.error('Failed to start recording!', error);
         setRecVideo(false);
       }
     }
@@ -226,7 +216,6 @@ const EquipDynamicHeader = ({
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -237,9 +226,7 @@ const EquipDynamicHeader = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -250,57 +237,9 @@ const EquipDynamicHeader = ({
         setRecVideo(false);
         setvideoModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to stop recording!', error);
-      }
+      } catch (error) {}
     }
   };
-
-  // const handleBackButton = () => {
-  //   const params = route?.route ? route?.route?.params : route?.params;
-
-  //   if (params?.pageName) {
-  //     if (params?.pageName === 'workorder') {
-  //       saveFlagForTabRender(true);
-  //       SubNavigation({
-  //         to: TOP_TABS_NAVIGATION,
-  //         screen: Strings.DETAILS,
-  //         params: {
-  //           sono: route?.params?.route?.params?.sono,
-  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
-  //           custNo: route?.params?.route?.params?.custNo,
-  //           customerName: route?.params?.route?.params?.customerName,
-  //           customerDesc: route?.params?.route?.params?.customerDesc,
-  //           jobStatus: route?.params?.route?.params?.jobStatus,
-  //           // cookies: params?.cookies,
-  //           // attachment: route?.params?.custItem?.attachments,
-  //           // woObject: route?.params?.custItem,
-  //         },
-  //         navigation: navigation,
-  //       });
-  //     } else if (route?.params?.pageName === 'workflows') {
-  //       saveFlagForTabRender(true);
-  //       SubNavigation({
-  //         to: TOP_TABS_NAVIGATION,
-  //         params: {
-  //           sono: route?.params?.route?.params?.sono,
-  //           interfacenumber: route?.params?.route?.params?.interfacenumber,
-  //           custNo: route?.params?.route?.params?.custNo,
-  //           customerName: route?.params?.route?.params?.customerName,
-  //           customerDesc: route?.params?.route?.params?.customerDesc,
-  //           jobStatus: route?.params?.route?.params?.jobStatus,
-  //           screen: WORK_FLOW,
-  //           // cookies: params?.cookies,
-  //           // attachment: route?.params?.custItem?.attachments,
-  //           // woObject: route?.params?.custItem,
-  //         },
-  //         navigation: navigation,
-  //       });
-  //     }
-  //   } else {
-  //     navigation.goBack();
-  //   }
-  // };
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
@@ -318,28 +257,10 @@ const EquipDynamicHeader = ({
             customerName: route?.params?.route?.params?.customerName,
             customerDesc: route?.params?.route?.params?.customerDesc,
             jobStatus: route?.params?.route?.params?.jobStatus,
-            // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
             woObject: route?.params?.custItem,
           },
           navigation: navigation,
         });
-        // SubNavigation({
-        //   to: TOP_TABS_NAVIGATION,
-        //   screen: Strings.DETAILS,
-        //   params: {
-        //     sono: route?.params?.route?.params?.sono,
-        //     interfacenumber: route?.params?.route?.params?.interfacenumber,
-        //     custNo: route?.params?.route?.params?.custNo,
-        //     customerName: route?.params?.route?.params?.customerName,
-        //     customerDesc: route?.params?.route?.params?.customerDesc,
-        //     jobStatus: route?.params?.route?.params?.jobStatus,
-        //     // cookies: params?.cookies,
-        //     // attachment: route?.params?.custItem?.attachments,
-        //     // woObject: route?.params?.custItem,
-        //   },
-        //   navigation: navigation,
-        // });
       } else if (route?.params?.pageName === 'workflows') {
         saveFlagForTabRender(true);
         SubNavigation({
@@ -352,9 +273,6 @@ const EquipDynamicHeader = ({
             customerDesc: route?.params?.route?.params?.customerDesc,
             jobStatus: route?.params?.route?.params?.jobStatus,
             screen: WORK_FLOW,
-            // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
-            // woObject: route?.params?.custItem,
           },
           navigation: navigation,
         });
@@ -379,44 +297,7 @@ const EquipDynamicHeader = ({
             ? params?.route?.custName
             : route?.params?.route?.params?.customerName,
           pageName: 'Customer',
-          // setCustName(route?.Customer?.name),
-          //    setCustDesc(route?.Customer?.description)
-          //    setcustPhone(route?.Customer?.phone)
-          //   setLatitude(route?.Customer?.latitude || '38.8951')
-          //    setLongitude(route?.Customer?.longitude || '-77.0364')
-          // params: {
-          //   ...props,
-          // },
         });
-        // navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-        //   screen: Strings.TITLECUSTEQUIPMENTS,
-        //   custItem: params?.route?.custItem
-        //     ? params?.route?.custItem
-        //     : route?.params?.route?.params?.custNo,
-        //   wonum: params?.route?.wonum
-        //     ? params?.route?.wonum
-        //     : route?.params?.route?.params?.sono,
-        //   status: params?.route?.status
-        //     ? params?.route?.status
-        //     : route?.params?.route?.params?.jobStatus,
-        //   interfacenumber: params?.route?.interfacenumber
-        //     ? params?.route?.interfacenumber
-        //     : route?.params?.route?.params?.interfacenumber,
-        //   custName: params?.route?.custName
-        //     ? params?.route?.custName
-        //     : route?.params?.route?.params?.customerName,
-        //   pageName: 'Customer',
-
-        //   // setCustName(route?.Customer?.name),
-        //   //    setCustDesc(route?.Customer?.description)
-        //   //    setcustPhone(route?.Customer?.phone)
-        //   //   setLatitude(route?.Customer?.latitude || '38.8951')
-        //   //    setLongitude(route?.Customer?.longitude || '-77.0364')
-        //   // params: {
-        //   //   ...props,
-        //   // },
-        // }
-        // );
       } else {
         navigation.goBack();
       }
@@ -455,30 +336,15 @@ const EquipDynamicHeader = ({
     };
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
-    // handleWorkFlowHeaderModal();
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
     await PostAttachMediaAsync(inpObj);
   };
 
   const handlenoteImageFun = async (
     img,
-    // item,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    // const res = await getWorkOrderAttachments(route.sono);
-    // // item?.attachment_list?.push(img);
-    // setWorkOrderAttachments(item?.attachment_list);
-    // item.resallowAttachment = true;
-    // setContentState(true);
-
     executeInBackground(
       {},
       img,
@@ -486,8 +352,6 @@ const EquipDynamicHeader = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
-    // setcameraModalVisible(false);
   };
 
   const executeInBackground = async (
@@ -500,36 +364,11 @@ const EquipDynamicHeader = ({
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
-      // handleWorkFlowHeaderModal();
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
-      // let localAttachFun = await insertattachmentlistFn(
-      //   {},
-      //   inpObj,
-      //   localfileattachmentscompressed,
-      //   localfileattachmentsoriginal,
-      //   conpanyId,
-      // );
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      // if (checkStepRules(item)) {
-      //   updateStepComplete(item?.workorder_step_id, false);
-      //   item.step_complete = 1;
-      // }
-
       if (res.success) {
-        // setcameraModalVisible(false);
-        // setvideoModalVisible(false);
-        // handleWorkFlowHeaderModal();
-
-        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-        // const base64forpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.path_url,
-        // );
-        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.original_path_url,
-        // );
-
         return true;
       } else {
         return false;
@@ -558,17 +397,12 @@ const EquipDynamicHeader = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
 
@@ -583,10 +417,8 @@ const EquipDynamicHeader = ({
 
     const inpObj = {
       file_type: imageObj.fileType,
-      // filename: uuid_id + '_' + imageObj.fileName,
       filename: route?.params?.equipmentId + '_' + imageObj.fileName,
       content: imageObj.base64,
-      // work_order_id: route?.params?.id,
       work_order_id: route?.params?.sono,
       reference_id: route?.params?.equipmentId,
       reference_type: notesTagsTypes.equipment,
@@ -616,7 +448,6 @@ const EquipDynamicHeader = ({
 
     handlenoteImageFun(
       attachmentData,
-      // item,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
       conpanyId,
@@ -632,20 +463,54 @@ const EquipDynamicHeader = ({
   };
 
   return (
-    <View style={{width: '100%'}}>
-      {console.log(
-        cameraModalVisible,
-        'cameraModalVisible',
-        selectedDocPickerModalVisible,
-      )}
-      <View style={styles.threeViews(orientation)}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity onPress={handleBackButton}>
-            <Image
-              source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backButtonIcon(iconSize)}
-            />
-          </TouchableOpacity>
+    <SafeAreaView style={{width: '100%'}}>
+      <View style={{width: '100%'}}>
+        <View style={styles.threeViews(orientation)}>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity onPress={handleBackButton}>
+              <Image
+                source={require('../../assets/Images/BackArrow.png')}
+                style={styles.backButtonIcon(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.titleView}>
+            <Text style={styles.titleColor(fontSize)}>
+              {route?.params?.equipmentName
+                ? route?.params?.equipmentName
+                : 'Equipment'}
+            </Text>
+          </View>
+
+          <View style={styles.cameraIcon}>
+            <View>
+              {route?.params?.status !== 'Completed' && scrName && (
+                <TouchableOpacity
+                  onPress={handleCreateButton}
+                  style={styles.rightIcon}>
+                  <Image
+                    source={require('../../assets/Images/EditIcon.png')}
+                    style={styles.editIconStyle(iconSize)}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+            <View>
+              {libraryProp && (
+                <TouchableOpacity onPress={handleAttachModal}>
+                  <Image
+                    source={require('../../assets/Images/image_add_overlay.png')}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      resizeMode: 'contain',
+                    }}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
         </View>
 
         <View style={styles.titleView}>
@@ -656,35 +521,32 @@ const EquipDynamicHeader = ({
           </Text>
         </View>
 
-        <View style={styles.cameraIcon}>
-          <View>
-            {route?.params?.status !== 'Completed' && scrName && (
-              <TouchableOpacity
-                onPress={handleCreateButton}
-                style={styles.rightIcon}>
-                <Image
-                  source={require('../../assets/Images/EditIcon.png')}
-                  style={styles.editIconStyle(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
-          <View>
-            {libraryProp && (
-              <TouchableOpacity onPress={handleAttachModal}>
-                {/* <Text>hiii</Text> */}
-                <Image
-                  source={require('../../assets/Images/image_add_overlay.png')}
-                  style={{
-                    width: 20,
-                    height: 20,
-                    resizeMode: 'contain',
-                  }}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
+        <View style={[styles.bottomLine]} />
+        <WorkFlowHeaderModal
+          handleWorkFlowHeaderModal={() =>
+            setWorkFlowsHeaderModalVisable(false)
+          }
+          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+        />
+        <DetailHeaderModal
+          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+          isFocused={isFocused}
+        />
+        <WorkFlowFilterModal
+          modalVisible={filterHeaderModalVisable}
+          handleModal={() => setFilterHeaderModalVisable(false)}
+          navigation={navigation}
+        />
+        <LibraryFilterModal
+          ModalVisible={() => setLibraryHeaderModalVisable(false)}
+          handleModal={libraryHeaderModalVisable}
+          navigation={navigation}
+        />
       </View>
 
       <View style={styles.eqinfoDetails}>
@@ -769,7 +631,7 @@ const EquipDynamicHeader = ({
           cameraFlip={cameraSwitch}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 export default EquipDynamicHeader;
@@ -815,7 +677,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-    // width: (WINDOWWIDTH * 60) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
@@ -826,19 +687,12 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   threeViews: orientation => ({
-    // height:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWWIDTH * 70) / 100
-    //     : (WINDOWHEIGHT * 80) / 100,
     width: '100%',
 
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // alignItems: 'center',
-    // alignSelf: 'center',
     paddingHorizontal: 5,
     marginTop: 1,
-    // backgroundColor: 'red',
   }),
   filterMain: {
     marginTop: 2,

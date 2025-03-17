@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Alert, Platform, SafeAreaView} from 'react-native';
+import {Platform, SafeAreaView} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -29,13 +29,11 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
-
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -47,8 +45,6 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
-
-// import {firebase} from '@react-native-firebase/messaging';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
@@ -83,14 +79,7 @@ const Workorder = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM Transactions',
-          // 'SELECT * FROM work_order',
-          // 'SELECT * FROM work_order_workflow',
           'SELECT * FROM work_order_workflow_step',
-          // 'SELECT * FROM note',
-          // 'SELECT * FROM equipment',
-          // 'SELECT * FROM recent_view',
-          // 'SELECT * FROM attachment',
           [],
           (_, {rows}) => {
             const data = rows.raw();
@@ -107,25 +96,6 @@ const Workorder = ({navigation, route}) => {
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
-
-  // const searchFilterFunction = text => {
-  //   const lowercaseText = text.toLowerCase();
-  //   const searchResults = text
-  //     ? [...woListforFilter?.WorkOrderList].filter(
-  //         item =>
-  //           item?.interfacenumber
-  //             ?.toString()
-  //             .toLowerCase()
-  //             .includes(lowercaseText) ||
-  //           item?.description?.toLowerCase().includes(lowercaseText) ||
-  //           item?.tags?.some(tag =>
-  //             tag.name?.toLowerCase().includes(lowercaseText),
-  //           ),
-  //       )
-  //     : woListforFilter.WorkOrderList;
-  //   setWorkOrderList(searchResults);
-  //   setSearch(text);
-  // };
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -154,7 +124,6 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     const currentVersion = DeviceInfo.getVersion(); // Get current app version
-    console.log(currentVersion, 'currentVersion');
     setLoading(true);
 
     filterWorkOrdersByDateRange();
@@ -180,7 +149,7 @@ const Workorder = ({navigation, route}) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
-
+    console.log(res?.data, 'aksfjiowuvna');
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
@@ -220,9 +189,7 @@ const Workorder = ({navigation, route}) => {
       };
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
-    } catch (error) {
-      console.error('Error fetching and storing device details:', error);
-    }
+    } catch (error) {}
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
@@ -234,17 +201,14 @@ const Workorder = ({navigation, route}) => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        // const parseData = JSON.parse(res);
-        // const item = parseData;
         let workorder = [];
+        console.log(res?.data, 'wiofjlskdjsigjsc');
         res?.data.map(async workOrder => {
-          workorder.push(workOrder?.id);
+          workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
         });
-
         setWorkOrderList(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
-        // await fetchAndStoreDeviceDetails(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const Wores = await fetchWoList(techId);
@@ -261,41 +225,17 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  // const originalWoDownLoadAttachments = async inputList => {
-  //   for (const input of inputList) {
-  //     try {
-  //       // const attachments = await downloadAttachmentsAsync(input);
-  //       // const conpanyId = await getUserFromStorageAsync('companyId');
-
-  //       for (const attachment of attachments) {
-  //         for (const operation of attachment) {
-  //           const localfileattachmentsthumbnail =
-  //             await storeLocalDeviceAttachments(
-  //               operation.filename,
-  //               operation.thumbnail_content,
-  //             );
-  //           const localfileattachmentsoriginal =
-  //             await storeLocalDeviceAttachments(
-  //               'original_' + operation.filename,
-  //               operation.content,
-  //             );
-
-  //           const attachmentsUpload = await insertAttachment(
-  //             operation,
-  //             localfileattachmentsthumbnail,
-  //             localfileattachmentsoriginal,
-  //           );
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.error(
-  //         'downloadAttachmentsAsync::res',
-  //         'Error downloading attachment:',
-  //         error,
-  //       );
-  //     }
-  //   }
-  // };
+  const originalWoDownLoadAttachments = async inputList => {
+    for (const input of inputList) {
+      try {
+        const attachmentsUpload = await insertAttachment(
+          operation,
+          localfileattachmentsthumbnail,
+          localfileattachmentsoriginal,
+        );
+      } catch (error) {}
+    }
+  };
 
   const getUTCDate = () => {
     const now = new Date();
@@ -322,13 +262,11 @@ const Workorder = ({navigation, route}) => {
               resolve(workOrderIds); // Resolving the workorder_ids array
             },
             (tx, error) => {
-              console.error('Error executing SQL:', error);
               reject(error); // Rejecting if there's an error
             },
           );
         });
       } catch (error) {
-        console.error('Error fetching data from database:', error);
         reject(error); // Rejecting if there's an exception
       }
     });
@@ -339,7 +277,6 @@ const Workorder = ({navigation, route}) => {
     try {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
       isFirstLoad.current = true;
-      // const res = await initialworkorderListAsync();
       const res = await getUpdatedWorkOrdersData();
       await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -366,11 +303,6 @@ const Workorder = ({navigation, route}) => {
         isFocused={isFocused}
         woListLenth={workOrderList?.length}
       />
-      {/* <Filters
-        handleWOnumberfilter={handleWOFilter}
-        handleWODatefilter={hideDatePicker}
-        handleStatusFilter={hadleStatus}
-      /> */}
       <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
@@ -384,7 +316,6 @@ const Workorder = ({navigation, route}) => {
         isIconVisible={true}
       />
       {!loading || !isFirstLoad.current ? (
-        // {!loading ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}

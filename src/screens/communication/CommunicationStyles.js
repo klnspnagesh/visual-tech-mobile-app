@@ -13,8 +13,6 @@ export const CommunicationsStyles = StyleSheet.create({
     flexDirection: 'row',
     alignSelf: 'center',
     justifyContent: 'space-between',
-    // alignItems: 'center',
-    // backgroundColor: 'red',
   },
   noCovStyle: fontSize => ({
     flex: 1,

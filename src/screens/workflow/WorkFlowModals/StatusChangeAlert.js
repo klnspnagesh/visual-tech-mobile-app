@@ -8,14 +8,11 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconNames,
-  IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
@@ -23,17 +20,13 @@ import {
 } from '../../../utils/Values';
 import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
-import {updateAllStepCompleteAsOne} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {StatusChangeAlertStyles} from '../../workorder/modals/customermodal/StatusChangeAlertStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 const Close = '../../../assets/Images/CloseOverlay.png';
 import {useNavigation} from '@react-navigation/native';
 import {
-  getUserFromStorageAsync,
-  removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const StatusChangeAlert = ({...props}) => {

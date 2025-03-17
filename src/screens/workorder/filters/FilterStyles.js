@@ -34,8 +34,6 @@ export const FilterStyles = StyleSheet.create({
   txtStyle: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // paddingLeft: 3,
-    // paddingRight: 8,
     letterSpacing: 0.2,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),

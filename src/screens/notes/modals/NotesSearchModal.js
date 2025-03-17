@@ -78,26 +78,6 @@ const NotesSearchModal = ({
                     borderBottomColor={Colors.shadowColor}
                   />
                 </View>
-                {/* <ScrollView contentContainerStyle={styles.scrollViewContent}>
-                <ScrollView style={styles.contentScrollView}>
-                  <View style={styles.contentheadertext2}>
-                    <FlatList
-                      data={noteList?.sort((a, b) => b.id - a.id)}
-                      extraData={noteList}
-                      keyExtractor={item => item.id}
-                      initialNumToRender={noteList?.length}
-                      renderItem={({item}) => (
-                        <NotesItem
-                          item={item}
-                          params={params}
-                          lock={true}
-                          refresh={isFocused}
-                        />
-                      )}
-                    />
-                  </View>
-                </ScrollView>
-                </ScrollView> */}
                 <View style={NoteDelete2Styles.buttonsMainView5}>
                   <TouchableOpacity>
                     <View style={NoteDelete2Styles.button2View5}>

@@ -8,7 +8,6 @@ import {
   Image,
   Text,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -20,7 +19,6 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
-  AttachmentDimensions,
   increaseIconSize,
   increaseFontSize,
   FontsValues,
@@ -28,7 +26,6 @@ import {
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
@@ -40,7 +37,6 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {
-  Status,
   Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -88,7 +84,6 @@ const WoStatusUpdateModal2 = ({
       setSelectedStatus(updatedStatus.status);
       setPrvStatus(updatedStatus.status);
     } else {
-      console.error('Status not found!');
     }
     let res = null;
 
@@ -102,9 +97,6 @@ const WoStatusUpdateModal2 = ({
           'EventListener for work order status change',
           newstatus,
         );
-        // res = await wostatusasync(params?.sono, newstatus);
-
-        // updateOfflineStatus(params?.sono, newstatus);
       } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
         if (internetConnection) {
           await updateOfflineStatus(params?.sono, newstatus);
@@ -150,8 +142,6 @@ const WoStatusUpdateModal2 = ({
 
         setallStatus(data);
       } catch (err) {
-        console.error('Failed to fetch statuses:', err);
-        // setError(err);
       }
     };
 
@@ -197,12 +187,6 @@ const WoStatusUpdateModal2 = ({
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
 
                 <View
@@ -222,7 +206,6 @@ const WoStatusUpdateModal2 = ({
                         }}
                         onPress={() => handleStatusChange(item?.status)}>
                         <Icon
-                          // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                           name={
                             selectedStatus === item.status
                               ? 'ellipse'
@@ -236,17 +219,6 @@ const WoStatusUpdateModal2 = ({
                       </TouchableOpacity>
                     </View>
                   ))}
-                  {/* {allStatus?.map(item => (
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>{item.status}</Text>
-                    </View>
-                  ))} */}
                 </View>
 
                 <View style={styles.changeStautsTopView}>
@@ -263,7 +235,6 @@ const WoStatusUpdateModal2 = ({
                                 iconSize,
                               )}
                               style={styles.closebtn}
-                              // color={Colors.gray4}
                             />
                           </View>
                         </View>
@@ -325,15 +296,10 @@ export default WoStatusUpdateModal2;
 const styles = StyleSheet.create({
   statusView: {
     marginLeft: 40,
-    // marginTop: 5,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // marginRight: 60,
   },
   filterMainimg: {
     marginTop: 2,
     marginRight: 20,
-    // resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 30,
     height: 30,
   },
@@ -361,7 +327,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
-    // paddingEnd: 80,
   }),
   cancelView: {
     backgroundColor: Colors.bgColor,
@@ -375,8 +340,6 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    // padding: 8,
-    // flex: 1,
     marginTop: 5,
     paddingHorizontal: 10,
   },
@@ -386,12 +349,10 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingBottom: 10,
-    // width: (WINDOWWIDTH * 90) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // margin: 25,
     borderRadius: 5,
   }),
   closebtn: {
@@ -434,7 +395,6 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
-    // flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },

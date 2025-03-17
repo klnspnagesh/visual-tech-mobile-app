@@ -15,7 +15,6 @@ import {
   CAMERAPERMISSIONERROR,
   CAMERAPERMISSIONS,
   CAMERAUNAVAIL,
-  CHANNEL_SOUND,
   CHATSCREEN,
   COPYTO,
   ChatScreen_Values,
@@ -91,7 +90,6 @@ const ChatScreen = ({route, navigation}) => {
             deviceWithTechnician;
         }
       });
-      console.info(lastDeviceDetailsByTechnician, 'kfksdjflksjdklf');
       const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
       const client = TwilioClient(Ttoken);
       const conversation = await client.getConversationBySid(chatId);
@@ -172,7 +170,6 @@ const ChatScreen = ({route, navigation}) => {
         };
         const res = await pushnotifcationasync(body);
         if (res?.error) {
-          // conversationId.sendMessage(message);
           Alert.alert(res?.error?.message);
           setMessage('');
           setMsgLoading(false);
@@ -184,7 +181,6 @@ const ChatScreen = ({route, navigation}) => {
           }
         }
       } catch (err) {
-        // conversationId.sendMessage(message);
         setMessage('');
         setMsgLoading(false);
       }

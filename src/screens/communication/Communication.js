@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Image, SafeAreaView, Text, View} from 'react-native';
+import {SafeAreaView, Text, View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {
   FontsFamily,
@@ -15,28 +15,24 @@ import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import Loader from '../../utils/Loader';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import CommunicationFilters from './filters/CommunicationFilters';
 import CommunicationTypeModal from './modals/CommunicationTypeModal/CommunicationTypeModal';
 import CommunicationStatusModal from './modals/CommunicationStatusModal/CommunicationStatusModal';
 import CommunicationList from './CommunicationList/CommunicationList';
 import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
-import CustomText from '../../components/atoms/CustomText';
 import {openComposer} from 'react-native-email-link';
 import {
   EMAIL,
   PASSWORD,
   FilterDate,
   TWILIO_TOKEN,
-  NO_CONVERSATIONS,
   FilterDate2,
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
   ADDTECHNICIAN,
   CALL_TYPE,
-  CHAT_TYPE,
   ComType,
   NBPRESSED,
   SET,
@@ -46,16 +42,10 @@ import {
   Communications_Values,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
-// import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
-
-const CHAT_ICON = require('../../assets/Images/add_chat.png');
-const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
-const CALL_ICON = require('../../assets/Images/Call_FAB.png');
-const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -291,11 +281,6 @@ const Communication = ({route, navigation}) => {
         data={route?.params?.data}
         isFocused={isFocused}
       />
-      {/* <CommunicationFilters
-        handleCTypefilter={handleCTypeFilter}
-        handleCDatefilter={handleCDatefilter}
-        handleCStatusFilter={handleCStatusFilter}
-      /> */}
       <Search
         value={search}
         placeholder={Strings.SEARCH}
@@ -319,10 +304,6 @@ const Communication = ({route, navigation}) => {
               token={token}
             />
           ) : (
-            // <CustomText
-            //   txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
-            //   text={NO_CONVERSATIONS}
-            // />
             <View
               style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
               <Text>No Conversations</Text>
@@ -332,71 +313,6 @@ const Communication = ({route, navigation}) => {
       ) : (
         <Loader />
       )}
-      {/* <ActionButton
-        buttonColor={Colors.FAB_BTNCOLOR}
-        useNativeFeedback={true}
-        fixNativeFeedbackRadius={true}
-        size={Communications_Values.size40}
-        renderIcon={active =>
-          !active ? (
-            <Image
-              source={FAB_OPEN_ICON}
-              style={[
-                CommunicationsStyles.actionButtonIcon(iconSize),
-                {transform: [{rotate: '45deg'}]},
-              ]}
-            />
-          ) : (
-            <Image
-              source={FAB_OPEN_ICON}
-              style={[
-                CommunicationsStyles.actionButtonIcon(iconSize),
-                {transform: [{rotate: '45deg'}]},
-              ]}
-            />
-          )
-        }>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={shareContent}
-          // onPress={() =>
-          //   SubNavigation({
-          //     to: ADDEMAIL,
-          //     params: '',
-          //     navigation: navigation,
-          //   })
-          // }
-          size={30}>
-          <Image
-            source={EMAIL_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={callConfirmationFun}
-          size={Communications_Values.size30}>
-          <Image
-            source={CALL_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-        <ActionButton.Item
-          buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDTECHNICIAN,
-              params: {type: CHAT_TYPE, sono: sono},
-              navigation: navigation,
-            })
-          }
-          size={Communications_Values.size30}>
-          <Image
-            source={CHAT_ICON}
-            style={CommunicationsStyles.actionButtonIcon(iconSize)}
-          />
-        </ActionButton.Item>
-      </ActionButton> */}
       {isDatePickerVisible && (
         <DateTimePicker
           value={selectedDate}

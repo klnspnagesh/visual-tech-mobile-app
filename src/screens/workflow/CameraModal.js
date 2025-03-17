@@ -1,11 +1,10 @@
-import React, {useState, useRef, useEffect} from 'react';
+import React, {useState, useRef} from 'react';
 import {
   View,
   Modal,
   TouchableOpacity,
   Text,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import {
   Camera,
@@ -49,9 +48,6 @@ const CameraModal = ({
     if (cameraRef.current) {
       try {
         setLoading(true); // Show loader
-        // const photo = await cameraRef.current.takePhoto({
-        //   quality: 0.5,
-        // });
 
         const photo = await cameraRef.current.takePhoto({
           flash: 'off',
@@ -61,7 +57,6 @@ const CameraModal = ({
 
         await takePicture(photo);
       } catch (error) {
-        console.error('Failed to take photo!', error);
       } finally {
         setLoading(false); // Hide loader
       }

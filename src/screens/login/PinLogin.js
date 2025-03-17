@@ -2,16 +2,14 @@ import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
-  Alert,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
   ScrollView,
   BackHandler,
 } from 'react-native';
-import {CodeField, Cursor} from 'react-native-confirmation-code-field';
+import {CodeField} from 'react-native-confirmation-code-field';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {StackActions, useIsFocused} from '@react-navigation/native';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   getUserFromStorageAsync,
@@ -22,7 +20,7 @@ import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 
 const PinLogin = ({navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
   const [isPinSet, setIsPinSet] = useState(false); // To check if PIN is already set
@@ -52,19 +50,6 @@ const PinLogin = ({navigation}) => {
     };
     getUserId();
   }, []);
-
-  // useEffect(() => {
-  //   const handleOrientationChange = () => {
-  //     setIsLandscape(
-  //       Dimensions.get('window').width > Dimensions.get('window').height,
-  //     );
-  //   };
-
-  //   Dimensions.addEventListener('change', handleOrientationChange);
-  //   return () => {
-  //     Dimensions.removeEventListener('change', handleOrientationChange);
-  //   };
-  // }, []);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -97,11 +82,6 @@ const PinLogin = ({navigation}) => {
     return () => backHandler.remove();
   }, []);
 
-  //   return (
-  //     // Your JSX here
-  //   );
-  // };
-
   // Handle PIN entry and verification
   useEffect(() => {
     const handlePinVerification = async () => {
@@ -120,9 +100,7 @@ const PinLogin = ({navigation}) => {
             setIsVerified(true); // Mark as verified
             try {
               await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
-            } catch (error) {
-              console.error('Error saving Pin to local storage:', error);
-            }
+            } catch (error) {}
             SubNavigation({
               to: 'Homepage',
               params: storedUser,
@@ -178,7 +156,6 @@ const PinLogin = ({navigation}) => {
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
-              // marginBottom: 10,
             }}>
             {row.map(num => (
               <TouchableOpacity
@@ -224,14 +201,8 @@ const PinLogin = ({navigation}) => {
 
         {/* Pin-related UI below */}
         <View style={{marginTop: 5}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>
-            {errText}
-            {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
-          </Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-            {suberrText}
-            {/* {isPinSet ? 'Verify your new passcode' : 'Enter new passcode'} */}
-          </Text>
+          <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+          <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
           <CodeField
             value={value}
             onChangeText={setValue}
@@ -259,10 +230,6 @@ const PinLogin = ({navigation}) => {
           />
 
           {renderCustomNumberPad()}
-
-          {/* {isVerified && (
-            <Text style={styles.successMessage}>PIN Verified!</Text>
-          )} */}
 
           {/* Delete button at the bottom right */}
         </View>
@@ -380,7 +347,6 @@ const styles = StyleSheet.create({
   newPinMessage: {
     position: 'absolute',
     bottom: 20,
-    // left: 20,
     backgroundColor: '#4CAF50',
     padding: 10,
     borderRadius: 5,

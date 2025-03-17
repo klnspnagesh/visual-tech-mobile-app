@@ -20,9 +20,7 @@ export const ErrorMsgModalStyles = StyleSheet.create({
   },
   fisrtView: {flexDirection: 'row'},
   modalView: {
-    // margin: 20,
     backgroundColor: Colors.white,
-    // marginTop: 10,
     shadowColor: Colors.shadow,
     height: 'auto',
     width: 'auto',
@@ -33,7 +31,6 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     },
     shadowOpacity: 0.25,
     shadowRadius: 4,
-    // elevation: 5,
     borderRadius: 2,
   },
   ImageGalleryView: {

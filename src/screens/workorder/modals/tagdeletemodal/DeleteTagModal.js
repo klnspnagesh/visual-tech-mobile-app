@@ -12,7 +12,6 @@ import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModa
 import {deleteTagAsync, deleteTagOffline} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
-// import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -26,22 +25,8 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
-  // const DeleteTag = async () => {
-  //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-  //   const res = await deleteTagAsync(tagId);
-  //   if (res.success === true) {
-  //     // await onHandleTagDeletePush(tagId);
-  //     await tagupdate(tagname);
-  //     await deleteTagByIdLocal(tagId);
-  //     await handleDeleteTagModal();
-  //   } else {
-  //     handleDeleteTagModal();
-  //     tagupdate(tagname);
-  //     deleteTagByIdLocal(tagId);
-  //   }
-  // };
   const DeleteTag = async () => {
     const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
     const uuidNo = await generateUuidGlobal();
@@ -81,21 +66,6 @@ const DeleteTagModal = ({
       });
     });
   };
-  //  const {fontSize, iconSize} = useFontSize();
-  // const DeleteTag = async () => {
-  //   const tagId = tagname?.id ? tagname?.id : tagname?.tag_id;
-  //   const res = await deleteTagAsync(tagId);
-  //   if (res.success && action === 'workflow') {
-  //     await handleDeleteTagModal();
-  //     await onHandleTagDeletePush(tagId);
-  //     await tagupdate(tagname);
-  //     await deleteTagByIdLocal(tagId);
-  //   } else {
-  //     handleDeleteTagModal();
-  //     tagupdate(tagname);
-  //     deleteTagByIdLocal(tagId);
-  //   }
-  // };
 
   return (
     <View>

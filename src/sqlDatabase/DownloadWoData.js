@@ -21,8 +21,6 @@ const insertOrReplaceBulkObjects = async tableData => {
                   .join(', ');
                 const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
-                console.log(`Executing query for ${tableName}`);
-
                 // Prepare batch execution
                 const queries = objects.map(object => ({
                   sql: insertOrReplaceQuery,
@@ -36,14 +34,12 @@ const insertOrReplaceBulkObjects = async tableData => {
           }
         });
       } catch (error) {
-        console.error('Error in bulk insert', error.message);
       } finally {
         EventRegister.emit('LASTWORKORDER', false);
       }
     });
     return true; // Immediately return to unblock UI
   } catch (error) {
-    console.error('Bulk insert start error', error.message);
     return false;
   }
 };
@@ -57,12 +53,10 @@ const executeTransaction = callback => {
           await callback(tx); // Execute all queries in a single transaction
           resolve();
         } catch (error) {
-          console.error('Transaction error:', error.message);
           reject(error);
         }
       },
       error => {
-        console.error('Transaction failed:', error.message);
         reject(error);
       },
     );
@@ -78,7 +72,6 @@ const executeBatch = (tx, queries) => {
       });
       resolve();
     } catch (error) {
-      console.error('Batch execution error:', error.message);
       reject(error);
     }
   });

@@ -4,7 +4,6 @@ import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
 import {
@@ -19,6 +18,7 @@ import {
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
+import Environment from '../config/Environment';
 
 export const getTagsAsync = async inputObj => {
   try {
@@ -51,7 +51,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
 
     await addTransactionInUUID(inputObj, uuid);
 
-    const requestUrl = DEV_NINEPACK_URL + '/tag/addTagUuid';
+    const requestUrl = Environment.DEV_NINEPACK_URL + '/tag/addTagUuid';
     const obj = {
       device_local_db_id: 1,
       device_id: 1,

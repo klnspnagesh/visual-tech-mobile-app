@@ -29,10 +29,6 @@ export const getCustDeatils = async customer_id => {
         'SELECT * FROM customer WHERE customer_id=?',
         [customer_id],
         (_, results) => {
-          // let tagsArray = [];
-          // for (let i = 0; i < results.rows.length; i++) {
-          // tagsArray.push(results.rows.item(i));
-          // }
 
           resolve(results.rows.item(0));
         },

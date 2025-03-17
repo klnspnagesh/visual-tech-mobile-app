@@ -1,13 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
-import {Alert} from 'react-native';
 
 import {getUserFromStorageAsync} from './LocalStorage';
 import {
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
 
@@ -27,6 +21,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import Environment from '../config/Environment';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
@@ -41,7 +36,7 @@ export const createWorkOrderasync = async (
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
 
-    const requestUrl = DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
+    const requestUrl = Environment.DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
@@ -108,7 +103,7 @@ export const createWorkOrderasync = async (
           responseData?.data?.workOrderResponse != null &&
             responseData?.data?.workOrderResponse?.data?.work_order_id != null
             ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id)
-            : 0, // zero
+            : 0,
           route.params.uuid_id ? route.params.uuid_id : uuid, // Client-TransactionId
           responseData?.data ? JSON.stringify(responseData?.data) : null,
         );
@@ -154,11 +149,9 @@ export const getWoAdditionalFieldsAync = async () => {
                 ? JSON.parse(
                     //after enable this
                     AdditionalFields || [],
-                    // '[]',
                   ).map(field => ({
                     field_id: field.field_id,
                     control_type: field.control_type,
-                    // name: field.packcolumn,
                     name: field.name,
                     value: '',
                     required: field.required,
@@ -199,14 +192,11 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             const AdditionalFields = sponsorArray[0]?.customer_extra_mapping;
 
             const customerAdditionalField = JSON.parse(
-              // AdditionalFields || '[]',
               //after enable this
               AdditionalFields || '[]',
-              // '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
-              // name: field.packcolumn,
               name: field.name,
               value: field?.value || '',
               required: field.required,
@@ -269,117 +259,8 @@ export const geteqptAdditionalFieldsAync = async () => {
   }
 };
 
-// export const getWoAdditionalFieldsAync = async () => {
-// const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
-//   try {
-//     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-//     // if () {
-//     return new Promise((resolve, reject) => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-//           [sponsor_id],
-//           async (_tx, result) => {
-
-//             const sponsorArray = [];
-//             for (let i = 0; i < result.rows.length; i++) {
-//               sponsorArray.push(result.rows.item(i));
-//             }
-//             let AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
-//             let workordersAdditionalField = [];
-//             const dataArray = JSON.parse(AdditionalFields);
-//             dataArray.forEach(field => {
-//               workordersAdditionalField.push({
-//                 field_id: field.field_id,
-//                 control_type: field.control_type,
-//                 name: field.name,
-//                 value: '',
-//                 required: field.required,
-//                 order: field.order,
-//               });
-//             });
-
-//             resolve(workordersAdditionalField);
-//           },
-//           error => {
-//             reject(error);
-//           },
-//         );
-//       });
-//     });
-//     // }
-//     //  else {
-//     //   const token = await getUserFromStorageAsync(TOKEN);
-//     //   const response = await fetch(
-//     //     DEV_NINEPACK_URL + '/workorder/additional/fields',
-//     //     {
-//     //       method: APIMETHODS.GET,
-//     //       headers: {
-//     //         'Content-Type': CONTENT_TYPE,
-//     //         Accept: ACCEPT,
-//     //         Authorization: `${BEARER_VALUE} ${token}`,
-//     //       },
-//     //     },
-//     //   );
-//     //   if (!response.ok) {
-//     //     throw new Error('Failed to fetch contacts');
-//     //   }
-//     //   const resJson = await response.json();
-//     //   return resJson;
-//     // }
-//   } catch (error) {
-//     throw error;
-//   }
-// };
-
-// export const getContactList = async cusID => {
-//   try {
-//     const token = await getUserFromStorageAsync('Token');
-//     const headers = {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url = `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
-//     const response = await fetch(url, {
-//       method: 'GET',
-//       headers: headers,
-//     });
-
-//     if (!response.ok) {
-//       throw new Error('error create contact');
-//     }
-//     const responseData = await response.json();
-
-//     let res = responseData?.data.reverse();
-//     return res;
-//   } catch (error) {
-
-//     throw error;
-//   }
-// };
-
 export const getContactList = async cusID => {
-  // const network = await InternetConnectionCheck();
   try {
-    // if (network) {
-    //   const token = await getUserFromStorageAsync(TOKEN);
-    //   const response = await fetch(DEV_NINEPACK_URL + '/customer', {
-    //     method: APIMETHODS.GET,
-    //     headers: {
-    //       'Content-Type': CONTENT_TYPE,
-    //       Accept: ACCEPT,
-    //       Authorization: `${BEARER_VALUE} ${token}`,
-    //     },
-    //   });
-    //   if (!response.ok) {
-    //     throw new Error('Failed to fetch contacts');
-    //   }
-    //   const resJson = await response.json();
-    //   return resJson;
-    // } else {
-
     return new Promise(async (resolve, reject) => {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
@@ -405,7 +286,6 @@ export const getContactList = async cusID => {
 };
 
 export const getDbContactdata = async contactId => {
-  // const network = await InternetConnectionCheck();
   try {
     return new Promise(async (resolve, reject) => {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -481,7 +361,6 @@ export const getWorkOrderTech = sono => {
           resolve(data);
         },
         (_, error) => {
-          console.error('SQL Error:', error.message || error);
           reject(error);
         },
       );

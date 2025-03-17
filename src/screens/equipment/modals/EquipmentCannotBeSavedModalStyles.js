@@ -11,7 +11,7 @@ import {
   alignProps,
   ToggleSwitchPositions,
 } from '../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   mainView: {
@@ -37,28 +37,6 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 3,
   },
-  // modalViewfornewDesign: {
-  //   // margin: 20,
-  //   backgroundColor: Colors.white,
-  //   // marginTop: 10,
-  //   shadowColor: Colors.shadow,
-  //   // backgroundColor: 'red',
-  //   height:
-  //     orientation === Varaitions.LANDSCAPE
-  //       ? WINDOWWIDTH
-  //       : (WINDOWHEIGHT * 18) / 100,
-  //   width: (WINDOWWIDTH * 95) / 100,
-  //   shadowOffset: {
-  //     width: 0,
-  //     height: 2,
-  //   },
-  //   shadowOpacity: 0.25,
-  //   shadowRadius: 4,
-  //   elevation: 5,
-  //   borderRadius: 10,
-  //   paddingVertical: 10,
-  //   justifyContent: 'space-between',
-  // },
   ImageGalleryView: {
     padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
