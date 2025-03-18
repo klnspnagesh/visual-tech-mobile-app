@@ -1,10 +1,11 @@
 import {Image, Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
+import { imagequality } from '../../utils/constants';
 
 export const compressImagefun = async filepath => {
   const result = await Image.compress(filepath, {
     compressionMethod: 'manual',
-    quality: 0.1,
+    quality: imagequality.CompressQuality,
   });
 
   const base64Compressed = await RNFS.readFile(result, 'base64');
@@ -14,7 +15,7 @@ export const compressImagefun = async filepath => {
 export const originalImageCompressFun = async filepath => {
   const result = await Image.compress(filepath, {
     compressionMethod: 'manual',
-    quality: 0.3,
+    quality: imagequality.OriginalCompressQuality,
   });
 
   const base64Content_original = await RNFS.readFile(result, 'base64');

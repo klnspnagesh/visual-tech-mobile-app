@@ -20,8 +20,10 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
+import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
+  const {saveFlagForTabRender} = useTabData();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -164,7 +166,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const handleEqTypeFilter = bool => {
     bool === true ? etypeSort('asc') : etypeSort('desc');
   };
-
+  const equipmentUpdate = equipId => {
+    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+    setWorkOrderList(temp_list);
+    saveFlagForTabRender(true);
+  };
   return (
     <View style={EquipmentStyles.mainView}>
       {!dynamicHeader && (
@@ -269,6 +275,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                           customerDesc: WoData?.WorkOrderDetails?.description,
                           WoData: WoData,
                         }}
+                        equipmentUpdate={equipmentUpdate}
                       />
                     ))}
 

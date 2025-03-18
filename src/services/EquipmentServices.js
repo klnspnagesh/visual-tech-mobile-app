@@ -4,6 +4,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  DEV_NINEPACK_URL,
   TOKEN,
   equipement_type,
   manufacture_type,
@@ -28,6 +29,7 @@ import {
 
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addEquipmentFun = async (
   technician,
@@ -252,4 +254,28 @@ export const equipAdditionalFieldFun = async () => {
   } catch (error) {
     throw error;
   }
+};
+
+export const equipmentDelete = async(eqid,woid) => {
+
+  const requestUrl = DEV_NINEPACK_URL + `/equipment/delete/${eqid}?workorder_id=${woid}`;
+  const isConnected = await InternetConnectionCheck();
+
+if (isConnected) {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+
+      await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then( resJson => {console.log(resJson,'resJson')
+        })
+        .catch(_err => {});
+    }
 };

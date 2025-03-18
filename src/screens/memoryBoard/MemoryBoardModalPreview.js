@@ -284,7 +284,7 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity onPress={handleCancelButton}>
+                    <TouchableOpacity onPress={handleCancelButton} disabled={isRemoveProgress}>
                       <CustomIcon
                         imageUrl={CloseImg}
                         imageStyle={styles.closeImg(iconSize)}
@@ -317,7 +317,7 @@ const MemoryBoardModalPreview = ({
                         style={{
                           paddingLeft: 10, // Adjust the value as needed
                         }}
-                        editable={true}
+                        editable={!isRemoveProgress}
                       />
                     </View>
                   </View>
@@ -380,32 +380,32 @@ const MemoryBoardModalPreview = ({
                         ) : (
                           <TouchableOpacity
                             onPress={() => {
-                              handleCancelButton();
-                              SubNavigation({
-                                to: TOP_TABS_NAVIGATION,
-                                screen: Strings.DETAILS,
-                                params: {
-                                  sono: preview?.work_order_id
-                                    ? preview?.work_order_id
-                                    : preview.id,
-                                  interfacenumber: preview.interface_number
-                                    ? preview.interface_number
-                                    : preview?.interfacenumber,
-                                  custNo: preview.customer_id
-                                    ? preview?.customer_id
-                                    : preview?.Customer?.id,
-                                  customerName: preview.customer_name
-                                    ? preview.customer_name
-                                    : preview.Customer?.name,
-                                  customerDesc: preview?.note
-                                    ? preview?.note
-                                    : preview?.description,
-                                  jobStatus: preview?.status,
-                                },
-                                navigation: navigation,
-                              });
-
+                                handleCancelButton();
+                                SubNavigation({
+                                  to: TOP_TABS_NAVIGATION,
+                                  screen: Strings.DETAILS,
+                                  params: {
+                                    sono: preview?.work_order_id
+                                      ? preview?.work_order_id
+                                      : preview.id,
+                                    interfacenumber: preview.interface_number
+                                      ? preview.interface_number
+                                      : preview?.interfacenumber,
+                                    custNo: preview.customer_id
+                                      ? preview?.customer_id
+                                      : preview?.Customer?.id,
+                                    customerName: preview.customer_name
+                                      ? preview.customer_name
+                                      : preview.Customer?.name,
+                                    customerDesc: preview?.note
+                                      ? preview?.note
+                                      : preview?.description,
+                                    jobStatus: preview?.status,
+                                  },
+                                  navigation: navigation,
+                                });
                             }}
+                            disabled={isRemoveProgress}
                             style={styles.secondbtn}>
                             <View style={{flexDirection: 'row'}}>
                               <Image
@@ -434,7 +434,7 @@ const MemoryBoardModalPreview = ({
 
                         <TouchableOpacity
                           style={styles.firstBtn}
-                          disabled={loading}
+                          disabled={loading || isRemoveProgress}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
