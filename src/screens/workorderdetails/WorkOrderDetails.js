@@ -432,7 +432,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -483,7 +483,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const getConverstaionList = useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversationList = (await client.getSubscribedConversations()).items;
@@ -580,15 +580,22 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const checkAndUpdateData = useCallback(async () => {
     // Fetch both flags
-    // const socketFlag = await getFlagForSocketRender();
     const tabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-
     let socketFlag = false;
-
-    if (workOrderData?.length > 0 && workOrderData[0]?.objects?.length > 0) {
-      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
-      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+    if (Array.isArray(workOrderData)) {
+      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
+        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+      // Handle when workOrderData is a single object
+      if (workOrderData.objects?.length > 0) {
+        const workOrderId = Number(workOrderData.objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else {
+      console.log('Invalid workOrderData format:', workOrderData);
     }
 
     if (!WoData || tabFlag || socketFlag) {

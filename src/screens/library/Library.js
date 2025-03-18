@@ -179,7 +179,11 @@ const Library = ({route, navigation}) => {
 
     let socketFlag = false;
 
-    if (workOrderData?.length > 0 && workOrderData[0]?.objects?.length > 0) {
+    if (
+      workOrderData?.length > 0 &&
+      workOrderData[0]?.objects?.length > 0 &&
+      workOrderData[0]?.tableName === 'attachment'
+    ) {
       const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
       socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
     }
