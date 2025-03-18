@@ -91,7 +91,7 @@ const handleBIcon = (focused, tabName, iconSize) => {
 
 const BottomtabsNavigation = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
-  const [workOrderData, setWorkOrderData] = React.useState(null);
+  // const [workOrderData, setWorkOrderData] = React.useState(null);
   const [owndeviceId, setowndeviceId] = React.useState('');
   const [communicationEnable, setCommunicationenable] = useState(false);
   const getToken = useCallback(async () => {
@@ -125,7 +125,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
       if (data?.operation === 'DELETE') {
         await SocketDataDeleteFunction(data);
       } else {
-        setWorkOrderData(data);
+        // setWorkOrderData(data);
         await SocketChangesFunction(data);
       }
     });
@@ -154,17 +154,17 @@ const BottomtabsNavigation = ({navigation, route}) => {
     }
   };
 
-  useEffect(() => {
-    initializeSocket();
+  // useEffect(() => {
+  //   initializeSocket();
 
-    const unsubscribe = NetInfo.addEventListener(state => {
-      handleNetworkChange(state);
-    });
-    return () => {
-      unsubscribe(); // Stop listening for network changes
-      deleteSocketConnection(); // Cleanup the socket connection
-    };
-  }, []); // Empty dependency array to run the effect only once on mount
+  //   const unsubscribe = NetInfo.addEventListener(state => {
+  //     handleNetworkChange(state);
+  //   });
+  //   return () => {
+  //     unsubscribe(); // Stop listening for network changes
+  //     deleteSocketConnection(); // Cleanup the socket connection
+  //   };
+  // }, []); // Empty dependency array to run the effect only once on mount
 
   useEffect(() => {
     const updateCommunication = async () => {

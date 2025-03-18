@@ -47,10 +47,13 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -190,8 +193,7 @@ const Workorder = ({navigation, route}) => {
       };
 
       const devicedetails = await addDeviceDetailsfun(inpObj);
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const filterWorkOrdersByDateRange = useCallback(async () => {
@@ -230,7 +232,6 @@ const Workorder = ({navigation, route}) => {
   const originalWoDownLoadAttachments = async inputList => {
     for (const input of inputList) {
       try {
-
         for (const attachment of attachments) {
           for (const operation of attachment) {
             const localfileattachmentsthumbnail =
@@ -251,8 +252,7 @@ const Workorder = ({navigation, route}) => {
             );
           }
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -290,6 +290,25 @@ const Workorder = ({navigation, route}) => {
       }
     });
   };
+
+  useEffect(() => {
+    const {fetchFlag} = getFlagForSocketRender();
+    const fetchData = async () => {
+      if (fetchFlag) {
+        try {
+          const TechId = await getUserFromStorageAsync('TECH_ID');
+          const Wores = await fetchWoList(TechId);
+          setWorkOrderList(Wores?.WorkOrderList || []);
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
+      }
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const onRefresh = async () => {
     setisRefreshing(true);
