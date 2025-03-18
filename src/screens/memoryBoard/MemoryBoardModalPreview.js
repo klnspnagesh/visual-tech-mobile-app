@@ -287,7 +287,9 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity onPress={handleCancelButton}>
+                    <TouchableOpacity
+                      onPress={handleCancelButton}
+                      disabled={isRemoveProgress}>
                       <CustomIcon
                         imageUrl={CloseImg}
                         imageStyle={styles.closeImg(iconSize)}
@@ -320,7 +322,7 @@ const MemoryBoardModalPreview = ({
                         style={{
                           paddingLeft: 10, // Adjust the value as needed
                         }}
-                        editable={true}
+                        editable={!isRemoveProgress}
                       />
                     </View>
                   </View>
@@ -410,6 +412,7 @@ const MemoryBoardModalPreview = ({
                                 navigation: navigation,
                               });
                             }}
+                            disabled={isRemoveProgress}
                             style={styles.secondbtn}>
                             <View
                               style={{
@@ -442,7 +445,7 @@ const MemoryBoardModalPreview = ({
 
                         <TouchableOpacity
                           style={styles.firstBtn}
-                          disabled={loading}
+                          disabled={loading || isRemoveProgress}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);

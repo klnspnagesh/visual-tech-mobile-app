@@ -21,6 +21,8 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {EqptImageModal} from '../../workorder/modals/wolistimagemodal/EqptImageModal';
+import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
+import { equipmentDelete } from '../../../services/EquipmentServices';
 
 const EquipmentCard = ({
   item,
@@ -30,6 +32,7 @@ const EquipmentCard = ({
   route,
   mBoardProps,
   pageName,
+  equipmentUpdate,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
@@ -63,6 +66,8 @@ const EquipmentCard = ({
   const [eqID, setEqID] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
+  const [eqpDeleteItem, setEqpDeleteItem] = useState({});
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -192,6 +197,40 @@ const EquipmentCard = ({
   React.useEffect(() => {
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
+  const deleteEquipmentByIdLocal = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
+          [EquipmentId],
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Equipment not found'});
+            }
+          },
+          (tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
+  const HandleEqpDelModal = (delitem) => {
+    setEqpDeleteModalVisible(true);
+    setEqpDeleteItem(delitem);
+  };
+  const HandleEquipdelete = async() => {
+    try{
+      await equipmentDelete(eqpDeleteItem?.equipment_id,eqpDeleteItem?.work_order_id);
+      await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      equipmentUpdate(eqpDeleteItem?.equipment_id);
+      setEqpDeleteModalVisible(false);
+    }catch(error){
+
+    }
+  };
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
@@ -227,7 +266,12 @@ const EquipmentCard = ({
                 : null,
             },
           });
-        }}>
+        }}
+        onLongPress={()=>{
+          if(pageName !== 'Customer'){HandleEqpDelModal(item)}
+          }}
+        // }}
+      >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
@@ -408,6 +452,12 @@ const EquipmentCard = ({
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
+          />
+          <EquipmentDeleteModal
+            HandleEquipdelete={HandleEquipdelete}
+            HandleModalClose={()=>setEqpDeleteModalVisible(false)}
+            DeleteItem={eqpDeleteItem}
+            eqpDeletemodalVisible={eqpDeletemodalVisible}
           />
           <TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}

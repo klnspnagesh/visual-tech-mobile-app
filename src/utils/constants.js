@@ -732,3 +732,22 @@ export const transactionTypePriority = {
   Edit: 2,
   Delete: 3,
 };
+export const imagequality = {
+CompressQuality: 0.2,
+OriginalCompressQuality: 0.4,
+};
+
+export const workorderErrorModal = {
+  CUSTOMER: 'Customer',
+  WORKORDERNAME: 'Work Order name',
+  ADDRESS: 'Address',
+  DATE: 'Date',
+  TIME: 'Time',
+  WORKORDERTYPE: 'Work Order type',
+  STATUSTYPE: 'Status type',
+  CALLTYPE: 'Call type',
+  DESCRIPTION: 'Description',
+  REASON: 'Reason',
+  TECHNICIAN: 'Technician',
+  CONTACT: 'Contact',
+};

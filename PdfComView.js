@@ -78,7 +78,12 @@ const PdfComView = ({route, navigation}) => {
         type: [DocumentPicker.types.pdf],
       });
 
-      const config = ComPDFKit.getDefaultConfig({});
+      const config = ComPDFKit.getDefaultConfig({
+        modeConfig:{
+          initialViewMode: CPDFViewMode.ANNOTATIONS,
+          availableViewModes:[CPDFViewMode.ANNOTATIONS]
+        }
+      });
       ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
     } catch (err) {}
   };

@@ -13,9 +13,9 @@
     "start-android-dev": "cross-env MY_ENV=dev react-native run-android",
     "start-android-staging": "cross-env MY_ENV=staging react-native run-android",
     "start-android-live": "cross-env MY_ENV=production react-native run-android",
-    "release-dev": "cross-env MY_ENV=dev cd android && gradlew assembleRelease",
-    "release-staging": "cross-env MY_ENV=staging cd android && gradlew assembleRelease",
-    "release-live": "cross-env MY_ENV=production cd android && gradlew assembleRelease"
+    "release-dev": "cross-env MY_ENV=dev ./android/gradlew.bat -p android assembleRelease",
+    "release-staging": "cross-env MY_ENV=staging ./android/gradlew.bat -p android assembleRelease",
+    "release-live": "cross-env MY_ENV=production ./android/gradlew.bat -p android assembleRelease"
   },
   "dependencies": {
     "@google/generative-ai": "^0.22.0",
