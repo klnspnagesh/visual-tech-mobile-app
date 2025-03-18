@@ -736,3 +736,7 @@ export const transactionTypePriority = {
   Edit: 2,
   Delete: 3,
 };
+export const imagequality = {
+CompressQuality: 0.2,
+OriginalCompressQuality: 0.4,
+};
