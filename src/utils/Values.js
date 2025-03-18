@@ -119,6 +119,7 @@ export const IconNames = {
   MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
   SAVE: 'save',
+  DOWNLOAD: 'download',
   CHECKMARK: 'checkmark',
   STOP: 'stop',
   ELLIPSISVERTICAL: 'ellipsis-vertical',

@@ -222,9 +222,10 @@ const DetailHeaderModal = ({
       setcameraModalVisible(false);
       setvideoModalVisible(false);
       handleWorkFlowHeaderModal();
-      EventRegister.emit('EventListener for Library add', inpObj);
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+      let tempInpObj  = {...inpObj,id:res?.data?.attachment?.attachResponses?.attachment_id}
+      EventRegister.emit('EventListener for Library add', tempInpObj);
 
       if (res.success) {
         return true;

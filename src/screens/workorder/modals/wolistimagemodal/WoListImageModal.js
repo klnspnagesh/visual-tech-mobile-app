@@ -6,6 +6,10 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  PermissionsAndroid,
+  Alert,
+  Platform,
+  NativeModules,
 } from 'react-native';
 import {
   AttachmentDimensions,
@@ -33,12 +37,15 @@ import {
   MEDIA,
   TOP_TABS_NAVIGATION,
 } from '../../../../utils/constants';
+import RNFS from 'react-native-fs';
+import CameraRoll from '@react-native-camera-roll/camera-roll';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
+import { EquipmentCannotBeSavedModalStyles } from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -174,6 +181,145 @@ export const WoListImageModal = ({
 
   const progress = duration > 0 ? currentPosition / duration : 0;
 
+  const requestStoragePermission = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        if (Platform.Version >= 33) {
+          // Android 13+ (Scoped Storage)
+          const readImages = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+          );
+          const readVideos = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+          );
+
+          if (
+            readImages === PermissionsAndroid.RESULTS.GRANTED ||
+            readVideos === PermissionsAndroid.RESULTS.GRANTED
+          ) {
+            console.log('Storage Permission Granted');
+            return true;
+          } else {
+            Alert.alert(
+              'Permission Denied',
+              'This app needs permission to access media files.',
+            );
+            return false;
+          }
+        } else {
+          // Android 12 and below
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+          );
+
+          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+            console.log('Storage Permission Granted');
+            return true;
+          } else {
+            Alert.alert(
+              'Permission Required',
+              'Please grant storage access to download files.',
+            );
+            return false;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Permission Error:', error);
+      return false;
+    }
+  };
+
+  const refreshGalleryAndroid = (filePath) => {
+    const { MediaScannerConnection } = NativeModules;
+    if (MediaScannerConnection) {
+      MediaScannerConnection.scanFile(filePath, 'image/*');
+    }
+  };
+
+  const getUniqueFilePath = async (basePath, fileName) => {
+    let filePath = `${basePath}/${fileName}`;
+    let fileExists = await RNFS.exists(filePath);
+    let counter = 1;
+
+    // Generate a unique filename by appending (1), (2), etc.
+    while (fileExists) {
+      const nameWithoutExt = fileName.replace(/\.[^/.]+$/, ''); // Remove extension
+      const extension = fileName.split('.').pop(); // Get extension
+      filePath = `${basePath}/${nameWithoutExt}(${counter}).${extension}`;
+      fileExists = await RNFS.exists(filePath);
+      counter++;
+    }
+
+    return filePath;
+  };
+
+  const attachmentDownload = async () => {
+    try {
+      if (!activeObject?.original_file_path) {
+        Alert.alert('Error', 'No file to download');
+        return;
+      }
+
+      let fileUri = activeObject.original_file_path;
+
+      // Ensure correct file path format
+      if (!fileUri.startsWith('file://')) {
+        fileUri = `file://${fileUri}`;
+      }
+
+      // Check if the source file exists
+      const sourceFileExists = await RNFS.exists(fileUri);
+      if (!sourceFileExists) {
+        Alert.alert('Error', 'Source file does not exist.');
+        return;
+      }
+      const currentTime = new Date().getTime();
+      const fileExtension = fileUri.split('.').pop();
+      const fileName = activeObject.attachment_name || `downloaded_file_${currentTime}.${fileExtension}`;
+
+      const androidBasePath = `${RNFS.ExternalStorageDirectoryPath}/Download`;
+      const iosBasePath = RNFS.DocumentDirectoryPath;
+      const basePath = Platform.OS === 'android' ? androidBasePath : iosBasePath;
+
+    // Ensure directory exists
+      await RNFS.mkdir(basePath).catch({});
+
+      // Generate a unique file path to avoid overwriting
+      const downloadPath = await getUniqueFilePath(basePath, fileName);
+
+      // Request storage permission
+      const hasPermission = await requestStoragePermission();
+      if (!hasPermission) {
+        return;
+      }
+
+      try {
+        // Read the source file content
+        const fileContent = await RNFS.readFile(fileUri, 'base64'); // Read file as Base64
+        // Writing new file
+        await RNFS.writeFile(downloadPath, fileContent, 'base64'); // Write new file in Base64 format
+      } catch (writeError) {
+        Alert.alert('Error', `Failed to write file: ${writeError.message}`);
+        return;
+      }
+
+      // Verify the new file
+      if (await RNFS.exists(downloadPath)) {
+
+        if (Platform.OS === 'android') {
+          Alert.alert('Success', `File saved as ${downloadPath.split('/').pop()}`);
+        } else {
+          await CameraRoll.save(downloadPath, { type: fileExtension.includes('jpg') ? 'photo' : 'video' });
+          Alert.alert('Success', 'File saved to Photos!');
+        }
+      } else {
+        Alert.alert('Error', 'Failed to save the file.');
+      }
+    } catch (error) {
+      Alert.alert('Error', `Something went wrong while downloading: ${error.message}`);
+    }
+  };
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -497,6 +643,25 @@ export const WoListImageModal = ({
                   </View>
                 </View>
               </TouchableOpacity>
+              <TouchableOpacity
+                onPress={()=>attachmentDownload()}
+                style={styles.downloadAttachmentView}>
+                <View>
+                  <View
+                    style={styles.downloadAttachmentContent}>
+                    <Icon
+                      name={IconNames.DOWNLOAD}
+                      size={IconSizes.VERYSMALL}
+                      // color={Colors.shadow}
+                      style={EquipmentCannotBeSavedModalStyles.icon2}
+                    />
+                    <Text
+                      style={styles.downloadAttachmentText}>
+                      Download
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
               {mediaButtonFlag === true ? (
                 <TouchableOpacity
                   style={{
@@ -676,4 +841,24 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     height: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
+  downloadAttachmentView: {
+    height: 30,
+    width: '47%',
+    borderWidth: 1,
+    borderColor: 'black',
+    justifyContent: 'center',
+    borderRadius: 8,
+    backgroundColor: '#e9ebec',
+  },
+  downloadAttachmentContent: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  downloadAttachmentText: {
+    textAlign: 'center',
+    fontSize: 15,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.5,
+  },
 });
