@@ -13,6 +13,7 @@ import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import {useFontSize} from '../../components/FontSizeContext';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -22,6 +23,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [imageindex, setImageindex] = React.useState(0);
   const [WoImage, SetWoImage] = React.useState('');
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
   const [
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
@@ -53,6 +56,24 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       setimagedata(prevImageData => [...prevImageData, data]);
     }
   }, [data, media]);
+
+
+  const HandleAttachmentDeleteModal = (item) => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = (attachId) => {
+    try{
+      let attachments = imagedata?.filter((item)=>
+        item?.attachment_id !== attachId && item?.id !== attachId );
+      setimagedata(attachments);
+    }catch(error){
+
+    }
+  };
   return (
     <View>
       <View style={styles.mainView}>
@@ -60,7 +81,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
           it?.thumbnail?.includes('application/') ? (
             <View>
               {it?.thumbnail?.includes('application/pdf') && (
-                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}
+                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/pdfimg.jpg')}
                     style={styles.pdfwordIcon(iconSize)}
@@ -68,7 +90,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 </TouchableOpacity>
               )}
               {it?.thumbnail?.includes('application/msword') && (
-                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}
+                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/word.png')}
                     style={styles.pdfwordIcon(iconSize)}
@@ -77,7 +100,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               )}
 
               {it?.thumbnail?.includes('application/vnd.ms-excel') && (
-                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}
+                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/excel.png')}
                     style={styles.imgStyle(fontSize)}
@@ -90,7 +114,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               {it?.thumbnail?.includes('video/') ? (
                 <TouchableOpacity
                   key={it.ID}
-                  onPress={() => NavigateToImage(it)}>
+                  onPress={() => NavigateToImage(it)}
+                  onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/videoimage.png')}
                     style={styles.pdfwordIcon(iconSize)}
@@ -99,7 +124,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               ) : it?.thumbnail?.includes('audio/') ? (
                 <TouchableOpacity
                   key={it.ID}
-                  onPress={() => NavigateToImage(it)}>
+                  onPress={() => NavigateToImage(it)}
+                  onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                   <Image
                     source={require('../../assets/Images/audio.png')}
                     style={styles.audio(iconSize)}
@@ -110,7 +136,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   {it?.thumbnail?.includes('text/') ? (
                     <TouchableOpacity
                       key={it.ID}
-                      onPress={() => showPdfFun(it)}>
+                      onPress={() => showPdfFun(it)}
+                      onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                       <Image
                         source={require('../../assets/Images/Notes.png')}
                         style={styles.imgStyle(fontSize)}
@@ -119,7 +146,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   ) : (
                     <TouchableOpacity
                       key={it.ID}
-                      onPress={() => NavigateToImage(it)}>
+                      onPress={() => NavigateToImage(it)}
+                      onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                       <Image
                         source={
                           it?.file_path?.includes('storage')
@@ -174,7 +202,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       {it?.thumbnail?.includes('application/pdf') && (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => showPdfFun(it)}>
+                          onPress={() => showPdfFun(it)}
+                          onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/pdfIcon.png')}
                             style={styles.pdfImage(iconSize)}
@@ -184,7 +213,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       {it?.thumbnail?.includes('application/msword') && (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => showPdfFun(it)}>
+                          onPress={() => showPdfFun(it)}
+                          onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/word.png')}
                             style={styles.pdfwordIcon(iconSize)}
@@ -194,7 +224,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       {it?.thumbnail?.includes('application/vnd.ms-excel') && (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => showPdfFun(it)}>
+                          onPress={() => showPdfFun(it)}
+                          onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/excel.png')}
                             style={styles.imgStyle(fontSize)}
@@ -207,7 +238,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       {it?.thumbnail?.includes('video/') ? (
                         <TouchableOpacity
                           key={it.ID}
-                          onPress={() => NavigateToImage(it)}>
+                          onPress={() => NavigateToImage(it)}
+                          onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
                             style={styles.pdfwordIcon(iconSize)}
@@ -218,7 +250,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           {it?.thumbnail?.includes('text/') ? (
                             <TouchableOpacity
                               key={it.ID}
-                              onPress={() => showPdfFun(it)}>
+                              onPress={() => showPdfFun(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={require('../../assets/Images/Notes.png')}
                                 style={styles.imgStyle(fontSize)}
@@ -227,7 +260,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           ) : (
                             <TouchableOpacity
                               key={it.ID}
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={WorkFlowStyles.stepattachment(iconSize)}
@@ -264,6 +298,12 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+      />
+      <AttachmentDeleteModal
+       AttachmentCloseModal={AttachmentCloseModal}
+       deleteModal={deleteModal}
+       attachmentItem={attachmentItem}
+       TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
 
       <OriginalandCompressedModal

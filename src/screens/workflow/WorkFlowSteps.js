@@ -99,6 +99,7 @@ import {PDFDocument} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -242,6 +243,9 @@ const WorkFlowSteps = ({
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
+
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1998,7 +2002,6 @@ const WorkFlowSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;
@@ -2118,6 +2121,13 @@ const WorkFlowSteps = ({
     setNoteState(true);
   };
 
+  const HandleAttachmentDeleteModal = (item1) => {
+    setDeleteModal(true);
+    setAttachmentItem(item1);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
   return (
     <View
       key={item.name}
@@ -2327,7 +2337,8 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3560,7 +3571,8 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3818,7 +3830,6 @@ const WorkFlowSteps = ({
                 </View>
               </TouchableOpacity>
             )}
-
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -3881,7 +3892,8 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4101,7 +4113,8 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4438,7 +4451,8 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4772,7 +4786,8 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5039,7 +5054,8 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5352,7 +5368,8 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -5486,6 +5503,11 @@ const WorkFlowSteps = ({
           removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
+      />
+      <AttachmentDeleteModal
+       AttachmentCloseModal={AttachmentCloseModal}
+       deleteModal={deleteModal}
+       attachmentItem={attachmentItem}
       />
 
       <AddEditNoteNewModal
