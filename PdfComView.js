@@ -62,7 +62,33 @@ const PdfComView = ({route, navigation}) => {
     } catch (error) {}
   };
 
-  const onPageChanged = _pageIndex => {};
+  // Pick a PDF file
+  const pickPDFFile = async () => {
+    try {
+      const pickerResult = await DocumentPicker.pick({
+        type: [DocumentPicker.types.pdf],
+      });
+
+      const config = ComPDFKit.getDefaultConfig({
+        modeConfig: {
+          initialViewMode: CPDFViewMode.ANNOTATIONS,
+          availableViewModes: [CPDFViewMode.ANNOTATIONS],
+        },
+      });
+      ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
+    } catch (err) {}
+  };
+
+  const openSample = () => {
+    const samplePDF =
+      Platform.OS === 'android' ? `file://${filedPath}` : 'PDF_Document.pdf';
+
+    const config = ComPDFKit.getDefaultConfig({});
+    ComPDFKit.openDocument(samplePDF, '', config);
+  };
+
+  const onPageChanged = pageIndex => {};
+
   const saveDocument = () => {
     updateDatabaseFields();
   };

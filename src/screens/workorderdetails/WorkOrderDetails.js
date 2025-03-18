@@ -677,6 +677,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
+  const equipmentUpdate = (equipId) =>{
+    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+    setWorkOrderList(temp_list);
+  };
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -1319,6 +1323,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           WoData?.WorkOrderDetails?.interfacenumber,
                         WoData: WoData,
                       }}
+                      equipmentUpdate={equipmentUpdate}
                     />
                   ))}
                 </View>
