@@ -519,10 +519,15 @@ WHERE wo.work_order_id = ?`,
                 //   .utc(workOrderDetails.scheduled_time, 'HH:mm:ssZ')
                 //   .local();
 
+                // const parsedTime = moment(
+                //   workOrderDetails.scheduled_time,
+                //   'HH:mm:ssZ',
+                // );
+
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,
-                  'HH:mm:ssZ',
-                ).local();
+                  'HH:mm:ss',
+                );
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
