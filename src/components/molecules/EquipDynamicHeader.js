@@ -224,8 +224,7 @@ const EquipDynamicHeader = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -234,14 +233,12 @@ const EquipDynamicHeader = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
-    console.log(params, 'aslkfjsldkfjpwieupwrigu');
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
@@ -343,7 +340,6 @@ const EquipDynamicHeader = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-
     executeInBackground(
       {},
       img,
@@ -351,7 +347,6 @@ const EquipDynamicHeader = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
   };
 
   const executeInBackground = async (
@@ -369,7 +364,6 @@ const EquipDynamicHeader = ({
       const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
-
         return true;
       } else {
         return false;
@@ -397,13 +391,11 @@ const EquipDynamicHeader = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
   const PostAttachmentMedia = async (data, type) => {
-
     if (!data?.uri) {
       return;
     }

@@ -243,8 +243,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           });
         }
       })
-      .catch(error => {
-      });
+      .catch(error => {});
   }, [
     dispatch,
     sono,
@@ -688,8 +687,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = (equipId) =>{
-    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+  const equipmentUpdate = equipId => {
+    let temp_list = workOrderList?.filter(
+      item => item?.equipment_id !== equipId,
+    );
     setWorkOrderList(temp_list);
   };
   return (
@@ -854,7 +855,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {convertUtcToLocalDate(woScheduledDate?.scheduled)}
+                    {/* {convertUtcToLocalDate(woScheduledDate?.scheduled)} */}
+                    {woScheduledDate?.scheduled}
                   </Text>
                 </View>
               </View>
@@ -877,8 +879,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                       marginLeft: -72,
                     }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment
+                      {/* {moment
                         .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                        .local()
+                        .format('h:mm A')
+                        .replace(':00', '')} */}
+
+                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}
@@ -940,7 +947,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                 )}
-
               </View>
 
               <View>

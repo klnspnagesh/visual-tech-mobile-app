@@ -38,10 +38,6 @@ const EquipmentCannotBeSavedModal = ({
           return acc;
         }, {}),
       };
-
-      // delete transformedData.equipmentAdditionalField;
-
-      console.log(transformedData, 'transformedData');
     }
     setEquipObj(equipObj);
     onClose();

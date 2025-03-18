@@ -239,8 +239,7 @@ const WoList = ({item, params, navigation}) => {
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   return (
@@ -380,8 +379,15 @@ const WoList = ({item, params, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={moment
-                      .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                    // text={moment
+                    //   .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                    //   .local()
+                    //   .format('h:mm A')
+                    //   .replace(':00', '')}
+                    text={moment(
+                      item?.Technician[0]?.scheduled_time,
+                      'HH:mm:ss',
+                    )
                       .local()
                       .format('h:mm A')
                       .replace(':00', '')}
@@ -391,7 +397,8 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
+                    // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
+                    text={item?.Technician[0]?.scheduled}
                   />
                 </View>
               </View>
@@ -575,7 +582,7 @@ const WoList = ({item, params, navigation}) => {
                         style={Workorderstyles.libraryIcon(iconSize)}
                       />
 
-<CustomText
+                      <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.MEDIA} (${
                           item.attachments_count
@@ -585,7 +592,6 @@ const WoList = ({item, params, navigation}) => {
                             : 0
                         })`}
                       />
- 
                     </View>
                   </TouchableOpacity>
                 </View>
