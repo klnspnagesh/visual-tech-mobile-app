@@ -182,6 +182,25 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
+  useEffect(() => {
+    const {fetchFlag} = getFlagForSocketRender();
+    const fetchData = async () => {
+      if (fetchFlag) {
+        try {
+          const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+          const Wores = await fetchWoList(TechId);
+          setWorkOrderList(Wores?.WorkOrderList || []);
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
+      }
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
+
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
