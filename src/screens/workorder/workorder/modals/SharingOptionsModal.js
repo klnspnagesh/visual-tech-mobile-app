@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   SharelinkTextinput: {
-    borderColor: Colors.black2,
+    borderColor: Colors.gray4,
     borderWidth: 1,
     borderRadius: 8,
     width: '90%',
@@ -171,8 +171,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginVertical: 10,
   },
-  clipboardIcon: {
-  },
+  clipboardIcon: {},
   buttonsView: {
     flexDirection: 'row',
     width: '95%',
@@ -181,10 +180,11 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: '#E9EBEC',
+    // backgroundColor: '#E9EBEC',
     height: 35,
     borderWidth: 1,
-    borderColor: 'black',
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,

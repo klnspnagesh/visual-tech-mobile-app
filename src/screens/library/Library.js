@@ -49,7 +49,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -228,21 +227,20 @@ const Library = ({route, navigation}) => {
     };
   }, [galleryAttachments]);
 
-  const HandleAttachmentDeleteModal = (item) => {
+  const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = (attachId) => {
-    try{
-
-      let attachments = galleryAttachments?.filter((item)=>
-        item?.attachment_id !== attachId && item?.id !== attachId );
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = galleryAttachments?.filter(
+        item => item?.attachment_id !== attachId && item?.id !== attachId,
+      );
       setGalleryAttachments(attachments);
-    }catch(error){
-    }
+    } catch (error) {}
   };
   return (
     <View style={LibraryStyles.mainView}>
@@ -279,7 +277,7 @@ const Library = ({route, navigation}) => {
                       <View style={Workorderstyles.mediaimageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
-                          onLongPress={()=>HandleAttachmentDeleteModal(data)}>
+                          onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {data.file_type.startsWith('image/') ? (
                             <Image
                               key={data.id}
@@ -378,7 +376,9 @@ const Library = ({route, navigation}) => {
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
                                   }
-                                  onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                  onLongPress={() =>
+                                    HandleAttachmentDeleteModal(it)
+                                  }>
                                   {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
                                     <Image
                                       key={it.id}
@@ -461,7 +461,9 @@ const Library = ({route, navigation}) => {
                             key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(data, index)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(data)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(data)
+                              }>
                               <Image
                                 source={PdfIcon}
                                 style={Workorderstyles.mediaImageStyle(
@@ -488,7 +490,9 @@ const Library = ({route, navigation}) => {
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it, index)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.mediaImageStyle(
@@ -533,10 +537,10 @@ const Library = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <AttachmentDeleteModal
-       AttachmentCloseModal={AttachmentCloseModal}
-       deleteModal={deleteModal}
-       attachmentItem={attachmentItem}
-       TotalAttachmentsFilter={TotalAttachmentsFilter}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
       <View style={LibraryStyles.bottomLine} />
     </View>

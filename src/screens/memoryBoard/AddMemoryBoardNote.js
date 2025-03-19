@@ -8,6 +8,7 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import {Varaitions, ViewType} from '../../utils/constants';
 
@@ -237,13 +238,25 @@ const AddMemoryBoardNote = ({
 
                     <CustomButton
                       btnStyle={styles.saveButton}
-                      text={Strings.SAVE}
+                      text={
+                        loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          Strings.SAVE
+                        )
+                      }
+                      // text={Strings.SAVE}
                       textStyle={styles.buttonText(fontSize)}
                       onClick={async () => {
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}
-                      imageUrl={require('../../assets/Images/saveLarge.png')}
+                      imageUrl={
+                        !loading && require('../../assets/Images/saveLarge.png')
+                      }
                       imageStyle={{
                         height: 18,
                         width: 18,
