@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -47,10 +47,12 @@ import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -174,6 +176,36 @@ const Library = ({route, navigation}) => {
       setGalleryAttachments(galleryAttachments);
     }
   };
+
+  useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+
+    let socketFlag = false;
+
+    if (
+      workOrderData?.length > 0 &&
+      workOrderData[0]?.objects?.length > 0 &&
+      workOrderData[0]?.tableName === 'attachment'
+    ) {
+      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+    }
+
+    // Call your API if socketFlag is true
+    const fetchData = async () => {
+      if (socketFlag) {
+        try {
+          await getPreviousWorkorders();
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
+      }
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);

@@ -86,6 +86,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
@@ -115,11 +116,13 @@ const WorkFlow = ({
     resetFlagForTabRender,
   } = useTabData();
 
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
-  const [initialLoading, setInitialLoading] = useState(workflows.length === 0);
+  const [initialLoading, setInitialLoading] = useState(workflows?.length === 0);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -169,7 +172,7 @@ const WorkFlow = ({
     React.useState(null);
   const [requiredCountWorkflow, setRequiredCountWorkflow] =
     React.useState(null);
-    const [softCheckMap, setSoftCheckMap] = useState({});
+  const [softCheckMap, setSoftCheckMap] = useState({});
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -255,11 +258,10 @@ const WorkFlow = ({
           );
         });
 
-          try {
-            const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
-            await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          } catch (error) {
-          }
+        try {
+          const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+          await updateStepComplete(item?.workorder_step_id, false, uuidNo);
+        } catch (error) {}
         item.step_complete = 1;
       });
     } catch (error) {}
@@ -483,9 +485,9 @@ const WorkFlow = ({
       setLoading(false);
       setInitialLoading(false);
 
-      if(response?.length > 0 ){
+      if (response?.length > 0) {
         response[0].forEach((workflow, index) => {
-          const result =   areAllCompeted(workflow, index);
+          const result = areAllCompeted(workflow, index);
           updateSoftCheck(index, result);
         });
       }
@@ -515,10 +517,26 @@ const WorkFlow = ({
 
   const checkAndUpdateData = useCallback(async () => {
     if (loading) return;
+    const parsedTabFlag = await getFlagForTabRender();
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
 
-    const parsedReturnFlag = await getFlagForTabRender();
+    let socketFlag = false;
+    if (Array.isArray(workOrderData)) {
+      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
+        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+      // Handle when workOrderData is a single object
+      if (workOrderData.objects?.length > 0) {
+        const workOrderId = Number(workOrderData.objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else {
+      console.log('Invalid workOrderData format:', workOrderData);
+    }
 
-    if (workflows?.length === 0 || parsedReturnFlag) {
+    if (workflows?.length === 0 || parsedTabFlag || socketFlag) {
       if (workflows?.length === 0) {
         setInitialLoading(true);
       } else {
@@ -527,16 +545,21 @@ const WorkFlow = ({
       triggerApiIfNeeded();
     } else {
       workflows.forEach((workflow, index) => {
-        const result =   areAllCompeted(workflow, index);
+        const result = areAllCompeted(workflow, index);
         updateSoftCheck(index, result);
       });
     }
 
-    if (parsedReturnFlag) {
+    if (parsedTabFlag) {
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [workflows, loading, triggerApiIfNeeded]);
+
+    if (parsedSocketFlag) {
+      setLoading(true);
+      resetFlagForSocketRender();
+    }
+  }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -546,7 +569,7 @@ const WorkFlow = ({
     useCallback(() => {
       getEnabledvalues();
       checkAndUpdateData();
-    }, [loading]),
+    }, [loading, checkAndUpdateData]),
   );
 
   const checkMemoryBoard = async () => {
@@ -805,15 +828,15 @@ const WorkFlow = ({
     });
   };
 
-
   const updateSoftCheck = (index, value) => {
-    setSoftCheckMap(prevState => ({ ...prevState, [index]: value }));
+    setSoftCheckMap(prevState => ({...prevState, [index]: value}));
   };
 
   const areAllCompeted = (workflow, index) => {
     if (softRefersh) {
-      const softCheckValue = workflow.Workflows_steps.filter(step => step?.step_complete === 1)
-        .length === workflow.Workflows_steps.length;
+      const softCheckValue =
+        workflow.Workflows_steps.filter(step => step?.step_complete === 1)
+          .length === workflow.Workflows_steps.length;
       updateSoftCheck(index, softCheckValue);
       return softCheckValue;
     } else {
@@ -822,16 +845,13 @@ const WorkFlow = ({
     }
   };
 
-
-
-
   function areAllNonRequiredStepsCompleted(workflow) {
     return !(
       workflow.Workflows_steps.filter(
         step => !step?.step_required && step?.step_complete === 0,
       ).length > 1
     );
-  } 
+  }
 
   function replaceWorkflowStep(workflow) {
     let softRelaod = areAllRequiredStepsCompleted(workflow);
@@ -890,8 +910,7 @@ const WorkFlow = ({
         if (flag) {
           await forciblyCompletes(workflow.work_order_workflow_id);
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     }
 
     try {
@@ -916,8 +935,7 @@ const WorkFlow = ({
         saveUserInLocalStorageAsync(status, 'PrevS');
         handleWoStatusFun(res);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const savePushInMemoryBoard = workflowIdToUpdate => {
@@ -982,7 +1000,6 @@ const WorkFlow = ({
     });
   };
 
-
   const fetchWOEquipmentDetails = () => {
     return new Promise((resolve, reject) => {
       db.transaction(
@@ -1025,7 +1042,7 @@ const WorkFlow = ({
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
-                work_order_workflow_id: 0,
+        work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: item[0],
         type: 'Edit',
@@ -1096,7 +1113,7 @@ const WorkFlow = ({
                               disabled={softCheckMap[index]}
                               activeOpacity={0.8}>
                               <View style={WorkFlowStyles.checkmarkView}>
-                                { softCheckMap[index] ? (
+                                {softCheckMap[index] ? (
                                   <Icon
                                     name={IconNames.CHECKMARK}
                                     size={increaseIconSize(
@@ -1158,7 +1175,7 @@ const WorkFlow = ({
                                         custNo: route.params.custNo,
                                         customerName: route.params.customerName,
                                         work_order_workflow_id:
-                                        it?.work_order_workflow_id,
+                                          it?.work_order_workflow_id,
                                         workorder_step_id: 0,
                                         pageName: 'workflows',
                                         interfacenumber:
@@ -1350,8 +1367,12 @@ const WorkFlow = ({
                                       forciblyCompletesFalse
                                     }
                                     wWfId={it?.work_order_workflow_id}
-                                    areAllCompeted={(workflow) => areAllCompeted(workflow, index)} // Pass index to the function
-                                    updateSoftCheck={(value) => updateSoftCheck(index, value)} // Callback to update state
+                                    areAllCompeted={workflow =>
+                                      areAllCompeted(workflow, index)
+                                    } // Pass index to the function
+                                    updateSoftCheck={value =>
+                                      updateSoftCheck(index, value)
+                                    } // Callback to update state
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
