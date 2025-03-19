@@ -47,6 +47,7 @@ import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 

@@ -41,6 +41,7 @@ import {
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
 import Environment from '../config/Environment';
+import {WebSocketProvider} from '../screens/WebSocket/WebSocketContext';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -93,64 +94,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {handleIconStatusHide} = UseAppContext();
 
-  const fetchToken = async () => {
-    try {
-      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-      return token;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  let socket = null;
-
-  const initializeSocket = async () => {
-    const token = await fetchToken();
-    if (!token) return;
-    socket = io(Environment.DEV_NINEPACK_URL);
-    socket.on('connect', () => {});
-    socket.emit('join', `device-${token}`);
-    socket.on('updateEvent', async data => {
-      if (data?.operation === 'DELETE') {
-        await SocketDataDeleteFunction(data);
-      } else {
-        // setWorkOrderData(data);
-        await SocketChangesFunction(data);
-      }
-    });
-    socket.on('disconnect', () => {});
-  };
-
-  const deleteSocketConnection = () => {
-    if (socket) {
-      socket.off('updateEvent');
-      socket.disconnect();
-      socket = null;
-    }
-  };
-
-  const handleNetworkChange = state => {
-    if (state.isConnected) {
-      if (!socket || socket.connected === false) {
-        initializeSocket();
-      }
-    } else {
-      socket?.connected && socket.disconnect();
-    }
-  };
-
-  // useEffect(() => {
-  //   initializeSocket();
-
-  //   const unsubscribe = NetInfo.addEventListener(state => {
-  //     handleNetworkChange(state);
-  //   });
-  //   return () => {
-  //     unsubscribe(); // Stop listening for network changes
-  //     deleteSocketConnection(); // Cleanup the socket connection
-  //   };
-  // }, []); // Empty dependency array to run the effect only once on mount
-
   useEffect(() => {
     const updateCommunication = async () => {
       const communication_enable = await getUserFromStorageAsync(
@@ -161,65 +104,42 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     updateCommunication();
   }, []);
   return (
-    <View style={styles.bottomTabContainer}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.transparent}
-        barStyle="default"
-      />
-      <Tab.Navigator
-        screenOptions={{
-          tabBarLabel: '',
-          tabBarItemStyle: {
-            flexDirection: FlexProps.DIRECTIONROW,
-          },
-          tabBarStyle: {
-            elevation: 1,
-            shadowOpacity: 0,
-            borderTopWidth: 1.2,
-          },
-          tabBarIconStyle: {
-            height: 40,
-          },
-        }}>
-        <Tab.Screen
-          name={Strings.WORKORDERS}
-          component={Workorder}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, WORK_ORDER, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: Strings.WORKORDERS,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
+    <WebSocketProvider>
+      <View style={styles.bottomTabContainer}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.transparent}
+          barStyle="default"
         />
-        {communicationEnable === true && (
+        <Tab.Navigator
+          screenOptions={{
+            tabBarLabel: '',
+            tabBarItemStyle: {
+              flexDirection: FlexProps.DIRECTIONROW,
+            },
+            tabBarStyle: {
+              elevation: 1,
+              shadowOpacity: 0,
+              borderTopWidth: 1.2,
+            },
+            tabBarIconStyle: {
+              height: 40,
+            },
+          }}>
           <Tab.Screen
-            name={Strings.COMMUNICATION}
-            component={Communication}
+            name={Strings.WORKORDERS}
+            component={Workorder}
             options={{
               unmountOnBlur: true,
               headerShown: false,
               tabBarIcon: ({focused}) =>
-                handleBIcon(focused, COMMUNICATION, iconSize),
+                handleBIcon(focused, WORK_ORDER, iconSize),
               tabBarButton: props => (
                 <TouchableOpacity
                   {...props}
                   onPress={() => {
                     SubNavigation({
-                      to: COMMUNICATION,
+                      to: Strings.WORKORDERS,
                       params: {},
                       navigation: navigation,
                     });
@@ -229,32 +149,57 @@ const BottomtabsNavigation = ({navigation, _route}) => {
               ),
             }}
           />
-        )}
-        <Tab.Screen
-          name={Strings.MEDIACENTER}
-          component={Mediacenter}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, MEDIA_FILE, iconSize),
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: Strings.MEDIACENTER,
-                    params: {},
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />
-      </Tab.Navigator>
-    </View>
+          {communicationEnable === true && (
+            <Tab.Screen
+              name={Strings.COMMUNICATION}
+              component={Communication}
+              options={{
+                unmountOnBlur: true,
+                headerShown: false,
+                tabBarIcon: ({focused}) =>
+                  handleBIcon(focused, COMMUNICATION, iconSize),
+                tabBarButton: props => (
+                  <TouchableOpacity
+                    {...props}
+                    onPress={() => {
+                      SubNavigation({
+                        to: COMMUNICATION,
+                        params: {},
+                        navigation: navigation,
+                      });
+                      handleIconStatusHide();
+                    }}
+                  />
+                ),
+              }}
+            />
+          )}
+          <Tab.Screen
+            name={Strings.MEDIACENTER}
+            component={Mediacenter}
+            options={{
+              unmountOnBlur: true,
+              headerShown: false,
+              tabBarIcon: ({focused}) =>
+                handleBIcon(focused, MEDIA_FILE, iconSize),
+              tabBarButton: props => (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => {
+                    SubNavigation({
+                      to: Strings.MEDIACENTER,
+                      params: {},
+                      navigation: navigation,
+                    });
+                    handleIconStatusHide();
+                  }}
+                />
+              ),
+            }}
+          />
+        </Tab.Navigator>
+      </View>
+    </WebSocketProvider>
   );
 };
 
