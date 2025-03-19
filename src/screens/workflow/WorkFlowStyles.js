@@ -146,7 +146,6 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
-
   },
   textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2: {
@@ -212,9 +211,11 @@ export const WorkFlowStyles = StyleSheet.create({
   cmpltBtnSubView: {
     height: 35,
     width: (WINDOWWIDTH * 55) / 100,
-    backgroundColor: Colors.bgColor,
+    // backgroundColor: Colors.bgColor,
     borderRadius: 6,
+    borderBottomWidth: 3,
     borderWidth: 1,
+    borderColor: Colors.gray4,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -230,9 +231,9 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 8,
   },
   dropdownStatusTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-    fontFamily: FontsValues.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   dropDownSubView: {
     height: 36,

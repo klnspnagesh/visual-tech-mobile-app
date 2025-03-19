@@ -217,11 +217,14 @@ const Workorder = ({navigation, route}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
+        borderWidth={1}
+        borderColor={Colors.gray4}
+        elevation={5}
         width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
+        backgroundColor={Colors.white}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
+        borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />

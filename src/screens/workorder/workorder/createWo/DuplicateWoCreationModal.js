@@ -731,18 +731,21 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '90%',
     alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.inptContainerColor,
+    // backgroundColor: Colors.inptContainerColor,
     height: 36,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 
   iconStyle: {
     tintColor: Colors.black,
     transform: [{rotate: '45deg'}],
+    height: 18,
+    width: 18,
   },
 
   buttonText: fontSize => ({
@@ -754,8 +757,8 @@ const styles = StyleSheet.create({
 
   iconSaveStyle: {
     tintColor: Colors.black,
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
   },
 
   footerViewMedia: {
