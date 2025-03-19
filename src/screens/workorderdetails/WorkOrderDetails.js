@@ -85,6 +85,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
@@ -157,6 +158,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedItem,
     setSelectedItem,
   } = useTabData();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
@@ -419,7 +421,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -470,7 +472,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const getConverstaionList = useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversationList = (await client.getSubscribedConversations()).items;
@@ -567,20 +569,43 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [showWorkOrderDetailsHandle]);
 
   const checkAndUpdateData = useCallback(async () => {
-    const parsedReturnFlag = await getFlagForTabRender();
-    if (!WoData || parsedReturnFlag) {
+    // Fetch both flags
+    const tabFlag = await getFlagForTabRender();
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    let socketFlag = false;
+    if (Array.isArray(workOrderData)) {
+      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
+        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+      // Handle when workOrderData is a single object
+      if (workOrderData.objects?.length > 0) {
+        const workOrderId = Number(workOrderData.objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else {
+      console.log('Invalid workOrderData format:', workOrderData);
+    }
+
+    if (!WoData || tabFlag || socketFlag) {
       if (!WoData) {
         setInitialLoading(true);
       } else {
         setInitialLoading(false);
       }
-      triggerApiIfNeeded();
+      triggerApiIfNeeded(); // Trigger API call if required
     }
-    if (parsedReturnFlag) {
+
+    // If any flag is true, set loading
+    if (tabFlag) {
       setLoading(true);
     }
-    resetFlagForTabRender();
-  }, [WoData, triggerApiIfNeeded]);
+
+    // Reset both flags after processing
+    if (socketFlag) resetFlagForSocketRender();
+    if (tabFlag) resetFlagForTabRender();
+  }, [WoData, getFlagForSocketRender, getFlagForTabRender, triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
@@ -677,8 +702,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = (equipId) =>{
-    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+  const equipmentUpdate = equipId => {
+    let temp_list = workOrderList?.filter(
+      item => item?.equipment_id !== equipId,
+    );
     setWorkOrderList(temp_list);
   };
   return (
@@ -843,7 +870,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {convertUtcToLocalDate(woScheduledDate?.scheduled)}
+                    {/* {convertUtcToLocalDate(woScheduledDate?.scheduled)} */}
+                    {woScheduledDate?.scheduled}
                   </Text>
                 </View>
               </View>
@@ -866,8 +894,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                       marginLeft: -72,
                     }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment
+                      {/* {moment
                         .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                        .local()
+                        .format('h:mm A')
+                        .replace(':00', '')} */}
+
+                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}

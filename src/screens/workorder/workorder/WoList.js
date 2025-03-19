@@ -372,8 +372,15 @@ const WoList = ({item, params, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={moment
-                      .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                    // text={moment
+                    //   .utc(item?.Technician[0]?.scheduled_time, 'HH:mm:ss')
+                    //   .local()
+                    //   .format('h:mm A')
+                    //   .replace(':00', '')}
+                    text={moment(
+                      item?.Technician[0]?.scheduled_time,
+                      'HH:mm:ss',
+                    )
                       .local()
                       .format('h:mm A')
                       .replace(':00', '')}
@@ -383,7 +390,8 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                   <CustomText
                     txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
+                    // text={convertUtcToLocalDate(item?.Technician[0]?.scheduled)}
+                    text={item?.Technician[0]?.scheduled}
                   />
                 </View>
               </View>

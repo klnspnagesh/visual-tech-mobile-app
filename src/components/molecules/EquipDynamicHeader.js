@@ -336,7 +336,11 @@ const EquipDynamicHeader = ({
 
       const res = await PostAttachMediaAsync(inpObj);
 
-      return res.success;
+      if (res.success) {
+        return true;
+      } else {
+        return false;
+      }
     } catch (error) {
       return false;
     }

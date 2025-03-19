@@ -86,6 +86,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
@@ -114,11 +115,13 @@ const WorkFlow = ({
     resetFlagForTabRender,
   } = useTabData();
 
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
-  const [initialLoading, setInitialLoading] = useState(workflows.length === 0);
+  const [initialLoading, setInitialLoading] = useState(workflows?.length === 0);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -504,10 +507,26 @@ const WorkFlow = ({
 
   const checkAndUpdateData = useCallback(async () => {
     if (loading) return;
+    const parsedTabFlag = await getFlagForTabRender();
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
 
-    const parsedReturnFlag = await getFlagForTabRender();
+    let socketFlag = false;
+    if (Array.isArray(workOrderData)) {
+      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
+        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+      // Handle when workOrderData is a single object
+      if (workOrderData.objects?.length > 0) {
+        const workOrderId = Number(workOrderData.objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else {
+      console.log('Invalid workOrderData format:', workOrderData);
+    }
 
-    if (workflows?.length === 0 || parsedReturnFlag) {
+    if (workflows?.length === 0 || parsedTabFlag || socketFlag) {
       if (workflows?.length === 0) {
         setInitialLoading(true);
       } else {
@@ -521,11 +540,16 @@ const WorkFlow = ({
       });
     }
 
-    if (parsedReturnFlag) {
+    if (parsedTabFlag) {
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [workflows, loading, triggerApiIfNeeded]);
+
+    if (parsedSocketFlag) {
+      setLoading(true);
+      resetFlagForSocketRender();
+    }
+  }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -535,7 +559,7 @@ const WorkFlow = ({
     useCallback(() => {
       getEnabledvalues();
       checkAndUpdateData();
-    }, [loading]),
+    }, [loading, checkAndUpdateData]),
   );
 
   const checkMemoryBoard = async () => {

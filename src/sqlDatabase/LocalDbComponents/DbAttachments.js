@@ -222,6 +222,7 @@ export const getAttachmentDetails = async (
                     thumbnail_original: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_original}`,
+                    attachment_id: results.rows.item(i).id,
                   });
                 }
               }

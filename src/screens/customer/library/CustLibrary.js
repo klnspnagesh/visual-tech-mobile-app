@@ -19,6 +19,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -37,6 +38,8 @@ const CustLibrary = ({route, navigation, data}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [customerAttachments, setcustomerAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   const funExpand = item => {
     switch (item) {
@@ -148,6 +151,22 @@ const CustLibrary = ({route, navigation, data}) => {
     attachment.file_type.startsWith('application/'),
   ).length;
 
+  const HandleAttachmentDeleteModal = (item) => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = (attachId) => {
+    try{
+      let attachments = customerAttachments?.filter((item)=>
+      item?.id !== attachId);
+      setcustomerAttachments(attachments);
+    }catch(error){
+
+    }
+  };
   return (
     <View style={CustLibraryStyles.mainView}>
       <View style={CustLibraryStyles.subView} />
@@ -193,7 +212,8 @@ const CustLibrary = ({route, navigation, data}) => {
                                 attachment,
                                 rowIndex * 6 + colIndex,
                               )
-                            }>
+                            }
+                            onLongPress={()=>HandleAttachmentDeleteModal(attachment)}>
                             {!attachment.file_type.startsWith(
                               APPLICATIONSLASH,
                             ) && (
@@ -306,7 +326,8 @@ const CustLibrary = ({route, navigation, data}) => {
                         'application/pdf',
                       ) && (
                         <TouchableOpacity
-                          onPress={() => NavigateToImage(docAttachItem, index)}>
+                          onPress={() => NavigateToImage(docAttachItem, index)}
+                          onLongPress={()=>HandleAttachmentDeleteModal(docAttachItem)}>
                           <Image
                             key={docAttachItem.id}
                             source={PdfIcon}
@@ -332,6 +353,12 @@ const CustLibrary = ({route, navigation, data}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+      />
+      <AttachmentDeleteModal
+       AttachmentCloseModal={AttachmentCloseModal}
+       deleteModal={deleteModal}
+       attachmentItem={attachmentItem}
+       TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
       <View style={CustLibraryStyles.bottomLine} />
     </View>

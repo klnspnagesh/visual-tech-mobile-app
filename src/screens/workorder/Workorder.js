@@ -41,10 +41,13 @@ import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [selectedStatus, setSelectedStatus] = useState([]);
 
   const [workOrderList, setWorkOrderList] = useState([]);

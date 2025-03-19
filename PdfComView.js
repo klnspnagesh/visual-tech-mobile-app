@@ -1,7 +1,9 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {StyleSheet, Text, Alert, Platform} from 'react-native';
+import DocumentPicker from 'react-native-document-picker';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
+
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import {addWorkFlowNotesAsync} from './src/services/NotesService';

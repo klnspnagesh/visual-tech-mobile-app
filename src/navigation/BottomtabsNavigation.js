@@ -114,6 +114,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       if (data?.operation === 'DELETE') {
         await SocketDataDeleteFunction(data);
       } else {
+        // setWorkOrderData(data);
         await SocketChangesFunction(data);
       }
     });
@@ -138,17 +139,17 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     }
   };
 
-  useEffect(() => {
-    initializeSocket();
+  // useEffect(() => {
+  //   initializeSocket();
 
-    const unsubscribe = NetInfo.addEventListener(state => {
-      handleNetworkChange(state);
-    });
-    return () => {
-      unsubscribe();
-      deleteSocketConnection();
-    };
-  }, []);
+  //   const unsubscribe = NetInfo.addEventListener(state => {
+  //     handleNetworkChange(state);
+  //   });
+  //   return () => {
+  //     unsubscribe(); // Stop listening for network changes
+  //     deleteSocketConnection(); // Cleanup the socket connection
+  //   };
+  // }, []); // Empty dependency array to run the effect only once on mount
 
   useEffect(() => {
     const updateCommunication = async () => {

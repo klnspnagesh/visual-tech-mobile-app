@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
   createworkorderUI_keys,
+  workorderErrorModal,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
 import {
@@ -150,6 +151,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     responseValue: [],
   });
   const [modalErrors, setModalErrors] = useState([]);
+  const scrollRef = useRef(null);
+  const fieldRefs = useRef({});
   const [validationErrors, setvalidationErrors] = React.useState({
     customer_NameErr: false,
     address_Err: false,
@@ -216,10 +219,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       : `Work Order #${route?.params?.interfacenumber || ''}`;
 
   const CreateWoFun = async () => {
-    const CombinedScheduledDate = moment.utc(
-      workOrderData.scheduled,
-      'YYYY-MM-DD',
-    );
+    // const CombinedScheduledDate = moment.utc(
+    //   workOrderData.scheduled,
+    //   'YYYY-MM-DD',
+    // );
+
+    const CombinedScheduledDate = moment(workOrderData.scheduled, 'YYYY-MM-DD');
     const formattedscheduledDate = CombinedScheduledDate.format('YYYY-MM-DD');
 
     const CombinedScheduledTime = moment(
@@ -228,7 +233,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     );
 
     const utcScheduledTime = CombinedScheduledTime;
-    const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
+    // const formattedscheduledTime = utcScheduledTime.utc().format('HH:mm');
+    const formattedscheduledTime = utcScheduledTime.format('HH:mm');
+
+    // const formattedscheduledTime = utcScheduledTime.format('hh:mm A');
 
     try {
       const createWorkOrderData = {
@@ -284,9 +292,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_type: workOrderData?.work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
-
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -530,9 +536,19 @@ WHERE wo.work_order_id = ?`,
                 const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
 
-                const parsedTime = moment
-                  .utc(workOrderDetails.scheduled_time, 'HH:mm:ssZ')
-                  .local();
+                // const parsedTime = moment
+                //   .utc(workOrderDetails.scheduled_time, 'HH:mm:ssZ')
+                //   .local();
+
+                // const parsedTime = moment(
+                //   workOrderDetails.scheduled_time,
+                //   'HH:mm:ssZ',
+                // );
+
+                const parsedTime = moment(
+                  workOrderDetails.scheduled_time,
+                  'HH:mm:ss',
+                );
 
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
@@ -568,8 +584,12 @@ WHERE wo.work_order_id = ?`,
                       ? ''
                       : workOrderDetails.reason,
                   work_order_additional_fields: updatedFields,
-                  scheduled: moment
-                    .utc(workOrderDetails?.scheduled)
+                  // scheduled: moment
+                  //   .utc(workOrderDetails?.scheduled)
+                  //   .local()
+                  //   .format('YYYY-MM-DD'),
+
+                  scheduled: moment(workOrderDetails?.scheduled)
                     .local()
                     .format('YYYY-MM-DD'),
                   scheduled_time: formattedTime,
@@ -1011,6 +1031,21 @@ WHERE wo.work_order_id = ?`,
   const datePickerFun = () => {
     handleDatePickerModal();
   };
+  const handleErrorPress = errorFieldName => {
+    HandleCloseErrorModal();
+    setTimeout(() => {
+      const fieldRef = fieldRefs.current[errorFieldName];
+      if (fieldRef && scrollRef.current) {
+        if (typeof fieldRef.measure === 'function') {
+          fieldRef.measure((fx, fy, width, height, px, py) => {
+            scrollRef.current.scrollTo({y: py, animated: true});
+          });
+        } else if (fieldRef.y !== undefined) {
+          scrollRef.current.scrollTo({y: fieldRef.y, animated: true});
+        }
+      }
+    }, 300);
+  };
 
   const getPlaceholder = controlType => {
     const placeholders = {
@@ -1080,7 +1115,9 @@ WHERE wo.work_order_id = ?`,
 
       <View style={CreateWoUiStyles.verticalLine} />
 
-      <ScrollView automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
+      <ScrollView
+        ref={scrollRef}
+        automaticallyAdjustKeyboardInsets={TransactionTable_Values}>
         <TouchableWithoutFeedback>
           <View>
             <View style={CreateWoUiStyles.scrollTopView}>
@@ -1102,7 +1139,12 @@ WHERE wo.work_order_id = ?`,
                     </TouchableOpacity>
                     {InfoViewExpanded === true && (
                       <View>
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.CUSTOMER] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1148,7 +1190,13 @@ WHERE wo.work_order_id = ?`,
                         </View>
 
                         {/* Workorder name view/ */}
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[
+                              workorderErrorModal.WORKORDERNAME
+                            ] = event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1205,7 +1253,12 @@ WHERE wo.work_order_id = ?`,
 
                         {/* address View */}
 
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.ADDRESS] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1264,7 +1317,12 @@ WHERE wo.work_order_id = ?`,
 
                         {/* //Date View  */}
 
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.DATE] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1313,7 +1371,12 @@ WHERE wo.work_order_id = ?`,
 
                         {/* time errr */}
 
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.TIME] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1365,7 +1428,12 @@ WHERE wo.work_order_id = ?`,
                         {/* type view */}
 
                         <View
-                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          style={CreateWoUiStyles.custDropdown(orientation)}
+                          onLayout={event => {
+                            fieldRefs.current[
+                              workorderErrorModal.WORKORDERTYPE
+                            ] = event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1451,7 +1519,11 @@ WHERE wo.work_order_id = ?`,
                         </View>
 
                         <View
-                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          style={CreateWoUiStyles.custDropdown(orientation)}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.STATUSTYPE] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1505,7 +1577,11 @@ WHERE wo.work_order_id = ?`,
                         {/* calltypestatus */}
 
                         <View
-                          style={CreateWoUiStyles.custDropdown(orientation)}>
+                          style={CreateWoUiStyles.custDropdown(orientation)}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.CALLTYPE] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1557,7 +1633,12 @@ WHERE wo.work_order_id = ?`,
                         </View>
 
                         {/* //Description */}
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.DESCRIPTION] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1612,7 +1693,12 @@ WHERE wo.work_order_id = ?`,
 
                         {/* {reason view} */}
 
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.REASON] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1656,7 +1742,12 @@ WHERE wo.work_order_id = ?`,
 
                         {/* technician err */}
 
-                        <View style={CreateWoUiStyles.custEquipNbrView}>
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.TECHNICIAN] =
+                              event.nativeEvent.layout;
+                          }}>
                           <View style={{flexDirection: 'row'}}>
                             <Text
                               style={CreateWoUiStyles.headingText(fontSize)}>
@@ -1718,7 +1809,11 @@ WHERE wo.work_order_id = ?`,
                       </View>
                     )}
 
-                    <View>
+                    <View
+                      onLayout={event => {
+                        fieldRefs.current[workorderErrorModal.CONTACT] =
+                          event.nativeEvent.layout;
+                      }}>
                       <View style={CreateWoUiStyles.InfoView1}>
                         <TouchableOpacity
                           onPress={() =>
@@ -1925,6 +2020,9 @@ WHERE wo.work_order_id = ?`,
                       <View>
                         {getAddFields?.map((item, index) => (
                           <View
+                            ref={ref => {
+                              fieldRefs.current[item.name] = ref;
+                            }}
                             key={item?.field_id}
                             style={CreateWoUiStyles.addFields}>
                             <View style={CreateWoUiStyles.addFieldsSubView}>
@@ -2078,6 +2176,7 @@ WHERE wo.work_order_id = ?`,
         HandleCloseErrorModal={HandleCloseErrorModal}
         dynamicFieldErrors={dynamicFieldErrors}
         modalErrors={modalErrors}
+        onErrorPress={handleErrorPress}
       />
 
       <AIModal

@@ -19,6 +19,7 @@ const WorkOrderErrorModal = ({
     HandleCloseErrorModal,
     dynamicFieldErrors,
     modalErrors,
+    onErrorPress,
 }) => {
 
     return (
@@ -44,10 +45,12 @@ const WorkOrderErrorModal = ({
                         <ScrollView style={styles.errorList}>
                             {modalErrors.length > 0 && (
                                 modalErrors.map((error, index) => (
+                                    <TouchableOpacity onPress={() => onErrorPress(error)}>
                                     <View key={index} style={styles.errorItem}>
                                         <Text style={styles.bullet}>{'\u2022'}</Text>
                                         <Text style={styles.errorText}>{error}</Text>
                                     </View>
+                                    </TouchableOpacity>
                                 ))
                             )
                             }
@@ -57,8 +60,8 @@ const WorkOrderErrorModal = ({
 
             </Modal>
         </View>
-    )
-}
+    );
+};
 const styles = StyleSheet.create({
     modalContainer: {
         backgroundColor: '#f0efef',
@@ -115,4 +118,5 @@ const styles = StyleSheet.create({
     },
 
 });
-export default WorkOrderErrorModal
+export default WorkOrderErrorModal;
+
