@@ -259,5 +259,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
+    paddingHorizontal: 5,
   }),
 });

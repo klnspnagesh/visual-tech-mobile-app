@@ -104,7 +104,7 @@ const WoList = ({item, params, navigation}) => {
   const showPdfFun = async data => {
     FileViewer.open(data?.file_path)
       .then(() => {})
-      .catch(error => {});
+      .catch(_error => {});
   };
 
   const getMemoryInfo = React.useCallback(async () => {
@@ -114,20 +114,21 @@ const WoList = ({item, params, navigation}) => {
         [],
         async (_, results) => {
           if (results.rows.length > 0) {
-            let memoryNoteData = [];
+            const memoryNoteData = [];
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
 
             const filteredData = memoryNoteData;
 
-            let res = await fetchSingeResultSet(filteredData);
+            const res = await fetchSingeResultSet(filteredData);
 
             setmemoryBoardNote(res);
           } else {
+            /* empty */
           }
         },
-        (_, error) => {},
+        (_, _error) => {},
       );
     });
   }, []);
@@ -157,16 +158,6 @@ const WoList = ({item, params, navigation}) => {
       setWorkOrderAttachments(item?.attachments);
     }
   };
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -221,7 +212,6 @@ const WoList = ({item, params, navigation}) => {
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
-      const Company = await getUserFromStorageAsync('companyId');
 
       const secretKeyforPin = '1234';
 

@@ -28,6 +28,7 @@ import {
   createWorkOrderasync,
   getDbContactdata,
   getWoAdditionalFieldsAync,
+  getContactList,
 } from '../../../../services/CreateWoService';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
@@ -44,7 +45,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import CreateContactModal from './CreateContactModal';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
-import {getContactList} from '../../../../services/CreateWoService';
+
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
@@ -64,13 +65,12 @@ import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataCont
 import Colors from '../../../../utils/Colors';
 import BrowseDropdown from '../../../../utils/BrowseDropdown';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-
-const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
-const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
-const FIELD_ICON = require('../../../../assets/Images/Left_Icon.png');
-const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
-const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
-const AI_ICON = require('../../../../assets/Images/AI.png');
+import EMAIL_ICON from '../../../../assets/Images/backArroweimg.png';
+import INFO_ICON from '../../../../assets/Images/detailsImg.png';
+import FIELD_ICON from '../../../../assets/Images/Left_Icon.png';
+import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
+import ADD_MAIN from '../../../../assets/Images/Addimg.png';
+import AI_ICON from '../../../../assets/Images/AI.png';
 
 let previousDate = new Date();
 let previousTime = new Date();
@@ -106,13 +106,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [iscontactEmpty, setiscontactEmpty] = React.useState(false);
   const [contData, setContData] = useState([]);
-  const [storedcontactId, setstoredContactId] = useState(0);
+
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [assignmentsarary, setassignmentsarary] = useState([]);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
-  const [inputHeight, setInputHeight] = React.useState(40); // Default height
+  const [inputHeight, setInputHeight] = React.useState(40);
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const [browseData, setbrowseData] = useState([]);
   const [createCnctenable, setCreateCnctenable] = useState(false);
@@ -121,7 +121,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const IsConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description !== undefined
@@ -204,7 +204,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   React.useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'SHOW_OPEN_WORKORDER_SECTIONS',
-      newStatus => {
+      _newStatus => {
         showWorkOrderSectionsHandle();
       },
     );
@@ -307,10 +307,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const handlePressAllCustomers = () => {
     SubNavigation({
       to: 'AllCustomers',
-      navigation,
       params: {
         getUserFromStorage,
       },
+      navigation,
     });
   };
 
@@ -349,14 +349,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const getAllAssignments = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql('SELECT * FROM assignment', [], (_tx, tes) => {
-        let allAssignments = [];
+        const allAssignments = [];
         for (let i = 0; i < tes.rows.length; i++) {
           allAssignments.push(tes.rows.item(i));
         }
         setassignmentsarary(allAssignments);
       });
     });
-  }, []); // Add dependencies here if needed
+  }, []);
 
   React.useEffect(() => {
     getAllAssignments();
@@ -438,7 +438,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     });
   };
 
-  const showDatePicker = (index, field_id, item) => {
+  const showDatePicker = (index, field_id, _item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
 
     handleAddFieldDateModal();
@@ -487,8 +487,8 @@ INNER JOIN assignment a
   ON wo.work_order_id = a.work_order_id
 WHERE wo.work_order_id = ?`,
           [route?.params?.sono],
-          async (txn, results) => {
-            let technicianIds = [];
+          async (_txn, results) => {
+            const technicianIds = [];
             try {
               if (results.rows.length > 0) {
                 for (let i = 0; i < results.rows.length; i++) {
@@ -510,7 +510,6 @@ WHERE wo.work_order_id = ?`,
                     workOrderDetails[fieldName] || field.value;
                   return {...field, value: updatedValue};
                 });
-                const uniqueArray = [...new Set(technicianIds)];
 
                 const technicianId = await getTechniciansList(technicianIds);
                 setgetAddFields(updatedFields);
@@ -592,7 +591,7 @@ WHERE wo.work_order_id = ?`,
               }
             } catch (error) {}
           },
-          error => {},
+          _error => {},
         );
       });
     } else {
@@ -721,7 +720,7 @@ WHERE wo.work_order_id = ?`,
       responseValue: responseValue,
     });
 
-    let updatedWorkOrderData = {...workOrderData};
+    const updatedWorkOrderData = {...workOrderData};
     for (let index = 0; index < responseLabel.length; index++) {
       if (responseLabel[index] === 'reason' && responseValue[index] !== '') {
         updatedWorkOrderData.reason = responseValue[index];
@@ -900,7 +899,7 @@ WHERE wo.work_order_id = ?`,
     setErrorModal(false);
     setModalErrors([]);
   };
-  const renderItemPartNum = (item, index, isSelected) => {
+  const renderItemPartNum = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
@@ -920,7 +919,7 @@ WHERE wo.work_order_id = ?`,
     }));
   };
 
-  const renderStatusType = (item, index, isSelected) => {
+  const renderStatusType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text style={{color: 'black'}}>{item.status}</Text>
@@ -928,7 +927,7 @@ WHERE wo.work_order_id = ?`,
     );
   };
 
-  const renderCallType = (item, index, isSelected) => {
+  const renderCallType = (item, index, _isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
@@ -1026,6 +1025,25 @@ WHERE wo.work_order_id = ?`,
       }
     }, 300);
   };
+
+  const getPlaceholder = controlType => {
+    const placeholders = {
+      numeric: 'Enter Numeric Value',
+      integer: 'Enter Numbers',
+      Character: 'Enter Text',
+      date: 'Select Date',
+    };
+    return placeholders[controlType] || 'Enter Value';
+  };
+
+  const getKeyboardType = controlType => {
+    const keyboardTypes = {
+      numeric: 'numeric',
+      integer: 'phone-pad',
+    };
+    return keyboardTypes[controlType] || 'default';
+  };
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <View style={CreateWoUiStyles.mainView}>
@@ -1465,9 +1483,9 @@ WHERE wo.work_order_id = ?`,
                                   placeholder="Search Work Order Type"
                                 />
                                 <Icon
-                                  name="search" // Name of the icon (e.g., FontAwesome's "search")
-                                  size={18} // Icon size
-                                  color="#333" // Icon color
+                                  name="search"
+                                  size={18}
+                                  color="#333"
                                   style={{
                                     marginLeft: 10,
                                   }}
@@ -1476,8 +1494,6 @@ WHERE wo.work_order_id = ?`,
                             )}
                           />
                         </View>
-
-                        {/* {status} */}
 
                         <View
                           style={CreateWoUiStyles.custDropdown(orientation)}
@@ -1733,7 +1749,7 @@ WHERE wo.work_order_id = ?`,
                                     ),
                                     {
                                       height: inputHeight,
-                                    }, // Dynamic height
+                                    },
                                   ]}
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
@@ -2052,25 +2068,12 @@ WHERE wo.work_order_id = ?`,
                                               fontSize,
                                             ),
                                           ]}
-                                          placeholder={
-                                            item.control_type === 'numeric'
-                                              ? 'Enter Numeric Value'
-                                              : item.control_type === 'integer'
-                                              ? 'Enter Numbers'
-                                              : item.control_type ===
-                                                'Character'
-                                              ? 'Enter Text'
-                                              : item.control_type === 'date'
-                                              ? 'Select Date'
-                                              : 'Enter Value'
-                                          }
-                                          keyboardType={
-                                            item.control_type === 'numeric'
-                                              ? 'numeric'
-                                              : item.control_type === 'integer'
-                                              ? 'phone-pad'
-                                              : 'default'
-                                          }
+                                          placeholder={getPlaceholder(
+                                            item.control_type,
+                                          )}
+                                          keyboardType={getKeyboardType(
+                                            item.control_type,
+                                          )}
                                           value={item.value}
                                           onChangeText={text =>
                                             handleChangeText(text, item)
@@ -2097,7 +2100,13 @@ WHERE wo.work_order_id = ?`,
                                               size={18}
                                               color="gray"
                                             />
-                                            <Text style={{marginRight: 8}}>
+                                            <Text
+                                              style={{
+                                                marginRight: 8,
+                                                color: item?.value
+                                                  ? '#000'
+                                                  : '#6e6e6e',
+                                              }}>
                                               {' '}
                                               {/* Add margin for spacing */}
                                               {item?.value

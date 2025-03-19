@@ -1,9 +1,10 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   StatusBar,
   StyleSheet,
   Image,
+  TouchableOpacity,
 } from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -15,26 +16,23 @@ import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {
   BottomTabValues,
   COMMUNICATION,
-  EMP_NAME,
   MEDIA_FILE,
-  TWILIO_TOKEN,
   WORK_ORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes, SearchDimensions, increaseIconSize} from '../utils/Values';
 import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../services/LocalStorage';
-import {
-  generateTokenAsync,
-} from '../services/AuthService';
-import {FlexProps} from '../utils/Values';
+  IconSizes,
+  SearchDimensions,
+  increaseIconSize,
+  FlexProps,
+} from '../utils/Values';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
+
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
-import {TouchableOpacity} from 'react-native';
+
 import {useFontSize} from '../components/FontSizeContext';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -46,7 +44,7 @@ import Environment from '../config/Environment';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
     return (
       <Image
@@ -89,17 +87,9 @@ const handleBIcon = (focused, tabName, iconSize) => {
   }
 };
 
-const BottomtabsNavigation = ({navigation, route}) => {
-  const {fontSize, iconSize} = useFontSize();
-  // const [workOrderData, setWorkOrderData] = React.useState(null);
-  const [owndeviceId, setowndeviceId] = React.useState('');
+const BottomtabsNavigation = ({navigation, _route}) => {
+  const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
-  const getToken = useCallback(async () => {
-    const user = await getUserFromStorageAsync(EMP_NAME);
-    const res = await generateTokenAsync(user);
-
-    await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
-  }, []);
 
   const {handleIconStatusHide} = UseAppContext();
 
@@ -112,14 +102,13 @@ const BottomtabsNavigation = ({navigation, route}) => {
     }
   };
 
-  let socket = null; // Declare socket globally
+  let socket = null;
 
   const initializeSocket = async () => {
     const token = await fetchToken();
-    if (!token) return; // Exit if token retrieval fails
-    socket = io(Environment.DEV_NINEPACK_URL); // Replace with your backend server URL
-    socket.on('connect', () => {
-    });
+    if (!token) return;
+    socket = io(Environment.DEV_NINEPACK_URL);
+    socket.on('connect', () => {});
     socket.emit('join', `device-${token}`);
     socket.on('updateEvent', async data => {
       if (data?.operation === 'DELETE') {
@@ -129,28 +118,24 @@ const BottomtabsNavigation = ({navigation, route}) => {
         await SocketChangesFunction(data);
       }
     });
-    socket.on('disconnect', () => {
-    });
+    socket.on('disconnect', () => {});
   };
 
   const deleteSocketConnection = () => {
     if (socket) {
-      socket.off('updateEvent'); // Remove specific event listener
-      socket.disconnect(); // Disconnect from the server
-      socket = null; // Reset socket variable
+      socket.off('updateEvent');
+      socket.disconnect();
+      socket = null;
     }
   };
 
-  const handleNetworkChange = (state) => {
-
+  const handleNetworkChange = state => {
     if (state.isConnected) {
       if (!socket || socket.connected === false) {
         initializeSocket();
       }
     } else {
-      if (socket && socket.connected) {
-        socket.disconnect(); // Disconnect if the device goes offline
-      }
+      socket?.connected && socket.disconnect();
     }
   };
 

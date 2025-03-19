@@ -7,7 +7,6 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
@@ -25,7 +24,6 @@ import {
   Status,
   TOP_TABS_NAVIGATION,
   WORK_FLOW,
-  equipement_type,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -59,7 +57,6 @@ const EquipDynamicHeader = ({
   route,
   navigation,
   title,
-  onSave,
   scrName,
   libraryProp,
 }) => {
@@ -102,32 +99,15 @@ const EquipDynamicHeader = ({
 
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
-  const getEquipType = value => {
-    return equipement_type?.find(item => item.equipment_type_id === value)
-      ?.equipment_type_name;
-  };
-  let orientation = HandleModeChange();
-  const getColor = () => {
-    return getStatusColor(prevStatus);
-  };
+
+  const orientation = HandleModeChange();
 
   React.useEffect(() => {
-    let routeObj = {
+    const routeObj = {
       params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
     };
     setattachpickerRoute(routeObj);
   }, [route]);
-
-  const handlePinManager = async () => {
-    const hasPinApp = await hasUserSetPinCode();
-    if (hasPinApp) {
-      SubNavigation({
-        to: ENTERPIN,
-        params: Strings.PINMANAGER,
-        navigation: navigation,
-      });
-    }
-  };
 
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(
@@ -145,7 +125,7 @@ const EquipDynamicHeader = ({
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
-  const refreshnewEquipment = equipement => {
+  const refreshnewEquipment = () => {
     navigation.goBack();
   };
 
@@ -180,7 +160,7 @@ const EquipDynamicHeader = ({
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: error => {
+          onRecordingError: _error => {
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -237,6 +217,15 @@ const EquipDynamicHeader = ({
     }
   };
 
+  const getCustItem = (params, route) => {
+    if (params?.route?.custItem) {
+      return params?.route?.custNo
+        ? params?.route?.custNo
+        : params?.route?.custItem;
+    }
+    return route?.params?.route?.params?.custNo;
+  };
+
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
     if (params?.pageName) {
@@ -274,11 +263,8 @@ const EquipDynamicHeader = ({
       } else if (params?.pageName === 'Customer') {
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
-          custItem: params?.route?.custItem
-            ? params?.route?.custNo
-              ? params?.route?.custNo
-              : params?.route?.custItem
-            : route?.params?.route?.params?.custNo,
+
+          custItem: getCustItem(params, route),
           wonum: params?.route?.wonum
             ? params?.route?.wonum
             : route?.params?.route?.params?.sono,
@@ -315,20 +301,7 @@ const EquipDynamicHeader = ({
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async (
-    img,
-    inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
-  ) => {
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
+  const handleimgChange = async inpObj => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);
@@ -352,9 +325,9 @@ const EquipDynamicHeader = ({
   const executeInBackground = async (
     {},
     inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
+    _localfileattachmentscompressed,
+    _localfileattachmentsoriginal,
+    _conpanyId,
   ) => {
     try {
       setcameraModalVisible(false);
@@ -386,10 +359,7 @@ const EquipDynamicHeader = ({
           uri: photo.path,
         };
 
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
+        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
       } catch (error) {}
     }
@@ -430,7 +400,7 @@ const EquipDynamicHeader = ({
       data.base64Compressed,
     );
 
-    let attachmentData = {
+    const attachmentData = {
       ...inpObj,
       thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
       'thumbnail-name': inpObj.filename,
@@ -446,7 +416,6 @@ const EquipDynamicHeader = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-    // Execute in background
   };
 
   const switchCameraFun = () => {
@@ -463,7 +432,7 @@ const EquipDynamicHeader = ({
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>
               <Image
-                source={require('../../assets/Images/BackArrow.png')}
+                source={require('../../assets/Images/Backimg.png')}
                 style={styles.backButtonIcon(iconSize)}
               />
             </TouchableOpacity>
@@ -490,14 +459,15 @@ const EquipDynamicHeader = ({
                 </TouchableOpacity>
               )}
             </View>
-            <View>
+            <View style={{marginBottom: 5}}>
               {libraryProp && (
                 <TouchableOpacity onPress={handleAttachModal}>
                   <Image
-                    source={require('../../assets/Images/image_add_overlay.png')}
+                    source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 20,
-                      height: 20,
+                      width: 15,
+                      height: 15,
+
                       resizeMode: 'contain',
                     }}
                   />
@@ -637,7 +607,7 @@ const styles = StyleSheet.create({
   headerDetails: {
     marginTop: 40,
   },
-  threeViews: orientation => ({
+  threeViews: _orientation => ({
     width: '100%',
 
     flexDirection: FlexProps.DIRECTIONROW,
