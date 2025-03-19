@@ -74,12 +74,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     paddingHorizontal: 10,
     textAlign: 'center',
   }),
-  pswdmodalView: {
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    height: 165,
-    width: (WINDOWWIDTH * 95) / 100,
+    height: orientation === Varaitions.LANDSCAPE ? '55%' : '30%',
+    width: (WINDOWWIDTH * 94) / 100,
     borderRadius: 10,
-  },
+  }),
   tagnamemodalView: {
     backgroundColor: 'red',
     height: 165,
@@ -94,10 +94,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    width: (WINDOWWIDTH * 85) / 100,
+    width: '100%',
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    paddingVertical: 10,
+
+    // paddingVertical: 10,
   },
   centeredView: {
     flex: 1,
@@ -143,8 +144,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginTop: 4,
+    marginBottom: 5,
   },
-  completeWoView: {paddingHorizontal: 15, marginTop: 6, borderColor: 'red'},
+  completeWoView: {paddingHorizontal: 15, marginTop: 2, borderColor: 'red'},
   completeWoTxt: fontSize => ({
     textAlign: 'center',
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
@@ -172,8 +175,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
   }),
   deletetagname: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.red,
   }),
   closeImg: iconSize => ({

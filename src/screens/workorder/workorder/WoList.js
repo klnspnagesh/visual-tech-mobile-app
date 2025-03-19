@@ -232,6 +232,9 @@ const WoList = ({item, params, navigation}) => {
     } catch (error) {}
   };
 
+  const attachmentCount =
+    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0);
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -566,13 +569,14 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${
-                          item.attachments_count
-                            ? item.attachments_count
-                            : item?.attachments
-                            ? item?.attachments?.length
-                            : 0
-                        })`}
+                        text={`${Strings.MEDIA} (${attachmentCount})`}
+                        // text={`${Strings.MEDIA} (${
+                        //   item.attachments_count
+                        //     ? item.attachments_count
+                        //     : item?.attachments
+                        //     ? item?.attachments?.length
+                        //     : 0
+                        // })`}
                       />
                     </View>
                   </TouchableOpacity>

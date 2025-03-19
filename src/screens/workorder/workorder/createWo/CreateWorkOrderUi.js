@@ -357,28 +357,50 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     getAdditionalFields();
   }, [getAdditionalFields]);
 
-  const getCallTypeName = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.call_type_code === field_setup);
-    typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
-    return typeObj?.call_type_code;
+  // const getCallTypeName = (field_setup, resType) => {
+  //   const typeObj = resType?.find(item => item?.call_type_code === field_setup);
+  //   typeObj === undefined ? setCallTypeObj({}) : setCallTypeObj(typeObj);
+  //   return typeObj?.call_type_code;
+  // };
+
+  // const getWOTypeName = (field_setup, resType) => {
+  //   const typeObj = resType?.find(
+  //     item => item?.work_order_type_code === field_setup,
+  //   );
+  //   typeObj === undefined
+  //     ? setWorkOrderTypeObj({})
+  //     : setWorkOrderTypeObj(typeObj);
+  //   return typeObj?.work_order_type_code;
+  // };
+
+  // const getStatusType = (field_setup, resType) => {
+  //   const typeObj = resType?.find(item => item?.status === field_setup);
+  //   typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
+  //   return typeObj?.status;
+  // };
+
+  const dropdownWoObject = {
+    workOrderType: 'Maintenance',
+    callType: 'Emergency',
+    status: 'Pending',
   };
 
-  const getWOTypeName = (field_setup, resType) => {
-    const typeObj = resType?.find(
-      item => item?.work_order_type_code === field_setup,
-    );
-
-    typeObj === undefined
-      ? setWorkOrderTypeObj({})
-      : setWorkOrderTypeObj(typeObj);
-    return typeObj?.work_order_type_code;
+  const getCallTypeName = () => {
+    const typeObj = dropdownWoObject.callType || {};
+    setCallTypeObj(typeObj);
+    return typeObj;
   };
 
-  const getStatusType = (field_setup, resType) => {
-    const typeObj = resType?.find(item => item?.status === field_setup);
+  const getWOTypeName = () => {
+    const typeObj = dropdownWoObject.workOrderType || {};
+    setWorkOrderTypeObj(typeObj);
+    return typeObj;
+  };
 
-    typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
-    return typeObj?.status;
+  const getStatusType = () => {
+    const typeObj = dropdownWoObject.status || {};
+    setStatusTypeObj(typeObj);
+    return typeObj;
   };
 
   const getTechniciansList = React.useCallback(
@@ -520,18 +542,17 @@ WHERE wo.work_order_id = ?`,
                   work_order_id: workOrderDetails.work_order_id,
                   sponsor_id: workOrderDetails.sponsor_id,
                   name: workOrderDetails.name,
-                  status: getStatusType(workOrderDetails.status, stautsTyperes),
-                  work_order_type: getWOTypeName(
-                    workOrderDetails.work_order_type,
-                    workOrderTyperes,
-                  ),
+                  status: getStatusType(),
+                  // status: getStatusType(workOrderDetails.status, stautsTyperes),
+                  work_order_type: getWOTypeName(),
+                  // workOrderDetails.work_order_type,
+                  // workOrderTyperes,
                   description: workOrderDetails.description,
                   created_by: techId,
                   technician_code: technicianId,
-                  call_type_code: getCallTypeName(
-                    workOrderDetails.call_type_code,
-                    callTyperes,
-                  ),
+                  call_type_code: getCallTypeName(),
+                  // workOrderDetails.call_type_code,
+                  // callTyperes,
                   customer_id: custDetails.customer_id,
                   telephone: workOrderDetails.telephone,
                   address:
@@ -1374,8 +1395,10 @@ WHERE wo.work_order_id = ?`,
                             search={getWoType?.length > 5}
                             maxHeight={250}
                             placeholder={
-                              WorkOrderTypeObj?.work_order_type_code ||
-                              createworkorderUI_keys.Select_WoType
+                              // WorkOrderTypeObj?.work_order_type_code ||
+                              // createworkorderUI_keys.Select_WoType
+
+                              dropdownWoObject.workOrderType
                             }
                             onChange={item => {
                               setWorkOrderTypeObj(item);
@@ -1458,7 +1481,8 @@ WHERE wo.work_order_id = ?`,
                             searchPlaceholder="Search Work Order Status"
                             maxHeight={250}
                             placeholder={
-                              StatusTypeObj?.status ||
+                              // StatusTypeObj?.status ||
+                              dropdownWoObject.status ||
                               createworkorderUI_keys.Select_WoStatus
                             }
                             onChange={item => {
@@ -1511,7 +1535,8 @@ WHERE wo.work_order_id = ?`,
                             searchPlaceholder="Search Work Order Type"
                             maxHeight={250}
                             placeholder={
-                              CallTypeObj?.call_type_code ||
+                              // CallTypeObj?.call_type_code ||
+                              dropdownWoObject.callType ||
                               createworkorderUI_keys.Select_WoCallType
                             }
                             onChange={item => {

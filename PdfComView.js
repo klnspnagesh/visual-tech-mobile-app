@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, SafeAreaView, Alert} from 'react-native';
+import {StyleSheet, Text, Alert} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
@@ -633,7 +634,7 @@ const PdfComView = ({route, navigation}) => {
         tx.executeSql(
           query,
           [value, ...whereArgsArray], // Bind value and where condition arguments
-          (tx, results) => {
+          (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve({success: true, message: 'Record updated successfully.'});
             } else {
@@ -672,7 +673,7 @@ const PdfComView = ({route, navigation}) => {
   }
 
   return (
-    <SafeAreaView style={{flex: 1, padding: 10, marginTop: 25}}>
+    <SafeAreaView style={{flex: 1}}>
       <CommonHeader
         title="Pdf Screen"
         onBackPress={() => {
