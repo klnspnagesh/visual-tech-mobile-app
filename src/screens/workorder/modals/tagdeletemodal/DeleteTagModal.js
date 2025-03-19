@@ -22,6 +22,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {Varaitions} from '../../../../utils/constants';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -85,74 +86,57 @@ const DeleteTagModal = ({
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
-                {/* <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    paddingHorizontal: 10,
-                  }}>
-                  <View>
-                    <Text style={styles.buttonText3(fontSize)}>Tag Delete</Text>
-                  </View>
-
-                  <View>
-                    <Text style={styles.buttonText3(fontSize)}> x</Text>
-                  </View>
-                </View> */}
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {Strings.DELETEDESC}
                   </Text>
-                  <View style={{minHeight: 50, maxHeight: 150}}>
-                    <ScrollView nestedScrollEnabled={true}>
+                  <View>
+                    <ScrollView
+                      nestedScrollEnabled={true}
+                      style={{
+                        maxHeight:
+                          orientation === Varaitions.LANDSCAPE ? '80%' : 'auto',
+                      }}>
                       <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
                         {tagname.name}
                         <Text style={{color: Colors.black}}> ?</Text>
                       </Text>
                     </ScrollView>
-                  </View>
-                </View>
-                <View>
-                  <View style={WorkFlowModalStyles.buttons}>
-                    <CustomButton
-                      btnStyle={styles.cancelButton}
-                      text={Strings.CANCEL}
-                      onClick={handleDeleteTagModal}
-                      textStyle={styles.buttonText2(fontSize)}
-                      imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={{
-                        transform: [{rotate: '45deg'}],
-                        height: 18,
-                        width: 18,
-                        marginTop: 1,
-                        marginLeft: 1,
-                      }}
-                    />
 
-                    {/* {isTagSaving ? (
-                      <View style={styles.saveButton}>
-                        <ActivityIndicator
-                          size={'small'}
-                          color={Colors.black}
-                        />
-                      </View>
-                    ) : ( */}
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={Strings.DELETE}
-                      onClick={DeleteTag}
-                      textStyle={styles.buttonText(fontSize)}
-                      imageUrl={require('../../../../assets/Images/trash.png')}
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        marginLeft: 1,
-                        marginLeft: 3,
-                      }}
-                    />
-                    {/* )} */}
+                    <View style={WorkFlowModalStyles.buttons}>
+                      <CustomButton
+                        btnStyle={styles.cancelButton}
+                        text={Strings.CANCEL}
+                        onClick={handleDeleteTagModal}
+                        textStyle={styles.buttonText2(fontSize)}
+                        imageUrl={require('../../../../assets/Images/AddMain.png')}
+                        imageStyle={{
+                          transform: [{rotate: '45deg'}],
+                          height: 18,
+                          width: 18,
+                          marginTop: 1,
+                          marginLeft: 1,
+                        }}
+                      />
+
+                      <CustomButton
+                        btnStyle={styles.saveButton}
+                        text={Strings.DELETE}
+                        onClick={DeleteTag}
+                        textStyle={styles.buttonText(fontSize)}
+                        imageUrl={require('../../../../assets/Images/trash.png')}
+                        imageStyle={{
+                          height: 18,
+                          width: 18,
+                          marginLeft: 1,
+                          marginLeft: 3,
+                        }}
+                      />
+                      {/* )} */}
+                    </View>
                   </View>
                 </View>
+                <View></View>
               </View>
             </View>
           </View>

@@ -76,9 +76,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
   }),
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    height: orientation === Varaitions.LANDSCAPE ? '55%' : '30%',
+    height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
     width: (WINDOWWIDTH * 94) / 100,
     borderRadius: 10,
+    maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
   }),
   tagnamemodalView: {
     backgroundColor: 'red',
@@ -96,6 +97,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     width: '100%',
     borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
     justifyContent: JustifyContentProps.SPACEEVENLY,
 
     // paddingVertical: 10,
@@ -383,7 +386,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  buttonTxt: fontSize => ({
+  buttonTxt: _fontSize => ({
     color: Colors.white,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
