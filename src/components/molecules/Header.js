@@ -309,11 +309,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 2,
-    height: 54,
+    height: 40,
   },
   container: orientation => ({
     width: orientation === Varaitions.PORTRAIT ? HeaderValues.WIDTH : '100%',
-    height: HeaderValues.HEIGHT,
+    height: 45,
   }),
   borderLine: orientation => ({
     width:
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 50,
+    height: 40,
     marginTop: 2,
     width: '70%',
   },

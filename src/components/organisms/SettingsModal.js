@@ -54,6 +54,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
+  const [logoutModal, setLogoutModal] = React.useState(false);
   const [techname, settechName] = React.useState('');
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
@@ -105,8 +106,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, [getUserFromStorage]);
 
   const handleLogoutModal = () => {
-    handleOpenLogoutModal();
-    handleUsePasswordLogin();
+    setLogoutModal(true);
+    // handleOpenLogoutModal();
+    // handleUsePasswordLogin();
   };
 
   const transactionFun = () => {
@@ -315,13 +317,12 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-        {logoutModalStatus && (
-          <LogoutModal
-            navigation={navigation}
-            handlePswdModal={() => setchangePswdModalVisible(false)}
-            ModalVisible={ModalVisible}
-          />
-        )}
+        <LogoutModal
+          navigation={navigation}
+          handlePswdModal={() => setLogoutModal(false)}
+          ModalVisible={ModalVisible}
+          visible={logoutModal}
+        />
         <ChangePasswordModal
           handlePswdModal={() => setchangePswdModalVisible(false)}
           handleModal={changePswdModalVisible}

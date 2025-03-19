@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   bottomTabContainer: {
     flex: 1,
     backgroundColor: Colors.white,
-    paddingTop: StatusBar.currentHeight - 10,
+    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
   },
   documentStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),

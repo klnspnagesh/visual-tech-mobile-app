@@ -463,7 +463,7 @@ const EquipDynamicHeader = ({
   };
 
   return (
-    <SafeAreaView style={{width: '100%'}}>
+    <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -513,54 +513,8 @@ const EquipDynamicHeader = ({
           </View>
         </View>
 
-        <View style={styles.titleView}>
-          <Text style={styles.titleColor(fontSize)}>
-            {route?.params?.equipmentName
-              ? route?.params?.equipmentName
-              : 'Equipment'}
-          </Text>
-        </View>
-
         <View style={[styles.bottomLine]} />
-        <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={() =>
-            setWorkFlowsHeaderModalVisable(false)
-          }
-          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-        />
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-        />
-        <WorkFlowFilterModal
-          modalVisible={filterHeaderModalVisable}
-          handleModal={() => setFilterHeaderModalVisable(false)}
-          navigation={navigation}
-        />
-        <LibraryFilterModal
-          ModalVisible={() => setLibraryHeaderModalVisable(false)}
-          handleModal={libraryHeaderModalVisable}
-          navigation={navigation}
-        />
       </View>
-
-      <View style={styles.eqinfoDetails}>
-        <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
-          {route?.customerName ||
-            route?.params?.route?.customerName ||
-            route?.custName ||
-            custNameFromdb?.name ||
-            route?.params?.custName}
-        </Text>
-      </View>
-
-      {/* <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} /> */}
-      <View style={[styles.bottomLine]} />
       <WorkFlowHeaderModal
         handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
         handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
@@ -631,7 +585,7 @@ const EquipDynamicHeader = ({
           cameraFlip={cameraSwitch}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 export default EquipDynamicHeader;

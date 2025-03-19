@@ -1,6 +1,7 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
+import {getUserFromStorageAsync} from './yourStorageHelper'; // Import your async storage function
 
 const insertOrReplaceBulkObjects = async tableData => {
   try {
@@ -8,7 +9,9 @@ const insertOrReplaceBulkObjects = async tableData => {
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (const {tableName, objects} of tableData) {
+          for (let i = 0; i < tableData.length; i++) {
+            const {tableName, objects} = tableData[i];
+
             if (objects !== null) {
               if (
                 objects?.length &&
@@ -33,18 +36,21 @@ const insertOrReplaceBulkObjects = async tableData => {
             }
           }
         });
+        EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
-      } finally {
-        EventRegister.emit('LASTWORKORDER', false);
+        console.error('Transaction Error:', error);
+        EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
     });
+
     return true; // Immediately return to unblock UI
   } catch (error) {
+    console.error('Error:', error);
     return false;
   }
 };
 
-// Execute multiple SQL statements in a single transaction
+// Function to execute multiple SQL statements in a single transaction
 const executeTransaction = callback => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -63,7 +69,7 @@ const executeTransaction = callback => {
   });
 };
 
-// Execute multiple queries in batch
+// Function to execute multiple queries in batch
 const executeBatch = (tx, queries) => {
   return new Promise((resolve, reject) => {
     try {

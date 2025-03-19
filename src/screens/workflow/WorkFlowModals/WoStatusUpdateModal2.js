@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -36,11 +37,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
@@ -141,8 +138,7 @@ const WoStatusUpdateModal2 = ({
         const data = await selectAllStatus();
 
         setallStatus(data);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -188,39 +184,39 @@ const WoStatusUpdateModal2 = ({
                     </View>
                   </View>
                 </View>
-
-                <View
-                  pointerEvents={loading ? 'none' : 'auto'}
-                  style={{
-                    flexDirection: 'row', // Align items horizontally
-                    flexWrap: 'wrap',
-                  }}>
-                  {allStatus?.map(item => (
-                    <View>
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row', // Ensure icons and text are in a row
-                          alignItems: 'center', // Vertically align icons and text
-                          marginHorizontal: 10, // Add spacing between items
-                          marginVertical: 5,
-                        }}
-                        onPress={() => handleStatusChange(item?.status)}>
-                        <Icon
-                          name={
-                            selectedStatus === item.status
-                              ? 'ellipse'
-                              : 'ellipse-outline'
-                          }
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={styles.iconStyle}
-                        />
-                        <Text style={{width: 90}}>{item.status}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                </View>
-
+                <ScrollView>
+                  <View
+                    pointerEvents={loading ? 'none' : 'auto'}
+                    style={{
+                      flexDirection: 'row', // Align items horizontally
+                      flexWrap: 'wrap',
+                    }}>
+                    {allStatus?.map(item => (
+                      <View>
+                        <TouchableOpacity
+                          style={{
+                            flexDirection: 'row', // Ensure icons and text are in a row
+                            alignItems: 'center', // Vertically align icons and text
+                            marginHorizontal: 10, // Add spacing between items
+                            marginVertical: 5,
+                          }}
+                          onPress={() => handleStatusChange(item?.status)}>
+                          <Icon
+                            name={
+                              selectedStatus === item.status
+                                ? 'ellipse'
+                                : 'ellipse-outline'
+                            }
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.black}
+                            style={styles.iconStyle}
+                          />
+                          <Text style={{width: 90}}>{item.status}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
                     <TouchableOpacity onPress={handleCloseModal}>
@@ -348,6 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    maxHeight: '80%',
     paddingBottom: 10,
     width:
       orientation === Varaitions.LANDSCAPE

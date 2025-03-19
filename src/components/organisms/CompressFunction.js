@@ -1,6 +1,6 @@
 import {Image, Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
-import { imagequality } from '../../utils/constants';
+import {imagequality} from '../../utils/constants';
 
 export const compressImagefun = async filepath => {
   const result = await Image.compress(filepath, {

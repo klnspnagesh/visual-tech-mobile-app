@@ -18,6 +18,7 @@ import {
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -246,6 +247,7 @@ const MemoryBoardModalPreview = ({
   return (
     <Modal
       animationType={Strings.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}
@@ -263,6 +265,7 @@ const MemoryBoardModalPreview = ({
             <View
               pointerEvents={loading === true ? 'none' : 'auto'}
               style={{
+                height: '100%',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
@@ -274,8 +277,17 @@ const MemoryBoardModalPreview = ({
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
                     width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.35, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '12%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -498,8 +510,17 @@ const MemoryBoardModalPreview = ({
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
                     width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '20%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -1154,7 +1175,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+    height: orientation === Varaitions.LANDSCAPE ? '40%' : 'auto',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '100%',
     paddingHorizontal: 10,
     paddingVertical: 10,

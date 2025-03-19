@@ -104,7 +104,7 @@ const DetailHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    // handleWorkFlowHeaderModal();
+    handleWorkFlowHeaderModal();
   };
 
   const handleAttachModal = () => {
@@ -118,14 +118,14 @@ const DetailHeaderModal = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    // setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    // setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -222,7 +222,7 @@ const DetailHeaderModal = ({
       EventRegister.emit('EventListener for Library add', inpObj);
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
+      handleWorkFlowHeaderModal();
       if (res.success) {
         return true;
       } else {
@@ -401,7 +401,7 @@ const DetailHeaderModal = ({
                   <TouchableOpacity
                     onPress={() => {
                       shareOptionModalFun(item);
-                      // handleWorkFlowHeaderModal();
+                      handleWorkFlowHeaderModal();
                     }}
                     style={DetailModalStyles.headerModal}>
                     <Icon
@@ -486,32 +486,28 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-        {cameraModalVisible && (
-          <CameraModal
-            handleCameraModal={() => {
-              setcameraModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }} // Handle camera modal close
-            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
-            takePicture={takePicture}
-            switchCameraFun={switchCameraFun}
-            cameraFlip={cameraSwitch}
-          />
-        )}
-        {videoModalVisible && (
-          <VideoModal
-            handleVideoModal={() => {
-              setvideoModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }}
-            handleVideoCloseModal={videoModalVisible}
-            switchCameraFun={switchVideoFun}
-            takeVideo={handleStartRecording}
-            stopRecording={stopRecording}
-            RecVideo={RecVideo}
-            cameraFlip={videoSwitch}
-          />
-        )}
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
         <AttachPickerModal
           handleAttachPickerModal={() => {
             setSelectedDocPickerModalVisible(false),

@@ -38,7 +38,7 @@ import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbM
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import {ActivityIndicator} from 'react-native';
-import { generateUuidGlobal } from '../../services/Uuid';
+import {generateUuidGlobal} from '../../services/Uuid';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -54,11 +54,11 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
+  console.log(handleModal, 'kaljfklsdjfkljds');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [loading, setLoading] = React.useState(false); // State for loading
-
 
   const handleChange = text => {
     if (text.length > 200) {
@@ -75,7 +75,7 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  const saveMemoryBoardNote = async (uuidNo) => {
+  const saveMemoryBoardNote = async uuidNo => {
     try {
       if (description.trim() !== '') {
         setLoading(true); // Start loading
@@ -131,7 +131,7 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          const result = await addMemoryBoardNoteAsync(InpObj,uuidNo);
+          const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
 
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
@@ -158,10 +158,6 @@ const AddMemoryBoardNote = ({
     }
   };
 
-  const clearDescription = () => {
-    setDescription('');
-  };
-
   const handleCancelButton = () => {
     setDescription('');
     ModalVisible();
@@ -172,14 +168,12 @@ const AddMemoryBoardNote = ({
     <View>
       <Modal
         animationType={Strings.FADE}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}
-        onRequestClose={clearDescription}>
-        <TouchableOpacity
-          onPress={handleCancelButton}
-          style={styles.modalfirst}
-          disabled={loading}>
+        onRequestClose={handleCancelButton}>
+        <View style={styles.modalfirst}>
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.centeredView}>
@@ -234,7 +228,8 @@ const AddMemoryBoardNote = ({
                     <TouchableOpacity
                       style={styles.firstBtn}
                       onPress={handleCancelButton}>
-                      <View style={{flexDirection: 'row',alignItems:'center'}}>
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center'}}>
                         <Icon
                           name={'close'}
                           size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
@@ -256,14 +251,15 @@ const AddMemoryBoardNote = ({
 
                     <TouchableOpacity
                       style={styles.secondbtn}
-                      onPress={async()=>{
+                      onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
                         saveMemoryBoardNote(uuidNo);
                       }}>
                       {loading ? (
                         <ActivityIndicator />
                       ) : (
-                        <View style={{flexDirection: 'row',alignItems:'center'}}>
+                        <View
+                          style={{flexDirection: 'row', alignItems: 'center'}}>
                           <Icon
                             name={IconNames.SAVE}
                             size={increaseIconSize(
@@ -291,7 +287,7 @@ const AddMemoryBoardNote = ({
               </View>
             </TouchableWithoutFeedback>
           </KeyboardAvoidingView>
-        </TouchableOpacity>
+        </View>
       </Modal>
     </View>
   );
@@ -320,7 +316,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '80%' : '40%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,

@@ -310,45 +310,38 @@ const DynamicHeader = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-      {CustomerModalVisible && (
-        <CustomerModal
-          closeCustomerModal={() => setCustomerModalVisible(false)}
-          custModalVisible={CustomerModalVisible}
-          custItem={route?.woObject}
-          customerName={route?.customerName}
-          customerdesc={CustDesc}
-          custNo={route?.custNo}
-          Phone={custPhone}
-          latitude={latitude}
-          longitude={longitude}
-          params={DYNAMICHEADER}
-        />
-      )}
-      {workFlowsHeaderModalVisable && (
-        <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={handleCloseWorkflowModal}
-          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          status={route?.jobStatus}
-          sono={route?.sono}
-          title={title}
-          handleNewStatusPush={handleNewStatusPush}
-        />
-      )}
-
-      {detailsHeaderModalVisable && (
-        <DetailHeaderModal
-          handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
-          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-          navigation={navigation}
-          route={route}
-          isFocused={isFocused}
-          isSearch={Strings.GLOBALSEARCH}
-          handleNewStatusPush={handleNewStatusPush}
-          title={title}
-        />
-      )}
+      <CustomerModal
+        closeCustomerModal={() => setCustomerModalVisible(false)}
+        custModalVisible={CustomerModalVisible}
+        custItem={route?.woObject}
+        customerName={route?.customerName}
+        customerdesc={CustDesc}
+        custNo={route?.custNo}
+        Phone={custPhone}
+        latitude={latitude}
+        longitude={longitude}
+        params={DYNAMICHEADER}
+      />
+      <WorkFlowHeaderModal
+        handleWorkFlowHeaderModal={handleCloseWorkflowModal}
+        handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
+        navigation={navigation}
+        route={route}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        title={title}
+        handleNewStatusPush={handleNewStatusPush}
+      />
+      <DetailHeaderModal
+        handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
+        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+        navigation={navigation}
+        route={route}
+        isFocused={isFocused}
+        isSearch={Strings.GLOBALSEARCH}
+        handleNewStatusPush={handleNewStatusPush}
+        title={title}
+      />
     </View>
   );
 };

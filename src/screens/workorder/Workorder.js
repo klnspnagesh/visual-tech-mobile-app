@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Platform, SafeAreaView} from 'react-native';
+import {Platform} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -45,6 +45,7 @@ import LocationService from '../../services/LocationService';
 import DeviceInfo from 'react-native-device-info';
 import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();

@@ -1059,9 +1059,7 @@ WHERE wo.work_order_id = ?`,
 
       <View style={CreateWoUiStyles.verticalLine} />
 
-      <ScrollView
-        ref={scrollRef}
-        automaticallyAdjustKeyboardInsets={TransactionTable_Values.True}>
+      <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets={true}>
         <TouchableWithoutFeedback>
           <View>
             <View style={CreateWoUiStyles.scrollTopView}>

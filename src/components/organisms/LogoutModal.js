@@ -35,7 +35,14 @@ import {
 import {ENTERPASSCODE} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 
-const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const LogoutModal = ({
+  handlePswdModal,
+  handleModal,
+  navigation,
+  when,
+  visible,
+  ModalVisible,
+}) => {
   const {fontSize} = useFontSize();
   const state = UseAppContext();
   const {
@@ -60,7 +67,8 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           params: '',
           navigation: navigation,
         });
-        handleCloseLogoutModal();
+        handlePswdModal();
+        ModalVisible();
         handleHideResetPin();
       } else {
         db.transaction(tx => {
@@ -71,12 +79,13 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 
         // Ensure navigation happens after cleanup
         setTimeout(() => {
+          handlePswdModal();
+          ModalVisible();
           LogoutNavigation({
             to: Strings.AUTHPAGE,
             params: '',
             navigation: navigation,
           });
-          handleCloseLogoutModal();
         }, 500);
       }
     } catch (error) {}
@@ -96,7 +105,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
       supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
-      visible={handleModal}>
+      visible={visible}>
       <TouchableOpacity
         onPress={closeModalAndNavigateBack}
         style={styles.modalfirst}>
@@ -120,7 +129,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
               <View style={styles.ConformCancelMainView}>
                 <TouchableOpacity
                   onPress={() => {
-                    handleCloseLogoutModal();
+                    handlePswdModal();
                   }}
                   style={styles.CancelView}>
                   <Text style={styles.ConformCancelText(fontSize)}>

@@ -66,7 +66,7 @@ const WorkFlowHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    // handleWorkFlowHeaderModal();
+    handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
     EventRegister.emit('SHOW_INSTUCTIONS', true);

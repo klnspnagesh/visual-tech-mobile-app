@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -31,16 +32,14 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {ScrollView} from 'react-native-gesture-handler';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -157,8 +156,7 @@ const WoStatusUpdateModal = ({
         const data = await selectAllStatus();
 
         setallStatus(data);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -169,44 +167,40 @@ const WoStatusUpdateModal = ({
     handleModal();
   };
   return (
-    <View>
-      <Modal
-        animationType={ModalPositions.FADE}
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={modalVisible}>
-        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
-              <View style={styles.statusupdatemodalView(orientation)}>
-                <View style={styles.settingstxtView}>
-                  <View style={styles.filterIconView}>
-                    <View style={styles.headerTextView}>
-                      <CustomText
-                        txtStyle={styles.headertext(fontSize)}
-                        text={Strings.WORKORDERSTATUS}
+    <Modal
+      animationType={ModalPositions.FADE}
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+      propagateSwipe={true}
+      visible={modalVisible}>
+      <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
+        <SafeAreaView style={styles.centeredView}>
+          <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
+            <View style={styles.statusupdatemodalView(orientation)}>
+              <View style={styles.settingstxtView}>
+                <View style={styles.filterIconView}>
+                  <View style={styles.headerTextView}>
+                    <CustomText
+                      txtStyle={styles.headertext(fontSize)}
+                      text={Strings.WORKORDERSTATUS}
+                    />
+                  </View>
+                  <View style={styles.handleModalstyle}>
+                    <TouchableOpacity
+                      style={{}}
+                      onPress={handleCloseModal}
+                      hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+                      <Icon
+                        name={IconNames.CLOSE}
+                        size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
+                        style={styles.closeIcon}
+                        color={Colors.shadow}
                       />
-                    </View>
-                    <View style={styles.handleModalstyle}>
-                      <TouchableOpacity
-                        style={{}}
-                        onPress={handleCloseModal}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                        <Icon
-                          name={IconNames.CLOSE}
-                          size={increaseIconSize(
-                            IconSizes.LITTLESMALL,
-                            iconSize,
-                          )}
-                          style={styles.closeIcon}
-                          color={Colors.shadow}
-                        />
-                      </TouchableOpacity>
-                    </View>
+                    </TouchableOpacity>
                   </View>
                 </View>
-
+              </View>
+              <ScrollView>
                 <View
                   style={{
                     flexDirection: 'row', // Align items horizontally
@@ -237,64 +231,61 @@ const WoStatusUpdateModal = ({
                     </View>
                   ))}
                 </View>
-
-                <View style={styles.changeStautsTopView}>
-                  <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleCloseModal}>
-                      <View>
-                        <View style={styles.cancelView}>
-                          <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt}>Cancel</Text>
-                            <Icon
-                              name={IconNames.CLOSE}
-                              size={increaseIconSize(
-                                IconSizes.LITTLESMALL,
-                                iconSize,
-                              )}
-                              style={styles.closebtn}
+              </ScrollView>
+              <View style={styles.changeStautsTopView}>
+                <View style={styles.changeStatusmidView}>
+                  <TouchableOpacity onPress={handleCloseModal}>
+                    <View>
+                      <View style={styles.cancelView}>
+                        <View style={styles.rowStyle}>
+                          <Text style={styles.cancelTxt}>Cancel</Text>
+                          <Icon
+                            name={IconNames.CLOSE}
+                            size={increaseIconSize(
+                              IconSizes.LITTLESMALL,
+                              iconSize,
+                            )}
+                            style={styles.closebtn}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleChangeStatusFun(statusUpdagte, true)}>
+                    <View style={styles.changestatussubview}>
+                      <View style={styles.rowStyle}>
+                        {loading ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Text style={styles.changeStatusText}>
+                              Change Status
+                            </Text>
+                            <Image
+                              source={require('../../../assets/Images/update.png')}
+                              style={{
+                                height: 15,
+                                width: 15,
+                                marginTop: 3,
+                                marginLeft: 4,
+                              }}
                             />
                           </View>
-                        </View>
+                        )}
                       </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() =>
-                        handleChangeStatusFun(statusUpdagte, true)
-                      }>
-                      <View style={styles.changestatussubview}>
-                        <View style={styles.rowStyle}>
-                          {loading ? (
-                            <ActivityIndicator
-                              size="small"
-                              color={Colors.blue7}
-                            />
-                          ) : (
-                            <View style={{flexDirection: 'row'}}>
-                              <Text style={styles.changeStatusText}>
-                                Change Status
-                              </Text>
-                              <Image
-                                source={require('../../../assets/Images/update.png')}
-                                style={{
-                                  height: 15,
-                                  width: 15,
-                                  marginTop: 3,
-                                  marginLeft: 4,
-                                }}
-                              />
-                            </View>
-                          )}
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </SafeAreaView>
+      </TouchableOpacity>
+    </Modal>
   );
 };
 
@@ -348,6 +339,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    maxHeight: '80%',
     paddingBottom: 10,
     width:
       orientation === Varaitions.LANDSCAPE

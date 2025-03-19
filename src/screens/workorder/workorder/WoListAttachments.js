@@ -87,16 +87,6 @@ const WoListAttachments = ({
 
   const originalWoDownLoadAttachments = async (inputList, woId) => {
     try {
-      const lastWorkOrderId = await getUserFromStorageAsync('LastWorkorder');
-
-      if (!lastWorkOrderId) {
-        console.error('Last Work Order ID not found in storage.');
-        return;
-      }
-
-      const lastWorkOrderIdStr = lastWorkOrderId.toString();
-      const currentWorkOrderIdStr = woId.toString();
-
       for (let i = 0; i < inputList.length; i++) {
         const attachment = inputList[i];
 
@@ -115,21 +105,6 @@ const WoListAttachments = ({
           localFileThumbnail,
           localFileOriginal,
         );
-        console.log('Attachment Inserted:', result);
-
-        const isLastAttachment = i === inputList.length - 1;
-
-        console.log(
-          `Comparing: ${currentWorkOrderIdStr} === ${lastWorkOrderIdStr}, 
-          i: ${i}, isLastAttachment: ${isLastAttachment}`,
-        );
-
-        if (currentWorkOrderIdStr === lastWorkOrderIdStr && isLastAttachment) {
-          console.log(
-            `Last attachment of Work Order ${woId} inserted. Emitting event.`,
-          );
-          EventRegister.emit('LASTWORKORDER', false);
-        }
       }
     } catch (error) {
       console.error('Error in originalWoDownLoadAttachments:', error);

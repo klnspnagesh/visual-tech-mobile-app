@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import Navigation from './src/navigation/Navigation';
 import {LogBox} from 'react-native';
 import {FontSizeProvider} from './src/components/FontSizeContext';
