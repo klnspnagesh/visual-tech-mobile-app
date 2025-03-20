@@ -1202,7 +1202,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    width: '89%',
+    width: '95%',
     alignSelf: 'center',
   },
   firstBtn: {

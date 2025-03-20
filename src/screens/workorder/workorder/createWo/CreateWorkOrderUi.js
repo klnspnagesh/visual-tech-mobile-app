@@ -1664,33 +1664,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                               setdropDownError(false);
                             }}
-                            // onChange={item => {
-                            //   setStatusTypeObj(item);
-                            //   setWorkOrderData({
-                            //     ...workOrderData,
-                            //     status: item.status,
-                            //   });
-
-                            //   // Check if item is valid OR if default value is valid
-                            //   if (
-                            //     item?.status?.trim() !== '' || // Check for valid selection
-                            //     (defaultDropDownValues?.default_status?.trim() !==
-                            //       '' &&
-                            //       !StatusTypeObj?.status) // Check if default is valid when nothing is selected
-                            //   ) {
-                            //     setvalidationErrors({
-                            //       ...validationErrors,
-                            //       statusType_Err: false,
-                            //     });
-                            //   } else {
-                            //     setvalidationErrors({
-                            //       ...validationErrors,
-                            //       statusType_Err: true,
-                            //     });
-                            //   }
-
-                            //   setdropDownError(false);
-                            // }}
                             renderItem={renderStatusType}
                           />
                         </View>

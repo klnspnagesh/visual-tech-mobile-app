@@ -245,7 +245,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
-    color: '#6e6e6e',
+    color: 'black',
   }),
   iconStyle: {
     width: 23,
