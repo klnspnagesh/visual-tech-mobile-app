@@ -256,26 +256,28 @@ export const equipAdditionalFieldFun = async () => {
   }
 };
 
-export const equipmentDelete = async(eqid,woid) => {
-
-  const requestUrl = DEV_NINEPACK_URL + `/equipment/delete/${eqid}?workorder_id=${woid}`;
+export const equipmentDelete = async (eqid, woid) => {
+  const requestUrl =
+    DEV_NINEPACK_URL +
+    `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
   const isConnected = await InternetConnectionCheck();
 
-if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      };
+  if (isConnected) {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
 
-      await RNFetchBlob.config({
-        trusty: true,
+    await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'resJson');
       })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then( resJson => {console.log(resJson,'resJson')
-        })
-        .catch(_err => {});
-    }
+      .catch(_err => {});
+  }
 };
