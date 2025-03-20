@@ -86,12 +86,12 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
   route,
   navigation,
-  title,
   handleWoStatusFun,
   jobStatus,
   handleNewStatusPush,
@@ -115,11 +115,13 @@ const WorkFlow = ({
     resetFlagForTabRender,
   } = useTabData();
 
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
-  const [initialLoading, setInitialLoading] = useState(workflows.length === 0);
+  const [initialLoading, setInitialLoading] = useState(workflows?.length === 0);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
@@ -147,7 +149,7 @@ const WorkFlow = ({
   const [showInstructions, setShowInstructions] = React.useState(false);
 
   const [getWorkflowIds, setWorkflowIds] = React.useState([]);
-  const [rerender, setRerender] = React.useState(false); // State for triggering re-render
+  const [rerender, setRerender] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
   const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] =
@@ -174,7 +176,7 @@ const WorkFlow = ({
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [wfId, setWfId] = useState(null);
-  const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
+
   const {
     workFlowModal,
     handleWorkFlowModalClose,
@@ -195,13 +197,13 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const [expandedSteps, setExpandedSteps] = React.useState({}); // Keeps track of expanded steps
+  const [expandedSteps, setExpandedSteps] = React.useState({});
 
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       setExpandedSteps(prevState => ({
         ...prevState,
-        [work_order_workflow_id]: !prevState[work_order_workflow_id], // Toggle the state only if there are children
+        [work_order_workflow_id]: !prevState[work_order_workflow_id],
       }));
     }
   };
@@ -214,7 +216,7 @@ const WorkFlow = ({
   }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
+    const tagId = value?.id ? value?.id : value?.tag_id;
     const updatedWorkflows = workflows.map(workflow => {
       const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
       return {...workflow, tags: updatedTags};
@@ -236,7 +238,7 @@ const WorkFlow = ({
           tx.executeSql(
             'UPDATE work_order_workflow_step  WHERE work_order_workflow_step_id = ?',
             [item?.workorder_step_id],
-            (_tx, res2) => {
+            (_tx, _res2) => {
               tx.executeSql(
                 'SELECT * from work_order_workflow_step',
                 [],
@@ -256,7 +258,7 @@ const WorkFlow = ({
         });
 
         try {
-          const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
+          const uuidNo = await generateUuiduuidv4();
           await updateStepComplete(item?.workorder_step_id, false, uuidNo);
         } catch (error) {}
         item.step_complete = 1;
@@ -267,7 +269,7 @@ const WorkFlow = ({
   EsLintIssues && rerender;
 
   const handleCheckbox = item => {
-    let AttachContentRules = [];
+    const AttachContentRules = [];
 
     if (item?.step_required === true) {
       if (
@@ -393,22 +395,13 @@ const WorkFlow = ({
         const LocalExpandedLabel = await getUserFromStorageAsync(
           EquipmentWorkFlows_Values.ExpandedLabel,
         );
-        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+        setExpandedLabel(LocalExpandedLabel || []);
       } catch (error) {}
     }
     if (workflows?.length === 0) {
       fetchData();
     }
   }, []);
-
-  const removeItem = (woId, recentViewId) => {
-    setmemoryBoardNote(prevNotes => {
-      return prevNotes.filter(
-        note =>
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
-      );
-    });
-  };
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -514,10 +507,26 @@ const WorkFlow = ({
 
   const checkAndUpdateData = useCallback(async () => {
     if (loading) return;
+    const parsedTabFlag = await getFlagForTabRender();
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
 
-    const parsedReturnFlag = await getFlagForTabRender();
+    let socketFlag = false;
+    if (Array.isArray(workOrderData)) {
+      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
+        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+      // Handle when workOrderData is a single object
+      if (workOrderData.objects?.length > 0) {
+        const workOrderId = Number(workOrderData.objects[0].work_order_id);
+        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+      }
+    } else {
+      console.log('Invalid workOrderData format:', workOrderData);
+    }
 
-    if (workflows?.length === 0 || parsedReturnFlag) {
+    if (workflows?.length === 0 || parsedTabFlag || socketFlag) {
       if (workflows?.length === 0) {
         setInitialLoading(true);
       } else {
@@ -531,11 +540,16 @@ const WorkFlow = ({
       });
     }
 
-    if (parsedReturnFlag) {
+    if (parsedTabFlag) {
       setLoading(true);
       resetFlagForTabRender();
     }
-  }, [workflows, loading, triggerApiIfNeeded]);
+
+    if (parsedSocketFlag) {
+      setLoading(true);
+      resetFlagForSocketRender();
+    }
+  }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -545,11 +559,11 @@ const WorkFlow = ({
     useCallback(() => {
       getEnabledvalues();
       checkAndUpdateData();
-    }, [loading]),
+    }, [loading, checkAndUpdateData]),
   );
 
   const checkMemoryBoard = async () => {
-    workflows.map(async (it, index) => {
+    workflows.map(async (it, _index) => {
       const flag = await findByRecordeRcentViewExists(
         10,
         it.work_order_workflow_id,
@@ -570,18 +584,18 @@ const WorkFlow = ({
             [it.work_order_workflow_id],
             async (_, results) => {
               if (results.rows.length > 0) {
-                let memoryNoteData = [];
+                const memoryNoteData = [];
                 for (let i = 0; i < results.rows.length; i++) {
                   memoryNoteData.push(results.rows.item(i));
                 }
                 const filteredData = memoryNoteData;
-                let res = await fetchSingeResultSet(filteredData);
+                const res = await fetchSingeResultSet(filteredData);
                 setmemoryBoardNote(res);
               } else {
                 // Handle case when there are no results
               }
             },
-            (_, error) => {
+            (_, _error) => {
               // Handle SQL error
             },
           );
@@ -589,18 +603,7 @@ const WorkFlow = ({
       });
     };
     getMemoryBoardworkflowInfo();
-  }, [workflows]); // Add dependencies to ensure effect runs when these change
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
+  }, [workflows]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -622,14 +625,14 @@ const WorkFlow = ({
   };
 
   const setCompleteWoFun = React.useCallback(async () => {
-    let getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
+    const getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
       sono,
       false,
       true,
     );
     setRequiredCount(getRequiredCount);
     if (getRequiredCount === 0) {
-      let getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
+      const getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
         sono,
         false,
         false,
@@ -643,7 +646,7 @@ const WorkFlow = ({
 
   const setWorkflowsCounts = React.useCallback(
     async wwfid => {
-      let getRequiredCount = await getRequiredNonCompletedWorkflowStepsCount(
+      const getRequiredCount = await getRequiredNonCompletedWorkflowStepsCount(
         sono,
         wwfid,
         false,
@@ -651,7 +654,7 @@ const WorkFlow = ({
       );
       setRequiredCountWorkflow(getRequiredCount);
       if (getRequiredCount === 0) {
-        let getNonRequiredCount =
+        const getNonRequiredCount =
           await getRequiredNonCompletedWorkflowStepsCount(
             sono,
             wwfid,
@@ -666,7 +669,7 @@ const WorkFlow = ({
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
-      newStatus => {
+      _newStatus => {
         setCompleteWoFun();
       },
     );
@@ -681,9 +684,6 @@ const WorkFlow = ({
       async () => {
         setInitialLoading(true);
         setShowInstructions(!showInstructions);
-        const timer = setTimeout(() => {
-          setInitialLoading(false);
-        }, 3000);
       },
     );
     return () => {
@@ -724,7 +724,7 @@ const WorkFlow = ({
           const woresult = await woresponse(sono);
 
           for (const workflow of woresult[0]) {
-            let workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
+            const workflowRes = await getIncompleteStepsByWorkOrderAndWorkflow(
               sono,
               workflow.work_order_workflow_id,
               false,
@@ -744,9 +744,10 @@ const WorkFlow = ({
             .then(woresult => {
               setworkflows(woresult[0]);
             })
-            .catch(error => {});
+            .catch(_error => {});
           setSoftRefersh(false);
         } else {
+          /* empty */
         }
       } catch (error) {}
       setInitialLoading(false);
@@ -775,7 +776,7 @@ const WorkFlow = ({
   }, [expandAllWorkflows, getWorkflowIds, titleWorkflowTuch]);
 
   function extractIds(list) {
-    let ids = [];
+    const ids = [];
     list.forEach(item => {
       if (item.hasOwnProperty('work_order_workflow_id')) {
         ids.push(item.work_order_workflow_id);
@@ -830,7 +831,7 @@ const WorkFlow = ({
   }
 
   function replaceWorkflowStep(workflow) {
-    let softRelaod = areAllRequiredStepsCompleted(workflow);
+    const softRelaod = areAllRequiredStepsCompleted(workflow);
     setRerender(softRelaod);
   }
   const forciblyCompletes = key => {
@@ -894,7 +895,7 @@ const WorkFlow = ({
         // Call wostatusasync in online mode
         res = await wostatusasync(work_order_id, status);
 
-        await updateOfflineStatus(work_order_id, status); // Ensure offline status is updated too
+        await updateOfflineStatus(work_order_id, status);
       } else {
         // Handle offline case
         await updateOfflineStatus(work_order_id, status);
@@ -978,36 +979,6 @@ const WorkFlow = ({
     });
   };
 
-  const fetchWOEquipmentDetails = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT * FROM equipment',
-            [],
-            async (_, res) => {
-              const equipments = [];
-              for (let i = 0; i < res.rows.length; i++) {
-                equipments.push(res.rows.item(i));
-              }
-
-              resolve(equipments);
-            },
-            (_, error) => {
-              reject(error);
-            },
-          );
-        },
-        error => {
-          reject(error);
-        },
-        () => {
-          // Transaction completed successfully if needed
-        },
-      );
-    });
-  };
-
   const handleCreateButton = item => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -1032,15 +1003,10 @@ const WorkFlow = ({
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const LoginDate = await getUserFromStorageAsync(
-        Strings.FORMATTEDLOGINDATE,
-      );
-      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-
       const workFlowRes = await getModifiedWoByDate(sono);
       await insertOrReplaceBulkObjects(workFlowRes);
 
-      const res = await getWoResponse();
+      await getWoResponse();
     } catch (error) {
     } finally {
       setRefreshing(false);
@@ -1243,9 +1209,8 @@ const WorkFlow = ({
                       <View style={WorkFlowStyles.tagsView}>
                         <ScrollView
                           contentContainerStyle={{flexGrow: 1}}
-                          horizontal={false} // Allows vertical scrolling
-                          showsVerticalScrollIndicator={false} // Hide the scroll indicator
-                        >
+                          horizontal={false}
+                          showsVerticalScrollIndicator={false}>
                           <View
                             style={{
                               flexDirection: 'row',
@@ -1288,7 +1253,7 @@ const WorkFlow = ({
                             paddingHorizontal: 5,
                           }}>
                           {it?.Workflows_steps?.map(item => {
-                            const hasChildren = item?.children?.length > 0; // Check if there are children
+                            const hasChildren = item?.children?.length > 0;
 
                             return (
                               <View
@@ -1348,10 +1313,10 @@ const WorkFlow = ({
                                     wWfId={it?.work_order_workflow_id}
                                     areAllCompeted={workflow =>
                                       areAllCompeted(workflow, index)
-                                    } // Pass index to the function
+                                    }
                                     updateSoftCheck={value =>
                                       updateSoftCheck(index, value)
-                                    } // Callback to update state
+                                    }
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}

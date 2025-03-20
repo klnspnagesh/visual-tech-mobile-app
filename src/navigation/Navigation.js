@@ -79,6 +79,8 @@ import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEdit
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
 import PdfComView from '../../PdfComView';
+import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
+import {WorkOrderProvider} from '../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -497,6 +499,7 @@ const Navigation = () => {
               headerShown: false,
             }}
           />
+
           <Stack.Screen
             name={'Homepage'}
             component={HomepageStack}

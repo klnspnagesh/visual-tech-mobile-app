@@ -5,7 +5,6 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
-  addDeviceDetailsfun,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
   workorderListAsync,
@@ -28,39 +27,39 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import NetInfo from '@react-native-community/netinfo';
+
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+
 import db from '../../sqlDatabase/SqliteMainDb';
 import {uploadTransactions} from '../../services/TransactionUploader';
-import {WorkOrderUseContext} from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+
 import BackgroundFetch from 'react-native-background-fetch';
 import {configureBackgroundFetch} from '../../services/BackGroundService';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import LocationService from '../../services/LocationService';
-import DeviceInfo from 'react-native-device-info';
-import {BottomTabValues} from '../../utils/constants';
 import {EventRegister} from 'react-native-event-listeners';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
+import DeviceInfo from 'react-native-device-info';
 
 const Workorder = ({navigation, route}) => {
   const {resetState} = useTabData();
   const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+
   const [selectedStatus, setSelectedStatus] = useState([]);
-  const [internetConnection, setinternetConnection] = React.useState(true);
+
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
 
-  const [woNumFilter, setWoNumFilter] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
-  const workOrderState = WorkOrderUseContext();
   const isFirstLoad = useRef(true);
 
   const backgroundFetchHeadlessTask = async event => {
@@ -76,27 +75,23 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     selectUUID();
   }, [route]);
+
   const selectUUID = async () => {
     return new Promise((resolve, reject) => {
+      const handleSuccess = (_, {rows}) => resolve(rows.raw());
+      const handleError = (_, error) =>
+        reject(new Error(error.message || 'Database query failed'));
+
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step',
           [],
-          (_, {rows}) => {
-            const data = rows.raw();
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
+          handleSuccess,
+          handleError,
         );
       });
     });
   };
-
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -133,18 +128,11 @@ const Workorder = ({navigation, route}) => {
   useFocusEffect(
     React.useCallback(() => {
       setSearch('');
+      console.log('workorderpagecheck');
       getWorkOrdersList();
       resetState();
     }, [getWorkOrdersList]),
   );
-
-  const sortList = typeofSort => {
-    const sortedWList = [...workOrderList].sort(function (a, b) {
-      setWoNumFilter(!woNumFilter);
-      return typeofSort === Strings.ASC ? a.id - b.id : b.id - a.id;
-    });
-    setWorkOrderList(sortedWList);
-  };
 
   const startBackgroundTask = async workorders => {
     EventRegister.emit('LASTWORKORDER', true);
@@ -157,8 +145,8 @@ const Workorder = ({navigation, route}) => {
 
     const timestamp = Date.now();
     const formattedLoginDate = moment(timestamp)
-      .utc() // Convert to UTC
-      .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
+      .utc()
+      .format('YYYY-MM-DD HH:mm:ssZ');
 
     await saveUserInLocalStorageAsync(1, 'DownloadCount');
     await saveLoginTimeStampAsync(
@@ -167,43 +155,16 @@ const Workorder = ({navigation, route}) => {
     );
   };
 
-  const fetchAndStoreDeviceDetails = async workorder => {
-    try {
-      let fcmToken = '';
-      if (Platform.OS === 'ios') {
-        fcmToken = await firebase.messaging().getToken();
-      }
-
-      const location = await LocationService.getCurrentLocation();
-      const deviceName = await DeviceInfo.getDeviceName();
-      const deviceToken = await getUserFromStorageAsync(
-        BottomTabValues.DeviceId,
-      );
-
-      const inpObj = {
-        name: deviceName,
-        device_id: deviceToken,
-        device_detail_id: 0,
-        work_order_ids: workorder,
-        longitude: location?.longitude,
-        latitude: location?.latitude,
-      };
-
-      const devicedetails = await addDeviceDetailsfun(inpObj);
-    } catch (error) {}
-  };
-
   const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(true);
     try {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await initialworkorderListAsync();
+        console.log(res, 'filterWorkOrdersByDateRange');
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        let workorder = [];
-        console.log(res?.data, 'wiofjlskdjsigjsc');
+        const workorder = [];
         res?.data.map(async workOrder => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
         });
@@ -226,52 +187,24 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  const originalWoDownLoadAttachments = async inputList => {
-    for (const input of inputList) {
-      try {
-        const attachmentsUpload = await insertAttachment(
-          operation,
-          localfileattachmentsthumbnail,
-          localfileattachmentsoriginal,
-        );
-      } catch (error) {}
-    }
-  };
-
-  const getUTCDate = () => {
-    const now = new Date();
-    const utcDate = now.toISOString();
-    const formattedDate = utcDate.replace('T', ' ').split('.')[0] + '+00:00';
-
-    return formattedDate;
-  };
-
-  const getWorkOrderIdsByTechnicianCode = async technicianCode => {
-    const sql = `SELECT work_order_id FROM assignment WHERE technician_code = ?`;
-
-    return new Promise((resolve, reject) => {
-      try {
-        db.transaction(tx => {
-          tx.executeSql(
-            sql,
-            [technicianCode], // Passing the technician code as a parameter
-            (tx, result) => {
-              const workOrderIds = [];
-              for (let i = 0; i < result.rows.length; i++) {
-                workOrderIds.push(result.rows.item(i).work_order_id);
-              }
-              resolve(workOrderIds); // Resolving the workorder_ids array
-            },
-            (tx, error) => {
-              reject(error); // Rejecting if there's an error
-            },
-          );
-        });
-      } catch (error) {
-        reject(error); // Rejecting if there's an exception
+  useEffect(() => {
+    const {fetchFlag} = getFlagForSocketRender();
+    const fetchData = async () => {
+      if (fetchFlag) {
+        try {
+          const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+          const Wores = await fetchWoList(TechId);
+          setWorkOrderList(Wores?.WorkOrderList || []);
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
       }
-    });
-  };
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const onRefresh = async () => {
     setisRefreshing(true);
@@ -308,11 +241,14 @@ const Workorder = ({navigation, route}) => {
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
+        borderWidth={1}
+        borderColor={Colors.gray4}
+        elevation={5}
         width={SearchDimensions.WIDTH98}
         height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
+        backgroundColor={Colors.white}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
+        borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />

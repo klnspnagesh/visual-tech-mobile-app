@@ -5,30 +5,35 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
-import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  ModalPositions,
+  JustifyContentProps,
+  alignProps,
+  increaseFontSize,
+  FontsValues,
+  LettersSpacing,
+  FontsFamily,
+  FlexProps,
+} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {HandleModeChange} from '../../../utils/OrientationChange';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import CustomButton from '../../../components/atoms/CustomButton';
+import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
   onClose,
-  onCloseAlert,
   equipObj,
   setEquipObj,
-  createEquipFun,
   route,
   navigation,
 }) => {
-  console.log(equipObj, 'navigationnavigation');
-  const {fontSize, iconSize} = useFontSize();
-  let orientation = HandleModeChange();
-
+  const {fontSize} = useFontSize();
   const handleDiscard = () => {
     let transformedData = {};
     if (equipObj?.equipmentAdditionalField) {
@@ -39,16 +44,11 @@ const EquipmentCannotBeSavedModal = ({
           return acc;
         }, {}),
       };
-
-      // delete transformedData.equipmentAdditionalField;
-
-      console.log(transformedData, 'transformedData');
     }
     setEquipObj(equipObj);
     onClose();
 
     if (route?.params?.type === 'Edit') {
-      // navigation.pop(1);
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
         screen: Strings.EQUIPMENT_INFO,
@@ -122,47 +122,35 @@ const EquipmentCannotBeSavedModal = ({
                     {Strings.ECONNOTBESAVEDDESC3}
                   </Text>
                 </View>
-                <View>
-                  <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
-                    <View style={EquipmentCannotBeSavedModalStyles.button1}>
-                      <TouchableOpacity onPress={onClose}>
-                        <View
-                          style={
-                            EquipmentCannotBeSavedModalStyles.buttonReturn
-                          }>
-                          <Text
-                            style={
-                              EquipmentCannotBeSavedModalStyles.buttonReturnText
-                            }>
-                            {'Continue Editing'}
-                          </Text>
-                          <Icon
-                            name={IconNames.PENCIL}
-                            size={IconSizes.VERYSMALL}
-                            style={EquipmentCannotBeSavedModalStyles.icon1}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={handleDiscard}>
-                        <View
-                          style={
-                            EquipmentCannotBeSavedModalStyles.buttonDiscard
-                          }>
-                          <Text
-                            style={
-                              EquipmentCannotBeSavedModalStyles.buttonDiscardText
-                            }>
-                            {Strings.DISCARD}
-                          </Text>
-                          <Icon
-                            name={IconNames.TRASH}
-                            size={IconSizes.VERYSMALL}
-                            style={EquipmentCannotBeSavedModalStyles.icon2}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
+
+                <View style={styles.buttons}>
+                  <CustomButton
+                    btnStyle={styles.cancelButton}
+                    text={'Continue Editing'}
+                    textStyle={styles.buttonText2(fontSize)}
+                    onClick={onClose}
+                    imageUrl={require('../../../assets/Images/AddMain.png')}
+                    imageStyle={{
+                      transform: [{rotate: '45deg'}],
+                      height: 18,
+                      width: 18,
+                      marginTop: 1,
+                      marginLeft: 1,
+                    }}
+                  />
+
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.DISCARD}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={handleDiscard}
+                    imageUrl={require('../../../assets/Images/saveLarge.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                    }}
+                  />
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -174,3 +162,55 @@ const EquipmentCannotBeSavedModal = ({
 };
 
 export default EquipmentCannotBeSavedModal;
+
+const styles = StyleSheet.create({
+  saveButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  cancelButton: {
+    width: '48%',
+    backgroundColor: Colors.white,
+    height: 38,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttonText3: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+  }),
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
+  },
+});

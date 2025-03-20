@@ -273,6 +273,7 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
+
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
@@ -1192,7 +1193,7 @@ const styles = StyleSheet.create({
 
   memorycontainer: {
     borderWidth: 1,
-    borderColor: 'gray',
+    borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
     height: '50%',
@@ -1239,34 +1240,37 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
+    borderBottomWidth: 3,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '70%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    borderBottomWidth: 3,
+    // backgroundColor: Colors.searchbgColor,
   },
   IconStyle: {marginRight: 3},
 });

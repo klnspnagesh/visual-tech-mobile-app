@@ -8,7 +8,6 @@ import {
   Image,
   Text,
   ActivityIndicator,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -174,8 +173,9 @@ const WoStatusUpdateModal = ({
       propagateSwipe={true}
       visible={modalVisible}>
       <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
-        <SafeAreaView style={styles.centeredView}>
-          <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
+        <View style={styles.centeredView}>
+          <TouchableWithoutFeedback
+            style={styles.statusupdatemodalView(orientation)}>
             <View style={styles.statusupdatemodalView(orientation)}>
               <View style={styles.settingstxtView}>
                 <View style={styles.filterIconView}>
@@ -252,7 +252,7 @@ const WoStatusUpdateModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleChangeStatusFun(statusUpdagte, true)}>
+                    onPress={() => handleStatusChange(prvStatus, true)}>
                     <View style={styles.changestatussubview}>
                       <View style={styles.rowStyle}>
                         {loading ? (
@@ -280,10 +280,11 @@ const WoStatusUpdateModal = ({
                     </View>
                   </TouchableOpacity>
                 </View>
+                <View style={{marginBottom: 10}}></View>
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </SafeAreaView>
+        </View>
       </TouchableOpacity>
     </Modal>
   );
@@ -321,20 +322,24 @@ const styles = StyleSheet.create({
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 90,
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -353,7 +358,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -400,7 +409,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
+    // backgroundColor: Colors.bgColor,
     height: 40,
     width: 138,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -408,6 +417,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginLeft: 18,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

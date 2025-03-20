@@ -1,8 +1,8 @@
 import React, {useState, useEffect, useRef} from 'react';
+import {StyleSheet, Text, Alert, Platform} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
-import {StyleSheet, Text, SafeAreaView, Alert} from 'react-native';
 import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
-import {Platform} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import {addWorkFlowNotesAsync} from './src/services/NotesService';
@@ -79,10 +79,10 @@ const PdfComView = ({route, navigation}) => {
       });
 
       const config = ComPDFKit.getDefaultConfig({
-        modeConfig:{
+        modeConfig: {
           initialViewMode: CPDFViewMode.ANNOTATIONS,
-          availableViewModes:[CPDFViewMode.ANNOTATIONS]
-        }
+          availableViewModes: [CPDFViewMode.ANNOTATIONS],
+        },
       });
       ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
     } catch (err) {}
@@ -120,21 +120,19 @@ const PdfComView = ({route, navigation}) => {
         const fieldName = field.getName();
         const fieldType = field.constructor.name;
 
-        let fieldValue = ''; // Default value for the field
+        let fieldValue = '';
 
         try {
-          // Handle different field types
           if (fieldType === 'PDFTextField') {
-            fieldValue = field.getText() || ''; // Get text from text fields
+            fieldValue = field.getText() || '';
           } else if (fieldType === 'PDFCheckBox') {
-            fieldValue = field.isChecked() ? 'checked' : 'unchecked'; // Get checkbox state
+            fieldValue = field.isChecked() ? 'checked' : 'unchecked';
           } else if (fieldType === 'PDFDropdown') {
-            fieldValue = field.getSelected() || ''; // Get selected value from dropdowns
+            fieldValue = field.getSelected() || '';
           } else if (fieldType === 'PDFButton') {
-            fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
+            fieldValue = field.isPressed ? 'pressed' : 'not pressed';
           }
 
-          // Push field details into the array
           extractedFieldsArray.push({
             key: fieldName,
             value: fieldValue,
@@ -162,7 +160,6 @@ const PdfComView = ({route, navigation}) => {
         workflow_id,
         jsonPdf,
       );
-      console.log(pdfMapping, 'pdfMapping>>>>>');
       setPdfMap(pdfMapping?.success);
 
       const inpObj = {
@@ -185,7 +182,7 @@ const PdfComView = ({route, navigation}) => {
           item.file_path.includes('original_warranty.pdf'),
         ),
       };
-      let img = {
+      const img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
         'thumbnail-name': inpObj.filename,
@@ -408,7 +405,7 @@ const PdfComView = ({route, navigation}) => {
             jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
             '';
           let data;
-          let key = field.field_name; // 'key' is declared but not used
+          let key = field.field_name;
           let value = updatedText;
 
           switch (field?.table_name) {
@@ -649,7 +646,7 @@ const PdfComView = ({route, navigation}) => {
         tx.executeSql(
           query,
           [value, ...whereArgsArray], // Bind value and where condition arguments
-          (tx, results) => {
+          (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve({success: true, message: 'Record updated successfully.'});
             } else {
@@ -675,12 +672,6 @@ const PdfComView = ({route, navigation}) => {
   };
 
   // Handle button press for saving document
-  const handlePress = () => {
-    if (readerRef.current) {
-      readerRef.current.save();
-    } else {
-    }
-  };
 
   const config = ComPDFKit.getDefaultConfig({});
 
@@ -694,7 +685,7 @@ const PdfComView = ({route, navigation}) => {
   }
 
   return (
-    <SafeAreaView style={{flex: 1, marginTop: 25}}>
+    <SafeAreaView style={{flex: 1}}>
       <CommonHeader
         title="Pdf Screen"
         onBackPress={() => {

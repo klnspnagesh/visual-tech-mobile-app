@@ -59,7 +59,6 @@ import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
@@ -72,7 +71,10 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
@@ -100,6 +102,7 @@ import {PDFDocument} from 'pdf-lib';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import RNFetchBlob from 'rn-fetch-blob';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -231,6 +234,8 @@ const ChildrenSerisSteps = ({
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1480,6 +1485,13 @@ const ChildrenSerisSteps = ({
     setNoteState(true);
   };
 
+  const HandleAttachmentDeleteModal = item1 => {
+    setDeleteModal(true);
+    setAttachmentItem(item1);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
   return (
     <View
       key={item.name}
@@ -1698,7 +1710,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -2942,7 +2957,10 @@ const ChildrenSerisSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3273,7 +3291,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3500,7 +3521,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3840,7 +3864,10 @@ const ChildrenSerisSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4187,7 +4214,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4543,7 +4573,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4929,7 +4962,6 @@ const ChildrenSerisSteps = ({
           setEndDateModalIsVisible(false);
         }}
       />
-
       <AddEditNoteNewModal
         isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
@@ -4951,6 +4983,11 @@ const ChildrenSerisSteps = ({
         selectedWorkflowstepItem={selectedWorkflowstepItem}
         handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
+      />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
       />
     </View>
   );

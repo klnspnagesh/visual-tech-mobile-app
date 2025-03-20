@@ -325,21 +325,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
-    height: 40,
+    // backgroundColor: Colors.bgColor,
+    height: 38,
     width: 80,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
   },
 
   settingstxtView: {
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -358,7 +363,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 14,
+    color: Colors.black,
+  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -406,7 +415,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -414,6 +422,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     marginLeft: 18,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

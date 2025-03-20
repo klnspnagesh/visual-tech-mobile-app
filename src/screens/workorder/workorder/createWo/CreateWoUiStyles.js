@@ -32,8 +32,7 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  textInput: {
-  },
+  textInput: {},
   custEquipNbrInput2: {
     flex: 1,
     fontSize: 14,
@@ -43,7 +42,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 0,
   },
-  custdateInputView2: dateErr => ({
+  custdateInputView2: _dateErr => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
@@ -241,11 +240,12 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
+    color: '#6e6e6e',
   }),
   iconStyle: {
     width: 23,
@@ -513,7 +513,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEquipNbrView: {marginTop: 4, marginHorizontal: FontsValues.SMALLSEMI},
 
-  custDropdown: orientation => ({
+  custDropdown: _orientation => ({
     marginTop: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
   }),
@@ -537,12 +537,12 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     fontSize: 12,
   },
-  wocreateInputView: (custNameErr, orientation) => ({
+  wocreateInputView: (custNameErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: WINDOWWIDTH,
 
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -550,12 +550,12 @@ const CreateWoUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custTechNameView: (TechError, orientation) => ({
+  custTechNameView: (TechError, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
 
     borderWidth: 1,
     borderColor: TechError ? Colors.requiredRed : Colors.TXTINPT,
@@ -573,24 +573,24 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custReasonView: (reasonErr, orientation) => ({
+  custReasonView: (reasonErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
 
     borderWidth: 1,
     borderColor: reasonErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custdateInputView: (dateErr, orientation) => ({
+  custdateInputView: (dateErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
 
     borderWidth: 1,
     borderColor: dateErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -608,12 +608,12 @@ const CreateWoUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-  custtimeInputView: (timeErr, orientation) => ({
+  custtimeInputView: (timeErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
 
     borderWidth: 1,
     borderColor: timeErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -621,13 +621,12 @@ const CreateWoUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-
-  custdiscInputView: (discriptionErr, inputHeights, orientation) => ({
+  custdiscInputView: (discriptionErr, _inputHeights, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 'auto',
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
 
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -635,12 +634,12 @@ const CreateWoUiStyles = StyleSheet.create({
     borderRadius: 7,
   }),
 
-  custnameInputView: (custNameErr, orientation) => ({
+  custnameInputView: (custNameErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
     borderWidth: 1,
     borderColor: custNameErr ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -651,7 +650,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: '4%',
   },
 
-  wonameInputView: (woNameErr, orientation) => ({
+  wonameInputView: (woNameErr, _orientation) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
@@ -699,7 +698,7 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  custEquipNbrInput: (fontSize, orientation) => ({
+  custEquipNbrInput: (fontSize, _orientation) => ({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
@@ -707,17 +706,16 @@ const CreateWoUiStyles = StyleSheet.create({
     height: 36,
     color: Colors.black,
     paddingVertical: 0,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    width: '98%',
   }),
-  custEquipAddressNbrInput: (fontSize, orientation) => ({
+  custEquipAddressNbrInput: (fontSize, _orientation) => ({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     color: Colors.black,
     paddingVertical: 0,
-    width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-
+    width: '98%',
   }),
   descText: {
     flex: 1,
@@ -1319,8 +1317,7 @@ const CreateWoUiStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
-  iconImg: {
-  },
+  iconImg: {},
   marginView: {marginTop: 4},
   custContactBorderView: orientation => ({
     paddingHorizontal: 5,

@@ -98,15 +98,16 @@ import {PDFDocument} from 'pdf-lib';
 import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import USER_ICON from '../../assets/Images/image_add_overlay.png';
+import GALLERY from '../../assets/Images/gallery.png';
+import REQ_IMG from '../../assets/Images/Req_Img.png';
+import REQ_IMAGE from '../../assets/Images/gallery.png';
+import PENCIL from '../../assets/Images/pencil_filled_add.png';
+import EDIT_ICON from '../../assets/Images/EditIcon.png';
+import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
+import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 
-const USER_ICON = require('../../assets/Images/image_add_overlay.png');
-const GALLERY = require('../../assets/Images/gallery.png');
-const REQ_IMG = require('../../assets/Images/Req_Img.png');
-const REQ_IMAGE = require('../../assets/Images/gallery.png');
-const PENCIL = require('../../assets/Images/pencil_filled_add.png');
-const EDIT_ICON = require('../../assets/Images/EditIcon.png');
-const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
-const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
 let debounceTimer;
 
 const WorkFlowSteps = ({
@@ -240,6 +241,8 @@ const WorkFlowSteps = ({
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1735,8 +1738,8 @@ const WorkFlowSteps = ({
                 item?.field_values,
               );
             }
-            // const acroField = field.getAcroField();
-            // acroField.setFlag('ReadOnly', false); // Make sure it's editable
+            const acroField = field.getAcroField();
+            acroField.setFlag('ReadOnly', false); // Make sure it's editable
           } catch (error) {}
         });
       }
@@ -2104,8 +2107,13 @@ const WorkFlowSteps = ({
     setNoteState(true);
   };
 
-  console.log(selectedWorkflowstepItem, 'selectedWorkflowstepItem9999ttt');
-
+  const HandleAttachmentDeleteModal = item1 => {
+    setDeleteModal(true);
+    setAttachmentItem(item1);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
   return (
     <View
       key={item.name}
@@ -2313,7 +2321,10 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3538,7 +3549,10 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3855,7 +3869,10 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4075,7 +4092,10 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4412,7 +4432,10 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4745,7 +4768,10 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5011,7 +5037,10 @@ const WorkFlowSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5325,7 +5354,10 @@ const WorkFlowSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -5467,6 +5499,11 @@ const WorkFlowSteps = ({
           removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
+      />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
       />
 
       <AddEditNoteNewModal

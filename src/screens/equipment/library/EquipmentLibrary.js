@@ -26,6 +26,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
+import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -54,6 +55,8 @@ const EquipmentLibrary = ({route, navigation}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [base64Images, setBase64Images] = React.useState([]);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   const funExpand = item => {
     switch (item) {
@@ -185,6 +188,21 @@ const EquipmentLibrary = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
+  const HandleAttachmentDeleteModal = (item) => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = (attachId) => {
+    try{
+      let attachments = eqptWoAttachments.filter((item)=> item?.id !== attachId);
+      seteqptWoAttachments(attachments);
+    }catch(error){
+
+    }
+  };
   return (
     <View style={EquipmentLibraryStyles.mainView}>
       <View style={EquipmentLibraryStyles.subView} />
@@ -221,7 +239,8 @@ const EquipmentLibrary = ({route, navigation}) => {
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
+                              onPress={() => NavigateToImage(data, index)}
+                              onLongPress={()=>HandleAttachmentDeleteModal(data)}>
                               {data.file_type.startsWith('image/') ? (
                                 <Image
                                   key={data.id}
@@ -310,6 +329,12 @@ const EquipmentLibrary = ({route, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+      />
+      <AttachmentDeleteModal
+       AttachmentCloseModal={AttachmentCloseModal}
+       deleteModal={deleteModal}
+       attachmentItem={attachmentItem}
+       TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
       <View style={EquipmentLibraryStyles.bottomLine} />
     </View>

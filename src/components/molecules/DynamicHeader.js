@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Dimensions,
   Pressable,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -23,18 +24,18 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Status} from '../../utils/constants';
 
-import {Image} from 'react-native';
 import {
   ADD_WORKFLOW_PAGE,
   DYNAMICHEADER,
   WINDOWWIDTH,
+  Status,
+  Varaitions,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import {Varaitions} from '../../utils/constants';
+
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
@@ -62,8 +63,7 @@ const DynamicHeader = ({
     React.useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
     React.useState(false);
-  const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
-    React.useState(false);
+
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [CustName, setCustName] = React.useState('');
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleColor: (fontSize, orientation) => ({
+  titleColor: (fontSize, _orientation) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,

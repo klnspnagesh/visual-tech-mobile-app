@@ -283,6 +283,7 @@ export default {
   NOMATCHESFOUND: 'No matches found',
   ADDWORKFLOW: 'Add',
   DELETEDESC: 'Are you sure you want to delete',
+  DELETEATTACH: 'Are you sure you want to delete the Attachment',
   DELETESUCCESS: 'Deleted Successfully',
   ADDEDSUCCESS: 'Added Successfully',
   NOINTERNET: 'you are currently offline',

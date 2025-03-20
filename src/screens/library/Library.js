@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -47,10 +47,13 @@ import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -71,6 +74,8 @@ const Library = ({route, navigation}) => {
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   const funExpand = item => {
     switch (item) {
@@ -173,6 +178,36 @@ const Library = ({route, navigation}) => {
     }
   };
 
+  useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+
+    let socketFlag = false;
+
+    if (
+      workOrderData?.length > 0 &&
+      workOrderData[0]?.objects?.length > 0 &&
+      workOrderData[0]?.tableName === 'attachment'
+    ) {
+      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+    }
+
+    // Call your API if socketFlag is true
+    const fetchData = async () => {
+      if (socketFlag) {
+        try {
+          await getPreviousWorkorders();
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        } finally {
+          resetFlagForSocketRender(); // Reset the flag after data fetch
+        }
+      }
+    };
+
+    fetchData();
+  }, [getFlagForSocketRender, resetFlagForSocketRender]);
+
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(galleryAttachments[activeIndex]);
@@ -193,6 +228,21 @@ const Library = ({route, navigation}) => {
     };
   }, [galleryAttachments]);
 
+  const HandleAttachmentDeleteModal = item => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = galleryAttachments?.filter(
+        item => item?.attachment_id !== attachId && item?.id !== attachId,
+      );
+      setGalleryAttachments(attachments);
+    } catch (error) {}
+  };
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -227,7 +277,8 @@ const Library = ({route, navigation}) => {
                     {galleryAttachments?.map((data, index) => (
                       <View style={Workorderstyles.mediaimageLeft} key={index}>
                         <TouchableOpacity
-                          onPress={() => NavigateToImage(data, index)}>
+                          onPress={() => NavigateToImage(data, index)}
+                          onLongPress={() => HandleAttachmentDeleteModal(data)}>
                           {data.file_type.startsWith('image/') ? (
                             <Image
                               key={data.id}
@@ -326,6 +377,9 @@ const Library = ({route, navigation}) => {
                                 <TouchableOpacity
                                   onPress={() =>
                                     NavigateToImage(it, startIndex + index)
+                                  }
+                                  onLongPress={() =>
+                                    HandleAttachmentDeleteModal(it)
                                   }>
                                   {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
                                     <Image
@@ -408,7 +462,10 @@ const Library = ({route, navigation}) => {
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
+                              onPress={() => NavigateToImage(data, index)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(data)
+                              }>
                               <Image
                                 source={PdfIcon}
                                 style={Workorderstyles.mediaImageStyle(
@@ -434,7 +491,10 @@ const Library = ({route, navigation}) => {
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
+                                onPress={() => NavigateToImage(it, index)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.mediaImageStyle(
@@ -477,6 +537,12 @@ const Library = ({route, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+      />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
       <View style={LibraryStyles.bottomLine} />
     </View>
