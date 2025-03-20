@@ -1052,6 +1052,7 @@ const WorkFlow = ({
     }
   };
 
+
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
@@ -1068,8 +1069,7 @@ const WorkFlow = ({
             <View>
               {loading && <OverlayLoader visible={true} />}
 
-              {[...workflows]
-                .sort((a, b) => a.line_number - b.line_number)
+              {[...(isConnected ? workflows?.sort((a, b) => a.line_number - b.line_number) : workflows || [])]
                 .map((it, index) => (
                   <View
                     key={it?.workflow_id}

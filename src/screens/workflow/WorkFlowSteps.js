@@ -1184,9 +1184,17 @@ const WorkFlowSteps = ({
     }
   };
 
-  const debouncedAddInputFunction = async (item, text, extra) => {
-    const uuidNo = await generateUuidGlobal();
-    addinputFunction(item, text, extra, uuidNo);
+  // const debouncedAddInputFunction = async (item, text, extra) => {
+  //   const uuidNo = await generateUuidGlobal();
+  //   addinputFunction(item, text, extra, uuidNo);
+  // };
+
+  const debouncedAddInputFunction = (item, text, extra) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      const uuidNo = await generateUuidGlobal();
+      addinputFunction(item, text, extra, uuidNo);
+    }, 1000);
   };
 
   const refreshnewEquipment = equipment => {

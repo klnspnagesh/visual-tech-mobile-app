@@ -249,7 +249,9 @@ export const insertWorkoredrDataDuplicate = async (data) => {
 };
 
 export const insertAssignmentDataDuplicate = (asigData) =>{
-  console.log(asigData,"asigData999t")
+  const now = new Date();
+const timeUTC = now.toISOString().split('T')[1].split('.')[0] + "+00";
+const date = now.toISOString().split('T')[0];
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -262,8 +264,8 @@ export const insertAssignmentDataDuplicate = (asigData) =>{
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
-              assignment.scheduled, // Assuming each assignment object has 'scheduled'
-              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              date, // Assuming each assignment object has 'scheduled'
+              timeUTC, // Assuming each assignment object has 'scheduled_time'
               assignment.transaction_id,
               'test', // Assuming uuid_id is a fixed value 'test'
               assignment.technician_code,

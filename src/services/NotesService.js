@@ -76,7 +76,7 @@ export const addWorkFlowNotesAsync = async (
     const referenceId = refId ? refId : wo;
     const requestUrl =
     Environment.DEV_NINEPACK_URL +
-      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
+      `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${ReferenceType}&Uuid=${uuidNo1}`;
 
     await insertTransactionFun(
       'Notes',
@@ -101,6 +101,8 @@ export const addWorkFlowNotesAsync = async (
       reference_type: refType ? refType : type,
       data: inpObj,
     };
+
+    console.log(obj,"vghujbvgyhbvg0987654")
 
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);

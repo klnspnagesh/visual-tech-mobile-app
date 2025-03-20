@@ -33,6 +33,10 @@ import InternetConnectionCheck from '../../../../components/molecules/InternetCo
 import {
   CreateDuplicateAsyn,
   createOfflineDuplicateWorder,
+  insertAssignmentDataDuplicate,
+  insertEquipmentDataDuplicate,
+  insertWorkFlowDataDuplicate,
+  insertWorkoredrDataDuplicate,
 } from '../../../../services/CustomerService';
 import {
   InsertWorkorderWorkFlow,
@@ -172,6 +176,7 @@ const DuplicateWoCreationModal = ({
       console.log('handleConform999t', data);
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
+        console.log(responseData, 'responseData999tCreateDuplicateAsyn');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;

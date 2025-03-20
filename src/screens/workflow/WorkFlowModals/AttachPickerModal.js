@@ -73,6 +73,7 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
+
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:

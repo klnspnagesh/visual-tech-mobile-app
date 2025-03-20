@@ -6,7 +6,9 @@ import {
   BEARER_VALUE,
   CONTENT_TYPE,
   referenceType,
+  tableName,
   TOKEN,
+  transactionType,
 } from '../utils/constants';
 import {
   checkAttachmentInLocalDb,
@@ -25,7 +27,7 @@ import NetInfo from '@react-native-community/netinfo';
 const processedTransactionIds = new Set();
 
 export const uploadTransactions = async transactionProcessFunctionComplete => {
-  console.log('uploadTransactionscalledonlineoffline');
+
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -65,7 +67,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     let transType;
     let clientUuid;
 
-    if (transactions[0].table_name === 'Notes') {
+    if (transactions[0].table_name === tableName?.Notes) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
@@ -78,10 +80,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       // eslint-disable-next-line no-sequences
       (clientUuid = await transactions[0].client_id),
         (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add Notes'
-            : 'Edit Notes');
-    } else if (transactions[0].table_name === 'work_order') {
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_NOTES
+            : transactionType?.TYPE_EDIT_NOTES);
+    } else if (transactions[0].table_name === tableName?.work_order) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, //client side transaction id
@@ -93,10 +95,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       };
       (clientUuid = await transactions[0].client_id),
         (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add WORK ORDER'
-            : 'Edit WORK ORDER');
-    } else if (transactions[0].table_name === 'equipment') {
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_WORK_ORDER
+            : transactionType?.TYPE_EDIT_WORK_ORDER);
+    } else if (transactions[0].table_name === tableName?.equipment) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: transactions[0].transaction_id, // client side transaction id
@@ -108,10 +110,10 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       };
       (clientUuid = await transactions[0].client_id);
         (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add Equipment'
-            : 'Edit Equipment');
-    } else if (transactions[0].table_name === 'tags') {
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_EQUIPMENT
+            : transactionType?.TYPE_EDIT_EQUIPMENT);
+    } else if (transactions[0].table_name === tableName?.tags) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = {
         device_local_db_id: transactions[0].transaction_id,
@@ -123,80 +125,80 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       };
       (clientUuid = await transactions[0].client_id),
         (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add Tags'
-            : 'Edit Tags');
-    } else if (transactions[0].table_name === 'work_order_workflow') {
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_TAGS
+            : transactionType?.TYPE_EDIT_TAGS);
+    } else if (transactions[0].table_name === tableName?.work_order_workflow) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add work_order_workflow'
-          : 'Edit work_order_workflow';
-    } else if (transactions[0].table_name === 'work_order_workflow_steps') {
-      const jsonData = await JSON.parse(transactions[0].transaction_data);
-      bodyData = jsonData;
-      (clientUuid = await transactions[0].client_id),
-        (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add work_order_workflow_steps'
-            : 'Edit work_order_workflow_steps');
-    } else if (transactions[0].table_name === 'attachment') {
+        transactions[0].transaction_type === transactionType?.TYPE_ADD
+          ? transactionType?.TYPE_ADD_WORK_FLOW
+          : transactionType?.TYPE_EDIT_WORK_FLOW;
+    } else if (transactions[0].table_name === tableName?.work_order_workflow_steps) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
       (clientUuid = await transactions[0].client_id),
         (transType =
-          transactions[0].transaction_type === 'Add'
-            ? 'Add attachment'
-            : 'Edit attachment');
-    } else if (transactions[0].table_name === 'step complete') {
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_WORK_FLOW_STEPS
+            : transactionType?.TYPE_EDIT_WORK_FLOW_STEPS);
+    } else if (transactions[0].table_name === tableName?.attachment) {
+      const jsonData = await JSON.parse(transactions[0].transaction_data);
+      bodyData = jsonData;
+      (clientUuid = await transactions[0].client_id),
+        (transType =
+          transactions[0].transaction_type === transactionType?.TYPE_ADD
+            ? transactionType?.TYPE_ADD_ATTACHMENT
+            : transactionType?.TYPE_EDIT_ATTACHMENT);
+    } else if (transactions[0].table_name === tableName?.step_complete) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add step complete'
-          : 'Edit step complete';
-    } else if (transactions[0].table_name === 'Memory Board Note') {
+        transactions[0].transaction_type === transactionType?.TYPE_ADD
+          ? transactionType?.TYPE_ADD_STEP_COMPLETE
+          : transactionType?.TYPE_Edit_STEP_COMPLETE;
+    } else if (transactions[0].table_name === tableName?.memory_board_note) {
       const jsonData = await JSON.parse(transactions[0].transaction_data);
       bodyData = jsonData;
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Add'
-          ? 'Add Memory Board Note'
-          : 'Edit Memory Board Note';
-    } else if (transactions[0].table_name === 'Notes Delete') {
+        transactions[0].transaction_type === transactionType?.TYPE_ADD
+          ? transactionType?.TYPE_ADD_MEMORY_BOARD_NOTE
+          : transactionType?.TYPE_EDIT_MEMORY_BOARD_NOTE;
+    } else if (transactions[0].table_name === tableName?.note_delete) {
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Delete'
-          ? 'Notes Delete'
-          : 'Unknown Action';
-    } else if (transactions[0].table_name === 'Tag Delete') {
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_NOTES
+          : transactionType?.TRANSACTION_UNKNOWN;
+    } else if (transactions[0].table_name === transactionType?.TYPE_DELETE_TAG) {
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Delete'
-          ? 'Tag Delete'
-          : 'Unknown Action';
-    } else if (transactions[0].table_name === 'workorder_workflow Delete') {
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_TAG
+          : transactionType?.TRANSACTION_UNKNOWN;
+    } else if (transactions[0].table_name === tableName?.workorder_workflow_Delete) {
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Delete'
-          ? 'Workflow Delete'
-          : 'Unknown Action';
-    } else if (transactions[0].table_name === 'Memory Board Note Delete') {
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_WORKFLOW
+          : transactionType?.TRANSACTION_UNKNOWN;
+    } else if (transactions[0].table_name === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
       clientUuid = await transactions[0].client_id;
       transType =
-        transactions[0].transaction_type === 'Delete'
-          ? 'Memory Board Note Delete'
-          : 'Unknown Action';
+        transactions[0].transaction_type === transactionType?.TYPE_DELETE
+          ? transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
+          : transactionType?.TRANSACTION_UNKNOWN;
     } else {
     }
     const apiMethod =
-      transType === 'Notes Delete' ||
-      transType === 'Tag Delete' ||
-      transType === 'Workflow Delete' ||
-      transType === 'Memory Board Note Delete'
+      transType === transactionType?.TYPE_DELETE_NOTES ||
+      transType === transactionType?.TYPE_DELETE_TAG ||
+      transType === transactionType?.TYPE_DELETE_WORKFLOW ||
+      transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
         ? APIMETHODS.DELETE
         : APIMETHODS.POST;
 
@@ -222,7 +224,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       GconsoleLog('Fetch request failed:', error);
     }
 
-    if (transactions[0].table_name === 'attachment') {
+    if (transactions[0].table_name === tableName?.attachment) {
       // Check if the attachment ID exists in the local DB
       const isAttachmentPresent = await checkAttachmentInLocalDb(
         transactions[0].client_id,
@@ -236,7 +238,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-    if (transactions[0].table_name === 'workorder_workflow Delete') {
+    if (transactions[0].table_name === tableName?.workorder_workflow_Delete) {
       // Check if the attachment ID exists in the local DB
       const isWorkFlowPresent = await checkWorkFlowDb(
         transactions[0].client_id,
@@ -251,7 +253,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-    if (transactions[0].table_name === 'Tag Delete') {
+    if (transactions[0].table_name === transactionType?.TYPE_DELETE_TAG) {
       // Check if the attachment ID exists in the local DB
       const isWorkFlowPresent = await checkTagDb(
         transactions[0].client_id,
@@ -266,7 +268,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-    if (transactions[0].transType === 'Notes Delete') {
+    if (transactions[0].transType === transactionType?.TYPE_DELETE_NOTES) {
       const isWorkFlowPresent = await checkNotesDb(
         transactions[0].client_id,
         transactions[0].index_id,
@@ -280,7 +282,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
       }
     }
 
-    if (transType === 'Memory Board Note Delete') {
+    if (transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE) {
       const isWorkFlowPresent = await checkRecentViewDb(
         transactions[0].client_id,
         transactions[0].index_id,

@@ -17,6 +17,7 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const WoListAttachments = ({
   data,
@@ -33,8 +34,9 @@ const WoListAttachments = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
+  const isConnected = useIsConnected();
 
-  
+
 
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
@@ -46,16 +48,24 @@ const WoListAttachments = ({
         reason: '',
       };
       setwolistImages(res);
-    }
+    }else if(!isConnected){
+      const res = {
+           success: true,
+           data: attachmentList,
+           reason: '',
+         };
+         setwolistImages(res);
+       }
     else {
       fetchImagesapi(data.id);
     }
-  }, [attachmentList, data.id]);
+  }, [attachmentList, data.id, fetchImagesapi, isConnected]);
 
   React.useEffect(() => {
     getAttachemetnsList();
   }, [attachmentList, getAttachemetnsList ]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
@@ -175,6 +185,10 @@ const WoListAttachments = ({
 
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);
+  // const firstRow = wolistImages.length > 1 ? wolistImages?.data?.slice(0, 6) : [];
+  // const remainingAttachments = wolistImages.length > 1 ? wolistImages?.data?.slice(6) : [];
+  console.log(firstRow,"firstRow")
+  console.log(remainingAttachments,"remainingAttachments")
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   return (
