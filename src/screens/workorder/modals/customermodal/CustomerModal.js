@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -21,14 +21,12 @@ import {
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  Varaitions,
-} from '../../../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
+import Colors from '../../../../utils/Colors';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -53,14 +51,16 @@ const CustomerModal = ({
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
   };
-useEffect(()=>{
-   const updateCommunication = async() => {
-      const communication_enable = await getUserFromStorageAsync('communication_enable');
+  useEffect(() => {
+    const updateCommunication = async () => {
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
       setCommunicationenable(communication_enable);
-   };
-   updateCommunication();
-},[]);
-const isTablet = DeviceInfo.isTablet();
+    };
+    updateCommunication();
+  }, []);
+  const isTablet = DeviceInfo.isTablet();
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -71,12 +71,13 @@ const isTablet = DeviceInfo.isTablet();
       <TouchableOpacity
         style={CustomerModalStyles.mainView}
         onPress={closeCustomerModal}>
-        <View style={{width:'100%'}}>
-          <TouchableWithoutFeedback style={{width:'100%'}}>
+        <View style={{width: '100%'}}>
+          <TouchableWithoutFeedback style={{width: '100%'}}>
             <View style={CustomerModalStyles.viewAlign1(orientation)}>
               <View style={CustomerModalStyles.viewAlign2}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                  <View style={[CustomerModalStyles.fisrtView,{marginLeft:15}]}>
+                  <View
+                    style={[CustomerModalStyles.fisrtView, {marginLeft: 15}]}>
                     <Image
                       source={require(CustomerImg)}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -97,13 +98,18 @@ const isTablet = DeviceInfo.isTablet();
                       }
                     />
                   </View>
-                  <View style={{   paddingRight:
-                            orientation === Varaitions.LANDSCAPE ? 0 : 10,
-                            right: isTablet && orientation === Varaitions.LANDSCAPE ? 25 : 0,
-                            }}>
+                  <View
+                    style={{
+                      paddingRight:
+                        orientation === Varaitions.LANDSCAPE ? 0 : 10,
+                      right:
+                        isTablet && orientation === Varaitions.LANDSCAPE
+                          ? 25
+                          : 0,
+                    }}>
                     <TouchableOpacity
-                      onPress={()=>handleCustomerCloseModal()} hitSlop={{top:10,bottom:10,left:10,right:10}}
-                      >
+                      onPress={() => handleCustomerCloseModal()}
+                      hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                       <Image
                         source={require(Close)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -112,16 +118,17 @@ const isTablet = DeviceInfo.isTablet();
                     </TouchableOpacity>
                   </View>
                 </View>
-                {customerItem?.contact?.note?.trim().length > 0 &&
+                {customerItem?.contact?.note?.trim().length > 0 && (
                   <View
                     style={{
-                      paddingHorizontal:15,
+                      paddingHorizontal: 15,
                     }}>
                     <Text
-                      style={{ fontSize: 14, fontFamily: FontsFamily.SOFIAPRO }}>
+                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO}}>
                       {customerItem?.contact?.note}
                     </Text>
-                  </View>}
+                  </View>
+                )}
 
                 <View>
                   <View
@@ -130,105 +137,106 @@ const isTablet = DeviceInfo.isTablet();
                       justifyContent: 'center',
                       marginTop: 4,
                     }}>
-                      {communicationEnable === true &&
-                    <TouchableOpacity
-                      onPress={() => {
-                        Linking.openURL(`tel:${customerItem.Customer.phone}`);
-                      }}>
-                      <View
-                        style={{
-                          height: 30,
-                          paddingHorizontal:
-                            orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                          borderWidth: 1,
-                          borderRadius: 6,
-                          borderColor: 'black',
-                          marginBottom: 8,
-                          flexDirection: 'row',
-                          marginRight: 10,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          backgroundColor: '#E9EBEC',
+                    {communicationEnable === true && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          Linking.openURL(`tel:${customerItem.Customer.phone}`);
                         }}>
-                        <Text
+                        <View
                           style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SEMIMEDIUM,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            height: 30,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            borderColor: Colors.gray4,
+                            marginBottom: 8,
+                            flexDirection: 'row',
+                            marginRight: 10,
+                            justifyContent: 'center',
+                            borderBottomWidth: 3,
+                            alignItems: 'center',
                           }}>
-                          Call
-                        </Text>
-                        <Image
-                          source={require(CallImg)}
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMIMEDIUM,
+                                fontSize,
+                              ),
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            Call
+                          </Text>
+                          <Image
+                            source={require(CallImg)}
+                            style={{
+                              marginLeft: 7,
+                              height: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              marginTop: 3,
+                            }}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    )}
+                    {communicationEnable === true && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                          })
+                        }>
+                        <View
                           style={{
-                            marginLeft: 7,
-                            height: increaseIconSize(
-                              IconSizes.ICONSIZE13,
-                              iconSize,
-                            ),
-                            width: increaseIconSize(
-                              IconSizes.ICONSIZE13,
-                              iconSize,
-                            ),
-                            marginTop: 3,
-                          }}
-                        />
-                      </View>
-                    </TouchableOpacity>}
-                    {communicationEnable === true &&
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                        })
-                      }>
-                      <View
-                        style={{
-                          height: 30,
-                          paddingHorizontal:
-                            orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                          borderWidth: 1,
-                          borderColor: 'black',
-                          marginBottom: 8,
-                          borderRadius: 6,
-                          flexDirection: 'row',
-                          marginRight: 10,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          backgroundColor: '#E9EBEC',
-                        }}>
-                        <Text
-                          style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SMALL,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            height: 30,
+                            paddingHorizontal:
+                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
+                            borderWidth: 1,
+                            borderColor: Colors.gray4,
+                            marginBottom: 8,
+                            borderRadius: 6,
+                            flexDirection: 'row',
+                            marginRight: 10,
+                            borderBottomWidth: 3,
+                            justifyContent: 'center',
+                            alignItems: 'center',
                           }}>
-                          Message
-                        </Text>
-                        <Image
-                          source={require(ChatImg)}
-                          style={{
-                            marginLeft: 7,
-                            height: increaseIconSize(
-                              IconSizes.ICONSIZE13,
-                              iconSize,
-                            ),
-                            width: increaseIconSize(
-                              IconSizes.ICONSIZE13,
-                              iconSize,
-                            ),
-                            marginTop: 2,
-                          }}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                    }
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            Message
+                          </Text>
+                          <Image
+                            source={require(ChatImg)}
+                            style={{
+                              marginLeft: 7,
+                              height: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              marginTop: 2,
+                            }}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    )}
                     <TouchableOpacity
                       onPress={() => {
                         closeCustomerModal();
@@ -249,12 +257,12 @@ const isTablet = DeviceInfo.isTablet();
                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
                           borderWidth: 1,
                           borderRadius: 6,
-                          borderColor: 'black',
+                          borderColor: Colors.gray4,
                           marginBottom: 8,
+                          borderBottomWidth: 3,
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          backgroundColor: '#E9EBEC',
                         }}>
                         <Text
                           style={{

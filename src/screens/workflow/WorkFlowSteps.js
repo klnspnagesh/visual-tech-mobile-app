@@ -84,9 +84,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
-import {
-  updateStepComplete,
-} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
@@ -100,15 +98,15 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import USER_ICON from '../../assets/Images/image_add_overlay.png';
+import GALLERY from '../../assets/Images/gallery.png';
+import REQ_IMG from '../../assets/Images/Req_Img.png';
+import REQ_IMAGE from '../../assets/Images/gallery.png';
+import PENCIL from '../../assets/Images/pencil_filled_add.png';
+import EDIT_ICON from '../../assets/Images/EditIcon.png';
+import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
+import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 
-const USER_ICON = require('../../assets/Images/image_add_overlay.png');
-const GALLERY = require('../../assets/Images/gallery.png');
-const REQ_IMG = require('../../assets/Images/Req_Img.png');
-const REQ_IMAGE = require('../../assets/Images/gallery.png');
-const PENCIL = require('../../assets/Images/pencil_filled_add.png');
-const EDIT_ICON = require('../../assets/Images/EditIcon.png');
-const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
-const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
 let debounceTimer;
 
 const WorkFlowSteps = ({
@@ -246,7 +244,6 @@ const WorkFlowSteps = ({
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
 
-
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -284,7 +281,6 @@ const WorkFlowSteps = ({
     conpanyId,
   ) => {
     try {
-
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({item: item});
@@ -297,7 +293,6 @@ const WorkFlowSteps = ({
       updateSoftCheck(result);
 
       if (res.success) {
-
         return true;
       } else {
         return false;
@@ -372,8 +367,7 @@ const WorkFlowSteps = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const takePicture = async photo => {
@@ -394,8 +388,7 @@ const WorkFlowSteps = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -449,8 +442,7 @@ const WorkFlowSteps = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -492,8 +484,7 @@ const WorkFlowSteps = ({
             value: fieldValue,
             type: fieldType,
           });
-        } catch (error) {
-        }
+        } catch (error) {}
       });
 
       // Step 5: Return the extracted field values as an array
@@ -520,8 +511,7 @@ const WorkFlowSteps = ({
         selectedStep?.workflow_id,
         jsonPdf,
       );
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   async function updatePdfmapping_fields(
@@ -949,8 +939,7 @@ const WorkFlowSteps = ({
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-        }
+        } catch (error) {}
       }
       return {success: true, data: mappingsFields};
     } catch (error) {
@@ -1015,8 +1004,7 @@ const WorkFlowSteps = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
   const showPdfFun = async data => {
@@ -1130,8 +1118,7 @@ const WorkFlowSteps = ({
       try {
         const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      } catch (error) {
-      }
+      } catch (error) {}
       item.step_complete = 1;
     }
     const result = areAllCompeted(it);
@@ -1343,7 +1330,6 @@ const WorkFlowSteps = ({
     reference_type,
     newContent,
   ) => {
-
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
@@ -1422,7 +1408,6 @@ const WorkFlowSteps = ({
   }
 
   const handleDateConfirm = date => {
-
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
     addinputFunction(item, date.toLocaleDateString(), '');
@@ -1430,7 +1415,6 @@ const WorkFlowSteps = ({
   };
 
   const handleDateClear = () => {
-
     item.content_note = '';
     setText('');
     addinputFunction(item, '', '');
@@ -1647,7 +1631,6 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
       textObj?.constructor?.name === 't';
@@ -1748,8 +1731,7 @@ const WorkFlowSteps = ({
             }
             const acroField = field.getAcroField();
             acroField.setFlag('ReadOnly', false); // Make sure it's editable
-          } catch (error) {
-          }
+          } catch (error) {}
         });
       }
       // Save the modified PDF
@@ -2100,8 +2082,7 @@ const WorkFlowSteps = ({
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-        }
+        } catch (error) {}
       }
 
       return {success: true, data: mappingsFields};
@@ -2121,7 +2102,7 @@ const WorkFlowSteps = ({
     setNoteState(true);
   };
 
-  const HandleAttachmentDeleteModal = (item1) => {
+  const HandleAttachmentDeleteModal = item1 => {
     setDeleteModal(true);
     setAttachmentItem(item1);
   };
@@ -2173,7 +2154,6 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -2322,7 +2302,6 @@ const WorkFlowSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -2338,7 +2317,9 @@ const WorkFlowSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3572,7 +3553,9 @@ const WorkFlowSteps = ({
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3893,7 +3876,9 @@ const WorkFlowSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4114,7 +4099,9 @@ const WorkFlowSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4452,7 +4439,9 @@ const WorkFlowSteps = ({
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4787,7 +4776,9 @@ const WorkFlowSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4992,7 +4983,6 @@ const WorkFlowSteps = ({
 
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView} />
-
             </View>
             {localdbnotes?.length > 0 && (
               <View>
@@ -5055,7 +5045,9 @@ const WorkFlowSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5369,7 +5361,9 @@ const WorkFlowSteps = ({
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -5505,9 +5499,9 @@ const WorkFlowSteps = ({
         }}
       />
       <AttachmentDeleteModal
-       AttachmentCloseModal={AttachmentCloseModal}
-       deleteModal={deleteModal}
-       attachmentItem={attachmentItem}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
       />
 
       <AddEditNoteNewModal

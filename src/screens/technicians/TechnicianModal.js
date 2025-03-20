@@ -26,7 +26,8 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import { isTablet } from 'react-native-device-info';
+import {isTablet} from 'react-native-device-info';
+import Colors from '../../utils/Colors';
 const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
@@ -47,12 +48,13 @@ const TechnicianModal = ({...props}) => {
       <TouchableOpacity
         style={CustomerModalStyles.mainView}
         onPress={props.props}>
-           <View style={{width:'100%'}}>
-               <TouchableWithoutFeedback style={{width:'100%'}}>
+        <View style={{width: '100%'}}>
+          <TouchableWithoutFeedback style={{width: '100%'}}>
             <View style={CustomerModalStyles.viewAlign1(orientation)}>
               <View style={CustomerModalStyles.viewAlign2}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                   <View style={[CustomerModalStyles.fisrtView,{marginLeft:15}]}>
+                  <View
+                    style={[CustomerModalStyles.fisrtView, {marginLeft: 15}]}>
                     <Image
                       source={CustomerImg}
                       resizeMode={AttachmentDimensions.AttachmentDimensions}
@@ -63,11 +65,16 @@ const TechnicianModal = ({...props}) => {
                       text={props.technicianName}
                     />
                   </View>
- 
-                     <View style={{   paddingRight:
-                                             orientation === Varaitions.LANDSCAPE ? 0 : 10,
-                                             right: isTablet && orientation === Varaitions.LANDSCAPE ? 25 : 0,
-                                             }}>
+
+                  <View
+                    style={{
+                      paddingRight:
+                        orientation === Varaitions.LANDSCAPE ? 0 : 10,
+                      right:
+                        isTablet && orientation === Varaitions.LANDSCAPE
+                          ? 25
+                          : 0,
+                    }}>
                     <TouchableOpacity onPress={props.props}>
                       <Image
                         source={require(Close)}
@@ -100,13 +107,13 @@ const TechnicianModal = ({...props}) => {
                             : 10, // Adjust these values as needed
                         borderWidth: 1,
                         borderRadius: 6,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         marginBottom: 8,
                         flexDirection: 'row',
                         marginRight: 10,
+                        borderBottomWidth: 3,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        backgroundColor: '#E9EBEC',
                       }}>
                       <Text
                         style={{
@@ -143,14 +150,14 @@ const TechnicianModal = ({...props}) => {
                             ? 10
                             : 10, // Adjust these values as needed
                         borderWidth: 1,
-                        borderColor: 'black',
+                        borderColor: Colors.gray4,
                         marginBottom: 8,
                         borderRadius: 6,
+                        borderBottomWidth: 3,
                         flexDirection: 'row',
                         marginRight: 10,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        backgroundColor: '#E9EBEC',
                       }}>
                       <Text
                         style={{
@@ -180,12 +187,12 @@ const TechnicianModal = ({...props}) => {
                             orientation === Varaitions.LANDSCAPE ? 10 : 8,
                           borderWidth: 1,
                           borderRadius: 6,
-                          borderColor: 'black',
+                          borderColor: Colors.gray4,
                           marginBottom: 8,
+                          borderBottomWidth: 3,
                           flexDirection: 'row',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          backgroundColor: '#E9EBEC',
                         }}>
                         <Text
                           style={{
@@ -206,7 +213,6 @@ const TechnicianModal = ({...props}) => {
                     </TouchableOpacity>
                   )}
                 </View>
- 
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -215,5 +221,5 @@ const TechnicianModal = ({...props}) => {
     </Modal>
   );
 };
- 
+
 export default TechnicianModal;

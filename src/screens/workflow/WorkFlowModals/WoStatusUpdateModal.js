@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -31,11 +32,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
@@ -157,8 +154,7 @@ const WoStatusUpdateModal = ({
         const data = await selectAllStatus();
 
         setallStatus(data);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -202,38 +198,38 @@ const WoStatusUpdateModal = ({
                     </View>
                   </View>
                 </View>
-
-                <View
-                  style={{
-                    flexDirection: 'row', // Align items horizontally
-                    flexWrap: 'wrap',
-                  }}>
-                  {allStatus?.map(item => (
-                    <View pointerEvents={loading ? 'none' : 'auto'}>
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row', // Ensure icons and text are in a row
-                          alignItems: 'center', // Vertically align icons and text
-                          marginHorizontal: 10, // Add spacing between items
-                          marginVertical: 5,
-                        }}
-                        onPress={() => handleStatusChange(item?.status)}>
-                        <Icon
-                          name={
-                            selectedStatus === item.status
-                              ? 'ellipse'
-                              : 'ellipse-outline'
-                          }
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={styles.iconStyle}
-                        />
-                        <Text style={{width: 90}}>{item.status}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                </View>
-
+                <ScrollView>
+                  <View
+                    style={{
+                      flexDirection: 'row', // Align items horizontally
+                      flexWrap: 'wrap',
+                    }}>
+                    {allStatus?.map(item => (
+                      <View pointerEvents={loading ? 'none' : 'auto'}>
+                        <TouchableOpacity
+                          style={{
+                            flexDirection: 'row', // Ensure icons and text are in a row
+                            alignItems: 'center', // Vertically align icons and text
+                            marginHorizontal: 10, // Add spacing between items
+                            marginVertical: 5,
+                          }}
+                          onPress={() => handleStatusChange(item?.status)}>
+                          <Icon
+                            name={
+                              selectedStatus === item.status
+                                ? 'ellipse'
+                                : 'ellipse-outline'
+                            }
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.black}
+                            style={styles.iconStyle}
+                          />
+                          <Text style={{width: 90}}>{item.status}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
                     <TouchableOpacity onPress={handleCloseModal}>
@@ -326,20 +322,24 @@ const styles = StyleSheet.create({
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 90,
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -350,6 +350,7 @@ const styles = StyleSheet.create({
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
     borderRadius: 5,
+    maxHeight: '80%',
   }),
   closebtn: {
     borderRadius: 5,
@@ -357,7 +358,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -404,7 +409,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
+    // backgroundColor: Colors.bgColor,
     height: 40,
     width: 138,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -412,6 +417,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginLeft: 18,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

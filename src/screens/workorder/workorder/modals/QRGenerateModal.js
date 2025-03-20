@@ -181,9 +181,9 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: '#E9EBEC',
+    borderBottomWidth: 3,
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
     height: 35,
     justifyContent: 'center',
     alignItems: 'center',
