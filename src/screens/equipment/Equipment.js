@@ -181,20 +181,26 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           reload={''}
         />
       )}
-      <View style={{width: '100%'}}>
-        <Search
-          onChangeText={text => searchFilterFunction(text)}
-          placeholder={Strings.SEARCH}
-          value={search}
-          width={'98%'}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.searchbgColor}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={2}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-        />
-      </View>
+
+      {woListforFilter?.length > 0 &&
+        <View style={{ width: '100%' }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={search}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      }
 
       <EquipmentFilters
         handleWOnumberfilter={handleSnoFilter} //for filtering ids

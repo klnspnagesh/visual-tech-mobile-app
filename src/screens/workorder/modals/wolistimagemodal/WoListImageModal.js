@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   PermissionsAndroid,
-  Alert,
   Platform,
   NativeModules,
 } from 'react-native';
@@ -46,6 +45,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
+import Toast from '../../../../utils/Toast';
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -74,6 +74,8 @@ export const WoListImageModal = ({
   const [NextButton, setNextButton] = React.useState(false);
   const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
+  const [toastMessage, setToastMessage] = React.useState('');
+  const [toastVisible, setToastVisible] = React.useState(false);
 
   const orientation = HandleModeChange();
 
@@ -199,9 +201,8 @@ export const WoListImageModal = ({
           ) {
             return true;
           } else {
-            Alert.alert(
-              'Permission Denied',
-              'This app needs permission to access media files.',
+            showToast(
+              'Permission Denied, This app needs permission to access media files.',
             );
             return false;
           }
@@ -214,9 +215,8 @@ export const WoListImageModal = ({
           if (granted === PermissionsAndroid.RESULTS.GRANTED) {
             return true;
           } else {
-            Alert.alert(
-              'Permission Required',
-              'Please grant storage access to download files.',
+            showToast(
+              'Permission Required, Please grant storage access to download files.',
             );
             return false;
           }
@@ -251,17 +251,22 @@ export const WoListImageModal = ({
 
     return filePath;
   };
-
+  const showToast = message => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => {
+      setToastVisible(false);
+    }, 3000); // Toast duration
+  };
   const attachmentDownload = async () => {
     try {
       if (!activeObject?.original_file_path) {
-        Alert.alert('Error', 'No file to download');
+        showToast('Error, No file to download');
         return;
       }
 
       let fileUri = activeObject.original_file_path;
 
-      // Ensure correct file path format
       if (!fileUri.startsWith('file://')) {
         fileUri = `file://${fileUri}`;
       }
@@ -269,7 +274,7 @@ export const WoListImageModal = ({
       // Check if the source file exists
       const sourceFileExists = await RNFS.exists(fileUri);
       if (!sourceFileExists) {
-        Alert.alert('Error', 'Source file does not exist.');
+        showToast('Error, Source file does not exist.');
         return;
       }
       const currentTime = new Date().getTime();
@@ -301,30 +306,26 @@ export const WoListImageModal = ({
         // Writing new file
         await RNFS.writeFile(downloadPath, fileContent, 'base64'); // Write new file in Base64 format
       } catch (writeError) {
-        Alert.alert('Error', `Failed to write file: ${writeError.message}`);
+        showToast(`Error, Failed to write file: ${writeError.message}`);
         return;
       }
 
       // Verify the new file
       if (await RNFS.exists(downloadPath)) {
         if (Platform.OS === 'android') {
-          Alert.alert(
-            'Success',
-            `File saved as ${downloadPath.split('/').pop()}`,
-          );
+          showToast(`Success, File saved as ${downloadPath.split('/').pop()}`);
         } else {
           await CameraRoll.save(downloadPath, {
             type: fileExtension.includes('jpg') ? 'photo' : 'video',
           });
-          Alert.alert('Success', 'File saved to Photos!');
+          showToast('Success, File saved to Photos!');
         }
       } else {
-        Alert.alert('Error', 'Failed to save the file.');
+        showToast('Error, Failed to save the file.');
       }
     } catch (error) {
-      Alert.alert(
-        'Error',
-        `Something went wrong while downloading: ${error.message}`,
+      showToast(
+        `Error, Something went wrong while downloading: ${error.message}`,
       );
     }
   };
@@ -721,6 +722,7 @@ export const WoListImageModal = ({
           </View>
         </View>
       </View>
+      <Toast visible={toastVisible} message={toastMessage} />
     </Modal>
   );
 };

@@ -18,6 +18,7 @@ import {
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsValues, increaseFontSize} from '../../utils/Values';
 import Strings from '../../utils/Strings';
+import { postPasscode } from '../../services/AuthService';
 
 const PinLogin = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -101,6 +102,7 @@ const PinLogin = ({navigation}) => {
           if (value === storedPin) {
             setIsVerified(true); // Mark as verified
             try {
+              await postPasscode(value);
               await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             } catch (error) {
             }
