@@ -95,18 +95,23 @@ const CustSettings = ({route, navigation, data}) => {
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      <Search
-        onChangeText={text => searchFilterFunction(text)}
-        placeholder={'Search'}
-        value={search}
-        width={SearchDimensions.WIDTH98}
-        height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible={true}
-      />
+      {woListforFilter?.length > 0 &&
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={'Search'}
+          value={search}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          borderWidth={1}
+          elevation={5}
+          borderColor={Colors.gray4}
+          backgroundColor={Colors.white}
+          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      }
       <ScrollView style={{flex: 1, marginTop: 10}}>
         <View>
           <View>

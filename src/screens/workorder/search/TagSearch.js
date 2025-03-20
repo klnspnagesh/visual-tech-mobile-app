@@ -5,6 +5,7 @@ import {
   Text,
   Image,
   ScrollView,
+  StyleSheet,
 } from 'react-native';
 import Workorderstyles from '../workorder/WorkorderStyles';
 import Search from './Search';
@@ -38,7 +39,7 @@ const TagSearch = ({navigation, route}) => {
   const [workorderFullData, setworkorderFullData] = useState([]);
   const [searchResults, setsearchResults] = useState([]);
   const [statusModal, setStausModal] = useState(false);
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(false);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
@@ -127,38 +128,28 @@ const TagSearch = ({navigation, route}) => {
       </View>
 
       <Search
-        onChangeText={text => getTags(text)}
-        placeholder="Enter Search"
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={42}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{
-          fontFamily: FontsFamily.SOFIAPROMEDIUM,
-          height: 42,
-          lineHeight: 20, // Adjust as needed
-          paddingVertical: 0,
-          borderBottomColor: Colors.shadowColor,
-        }}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible
-        isSearch="GLOBAL_SEARCH"
-      />
+          onChangeText={text => getTags(text)}
+          placeholder="Enter Search"
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={42}
+          backgroundColor={Colors.white}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          // elevation={5}
+          inputStyle={styles.tagsearchInput}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible
+          isSearch="GLOBAL_SEARCH"
+        />
 
       {loading ? (
         <Loader />
-      ) : searchResults ? (
+      ) : searchResults?.length > 0 ? (
         <ScrollView style={{backgroundColor: 'white'}}>
           <View
-            style={{
-              flex: 1,
-              marginTop: 10,
-              width: '95%',
-              borderWidth: 1,
-              borderColor: 'black',
-              alignSelf: 'center',
-              borderRadius: 4,
-            }}>
+            style={styles.searchresultsView}>
             {/* Display work orders */}
             {searchResults.workOrders?.map((it, index) => (
               <View key={`workOrder-${index}`} style={{paddingHorizontal: 10}}>
@@ -209,3 +200,23 @@ const TagSearch = ({navigation, route}) => {
 };
 
 export default TagSearch;
+
+const styles = StyleSheet.create({
+  tagsearchInput: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    height: 42,
+    lineHeight: 20, // Adjust as needed
+    paddingVertical: 0,
+    borderBottomColor: Colors.shadowColor,
+  },
+  searchresultsView: {
+    flex: 1,
+    marginTop: 10,
+    width: '95%',
+    borderWidth: 1,
+    borderColor: 'black',
+    alignSelf: 'center',
+    borderRadius: 4,
+  },
+});
+

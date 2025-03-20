@@ -22,6 +22,7 @@ import {
 } from '../../../../utils/Values';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 

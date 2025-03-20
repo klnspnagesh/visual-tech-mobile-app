@@ -33,6 +33,7 @@ const EquipmentCard = ({
   mBoardProps,
   pageName,
   equipmentUpdate,
+  referencetype,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
@@ -217,6 +218,27 @@ const EquipmentCard = ({
       });
     });
   };
+  const deleteWorkflowEquipmentByIdLocal = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM equipment WHERE equipment_id = ?',
+          [EquipmentId],
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Equipment not found'});
+            }
+          },
+          (tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
+
   const HandleEqpDelModal = (delitem) => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
@@ -224,7 +246,11 @@ const EquipmentCard = ({
   const HandleEquipdelete = async() => {
     try{
       await equipmentDelete(eqpDeleteItem?.equipment_id,eqpDeleteItem?.work_order_id);
-      await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      if(referencetype === 'workflows'){
+        await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      }else{
+        await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      }
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       setEqpDeleteModalVisible(false);
     }catch(error){

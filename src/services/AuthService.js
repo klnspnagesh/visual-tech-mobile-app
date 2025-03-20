@@ -1076,3 +1076,29 @@ export const getMultiplePdfs = async () => {
   // Return the data for each PDF
   return pdfDataResults;
 };
+
+export const postPasscode = async (pin) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(Environment.DEV_NINEPACK_URL + `/maintenance/updatepinlogin`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        pin_login: pin,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
