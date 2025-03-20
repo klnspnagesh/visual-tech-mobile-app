@@ -110,6 +110,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [assignmentsarary, setassignmentsarary] = useState([]);
+  const [defaultDropDownValues, setdefaultDropDownValues] = useState({});
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const [inputHeight, setInputHeight] = React.useState(40);
@@ -247,10 +248,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           : IsConnected === false
           ? uuid
           : 0,
-        status: workOrderData?.status,
+        status: workOrderData?.status || defaultDropDownValues.default_status,
         name: workOrderData.name,
         note: '',
-        call_type_code: workOrderData?.call_type_code,
+        call_type_code:
+          workOrderData?.call_type_code ||
+          defaultDropDownValues.default_call_type,
         address: workOrderData.address,
         reason: workOrderData.reason,
         scheduled: formattedscheduledDate,
@@ -289,9 +292,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         uuid_id: uuid,
         show_on_grid: true,
-        work_order_type: workOrderData?.work_order_type,
+        work_order_type:
+          workOrderData?.work_order_type ||
+          defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
+
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
@@ -358,6 +364,94 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     });
   }, []);
 
+  const getDefaultDropDownValues = (callTypes, Statuses, workOrderTypes) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql('SELECT * FROM sponsor', [], async (_tx, tes) => {
+          try {
+            const sponsorValues = [];
+            for (let i = 0; i < tes.rows.length; i++) {
+              sponsorValues.push(tes.rows.item(i));
+            }
+            const parsedSettings = JSON.parse(
+              sponsorValues[0]?.setting || '{}',
+            );
+            setdefaultDropDownValues(parsedSettings);
+
+            const typeResObj = callTypes?.find(
+              item =>
+                item?.call_type_code === parsedSettings?.default_call_type,
+            );
+
+            const statusResObj = Statuses?.find(
+              item => item?.status === parsedSettings?.default_status,
+            );
+
+            const workOrderTypesObj = workOrderTypes?.find(
+              item =>
+                item?.work_order_type_code ===
+                parsedSettings?.default_work_order_type,
+            );
+
+            if (typeResObj === undefined) {
+              setCallTypeObj({});
+            } else {
+              setCallTypeObj(typeResObj);
+              setWorkOrderData(prev => ({
+                ...prev,
+                call_type_code: typeResObj.call_type_code,
+              }));
+              setvalidationErrors({
+                ...validationErrors,
+                type_Err: false,
+              });
+
+              setdropDownError(false);
+            }
+
+            if (statusResObj === undefined) {
+              setStatusTypeObj({});
+            } else {
+              setStatusTypeObj(statusResObj);
+              setWorkOrderData({
+                ...workOrderData,
+                status: statusResObj.status,
+              });
+              setvalidationErrors({
+                ...validationErrors,
+                statusType_Err: false,
+              });
+
+              setdropDownError(false);
+            }
+
+            if (workOrderTypesObj === undefined) {
+              setWorkOrderTypeObj({});
+            } else {
+              setWorkOrderTypeObj(workOrderTypesObj);
+              setWorkOrderData({
+                ...workOrderData,
+                work_order_type: workOrderTypesObj.work_order_type_code,
+              });
+              setvalidationErrors({
+                ...validationErrors,
+                workOrder_TypeErr: false,
+              });
+              setdropDownError(false);
+            }
+
+            resolve(parsedSettings);
+          } catch (error) {
+            setCallTypeObj({});
+            setWorkOrderTypeObj({});
+            setStatusTypeObj({});
+            reject(error);
+          }
+        });
+      });
+    });
+  };
+
   React.useEffect(() => {
     getAllAssignments();
     getAdditionalFields();
@@ -381,37 +475,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getStatusType = (field_setup, resType) => {
     const typeObj = resType?.find(item => item?.status === field_setup);
-    typeObj === undefined ? setStatusTypeObj({}) : setStatusTypeObj(typeObj);
+    typeObj === undefined ? setStatusTypeObj() : setStatusTypeObj(typeObj);
     return typeObj?.status;
   };
-
-  // const dropdownWoObject = {
-  //   workOrderType: 'Maintenance',
-  //   callType: 'Emergency',
-  //   status: 'Pending',
-  // };
-
-  // React.useEffect(() => {
-  //   sponsorData();
-  // }, []);
-
-  // const getCallTypeName = () => {
-  //   const typeObj = dropdownWoObject.callType || {};
-  //   setCallTypeObj(typeObj);
-  //   return typeObj;
-  // };
-
-  // const getWOTypeName = () => {
-  //   const typeObj = dropdownWoObject.workOrderType || {};
-  //   setWorkOrderTypeObj(typeObj);
-  //   return typeObj;
-  // };
-
-  // const getStatusType = () => {
-  //   const typeObj = dropdownWoObject.status || {};
-  //   setStatusTypeObj(typeObj);
-  //   return typeObj;
-  // };
 
   const getTechniciansList = React.useCallback(
     async ids => {
@@ -487,6 +553,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleAddFieldDateModal();
     setgetAddFields(updatedFields);
   };
+
   const getAdditionalFields = React.useCallback(async () => {
     setLoading(true);
     const res = await getWoAdditionalFieldsAync();
@@ -507,11 +574,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT wo.*, a.* 
-FROM work_order wo
-INNER JOIN assignment a 
-  ON wo.work_order_id = a.work_order_id
-WHERE wo.work_order_id = ?`,
+          `SELECT wo.*, a.*
+  FROM work_order wo
+  INNER JOIN assignment a
+    ON wo.work_order_id = a.work_order_id
+  WHERE wo.work_order_id = ?`,
           [route?.params?.sono],
           async (_txn, results) => {
             const technicianIds = [];
@@ -553,7 +620,6 @@ WHERE wo.work_order_id = ?`,
                   workOrderDetails.scheduled_time,
                   'HH:mm:ss',
                 );
-
                 // Format the parsed time to 'hh:mm'
                 const formattedTime = parsedTime.format('hh:mm a');
 
@@ -562,17 +628,25 @@ WHERE wo.work_order_id = ?`,
                   work_order_id: workOrderDetails.work_order_id,
                   sponsor_id: workOrderDetails.sponsor_id,
                   name: workOrderDetails.name,
-                  status: getStatusType(),
-                  // status: getStatusType(workOrderDetails.status, stautsTyperes),
-                  work_order_type: getWOTypeName(),
-                  // workOrderDetails.work_order_type,
-                  // workOrderTyperes,
+                  status: getStatusType(
+                    workOrderDetails?.status,
+                    stautsTyperes,
+                  ),
+                  // : getStatusType(
+                  //     defaultValuesRes?.default_status,
+                  //     stautsTyperes,
+                  //   ),
+                  work_order_type: getWOTypeName(
+                    workOrderDetails.work_order_type,
+                    workOrderTyperes,
+                  ),
                   description: workOrderDetails.description,
                   created_by: techId,
                   technician_code: technicianId,
-                  call_type_code: getCallTypeName(),
-                  // workOrderDetails.call_type_code,
-                  // callTyperes,
+                  call_type_code: getCallTypeName(
+                    workOrderDetails.call_type_code,
+                    callTyperes,
+                  ),
                   customer_id: custDetails.customer_id,
                   telephone: workOrderDetails.telephone,
                   address:
@@ -622,7 +696,15 @@ WHERE wo.work_order_id = ?`,
     } else {
       getTechniciansList(techId);
     }
+
+    const defaultValuesRes = await getDefaultDropDownValues(
+      callTyperes,
+      stautsTyperes,
+      workOrderTyperes,
+    );
+
     setgetAddFields(res);
+
     setLoading(false);
   }, [getTechniciansList, route]);
 
@@ -815,7 +897,10 @@ WHERE wo.work_order_id = ?`,
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(WorkOrderTypeObj)?.length === 0) {
+    if (
+      Object.keys(WorkOrderTypeObj)?.length === 0 &&
+      defaultDropDownValues?.default_work_order_type?.length === 0
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         workOrder_TypeErr: true,
@@ -824,7 +909,10 @@ WHERE wo.work_order_id = ?`,
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(StatusTypeObj).length === 0) {
+    if (
+      Object.keys(StatusTypeObj).length === 0 &&
+      defaultDropDownValues.default_status.length === 0
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         statusType_Err: true,
@@ -833,7 +921,10 @@ WHERE wo.work_order_id = ?`,
       Errormsg = Errormsg + 1;
     }
 
-    if (Object.keys(CallTypeObj).length === 0) {
+    if (
+      Object.keys(CallTypeObj).length === 0 &&
+      defaultDropDownValues.default_call_type.length === 0
+    ) {
       setvalidationErrors(prevState => ({
         ...prevState,
         type_Err: true,
@@ -1558,7 +1649,6 @@ WHERE wo.work_order_id = ?`,
                             maxHeight={250}
                             placeholder={
                               StatusTypeObj?.status ||
-                              // dropdownWoObject.status ||
                               createworkorderUI_keys.Select_WoStatus
                             }
                             onChange={item => {
@@ -1574,6 +1664,33 @@ WHERE wo.work_order_id = ?`,
 
                               setdropDownError(false);
                             }}
+                            // onChange={item => {
+                            //   setStatusTypeObj(item);
+                            //   setWorkOrderData({
+                            //     ...workOrderData,
+                            //     status: item.status,
+                            //   });
+
+                            //   // Check if item is valid OR if default value is valid
+                            //   if (
+                            //     item?.status?.trim() !== '' || // Check for valid selection
+                            //     (defaultDropDownValues?.default_status?.trim() !==
+                            //       '' &&
+                            //       !StatusTypeObj?.status) // Check if default is valid when nothing is selected
+                            //   ) {
+                            //     setvalidationErrors({
+                            //       ...validationErrors,
+                            //       statusType_Err: false,
+                            //     });
+                            //   } else {
+                            //     setvalidationErrors({
+                            //       ...validationErrors,
+                            //       statusType_Err: true,
+                            //     });
+                            //   }
+
+                            //   setdropDownError(false);
+                            // }}
                             renderItem={renderStatusType}
                           />
                         </View>
@@ -1616,7 +1733,8 @@ WHERE wo.work_order_id = ?`,
                             maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
-                              // dropdownWoObject.callType ||
+                              // defaultDropDownValues.default_call_type
+                              // // dropdownWoObject.callType ||
                               createworkorderUI_keys.Select_WoCallType
                             }
                             onChange={item => {

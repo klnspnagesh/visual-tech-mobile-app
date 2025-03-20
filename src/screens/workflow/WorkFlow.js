@@ -523,7 +523,6 @@ const WorkFlow = ({
         socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
       }
     } else {
-      console.log('Invalid workOrderData format:', workOrderData);
     }
 
     if (workflows?.length === 0 || parsedTabFlag || socketFlag) {

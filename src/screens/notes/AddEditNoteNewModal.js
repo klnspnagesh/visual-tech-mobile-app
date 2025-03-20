@@ -8,6 +8,7 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -15,6 +16,7 @@ import {
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
   FontsFamily,
@@ -25,6 +27,7 @@ import {
   FontsValues,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -44,6 +47,7 @@ import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import CustomButton from '../../components/atoms/CustomButton';
+import NoteSaveLoader from './NoteSaveLoader';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddEditNoteNewModal = ({
@@ -619,32 +623,38 @@ const AddEditNoteNewModal = ({
                   }}
                 />
 
-                <CustomButton
-                  btnStyle={styles.saveButton}
-                  text={
-                    noteLoading ? (
-                      <ActivityIndicator size="small" color={Colors.blue7} />
-                    ) : (
-                      Strings.SAVE
-                    )
-                  }
-                  onClick={
+                <TouchableOpacity
+                  style={styles.secondbtn}
+                  onPress={
                     isWorkflowsAdd && isWorkflows
                       ? forWorkflowAddNote
                       : isWorkflows
                       ? forWorkflowEditNote
                       : addEditNoteFun
-                  }
-                  textStyle={styles.buttonText(fontSize)}
-                  imageUrl={
-                    !noteLoading && require('../../assets/Images/saveLarge.png')
-                  }
-                  imageStyle={{
-                    height: 18,
-                    width: 18,
-                    marginLeft: 3,
-                  }}
-                />
+                  }>
+                  {!noteLoading ? (
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'save'}
+                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                        style={styles.IconStyle}
+                      />
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALLSEMI,
+                            fontSize,
+                          ),
+                          fontFamily: FontsFamily.SOFIAPRO,
+                          color: Colors.black3,
+                        }}>
+                        {Strings.SAVE}
+                      </Text>
+                    </View>
+                  ) : (
+                    <NoteSaveLoader />
+                  )}
+                </TouchableOpacity>
               </View>
             </View>
           </TouchableWithoutFeedback>

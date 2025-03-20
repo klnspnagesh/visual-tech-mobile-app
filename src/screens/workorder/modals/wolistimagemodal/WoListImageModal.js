@@ -45,7 +45,7 @@ import Video from 'react-native-video';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
-import { EquipmentCannotBeSavedModalStyles } from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
+import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
 
@@ -197,7 +197,6 @@ export const WoListImageModal = ({
             readImages === PermissionsAndroid.RESULTS.GRANTED ||
             readVideos === PermissionsAndroid.RESULTS.GRANTED
           ) {
-            console.log('Storage Permission Granted');
             return true;
           } else {
             Alert.alert(
@@ -213,7 +212,6 @@ export const WoListImageModal = ({
           );
 
           if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            console.log('Storage Permission Granted');
             return true;
           } else {
             Alert.alert(
@@ -230,8 +228,8 @@ export const WoListImageModal = ({
     }
   };
 
-  const refreshGalleryAndroid = (filePath) => {
-    const { MediaScannerConnection } = NativeModules;
+  const refreshGalleryAndroid = filePath => {
+    const {MediaScannerConnection} = NativeModules;
     if (MediaScannerConnection) {
       MediaScannerConnection.scanFile(filePath, 'image/*');
     }
@@ -276,13 +274,16 @@ export const WoListImageModal = ({
       }
       const currentTime = new Date().getTime();
       const fileExtension = fileUri.split('.').pop();
-      const fileName = activeObject.attachment_name || `downloaded_file_${currentTime}.${fileExtension}`;
+      const fileName =
+        activeObject.attachment_name ||
+        `downloaded_file_${currentTime}.${fileExtension}`;
 
       const androidBasePath = `${RNFS.ExternalStorageDirectoryPath}/Download`;
       const iosBasePath = RNFS.DocumentDirectoryPath;
-      const basePath = Platform.OS === 'android' ? androidBasePath : iosBasePath;
+      const basePath =
+        Platform.OS === 'android' ? androidBasePath : iosBasePath;
 
-    // Ensure directory exists
+      // Ensure directory exists
       await RNFS.mkdir(basePath).catch({});
 
       // Generate a unique file path to avoid overwriting
@@ -306,18 +307,25 @@ export const WoListImageModal = ({
 
       // Verify the new file
       if (await RNFS.exists(downloadPath)) {
-
         if (Platform.OS === 'android') {
-          Alert.alert('Success', `File saved as ${downloadPath.split('/').pop()}`);
+          Alert.alert(
+            'Success',
+            `File saved as ${downloadPath.split('/').pop()}`,
+          );
         } else {
-          await CameraRoll.save(downloadPath, { type: fileExtension.includes('jpg') ? 'photo' : 'video' });
+          await CameraRoll.save(downloadPath, {
+            type: fileExtension.includes('jpg') ? 'photo' : 'video',
+          });
           Alert.alert('Success', 'File saved to Photos!');
         }
       } else {
         Alert.alert('Error', 'Failed to save the file.');
       }
     } catch (error) {
-      Alert.alert('Error', `Something went wrong while downloading: ${error.message}`);
+      Alert.alert(
+        'Error',
+        `Something went wrong while downloading: ${error.message}`,
+      );
     }
   };
   return (
@@ -644,21 +652,17 @@ export const WoListImageModal = ({
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={()=>attachmentDownload()}
+                onPress={() => attachmentDownload()}
                 style={styles.downloadAttachmentView}>
                 <View>
-                  <View
-                    style={styles.downloadAttachmentContent}>
+                  <View style={styles.downloadAttachmentContent}>
                     <Icon
                       name={IconNames.DOWNLOAD}
                       size={IconSizes.VERYSMALL}
                       // color={Colors.shadow}
                       style={EquipmentCannotBeSavedModalStyles.icon2}
                     />
-                    <Text
-                      style={styles.downloadAttachmentText}>
-                      Download
-                    </Text>
+                    <Text style={styles.downloadAttachmentText}>Download</Text>
                   </View>
                 </View>
               </TouchableOpacity>

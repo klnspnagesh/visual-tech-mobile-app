@@ -18,6 +18,7 @@ import {
   LIBRARY,
   MEDIA,
   WORK_FLOW,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -326,6 +327,9 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
+                    // width: '40%',
+                    // height: 50,
+                    flexWrap: 'wrap',
                   }}>
                   <CustomText
                     txtStyle={{
@@ -334,11 +338,12 @@ const WoList = ({item, params, navigation}) => {
                         FontsValues.VERYSMALL,
                         fontSize,
                       ),
+                      numberOfLines: 2,
                       fontFamily: FontsFamily.SOFIAPROREGULAR,
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item?.status}
+                    text={item.status}
                   />
                 </View>
               </View>
