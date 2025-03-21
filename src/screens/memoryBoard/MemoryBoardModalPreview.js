@@ -142,8 +142,7 @@ const MemoryBoardModalPreview = ({
             } else {
             }
           },
-          (_, error) => {
-          },
+          (_, error) => {},
         );
       });
     },
@@ -267,6 +266,7 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
+
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
@@ -284,7 +284,9 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity onPress={handleCancelButton} disabled={isRemoveProgress}>
+                    <TouchableOpacity
+                      onPress={handleCancelButton}
+                      disabled={isRemoveProgress}>
                       <CustomIcon
                         imageUrl={CloseImg}
                         imageStyle={styles.closeImg(iconSize)}
@@ -340,11 +342,13 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ? (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                          <View 
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
+                          />
+                        ) : (
+                          <View
                             style={{
                               flexDirection: 'row',
                             }}>
@@ -363,8 +367,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -380,30 +384,30 @@ const MemoryBoardModalPreview = ({
                         ) : (
                           <TouchableOpacity
                             onPress={() => {
-                                handleCancelButton();
-                                SubNavigation({
-                                  to: TOP_TABS_NAVIGATION,
-                                  screen: Strings.DETAILS,
-                                  params: {
-                                    sono: preview?.work_order_id
-                                      ? preview?.work_order_id
-                                      : preview.id,
-                                    interfacenumber: preview.interface_number
-                                      ? preview.interface_number
-                                      : preview?.interfacenumber,
-                                    custNo: preview.customer_id
-                                      ? preview?.customer_id
-                                      : preview?.Customer?.id,
-                                    customerName: preview.customer_name
-                                      ? preview.customer_name
-                                      : preview.Customer?.name,
-                                    customerDesc: preview?.note
-                                      ? preview?.note
-                                      : preview?.description,
-                                    jobStatus: preview?.status,
-                                  },
-                                  navigation: navigation,
-                                });
+                              handleCancelButton();
+                              SubNavigation({
+                                to: TOP_TABS_NAVIGATION,
+                                screen: Strings.DETAILS,
+                                params: {
+                                  sono: preview?.work_order_id
+                                    ? preview?.work_order_id
+                                    : preview.id,
+                                  interfacenumber: preview.interface_number
+                                    ? preview.interface_number
+                                    : preview?.interfacenumber,
+                                  custNo: preview.customer_id
+                                    ? preview?.customer_id
+                                    : preview?.Customer?.id,
+                                  customerName: preview.customer_name
+                                    ? preview.customer_name
+                                    : preview.Customer?.name,
+                                  customerDesc: preview?.note
+                                    ? preview?.note
+                                    : preview?.description,
+                                  jobStatus: preview?.status,
+                                },
+                                navigation: navigation,
+                              });
                             }}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
@@ -423,8 +427,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open Work Order'}
                               </Text>
@@ -461,8 +465,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -555,38 +559,38 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                          <View
-                          style={{
-                            flexDirection: 'row',
-                          }}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
+                        ) : (
+                          <View
                             style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
+                              flexDirection: 'row',
                             }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
-                        
                       </TouchableOpacity>
                     </View>
 
@@ -597,8 +601,7 @@ const MemoryBoardModalPreview = ({
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
-                          }}
-                        >
+                          }}>
                           {loading ? (
                             <ActivityIndicator
                               size="small"
@@ -621,8 +624,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -670,8 +673,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -688,7 +691,7 @@ const MemoryBoardModalPreview = ({
                 <View
                   style={{
                     borderWidth: 1,
-                    height: isKeyboardVisible ? '85%' : '60%',
+                    height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
                     padding: 10,
                     borderRadius: 5,
@@ -771,33 +774,34 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                        <View style={{flexDirection: 'row'}}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
                       </TouchableOpacity>
                     </View>
@@ -831,8 +835,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -886,8 +890,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Open Equipment'}
                             </Text>
@@ -902,7 +906,7 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'CUSTOMER' && (
                 <View
                   style={{
-                    height: isKeyboardVisible ? '85%' : '60%',
+                    height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
                     borderWidth: 1,
                     padding: 10,
@@ -984,33 +988,34 @@ const MemoryBoardModalPreview = ({
                           );
                         }}
                         style={styles.secondbtn3}>
-                        {isRemoveProgress === true ?
-                        (<ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                        />) : (
-                        <View style={{flexDirection: 'row'}}>
-                          <Image
-                            style={{
-                              height: increaseIconSize(16, iconSize),
-                              width: increaseIconSize(16, iconSize),
-                              marginTop: 1,
-                              marginRight: 3,
-                            }}
-                            source={require('../../assets/Images/MBoardimg.png')}
+                        {isRemoveProgress === true ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Colors.blue7}
                           />
-                          <Text
-                            style={{
-                              fontSize: increaseFontSize(
-                                FontsValues.SEMISMALL13,
-                                fontSize,
-                              ),
-                              fontFamily: FontsFamily.SOFIAPRO,
-                              color: Colors.black3,
-                            }}>
-                            {'Remove from Memory Board'}
-                          </Text>
-                        </View>
+                        ) : (
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                              }}
+                              source={require('../../assets/Images/MBoardimg.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Remove from Memory Board'}
+                            </Text>
+                          </View>
                         )}
                       </TouchableOpacity>
                     </View>
@@ -1044,8 +1049,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -1157,7 +1162,7 @@ const styles = StyleSheet.create({
 
   memorycontainer: {
     borderWidth: 1,
-    borderColor: 'gray',
+    borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
     height: '50%',
@@ -1197,41 +1202,44 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    width: '89%',
+    width: '95%',
     alignSelf: 'center',
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
+    borderBottomWidth: 3,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '70%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    borderBottomWidth: 3,
+    // backgroundColor: Colors.searchbgColor,
   },
   IconStyle: {marginRight: 3, marginTop: 1},
 });

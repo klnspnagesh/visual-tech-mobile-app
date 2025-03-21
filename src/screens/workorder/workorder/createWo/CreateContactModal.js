@@ -34,9 +34,7 @@ import {
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {
-  DbContactSave,
-} from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import {DbContactSave} from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
@@ -51,7 +49,7 @@ import {DocumentPickerTabs} from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
-const SaveIcon = require('../../../../assets/Images/save.png');
+const SaveIcon = require('../../../../assets/Images/saveLarge.png');
 
 const CreateContactModal = ({
   handleModalContact,
@@ -514,8 +512,7 @@ const CreateContactModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -589,7 +586,7 @@ const CreateContactModal = ({
 
                 {/* Create Contact first name view */}
                 <View>
-                  <View style={{marginTop:5}}>
+                  <View style={{marginTop: 5}}>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.FirstNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -617,8 +614,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact last name view */}
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.LastNamErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -646,8 +643,8 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact phone number view */}
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.PhoneErr ? (
                         <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
@@ -679,7 +676,7 @@ const CreateContactModal = ({
                 </View>
 
                 {/* Create Contact Email view */}
-                <View style={{marginTop:5}}>
+                <View style={{marginTop: 5}}>
                   <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       {validationErrors.EmailErr ? (
@@ -707,8 +704,8 @@ const CreateContactModal = ({
                   </View>
                 </View>
 
-                <View style={{marginTop:5}}>
-                  <View >
+                <View style={{marginTop: 5}}>
+                  <View>
                     <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
                       Description
                     </Text>
@@ -736,7 +733,10 @@ const CreateContactModal = ({
                       IconUrl={CancelIcon}
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
+                      textStyle={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        letterSpacing: 0.5,
+                      }}
                       onClick={() => {
                         closeModalAndNavigateBack();
                         resetFields();
@@ -790,9 +790,7 @@ const CreateContactModal = ({
                     </Text>
                   </View>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                    }}>
+                  <TouchableOpacity onPress={() => {}}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
@@ -968,18 +966,22 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: 158,
     alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.inptContainerColor,
+    // backgroundColor: Colors.inptContainerColor,
     height: 30,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderBottomWidth: 3,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
   },
 
   iconStyle: {
     tintColor: Colors.black,
     transform: [{rotate: '45deg'}],
+    height: 18,
+    width: 18,
+    marginTop: 2,
   },
 
   buttonText: fontSize => ({
@@ -992,8 +994,9 @@ const styles = StyleSheet.create({
 
   iconSaveStyle: {
     tintColor: Colors.black,
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
+    marginLeft: 3,
   },
 
   MediaView: {

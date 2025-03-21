@@ -31,7 +31,7 @@ const BrowseDropdown = ({
         tx.executeSql(
           sql,
           params,
-          (tx, result) => {
+          (_tx, result) => {
             if (result.rows.length > 0) {
               const data = result.rows.item(0);
 
@@ -39,14 +39,13 @@ const BrowseDropdown = ({
 
               setDropdownData(parsedData);
             } else {
+              /* empty */
             }
           },
-          (tx, error) => {
-          },
+          (_tx, _error) => {},
         );
       });
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
@@ -105,6 +104,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
     alignItems: 'center',
+    color: '#6e6e6e',
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

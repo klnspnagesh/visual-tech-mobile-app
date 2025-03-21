@@ -53,9 +53,9 @@ import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
-import Voice from '@react-native-voice/voice';
+// import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
+// import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -572,36 +572,36 @@ const ChildrenSerisSteps = ({
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
-  const startListening = async () => {
-    try {
-      await Voice.start('en-US');
-    } catch (e) {}
-  };
+  // const startListening = async () => {
+  //   try {
+  //     await Voice.start('en-US');
+  //   } catch (e) {}
+  // };
 
-  const recognizeTextFromImage = async (path, item2) => {
-    try {
-      const recognizedText2 = await TextRecognition.recognize(path);
-      setText(recognizedText2.text);
-      item2.content_note = recognizedText2.text;
-      addinputFunction(item2, item2.content_note, '');
-    } catch (err) {
-      setText('');
-    }
-    setProgress(0);
-    progress;
-  };
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
 
-  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
-      imgSrc;
-    } catch (err) {
-      if (err.message !== Strings.USERCALLEDIMGSECTION) {
-      }
-    }
-  };
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
 
   const handleGetData = useCallback(() => {
     const DataArray = [];
@@ -1482,7 +1482,7 @@ const ChildrenSerisSteps = ({
     setNoteState(true);
   };
 
-  const HandleAttachmentDeleteModal = (item1) => {
+  const HandleAttachmentDeleteModal = item1 => {
     setDeleteModal(true);
     setAttachmentItem(item1);
   };
@@ -1708,7 +1708,9 @@ const ChildrenSerisSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -2953,7 +2955,9 @@ const ChildrenSerisSteps = ({
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3285,7 +3289,9 @@ const ChildrenSerisSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3513,7 +3519,9 @@ const ChildrenSerisSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3854,7 +3862,9 @@ const ChildrenSerisSteps = ({
                               key={it.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it)}
-                                onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4202,7 +4212,9 @@ const ChildrenSerisSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4464,7 +4476,7 @@ const ChildrenSerisSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() => {
                         recognizeFromCamera(item);
                       }}>
@@ -4479,7 +4491,7 @@ const ChildrenSerisSteps = ({
                           Scan Data Plate
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}
@@ -4559,7 +4571,9 @@ const ChildrenSerisSteps = ({
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(it)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4726,7 +4740,7 @@ const ChildrenSerisSteps = ({
               )}
             </View>
 
-            <View style={ChildrenworkflowStyles.titleMargin}>
+            {/* <View style={ChildrenworkflowStyles.titleMargin}>
               <View>
                 <View style={ChildrenworkflowStyles.titleSubView}>
                   <View style={ChildrenworkflowStyles.titleSubView3}>
@@ -4801,7 +4815,7 @@ const ChildrenSerisSteps = ({
                   ''
                 )}
               </View>
-            </View>
+            </View> */}
 
             <View style={ChildrenworkflowStyles.scanView}>
               <View>
@@ -4960,9 +4974,9 @@ const ChildrenSerisSteps = ({
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
       <AttachmentDeleteModal
-       AttachmentCloseModal={AttachmentCloseModal}
-       deleteModal={deleteModal}
-       attachmentItem={attachmentItem}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
       />
     </View>
   );

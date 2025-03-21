@@ -81,9 +81,7 @@ export const WebSocketProvider = ({children}) => {
 
     socketRef.current = io(Environment.DEV_NINEPACK_URL);
 
-    socketRef.current.on('connect', () => {
-      console.log('Socket connected');
-    });
+    socketRef.current.on('connect', () => {});
 
     socketRef.current.emit('join', `device-${token}`);
 
@@ -103,9 +101,7 @@ export const WebSocketProvider = ({children}) => {
       }
     });
 
-    socketRef.current.on('disconnect', () => {
-      console.log('Socket disconnected');
-    });
+    socketRef.current.on('disconnect', () => {});
   }, [fetchToken]);
 
   const deleteSocketConnection = useCallback(() => {

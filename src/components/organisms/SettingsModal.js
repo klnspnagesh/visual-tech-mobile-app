@@ -66,14 +66,14 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
     state;
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
     const id = await getUserFromStorageAsync(Strings.TECH_ID);
     settechid(id);
-    getSpecificUserDetails(id); // Pass `id` to the function
+    getSpecificUserDetails(id);
     const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
     setPhone(phonenbr);
     const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
@@ -87,15 +87,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         [id],
         (_, results) => {
           if (results.rows.length > 0) {
-            let techDetails = [];
+            const techDetails = [];
             for (let i = 0; i < results.rows.length; i++) {
               techDetails.push(results.rows.item(i));
             }
             setTechData(techDetails[0]);
           } else {
+            /* empty */
           }
         },
-        (_, error) => {},
+        (_, _error) => {},
       );
     });
   }, []);
@@ -114,9 +115,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     navigation.navigate(Strings.DBTRANSACTION);
   };
 
-
   const handlePinManager = async () => {
-
     const storedPassCode = await getUserFromStorageAsync(Strings.PASSCODE);
 
     if (storedPassCode?.length > 0) {
@@ -135,23 +134,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     setTimeout(async () => {
       await uploadTransactions(handleSyncComplete, handleSyncInProgress);
     }, 0);
-  };
-
-  const DeleteFromTransaction = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `DELETE FROM transactions`, // Fixed query
-          [],
-          (_tx, results) => {
-            resolve(results);
-          },
-          (_tx, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
   };
 
   useEffect(() => {
@@ -308,7 +290,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Live-12-03-2025-
+                    App Version : Dev-21-03-2025 v2
                   </Text>
                 </View>
               </View>

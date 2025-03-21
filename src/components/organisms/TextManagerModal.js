@@ -34,7 +34,7 @@ import {
 } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
-const SaveIcon = require('../../assets/Images/save.png');
+const SaveIcon = require('../../assets/Images/saveLarge.png');
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const DecreaseIcon = require('../../assets/Images/Arrow_drop_down.png');
 const LogoIcon = require('../../assets/Images/SpacingFrame.png');
@@ -330,13 +330,13 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: (WINDOWWIDTH * 40) / 100,
     alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.inptContainerColor,
+    borderBottomWidth: 3,
     height: 40,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
   },
   buttonText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -370,11 +370,17 @@ const styles = StyleSheet.create({
   iconStyle: {
     tintColor: Colors.black,
     transform: [{rotate: '45deg'}],
+    width: 18,
+    height: 18,
+    marginLeft: 3,
+    marginTop: 1,
   },
   iconSaveStyle: {
     tintColor: Colors.black,
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
+    marginLeft: 3,
+    marginTop: 1,
   },
   resetView: {
     alignItems: 'center',

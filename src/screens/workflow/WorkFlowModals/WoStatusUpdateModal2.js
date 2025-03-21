@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -36,11 +37,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
@@ -141,8 +138,7 @@ const WoStatusUpdateModal2 = ({
         const data = await selectAllStatus();
 
         setallStatus(data);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -187,38 +183,39 @@ const WoStatusUpdateModal2 = ({
                     </View>
                   </View>
                 </View>
-
-                <View
-                  pointerEvents={loading ? 'none' : 'auto'}
-                  style={{
-                    flexDirection: 'row', // Align items horizontally
-                    flexWrap: 'wrap',
-                  }}>
-                  {allStatus?.map(item => (
-                    <View>
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row', // Ensure icons and text are in a row
-                          alignItems: 'center', // Vertically align icons and text
-                          marginHorizontal: 10, // Add spacing between items
-                          marginVertical: 5,
-                        }}
-                        onPress={() => handleStatusChange(item?.status)}>
-                        <Icon
-                          name={
-                            selectedStatus === item.status
-                              ? 'ellipse'
-                              : 'ellipse-outline'
-                          }
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={styles.iconStyle}
-                        />
-                        <Text style={{width: 90}}>{item.status}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                </View>
+                <ScrollView>
+                  <View
+                    pointerEvents={loading ? 'none' : 'auto'}
+                    style={{
+                      flexDirection: 'row', // Align items horizontally
+                      flexWrap: 'wrap',
+                    }}>
+                    {allStatus?.map(item => (
+                      <View>
+                        <TouchableOpacity
+                          style={{
+                            flexDirection: 'row', // Ensure icons and text are in a row
+                            alignItems: 'center', // Vertically align icons and text
+                            marginHorizontal: 10, // Add spacing between items
+                            marginVertical: 5,
+                          }}
+                          onPress={() => handleStatusChange(item?.status)}>
+                          <Icon
+                            name={
+                              selectedStatus === item.status
+                                ? 'ellipse'
+                                : 'ellipse-outline'
+                            }
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.black}
+                            style={styles.iconStyle}
+                          />
+                          <Text style={{width: 90}}>{item.status}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
@@ -328,21 +325,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
-    height: 40,
+    // backgroundColor: Colors.bgColor,
+    height: 38,
     width: 80,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
   },
 
   settingstxtView: {
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -353,6 +355,7 @@ const styles = StyleSheet.create({
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
     borderRadius: 5,
+    maxHeight: '80%',
   }),
   closebtn: {
     borderRadius: 5,
@@ -360,7 +363,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 14,
+    color: Colors.black,
+  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -408,7 +415,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -416,6 +422,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     marginLeft: 18,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

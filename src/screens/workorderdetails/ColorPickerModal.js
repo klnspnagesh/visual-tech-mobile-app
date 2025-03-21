@@ -23,7 +23,7 @@ import Strings from '../../utils/Strings';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
-import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
+// import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 

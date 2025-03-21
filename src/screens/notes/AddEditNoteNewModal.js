@@ -1,13 +1,14 @@
 import React, {useEffect} from 'react';
 import {
   View,
-  Text,
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
   Alert,
+  ActivityIndicator,
+  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -24,10 +25,9 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  IconNames,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -42,29 +42,25 @@ import {
 } from '../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import NoteSaveLoader from './NoteSaveLoader';
+
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import CustomButton from '../../components/atoms/CustomButton';
+import NoteSaveLoader from './NoteSaveLoader';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddEditNoteNewModal = ({
   NoteModalVisible,
   handleNoteModal,
   sono,
-  jobStatus,
-  interfacenumber,
   custNo,
   customerName,
   work_order_workflow_id,
   workorder_step_id,
-  action,
   flag,
   isDetailsNotes,
   isWorkflowsAdd,
-  newFigmaScreens,
-  isdetailsDel,
-  handleDetailsSelectedNoteId,
   handleinstantNotePush,
   isCustomerNotes,
   identifier,
@@ -79,11 +75,8 @@ const AddEditNoteNewModal = ({
   isWorkflows,
   selectedWorkflowstepItem,
   route,
-  params,
-  postEditGoBack,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [descriptionError, setDescriptionError] = React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
   const [discription, setDiscription] = React.useState(item?.note);
   const [title, setTitle] = React.useState('nagesh');
@@ -91,13 +84,13 @@ const AddEditNoteNewModal = ({
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   const uuid = Uuid();
   const isConnected = useIsConnected();
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getWorkorderDetailsasync(sono, user, custNo);
+    await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
 
   React.useEffect(() => {
@@ -122,7 +115,7 @@ const AddEditNoteNewModal = ({
   const addEditNoteFun = async () => {
     setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+
     let error = '';
 
     if (!discription || discription?.trim() === '') {
@@ -230,7 +223,6 @@ const AddEditNoteNewModal = ({
               reason: Mediacenter_values.Req_success,
               success: true,
             };
-
           } else {
             Alert.alert('Please edit the note before saving.');
             setNoteLoading(false);
@@ -242,7 +234,7 @@ const AddEditNoteNewModal = ({
           if (res?.success) {
             [res.data.note.owner] = [res.data.note.owner_id];
 
-            let target = {
+            const target = {
               content: null,
               date_created: null,
               id: null,
@@ -251,7 +243,7 @@ const AddEditNoteNewModal = ({
             };
 
             target.content = res?.data?.note?.content;
-            target.date_created = res?.data?.note?.last_modified; // Assuming you want to use last_modified for date_created
+            target.date_created = res?.data?.note?.last_modified;
             target.id = parseInt(res?.data?.note?.id, 10);
             target.owner = parseInt(res?.data?.note?.owner, 10);
             target.title = res?.data?.note?.title;
@@ -325,7 +317,6 @@ const AddEditNoteNewModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
 
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
     if (flag && !title) {
@@ -395,7 +386,6 @@ const AddEditNoteNewModal = ({
         );
 
         if (res.success) {
-
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
           setTimeout(async () => {
@@ -418,7 +408,7 @@ const AddEditNoteNewModal = ({
   const forWorkflowAddNote = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+
     let error = '';
 
     if (flag && !title) {
@@ -436,25 +426,8 @@ const AddEditNoteNewModal = ({
         technician: user,
       };
 
-      const moment = require('moment');
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
-
-        const responseBody = {
-          content: discription || '',
-          date_created: moment().toDate(),
-          id: isConnected ? noteId : uuid, //need to add noteId uudi changes
-          owner: user || null,
-          step_id: null,
-          technician_id: user || null,
-          title: name || '',
-          workflow_id: route?.params?.i?.workflow_id || null,
-          workorder_step_id: route?.params?.i?.workorder_step_id || null,
-          workorder_workflow_id:
-            route?.params?.i?.work_order_workflow_id || null,
-          wrk_ord_nbr: sono || null,
-        };
-
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
@@ -500,7 +473,7 @@ const AddEditNoteNewModal = ({
         );
 
         if (res?.success) {
-          let target = mapNotesOnlineToOffline(res?.data?.notesResponse);
+          const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
 
           await addNoteForStepSoftReload(target);
           handleNoteModal();
@@ -515,13 +488,13 @@ const AddEditNoteNewModal = ({
 
   function mapNotesOnlineToOffline(res) {
     return {
-      content: res.note || '', // Map 'notes' to 'content'
-      date_created: res.created_date || null, // Add 'date_created'
-      id: res.note_id || null, // Add 'id'
-      title: res.title || '', // Map 'title' directly
+      content: res.note || '',
+      date_created: res.created_date || null,
+      id: res.note_id || null,
+      title: res.title || '',
       reference_id: res.reference_id || '',
       reference_type: res.reference_type || '',
-      wrk_ord_nbr: res.work_order_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+      wrk_ord_nbr: res.work_order_id || null,
     };
   }
 
@@ -570,12 +543,11 @@ const AddEditNoteNewModal = ({
                     placeholder="Please enter description."
                     value={discription}
                     onChangeText={text => setDiscription(text)}
-
                   />
                 </View>
               </View>
 
-              <View>
+              {/* <View>
                 <View style={styles.btnsView}>
                   <TouchableOpacity
                     style={styles.firstBtn}
@@ -633,6 +605,82 @@ const AddEditNoteNewModal = ({
                     )}
                   </TouchableOpacity>
                 </View>
+              </View> */}
+
+              <View style={styles.buttons}>
+                <CustomButton
+                  btnStyle={styles.cancelButton}
+                  text={Strings.CANCEL}
+                  textStyle={styles.buttonText2(fontSize)}
+                  onClick={handleCancelButton}
+                  imageUrl={require('../../assets/Images/AddMain.png')}
+                  imageStyle={{
+                    transform: [{rotate: '45deg'}],
+                    height: 18,
+                    width: 18,
+                    marginTop: 1,
+                    marginLeft: 1,
+                  }}
+                />
+
+                {noteLoading ? (
+                  <View style={styles.saveButton}>
+                    <ActivityIndicator size={'small'} color={Colors.blue7} />
+                  </View>
+                ) : (
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.SAVE}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={
+                      isWorkflowsAdd && isWorkflows
+                        ? forWorkflowAddNote
+                        : isWorkflows
+                        ? forWorkflowEditNote
+                        : addEditNoteFun
+                    }
+                    imageUrl={require('../../assets/Images/saveLarge.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                      marginLeft: 3,
+                    }}
+                  />
+                )}
+                {/* 
+                <TouchableOpacity
+                  style={styles.secondbtn}
+                  onPress={
+                    isWorkflowsAdd && isWorkflows
+                      ? forWorkflowAddNote
+                      : isWorkflows
+                      ? forWorkflowEditNote
+                      : addEditNoteFun
+                  }>
+                  {!noteLoading ? (
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'save'}
+                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                        style={styles.IconStyle}
+                      />
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALLSEMI,
+                            fontSize,
+                          ),
+                          fontFamily: FontsFamily.SOFIAPRO,
+                          color: Colors.black3,
+                        }}>
+                        {Strings.SAVE}
+                      </Text>
+                    </View>
+                  ) : (
+                    <NoteSaveLoader />
+                  )}
+                </TouchableOpacity> */}
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -654,6 +702,51 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     backgroundColor: Colors.modalbgColor,
+  },
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+    // textTransform: alignProps.UPPERCASE,
+  }),
+  saveButton: {
+    width: '48.8%',
+    backgroundColor: Colors.white,
+    height: 37,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
+  },
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
+  },
+  cancelButton: {
+    width: '48.8%',
+    backgroundColor: Colors.white,
+    height: 37,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
   },
   errorBorder: {
     borderColor: 'red',
@@ -688,11 +781,11 @@ const styles = StyleSheet.create({
   memorycontainer: {
     flex: 1,
     borderWidth: 1,
-    borderColor: 'gray',
+    borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    height: '70%', // Set the height of the container View
+    height: '70%',
   },
 
   closeImg: iconSize => ({

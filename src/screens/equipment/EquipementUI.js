@@ -508,7 +508,11 @@ const EquipementUI = ({
                   width: (WINDOWWIDTH * 95) / 100,
                 }}>
                 <Icon name="calendar" size={18} color="gray" />
-                <Text style={{marginRight: 8}}>
+                <Text
+                  style={{
+                    marginRight: 8,
+                    color: item?.value ? Colors.black : '#6e6e6e',
+                  }}>
                   {' '}
                   {/* Add margin for spacing */}
                   {item?.value ? item.value : 'Select Date'}
