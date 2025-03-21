@@ -623,6 +623,32 @@ const AddEditNoteNewModal = ({
                   }}
                 />
 
+                {noteLoading ? (
+                  <View style={styles.saveButton}>
+                    <ActivityIndicator size={'small'} color={Colors.blue7} />
+                  </View>
+                ) : (
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.SAVE}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={
+                      isWorkflowsAdd && isWorkflows
+                        ? forWorkflowAddNote
+                        : isWorkflows
+                        ? forWorkflowEditNote
+                        : addEditNoteFun
+                    }
+                    imageUrl={require('../../assets/Images/saveLarge.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                      marginLeft: 3,
+                    }}
+                  />
+                )}
+                {/* 
                 <TouchableOpacity
                   style={styles.secondbtn}
                   onPress={
@@ -654,7 +680,7 @@ const AddEditNoteNewModal = ({
                   ) : (
                     <NoteSaveLoader />
                   )}
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </View>
           </TouchableWithoutFeedback>

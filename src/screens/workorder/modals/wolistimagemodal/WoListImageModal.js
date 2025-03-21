@@ -46,7 +46,8 @@ import SoundPlayer from 'react-native-sound-player';
 import {ProgressBar} from '@react-native-community/progress-bar-android';
 import {EquipmentCannotBeSavedModalStyles} from '../../../equipment/modals/EquipmentCannotBeSavedModalStyles';
 import Toast from '../../../../utils/Toast';
-const closeImg = '../../../../assets/Images/close.png';
+const closeImg = '../../../../assets/Images/CloseOverlay.png';
+
 const bookImg = '../../../../assets/Images/bookmark.png';
 
 export const WoListImageModal = ({
@@ -223,7 +224,6 @@ export const WoListImageModal = ({
         }
       }
     } catch (error) {
-      console.error('Permission Error:', error);
       return false;
     }
   };
@@ -240,10 +240,9 @@ export const WoListImageModal = ({
     let fileExists = await RNFS.exists(filePath);
     let counter = 1;
 
-    // Generate a unique filename by appending (1), (2), etc.
     while (fileExists) {
-      const nameWithoutExt = fileName.replace(/\.[^/.]+$/, ''); // Remove extension
-      const extension = fileName.split('.').pop(); // Get extension
+      const nameWithoutExt = fileName.replace(/\.[^/.]+$/, '');
+      const extension = fileName.split('.').pop();
       filePath = `${basePath}/${nameWithoutExt}(${counter}).${extension}`;
       fileExists = await RNFS.exists(filePath);
       counter++;
@@ -256,7 +255,7 @@ export const WoListImageModal = ({
     setToastVisible(true);
     setTimeout(() => {
       setToastVisible(false);
-    }, 3000); // Toast duration
+    }, 3000);
   };
   const attachmentDownload = async () => {
     try {
@@ -301,10 +300,8 @@ export const WoListImageModal = ({
       }
 
       try {
-        // Read the source file content
-        const fileContent = await RNFS.readFile(fileUri, 'base64'); // Read file as Base64
-        // Writing new file
-        await RNFS.writeFile(downloadPath, fileContent, 'base64'); // Write new file in Base64 format
+        const fileContent = await RNFS.readFile(fileUri, 'base64');
+        await RNFS.writeFile(downloadPath, fileContent, 'base64');
       } catch (writeError) {
         showToast(`Error, Failed to write file: ${writeError.message}`);
         return;
@@ -624,10 +621,12 @@ export const WoListImageModal = ({
                   height: 30,
                   width: '47%',
                   borderWidth: 1,
-                  borderColor: 'black',
+                  borderColor: Colors.gray4,
                   justifyContent: 'center',
                   borderRadius: 8,
-                  backgroundColor: '#e9ebec',
+                  borderBottomWidth: 3,
+
+                  // backgroundColor: '#e9ebec',
                 }}>
                 <View>
                   <View
@@ -635,20 +634,22 @@ export const WoListImageModal = ({
                       flexDirection: 'row',
                       justifyContent: 'center',
                     }}>
-                    <Image
-                      source={require(closeImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.closeIconbtn(iconSize)}
-                    />
                     <Text
                       style={{
                         textAlign: 'center',
                         fontSize: 15,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                         letterSpacing: 0.5,
                       }}>
                       Close
                     </Text>
+                    <View style={{marginLeft: 5}}>
+                      <Image
+                        source={require(closeImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={WoListImgModalStyles.closeIconbtn(iconSize)}
+                      />
+                    </View>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -657,13 +658,13 @@ export const WoListImageModal = ({
                 style={styles.downloadAttachmentView}>
                 <View>
                   <View style={styles.downloadAttachmentContent}>
+                    <Text style={styles.downloadAttachmentText}>Download</Text>
                     <Icon
                       name={IconNames.DOWNLOAD}
                       size={IconSizes.VERYSMALL}
                       // color={Colors.shadow}
                       style={EquipmentCannotBeSavedModalStyles.icon2}
                     />
-                    <Text style={styles.downloadAttachmentText}>Download</Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -851,10 +852,11 @@ const styles = StyleSheet.create({
     height: 30,
     width: '47%',
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#e9ebec',
+    borderBottomWidth: 3,
+    // backgroundColor: '#e9ebec',
   },
   downloadAttachmentContent: {
     flexDirection: 'row',
@@ -864,7 +866,7 @@ const styles = StyleSheet.create({
   downloadAttachmentText: {
     textAlign: 'center',
     fontSize: 15,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
   },
 });

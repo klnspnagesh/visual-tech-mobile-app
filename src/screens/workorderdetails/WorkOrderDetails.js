@@ -387,7 +387,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             tx.executeSql(
               'SELECT * FROM Technician WHERE id = ?',
               [technicianId],
-              (tx, results) => {
+              (_tx, results) => {
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
 
@@ -594,7 +594,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       } else {
         setInitialLoading(false);
       }
-      triggerApiIfNeeded(); // Trigger API call if required
+      triggerApiIfNeeded();
     }
 
     // If any flag is true, set loading

@@ -1090,17 +1090,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
 
-
   const scheduledDateFun = () => {
     if (!workOrderData?.scheduled) {
       const today = new Date();
       const formattedDate = today.toISOString().split('T')[0];
- 
+
       setWorkOrderData({
         ...workOrderData,
         scheduled: formattedDate,
       });
- 
     }
   };
 
@@ -1575,10 +1573,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             search={getWoType?.length > 5}
                             maxHeight={250}
                             placeholder={
-                              WorkOrderTypeObj?.work_order_type_code ||
-                              createworkorderUI_keys.Select_WoType
-
-                              // dropdownWoObject.workOrderType
+                              WorkOrderTypeObj?.work_order_type_code?.trim()
+                                ? WorkOrderTypeObj.work_order_type_code.toLowerCase()
+                                : createworkorderUI_keys.Select_WoType
                             }
                             onChange={item => {
                               setWorkOrderTypeObj(item);

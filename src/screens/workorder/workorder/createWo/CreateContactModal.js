@@ -733,7 +733,10 @@ const CreateContactModal = ({
                       IconUrl={CancelIcon}
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
+                      textStyle={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        letterSpacing: 0.5,
+                      }}
                       onClick={() => {
                         closeModalAndNavigateBack();
                         resetFields();

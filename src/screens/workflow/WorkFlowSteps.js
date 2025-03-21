@@ -49,7 +49,7 @@ import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import Voice from '@react-native-voice/voice';
+
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -1181,11 +1181,6 @@ const WorkFlowSteps = ({
 
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
-  };
-  const startListening = async () => {
-    try {
-      await Voice.start('en-US');
-    } catch (e) {}
   };
 
   const handleGetData = useCallback(() => {
@@ -3401,7 +3396,7 @@ const WorkFlowSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
+                        // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={
                         item?.content_note !==
@@ -3411,6 +3406,7 @@ const WorkFlowSteps = ({
                       }
                       placeholder={'Enter value'}
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||

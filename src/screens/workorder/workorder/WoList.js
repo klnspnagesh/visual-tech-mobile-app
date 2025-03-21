@@ -18,7 +18,6 @@ import {
   LIBRARY,
   MEDIA,
   WORK_FLOW,
-  WINDOWWIDTH,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
