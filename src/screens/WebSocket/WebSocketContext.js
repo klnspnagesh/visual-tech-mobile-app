@@ -88,15 +88,18 @@ export const WebSocketProvider = ({children}) => {
     socketRef.current.emit('join', `device-${token}`);
 
     socketRef.current.on('updateEvent', async data => {
-      dispatch({
-        type: ActionTypes.SET_SOCKET_FLAG,
-        payload: {flag: true, data: data},
-      });
-
       if (data?.operation === 'DELETE') {
+        dispatch({
+          type: ActionTypes.SET_SOCKET_FLAG,
+          payload: {flag: true, data: data},
+        });
         await SocketDataDeleteFunction(data);
       } else {
         await SocketChangesFunction(data);
+        dispatch({
+          type: ActionTypes.SET_SOCKET_FLAG,
+          payload: {flag: true, data: data},
+        });
       }
     });
 

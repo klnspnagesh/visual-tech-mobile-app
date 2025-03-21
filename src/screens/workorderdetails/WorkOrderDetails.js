@@ -594,8 +594,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         const workOrderId = Number(workOrderData.objects[0].work_order_id);
         socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
       }
-    } else {
-      console.log('Invalid workOrderData format:', workOrderData);
     }
 
     if (!WoData || tabFlag || socketFlag) {
@@ -712,8 +710,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
-  const equipmentUpdate = (equipId) =>{
-    let temp_list = workOrderList?.filter((item)=>item?.equipment_id !== equipId);
+  const equipmentUpdate = equipId => {
+    let temp_list = workOrderList?.filter(
+      item => item?.equipment_id !== equipId,
+    );
     setWorkOrderList(temp_list);
   };
   return (
