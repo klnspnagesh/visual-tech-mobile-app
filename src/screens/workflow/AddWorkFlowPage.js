@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
+  FlexProps,
   FontsFamily,
   FontsValues,
   IconSizes,
@@ -39,6 +40,7 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
+  Varaitions,
   WINDOWHEIGHT,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -83,6 +85,7 @@ import {
 import { addWorkflowSummaryFromUuid } from '../../services/WorkFlowServicesDemo';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
+import { Orientation } from 'react-native-video';
 
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const { workflows, setworkflows } = useTabData();
@@ -1264,26 +1267,25 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 will display below.
               </Text>
             </View>
-
-            <View style={styles.searchView}>
-              <View
-                style={WorkFlowModalStyles.searchworkflownameView2(
-                  orientation,
-                )}>
-                <Icon
-                  name={'search'}
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  style={WorkFlowModalStyles.searchIcon}
-                />
-                <TextInput
-                  style={WorkFlowModalStyles.searchInput}
-                  value={searchQuery}
-                  onChangeText={handleSearchQueryChange}
-                  placeholder={Strings.ENTERSEARCH}
-                  placeholderTextColor={Colors.black}
-                />
+            {specificWorkFlow?.length > 0 &&
+              <View style={styles.searchView}>
+                <View
+                  style={styles.workflowsearch}>
+                  <Icon
+                    name={'search'}
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    style={styles.searchIcon}
+                  />
+                  <TextInput
+                    style={WorkFlowModalStyles.searchInput}
+                    value={searchQuery}
+                    onChangeText={handleSearchQueryChange}
+                    placeholder={Strings.ENTERSEARCH}
+                    placeholderTextColor={Colors.black3}
+                  />
+                </View>
               </View>
-            </View>
+            }
           </View>
           <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{ flex: 1 }}>
             {orientation ? (
@@ -1599,4 +1601,18 @@ const styles = StyleSheet.create({
   },
   subView: { flexDirection: 'row', justifyContent: 'space-between', padding: 5 },
   mainView: { flex: 1, backgroundColor: Colors.white },
+  workflowsearch: {
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 34,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
+    width: Orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+  },
+  searchIcon: {
+    marginTop: 3,
+    color: Colors.black3,
+  },
 });

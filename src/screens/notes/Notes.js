@@ -403,15 +403,18 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
-        <Search
+      <Search
           onChangeText={text => searchFilterFunction(text)}
           value={search}
           width={SearchDimensions.WIDTH}
           height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.searchbgColor}
+          backgroundColor={Colors.white}
+          borderWidth={1}
+          elevation={5}
+          borderColor={Colors.gray4}
           placeholder={Strings.SEARCH}
           inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={5}
+          borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />

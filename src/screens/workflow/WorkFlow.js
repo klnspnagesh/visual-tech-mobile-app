@@ -1010,7 +1010,18 @@ const WorkFlow = ({
       setRefreshing(false);
     }
   };
-
+  const equipmentUpdate = equipId => {
+    const updatedWorkflows = workflows.map(item => {
+      const filteredEquipments = item?.Equipments?.filter(
+        it => it?.equipment_id !== equipId
+      );
+      return {
+        ...item,
+        Equipments: filteredEquipments || [],
+      };
+    });
+    setworkflows(updatedWorkflows);
+  };
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}
@@ -1239,6 +1250,8 @@ const WorkFlow = ({
                               index={eindex}
                               navigation={navigation}
                               route={route}
+                              equipmentUpdate={equipmentUpdate}
+                              referencetype={'workflows'}
                             />
                           ))}
                         </View>
