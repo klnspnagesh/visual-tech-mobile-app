@@ -2802,12 +2802,13 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
+                        // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||

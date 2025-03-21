@@ -345,7 +345,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
           requestBody,
           notesTagsTypes.work_order_step,
           custNo,
@@ -371,7 +371,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
           requestBody,
           isCustomerNotes,
           custNo,
@@ -434,7 +434,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
 
           requestBody,
           notesTagsTypes.work_order_step,
@@ -459,7 +459,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
 
           requestBody,
           isCustomerNotes,
