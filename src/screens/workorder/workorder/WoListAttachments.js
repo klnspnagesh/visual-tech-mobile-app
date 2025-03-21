@@ -185,10 +185,6 @@ const WoListAttachments = ({
 
   const firstRow = wolistImages?.data?.slice(0, 6);
   const remainingAttachments = wolistImages?.data?.slice(6);
-  // const firstRow = wolistImages.length > 1 ? wolistImages?.data?.slice(0, 6) : [];
-  // const remainingAttachments = wolistImages.length > 1 ? wolistImages?.data?.slice(6) : [];
-  console.log(firstRow,"firstRow")
-  console.log(remainingAttachments,"remainingAttachments")
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
   return (
