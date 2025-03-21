@@ -719,7 +719,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...workOrderData,
       scheduled: formattedDate,
     });
-    previousDate = date;
     handleDatePickerModal();
   };
 
@@ -1091,6 +1090,20 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
 
+
+  const scheduledDateFun = () => {
+    if (!workOrderData?.scheduled) {
+      const today = new Date();
+      const formattedDate = today.toISOString().split('T')[0];
+ 
+      setWorkOrderData({
+        ...workOrderData,
+        scheduled: formattedDate,
+      });
+ 
+    }
+  };
+
   const convertTo12HourFormat = time24 => {
     if (!time24 || typeof time24 !== 'string' || !time24.includes(':')) {
       return '';
@@ -1445,9 +1458,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.customer_Placeholder
                                   }
-                                  value={convertToDateFormat(
-                                    workOrderData.scheduled,
-                                  )}
+                                  value={
+                                    workOrderData.scheduled
+                                      ? convertToDateFormat(
+                                          workOrderData.scheduled,
+                                        )
+                                      : scheduledDateFun()
+                                  }
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon
@@ -2288,13 +2305,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         isVisible={datePickerStatus}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
-        date={new Date(previousDate)}
+        date={new Date(workOrderData?.scheduled || previousDate)}
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
-        mode={'time'}
+        mode={Strings.TIME}
         date={new Date(previousTime)}
         onConfirm={handleTimeConfirm}
         onCancel={() => handleTimePickerModal()}
