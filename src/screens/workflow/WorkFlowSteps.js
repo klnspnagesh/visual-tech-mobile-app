@@ -222,7 +222,7 @@ const WorkFlowSteps = ({
   const [StepnotesViewExpanded, setstepNotesViewExpanded] =
     React.useState(true);
   const [isListening, setIsListening] = React.useState(false);
-  const [recognizedText, setRecognizedText] = React.useState('');
+  const [recognizedText, setRecognizedText] = React.useState('');  
   const [imgSrc, setImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
@@ -1113,6 +1113,7 @@ const WorkFlowSteps = ({
         it: it,
         autoCheck: true,
         isConnected: isConnected,
+
       })
     ) {
       try {
@@ -1174,9 +1175,17 @@ const WorkFlowSteps = ({
     }
   };
 
-  const debouncedAddInputFunction = async (item, text, extra) => {
-    const uuidNo = await generateUuidGlobal();
-    addinputFunction(item, text, extra, uuidNo);
+  // const debouncedAddInputFunction = async (item, text, extra) => {
+  //   const uuidNo = await generateUuidGlobal();
+  //   addinputFunction(item, text, extra, uuidNo);
+  // };
+
+  const debouncedAddInputFunction = (item, text, extra) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      const uuidNo = await generateUuidGlobal();
+      addinputFunction(item, text, extra, uuidNo);
+    }, 1000);
   };
 
   const refreshnewEquipment = equipment => {
@@ -1262,6 +1271,8 @@ const WorkFlowSteps = ({
     } catch (error) {}
   };
 
+
+
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
@@ -1273,7 +1284,9 @@ const WorkFlowSteps = ({
     );
   };
 
-  const handleRadioYesNoButtonPress = async (choiceId, uuidNo) => {
+  const handleRadioYesNoButtonPress = async  ( choiceId , uuidNo) => {
+    console.log(choiceId,"handleRadioYesNoButtonPress999t")
+    console.log(uuidNo,"handleRadioYesNoButtonPress999t")
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
     setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
     await addinputFunction(
@@ -1687,7 +1700,7 @@ const WorkFlowSteps = ({
 
       const folderName = 'ninepack';
       const fileName = 'original_' + response.data[0].name;
-
+  
       const externalDir = RNFS.ExternalDirectoryPath;
       const folderPath = `${externalDir}/${folderName}`;
       const filePath = `${folderPath}/${fileName}`;
@@ -2024,7 +2037,7 @@ const WorkFlowSteps = ({
                   note = noteSummary?.find(
                     note =>
                       String(note.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
+                    String(woStep?.work_order_workflow_step_id),
                   );
                 }
                 fieldValue = note?.note;
@@ -2055,7 +2068,7 @@ const WorkFlowSteps = ({
                       ? 'Checked'
                       : '';
                 }
-              }
+                }
               break;
           }
 
@@ -2698,7 +2711,7 @@ const WorkFlowSteps = ({
                           </View>
                         </TouchableOpacity>
                       </View>
-                      {/* Second Line */}
+                         {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -2885,7 +2898,7 @@ const WorkFlowSteps = ({
                           </TouchableOpacity>
                         </View>
                       </View>
-                      {/* Second Line */}
+                          {/* Second Line */}
 
                       {/* Third Line */}
                     </View>
@@ -3714,7 +3727,7 @@ const WorkFlowSteps = ({
                         replaceWorkflowStep: replaceWorkflowStep,
                         it: it,
                         autoCheck: true,
-                        isConnected: isConnected,
+        isConnected: isConnected,
                       }) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
@@ -4333,9 +4346,9 @@ const WorkFlowSteps = ({
               {item.step_choice.map((obj, i) => (
                 <TouchableOpacity
                   key={i}
-                  onPress={async () => {
+                  onPress={async() => {
                     const uuidNo = await generateUuidGlobal();
-                    handleRadioButtonPress(obj.choice_id, uuidNo);
+                    handleRadioButtonPress(obj.choice_id,uuidNo)
                   }}>
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -4344,7 +4357,7 @@ const WorkFlowSteps = ({
                       isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
-                        handleRadioButtonPress(obj.choice_id, uuidNo);
+                        handleRadioButtonPress(obj.choice_id,uuidNo)
                       }}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -4643,10 +4656,10 @@ const WorkFlowSteps = ({
                 .map((obj, i) => (
                   <TouchableOpacity
                     key={i}
-                    onPress={async () => {
+                    onPress={async() =>{
                       const uuidNo = await generateUuidGlobal();
-                      handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
-                    }}>
+                      handleRadioYesNoButtonPress(obj.choice_id,uuidNo);
+                    } }>
                     <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                       <RadioButton labelVertical={true} key={i}>
                         <RadioButtonInput
@@ -4655,9 +4668,9 @@ const WorkFlowSteps = ({
                           isSelected={
                             obj.choice_id === Number(item.choice_result)
                           }
-                          onPress={async () => {
-                            const uuidNo = await generateUuidGlobal();
-                            handleRadioYesNoButtonPress(obj.choice_id, uuidNo);
+                          onPress={async() =>{
+                             const uuidNo = await generateUuidGlobal();
+                             handleRadioYesNoButtonPress(obj.choice_id,uuidNo)
                           }}
                           borderWidth={1}
                           buttonInnerColor={Colors.black3}
@@ -5111,9 +5124,9 @@ const WorkFlowSteps = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
+                   onPress={() => {
+                    recognizeFromCamera(item);
+                  }}>
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}
@@ -5402,6 +5415,7 @@ const WorkFlowSteps = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        // reference_id={item?.workorder_step_id}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

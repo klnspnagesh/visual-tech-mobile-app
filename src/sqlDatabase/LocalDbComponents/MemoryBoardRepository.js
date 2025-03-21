@@ -207,14 +207,14 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM recent_view WHERE work_order_id = ? AND recent_view_id=?',
-          [Number(woId), recentViewId],
+          [woId, recentViewId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
             if (count > 0) {
               tx.executeSql(
                 'DELETE FROM recent_view WHERE work_order_id = ? AND  recent_view_id = ?',
-                [Number(woId), recentViewId],
+                [woId, recentViewId],
                 () => {
                   resolve(true);
                 },

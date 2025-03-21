@@ -48,6 +48,11 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
+
+export const action = {
+  POST:'post',
+};
+
 export const KeyBoardTypes = {
   Number_Pad: 'number-pad',
 };
@@ -583,6 +588,9 @@ export const referenceType = {
   WORK_ORDER: 20,
   EQUIPMENT: 30,
   WORK_FLOW: 40,
+  TAG:60,
+  NOTE:70,
+  device_id:0,  //kept for testing purpose
 };
  
 export const notesTagsTypes = {
@@ -708,6 +716,9 @@ export const mappingsMeasurement = {
     'Phone number input': 'tel',
   },
 };
+
+//TransactionUploader.js
+
 export const transactionType = {
   TYPE_ADD_EQUIPMENT: 'Add Equipment',
   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
@@ -718,16 +729,23 @@ export const transactionType = {
   TYPE_ADD_TAGS: 'Add Tags',
   TYPE_EDIT_TAGS: 'Edit Tags',
   TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
+  TYPE_EDIT_WORK_FLOW: 'Edit work_order_workflow',
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
+  TYPE_EDIT_WORK_FLOW_STEPS:'Edit work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
+  TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
   TYPE_ADD_MEMORY_BOARD_NOTE: 'Add Memory Board Note',
   TYPE_EDIT_MEMORY_BOARD_NOTE: 'Edit Memory Board Note',
   TYPE_DELETE_MEMORY_BOARD_NOTE: 'Memory Board Note Delete',
+  TRANSACTION_UNKNOWN:'Unknown Action',
+  TYPE_ADD:'Add',
+  TYPE_EDIT:'Edit',
+  TYPE_DELETE:'Delete',
 };
 
 export const transactionTypePriority = {
@@ -754,3 +772,19 @@ export const workorderErrorModal = {
   TECHNICIAN: 'Technician',
   CONTACT: 'Contact',
 };
+
+export const tableName = {
+  equipment: 'equipment',
+  Notes: 'Notes',
+  work_order: 'work_order',
+  tags: 'tags',
+  work_order_workflow: 'work_order_workflow',
+  work_order_workflow_steps: 'work_order_workflow_steps',
+  attachment: 'attachment',
+  step_complete: 'step complete',
+  memory_board_note: 'Memory Board Note',
+  note_delete:'Notes Delete',
+  workorder_workflow_Delete:'workorder_workflow Delete',
+};
+
+

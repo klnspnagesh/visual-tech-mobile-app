@@ -6,8 +6,10 @@ import {
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
   TOKEN,
+  action,
   equipement_type,
   manufacture_type,
+  referenceType,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
@@ -56,12 +58,12 @@ export const addEquipmentFun = async (
 
     const updatedRest = {...rest, ...additionalFieldsObj};
 
-    const obj = {
+    let obj = {
       device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
+      device_id: referenceType?.device_id,
+      action: action?.POST,
       uuid: updatedRest?.uuid_id,
-      reference_type: 100,
+      reference_type:referenceType?.EQUIPMENT,
       data: updatedRest,
     };
 
@@ -72,7 +74,7 @@ export const addEquipmentFun = async (
       inpObj.type === 'Add' ? 'Add' : 'Edit',
       0, //TODO: index id must  decide based on future requirement
       false,
-      obj.uuid, // Client-UUID
+      updatedRest?.uuid_id, // Client-UUID
       requestUrl,
       JSON.stringify(obj),
       isConnected,
@@ -81,6 +83,7 @@ export const addEquipmentFun = async (
     // Fetch TransactionId from DB
     const transId = await getTransactionIdFun(obj.uuid);
 
+    obj.device_local_db_id = transId[0].transaction_id;
     if (isConnected) {
       res = await RNFetchBlob.config({
         trusty: true,

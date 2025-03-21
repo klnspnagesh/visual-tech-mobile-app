@@ -100,3 +100,31 @@ export const UpdateTransactionFun = (
     );
   });
 };
+
+
+export const UpdateReqBodyInTransaction = (transaction_id,transData) =>{
+  console.log('transaction_id999t',transaction_id)
+  console.log('transData999t',transData)
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
+          [transData,transaction_id ],
+          (_, results) => {
+            console.error('Transactions Update Successfull:', results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('Transactions Update error:', error);
+            reject(error);
+          },
+        );
+      },
+      error => {
+        console.error('Transaction error:', error);
+        reject(error);
+      },
+    );
+  });
+}
