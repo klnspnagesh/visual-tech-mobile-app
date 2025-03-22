@@ -87,8 +87,8 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
@@ -117,7 +117,11 @@ const WorkFlow = ({
     resetFlagForTabRender,
   } = useTabData();
 
-  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const {
+    getFlagForSocketRender,
+    saveFlagForSocketRender,
+    resetFlagForSocketRender,
+  } = useWebSocket();
 
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
@@ -604,7 +608,6 @@ const WorkFlow = ({
             newNotes.reference_id,
             newNotes.filename,
           );
-
           setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
               // Update only the relevant workflow step with matching ID
@@ -704,6 +707,7 @@ const WorkFlow = ({
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const handleWorkflowSocket = async workflowData => {
+    console.log(workflowData, 'workflowData>>>>>');
     const workflowId = workflowData[0]?.objects[0]?.work_order_workflow_id;
 
     // Check if the workflowId already exists in the workflows state
@@ -717,12 +721,10 @@ const WorkFlow = ({
       );
       return; // Skip the rest of the function if workflowId is already processed
     }
-
     try {
       let updatedWorkflows = [...workflows];
 
       const addedWorkflow = await woFlowResponse(sono, workflowId);
-
       if (addedWorkflow?.length > 0) {
         updatedWorkflows.push(addedWorkflow[0]);
       }

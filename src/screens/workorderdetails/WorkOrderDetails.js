@@ -575,8 +575,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     let socketFlag = false;
     if (Array.isArray(workOrderData)) {
       if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
-        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        const workOrderId = Number(workOrderData[0].work_order_id);
         socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+        const woRes = await getModifiedWoByDate(sono);
+        await insertOrReplaceBulkObjects(woRes);
       }
     } else if (typeof workOrderData === 'object' && workOrderData !== null) {
       // Handle when workOrderData is a single object

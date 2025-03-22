@@ -188,6 +188,8 @@ const Workorder = ({navigation, route}) => {
       if (fetchFlag) {
         try {
           const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+          const res = await getUpdatedWorkOrdersData();
+          await insertOrReplaceBulkObjects(res?.data);
           const Wores = await fetchWoList(TechId);
           setWorkOrderList(Wores?.WorkOrderList || []);
         } catch (error) {
