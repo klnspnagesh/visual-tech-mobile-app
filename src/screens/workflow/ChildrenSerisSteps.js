@@ -267,6 +267,12 @@ const ChildrenSerisSteps = ({
     }
   };
 
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
+    setWorkOrderAttachments(item?.attachment_list);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
+
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
       return;
