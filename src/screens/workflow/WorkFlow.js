@@ -516,6 +516,8 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     let socketFlag = false;
+    console.log(workOrderData, 'workOrderData>>>>');
+
     if (Array.isArray(workOrderData)) {
       if (workOrderData.length > 0 && workOrderData[0]?.work_order_id !== '') {
         if (
@@ -608,13 +610,21 @@ const WorkFlow = ({
             newNotes.reference_id,
             newNotes.filename,
           );
+          console.log(attachSocket, 'attachSocket>>>>');
           setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
+              console.log(workflow, 'workflow>>>>');
+
               // Update only the relevant workflow step with matching ID
               const updatedSteps = workflow.Workflows_steps.map(step => {
                 if (
                   String(step.workorder_step_id) === String(workOrderWorkflowId)
                 ) {
+                  console.log(
+                    String(step.workorder_step_id),
+                    String(workOrderWorkflowId),
+                    'workOrderWorkflowId>>>>',
+                  );
                   return {
                     ...step,
                     attachment_list: [...step.attachment_list, ...attachSocket],
@@ -622,6 +632,7 @@ const WorkFlow = ({
                 }
                 return step;
               });
+              console.log(updatedSteps, 'updatedSteps>>>>');
               // Return the updated workflow with the modified steps
               return {...workflow, Workflows_steps: updatedSteps};
             });
@@ -708,30 +719,44 @@ const WorkFlow = ({
 
   const handleWorkflowSocket = async workflowData => {
     console.log(workflowData, 'workflowData>>>>>');
-    const workflowId = workflowData[0]?.objects[0]?.work_order_workflow_id;
 
-    // Check if the workflowId already exists in the workflows state
-    const isWorkflowAlreadyExists = workflows.some(
-      workflow => workflow.work_order_workflow_id === workflowId,
-    );
-
-    if (isWorkflowAlreadyExists) {
-      console.log(
-        `Workflow ID ${workflowId} already exists. Skipping API call.`,
-      );
-      return; // Skip the rest of the function if workflowId is already processed
-    }
     try {
       let updatedWorkflows = [...workflows];
 
-      const addedWorkflow = await woFlowResponse(sono, workflowId);
-      if (addedWorkflow?.length > 0) {
-        updatedWorkflows.push(addedWorkflow[0]);
+      // Loop through the outer array (batches of workflows)
+      for (const workflowBatch of workflowData) {
+        // Filter for only 'work_order_workflow' records
+        const workflowRecords = workflowBatch.filter(
+          record => record.tableName === 'work_order_workflow',
+        );
+
+        for (const record of workflowRecords) {
+          const workflowId = record.objects[0]?.work_order_workflow_id;
+
+          // Check if the workflowId already exists in the workflows state
+          const isWorkflowAlreadyExists = workflows.some(
+            workflow => workflow.work_order_workflow_id === workflowId,
+          );
+
+          if (isWorkflowAlreadyExists) {
+            console.log(
+              `Workflow ID ${workflowId} already exists. Skipping API call.`,
+            );
+            continue; // Skip processing this workflow
+          }
+
+          // Fetch and add the workflow data if it doesn't exist
+          const addedWorkflow = await woFlowResponse(sono, workflowId);
+          if (addedWorkflow?.length > 0) {
+            updatedWorkflows.push(addedWorkflow[0]);
+          }
+        }
       }
 
+      // Update the state with the modified workflows array
       setworkflows(updatedWorkflows);
     } catch (error) {
-      console.error(`Error processing workflow ID ${workflowId}:`, error);
+      console.error('Error processing workflow data:', error);
     }
   };
 
@@ -1206,6 +1231,7 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
   };
+  console.log(workflows, 'workflows>>>>>');
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}

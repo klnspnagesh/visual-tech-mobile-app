@@ -20,9 +20,28 @@ export const UseSocketInit = onUpdateEvent => {
 
       socketRef.current.emit('join', `device-${token}`);
 
+      let batchData = []; // Temporary batch data
+      let batchTimer = null; // Timer to delay saving batched records
+
       socketRef.current.on('updateEvent', data => {
-        console.log(data, 'Socket data received');
-        onUpdateEvent(data); // Trigger the provided callback
+        if (
+          (data[0]?.operation === 'INSERT' &&
+            data[0]?.tableName === 'work_order_workflow') ||
+          (data?.operation === 'DELETE' &&
+            data?.tableName === 'work_order_workflow')
+        ) {
+          console.log('checkmark');
+          batchData.push(data);
+          if (!batchTimer) {
+            batchTimer = setTimeout(() => {
+              onUpdateEvent(batchData);
+              batchData = [];
+              batchTimer = null;
+            }, 100);
+          }
+        } else {
+          onUpdateEvent(data);
+        }
       });
 
       socketRef.current.on('disconnect', () => {
