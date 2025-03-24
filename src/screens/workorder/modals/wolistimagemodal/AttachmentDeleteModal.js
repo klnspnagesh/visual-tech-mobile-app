@@ -26,7 +26,6 @@ const AttachmentDeleteModal = ({
   attachmentItem,
   TotalAttachmentsFilter,
 }) => {
-  console.log(attachmentItem, 'linaskjd');
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {

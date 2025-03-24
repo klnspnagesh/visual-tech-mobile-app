@@ -273,9 +273,7 @@ export const equipmentDelete = async (eqid, woid) => {
     })
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(resJson => {
-        console.log(resJson, 'resJson');
-      })
+      .then({})
       .catch(_err => {});
   }
 };

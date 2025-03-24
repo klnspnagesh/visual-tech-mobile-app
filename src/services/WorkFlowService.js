@@ -98,7 +98,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
-  console.log(inpObj, 'inpObjinpObjinpObj');
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -146,7 +145,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'resJsonresJson');
         return resJson;
       });
 

@@ -516,7 +516,6 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     let socketFlag = false;
-    console.log(workOrderData, 'workOrderData>>>>');
 
     if (Array.isArray(workOrderData)) {
       if (workOrderData.length > 0 && workOrderData[0]?.work_order_id !== '') {
@@ -610,21 +609,13 @@ const WorkFlow = ({
             newNotes.reference_id,
             newNotes.filename,
           );
-          console.log(attachSocket, 'attachSocket>>>>');
           setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
-              console.log(workflow, 'workflow>>>>');
-
               // Update only the relevant workflow step with matching ID
               const updatedSteps = workflow.Workflows_steps.map(step => {
                 if (
                   String(step.workorder_step_id) === String(workOrderWorkflowId)
                 ) {
-                  console.log(
-                    String(step.workorder_step_id),
-                    String(workOrderWorkflowId),
-                    'workOrderWorkflowId>>>>',
-                  );
                   return {
                     ...step,
                     attachment_list: [...step.attachment_list, ...attachSocket],
@@ -632,7 +623,6 @@ const WorkFlow = ({
                 }
                 return step;
               });
-              console.log(updatedSteps, 'updatedSteps>>>>');
               // Return the updated workflow with the modified steps
               return {...workflow, Workflows_steps: updatedSteps};
             });
@@ -718,8 +708,6 @@ const WorkFlow = ({
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const handleWorkflowSocket = async workflowData => {
-    console.log(workflowData, 'workflowData>>>>>');
-
     try {
       let updatedWorkflows = [...workflows];
 
@@ -739,9 +727,6 @@ const WorkFlow = ({
           );
 
           if (isWorkflowAlreadyExists) {
-            console.log(
-              `Workflow ID ${workflowId} already exists. Skipping API call.`,
-            );
             continue; // Skip processing this workflow
           }
 
@@ -1231,7 +1216,6 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
   };
-  console.log(workflows, 'workflows>>>>>');
   return (
     <ScrollView
       style={WorkFlowStyles.mainView}

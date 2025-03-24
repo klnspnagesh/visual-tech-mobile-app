@@ -14,9 +14,7 @@ export const UseSocketInit = onUpdateEvent => {
 
       socketRef.current = io(Environment.ninePackUrl);
 
-      socketRef.current.on('connect', () => {
-        console.log('Socket connected');
-      });
+      socketRef.current.on('connect', () => {});
 
       socketRef.current.emit('join', `device-${token}`);
 
@@ -30,7 +28,6 @@ export const UseSocketInit = onUpdateEvent => {
           (data?.operation === 'DELETE' &&
             data?.tableName === 'work_order_workflow')
         ) {
-          console.log('checkmark');
           batchData.push(data);
           if (!batchTimer) {
             batchTimer = setTimeout(() => {
@@ -44,9 +41,7 @@ export const UseSocketInit = onUpdateEvent => {
         }
       });
 
-      socketRef.current.on('disconnect', () => {
-        console.log('Socket disconnected');
-      });
+      socketRef.current.on('disconnect', () => {});
     },
     [onUpdateEvent],
   );
