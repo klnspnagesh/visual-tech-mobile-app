@@ -3,13 +3,13 @@ const ENV = {
     ninePackUrl: 'https://vtapi-dev.azurewebsites.net',
     middleWareUrl:
       'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api',
-    SHAREURL: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
+    shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
   },
   live: {
     ninePackUrl:
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
     middleWareUrl: 'https://vt-script-middleware.azurewebsites.net/api',
-    SHAREURL: 'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
+    shareUrl: 'https://green-beach-0a2e8a30f.4.azurestaticapps.net/',
   },
 };
 

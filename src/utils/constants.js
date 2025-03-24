@@ -5,7 +5,7 @@ export const ninePackUrl = config.ninePackUrl;
 export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
 export const GEMINI_VERSION = 'gemini-1.5-flash';
 export const middleWareUrl = config.middleWareUrl;
-export const SHAREURL = config.SHAREURL;
+export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
   'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
 export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
