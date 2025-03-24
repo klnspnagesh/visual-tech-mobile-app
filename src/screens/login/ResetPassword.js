@@ -21,10 +21,7 @@ import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  Varaitions,
-} from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Loginstyles from './LoginStyles';
@@ -118,7 +115,7 @@ const ResetPassword = ({navigation}) => {
     const encryptedEmail = Buffer.from(TechEmail).toString('base64');
     const encryptedUserId = Buffer.from(newName).toString('base64');
 
-    const resetLink = `${Environment.AZURE_SHAREURL}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
+    const resetLink = `${Environment.shareUrl}#/resetPassword/${encryptedUserId}/${encryptedEmail}`;
     const emailContent = `<p>Please click the following link to change your password:</p><a href="${resetLink}" target="_blank">${resetLink}</a>`;
 
     try {

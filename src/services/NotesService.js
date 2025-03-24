@@ -20,9 +20,7 @@ import {
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {
-  UpdateTransactionTransactionUploader,
-} from './DbInteractor';
+import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 
@@ -34,7 +32,8 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + `/technician/${user}/workorder/${sono}/notes/create`,
+        Environment.ninePackUrl +
+          `/technician/${user}/workorder/${sono}/notes/create`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -73,7 +72,7 @@ export const addWorkFlowNotesAsync = async (
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
     const requestUrl =
-    Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/notes/addNoteswithuuid?woId=${sono}&id=${noteID_exit}&referenceId=${referenceId}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
     const obj = {
       device_local_db_id: 2, //client side transaction id
@@ -249,7 +248,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         trusty: true,
       }).fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -304,7 +303,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
+    const requestUrl = Environment.ninePackUrl + `/technician/notes/${noteId}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);
@@ -499,7 +498,7 @@ export const getNotesBasedOnIds = async (
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
         {
           'Content-Type': CONTENT_TYPE,

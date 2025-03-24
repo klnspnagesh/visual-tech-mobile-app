@@ -28,11 +28,15 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
         const res = await RNFetchBlob.config({
           trusty: true,
         })
-          .fetch(APIMETHODS.GET, Environment.DEV_NINEPACK_URL + GETEQUIPMENTMANUF_TYPE, {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
-          })
+          .fetch(
+            APIMETHODS.GET,
+            Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
+            {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+          )
           .then(resp => resp.json())
           .then(resJson => {
             return resJson;

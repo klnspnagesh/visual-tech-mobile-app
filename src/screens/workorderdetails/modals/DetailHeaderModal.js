@@ -23,11 +23,7 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {
-  TAGSEARCH,
-  Status,
-  DocumentPickerTabs,
-} from '../../../utils/constants';
+import {TAGSEARCH, Status, DocumentPickerTabs} from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
@@ -180,8 +176,7 @@ const DetailHeaderModal = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -190,8 +185,7 @@ const DetailHeaderModal = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -201,7 +195,6 @@ const DetailHeaderModal = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-
     executeInBackground(
       {},
       img,
@@ -224,7 +217,10 @@ const DetailHeaderModal = ({
       handleWorkFlowHeaderModal();
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-      let tempInpObj  = {...inpObj,id:res?.data?.attachment?.attachResponses?.attachment_id}
+      let tempInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+      };
       EventRegister.emit('EventListener for Library add', tempInpObj);
 
       if (res.success) {
@@ -307,8 +303,7 @@ const DetailHeaderModal = ({
           DocumentPickerTabs.IMAGE,
         );
         setcameraModalVisible(false);
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   };
 
@@ -356,7 +351,7 @@ const DetailHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
-    Environment.AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -420,8 +415,7 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     {route?.jobStatus === Status.COMPLETED ? (
                       <View>
-                        <View
-                          style={DetailModalStyles.headerModal}>
+                        <View style={DetailModalStyles.headerModal}>
                           <Icon
                             name={IconNames.Add}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}

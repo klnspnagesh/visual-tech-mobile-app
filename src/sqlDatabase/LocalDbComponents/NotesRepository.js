@@ -202,7 +202,7 @@ export const addWorkFlowNotesAsyncV2 = async (
         Authorization: `Bearer ${token}`,
       };
       const url =
-      Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
         `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
       const res = await RNFetchBlob.config({
@@ -228,7 +228,6 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-
       const InputNoteitem = [
         {
           id: noteId,
@@ -266,7 +265,7 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       })
         .fetch(
           APIMETHODS.PUT,
-          Environment.DEV_NINEPACK_URL +
+          Environment.ninePackUrl +
             `/technician/${user}/service_orders/${sono}/notes/${noteId}`,
           {
             'Content-Type': CONTENT_TYPE,

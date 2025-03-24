@@ -4,7 +4,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
+  ninePackUrl,
   TOKEN,
   equipement_type,
   manufacture_type,
@@ -65,7 +65,7 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${Environment.DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+    const requestUrl = `${Environment.ninePackUrl}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
@@ -239,8 +239,7 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
                 active: field.active,
                 browse: field.browse,
-                browsecheck: field.browsecheck
-              
+                browsecheck: field.browsecheck,
               });
             });
             resolve(n);
@@ -256,26 +255,27 @@ export const equipAdditionalFieldFun = async () => {
   }
 };
 
-export const equipmentDelete = async(eqid,woid) => {
-
-  const requestUrl = DEV_NINEPACK_URL + `/equipment/delete/${eqid}?workorder_id=${woid}`;
+export const equipmentDelete = async (eqid, woid) => {
+  const requestUrl =
+    ninePackUrl + `/equipment/delete/${eqid}?workorder_id=${woid}`;
   const isConnected = await InternetConnectionCheck();
 
-if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      };
+  if (isConnected) {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
 
-      await RNFetchBlob.config({
-        trusty: true,
+    await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'resJson');
       })
-        .fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then( resJson => {console.log(resJson,'resJson')
-        })
-        .catch(_err => {});
-    }
+      .catch(_err => {});
+  }
 };

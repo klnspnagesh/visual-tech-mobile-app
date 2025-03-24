@@ -225,7 +225,7 @@ const WoList = ({item, params, navigation}) => {
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
       // Generating the shareable URL
-      const Url = `${Environment.AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      const Url = `${Environment.SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);

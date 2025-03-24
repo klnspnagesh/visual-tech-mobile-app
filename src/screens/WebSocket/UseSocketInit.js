@@ -12,7 +12,7 @@ export const UseSocketInit = onUpdateEvent => {
         return; // Prevent multiple initializations
       }
 
-      socketRef.current = io(Environment.DEV_NINEPACK_URL);
+      socketRef.current = io(Environment.ninePackUrl);
 
       socketRef.current.on('connect', () => {
         console.log('Socket connected');
