@@ -532,15 +532,10 @@ const WorkFlow = ({
         // Original conditions preserved
         else if (workOrderData[0]?.work_order_id !== '') {
           if (
-            workOrderData[0]?.operation === 'INSERT' &&
-            workOrderData[0]?.tableName === 'work_order_workflow'
-          ) {
-            await handleWorkflowSocket(workOrderData);
-          } else if (
             (workOrderData[0]?.operation === 'INSERT' ||
               workOrderData[0]?.operation === 'UPDATE') &&
             workOrderData[0]?.tableName === 'note' &&
-            workOrderData[0]?.objects[0]?.reference_type === notesTagsTypes.work_order
+            workOrderData[0]?.objects[0]?.reference_type === notesTagsTypes.work_order_workflow_step
           ) {
             const workOrderWorkflowId = workOrderData[0]?.objects[0]?.reference_id;
             const newNotes = workOrderData[0]?.objects[0];
@@ -603,9 +598,6 @@ const WorkFlow = ({
             workOrderData[0]?.operation === 'UPDATE' &&
             workOrderData[0]?.tableName === 'work_order_workflow'
           ) {
-            console.log(workOrderData, workOrderData[0]?.objects[0]?.work_order_workflow_id, 'fetchWOEquipmentDetails>>>>')
-
-
             const woequip = [
               {
                 ...workOrderData[1]?.objects[0], // Object from second array (work_order_equipment)
