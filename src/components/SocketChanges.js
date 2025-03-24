@@ -7,12 +7,12 @@ export const SocketChangesFunction = async data => {
   let tableData = [];
 
 
-  if (data && data[0].tableName !== 'attachment') {
+  if (data && data.tableName !== 'attachment') {
     const socketData = await insertOrReplaceBulkObjects(data);
     if (socketData === true) {
     }
   } else {
-    let attachments = data?.length > 0 ? data[0].objects : [];
+    let attachments = data?.objects  ? data?.objects : [];
 
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(

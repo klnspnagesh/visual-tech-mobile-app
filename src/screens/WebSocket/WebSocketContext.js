@@ -57,10 +57,10 @@ export const WebSocketProvider = ({children}) => {
 
   const getFlagForSocketRender = useCallback(
     () => ({
-      fetchFlag: state.fetchFlag,
-      workOrderData: state.workOrderData,
+      fetchFlag: state?.fetchFlag,
+      workOrderData: state?.workOrderData,
     }),
-    [state.fetchFlag, state.workOrderData],
+    [state?.fetchFlag, state?.workOrderData],
   );
 
   const value = useMemo(

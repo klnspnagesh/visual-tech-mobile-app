@@ -321,7 +321,7 @@ const EquipementUI = ({
       setEquipType(equipObject?.name);
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
-      setselectedStatus(equipObject?.active);
+      setselectedStatus(Number(equipObject?.active));
     }
   }, [
     data?.equipObj,
