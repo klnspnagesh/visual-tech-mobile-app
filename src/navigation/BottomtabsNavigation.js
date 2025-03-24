@@ -97,21 +97,25 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
     console.log(data, 'dataBatch');
     // Handle incoming socket data batch (array of records)
-    // for (const data of dataBatch) {
-    //   if (data?.operation === 'DELETE') {
-    //     await SocketDataDeleteFunction(data);
-    //   } else {
-    //     console.log('data>>>>', data);
-    //     await SocketChangesFunction(data);
-    //   }
-    // }
-    if (data?.operation === 'DELETE') {
-      await SocketDataDeleteFunction(data);
-      await saveFlagForSocketRender({flag: true, data});
-    } else {
-      await SocketChangesFunction(data);
+
+      if (typeof data === 'object' && data?.operation === 'DELETE') {
+        await saveFlagForSocketRender({flag: true, data});
+        await SocketDataDeleteFunction(data);
+      } else {
+        for (const dataBatch of data) {
+        await SocketChangesFunction(dataBatch);
+      }
       await saveFlagForSocketRender({flag: true, data});
     }
+
+
+    // if (data?.operation === 'DELETE') {
+    //   await SocketDataDeleteFunction(data);
+    //   await saveFlagForSocketRender({flag: true, data});
+    // } else {
+    //   await SocketChangesFunction(data);
+    //   await saveFlagForSocketRender({flag: true, data});
+    // }
   });
 
   useEffect(() => {

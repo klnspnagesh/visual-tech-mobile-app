@@ -26,9 +26,7 @@ export const UseSocketInit = onUpdateEvent => {
       socketRef.current.on('updateEvent', data => {
         if (
           (data[0]?.operation === 'INSERT' &&
-            data[0]?.tableName === 'work_order_workflow') ||
-          (data?.operation === 'DELETE' &&
-            data?.tableName === 'work_order_workflow')
+            data[0]?.tableName === 'work_order_workflow') || (Array.isArray(data[0]))
         ) {
           console.log('checkmark');
           batchData.push(data);
@@ -40,7 +38,9 @@ export const UseSocketInit = onUpdateEvent => {
             }, 100);
           }
         } else {
+          setTimeout(() => {
           onUpdateEvent(data);
+        }, 100);
         }
       });
 
