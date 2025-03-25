@@ -1,11 +1,6 @@
 import {Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {
-  CONTENT_TYPE,
-  ACCEPT,
-  APIMETHODS,
-  TOKEN,
-} from '../utils/constants';
+import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
@@ -48,7 +43,7 @@ export const getWorkorderAttachments = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-    Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await RNFetchBlob.config({
@@ -79,7 +74,7 @@ export const shareFun = async item => {
 
   Share.share({
     message:
-    Environment.AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
   }).catch();
 };
@@ -92,7 +87,7 @@ export const addNewTag = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + '/tag',
+        Environment.ninePackUrl + '/tag',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -117,11 +112,15 @@ export const wostatusasync = async (sono, status) => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch('PUT', Environment.DEV_NINEPACK_URL + `/workorder/update/${sono}/${status}`, {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      })
+      .fetch(
+        'PUT',
+        Environment.ninePackUrl + `/workorder/update/${sono}/${status}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
 
       .then(resp => resp.json())
       .then(resJson => {
@@ -135,7 +134,7 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/tag/${tagId}`;
+    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -178,7 +177,6 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
 
       return res;
     } else {
-
       // Assuming you have a function to handle offline delete operations
       return {success: true, offline: true};
     }
@@ -267,7 +265,7 @@ export const getCustomerInfoAsync = async (
         Authorization: `Bearer ${token}`,
       };
       const url =
-      Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
         `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
 
       const res = await RNFetchBlob.config({
@@ -296,7 +294,8 @@ export const getPreviousWoList = async user => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url = Environment.DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+    const url =
+      Environment.ninePackUrl + `/workorder/previous/technician/${user}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -320,7 +319,8 @@ export const getDownloadData = async (user, sono) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = Environment.DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
+    const url =
+      Environment.ninePackUrl + `/workorder/downLoadData/${user}/${sono}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -349,7 +349,7 @@ export const getWorkorderPDF = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/pdf/pdfmapping_fields/${woId}/${stepId}/${woWorkflowId}/${workFlowId}`;
 
     const res = await RNFetchBlob.config({
@@ -371,7 +371,7 @@ export const initialBrowseData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      `${Environment.DEV_AZUREMIDDLEWARENINEPACK_URL}/CommonData/GetBrowseDetails`,
+      `${Environment.middleWareUrl}/CommonData/GetBrowseDetails`,
       {
         method: 'GET',
         headers: {
@@ -426,11 +426,9 @@ export const localdbBrowse = async responseData => {
               // You can process browseArray here if needed
             });
           },
-          error => {
-          },
+          error => {},
         );
       });
     });
-  } catch (error) {
-  }
+  } catch (error) {}
 };

@@ -267,6 +267,12 @@ const ChildrenSerisSteps = ({
     }
   };
 
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
+    setWorkOrderAttachments(item?.attachment_list);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
+
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
       return;
@@ -2802,12 +2808,13 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
+                        // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||

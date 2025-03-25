@@ -136,8 +136,12 @@ const WoStatusUpdateModal2 = ({
     const fetchAllStatus = async () => {
       try {
         const data = await selectAllStatus();
+        const sortedData = data?.sort((a, b) =>
+          a?.status?.localeCompare(b?.status),
+        );
+ 
 
-        setallStatus(data);
+        setallStatus(sortedData);
       } catch (err) {}
     };
 
