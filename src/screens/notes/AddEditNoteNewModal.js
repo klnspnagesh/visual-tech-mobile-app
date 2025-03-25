@@ -514,6 +514,7 @@ const AddEditNoteNewModal = ({
   return (
     <Modal
       animationType={Strings.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
       visible={NoteModalVisible}>
@@ -542,13 +543,19 @@ const AddEditNoteNewModal = ({
                   />
                 </TouchableOpacity>
               </View>
-              <View style={styles.memorycontainer}>
+              <View
+                style={[
+                  styles.memorycontainer,
+                  {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 0},
+                ]}>
                 <View>
                   <TextInput
                     multiline
                     placeholder="Please enter description."
                     value={discription}
-                    style={{margin: 8}}
+                    style={{
+                      margin: 8,
+                    }}
                     onChangeText={text => setDiscription(text)}
                   />
                 </View>

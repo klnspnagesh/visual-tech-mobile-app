@@ -201,8 +201,8 @@ const ColorModal = ({
         style={styles.modalBackground}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView}>
-          <TouchableWithoutFeedback>
+          style={styles.centeredView(orientation)}>
+          <TouchableWithoutFeedback style={styles.centeredView(orientation)}>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{flexDirection: 'row'}}>

@@ -494,4 +494,29 @@ export const DeleteAttachmentFromDb = attachId => {
   });
 };
 
+export const checkWorkOrderAttachmentExists = async (
+  reference_id,
+  filename,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        const query = `SELECT COUNT(*) as count FROM attachment WHERE reference_id = ? AND file_name = ?`;
+
+        tx.executeSql(
+          query,
+          [reference_id, filename],
+          (txsel, results) => {
+            const count = results.rows.item(0).count;
+            resolve(count > 0); // Returns true if attachment exists, false otherwise
+          },
+          error => reject(error),
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export default insertattachmentlistFn;

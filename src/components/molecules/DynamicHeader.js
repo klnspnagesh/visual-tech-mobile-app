@@ -341,6 +341,7 @@ const DynamicHeader = ({
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}
+        reference_id={route?.sono}
       />
     </View>
   );

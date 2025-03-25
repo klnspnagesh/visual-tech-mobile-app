@@ -1,5 +1,12 @@
 import React, {useEffect} from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Alert,
+} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import {
@@ -30,6 +37,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -46,6 +54,7 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
 }) => {
+  console.log(reference_id, 'reference_idAttachPickerModal');
   const {sono, custNo} = route?.params;
 
   const {fontSize, iconSize} = useFontSize();
@@ -147,7 +156,7 @@ const AttachPickerModal = ({
 
       const inpObj = {
         file_type: item?.type,
-        filename: (uuid_id ? uuid_id : reference_id) + '_' + item.name,
+        filename: (reference_id ? reference_id : uuid_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
         reference_id: selectedStep?.workorder_step_id
@@ -170,21 +179,39 @@ const AttachPickerModal = ({
         id: uuidNo,
         isConnected: isConnected,
       };
-
-      let img = {
-        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
-        'thumbnail-name': inpObj.filename,
-        filename: inpObj?.filename,
-        file_path: item?.fileCopyUri,
-        original_file_path: item?.fileCopyUri,
-        file_type: inpObj?.file_type,
-      };
-      mediapicker === 'true' && handleMediaImg(inpObj);
-      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      setLoading(false);
-      handleAttachPickerModal();
-      closeModal();
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
+        inpObj.filename,
+      );
+      console.log(ifFileExists, 'ifFileExists', inpObj.filename);
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        setLoading(false);
+        handleAttachPickerModal();
+        closeModal();
+        // return;
+      } else {
+        let img = {
+          thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+          'thumbnail-name': inpObj.filename,
+          filename: inpObj?.filename,
+          file_path: item?.fileCopyUri,
+          original_file_path: item?.fileCopyUri,
+          file_type: inpObj?.file_type,
+        };
+        mediapicker === 'true' && handleMediaImg(inpObj);
+        handleimg(
+          img,
+          {...inpObj, ...img},
+          selectedStep,
+          localinpObj,
+          companyId,
+        );
+        setLoading(false);
+        handleAttachPickerModal();
+        closeModal();
+      }
     } catch (error) {}
   };
 
