@@ -33,6 +33,7 @@ import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -41,6 +42,7 @@ const CustSettings = ({route, navigation, data}) => {
   const [search, setSearch] = useState('');
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
   let orientation = HandleModeChange();
+    const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -62,6 +64,46 @@ const CustSettings = ({route, navigation, data}) => {
     setSearch(text); // Update search text
   };
 
+
+    React.useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      setSocketUpdate(fetchFlag, workOrderData);
+    }, [getFlagForSocketRender]);
+
+    const setSocketUpdate = React.useCallback(
+      async (fetchFlag, workOrderData) => {
+        console.log('called>>>>>>>', workOrderData);
+
+        if (Array.isArray(workOrderData) && workOrderData?.length > 0) {
+          const [firstEntry] = workOrderData;
+
+          if (
+            firstEntry?.operation === 'INSERT' &&
+            firstEntry?.tableName === 'work_order'
+          ) {
+            setcustomerWorkOrders(previous => [
+              ...previous, // Keep all the existing objects
+              firstEntry?.objects[0], // Add the new object
+            ]);
+          } else if (
+            firstEntry?.operation === 'UPDATE' &&
+            firstEntry?.tableName === 'work_order'
+          ) {
+            setcustomerWorkOrders(previous =>
+              previous.map(
+                workOrder =>
+                  workOrder?.work_order_id?.toString() ===
+                  firstEntry?.work_order_id?.toString()
+                    ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
+                    : workOrder, // Keep other objects unchanged
+              ),
+            );
+          }
+        }
+      },
+      [customerWorkOrders],
+    );
+
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
@@ -74,7 +116,7 @@ const CustSettings = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               custWoData.push(results.rows.item(i));
             }
-
+            
             setcustomerWorkOrders(custWoData);
             setWoListforFilter(custWoData); // Set filter base data
             setLoading(false);

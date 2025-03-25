@@ -25,7 +25,8 @@ const selectAttachmentByWoId =
 
 const selectAttachmentByfileName =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
-
+  const selectAttachmentByfileNameforCustomer =
+  'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
 const getAttachmentByWoId = 'SELECT * FROM attachment WHERE work_order_id = ?';
 
 const countstar = 'count(*)';
@@ -255,6 +256,7 @@ export const getAttachmentDetailsByFilename = async (
   work_order_step_id,
   file_name,
 ) => {
+
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -307,6 +309,67 @@ export const getAttachmentDetailsByFilename = async (
     }
   });
 };
+
+export const getAttachmentDetailsByFilenameForCustomer = async (
+  reference_type,
+  reference_id,
+  file_name,
+) => {
+
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        tx.executeSql(
+         selectAttachmentByfileNameforCustomer,
+          [reference_type,
+            reference_id,
+            file_name,
+          ],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const content_type_compressed = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).path_url,
+                );
+                const content_type_original = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).original_path_url,
+                );
+                if (results.rows.item(i).path_url !== null) {
+                  attachmentArray.push({
+                    attachment_name: results?.rows?.item(0)?.filename,
+                    attachment_type: results?.rows?.item(0)?.file_type,
+                    company_id: results?.rows?.item(0)?.sponsor_id,
+                    customer_id: results?.rows?.item(0)?.reference_id,
+                    equipment_id: results?.rows?.item(0)?.equipment_id,
+                    file_type: results?.rows?.item(0)?.file_type,
+                    id: results?.rows?.item(0)?.id,
+                    technician_id: results?.rows?.item(0)?.technician_id,
+                    file_path: results?.rows?.item(0)?.path_url,
+                    original_file_path: results?.rows?.item(0)?.original_path_url,
+                    workorder_id: results?.rows?.item(0)?.work_order_id,
+                    workorder_step_id: results?.rows?.item(0)?.workorder_step_id,
+                    workorder_workflow_id: results?.rows?.item(0)?.workorder_workflow_id,
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+
 export const getWorkOrderAttachments = async work_order_id => {
   return new Promise((resolve, reject) => {
     try {
