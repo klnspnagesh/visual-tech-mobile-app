@@ -209,8 +209,8 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 10,
   },
   cmpltBtnSubView: {
-    height: 35,
-    width: (WINDOWWIDTH * 55) / 100,
+    height: 38,
+    width: (WINDOWWIDTH * 58) / 100,
     // backgroundColor: Colors.bgColor,
     borderRadius: 6,
     borderBottomWidth: 3,
@@ -233,7 +233,8 @@ export const WorkFlowStyles = StyleSheet.create({
   dropdownStatusTxt: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    letterSpacing: 0.5,
   }),
   dropDownSubView: {
     height: 36,

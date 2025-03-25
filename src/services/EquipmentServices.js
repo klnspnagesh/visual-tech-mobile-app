@@ -4,7 +4,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
+  ninePackUrl,
   TOKEN,
   equipement_type,
   manufacture_type,
@@ -65,7 +65,9 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${Math.trunc(
+    const requestUrl = `${
+      Environment.ninePackUrl
+    }/equipment/trans/add/${technician}/${Math.trunc(
       workorder,
     )}/${workOrderWorkflowid}`;
 
@@ -258,7 +260,7 @@ export const equipAdditionalFieldFun = async () => {
 
 export const equipmentDelete = async (eqid, woid) => {
   const requestUrl =
-    DEV_NINEPACK_URL +
+    ninePackUrl +
     `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
   const isConnected = await InternetConnectionCheck();
 
@@ -275,9 +277,7 @@ export const equipmentDelete = async (eqid, woid) => {
     })
       .fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
-      .then(resJson => {
-        console.log(resJson, 'resJson');
-      })
+      .then({})
       .catch(_err => {});
   }
 };

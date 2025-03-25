@@ -1,12 +1,9 @@
 import db from '../sqlDatabase/SqliteMainDb';
-import {
-  TOKEN,
-} from '../utils/constants';
+import {TOKEN} from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Environment from '../config/Environment';
 
 export const getWoTypeAync = async () => {
-
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -62,7 +59,7 @@ export const getStatusListAsync = async () => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = Environment.DEV_NINEPACK_URL + '/maintenance/workorder/status/fetch';
+    const url = Environment.ninePackUrl + '/maintenance/workorder/status/fetch';
     const response = await fetch(url, {
       method: 'GET',
       headers: headers,
@@ -87,7 +84,7 @@ export const getCallTypeListAsync = async () => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = Environment.DEV_NINEPACK_URL + '/maintenance/call/type';
+    const url = Environment.ninePackUrl + '/maintenance/call/type';
     const response = await fetch(url, {
       method: 'GET',
       headers: headers,

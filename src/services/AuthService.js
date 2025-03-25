@@ -42,7 +42,7 @@ export const loginAsync = async (username, password, companyId, inpObj) => {
       })
         .fetch(
           APIMETHODS.GET,
-          Environment.DEV_NINEPACK_URL +
+          Environment.ninePackUrl +
             `/auth/${username}/${password}/company/${companyId}?ip_address=2&os=2&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`,
           {
             'Content-Type': CONTENT_TYPE,
@@ -120,7 +120,7 @@ export const loginUserDataAsync = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL + `/workorder/getUserData`,
+        Environment.ninePackUrl + `/workorder/getUserData`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -168,7 +168,7 @@ export const resetPasswordApi = async (email, newName) => {
 };
 
 export const forgetPasswordAPI = async userEmail => {
-  const url = Environment.DEV_NINEPACK_URL + `/auth/forgotPassword`;
+  const url = Environment.ninePackUrl + `/auth/forgotPassword`;
   const headers = {'Content-Type': 'application/json'};
   const body = JSON.stringify({
     email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
@@ -200,7 +200,7 @@ export const UsersDataAsync = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL + `/maintenance/user/setup/fetch`,
+        Environment.ninePackUrl + `/maintenance/user/setup/fetch`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -318,7 +318,7 @@ export const workorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetTechData`,
+      Environment.middleWareUrl + `/CommonData/GetTechData`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -358,8 +358,7 @@ export const initialworkorderListAsync = async workOrderNum => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL +
-        `/CommonData/GetTechDetails`,
+      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -396,8 +395,7 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL +
-        `/CommonData/GetUpdatedWorkOrdersData`,
+      Environment.middleWareUrl + `/CommonData/GetUpdatedWorkOrdersData`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -437,7 +435,7 @@ export const getModifiedWoByDate = async workOrderNum => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL + `/CommonData/GetWobydate`,
+      Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -473,7 +471,7 @@ export const getmaintenanceData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
@@ -499,7 +497,7 @@ export const getloginworkOrders = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
       {
         method: APIMETHODS.GET,
@@ -529,8 +527,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL +
-        `/CommonData/GetTechDetails`,
+      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -556,7 +553,7 @@ export const generateTokenAsync = async user => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + CHAT_AUTH_ENDPOINT,
+      Environment.ninePackUrl + CHAT_AUTH_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -580,7 +577,7 @@ export const changePasswordApi = async (email, newName) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
-      Environment.DEV_NINEPACK_URL + `/auth/reset_password`,
+      Environment.ninePackUrl + `/auth/reset_password`,
       {
         method: 'PUT',
         headers: {
@@ -612,7 +609,7 @@ export const getContactsAsync = async () => {
   const res = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, Environment.DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
+    .fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
@@ -639,7 +636,7 @@ export const readMailsFromCust = async inpObj => {
 
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + GET_EMAILS_ENDPOINT,
+        Environment.ninePackUrl + GET_EMAILS_ENDPOINT,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -664,7 +661,7 @@ export const createConversationAsync = async name => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + CREATECHAT_ENDPOINT,
+      Environment.ninePackUrl + CREATECHAT_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -687,7 +684,7 @@ export const addParticipant = async (token, user) => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + ADDPARCIPANT_ENDPOINT,
+      Environment.ninePackUrl + ADDPARCIPANT_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -711,7 +708,7 @@ export const generateVideoToken = async (user, room) => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + VIDEO_TOKEN_ENDPOINT,
+      Environment.ninePackUrl + VIDEO_TOKEN_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -737,15 +734,11 @@ const getOAuthtoken = async () => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(
-        APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL + '/firebasetoken/token',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
-        },
-      )
+      .fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
 
       .then(resp => {
         return resp;
@@ -788,7 +781,7 @@ export const wopushnotifcationasync = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + WO_FIREBASE_PUSH_NOTIFICATION,
+        Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
           Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
@@ -812,7 +805,7 @@ export const getMediaCenterGalleryAsync = async user => {
   })
     .fetch(
       APIMETHODS.GET,
-      Environment.DEV_NINEPACK_URL + `/attachment/library/${user}/date/0`,
+      Environment.ninePackUrl + `/attachment/library/${user}/date/0`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -833,15 +826,11 @@ export const getDeviceDetailsList = async () => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(
-        APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL + DEVICE_DETAILS_LIST,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
-        },
-      )
+      .fetch(APIMETHODS.GET, Environment.ninePackUrl + DEVICE_DETAILS_LIST, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      })
       .then(resp => resp.json())
       .then(resJson => {
         return resJson.data;
@@ -859,7 +848,7 @@ export const addDeviceDetailsfun = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + DEVICE_DETAIL_ADD,
+        Environment.ninePackUrl + DEVICE_DETAIL_ADD,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -884,7 +873,7 @@ export const removeParticipants = async (token, user) => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + REMOVE_PARTICIPANT_API,
+      Environment.ninePackUrl + REMOVE_PARTICIPANT_API,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -908,7 +897,7 @@ export const deleteCoversation = async token => {
   })
     .fetch(
       APIMETHODS.POST,
-      Environment.DEV_NINEPACK_URL + DELETE_CONVERSATION,
+      Environment.ninePackUrl + DELETE_CONVERSATION,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -940,7 +929,7 @@ export const downloadAttachmentsAsync = async requestData => {
       Authorization: `Bearer ${token}`,
     };
 
-    let url = Environment.DEV_NINEPACK_URL + `/attachment/technician/${userId}`; // TODO : WO should consider
+    let url = Environment.ninePackUrl + `/attachment/technician/${userId}`; // TODO : WO should consider
     url += `?toDate=${toDate}&fromDate=${fromDate}`;
 
     const response = await fetch(url, {
@@ -972,8 +961,7 @@ export const getWoThumbnails = async woNo => {
     };
 
     let url =
-      Environment.DEV_NINEPACK_URL +
-      `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
+      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
     const response = await fetch(url, {
       method: APIMETHODS.GET,
       headers: headers,
@@ -1002,7 +990,7 @@ export const getWoOriginalImages = async woNo => {
     };
 
     let url =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/attachment/getoriginalattachment/${Number(woNo)}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -1028,8 +1016,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
       trusty: true,
     }).fetch(
       APIMETHODS.POST,
-      Environment.DEV_AZUREMIDDLEWARENINEPACK_URL +
-        `/CommonData/DownloadAttachments`,
+      Environment.middleWareUrl + `/CommonData/DownloadAttachments`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -1055,15 +1042,11 @@ export const getMultiplePdfs = async () => {
   const pdfres = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(
-      APIMETHODS.GET,
-      Environment.DEV_NINEPACK_URL + `/pdf/masterform_fields`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
-      },
-    )
+    .fetch(APIMETHODS.GET, Environment.ninePackUrl + `/pdf/masterform_fields`, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+    })
     .then(resp => resp.json())
     .then(resJson => {
       return resJson.data;
@@ -1079,8 +1062,7 @@ export const getMultiplePdfs = async () => {
         trusty: true,
       }).fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
-          `/pdf/field/mapping/${it.master_form_id}`,
+        Environment.ninePackUrl + `/pdf/field/mapping/${it.master_form_id}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -1100,4 +1082,33 @@ export const getMultiplePdfs = async () => {
 
   // Return the data for each PDF
   return pdfDataResults;
+};
+
+export const postPasscode = async pin => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const response = await fetch(
+      Environment.ninePackUrl + `/maintenance/updatepinlogin`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          pin_login: pin,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorDetails = await response.json();
+
+      throw new Error(errorDetails.reason || 'Something went wrong!');
+    }
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
 };

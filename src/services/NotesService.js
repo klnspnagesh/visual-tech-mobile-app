@@ -32,7 +32,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/technician/${user}/workorder/${sono}/notes/create`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -74,13 +74,12 @@ export const addWorkFlowNotesAsync = async (
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
     const requestUrl =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/notes/addNoteswithuuid?woId=${Math.trunc(sono)}&id=${Math.trunc(
         noteID_exit,
       )}&referenceId=${Math.trunc(
         referenceId,
       )}&referenceType=${referenceType}&Uuid=${uuidNo1}`;
-
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
@@ -254,7 +253,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         trusty: true,
       }).fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -310,7 +309,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
     // Check for internet connection
     const requestUrl =
-      Environment.DEV_NINEPACK_URL + `/technician/notes/${Math.trunc(noteId)}`;
+      Environment.ninePackUrl + `/technician/notes/${Math.trunc(noteId)}`;
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
 
     await addTransactionInUUID('', uuidNo);
@@ -504,7 +503,7 @@ export const getNotesBasedOnIds = async (
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
         {
           'Content-Type': CONTENT_TYPE,

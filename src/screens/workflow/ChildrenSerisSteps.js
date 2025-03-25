@@ -53,9 +53,9 @@ import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
-import Voice from '@react-native-voice/voice';
+// import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
+// import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -269,6 +269,12 @@ const ChildrenSerisSteps = ({
       return false;
     }
   };
+
+
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
+    setWorkOrderAttachments(item?.attachment_list);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
 
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
@@ -575,36 +581,36 @@ const ChildrenSerisSteps = ({
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
-  const startListening = async () => {
-    try {
-      await Voice.start('en-US');
-    } catch (e) {}
-  };
+  // const startListening = async () => {
+  //   try {
+  //     await Voice.start('en-US');
+  //   } catch (e) {}
+  // };
 
-  const recognizeTextFromImage = async (path, item2) => {
-    try {
-      const recognizedText2 = await TextRecognition.recognize(path);
-      setText(recognizedText2.text);
-      item2.content_note = recognizedText2.text;
-      addinputFunction(item2, item2.content_note, '');
-    } catch (err) {
-      setText('');
-    }
-    setProgress(0);
-    progress;
-  };
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
 
-  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
-      imgSrc;
-    } catch (err) {
-      if (err.message !== Strings.USERCALLEDIMGSECTION) {
-      }
-    }
-  };
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
 
   const handleGetData = useCallback(() => {
     const DataArray = [];
@@ -2805,12 +2811,13 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
+                        // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||
@@ -4479,7 +4486,7 @@ const ChildrenSerisSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() => {
                         recognizeFromCamera(item);
                       }}>
@@ -4494,7 +4501,7 @@ const ChildrenSerisSteps = ({
                           Scan Data Plate
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}
@@ -4743,7 +4750,7 @@ const ChildrenSerisSteps = ({
               )}
             </View>
 
-            <View style={ChildrenworkflowStyles.titleMargin}>
+            {/* <View style={ChildrenworkflowStyles.titleMargin}>
               <View>
                 <View style={ChildrenworkflowStyles.titleSubView}>
                   <View style={ChildrenworkflowStyles.titleSubView3}>
@@ -4818,7 +4825,7 @@ const ChildrenSerisSteps = ({
                   ''
                 )}
               </View>
-            </View>
+            </View> */}
 
             <View style={ChildrenworkflowStyles.scanView}>
               <View>

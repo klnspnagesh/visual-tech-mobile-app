@@ -225,7 +225,7 @@ const WoList = ({item, params, navigation}) => {
       const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
       // Generating the shareable URL
-      const Url = `${Environment.AZURE_SHAREURL}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
+      const Url = `${Environment.shareUrl}#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
       http: setShareURL(Url);
       setSharingModal(!sharingModal);
@@ -326,6 +326,9 @@ const WoList = ({item, params, navigation}) => {
                     justifyContent: JustifyContentProps.CONTENTCENTER,
                     alignItems: alignProps.ITEMSCENTER,
                     borderRadius: 5,
+                    // width: '40%',
+                    // height: 50,
+                    flexWrap: 'wrap',
                   }}>
                   <CustomText
                     txtStyle={{
@@ -334,11 +337,12 @@ const WoList = ({item, params, navigation}) => {
                         FontsValues.VERYSMALL,
                         fontSize,
                       ),
+                      numberOfLines: 2,
                       fontFamily: FontsFamily.SOFIAPROREGULAR,
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,
                     }}
-                    text={item?.status}
+                    text={item.status}
                   />
                 </View>
               </View>

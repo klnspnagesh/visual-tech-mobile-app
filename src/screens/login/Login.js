@@ -145,16 +145,20 @@ const Login = ({navigation, EsLintIssues}) => {
 
       await insertWorkFlowlistFn();
       await localdbStepSummary();
-
-      if (!hasPin) {
-        SubNavigation({to: 'PinLogin', params: username, navigation});
-      } else if (usePasswordLogin && hasPin) {
-        clearPin();
-        SubNavigation({to: 'PinLogin', params: username, navigation});
+      const val = await getUserFromStorageAsync('pin_login');
+      await saveUserInLocalStorageAsync(String(val),Strings.PASSCODE);
+      if (String(val).length > 0 && val !== null) {
+        SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
       } else {
-        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+        if (!hasPin) {
+          SubNavigation({ to: 'PinLogin', params: username, navigation });
+        } else if (usePasswordLogin && hasPin) {
+          clearPin();
+          SubNavigation({ to: 'PinLogin', params: username, navigation });
+        } else {
+          SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
+        }
       }
-
       Promise.all([
         localdbAllTechnicians(),
         localEquipAndManufactureTypes(undefined),
@@ -187,6 +191,10 @@ const Login = ({navigation, EsLintIssues}) => {
 
         if (internetConnection) {
           if (res.success === true) {
+            await saveUserInLocalStorageAsync(
+              res?.data?.pin_login,
+              'pin_login',
+            );
             await saveUserInLocalStorageAsync(
               res?.data?.create_work_order === '1',
               'create_work_order',

@@ -78,6 +78,8 @@ const executeBatch = (tx, queries) => {
       });
       resolve();
     } catch (error) {
+
+      console.log( 'error insert :::::', error)
       reject(error);
     }
   });

@@ -1,11 +1,17 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, notesTagsTypes, TOKEN} from '../../utils/constants';
+import {
+  ACCEPT,
+  APIMETHODS,
+  CONTENT_TYPE,
+  notesTagsTypes,
+  TOKEN,
+} from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import RNFetchBlob from 'rn-fetch-blob';
-import { addTransactionInUUID } from '../../services/uuidOperations';
-import { insertTransactionFun, UpdateTransactionFun } from './CommonTransaction';
+import {addTransactionInUUID} from '../../services/uuidOperations';
+import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 
 const selectAttachmentByWoWfId =
@@ -16,6 +22,9 @@ const insertAttachments =
 
 const selectAttachmentByWoId =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
+
+const selectAttachmentByfileName =
+  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
 
 const getAttachmentByWoId = 'SELECT * FROM attachment WHERE work_order_id = ?';
 
@@ -240,7 +249,64 @@ export const getAttachmentDetails = async (
     }
   });
 };
+export const getAttachmentDetailsByFilename = async (
+  work_order_id,
+  work_order_workflow_id,
+  work_order_step_id,
+  file_name,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
 
+        tx.executeSql(
+          selectAttachmentByfileName,
+          [
+            work_order_id,
+            notesTagsTypes.work_order_step,
+            work_order_step_id,
+            file_name,
+          ],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const content_type_compressed = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).path_url,
+                );
+                const content_type_original = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).original_path_url,
+                );
+                if (results.rows.item(i).path_url !== null) {
+                  attachmentArray.push({
+                    file_path: results.rows.item(i).path_url,
+                    original_file_path: results.rows.item(i).original_path_url,
+                    attachment_name: results.rows.item(i).filename,
+                    file_type: results.rows.item(i).file_type,
+                    thumbnail: `data:${
+                      results.rows.item(i).file_type
+                    };base64,${content_type_compressed}`,
+                    thumbnail_original: `data:${
+                      results.rows.item(i).file_type
+                    };base64,${content_type_original}`,
+                    attachment_id: results.rows.item(i).id,
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
 export const getWorkOrderAttachments = async work_order_id => {
   return new Promise((resolve, reject) => {
     try {
@@ -347,24 +413,21 @@ export const insertAttachment = async (
               insertQuery,
               values,
               () => {},
-              error => {
-              },
+              error => {},
             );
           },
-          error => {
-          },
+          error => {},
         );
       },
-      txError => {
-      },
+      txError => {},
     );
-  } catch (error) {
-  }
+  } catch (error) {}
 };
 
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/attachment/attachment/${attachId}/delete`;
+    const requestUrl =
+      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Attachment Delete',
@@ -373,7 +436,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       false,
       uuidNo,
       requestUrl,
-      JSON.stringify({ Attachment: `Delete${attachId}` }),
+      JSON.stringify({Attachment: `Delete${attachId}`}),
       isConnected,
     );
     if (isConnected) {
@@ -405,11 +468,9 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
 
       return res;
     }
+  } catch (error) {
+    return {success: false, error: error.message};
   }
-  catch (error) {
-    return { success: false, error: error.message };
-  }
-
 };
 
 export const DeleteAttachmentFromDb = attachId => {

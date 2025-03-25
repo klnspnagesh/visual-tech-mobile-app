@@ -357,7 +357,7 @@ const DetailHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
-      Environment.AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -515,7 +515,7 @@ const DetailHeaderModal = ({
         <AttachPickerModal
           handleAttachPickerModal={() => {
             setSelectedDocPickerModalVisible(false);
-              setCustAttachmentsModal(false);
+            setCustAttachmentsModal(false);
           }}
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}

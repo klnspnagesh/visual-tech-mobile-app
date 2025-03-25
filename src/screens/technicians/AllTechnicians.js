@@ -217,21 +217,26 @@ const AllTechnicians = ({route, navigation}) => {
             backgroundColor: Colors.blue7,
           }}
         />
-        <View>
-          <Search
-            onChangeText={filterTechnicians}
-            placeholder={Strings.SEARCHCUSTOMER}
-            placeholderTextColor={Colors.detailsSearch}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-            iconColor={Colors.iconColor}
-          />
-        </View>
+        {technicianList?.length > 0 &&
+          <View>
+            <Search
+              onChangeText={filterTechnicians}
+              placeholder={Strings.SEARCHCUSTOMER}
+              placeholderTextColor={Colors.black3}
+              width={'98%'}
+              height={SearchDimensions.HEIGHT}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              backgroundColor={Colors.white}
+              inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+              iconColor={Colors.iconColor}
+            />
+          </View>
+        }
         <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>

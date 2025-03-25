@@ -16,7 +16,7 @@ export const getSponsorAync = async () => {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        Environment.DEV_NINEPACK_URL + '/company/details/fetch',
+        Environment.ninePackUrl + '/company/details/fetch',
         {
           method: APIMETHODS.GET,
           headers: {
@@ -45,7 +45,7 @@ export const getSponsorMaintenanceAync = async () => {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        Environment.DEV_NINEPACK_URL + '/company/companymaintanancedetails/fetch',
+        Environment.ninePackUrl + '/company/companymaintanancedetails/fetch',
         {
           method: APIMETHODS.GET,
           headers: {

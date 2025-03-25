@@ -388,7 +388,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             tx.executeSql(
               'SELECT * FROM Technician WHERE id = ?',
               [technicianId],
-              (tx, results) => {
+              (_tx, results) => {
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
 
@@ -576,8 +576,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     let socketFlag = false;
     if (Array.isArray(workOrderData)) {
       if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
-        const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
+        const workOrderId = Number(workOrderData[0].work_order_id);
         socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
+        const woRes = await getModifiedWoByDate(sono);
+        await insertOrReplaceBulkObjects(woRes);
       }
     } else if (typeof workOrderData === 'object' && workOrderData !== null) {
       // Handle when workOrderData is a single object
@@ -585,8 +587,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         const workOrderId = Number(workOrderData.objects[0].work_order_id);
         socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
       }
-    } else {
-      console.log('Invalid workOrderData format:', workOrderData);
     }
 
     if (!WoData || tabFlag || socketFlag) {
@@ -595,7 +595,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       } else {
         setInitialLoading(false);
       }
-      triggerApiIfNeeded(); // Trigger API call if required
+      triggerApiIfNeeded();
     }
 
     // If any flag is true, set loading

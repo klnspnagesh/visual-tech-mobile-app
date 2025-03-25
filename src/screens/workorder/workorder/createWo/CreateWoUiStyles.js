@@ -240,12 +240,12 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
     alignSelf: alignProps.SELFCENTER,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
-    color: '#6e6e6e',
+    color: Colors.black,
   }),
   iconStyle: {
     width: 23,

@@ -386,7 +386,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  buttonTxt: _fontSize => ({
+  buttonTxt: fontSize => ({
     color: Colors.white,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

@@ -43,7 +43,7 @@ export const getWorkorderAttachments = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await RNFetchBlob.config({
@@ -74,7 +74,7 @@ export const shareFun = async item => {
 
   Share.share({
     message:
-      Environment.AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`,
   }).catch();
 };
@@ -87,7 +87,7 @@ export const addNewTag = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + '/tag',
+        Environment.ninePackUrl + '/tag',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -114,7 +114,7 @@ export const wostatusasync = async (sono, status) => {
     })
       .fetch(
         'PUT',
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder/update/${Math.trunc(sono)}/${status}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -135,8 +135,7 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl =
-      Environment.DEV_NINEPACK_URL + `/tag/${Math.trunc(tagId)}`;
+    const requestUrl = Environment.ninePackUrl + `/tag/${Math.trunc(tagId)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -267,7 +266,7 @@ export const getCustomerInfoAsync = async (
         Authorization: `Bearer ${token}`,
       };
       const url =
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
         `/customer/${Math.trunc(
           custId,
         )}/${userId}/${startIndex}/${endIndex}/info`;
@@ -299,7 +298,7 @@ export const getPreviousWoList = async user => {
     };
 
     const url =
-      Environment.DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+      Environment.ninePackUrl + `/workorder/previous/technician/${user}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -324,7 +323,7 @@ export const getDownloadData = async (user, sono) => {
       Authorization: `Bearer ${token}`,
     };
     const url =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/workorder/downLoadData/${user}/${Math.trunc(sono)}`;
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -354,7 +353,7 @@ export const getWorkorderPDF = async (
       Authorization: `Bearer ${token}`,
     };
     const url =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/pdf/pdfmapping_fields/${Math.trunc(woId)}/${stepId}/${Math.trunc(
         woWorkflowId,
       )}/${workFlowId}`;
@@ -378,7 +377,7 @@ export const initialBrowseData = async () => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
-      `${Environment.DEV_AZUREMIDDLEWARENINEPACK_URL}/CommonData/GetBrowseDetails`,
+      `${Environment.middleWareUrl}/CommonData/GetBrowseDetails`,
       {
         method: 'GET',
         headers: {

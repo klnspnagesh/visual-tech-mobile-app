@@ -85,7 +85,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
   try {
     let response = {};
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/customer/recent/view`;
+    const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
     await addTransactionInUUID('', uuidNo);
 
     await insertTransactionFun(
@@ -234,7 +234,7 @@ export const deleteMemoryBoardNoteAsync = async (
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,

@@ -295,12 +295,12 @@ const ColorModal = ({
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </TouchableOpacity>
-      <ColorPickerModal
+      {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}
         navigation={navigation}
         onColorChange={handleColorChange}
-      />
+      /> */}
     </Modal>
   );
 };

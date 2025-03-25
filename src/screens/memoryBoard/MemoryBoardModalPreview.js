@@ -383,8 +383,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -447,8 +447,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open Work Order'}
                               </Text>
@@ -489,8 +489,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -617,8 +617,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -657,8 +657,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -706,8 +706,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -828,8 +828,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -867,8 +867,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -922,8 +922,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Open Equipment'}
                             </Text>
@@ -1041,8 +1041,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -1080,8 +1080,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -1233,7 +1233,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    width: '89%',
+    width: '95%',
     alignSelf: 'center',
   },
   firstBtn: {

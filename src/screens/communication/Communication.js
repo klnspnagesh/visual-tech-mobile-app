@@ -287,9 +287,12 @@ const Communication = ({route, navigation}) => {
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
-        backgroundColor={Colors.searchbgColor}
+        backgroundColor={Colors.white}
+        borderWidth={1}
+        elevation={5}
+        borderColor={Colors.gray4}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
+        borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />

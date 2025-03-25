@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -17,6 +18,7 @@ import {
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
   FontsFamily,
@@ -27,6 +29,7 @@ import {
   FontsValues,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -46,6 +49,7 @@ import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import CustomButton from '../../components/atoms/CustomButton';
+import NoteSaveLoader from './NoteSaveLoader';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddEditNoteNewModal = ({
@@ -345,7 +349,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
           requestBody,
           notesTagsTypes.work_order_step,
           custNo,
@@ -371,7 +375,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
           requestBody,
           isCustomerNotes,
           custNo,
@@ -434,7 +438,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
 
           requestBody,
           notesTagsTypes.work_order_step,
@@ -459,7 +463,7 @@ const AddEditNoteNewModal = ({
           sono ? sono : 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order,
+            : notesTagsTypes.work_order_step,
 
           requestBody,
           isCustomerNotes,
@@ -626,32 +630,64 @@ const AddEditNoteNewModal = ({
                   }}
                 />
 
-                <CustomButton
-                  btnStyle={styles.saveButton}
-                  text={
-                    noteLoading ? (
-                      <ActivityIndicator size="small" color={Colors.blue7} />
-                    ) : (
-                      Strings.SAVE
-                    )
-                  }
-                  onClick={
+                {noteLoading ? (
+                  <View style={styles.saveButton}>
+                    <ActivityIndicator size={'small'} color={Colors.blue7} />
+                  </View>
+                ) : (
+                  <CustomButton
+                    btnStyle={styles.saveButton}
+                    text={Strings.SAVE}
+                    textStyle={styles.buttonText(fontSize)}
+                    onClick={
+                      isWorkflowsAdd && isWorkflows
+                        ? forWorkflowAddNote
+                        : isWorkflows
+                        ? forWorkflowEditNote
+                        : addEditNoteFun
+                    }
+                    imageUrl={require('../../assets/Images/saveLarge.png')}
+                    imageStyle={{
+                      height: 18,
+                      width: 18,
+                      marginLeft: 1,
+                      marginLeft: 3,
+                    }}
+                  />
+                )}
+                {/* 
+                <TouchableOpacity
+                  style={styles.secondbtn}
+                  onPress={
                     isWorkflowsAdd && isWorkflows
                       ? forWorkflowAddNote
                       : isWorkflows
                       ? forWorkflowEditNote
                       : addEditNoteFun
-                  }
-                  textStyle={styles.buttonText(fontSize)}
-                  imageUrl={
-                    !noteLoading && require('../../assets/Images/saveLarge.png')
-                  }
-                  imageStyle={{
-                    height: 18,
-                    width: 18,
-                    marginLeft: 3,
-                  }}
-                />
+                  }>
+                  {!noteLoading ? (
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'save'}
+                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                        style={styles.IconStyle}
+                      />
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALLSEMI,
+                            fontSize,
+                          ),
+                          fontFamily: FontsFamily.SOFIAPRO,
+                          color: Colors.black3,
+                        }}>
+                        {Strings.SAVE}
+                      </Text>
+                    </View>
+                  ) : (
+                    <NoteSaveLoader />
+                  )}
+                </TouchableOpacity> */}
               </View>
             </View>
           </TouchableWithoutFeedback>

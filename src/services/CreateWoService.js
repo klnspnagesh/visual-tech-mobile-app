@@ -1,9 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
 
 import {getUserFromStorageAsync} from './LocalStorage';
-import {
-  TOKEN,
-} from '../utils/constants';
+import {TOKEN} from '../utils/constants';
 
 import {
   insertWorkOrderOfflineDb,
@@ -36,7 +34,8 @@ export const createWorkOrderasync = async (
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
 
-    const requestUrl = Environment.DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
+    const requestUrl =
+      Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
     const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,

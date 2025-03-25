@@ -32,7 +32,7 @@ export const getWorkFlowsAsync = async sono => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder_workflow/workorder/${Math.trunc(sono)}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -56,7 +56,7 @@ export const PostWorkFlowsAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        Environment.DEV_NINEPACK_URL + '/workorder_workflow',
+        Environment.ninePackUrl + '/workorder_workflow',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -81,7 +81,7 @@ export const getSpecificWorkFlowsAsync = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = Environment.DEV_NINEPACK_URL + '/workorder_workflow/workflow';
+    const url = Environment.ninePackUrl + '/workorder_workflow/workflow';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -104,7 +104,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     const requestUrl =
-      Environment.DEV_NINEPACK_URL + '/attachment/AddAttachmentUUID';
+      Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
 
@@ -188,8 +188,7 @@ export const UpdateWorkorderstep = async inpObj => {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      Environment.DEV_NINEPACK_URL +
-      '/workorder_workflow/workorder_step/update';
+      Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
       workorder_step_id: inpObj.workorder_step_id,
@@ -242,7 +241,7 @@ export const UpdateWorkorderstep = async inpObj => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/tag/${tagId}`;
+    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -303,7 +302,7 @@ export const deleteWorkFlowAsync = async (
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
         work_order_workflow_id,
       )}/workorder_id/${Math.trunc(sono)}`;
@@ -467,7 +466,7 @@ export const updateWorkFlowAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.PUT,
-        Environment.DEV_NINEPACK_URL + '/workorder_workflow/update/steps',
+        Environment.ninePackUrl + '/workorder_workflow/update/steps',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -493,8 +492,7 @@ export const getStepsSummary = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url =
-      Environment.DEV_NINEPACK_URL + '/workorder_workflow/stepsSummary';
+    const url = Environment.ninePackUrl + '/workorder_workflow/stepsSummary';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -520,7 +518,7 @@ export const getStepChoiceSummary = async () => {
       Authorization: `Bearer ${token}`,
     };
     const url =
-      Environment.DEV_NINEPACK_URL + '/workorder_workflow/stepsChoiceSummary';
+      Environment.ninePackUrl + '/workorder_workflow/stepsChoiceSummary';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -544,7 +542,7 @@ export const getwoWorkflowSummary = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL + '/workorder_workflow/woWorkflowSummary',
+        Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -567,8 +565,7 @@ export const getwoWorkflowStepSummary = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
-          '/workorder_workflow/woWorkflowStepSummary',
+        Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -588,7 +585,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
     // Create an array of promises using map
     const promises = inpObj?.data.map(async (data, index) => {
       const requestUrl =
-        Environment.DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
+        Environment.ninePackUrl + '/workorder_workflow/addWorkflowUuid';
       const token = await getUserFromStorageAsync(TOKEN);
 
       let obj = {
@@ -666,8 +663,7 @@ export const workflowApiCall = async (
 ) => {
   try {
     const requestUrl =
-      Environment.DEV_NINEPACK_URL +
-      '/workorder_workflow/addWorkflowSumamryUuid';
+      Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
     const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await RNFetchBlob.config({trusty: true})
@@ -1124,8 +1120,7 @@ export const InsertWorkorderstep = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      Environment.DEV_NINEPACK_URL +
-      '/workorder_workflow/AddWoWorkflowStepsUuid';
+      Environment.ninePackUrl + '/workorder_workflow/AddWoWorkflowStepsUuid';
 
     const obj = {
       device_local_db_id: 2,
@@ -1200,7 +1195,7 @@ export const getworkFlowsAttachments = async (
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder_workflow/getAttachmentsByStepID/${Math.trunc(
             sono,
           )}/${Math.trunc(workorder_workflow_id)}/${work_order_step_id}`,
@@ -1226,7 +1221,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder_workflow/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -1252,7 +1247,7 @@ export const getEquipmentLibrary = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        Environment.DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/attachment/library/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -1284,7 +1279,7 @@ export const workflowUpDateStep = async (
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      Environment.DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
+      Environment.ninePackUrl + `/workorder_workflow/upDateStep`;
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: Math.trunc(wostepId),

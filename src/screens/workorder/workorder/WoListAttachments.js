@@ -318,14 +318,12 @@ const WoListAttachments = ({
             return (
               <View key={rowIndex} style={styles.row}>
                 {rowItems.map((it, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => showPdfFun(it)}
-                    onLongPress={() => HandleAttachmentDeleteModal(it)}>
+                  <TouchableOpacity key={index} onPress={() => showPdfFun(it)}>
                     {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           key={it?.id}
                           source={{
@@ -342,7 +340,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.PDF) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/pdfimg.jpg')}
                           style={styles.pdfwordIcon(iconSize)}
@@ -353,7 +352,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/word.png')}
                           style={styles.pdfwordIcon(iconSize)}
@@ -364,7 +364,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/excel.png')}
                           style={styles.excelandText(iconSize)}
@@ -375,7 +376,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/videoimage.png')}
                           style={styles.excelandText(iconSize)}
@@ -386,7 +388,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/audio.png')}
                           style={styles.excelandText(iconSize)}
@@ -397,7 +400,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/Notes.png')}
                           style={styles.excelandText(iconSize)}
