@@ -100,9 +100,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       await SocketDataDeleteFunction(data);
     } else {
       for (const dataBatch of data) {
-        await SocketChangesFunction(dataBatch);
+        const socketData = await SocketChangesFunction(dataBatch);
+        socketData && (await saveFlagForSocketRender({flag: true, data}));
       }
-      await saveFlagForSocketRender({flag: true, data});
     }
 
     // if (data?.operation === 'DELETE') {

@@ -22,9 +22,7 @@ import Strings from '../../../utils/Strings';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
-import {
-  deleteWorkFlowAsync,
-} from '../../../services/WorkFlowService';
+import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
 
 import {
   EquipmentWorkFlows_Values,
@@ -282,7 +280,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     const res = await fetchEquipmentDetails(equipId);
-
+    
     setworkflows(res);
     setworkflowsFilter(res);
     setLoading(false);
@@ -361,7 +359,9 @@ const EquipmentWorkFlows = ({
 
       const result = workflows.map(workflow => {
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => step.required && !checkStepRules({item:step , isConnected:isConnected}),
+          step =>
+            step.required &&
+            !checkStepRules({item: step, isConnected: isConnected}),
         ).map(step => step.name);
 
         return {
@@ -430,9 +430,10 @@ const EquipmentWorkFlows = ({
             value={search}
             width={SearchDimensions.WIDTH}
             height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
+            borderWidth={1}
+            borderColor={Colors.gray4}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
+            borderBottomWidth={3}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
           />

@@ -264,13 +264,14 @@ function formatDate(date) {
   return `${year}-${month}-${day}`;
 }
 
-export async function fetchWoListBasedOnTech(techcode) {
+export async function fetchWoListBasedOnTech(techcode, sponsor) {
   try {
     const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
     const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
     // Determine tech_date based on viewLimit
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate); // Get start & end dates
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -280,9 +281,14 @@ export async function fetchWoListBasedOnTech(techcode) {
            INNER JOIN assignment assi 
            ON wo.work_order_id = assi.work_order_id 
            WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
-           AND assi.technician_code = ? 
+           AND assi.technician_code = ? AND assi.sponsor_id =?
            ORDER BY wo.work_order_id DESC`,
-          [presentDateRange.startDate, presentDateRange.endDate, Tech_Id],
+          [
+            presentDateRange.startDate,
+            presentDateRange.endDate,
+            Tech_Id,
+            loggedInSponsor,
+          ],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
@@ -352,9 +358,9 @@ const getDateRange = tech_date => {
   return {startDate, endDate};
 };
 
-export async function fetchWoList(techcode, date) {
+export async function fetchWoList(techcode, date, sponsor) {
   try {
-    const wolist = await fetchWoListBasedOnTech(techcode, date);
+    const wolist = await fetchWoListBasedOnTech(techcode, date, sponsor);
 
     // Run all work order fetches in parallel
     const workorders = await Promise.all(

@@ -40,6 +40,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -58,6 +59,10 @@ const Notes = ({route, navigation}) => {
   } = route.params;
 
   const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
+    const {
+      getFlagForSocketRender,
+      resetFlagForSocketRender,
+    } = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
@@ -303,22 +308,31 @@ const Notes = ({route, navigation}) => {
     });
   }, [custNo]);
 
+  
   useFocusEffect(
     React.useCallback(() => {
-      if (!serviceOrderNotes.length) {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      if (!serviceOrderNotes?.length) {
         if (custnotes) {
           getcustomerpageNotes();
         } else {
           getdetailspageNotes();
         }
+      } else if (workOrderData) {
+        getdetailspageNotes();
+        setTimeout(() => {
+          resetFlagForSocketRender();
+        }, 2000); 
       }
     }, [
       custnotes,
       getcustomerpageNotes,
       getdetailspageNotes,
       serviceOrderNotes,
+      getFlagForSocketRender,
     ]),
   );
+  
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>

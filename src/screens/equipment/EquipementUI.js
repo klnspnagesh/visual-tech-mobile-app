@@ -318,7 +318,18 @@ const EquipementUI = ({
       setEquipType(equipObject?.name);
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
-      setselectedStatus(Number(equipObject?.active));
+      if (typeof equipObject?.active === 'object') {
+        const val = statusArray?.find(
+          it => it?.status === equipObject?.active?.status,
+        );
+        setselectedStatus(val);
+      } else {
+        Number(equipObject?.active) === 1
+          ? setselectedStatus(statusArray[0])
+          : setselectedStatus(statusArray[1]);
+      }
+
+      // setselectedStatus(Number(equipObject?.active));
     }
   }, [
     data?.equipObj,

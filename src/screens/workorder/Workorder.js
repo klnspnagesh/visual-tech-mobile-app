@@ -173,7 +173,8 @@ const Workorder = ({navigation, route}) => {
         startBackgroundTask(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const Wores = await fetchWoList(techId);
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const Wores = await fetchWoList(techId, loggedInSponsor);
         setWorkOrderList(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -193,21 +194,13 @@ const Workorder = ({navigation, route}) => {
       if (fetchFlag) {
         try {
           const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+          const loggedInSponsor = await getUserFromStorageAsync(
+            Strings.SPONSOR,
+          );
           const res = await getUpdatedWorkOrdersData();
           await insertOrReplaceBulkObjects(res?.data);
-          const Wores = await fetchWoList(TechId);
+          const Wores = await fetchWoList(TechId, loggedInSponsor);
           setWorkOrderList(Wores?.WorkOrderList || []);
-
-//           const EMP_ID = await  getUserFromStorageAsync(Strings.EMPID);
-//           const Woresponce = await fetchDetails(EMP_ID, workOrderData[0]?.work_order_id, workOrderData[0]?.customer_id);
-// console.log(Woresponce, 'Woresponce>>>>>')
-
-// setWorkOrderList(previous => {
-//   // Ensure Woresponce is treated as an array
-//   const responseArray = Array.isArray(Woresponce) ? Woresponce : [Woresponce];
-
-//   return [...previous, ...responseArray];
-// });
         } catch (error) {
           console.error('Error fetching data:', error);
         } finally {
@@ -223,11 +216,12 @@ const Workorder = ({navigation, route}) => {
     setisRefreshing(true);
     try {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       isFirstLoad.current = true;
       const res = await getUpdatedWorkOrdersData();
       await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      const Wores = await fetchWoList(TechId);
+      const Wores = await fetchWoList(TechId, loggedInSponsor);
       setWorkOrderList(Wores?.WorkOrderList);
     } catch (error) {
     } finally {

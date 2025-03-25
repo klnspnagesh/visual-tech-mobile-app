@@ -21,9 +21,14 @@ import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
+      const {
+        getFlagForSocketRender,
+        resetFlagForSocketRender,
+      } = useWebSocket();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -77,6 +82,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
+
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
@@ -95,7 +102,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setTimeout(() => {
       setLoading(false);
     }, 20);
-  }, [woId, custId, dynamicHeader, eqptData]);
+
+    return () => {resetFlagForSocketRender()};
+  }, [woId, custId, dynamicHeader, eqptData, getFlagForSocketRender]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -109,7 +118,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setWorkflowId('');
       setSearch('');
       getWorkOrdersDetails();
-
       return () => {};
     }, [getWorkOrdersDetails]),
   );

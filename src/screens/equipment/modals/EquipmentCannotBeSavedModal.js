@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     // elevation: 5,
   },
   cancelButton: {
-    width: '48%',
+    width: '45%',
     backgroundColor: Colors.white,
     height: 38,
     justifyContent: JustifyContentProps.CONTENTCENTER,

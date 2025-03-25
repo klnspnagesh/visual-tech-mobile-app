@@ -516,7 +516,6 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    let socketFlag = false;
 
     if (Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
@@ -766,26 +765,47 @@ const WorkFlow = ({
 
           setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
-              // Update only the relevant workflow step with matching ID
+              // Update only the relevant workflow steps with matching ID
               const updatedSteps = workflow.Workflows_steps.map(step => {
-                if (
-                  String(step.workorder_step_id) === String(workOrderWorkflowId)
-                ) {
-                  // Remove the specific note from the notes array
-                  const updatedNotes = {
-                    ...step.notes,
-                    workorder_workflow_step_notes:
-                      step.notes?.workorder_workflow_step_notes?.filter(
-                        note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
-                      ) || [],
-                  };
-                  return {...step, notes: updatedNotes};
-                }
-                return step;
+                // Remove the specific note from the step's notes array
+                const updatedNotes = {
+                  ...step.notes,
+                  workorder_workflow_step_notes:
+                    step.notes?.workorder_workflow_step_notes?.filter(
+                      note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                    ) || [],
+                };
+
+                // Remove the specific note from the children array
+                const updatedChildren =
+                  step.children && step.children.length > 0
+                    ? step?.children.map(child => {
+                        const updatedChildNotes = {
+                          ...child.notes,
+                          workorder_workflow_step_notes:
+                            child.notes?.workorder_workflow_step_notes?.filter(
+                              note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                            ) || [],
+                        };
+                        return {
+                          ...child,
+                          notes: updatedChildNotes,
+                        };
+                      })
+                    : step.children; // Keep children unchanged if empty or not present
+
+                return {
+                  ...step,
+                  notes: updatedNotes, // Replace with updated notes
+                  children: updatedChildren, // Replace with updated children
+                };
               });
 
               // Return the updated workflow with the modified steps
-              return {...workflow, Workflows_steps: updatedSteps};
+              return {
+                ...workflow,
+                Workflows_steps: updatedSteps,
+              };
             });
           });
         }
