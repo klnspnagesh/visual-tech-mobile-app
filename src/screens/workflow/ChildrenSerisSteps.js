@@ -267,7 +267,6 @@ const ChildrenSerisSteps = ({
     }
   };
 
-
   React.useEffect(() => {
     setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
     setWorkOrderAttachments(item?.attachment_list);
@@ -2808,11 +2807,13 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
+
                         // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
+                      keyboardType="numeric"
                       placeholderTextColor="#CCCCCC"
                       onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />

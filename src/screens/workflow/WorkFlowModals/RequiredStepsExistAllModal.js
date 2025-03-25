@@ -53,16 +53,15 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             : 'Open Steps Remaining'}
                         </Text>
                       </View>
-                    </View>
-
-                    <View>
-                      <TouchableOpacity onPress={props.props}>
-                        <Image
-                          source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closestepsIcon(iconSize)}
-                        />
-                      </TouchableOpacity>
+                      {/* <View>
+                        <TouchableOpacity onPress={props.props}>
+                          <Image
+                            source={require(Close)}
+                            resizeMode={AttachmentDimensions.RESIZEMODE}
+                            style={CustomerModalStyles.closestepsIcon(iconSize)}
+                          />
+                        </TouchableOpacity>
+                      </View> */}
                     </View>
                   </View>
 
@@ -173,7 +172,8 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
     borderRadius: 6,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     marginBottom: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -186,14 +186,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.G979797,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   confirmSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
     borderRadius: 6,
-    borderColor: Colors.AEAEAE,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     marginBottom: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -206,20 +207,22 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   cancelModalSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    borderBottomWidth: 3,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   concelModal: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -227,8 +230,8 @@ const styles = StyleSheet.create({
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.INBLACK,
   }),
   remainStepsTxt2: fontSize => ({
@@ -241,14 +244,16 @@ const styles = StyleSheet.create({
     height: 30,
     width: (WINDOWWIDTH * 55) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    borderBottomColor: Colors.gray4,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
+    // backgroundColor: Colors.E9EBEC,
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,

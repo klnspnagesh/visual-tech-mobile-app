@@ -22,7 +22,7 @@ export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    padding: 10,
+    paddingHorizontal: 10,
     // alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
@@ -105,7 +105,7 @@ export const CustomerModalStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     position: 'absolute',
-    right: -40,
+    // right: -40,
   }),
   locationIcon: {
     height: 15,

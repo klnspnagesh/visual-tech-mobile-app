@@ -146,17 +146,17 @@ const Login = ({navigation, EsLintIssues}) => {
       await insertWorkFlowlistFn();
       await localdbStepSummary();
       const val = await getUserFromStorageAsync('pin_login');
-      await saveUserInLocalStorageAsync(String(val),Strings.PASSCODE);
+      await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
       if (String(val).length > 0 && val !== null) {
-        SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
+        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
       } else {
         if (!hasPin) {
-          SubNavigation({ to: 'PinLogin', params: username, navigation });
+          SubNavigation({to: 'PinLogin', params: username, navigation});
         } else if (usePasswordLogin && hasPin) {
           clearPin();
-          SubNavigation({ to: 'PinLogin', params: username, navigation });
+          SubNavigation({to: 'PinLogin', params: username, navigation});
         } else {
-          SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
+          SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
         }
       }
       Promise.all([
