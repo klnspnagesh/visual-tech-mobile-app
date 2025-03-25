@@ -97,16 +97,15 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
     // Handle incoming socket data batch (array of records)
 
-      if (typeof data === 'object' && data?.operation === 'DELETE') {
-        await saveFlagForSocketRender({flag: true, data});
-        await SocketDataDeleteFunction(data);
-      } else {
-        for (const dataBatch of data) {
-        await SocketChangesFunction(dataBatch);
-      }
+    if (typeof data === 'object' && data?.operation === 'DELETE') {
       await saveFlagForSocketRender({flag: true, data});
+      await SocketDataDeleteFunction(data);
+    } else {
+      for (const dataBatch of data) {
+        const socketData = await SocketChangesFunction(dataBatch);
+        socketData && (await saveFlagForSocketRender({flag: true, data}));
+      }
     }
-
 
     // if (data?.operation === 'DELETE') {
     //   await SocketDataDeleteFunction(data);
