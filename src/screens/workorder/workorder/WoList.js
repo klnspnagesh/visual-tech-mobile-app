@@ -381,13 +381,7 @@ const WoList = ({item, params, navigation}) => {
                     //   .local()
                     //   .format('h:mm A')
                     //   .replace(':00', '')}
-                    text={moment(
-                      item?.Technician[0]?.scheduled_time,
-                      'HH:mm:ss',
-                    )
-                      .local()
-                      .format('h:mm A')
-                      .replace(':00', '')}
+                    text={moment.utc(item?.Technician[0]?.scheduled_time, "HH:mm:ss.SSSZ").local().format("hh:mm A").replace('0', '')}
                   />
                   <View>
                     <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>

@@ -44,10 +44,10 @@ const WoListAttachments = ({
   const getAttachemetnsList = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
 
-    if ((attachmentList != null && attachmentList?.length > 0) || !network) {
+    if ((attachmentList)) {
       const res = {
         success: true,
-        data: attachmentList?.length > 0 ? attachmentList : [],
+        data: attachmentList,
         reason: '',
       };
       setwolistImages(res);

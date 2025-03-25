@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -89,6 +89,8 @@ import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useWorkflowContext, WorkflowProvider } from './WorkflowContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
@@ -116,6 +118,7 @@ const WorkFlow = ({
     getFlagForTabRender,
     resetFlagForTabRender,
   } = useTabData();
+  console.log(route,"nane999t")
 
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
@@ -190,6 +193,14 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
+  const scrollRef = useRef(null);
+  const itemRefs = useRef({}); // Store references for each workflow step
+  const inputRefs = useRef({});
+  const { lastItemId, setLastItemId } = useWorkflowContext();
+  console.log('lastItemId', refreshing);
+
+
+
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1204,8 +1215,46 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
   };
+
+
+  useEffect(() => {
+    if (lastItemId  && itemRefs.current[lastItemId]) {
+      setTimeout(() =>{
+          scrollToItem(lastItemId);
+        }, 500);
+    }
+  }, [initialLoading]);
+
+  console.log(lastItemId, "vhyguhjbcgvuhjbcgyh9087654")
+
+
+
+  const scrollToItem = (itemId) => {
+    console.log(itemId, itemRefs.current[itemId], "tfyuhgcfyuhgfyguhvfyg999t");
+  
+    if (itemRefs.current[itemId]) {
+      itemRefs.current[itemId].measureLayout(
+        scrollRef.current,
+        (x, y) => {
+          scrollRef.current.scrollTo({ y, animated: true });
+  
+          // Focus the TextInput after scrolling
+          setTimeout(() => {
+            if (inputRefs.current[itemId]) {
+              inputRefs.current[itemId].focus();
+            }
+          }, 300); // Delay to ensure scroll finishes before focus
+        }
+      );
+    }
+  };
+  
+
   return (
+   
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ScrollView
+      ref={scrollRef}
       style={WorkFlowStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -1448,7 +1497,8 @@ const WorkFlow = ({
 
                             return (
                               <View
-                                key={item?.name}
+                                key={item?.workorder_step_id}
+                                ref={(el) => (itemRefs.current[item?.workorder_step_id] = el)}
                                 style={{
                                   paddingHorizontal: 5,
                                   width: '100%',
@@ -1508,6 +1558,8 @@ const WorkFlow = ({
                                     updateSoftCheck={value =>
                                       updateSoftCheck(index, value)
                                     }
+                                    scrollToItem={scrollToItem}
+                                    inputRefs={inputRefs}
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
@@ -1731,6 +1783,7 @@ const WorkFlow = ({
         </View>
       )}
     </ScrollView>
+    </GestureHandlerRootView>
   );
 };
 

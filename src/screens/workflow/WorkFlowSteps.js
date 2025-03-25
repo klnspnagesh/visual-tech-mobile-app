@@ -106,6 +106,8 @@ import PENCIL from '../../assets/Images/pencil_filled_add.png';
 import EDIT_ICON from '../../assets/Images/EditIcon.png';
 import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
+import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
+import { useWorkflowContext } from './WorkflowContext';
 
 let debounceTimer;
 
@@ -131,6 +133,8 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
+  scrollToItem,
+  inputRefs,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -243,6 +247,9 @@ const WorkFlowSteps = ({
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+   const { lastItemId, setLastItemId } = useWorkflowContext();
+
+   console.log(lastItemId,"fyghjgvcgtfyuhgvfyuhgvfyguhgtdygh999999");
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -2117,11 +2124,18 @@ const WorkFlowSteps = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+  console.log('item999tttt', item);
   return (
-    <View
-      key={item.name}
+    <TouchableWithoutFeedback
+      onPress={() => {
+        setLastItemId(null);
+        scrollToItem(item?.workorder_step_id);
+        setLastItemId(item?.workorder_step_id);
+
+      }}
+      key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
-      <View key={item.name}>
+      <View key={item.workorder_step_id}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
           <View
             style={
@@ -3399,6 +3413,9 @@ const WorkFlowSteps = ({
                       style={WorkFlowStyles.txtInptStyle3(
                         item?.numeric_type === 'Text Field',
                       )}
+                       onFocus={() => {
+                         scrollToItem(item?.workorder_step_id);
+                       }}
                       editable={true}
                       onChangeText={Inpttext => {
                         handleTextChange(
@@ -3409,7 +3426,8 @@ const WorkFlowSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        // debouncedAddInputFunction(item, Inpttext, '');
+                        debouncedAddInputFunction(item, Inpttext, '');
+                        setLastItemId(item?.workorder_step_id);
                       }}
                       value={
                         item?.content_note !==
@@ -3419,7 +3437,8 @@ const WorkFlowSteps = ({
                       }
                       placeholder={'Enter value'}
                       placeholderTextColor="#CCCCCC"
-                      onBlur={() => debouncedAddInputFunction(item, text, '')}
+                      ref={(ref) => (inputRefs.current[item?.workorder_step_id] = ref)}
+                      // onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||
@@ -5536,7 +5555,7 @@ const WorkFlowSteps = ({
         handleNoteModal={() => setNoteModalVisible(false)} // Close modal
         editNoteForStepSoftReload={editNoteForStepSoftReload}
       />
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 

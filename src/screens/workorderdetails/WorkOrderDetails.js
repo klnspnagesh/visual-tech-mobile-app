@@ -158,6 +158,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedItem,
     setSelectedItem,
   } = useTabData();
+
+  console.log(woScheduledDate,"hvgctfyuhjvgyuhijkn098765")
+
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
@@ -353,6 +356,8 @@ const WorkOrderDetails = ({route, navigation}) => {
       });
     });
   };
+
+  
 
   const handleNewTagPush = async tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
@@ -898,10 +903,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         .format('h:mm A')
                         .replace(':00', '')} */}
 
-                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                      {/* {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
-                        .replace(':00', '')}
+                        .replace(':00', '')} */}
+
+{moment.utc(woScheduledDate?.scheduled_time, "HH:mm:ss.SSSZ").local().format(" hh:mm A").replace('0', '')}
                     </Text>
                   </View>
                 </View>

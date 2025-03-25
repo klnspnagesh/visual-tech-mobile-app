@@ -94,8 +94,8 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
-          // 'SELECT * FROM assignment',
-          'SELECT * FROM work_order_equipment',
+          'SELECT * FROM assignment',
+          // 'SELECT * FROM work_order_equipment',
           [],
           (_, {rows}) => {
             const data = rows.raw();

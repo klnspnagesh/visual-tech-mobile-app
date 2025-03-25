@@ -166,6 +166,7 @@ export const CreateDuplicateAsyn = async data => {
 
 export const insertWorkoredrDataDuplicate = async (data) => {
   console.log(data,"insertWorkoredrDataDuplicate999t")
+  const utcTime = new Date().toISOString()
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -224,7 +225,7 @@ export const insertWorkoredrDataDuplicate = async (data) => {
           data.extra_field_28,
           data.extra_field_29,
           data.extra_field_30,
-          data.created_date,
+          utcTime,
           data.created_by,
           data.modified_by || 0,
           data.modified_date,

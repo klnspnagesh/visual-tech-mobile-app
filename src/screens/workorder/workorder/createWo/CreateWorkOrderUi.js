@@ -556,6 +556,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleAddFieldDateModal();
     setgetAddFields(updatedFields);
   };
+  
 
   const getAdditionalFields = React.useCallback(async () => {
     setLoading(true);
@@ -619,12 +620,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 //   'HH:mm:ssZ',
                 // );
 
+                console.log(workOrderDetails,"kjhgcfxdty7uhjfyuhgcdtfyghvgtfyh999t")
+
                 const parsedTime = moment(
                   workOrderDetails.scheduled_time,
                   'HH:mm:ss',
                 );
+
+                console.log(parsedTime,"parsedTime999t")
                 // Format the parsed time to 'hh:mm'
-                const formattedTime = parsedTime.format('hh:mm a');
+                const formattedTime = moment.utc(workOrderDetails.scheduled_time, "HH:mm:ss.SSSZ").local().format(" HH:mm A").replace('0', '');
+
+                console.log(formattedTime,"formatwede999t")
 
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
