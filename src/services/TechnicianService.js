@@ -15,14 +15,17 @@ export const getTechnicianAync = async () => {
   try {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
-      const response = await fetch(Environment.DEV_NINEPACK_URL + '/technician/list', {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+      const response = await fetch(
+        Environment.ninePackUrl + '/technician/list',
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
         },
-      });
+      );
       if (!response.ok) {
         throw new Error('Failed to fetch contacts');
       }

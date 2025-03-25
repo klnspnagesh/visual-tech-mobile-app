@@ -1409,7 +1409,7 @@ const WorkFlowSteps = ({
   React.useEffect(() => {
     setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
     setWorkOrderAttachments(item?.attachment_list);
-  }, [item?.notes?.workorder_workflow_step_notes]);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
 
   function getShorterForm(inputField, unit) {
     if (

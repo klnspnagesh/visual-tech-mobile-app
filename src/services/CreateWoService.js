@@ -43,8 +43,9 @@ export const createWorkOrderasync = async (
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
 
-    const requestUrl = Environment.DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
- 
+    const requestUrl =
+      Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
+
     await insertTransactionFun(
       'work_order',
       route.params.type === 'Add' ? 'Add' : 'Edit',

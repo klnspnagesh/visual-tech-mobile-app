@@ -53,7 +53,9 @@ export const postTagsAsync = async (inputObj, uuid) => {
 
     await addTransactionInUUID(inputObj, uuid);
 
-    const requestUrl = Environment.DEV_NINEPACK_URL + '/tag/addTagUuid';
+    const requestUrl = Environment.ninePackUrl + '/tag/addTagUuid';
+
+
     await insertTransactionFun(
       'tags',
       'Add',

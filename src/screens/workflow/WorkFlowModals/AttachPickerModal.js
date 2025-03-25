@@ -1,11 +1,5 @@
 import React, {useEffect} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import {
@@ -90,8 +84,7 @@ const AttachPickerModal = ({
         default:
           break;
       }
-    } catch (err) {
-    }
+    } catch (err) {}
   };
   const closeModal = () => {
     if (selectedDocument) {
@@ -162,7 +155,9 @@ const AttachPickerModal = ({
           ? selectedStep.workorder_step_id
           : selectedStep?.equipmentId
           ? selectedStep.equipmentId
-          : reference_id,
+          : sono
+          ? sono
+          : wonum,
         reference_type:
           wonum !== undefined && sono === undefined
             ? reference_type

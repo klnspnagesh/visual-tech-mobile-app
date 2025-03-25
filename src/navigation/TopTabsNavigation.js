@@ -219,104 +219,100 @@ const TopTabsNavigation = ({route, navigation}) => {
   };
 
   return (
-    <WebSocketProvider>
-      <SafeAreaView style={styles.MainView}>
-        <DynamicHeader
-          title={_title}
-          route={params}
-          navigation={navigation}
-          reload={''}
-          jobStatus={jobStatus}
-          handleWoStatusFun={WoStatusFun}
-          isFocused={isFocused}
+    <SafeAreaView style={styles.MainView}>
+      <DynamicHeader
+        title={_title}
+        route={params}
+        navigation={navigation}
+        reload={''}
+        jobStatus={jobStatus}
+        handleWoStatusFun={WoStatusFun}
+        isFocused={isFocused}
+      />
+      <Tab.Navigator
+        lazy={true}
+        unmountOnBlur={true}
+        screenOptions={{
+          useNativeDriver: true,
+          tabBarLabelStyle: {
+            textTransform: Strings.NONE,
+            fontFamily: FontsFamily.SOFIAPROBOLD,
+            letterSpacing: LettersSpacing.NORMAL,
+            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+            height: 40,
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 33) / 100
+                : (WINDOWWIDTH * 33) / 100,
+          },
+          tabBarScrollEnabled: true,
+          tabBarItemStyle: {
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 33) / 100
+                : (WINDOWWIDTH * 33) / 100,
+
+            flexDirection: FlexProps.DIRECTIONROW,
+            height: 30,
+            justifyContent: 'center',
+            alignItems: 'center',
+          },
+          tabBarIndicatorStyle: {
+            backgroundColor: Colors.LibText,
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 33) / 100
+                : (WINDOWWIDTH * 33) / 100,
+            justifyContent: JustifyContentProps.CONTENTCENTER,
+            alignItems: 'center',
+          },
+          tabBarStyle: {
+            elevation: 0,
+            shadowOpacity: 0,
+            flexDirection: 'row',
+            justifyContent: alignProps.SPACEBETWEEN,
+            width:
+              orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+            alignSelf: 'center',
+          },
+          tabBarIconStyle: {
+            height: 40,
+          },
+        }}>
+        <Tab.Screen
+          name={Strings.DETAILS}
+          component={WorkdetailsComponent}
+          options={{
+            headerShown: false,
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
+          }}
+          listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
-        <Tab.Navigator
-          lazy={true}
-          unmountOnBlur={true}
-          screenOptions={{
-            useNativeDriver: true,
-            tabBarLabelStyle: {
-              textTransform: Strings.NONE,
-              fontFamily: FontsFamily.SOFIAPROBOLD,
-              letterSpacing: LettersSpacing.NORMAL,
-              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-              height: 40,
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 33) / 100
-                  : (WINDOWWIDTH * 33) / 100,
-            },
-            tabBarScrollEnabled: true,
-            tabBarItemStyle: {
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 33) / 100
-                  : (WINDOWWIDTH * 33) / 100,
 
-              flexDirection: FlexProps.DIRECTIONROW,
-              height: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
-            },
-            tabBarIndicatorStyle: {
-              backgroundColor: Colors.LibText,
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? (WINDOWHEIGHT * 33) / 100
-                  : (WINDOWWIDTH * 33) / 100,
-              justifyContent: JustifyContentProps.CONTENTCENTER,
-              alignItems: 'center',
-            },
-            tabBarStyle: {
-              elevation: 0,
-              shadowOpacity: 0,
-              flexDirection: 'row',
-              justifyContent: alignProps.SPACEBETWEEN,
-              width:
-                orientation === Varaitions.LANDSCAPE
-                  ? WINDOWHEIGHT
-                  : WINDOWWIDTH,
-              alignSelf: 'center',
-            },
-            tabBarIconStyle: {
-              height: 40,
-            },
-          }}>
-          <Tab.Screen
-            name={Strings.DETAILS}
-            component={WorkdetailsComponent}
-            options={{
-              headerShown: false,
-              tabBarLabel: ({focused}) =>
-                handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
-            }}
-            listeners={() => setTitle(WORK_ORDER_DETAILS)}
-          />
+        <Tab.Screen
+          name={Strings.WORKFLOW}
+          component={WorkFlowCompoenent}
+          options={{
+            headerShown: false,
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, WORK_FLOW, fontSize),
+          }}
+          listeners={() => setTitle(WORKFLOWS)}
+        />
 
-          <Tab.Screen
-            name={Strings.WORKFLOW}
-            component={WorkFlowCompoenent}
-            options={{
-              headerShown: false,
-              tabBarLabel: ({focused}) =>
-                handleLabel(focused, WORK_FLOW, fontSize),
-            }}
-            listeners={() => setTitle(WORKFLOWS)}
-          />
-
-          <Tab.Screen
-            name={Strings.MEDIACENTER2}
-            component={LibraryComponent}
-            options={{
-              headerShown: false,
-              tabBarLabel: ({focused}) =>
-                handleLabel(focused, MEDIA_CENTER, fontSize),
-            }}
-            listeners={() => setTitle(MEDIA_CENTER)}
-          />
-        </Tab.Navigator>
-      </SafeAreaView>
-    </WebSocketProvider>
+        <Tab.Screen
+          name={Strings.MEDIACENTER2}
+          component={LibraryComponent}
+          options={{
+            headerShown: false,
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, MEDIA_CENTER, fontSize),
+          }}
+          listeners={() => setTitle(MEDIA_CENTER)}
+        />
+      </Tab.Navigator>
+    </SafeAreaView>
   );
 };
 

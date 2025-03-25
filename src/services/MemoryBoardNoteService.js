@@ -1,11 +1,6 @@
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from './LocalStorage';
-import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
-  TOKEN,
-} from '../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
@@ -22,7 +17,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
 
   try {
     let response = {};
-    const requestUrl = Environment.DEV_NINEPACK_URL + `/customer/recent/view`;
+    const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
     await addTransactionInUUID('', uuidNo);
 
     await insertTransactionFun(
@@ -171,7 +166,7 @@ export const deleteMemoryBoardNoteAsync = async (
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-    Environment.DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/customer/delete/recent/view/${recViewId}?workorder=${woId}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,

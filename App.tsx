@@ -5,7 +5,7 @@ import {FontSizeProvider} from './src/components/FontSizeContext';
 import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
 import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
-
+import {WebSocketProvider} from './src/screens/WebSocket/WebSocketContext';
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -15,7 +15,9 @@ export default function App() {
       <WorkOrderProvider>
          <WorkflowProvider>
         <TabDataProvider>
-          <Navigation />
+          <WebSocketProvider>
+            <Navigation />
+          </WebSocketProvider>
         </TabDataProvider>
         </WorkflowProvider>
       </WorkOrderProvider>
