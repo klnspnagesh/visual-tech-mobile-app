@@ -574,7 +574,6 @@ const WorkFlow = ({
                   }
                   return step;
                 };
-
                 // Update the Workflows_steps array
                 const updatedSteps = workflow.Workflows_steps.map(step => {
                   // Update the step itself
@@ -603,7 +602,6 @@ const WorkFlow = ({
             const workOrderWorkflowId =
               workOrderData[0]?.objects[0]?.work_order_workflow_step_id;
             const newNotes = workOrderData[0]?.objects[0];
-
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 const updatedSteps = workflow.Workflows_steps.map(step => {
@@ -633,7 +631,6 @@ const WorkFlow = ({
                     step.children && step.children.length > 0
                       ? step.children.map(child => updateStep(child))
                       : step.children; // Keep it unchanged if no children
-
                   return {
                     ...updatedStep,
                     children: updatedChildren, // Replace with updated children
@@ -693,7 +690,6 @@ const WorkFlow = ({
               newNotes.reference_id,
               newNotes.filename,
             );
-
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 // Helper function to update attachment_list
@@ -712,24 +708,20 @@ const WorkFlow = ({
                   }
                   return step;
                 };
-
                 // Update the Workflows_steps array
                 const updatedSteps = workflow.Workflows_steps.map(step => {
                   // Update the step itself
                   const updatedStep = updateAttachmentList(step);
-
                   // Update the children array (if present)
                   const updatedChildren =
                     step.children && step.children.length > 0
                       ? step.children.map(child => updateAttachmentList(child))
                       : step.children; // Keep children unchanged if empty or not present
-
                   return {
                     ...updatedStep,
                     children: updatedChildren, // Replace with updated children
                   };
                 });
-
                 // Return the updated workflow with modified Workflows_steps
                 return {
                   ...workflow,
@@ -738,7 +730,6 @@ const WorkFlow = ({
               });
             });
           }
-
         }
         resetFlagForSocketRender();
       }
@@ -813,7 +804,7 @@ const WorkFlow = ({
         }
       }
       resetFlagForSocketRender();
-    }
+    } 
 
     if (workflows?.length === 0 || parsedTabFlag) {
       if (workflows?.length === 0) {
