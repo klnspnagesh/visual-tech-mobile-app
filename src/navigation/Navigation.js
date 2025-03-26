@@ -38,6 +38,7 @@ import {
   CUSTOMERCONTACTS,
   RESET_PASSWORD,
   ENTERPASSCODE,
+  PDFCOMVIEW,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -78,9 +79,7 @@ import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerCo
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
-import PdfComView from '../../PdfComView';
-import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
-import {WorkOrderProvider} from '../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import PdfComView from '../services/PdfComView';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -434,7 +433,7 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
-      name={'PdfComView'}
+      name={PDFCOMVIEW}
       component={PdfComView}
       options={{
         headerShown: false,

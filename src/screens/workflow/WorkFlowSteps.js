@@ -41,6 +41,7 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
+  PDFCOMVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -1741,7 +1742,7 @@ const WorkFlowSteps = ({
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
 
       SubNavigation({
-        to: 'PdfComView',
+        to: PDFCOMVIEW,
         navigation: navigation,
         params: {
           filePath: filePath,
@@ -1750,6 +1751,8 @@ const WorkFlowSteps = ({
           workorder_workflow: woworkflowId,
           workflow_id: workFlowId,
           item: item,
+          areAllCompeted,
+          updateSoftCheck
         },
       });
       // Open the updated PDF with the "Open with" dialog
