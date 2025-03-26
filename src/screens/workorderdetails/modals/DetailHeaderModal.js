@@ -267,7 +267,6 @@ const DetailHeaderModal = ({
       inpObj.reference_id,
       inpObj.filename,
     );
-    console.log(ifFileExists, 'aslkdjfweiofu');
     if (ifFileExists) {
       Alert.alert('File Already Exsits!');
       return;

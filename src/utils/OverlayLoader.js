@@ -16,6 +16,7 @@ const OverlayLoader = ({visible}) => {
   return (
     <Modal
       transparent={true}
+      supportedOrientations={['portrait', 'landscape']}
       animationType="none"
       visible={visible}
       onRequestClose={() => {}}>

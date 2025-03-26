@@ -103,8 +103,7 @@ const AIModal = ({
 
         setLabel(newLabels);
         setValue(newValues);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
 
     fetchData();
@@ -140,8 +139,7 @@ const AIModal = ({
             setResponseLabel(prevLabels => [...prevLabels, label[aux]]);
             setResponseValue(prevValues => [...prevValues, selectedOption]);
           }
-        } catch (err) {
-        }
+        } catch (err) {}
       };
 
       fetchNewData();
@@ -255,6 +253,7 @@ const AIModal = ({
       </View>
       <Modal
         transparent={true}
+        supportedOrientations={['portrait', 'landscape']}
         visible={showError}
         animationType="slide"
         // onRequestClose={handleClose}

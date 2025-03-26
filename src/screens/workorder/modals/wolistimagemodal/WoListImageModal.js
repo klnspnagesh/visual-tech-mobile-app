@@ -330,6 +330,7 @@ export const WoListImageModal = ({
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
+      supportedOrientations={['portrait', 'landscape']}
       visible={handleImage}>
       <View
         style={{

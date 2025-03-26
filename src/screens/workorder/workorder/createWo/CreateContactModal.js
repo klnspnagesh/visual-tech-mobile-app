@@ -537,6 +537,7 @@ const CreateContactModal = ({
       <Modal
         animationType="fade"
         transparent={true}
+        supportedOrientations={['portrait', 'landscape']}
         propagateSwipe={true}
         visible={handleModal}>
         <KeyboardAvoidingView
@@ -798,6 +799,7 @@ const CreateContactModal = ({
         <Modal
           animationType="fade"
           transparent={true}
+          supportedOrientations={['portrait', 'landscape']}
           propagateSwipe={true}
           visible={handleModal}>
           <TouchableOpacity

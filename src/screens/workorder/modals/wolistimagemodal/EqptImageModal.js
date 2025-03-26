@@ -129,6 +129,7 @@ export const EqptImageModal = ({
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
+      supportedOrientations={['portrait', 'landscape']}
       // propagateSwipe={true}
       visible={handleImage}>
       <View

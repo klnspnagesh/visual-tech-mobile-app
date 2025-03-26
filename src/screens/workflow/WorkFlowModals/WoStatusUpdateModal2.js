@@ -75,47 +75,54 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    const updatedStatus = allStatus.find(it => it.status === newstatus);
+    console.log(newstatus, 'handleStatusChange');
+    try {
+      const updatedStatus = allStatus.find(it => it.status === newstatus);
 
-    if (updatedStatus) {
-      setSelectedStatus(updatedStatus.status);
-      setPrvStatus(updatedStatus.status);
-    } else {
-    }
-    let res = null;
+      if (updatedStatus) {
+        setSelectedStatus(updatedStatus.status);
+        setPrvStatus(updatedStatus.status);
+      }
 
-    if (action) {
-      setLoading(true);
-      if (newstatus === 'COMPL' || newstatus === 'Completed') {
-        handleModal(!modalVisible);
-        setLoading(false);
-        handleCloseModal();
-        EventRegister.emit(
-          'EventListener for work order status change',
-          newstatus,
-        );
-      } else if (newstatus !== 'COMPL' || newstatus !== 'Completed') {
-        if (internetConnection) {
-          await updateOfflineStatus(params?.sono, newstatus);
-          res = {
-            success: true,
-            data: {wrk_ord_nbr: params?.sono, status: newstatus},
-            reason: '',
-          };
-        } else {
-          res = await wostatusasync(params?.sono, newstatus);
-          updateOfflineStatus(params?.sono, newstatus);
-        }
+      let res = null;
 
-        if (res?.success) {
-          setPrvS(res?.data?.status);
-          handleWoStatusFun(res);
-          saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-          saveUserInLocalStorageAsync(newstatus, 'PrevS');
-          handleModal();
+      if (action) {
+        setLoading(true);
+
+        if (newstatus === 'COMPL' || newstatus === 'Completed') {
+          handleModal(!modalVisible);
           setLoading(false);
+          handleCloseModal();
+          EventRegister.emit(
+            'EventListener for work order status change',
+            newstatus,
+          );
+        } else {
+          if (internetConnection) {
+            await updateOfflineStatus(params?.sono, newstatus);
+            res = {
+              success: true,
+              data: {wrk_ord_nbr: params?.sono, status: newstatus},
+              reason: '',
+            };
+          } else {
+            res = await wostatusasync(params?.sono, newstatus);
+            updateOfflineStatus(params?.sono, newstatus);
+          }
+
+          if (res?.success) {
+            setPrvS(res?.data?.status);
+            handleWoStatusFun(res);
+            saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+            saveUserInLocalStorageAsync(newstatus, 'PrevS');
+            handleModal();
+          }
         }
       }
+    } catch (error) {
+      console.error('Error in handleStatusChange:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -139,7 +146,6 @@ const WoStatusUpdateModal2 = ({
         const sortedData = data?.sort((a, b) =>
           a?.status?.localeCompare(b?.status),
         );
- 
 
         setallStatus(sortedData);
       } catch (err) {}

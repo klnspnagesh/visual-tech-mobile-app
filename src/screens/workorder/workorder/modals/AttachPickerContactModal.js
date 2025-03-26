@@ -1,11 +1,5 @@
 import React, {useEffect} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -60,8 +54,7 @@ const AttachPickerContactModal = ({
         default:
           break;
       }
-    } catch (err) {
-    }
+    } catch (err) {}
   };
   const closeModal = () => {
     if (selectedDocument) {
@@ -148,6 +141,7 @@ const AttachPickerContactModal = ({
     <View>
       <Modal
         visible={handleAttachPickerCloseModal}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity
