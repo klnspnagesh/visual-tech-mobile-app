@@ -107,6 +107,7 @@ import PENCIL from '../../assets/Images/pencil_filled_add.png';
 import EDIT_ICON from '../../assets/Images/EditIcon.png';
 import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 let debounceTimer;
 
@@ -314,33 +315,42 @@ const WorkFlowSteps = ({
         id: uuidNo,
         isConnected: internetConnection,
       };
-
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
         inpObj.filename,
-        data.base64Compressed,
       );
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        return;
+      } else {
+        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+          'original_' + inpObj.filename,
+          inpObj.content,
+        );
+        const localfileattachmentscompressed =
+          await storeLocalDeviceAttachments(
+            inpObj.filename,
+            data.base64Compressed,
+          );
 
-      let attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-      };
+        let attachmentData = {
+          ...inpObj,
+          thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+          'thumbnail-name': inpObj.filename,
+          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          attachment_name: inpObj.filename,
+          file_path: localfileattachmentscompressed,
+          original_file_path: localfileattachmentsoriginal,
+        };
 
-      handlenoteImageFun(
-        attachmentData,
-        item,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
+        handlenoteImageFun(
+          attachmentData,
+          item,
+          localfileattachmentscompressed,
+          localfileattachmentsoriginal,
+          conpanyId,
+        );
+      }
     } catch (error) {}
   };
 

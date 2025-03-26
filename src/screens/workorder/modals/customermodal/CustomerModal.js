@@ -77,12 +77,17 @@ const CustomerModal = ({
               <View style={CustomerModalStyles.viewAlign2}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
                   <View
-                    style={[CustomerModalStyles.fisrtView, {marginLeft: 15}]}>
-                    <Image
-                      source={require(CustomerImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={CustomerModalStyles.custImage(iconSize)}
-                    />
+                    style={[
+                      CustomerModalStyles.fisrtView(orientation),
+                      {marginLeft: 15},
+                    ]}>
+                    <View>
+                      <Image
+                        source={require(CustomerImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.custImage(iconSize)}
+                      />
+                    </View>
                     <CustomText
                       txtStyle={CustomerModalStyles.ImageGallerytxt(
                         fontSize,

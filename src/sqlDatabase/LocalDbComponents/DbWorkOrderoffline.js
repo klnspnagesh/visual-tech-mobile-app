@@ -9,63 +9,73 @@ import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 
-function fetchWorkOrders(workorder) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM work_order WHERE work_order_id=?',
-          [workorder],
-          async (_, res) => {
-            const woDetails = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              woDetails.push(res.rows.item(i));
-            }
+async function fetchWorkOrders(workorder) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM work_order WHERE work_order_id=? AND sponsor_id=?',
+            [workorder, loggedInSponsor],
+            async (_, res) => {
+              const woDetails = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                woDetails.push(res.rows.item(i));
+              }
 
-            resolve(woDetails);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+              resolve(woDetails);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
 
-function fetchCustomerDetails(customerId) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM customer WHERE customer_id=?',
-          [customerId],
-          async (_, res) => {
-            const customers = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              customers.push(res.rows.item(i));
-            }
-            resolve(customers[0]);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+async function fetchCustomerDetails(customerId) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM customer WHERE customer_id=? AND sponsor_id=?',
+            [customerId, loggedInSponsor],
+            async (_, res) => {
+              const customers = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                customers.push(res.rows.item(i));
+              }
+              resolve(customers[0]);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
 
 function fetchDetailsPageNotes(workorder) {
@@ -81,7 +91,7 @@ function fetchDetailsPageNotes(workorder) {
               detailsPageNotes.push(res.rows.item(i));
             }
 
-            resolve(detailsPageNotes); // Resolve with the array of notes
+            resolve(detailsPageNotes);
           },
           (_, error) => {
             reject(error);
@@ -95,123 +105,175 @@ function fetchDetailsPageNotes(workorder) {
   });
 }
 
-function fetchTagDetails(workorderId) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM tag WHERE reference_type = 100 and reference_id=?',
-          [workorderId],
-          async (_, res) => {
-            const tags = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              tags.push(res.rows.item(i));
-            }
-            resolve(tags);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+async function fetchTagDetails(workorderId) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
+            [workorderId, loggedInSponsor],
+            async (_, res) => {
+              const tags = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                tags.push(res.rows.item(i));
+              }
+              resolve(tags);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
 
-function fetchTechnicians(_techId, workorder) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM assignment where work_order_id=?',
-          [workorder],
-          async (_, res) => {
-            const techs = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              techs.push(res.rows.item(i));
-            }
-            resolve(techs);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+async function fetchTechnicians(_techId, workorder) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=?',
+            [workorder, loggedInSponsor],
+            async (_, res) => {
+              const techs = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                techs.push(res.rows.item(i));
+              }
+              resolve(techs);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
 
-export function fetchEquipmentDetails(workorderId) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM work_order_equipment woEquip inner join equipment equip on woEquip.equipment_id =equip.equipment_id Where woEquip.work_order_id=?',
-          [workorderId],
-          async (_, res) => {
-            const equipments = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              equipments.push(res.rows.item(i));
-            }
+// export function fetchEquipmentDetails(workorderId) {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(
+//       tx => {
+//         tx.executeSql(
+//           'SELECT * FROM work_order_equipment woEquip inner join equipment equip on woEquip.equipment_id =equip.equipment_id Where woEquip.work_order_id=?',
+//           [workorderId],
+//           async (_, res) => {
+//             const equipments = [];
+//             for (let i = 0; i < res.rows.length; i++) {
+//               equipments.push(res.rows.item(i));
+//             }
 
-            resolve(equipments);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+//             resolve(equipments);
+//           },
+//           (_, error) => {
+//             reject(error);
+//           },
+//         );
+//       },
+//       error => {
+//         reject(error);
+//       },
+//       () => {
+//         // Transaction completed successfully if needed
+//       },
+//     );
+//   });
+// }
+
+export async function fetchEquipmentDetails(workorderId) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `SELECT * FROM work_order_equipment woEquip
+            INNER JOIN equipment equip ON woEquip.equipment_id = equip.equipment_id
+            WHERE woEquip.work_order_id=? AND woEquip.sponsor_id=? `,
+            [workorderId, loggedInSponsor],
+            async (_, res) => {
+              const equipments = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                equipments.push(res.rows.item(i));
+              }
+              resolve(equipments);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
 
-function fetchWorkOrderWorkflowDetails(workorderId) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM work_order_workflow WHERE work_order_id=?',
-          [workorderId],
-          async (_, res) => {
-            const woWorkflowResponse = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              woWorkflowResponse.push(res.rows.item(i));
-            }
+async function fetchWorkOrderWorkflowDetails(workorderId) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM work_order_workflow WHERE work_order_id=? AND sponsor_id=?',
+            [workorderId, loggedInSponsor],
+            async (_, res) => {
+              const woWorkflowResponse = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                woWorkflowResponse.push(res.rows.item(i));
+              }
 
-            resolve(woWorkflowResponse);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+              resolve(woWorkflowResponse);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    throw error;
+  }
 }
+
 export const getwoAttachmentDetails = async work_order_id => {
   return new Promise((resolve, reject) => {
     try {
@@ -421,26 +483,31 @@ export const getadditionalFields = (wono, additionalFields) => {
   });
 };
 
-const customerContactDetail = contactId => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM contact where contact_id=?',
-        [contactId],
-        (_, {rows}) => {
-          const data = [];
-          for (let i = 0; i < rows.length; i++) {
-            data.push(rows.item(i));
-          }
+const customerContactDetail = async contactId => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM contact WHERE contact_id=? AND sponsor_id=?',
+          [contactId, loggedInSponsor],
+          (_, {rows}) => {
+            const data = [];
+            for (let i = 0; i < rows.length; i++) {
+              data.push(rows.item(i));
+            }
 
-          resolve(data);
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
     });
-  });
+  } catch (error) {
+    throw error;
+  }
 };
 
 export async function fetchDetails(_techcode, workorder, customer) {
@@ -455,12 +522,12 @@ export async function fetchDetails(_techcode, workorder, customer) {
       attachmentsResponse,
       resAddFields,
     ] = await Promise.all([
-      fetchWorkOrders(workorder),
-      fetchCustomerDetails(customer),
-      fetchTagDetails(workorder),
+      fetchWorkOrders(workorder), //done
+      fetchCustomerDetails(customer), //done
+      fetchTagDetails(workorder), //done
       fetchEquipmentDetails(workorder),
       fetchDetailsPageNotes(workorder),
-      fetchWorkOrderWorkflowDetails(workorder),
+      fetchWorkOrderWorkflowDetails(workorder), //done
       getwoAttachmentDetails(workorder),
       getWoAdditionalFieldsAync(workorder),
     ]);

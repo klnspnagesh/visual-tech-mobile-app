@@ -8,6 +8,7 @@ import {
   Image,
   Text,
   FlatList,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -37,6 +38,7 @@ import DocumentPicker from 'react-native-document-picker';
 import CameraModal from '../../workflow/CameraModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -57,7 +59,6 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       return;
     }
 
-
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -74,24 +75,32 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       reference_type: notesTagsTypes.work_order_step,
       uuid: '',
     };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
       inpObj.filename,
-      data.base64Compressed,
     );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
+    }
   };
 
   const takePicture = async function (camera) {
@@ -139,8 +148,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     }
   };
 
-  const handleSave = selectedItem => {
-  };
+  const handleSave = selectedItem => {};
   const renderItem = ({item}) => {
     const isSelected = selectedItem && selectedItem.uri === item.uri;
 
