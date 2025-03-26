@@ -201,8 +201,9 @@ const WorkFlow = ({
   const scrollRef = useRef(null);
   const itemRefs = useRef({}); // Store references for each workflow step
   const inputRefs = useRef({});
-  const { lastItemId, setLastItemId } = useWorkflowContext();
+  const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
   console.log('lastItemId', refreshing);
+  console.log(selectedList,"jbhvuygihjguhjbvyuhkjb000099999t")
 
 
 
@@ -1323,11 +1324,13 @@ const WorkFlow = ({
 
 
   useEffect(() => {
-    if (lastItemId  && itemRefs.current[lastItemId]) {
-      setTimeout(() =>{
-          scrollToItem(lastItemId);
-        }, 500);
-    }
+    selectedList.map((item,index)=>{
+      if (selectedList  && itemRefs.current[item?.step_id]) {
+        setTimeout(() =>{
+            scrollToItem(item?.step_id);
+          }, 500);
+      }
+    })
   }, [initialLoading]);
 
   console.log(lastItemId, "vhyguhjbcgvuhjbcgyh9087654")

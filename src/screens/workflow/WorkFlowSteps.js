@@ -247,7 +247,7 @@ const WorkFlowSteps = ({
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-   const { lastItemId, setLastItemId } = useWorkflowContext();
+   const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
 
    console.log(lastItemId,"fyghjgvcgtfyuhgvfyuhgvfyguhgtdygh999999");
 
@@ -2124,14 +2124,31 @@ const WorkFlowSteps = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  console.log('item999tttt', item);
+
+  const handleSelectedSteps = (stepID, sono) => {
+    console.log(stepID, "stepID999t");
+    console.log(sono, "sono999t");
+  
+    setSelectedList((prev) => {
+      const workOrderID = Number(sono);
+  
+      // Remove any previous instance of the workOrderID
+      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+  
+      // Add the new entry with the updated step_id
+      return [...filteredList, { workOrder_id: workOrderID, step_id: stepID }];
+    });
+  };
+  
+  
+  console.log('item999tttt',selectedList );
+  console.log('item999tttt',setSelectedList );
   return (
     <TouchableWithoutFeedback
       onPress={() => {
-        setLastItemId(null);
         scrollToItem(item?.workorder_step_id);
-        setLastItemId(item?.workorder_step_id);
-
+        // setLastItemId(item?.workorder_step_id);
+        handleSelectedSteps(item?.workorder_step_id,sono);
       }}
       key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
@@ -3427,7 +3444,8 @@ const WorkFlowSteps = ({
                           ),
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
-                        setLastItemId(item?.workorder_step_id);
+                        // setLastItemId(item?.workorder_step_id);
+                        handleSelectedSteps(item?.workorder_step_id,sono);
                       }}
                       value={
                         item?.content_note !==
