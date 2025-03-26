@@ -31,7 +31,10 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {
+  fetchDetails,
+  fetchWoList,
+} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -183,29 +186,47 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  useEffect(() => {
-    const {fetchFlag} = getFlagForSocketRender();
-    const fetchData = async () => {
-      if (fetchFlag) {
-        try {
-          const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-          const loggedInSponsor = await getUserFromStorageAsync(
-            Strings.SPONSOR,
-          );
-          const res = await getUpdatedWorkOrdersData();
-          await insertOrReplaceBulkObjects(res?.data);
-          const Wores = await fetchWoList(TechId, loggedInSponsor);
-          setWorkOrderList(Wores?.WorkOrderList || []);
-        } catch (error) {
-          console.error('Error fetching data:', error);
-        } finally {
-          resetFlagForSocketRender(); // Reset the flag after data fetch
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+        if (
+          (firstEntry?.operation === 'INSERT' &&
+            firstEntry?.tableName === 'work_order') ||
+          (firstEntry?.operation === 'UPDATE' &&
+            firstEntry?.tableName === 'work_order') ||
+          fetchFlag
+        ) {
+          try {
+            // const newNotes = workOrderData[0]?.objects[0];
+            // console.log(newNotes, 'newNotes>>>>');
+            const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+            const res = await getUpdatedWorkOrdersData();
+            await insertOrReplaceBulkObjects(res?.data);
+            const Wores = await fetchWoList(TechId);
+            setWorkOrderList(Wores?.WorkOrderList || []);
+            // const Woresponce = await fetchDetails(
+            //   EMP_ID,
+            //   workOrderData[0]?.work_order_id,
+            //   newNotes?.customer_id,
+            // );
+            // console.log(Woresponce, 'Woresponce>>>>');
+            // setWorkOrderList(previous => [...previous, newNotes]);
+          } catch (error) {
+            console.error('Error fetching data:', error);
+          } finally {
+            resetFlagForSocketRender(); // Reset the flag after data fetch
+          }
         }
       }
-    };
-
-    fetchData();
-  }, [getFlagForSocketRender, resetFlagForSocketRender]);
+    },
+    [workOrderList],
+  );
 
   const onRefresh = async () => {
     setisRefreshing(true);
