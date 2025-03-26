@@ -999,7 +999,7 @@ const WorkFlow = ({
     const showInst = EventRegister.addEventListener(
       'SHOW_INSTUCTIONS',
       async () => {
-        setInitialLoading(true);
+        setInitialLoading(false);
         setShowInstructions(!showInstructions);
       },
     );

@@ -11,9 +11,11 @@ import {
 import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
+import Strings from '../utils/Strings';
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
+  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
 
   try {
     let response = {};
@@ -98,7 +100,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               if (InpObj.recent_view_id === 0) {
                 // Insert the record
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?)',
+                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, technician_code) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?)',
                   [
                     offlineData.recent_view_id,
                     offlineData.view_type,
@@ -108,6 +110,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
+                    techId,
                   ],
                   (ttxx, result) => {
                     resolve({
@@ -122,7 +125,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , technician_code = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     offlineData.reference_type,
@@ -131,6 +134,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
+                    techId,
                     offlineData.recent_view_id,
                   ],
                   (ttxx, result) => {
