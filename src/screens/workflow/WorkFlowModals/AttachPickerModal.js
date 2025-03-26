@@ -184,6 +184,9 @@ const AttachPickerModal = ({
       );
       if (ifFileExists) {
         Alert.alert('File Already Exsits!');
+        setLoading(false);
+        handleAttachPickerModal();
+        closeModal();
         return;
       } else {
         let img = {

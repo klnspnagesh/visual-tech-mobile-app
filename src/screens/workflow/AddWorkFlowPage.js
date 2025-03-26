@@ -920,6 +920,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         return workflow;
       });
     });
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(_workflowId, note, sono);
+    updateWorkflowNote(sono, _workflowId, note);
   };
 
   const [preNotesEdit, setPreNotesEdit] = React.useState({});

@@ -1,11 +1,5 @@
 import React, {useState, useCallback} from 'react';
-import {
-  View,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -39,7 +33,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AddEditNoteNewModal from './AddEditNoteNewModal';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -57,10 +51,7 @@ const Notes = ({route, navigation}) => {
   } = route.params;
 
   const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
-    const {
-      getFlagForSocketRender,
-      resetFlagForSocketRender,
-    } = useWebSocket();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
@@ -172,9 +163,7 @@ const Notes = ({route, navigation}) => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
       setWoData(res?.WorkOrderDetails?.notes);
-      setNoteListforFilter(
-        res?.WorkOrderDetails?.notes,
-      );
+      setNoteListforFilter(res?.WorkOrderDetails?.notes);
       setNoteList(res?.WorkOrderDetails?.notes);
     }
     if (action === NoteDifferentiation.WOSTEPNOTE) {
@@ -249,14 +238,12 @@ const Notes = ({route, navigation}) => {
           } else {
           }
         },
-        (_, error) => {
-        },
+        (_, error) => {},
       );
     });
   }, [sono]);
 
   const handleCustSelectedNoteId = (noteObj, isEdited) => {
-
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
       reference_id: noteObj?.reference_id,
@@ -304,13 +291,11 @@ const Notes = ({route, navigation}) => {
           } else {
           }
         },
-        (_, error) => {
-        },
+        (_, error) => {},
       );
     });
   }, [custNo]);
 
-  
   useFocusEffect(
     React.useCallback(() => {
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
@@ -324,7 +309,7 @@ const Notes = ({route, navigation}) => {
         getdetailspageNotes();
         setTimeout(() => {
           resetFlagForSocketRender();
-        }, 2000); 
+        }, 2000);
       }
     }, [
       custnotes,
@@ -334,7 +319,6 @@ const Notes = ({route, navigation}) => {
       getFlagForSocketRender,
     ]),
   );
-  
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
@@ -381,7 +365,6 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-
             {isCustomerNotes === true ? (
               <View style={{flexDirection: 'row'}}>
                 <Text
@@ -417,21 +400,27 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
-      <Search
-          onChangeText={text => searchFilterFunction(text)}
-          value={search}
-          width={SearchDimensions.WIDTH}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.white}
-          borderWidth={1}
-          elevation={5}
-          borderColor={Colors.gray4}
-          placeholder={Strings.SEARCH}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-        />
+        {serviceOrderNotes?.length > 0 ? (
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            value={search}
+            width={SearchDimensions.WIDTH}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.white}
+            borderWidth={1}
+            elevation={5}
+            borderColor={Colors.gray4}
+            placeholder={Strings.SEARCH}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        ) : (
+          <View style={{justifyContent: 'center', alignItems: 'center'}}>
+            <Text>No Notes</Text>
+          </View>
+        )}
       </View>
       <View style={NotesStyles.flaListView}>
         <FlatList
@@ -484,7 +473,6 @@ const Notes = ({route, navigation}) => {
             ? route?.params?.custItem?.Customer?.name
             : customerName
         }
-
         action={Strings.WORKORDERNOTE}
         flag={true}
         isCustomerNotes={isCustomerNotes}
