@@ -35,6 +35,7 @@ export const CustomerModalStyles = StyleSheet.create({
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
     backgroundColor: 'white',
+    borderRadius: 8,
   }),
 
   newView: orientation => ({

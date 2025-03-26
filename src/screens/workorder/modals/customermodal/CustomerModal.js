@@ -74,7 +74,7 @@ const CustomerModal = ({
         <View style={{width: '100%'}}>
           <TouchableWithoutFeedback style={{width: '100%'}}>
             <View style={CustomerModalStyles.viewAlign1(orientation)}>
-              <View style={CustomerModalStyles.viewAlign2}>
+              <View style={CustomerModalStyles.viewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
                   <View
                     style={[
