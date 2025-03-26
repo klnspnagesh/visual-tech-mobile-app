@@ -1,5 +1,4 @@
-
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -90,6 +89,8 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import {getModifiedWoByDate} from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {getAttachmentDetailsByFilename} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useWorkflowContext, WorkflowProvider } from './WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -118,6 +119,7 @@ const WorkFlow = ({
     getFlagForTabRender,
     resetFlagForTabRender,
   } = useTabData();
+  console.log(route,"nane999t")
 
   const {
     getFlagForSocketRender,
@@ -196,6 +198,15 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
+  const scrollRef = useRef(null);
+  const itemRefs = useRef({}); // Store references for each workflow step
+  const inputRefs = useRef({});
+  const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
+  console.log('lastItemId', refreshing);
+  console.log(selectedList,"jbhvuygihjguhjbvyuhkjb000099999t")
+
+
+
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -411,6 +422,7 @@ const WorkFlow = ({
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -1310,8 +1322,48 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
   };
+
+
+  useEffect(() => {
+    selectedList.map((item,index)=>{
+      if (selectedList  && itemRefs.current[item?.step_id]) {
+        setTimeout(() =>{
+            scrollToItem(item?.step_id);
+          }, 500);
+      }
+    })
+  }, [initialLoading, selectedList,toggleIconExpand]);
+
+  console.log(selectedList, "vhyguhjbcgvuhjbcgyh9087654")
+
+
+
+  const scrollToItem = (itemId) => {
+    console.log(itemId, itemRefs.current[itemId], "tfyuhgcfyuhgfyguhvfyg999t");
+  
+    if (itemRefs.current[itemId]) {
+      itemRefs.current[itemId].measureLayout(
+        scrollRef.current,
+        (x, y) => {
+          scrollRef.current.scrollTo({ y, animated: true });
+  
+          // Focus the TextInput after scrolling
+          setTimeout(() => {
+            if (inputRefs.current[itemId]) {
+              inputRefs.current[itemId].focus();
+            }
+          }, 300); // Delay to ensure scroll finishes before focus
+        }
+      );
+    }
+  };
+  
+
   return (
+   
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ScrollView
+      ref={scrollRef}
       style={WorkFlowStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -1326,8 +1378,7 @@ const WorkFlow = ({
             <View>
               {loading && <OverlayLoader visible={true} />}
 
-              {[...workflows]
-                .sort((a, b) => a.line_number - b.line_number)
+              {[...(isConnected ? workflows?.sort((a, b) => a.line_number - b.line_number) : workflows || [])]
                 .map((it, index) => (
                   <View
                     key={it?.workflow_id}
@@ -1555,7 +1606,8 @@ const WorkFlow = ({
 
                             return (
                               <View
-                                key={item?.name}
+                                key={item?.workorder_step_id}
+                                ref={(el) => (itemRefs.current[item?.workorder_step_id] = el)}
                                 style={{
                                   paddingHorizontal: 5,
                                   width: '100%',
@@ -1615,6 +1667,8 @@ const WorkFlow = ({
                                     updateSoftCheck={value =>
                                       updateSoftCheck(index, value)
                                     }
+                                    scrollToItem={scrollToItem}
+                                    inputRefs={inputRefs}
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
@@ -1838,6 +1892,7 @@ const WorkFlow = ({
         </View>
       )}
     </ScrollView>
+    </GestureHandlerRootView>
   );
 };
 

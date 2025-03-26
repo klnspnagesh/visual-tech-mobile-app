@@ -98,6 +98,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
+  console.log(inpObj,"inputPostAttachMediaAsync")
   try {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
@@ -147,7 +148,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       .then(resJson => {
         return resJson;
       });
-
+console.log(res,'resPostAttachMediaAsync999t');
     if (res?.success) {
       await updateAttachment(
         res?.data?.attachment?.attachResponses,
@@ -1059,6 +1060,7 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
 };
 
 export const insertWorkOrderStepData = async dataArray => {
+  console.log(dataArray, 'dataArraysteps999t')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Construct the bulk insert query
@@ -1269,6 +1271,12 @@ export const workflowUpDateStep = async (
     return;
   }
 
+  console.log(woWorkflowid,"woWorkflowid999t")
+  console.log(wostepId,"woWorkflowid999t")
+  console.log(type,"woWorkflowid999t")
+  console.log(uuid,"woWorkflowid999t")
+
+
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
@@ -1277,8 +1285,11 @@ export const workflowUpDateStep = async (
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: wostepId,
-      Type: type ? String(type) : '0',
+      Type: type ? String(type) : "0",
     };
+    
+
+    console.log(updateStepobj,"updateStepobj999t")
 
     await insertTransactionFun(
       'step complete',
@@ -1308,6 +1319,7 @@ export const workflowUpDateStep = async (
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,"resJsonuuid999t")
         if (resJson.success === true) {
           await UpdateTransactionFun(
             resJson.data !== null ? true : false,

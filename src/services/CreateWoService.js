@@ -1,7 +1,11 @@
 import NetInfo from '@react-native-community/netinfo';
 
 import {getUserFromStorageAsync} from './LocalStorage';
-import {TOKEN} from '../utils/constants';
+import {
+  action,
+  referenceType,
+  TOKEN,
+} from '../utils/constants';
 
 import {
   insertWorkOrderOfflineDb,
@@ -36,14 +40,6 @@ export const createWorkOrderasync = async (
 
     const requestUrl =
       Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
-    const obj = {
-      device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
-      reference_type: 100,
-      data: createWorkOrderData,
-    };
 
     await insertTransactionFun(
       'work_order',
@@ -59,6 +55,15 @@ export const createWorkOrderasync = async (
     const transId = await getTransactionIdFun(
       route.params.uuid_id ? route.params.uuid_id : uuid,
     );
+
+    const obj = {
+      device_local_db_id:transId[0]?.transaction_id, //client side transaction id
+      device_id: referenceType.device_id,
+      action: action?.POST,
+      uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
+      reference_type: referenceType.WORK_ORDER,
+      data: createWorkOrderData,
+    };
 
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
