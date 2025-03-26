@@ -422,6 +422,7 @@ const WorkFlow = ({
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -1331,9 +1332,9 @@ const WorkFlow = ({
           }, 500);
       }
     })
-  }, [initialLoading]);
+  }, [initialLoading, selectedList,toggleIconExpand]);
 
-  console.log(lastItemId, "vhyguhjbcgvuhjbcgyh9087654")
+  console.log(selectedList, "vhyguhjbcgvuhjbcgyh9087654")
 
 
 

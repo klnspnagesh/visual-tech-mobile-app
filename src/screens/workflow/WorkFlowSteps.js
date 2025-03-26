@@ -2146,7 +2146,7 @@ const WorkFlowSteps = ({
   return (
     <TouchableWithoutFeedback
       onPress={() => {
-        scrollToItem(item?.workorder_step_id);
+        // scrollToItem(item?.workorder_step_id);
         // setLastItemId(item?.workorder_step_id);
         handleSelectedSteps(item?.workorder_step_id,sono);
       }}
@@ -3431,7 +3431,8 @@ const WorkFlowSteps = ({
                         item?.numeric_type === 'Text Field',
                       )}
                        onFocus={() => {
-                         scrollToItem(item?.workorder_step_id);
+                        //  scrollToItem(item?.workorder_step_id);
+                        handleSelectedSteps(item?.workorder_step_id,sono);
                        }}
                       editable={true}
                       onChangeText={Inpttext => {
