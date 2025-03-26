@@ -30,6 +30,7 @@ import {workflowUpDateStep} from '../../../services/WorkFlowService';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistModal = ({...props}) => {
@@ -37,6 +38,8 @@ const RequiredStepsExistModal = ({...props}) => {
 
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {dispatch} = WorkOrderUseContext();
+
+  const orientation = HandleModeChange();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -55,30 +58,32 @@ const RequiredStepsExistModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
-                <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
-                    <View style={CustomerModalStyles.fisrtView}>
-                      <View>
-                        <Text style={styles.titleOfModal(fontSize)}>
-                          {props?.requiredCountWorkflow > 0
-                            ? 'Required Steps Exist'
-                            : 'Open Steps Remaining'}
-                        </Text>
-                      </View>
+              <View style={CustomerModalStyles.newView(orientation)}>
+                <View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      padding: 5,
+                    }}>
+                    <View>
+                      <Text style={styles.titleOfModal(fontSize)}>
+                        {props?.requiredCountWorkflow > 0
+                          ? 'Required Steps Exist'
+                          : 'Open Steps Remaining'}
+                      </Text>
                     </View>
-
                     <View>
                       <TouchableOpacity onPress={props.props}>
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closestepsIcon(fontSize)}
+                          style={{height: 23, width: 23}}
+                          // style={CustomerModalStyles.closestepsIcon(fontSize)}
                         />
                       </TouchableOpacity>
                     </View>
                   </View>
-
                   <View>
                     <View style={styles.remainSteps}>
                       {props?.requiredCountWorkflow === 0 &&
@@ -225,14 +230,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.G979797,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   }),
   confirmSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
     borderRadius: 6,
-    borderColor: Colors.AEAEAE,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     marginBottom: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -251,14 +257,15 @@ const styles = StyleSheet.create({
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    borderBottomWidth: 3,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
   },
   concelModal: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -280,16 +287,17 @@ const styles = StyleSheet.create({
 
   remainStepsSub: {
     height: 30,
-    width: (WINDOWWIDTH * 63) / 100,
+    width: (WINDOWWIDTH * 55) / 100,
     borderWidth: 1,
-    borderColor: Colors.INBLACK,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+    borderBottomColor: Colors.gray4,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.E9EBEC,
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,

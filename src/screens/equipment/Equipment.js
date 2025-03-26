@@ -22,6 +22,7 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
+import { equipmentDataDuplicateDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
@@ -81,14 +82,52 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setTagsArr(updateTagArr);
   };
 
+    React.useEffect(() => {
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+    if (fetchFlag && workOrderData.length > 0) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [ getFlagForSocketRender]);
+
+
+  
+
+  const setSocketUpdate = React.useCallback(async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+  
+        if (
+          workOrderData[0]?.operation === 'INSERT' &&
+          workOrderData[0]?.tableName === 'work_order_equipment'
+        ) {
+          if (workOrderData.length > 1) {
+            setWorkOrderList(previous => [
+              ...previous, // Keep all the existing objects
+              workOrderData[1]?.objects[0], // Add the new object
+            ]);
+
+
+          } else {
+            const equipmentList = await equipmentDataDuplicateDetails(
+              firstEntry?.objects[0]?.equipment_id?.toString()
+            );
+            setWorkOrderList(previous => [
+              ...previous, // Keep all the existing objects
+              equipmentList, // Add the new object
+            ]);
+          }
+        }
+      }
+      return () => {resetFlagForSocketRender()};
+  }, [eqptData]);
+  
+
   const getWorkOrdersDetails = React.useCallback(async () => {
 
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
-
     dynamicHeader
       ? setWorkOrderList(eqptData)
       : setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -102,9 +141,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setTimeout(() => {
       setLoading(false);
     }, 20);
-
-    return () => {resetFlagForSocketRender()};
-  }, [woId, custId, dynamicHeader, eqptData, getFlagForSocketRender]);
+  }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {
     setServiceId('');

@@ -5,17 +5,26 @@ import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
-import {addWorkFlowNotesAsync} from './src/services/NotesService';
-import {ReadFilesFromLocalStorage} from './src/services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from './src/services/LocalStorage';
-import db from './src/sqlDatabase/SqliteMainDb';
-import Strings from './src/utils/Strings';
-import {generateUuiduuidv4, useUuid} from './src/services/Uuid';
-import {notesTagsTypes} from './src/utils/constants';
-import CommonHeader from './src/utils/CommonHeader';
-import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
-import useIsConnected from './src/components/atoms/useIsConnected';
-import {PostAttachMediaAsync} from './src/services/WorkFlowService';
+import {addWorkFlowNotesAsync} from '../services/NotesService';
+import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
+import db from '../sqlDatabase/SqliteMainDb';
+import Strings from '../utils/Strings';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+} from '../services/Uuid';
+import {notesTagsTypes} from '../utils/constants';
+import CommonHeader from '../utils/CommonHeader';
+import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../components/atoms/useIsConnected';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../services/WorkFlowService';
+import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
+import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -24,11 +33,14 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
+    areAllCompeted,
+    updateSoftCheck,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
   const [versionCode, setVersionCode] = useState('');
+  const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
   const [pdfMap, setPdfMap] = useState(false);
   const readerRef = useRef();
@@ -160,6 +172,7 @@ const PdfComView = ({route, navigation}) => {
         workflow_id,
         jsonPdf,
       );
+
       setPdfMap(pdfMapping?.success);
 
       const inpObj = {
@@ -170,7 +183,7 @@ const PdfComView = ({route, navigation}) => {
         reference_id: selectedStep?.workorder_step_id
           ? selectedStep.workorder_step_id
           : selectedStep?.equipmentId
-          ? selectedStep.equipmentId
+          ? selectedStep?.equipmentId
           : reference_id,
         // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
         reference_type: notesTagsTypes.work_order_step,
@@ -191,7 +204,12 @@ const PdfComView = ({route, navigation}) => {
         original_file_path: `file://${filedPath}`,
         file_type: inpObj?.file_type,
       };
-      await PostAttachMediaAsync({...inpObj, ...img});
+
+      const medRed = await PostAttachMediaAsync({...inpObj, ...img});
+      if (medRed) {
+        await navigation.goBack();
+        saveFlagForTabRender(true);
+      }
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -378,9 +396,9 @@ const PdfComView = ({route, navigation}) => {
         let pdfMappingFields;
         try {
           pdfMappingFields =
-            typeof mappings.pdf_mapping_fields === 'string'
-              ? JSON.parse(mappings.pdf_mapping_fields)
-              : mappings.pdf_mapping_fields;
+            typeof mappings?.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings?.pdf_mapping_fields)
+              : mappings?.pdf_mapping_fields;
         } catch (error) {
           return {
             success: false,
@@ -405,7 +423,7 @@ const PdfComView = ({route, navigation}) => {
             jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
             '';
           let data;
-          let key = field.field_name;
+          let key = field?.field_name;
           let value = updatedText;
 
           switch (field?.table_name) {
@@ -417,10 +435,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(conditions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -433,10 +451,10 @@ const PdfComView = ({route, navigation}) => {
 
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -447,10 +465,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(contactconditiions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -461,10 +479,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(assignmentconditiions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -478,21 +496,21 @@ const PdfComView = ({route, navigation}) => {
                 field?.table_name,
                 field.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
             case 'workflow':
               let masterFieldName =
-                field.step_type_field !== 'Input Value'
-                  ? field.name.replace(/_[^_]*$/, '')
-                  : field.name;
+                field?.step_type_field !== 'Input Value'
+                  ? field?.name.replace(/_[^_]*$/, '')
+                  : field?.name;
 
               const matchedStep = workflowSteps.find(
                 step => step.master_form_field === masterFieldName,
               );
-              const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+              const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
@@ -501,15 +519,15 @@ const PdfComView = ({route, navigation}) => {
               if (field.step_type_field === 'Input Value') {
                 let Inputconditiions = {
                   work_order_workflow_step_id:
-                    woStep.work_order_workflow_step_id,
+                    woStep?.work_order_workflow_step_id,
                 };
                 data = await frameWhereCondition(Inputconditiions);
                 await updateRecord(
                   'work_order_workflow_step',
                   'content_note',
                   updatedText,
-                  data.whereCondition,
-                  data.whereArgs,
+                  data?.whereCondition,
+                  data?.whereArgs,
                 );
               } else if (field.step_type_field === 'Comment') {
                 let note;
@@ -525,12 +543,12 @@ const PdfComView = ({route, navigation}) => {
                   if (updatedText) {
                     await addWorkFlowNotesAsync(
                       0,
-                      workOrder.work_order_id,
-                      workOrder.work_order_id,
+                      workOrder?.work_order_id,
+                      workOrder?.work_order_id,
                       '',
                       inpObj,
                       notesTagsTypes.work_order_step,
-                      workOrder.customer_id,
+                      workOrder?.customer_id,
                       undefined,
                       uuid_id,
                       true,
@@ -542,24 +560,26 @@ const PdfComView = ({route, navigation}) => {
                 } else {
                   if (note?.notes != updatedText) {
                     await addWorkFlowNotesAsync(
-                      note.note_id,
-                      workOrder.work_order_id,
-                      workOrder.work_order_id,
+                      note?.note_id,
+                      workOrder?.work_order_id,
+                      workOrder?.work_order_id,
                       '',
                       inpObj,
                       notesTagsTypes.work_order_step,
-                      workOrder.customer_id,
+                      workOrder?.customer_id,
                       undefined,
                       uuid_id,
                       true,
-                      note.note_id,
+                      note?.note_id,
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
                   }
                 }
               } else if (
-                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+                ['Yes', 'No', 'Selections Only'].includes(
+                  field?.step_type_field,
+                )
               ) {
                 if (updatedText === 'checked') {
                   let choices;
@@ -585,6 +605,13 @@ const PdfComView = ({route, navigation}) => {
                         ...woStep,
                         workorder_step_id: woStep.work_order_workflow_step_id,
                       };
+                      const uuidNo = await generateUuidGlobal();
+                      await addinputFunction(
+                        updatedObject,
+                        choices['workflow_step_choice_id'],
+                        'dropdown',
+                        uuidNo,
+                      );
                     }
                   }
                 }
@@ -659,6 +686,73 @@ const PdfComView = ({route, navigation}) => {
         );
       });
     });
+  };
+
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+    try {
+      if (inputFrom === 'dropdown') {
+        inputitem.choice_result = addInput;
+      }
+      await new Promise(async (resolve, reject) => {
+        const res = await UpdateWorkorderstep({
+          workorder_step_id: inputitem?.workorder_step_id,
+          workorder_id: workorder,
+          workorder_workflow_id: inputitem?.work_order_workflow_id,
+          content_note: inputFrom === 'dropdown' ? '' : addInput,
+          choice_result: inputFrom === 'dropdown' ? addInput : '',
+          uuid_id: uuidNO,
+        });
+
+        db.transaction(tx => {
+          tx.executeSql(
+            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+            ['', addInput, inputitem?.workorder_step_id],
+            (_tx, res2) => {
+              tx.executeSql(
+                'SELECT * from work_order_workflow_step',
+                [],
+                (_tx2, res) => {
+                  for (let i = 0; i < res.rows.length; i++) {}
+                  resolve();
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
+        const NonReq = NonRequiredStepRules(selectedStep);
+        if (NonReq) {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+        } else {
+          const uuidNo = await generateUuiduuidv4();
+          const res = await updateStepComplete(
+            inputitem?.workorder_step_id,
+            true,
+            uuidNo,
+          );
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+        }
+
+        let hasTriggered = false;
+
+        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          const result = areAllCompeted(it);
+          updateSoftCheck(result);
+          hasTriggered = true;
+        }
+      });
+    } catch (error) {}
   };
 
   const frameWhereCondition = async conditions => {

@@ -26,10 +26,13 @@ import {
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistAllModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
+
+  const orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -43,10 +46,15 @@ const RequiredStepsExistAllModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.viewAlign1}>
-                <View style={CustomerModalStyles.viewAlign2}>
-                  <View style={CustomerModalStyles.viewAlign3}>
-                    <View style={CustomerModalStyles.fisrtView}>
+              <View style={CustomerModalStyles.newView(orientation)}>
+                <View>
+                  <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        padding: 5,
+                      }}>
                       <View>
                         <Text style={styles.titleOfModal(fontSize)}>
                           {props?.requiredCount > 0
@@ -54,15 +62,18 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             : 'Open Steps Remaining'}
                         </Text>
                       </View>
-                      {/* <View>
+                      <View>
                         <TouchableOpacity onPress={props.props}>
                           <Image
                             source={require(Close)}
                             resizeMode={AttachmentDimensions.RESIZEMODE}
-                            style={CustomerModalStyles.closestepsIcon(iconSize)}
+                            style={{height: 23, width: 23}}
+                            // style={CustomerModalStyles.closestepsIcon(
+                            //   iconSize,
+                            // )}
                           />
                         </TouchableOpacity>
-                      </View> */}
+                      </View>
                     </View>
                   </View>
 

@@ -52,10 +52,7 @@ const WoStatusUpdateModal2 = ({
   handleWoStatusFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [openStatus, setOpenStatus] = useState(false);
-  const [inProgressStatus, setInProgressStatus] = useState(false);
-  const [holdStatus, setHoldStatus] = useState(false);
-  const [completedStatus, setCompletedStatus] = useState(false);
+
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =

@@ -6,6 +6,7 @@ import {
   Image,
   Text,
   ScrollView,
+  Alert,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';

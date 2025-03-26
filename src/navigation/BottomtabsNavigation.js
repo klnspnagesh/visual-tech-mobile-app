@@ -93,7 +93,6 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {saveFlagForSocketRender} = useWebSocket();
 
   const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
-    // Handle incoming socket data batch (array of records)
 
     if (typeof data === 'object' && data?.operation === 'DELETE') {
       await saveFlagForSocketRender({flag: true, data});

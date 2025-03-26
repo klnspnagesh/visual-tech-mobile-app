@@ -39,7 +39,7 @@ import {
   insertTransactionFun,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import {Varaitions, WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
+import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -81,7 +81,6 @@ import {
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
-import {Orientation} from 'react-native-video';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {workflows, setworkflows} = useTabData();
@@ -122,14 +121,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [optDelete, setOptDelete] = React.useState(null);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
-  const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+  const [inputHeights, setInputHeights] = React.useState({});
   const [uuidNum, setUuidNum] = React.useState();
   const [trigger, setTrigger] = React.useState(false);
   const [orientation, setOrientation] = React.useState(false);
 
   const isConnected = useIsConnected();
   const uuid_id = Uuid();
-  const handleContentSizeChange = (key, contentWidth, contentHeight) => {
+  const handleContentSizeChange = (key, _contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
       ...prevState,
       [key]: contentHeight,
@@ -147,7 +146,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   React.useEffect(() => {
     setIndicatorLoad(true);
     const fetchData = async () => {
-      let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
+      const basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
 
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
@@ -163,7 +162,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   useEffect(() => {
     const updateOrientation = () => {
       const {height, width} = Dimensions.get('window');
-      setOrientation(width > height); // Set to true if landscape
+      setOrientation(width > height);
     };
     const subscription = Dimensions.addEventListener(
       'change',
@@ -190,10 +189,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const hours = now.getHours();
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
-    const milliseconds = now.getMilliseconds(); // Get milliseconds
+    const milliseconds = now.getMilliseconds();
     let res = await DeviceInfo.getUniqueId();
 
-    // Format device ID for iOS if needed
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
@@ -309,11 +307,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   const DeleteWorkFlows = React.useCallback(async () => {
     if (internetConnection) {
-      const response = await deleteWorkFlowAsync(
-        delworkflowId,
-        delworkordWrkflowId,
-        sono,
-      );
+      await deleteWorkFlowAsync(delworkflowId, delworkordWrkflowId, sono);
     }
     const res = await deleteWorkorderWorkflowsData(delworkordWrkflowId);
 
@@ -376,11 +370,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           note: option.workflow_name,
           label: option.workflow_name,
         };
-        workFlowArr.push(workflowObj); // Add to workFlowArr
+        workFlowArr.push(workflowObj);
       }),
     );
-
-    // Update workflows with notes from preNotesEdit
 
     updatedWorkflows = updatedWorkflows.map(wkfw => {
       if (preNotesEdit.hasOwnProperty(wkfw?.work_order_workflow_id)) {
@@ -418,55 +410,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setworkflows(updatedWorkflows);
   };
 
-  const getMaxWoworkflowId = async () => {
-    let maxWoId = 0;
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT MAX(work_order_workflow_id) AS maxId FROM work_order_workflow',
-          [],
-          (_tx, result) => {
-            if (result.rows.length > 0) {
-              maxWoId = result.rows.item(0).maxId + 1;
-              resolve(maxWoId);
-            } else {
-              resolve(1); // If the table is empty, start with ID 1
-            }
-          },
-          error => {
-            reject(error); // Reject if there's an error in the SQL execution
-          },
-        );
-      });
-    });
-  };
-
-  const getMaxWoworkstepId = async index => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
-          [],
-          (_tx, result) => {
-            if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + index + 1;
-              resolve(maxWoId);
-            } else {
-              resolve(1); // If the table is empty, start with ID 1
-            }
-          },
-          error => {
-            reject(error); // Reject if there's an error in the SQL execution
-          },
-        );
-      });
-    });
-  };
   const insertData = async (
     selOptions,
     wono,
-    user,
-    Today,
+    _user,
+    _Today,
     updatedWorkflows,
   ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
@@ -489,11 +437,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           device_local_db_id: 2,
           device_id: 12,
           action: 'post',
-          uuid: await generateUuid(), // or data?.uuid_id if you need different UUIDs for each
+          uuid: await generateUuid(),
           reference_type: 100,
           data: {
             workorder_id: wono,
-            workflows: [], // Initialize once outside the loop
+            workflows: [],
             line_numbers: [],
           },
         };
@@ -612,8 +560,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const insertDataOffline = async (
     selOptions,
     wono,
-    user,
-    Today,
+    _user,
+    _Today,
     updatedWorkflows,
   ) => {
     const techcode = await getUserFromStorageAsync(Strings.EMPID);
@@ -633,12 +581,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           '/workorder_workflow/addWorkflowSumamryUuid';
 
         for (const data of selOptions) {
-          // Initialize request_body inside the loop so it resets every iteration
           let request_body = {
             device_local_db_id: 2,
             device_id: 12,
             action: 'post',
-            uuid: await generateUuid(), // or use data?.uuid_id if needed
+            uuid: await generateUuid(),
             reference_type: 100,
             data: {
               workorder_id: wono,
@@ -727,23 +674,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-        const response = deleteWorkFlowAsync(
+        deleteWorkFlowAsync(
           workflow_id,
           sono,
           uuidNo,
           isConnected,
         );
-        const resDelete = await DeleteOfflineCreatedWorkflow(
+        await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
           work_order_workflow_id,
         );
 
-        const resDelete2 = await DeleteTransactionforWorkFlowDeleteTag(
-          work_order_workflow_id,
-        );
+        await DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
-        // Execute all deletions in parallel
         Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
@@ -759,7 +703,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           deleteWorkorderWorkflowBasedOnId(work_order_workflow_id),
 
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),
-        ]).catch(error => {});
+        ]).catch(_error => {});
       } catch (error) {}
     },
     [internetConnection, sono],
@@ -822,6 +766,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             );
           } catch (error) {}
         } else {
+          /* empty */
         }
       });
     }
@@ -896,7 +841,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setFilteredWorkflows(filteredOptions);
   };
 
-  function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
+  function filterWorkflowById(workflowList, _targetId, uuid_id, combinedList) {
     // Filter the workflowList based on uuid_id
     const filterLock = workflowList.filter(
       workflow => workflow.uuid_id !== uuid_id,
@@ -954,7 +899,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
-  const addNoteToWorkflow2 = (workflowId, note, flag, uuidid) => {
+  const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
       workflow => {
         if (workflow.uuid_id === uuidid) {
@@ -1293,7 +1238,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     renderItem={renderWoAddItem}
                     keyExtractor={item => item?.workflow_id?.toString()}
                     onEndReached={handleEndReached}
-                    onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                    onEndReachedThreshold={0}
                     onScroll={handleScroll}
                     nestedScrollEnabled={true}
                   />
@@ -1346,7 +1291,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         <DraggableFlatList
                           data={combinedWorkflowsRef.current}
                           renderItem={renderItem}
-                          keyExtractor={(item, index) =>
+                          keyExtractor={(item, _index) =>
                             item.work_order_workflow_id
                               ? item.work_order_workflow_id.toString()
                               : item?.uuid_id.toString()
@@ -1375,7 +1320,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                     renderItem={renderWoAddItem}
                     keyExtractor={item => item?.workflow_id?.toString()}
                     onEndReached={handleEndReached}
-                    onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                    onEndReachedThreshold={0}
                     onScroll={handleScroll}
                     nestedScrollEnabled={true}
                   />
@@ -1428,7 +1373,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         <DraggableFlatList
                           data={combinedWorkflowsRef.current}
                           renderItem={renderItem}
-                          keyExtractor={(item, index) =>
+                          keyExtractor={(item, _index) =>
                             item.work_order_workflow_id
                               ? item.work_order_workflow_id.toString()
                               : item?.uuid_id.toString()
@@ -1472,7 +1417,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         isVisible={isModalVisible2}
         onClose={() => {
           setModalVisible2(false);
-          setSpinnerSave(false); // Ensure spinnerSave is set to false when the modal is closed
+          setSpinnerSave(false);
         }}
         navigation={navigation}
       />
@@ -1596,7 +1541,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderBottomWidth: 3,
     borderColor: Colors.gray4,
-    width: Orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
+    width: '98%',
   },
   searchIcon: {
     marginTop: 3,

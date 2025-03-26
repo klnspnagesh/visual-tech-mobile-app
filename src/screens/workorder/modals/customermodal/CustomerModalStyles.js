@@ -34,16 +34,33 @@ export const CustomerModalStyles = StyleSheet.create({
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
   }),
 
-  viewAlign2: {
+  newView: orientation => ({
+    justifyContent: 'space-between',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
+  }),
+
+  viewAlign2: orientation => ({
     backgroundColor: '#fff',
     borderRadius: 5,
     paddingTop: 4,
-  },
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+  }),
 
   viewAlign3: orientation => ({
-    display: 'flex',
+    // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
     width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
@@ -55,7 +72,9 @@ export const CustomerModalStyles = StyleSheet.create({
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
   }),
 
-  fisrtView: {flexDirection: 'row'},
+  fisrtView: orientation => ({
+    flexDirection: 'row',
+  }),
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,

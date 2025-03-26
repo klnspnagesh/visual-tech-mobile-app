@@ -183,7 +183,6 @@ const AttachPickerModal = ({
         inpObj.reference_id,
         inpObj.filename,
       );
-      console.log(ifFileExists, 'ifFileExists', inpObj.filename);
       if (ifFileExists) {
         Alert.alert('File Already Exsits!');
         setLoading(false);
