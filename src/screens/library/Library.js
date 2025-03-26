@@ -34,7 +34,7 @@ import {
   SMALLAUDIO,
 } from '../../utils/constants';
 
-import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {getAttachmentDetailsByFilename, getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 
@@ -145,7 +145,6 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes(APPLICATIONSLASH) ||
         attachment.file_type === TEXTPLAIN,
     );
-
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
@@ -154,6 +153,38 @@ const Library = ({route, navigation}) => {
   React.useEffect(() => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders, isFocused]);
+
+  
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'attachment'
+        ) {
+          const newNotes = workOrderData[0]?.objects[0];
+
+          // Fetch the attachment details
+          const attachSocket = await getAttachmentDetailsByFilename(
+            route.params.sono,
+            '',
+            newNotes?.reference_id,
+            newNotes?.filename,
+          );
+          setGalleryAttachments(previous => [...previous, attachSocket[0]]);
+        }
+      }
+    },
+    [galleryAttachments],
+  );
+
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -177,35 +208,6 @@ const Library = ({route, navigation}) => {
     }
   };
 
-  useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
-
-    let socketFlag = false;
-
-    if (
-      workOrderData?.length > 0 &&
-      workOrderData[0]?.objects?.length > 0 &&
-      workOrderData[0]?.tableName === 'attachment'
-    ) {
-      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
-      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
-    }
-
-    // Call your API if socketFlag is true
-    const fetchData = async () => {
-      if (socketFlag) {
-        try {
-          await getPreviousWorkorders();
-        } catch (error) {
-          console.error('Error fetching data:', error);
-        } finally {
-          resetFlagForSocketRender(); // Reset the flag after data fetch
-        }
-      }
-    };
-
-    fetchData();
-  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
