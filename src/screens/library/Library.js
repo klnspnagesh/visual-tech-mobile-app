@@ -34,7 +34,7 @@ import {
   SMALLAUDIO,
 } from '../../utils/constants';
 
-import {getAttachmentDetailsByFilename, getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {getAttachmentDetails, getAttachmentDetailsByFilename, getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 
@@ -162,23 +162,20 @@ const Library = ({route, navigation}) => {
 
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {
-      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+      if (fetchFlag && Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
 
         if (
           firstEntry?.operation === 'INSERT' &&
           firstEntry?.tableName === 'attachment'
         ) {
-          const newNotes = workOrderData[0]?.objects[0];
+          const newNotes = firstEntry?.objects[0];
 
           // Fetch the attachment details
-          const attachSocket = await getAttachmentDetailsByFilename(
-            route.params.sono,
-            '',
-            newNotes?.reference_id,
-            newNotes?.filename,
+          const attachSocket = await getWorkOrderAttachments(
+            newNotes?.work_order_id,
           );
-          setGalleryAttachments(previous => [...previous, attachSocket[0]]);
+          setGalleryAttachments(attachSocket);
         }
       }
     },
@@ -280,14 +277,14 @@ const Library = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
-                          {data.file_type.startsWith('image/') ? (
+                          {data?.file_type?.startsWith('image/') ? (
                             <Image
                               key={data.id}
                               source={
                                 data?.thumbnail.includes(Strings.BASE64)
                                   ? {uri: data?.thumbnail}
                                   : {
-                                      uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
                                     }
                               }
                               style={[

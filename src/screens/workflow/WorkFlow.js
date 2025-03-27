@@ -517,8 +517,7 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-
-    if (Array.isArray(workOrderData)) {
+    if (fetchFlag && Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
@@ -834,40 +833,42 @@ const WorkFlow = ({
   const handleWorkflowSocket = async workflowData => {
     try {
       let updatedWorkflows = [...workflows];
-
-      // Loop through the outer array (batches of workflows)
+  
       for (const workflowBatch of workflowData) {
-        // Filter for only 'work_order_workflow' records
         const workflowRecords = workflowBatch.filter(
           record => record.tableName === 'work_order_workflow',
         );
-
+  
         for (const record of workflowRecords) {
           const workflowId = record?.objects[0]?.work_order_workflow_id;
-
-          // Check if the workflowId already exists in the workflows state
+  
           const isWorkflowAlreadyExists = workflows.some(
             workflow => workflow.work_order_workflow_id === workflowId,
           );
-
+  
           if (isWorkflowAlreadyExists) {
-            continue; // Skip processing this workflow
+            continue;
           }
-
-          // Fetch and add the workflow data if it doesn't exist
+  
           const addedWorkflow = await woFlowResponse(sono, workflowId);
           if (addedWorkflow?.length > 0) {
             updatedWorkflows.push(addedWorkflow[0]);
           }
         }
       }
-
-      // Update the state with the modified workflows array
+  
+      updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
+  
       setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
     }
   };
+
+  const sortWorkflowsAsync = async workflows => {
+    return workflows.sort((a, b) => a.line_number - b.line_number);
+  };
+  
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
