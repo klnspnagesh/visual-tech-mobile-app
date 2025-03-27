@@ -68,7 +68,7 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
         tx.executeSql(
           `SELECT * FROM work_order_workflow_step
           WHERE work_order_id=? AND work_order_workflow_id=? AND sponsor_id=?
-          ORDER BY workflow_step_id ASC`,
+         ORDER BY line_number ASC`,
           [sono, work_order_workflow_id, loggedInSponsor],
           (_tx, RES) => {
             const workordersteparray = [];
