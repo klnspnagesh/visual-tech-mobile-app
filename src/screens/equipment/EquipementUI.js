@@ -1196,7 +1196,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '45%',
+    // width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     paddingHorizontal: 5,

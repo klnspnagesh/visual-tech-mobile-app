@@ -113,7 +113,7 @@ export const CustomerModalStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 90) / 100
-        : (WINDOWWIDTH * 60) / 100,
+        : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),
   closeIcon: iconSize => ({
