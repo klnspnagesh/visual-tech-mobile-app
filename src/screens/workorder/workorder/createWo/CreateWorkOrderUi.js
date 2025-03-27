@@ -299,6 +299,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -898,8 +899,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     }
 
     if (
-      Object.keys(WorkOrderTypeObj)?.length === 0 &&
-      defaultDropDownValues?.default_work_order_type?.length === 0
+      Object.keys(WorkOrderTypeObj)?.length === 0 
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -910,8 +910,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     }
 
     if (
-      Object.keys(StatusTypeObj).length === 0 &&
-      defaultDropDownValues.default_status.length === 0
+      Object.keys(StatusTypeObj).length === 0 
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -922,8 +921,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     }
 
     if (
-      Object.keys(CallTypeObj).length === 0 &&
-      defaultDropDownValues.default_call_type.length === 0
+      Object.keys(CallTypeObj).length === 0 
     ) {
       setvalidationErrors(prevState => ({
         ...prevState,
@@ -2147,12 +2145,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             style={CreateWoUiStyles.addFields}>
                             <View style={CreateWoUiStyles.addFieldsSubView}>
                               <View style={CreateWoUiStyles.extraFields}>
-                                {item?.name && (
+                                {item?.packcolumn && (
                                   <Text
                                     style={CreateWoUiStyles.extrafieldText(
                                       fontSize,
                                     )}>
-                                    {item?.name}
+                                    {item?.packcolumn}
                                   </Text>
                                 )}
                               </View>

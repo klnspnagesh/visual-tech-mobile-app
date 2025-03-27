@@ -17,8 +17,8 @@ async function fetchWorkOrders(workorder) {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM work_order WHERE work_order_id=? AND sponsor_id=?',
-            [workorder, loggedInSponsor],
+            'SELECT * FROM work_order WHERE work_order_id=?',
+            [workorder],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -423,8 +423,8 @@ export async function fetchWoListBasedOnTech(techcode, sponsor) {
            INNER JOIN assignment assi 
            ON wo.work_order_id = assi.work_order_id 
            WHERE assi.scheduled >= ? AND assi.scheduled <= ? 
-           AND assi.technician_code = ? AND assi.sponsor_id =?
-           ORDER BY wo.work_order_id DESC`,
+           AND assi.technician_code = ? AND assi.sponsor_id=?
+           ORDER BY wo.work_order_id DESC `,
           [
             presentDateRange.startDate,
             presentDateRange.endDate,

@@ -20,6 +20,7 @@ export default {
   WINDOW: 'window',
   //............Note search keys.............//
   CONTENT: 'content',
+  NOTE:'note',
   TITLE: 'title',
   NOTES1: 'notes',
   CREATEDBY: 'created_by',

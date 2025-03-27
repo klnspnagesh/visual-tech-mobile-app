@@ -101,7 +101,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.name}
+          {item?.packcolumn}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}

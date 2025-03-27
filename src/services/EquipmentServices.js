@@ -243,6 +243,7 @@ export const equipAdditionalFieldFun = async () => {
                 active: field.active,
                 browse: field.browse,
                 browsecheck: field.browsecheck,
+                packcolumn: field.packcolumn,
               });
             });
             resolve(n);
