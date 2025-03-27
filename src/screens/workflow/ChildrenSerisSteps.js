@@ -62,6 +62,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 
 import {Buffer} from 'buffer';
 
@@ -100,6 +101,7 @@ import {PDFDocument} from 'pdf-lib';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { useWorkflowContext } from './WorkflowContext';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -125,7 +127,9 @@ const ChildrenSerisSteps = ({
   replaceWorkflowStep,
   EsLintIssues,
   forwardworkflowfun,
+  inputRefs
 }) => {
+  console.log(item,"rdtfyguhjvhuyij09876")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -233,6 +237,7 @@ const ChildrenSerisSteps = ({
   const [loading, setLoading] = useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const { setSelectedList} = useWorkflowContext();
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -1495,9 +1500,28 @@ const ChildrenSerisSteps = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
+
+  const handleSelectedSteps = (stepID, sono) => {
+    console.log(stepID, "stepID999t");
+    console.log(sono, "sono999t");
+  
+    setSelectedList((prev) => {
+      const workOrderID = Number(sono);
+  
+      // Remove any previous instance of the workOrderID
+      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+  
+      // Add the new entry with the updated step_id
+      return [...filteredList, { workOrder_id: workOrderID, step_id: stepID }];
+    });
+  };
+
   return (
-    <View
-      key={item.name}
+    <TouchableWithoutFeedback
+    onPress={() => {
+      handleSelectedSteps(item?.workorder_step_id,sono);
+    }}
+    key={item?.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}
       style={{
         width: '100%',
@@ -1505,7 +1529,7 @@ const ChildrenSerisSteps = ({
         justifyContent: 'flex-end',
       }}>
       <View
-        key={item.name}
+        key={item?.workorder_step_id}
         style={{
           width: '100%',
         }}>
@@ -2799,6 +2823,10 @@ const ChildrenSerisSteps = ({
                         item?.numeric_type === 'Text Field',
                       )}
                       editable={true}
+                      onFocus={() => {
+                        //  scrollToItem(item?.workorder_step_id);
+                        handleSelectedSteps(item?.workorder_step_id,sono);
+                       }}
                       onChangeText={Inpttext => {
                         handleTextChange(
                           Inpttext,
@@ -2808,13 +2836,15 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        // debouncedAddInputFunction(item, Inpttext, '');
+                        handleSelectedSteps(item?.workorder_step_id,sono);
+                        debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
-                      onBlur={() => debouncedAddInputFunction(item, text, '')}
+                      ref={(ref) => (inputRefs.current[item?.workorder_step_id] = ref)}
+                      // onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
                   {(item?.numeric_type === 'Area' ||
@@ -4985,7 +5015,7 @@ const ChildrenSerisSteps = ({
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
       />
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 

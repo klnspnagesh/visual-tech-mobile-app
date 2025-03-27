@@ -218,6 +218,7 @@ const WorkFlow = ({
 
   const [expandedSteps, setExpandedSteps] = React.useState({});
 
+
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       setExpandedSteps(prevState => ({
@@ -1325,14 +1326,18 @@ const WorkFlow = ({
 
 
   useEffect(() => {
-    selectedList.map((item,index)=>{
-      if (selectedList  && itemRefs.current[item?.step_id]) {
-        setTimeout(() =>{
-            scrollToItem(item?.step_id);
-          }, 500);
+    if (!selectedList?.length) return;
+  
+    selectedList.forEach((item, index) => {
+      if (itemRefs.current[item?.step_id]) {
+        setTimeout(() => {
+          scrollToItem(item?.step_id);
+        }, 300);
       }
-    })
-  }, [initialLoading, selectedList,toggleIconExpand]);
+    });
+  
+  }, [initialLoading, JSON.stringify(selectedList), toggleIconExpand,toggleStep]);
+  
 
   console.log(selectedList, "vhyguhjbcgvuhjbcgyh9087654")
 
@@ -1667,7 +1672,6 @@ const WorkFlow = ({
                                     updateSoftCheck={value =>
                                       updateSoftCheck(index, value)
                                     }
-                                    scrollToItem={scrollToItem}
                                     inputRefs={inputRefs}
                                   />
                                 </TouchableOpacity>
@@ -1679,7 +1683,8 @@ const WorkFlow = ({
                                     <View>
                                       {item?.children.map(childItem => (
                                         <View
-                                          key={childItem?.name}
+                                          key={childItem?.workorder_step_id}
+                                          ref={(el) => (itemRefs.current[childItem?.workorder_step_id] = el)}
                                           style={{
                                             width: '100%',
                                             alignItems: 'flex-end',
@@ -1718,6 +1723,7 @@ const WorkFlow = ({
                                               forciblyCompletesFalse
                                             }
                                             wWfId={it?.work_order_workflow_id}
+                                            inputRefs={inputRefs}
                                           />
                                           <View
                                             style={WorkFlowStyles.labelGap}

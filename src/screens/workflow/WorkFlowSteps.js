@@ -247,9 +247,9 @@ const WorkFlowSteps = ({
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-   const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
+   const {selectedList, setSelectedList} = useWorkflowContext();
 
-   console.log(lastItemId,"fyghjgvcgtfyuhgvfyuhgvfyguhgtdygh999999");
+   
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -2140,7 +2140,7 @@ const WorkFlowSteps = ({
     });
   };
   
-  
+  console.log(item,"stepsseriescheck999t")
   console.log('item999tttt',selectedList );
   console.log('item999tttt',setSelectedList );
   return (
