@@ -142,7 +142,7 @@ const Login = ({navigation, EsLintIssues}) => {
           Promise.all(queryPromises).then(resolve).catch(reject);
         });
       });
-
+      await UserData();
       await insertWorkFlowlistFn();
       await localdbStepSummary();
       const val = await getUserFromStorageAsync('pin_login');
@@ -163,7 +163,6 @@ const Login = ({navigation, EsLintIssues}) => {
         localdbAllTechnicians(),
         localEquipAndManufactureTypes(undefined),
         localdbStepChoice(undefined),
-        UserData(),
         localdbAllCustomers(),
         localdbSponsor(),
         localdbSponsorMaintanance(),
