@@ -63,8 +63,8 @@ const Notes = ({route, navigation}) => {
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
-  const [noteList, setNoteList] = React.useState([]);
-  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
+  const [noteList, setNoteList] = React.useState(serviceOrderNotes || []);
+  const [noteListforFilter, setNoteListforFilter] = React.useState(serviceOrderNotes || []);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -88,6 +88,9 @@ const Notes = ({route, navigation}) => {
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
+    setNoteListforFilter(prevNotes =>
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
+    )
   };
 
   const handleinstantNotePush = (instantnote, isEdited) => {
@@ -104,9 +107,14 @@ const Notes = ({route, navigation}) => {
       });
 
       setServiceOrderNotes(updatedNoteList);
+      setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
       setServiceOrderNotes(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -218,7 +226,19 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
+     const searchResults = text
+        ? [...noteList].filter(item => {
+            const searchKeys = [Strings.NOTE, Strings.TITLE];
+            return searchKeys.some(key => {
+              const itemValue =
+                item[key] != null ? item[key].toString().toLowerCase() : '';
+              return itemValue.includes(text.toLowerCase());
+            });
+          })
+        : noteListforFilter;
+    console.log(searchResults,'searchResultssearchResults')
+    setNoteList(searchResults);
+      setSearch(text);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -270,8 +290,10 @@ const Notes = ({route, navigation}) => {
       });
 
       setServiceOrderNotes(updatedNoteList);
+      setNoteListforFilter(updatedNoteList)
     } else {
       setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
+      setNoteListforFilter(prevNotes => [targetObj, ...prevNotes])
     }
   };
 
@@ -288,6 +310,7 @@ const Notes = ({route, navigation}) => {
             }
 
             setServiceOrderNotes(detailnotes);
+            setNoteListforFilter(detailnotes)
           } else {
           }
         },
@@ -400,7 +423,7 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
-        {serviceOrderNotes?.length > 0 ? (
+        {noteListforFilter?.length > 0 ? (
           <Search
             onChangeText={text => searchFilterFunction(text)}
             value={search}
@@ -424,7 +447,7 @@ const Notes = ({route, navigation}) => {
       </View>
       <View style={NotesStyles.flaListView}>
         <FlatList
-          data={serviceOrderNotes?.sort((a, b) => b.note_id - a.note_id)}
+          data={noteList?.sort((a, b) => b.note_id - a.note_id)}
           extraData={serviceOrderNotes}
           keyExtractor={item => item.note_id}
           initialNumToRender={serviceOrderNotes?.length}

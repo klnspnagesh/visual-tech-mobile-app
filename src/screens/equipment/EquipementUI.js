@@ -445,7 +445,7 @@ const EquipementUI = ({
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.name}: </Text>
+            <Text>{item?.packcolumn}: </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>

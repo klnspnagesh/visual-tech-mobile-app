@@ -107,6 +107,10 @@ const Workorder = ({navigation, route}) => {
               .toLowerCase()
               .includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) ||
+            item?.name
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
             item?.tags?.some(tag =>
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
@@ -167,6 +171,7 @@ const Workorder = ({navigation, route}) => {
         });
 
         setWorkOrderList(res?.data);
+        setWoListforFilter(res?.data)
         setLoading(false);
         startBackgroundTask(workorder);
       } else {
@@ -175,10 +180,11 @@ const Workorder = ({navigation, route}) => {
         const Wores = await fetchWoList(techId, loggedInSponsor);
 
         setWorkOrderList(Wores.WorkOrderList);
+        setWoListforFilter(Wores.WorkOrderList)
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
-        setWoListforFilter(Wores);
+        // setWoListforFilter(Wores);
       }
     } catch (error) {
     } finally {
@@ -212,6 +218,7 @@ const Workorder = ({navigation, route}) => {
             const Wores = await fetchWoList(TechId);
             console.log(Wores, 'LINEYFHGFDHGDGFD');
             setWorkOrderList(Wores?.WorkOrderList || []);
+            setWoListforFilter(Wores?.WorkOrderList || []);
             // const Woresponce = await fetchDetails(
             //   EMP_ID,
             //   workOrderData[0]?.work_order_id,
@@ -241,6 +248,7 @@ const Workorder = ({navigation, route}) => {
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
       const Wores = await fetchWoList(TechId, loggedInSponsor);
       setWorkOrderList(Wores?.WorkOrderList);
+      setWoListforFilter(Wores?.WorkOrderList);
     } catch (error) {
     } finally {
       setisRefreshing(false);
@@ -262,7 +270,7 @@ const Workorder = ({navigation, route}) => {
         isFocused={isFocused}
         woListLenth={workOrderList?.length}
       />
-      {workOrderList?.length > 0 && (
+      {woListforFilter?.length > 0 && (
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={Strings.SEARCH}
