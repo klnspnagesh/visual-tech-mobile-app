@@ -173,6 +173,7 @@ const Workorder = ({navigation, route}) => {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
         const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         const Wores = await fetchWoList(techId, loggedInSponsor);
+
         setWorkOrderList(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -209,6 +210,7 @@ const Workorder = ({navigation, route}) => {
             const res = await getUpdatedWorkOrdersData();
             await insertOrReplaceBulkObjects(res?.data);
             const Wores = await fetchWoList(TechId);
+            console.log(Wores, 'LINEYFHGFDHGDGFD');
             setWorkOrderList(Wores?.WorkOrderList || []);
             // const Woresponce = await fetchDetails(
             //   EMP_ID,

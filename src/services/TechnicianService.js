@@ -8,6 +8,7 @@ import {
   CONTENT_TYPE,
   TOKEN,
 } from '../utils/constants';
+import Strings from '../utils/Strings';
 import {getUserFromStorageAsync} from './LocalStorage';
 
 export const getTechnicianAync = async () => {
@@ -34,21 +35,34 @@ export const getTechnicianAync = async () => {
 
       return resJson;
     } else {
-      return new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM technician',
-            [],
-            (_, {rows}) => {
-              const data = rows.raw();
-
-              resolve(data);
-            },
-            (_, error) => {
-              reject(error);
-            },
+      return new Promise(async (resolve, reject) => {
+        try {
+          const loggedInSponsor = await getUserFromStorageAsync(
+            Strings.SPONSOR,
           );
-        });
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT DISTINCT id, name, email, phone FROM technician WHERE sponsor_id = ?',
+              [loggedInSponsor],
+              (_, {rows}) => {
+                try {
+                  const data = rows.raw();
+                  resolve(data);
+                } catch (dataError) {
+                  console.error('Error while processing data:', dataError);
+                  reject(dataError);
+                }
+              },
+              (_, error) => {
+                console.error('SQL error:', error);
+                reject(error);
+              },
+            );
+          });
+        } catch (transactionError) {
+          console.error('Transaction error:', transactionError);
+          reject(transactionError);
+        }
       });
     }
   } catch (error) {

@@ -299,6 +299,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
 
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
+
       return res;
     } catch (error) {
       setSpinnerSave(false);
