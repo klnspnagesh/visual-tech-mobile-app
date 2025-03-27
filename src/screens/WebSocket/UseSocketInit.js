@@ -33,7 +33,7 @@ export const UseSocketInit = onUpdateEvent => {
               onUpdateEvent(batchData);
               batchData = [];
               batchTimer = null;
-            }, 100);
+            }, 300);
           }
         } else {
           setTimeout(() => {
