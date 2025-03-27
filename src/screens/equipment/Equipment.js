@@ -246,12 +246,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           />
         </View>
       }
-
-      <EquipmentFilters
-        handleWOnumberfilter={handleSnoFilter} //for filtering ids
-        handleWODatefilter={handleModelfilter} //for filtering types
-        handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
-      />
+      {woListforFilter?.length > 0 &&
+        <EquipmentFilters
+          handleWOnumberfilter={handleSnoFilter} //for filtering ids
+          handleWODatefilter={handleModelfilter} //for filtering types
+          handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
+        />
+      }
       <View style={EquipmentStyles.mainView}>
         {loading ? (
           <WorkOrderSkeleton />

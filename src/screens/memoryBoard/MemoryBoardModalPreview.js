@@ -695,7 +695,7 @@ const MemoryBoardModalPreview = ({
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? (WINDOWHEIGHT * 40) / 100
-                        : '45%',
+                        : '40%',
                   }}>
                   <View style={styles.settingstxtView}>
                     <View>
