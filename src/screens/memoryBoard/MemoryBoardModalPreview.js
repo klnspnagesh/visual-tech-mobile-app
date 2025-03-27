@@ -272,8 +272,6 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'WORKORDER' && (
                 <View
                   style={{
-                    borderWidth: 1,
-
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
@@ -506,10 +504,9 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'WORKFLOW' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
-                    borderRadius: 5,
+                    borderRadius: 8,
                     width: '96%', // Keeps width consistent
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
@@ -950,7 +947,9 @@ const MemoryBoardModalPreview = ({
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.headertext(fontSize)}>
+                      <Text
+                        style={styles.headertext(fontSize)}
+                        numberOfLines={1}>
                         {preview?.customer_name
                           ? preview?.customer_name
                           : preview?.name}

@@ -85,7 +85,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     let response = {};
     const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
@@ -169,7 +169,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               if (InpObj.recent_view_id === 0) {
                 // Insert the record
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, technician_code) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?)',
+                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, technician_code,sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?)',
                   [
                     offlineData.recent_view_id,
                     offlineData.view_type,
@@ -180,6 +180,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.work_order_id,
                     uuidNo,
                     techId,
+                    loggedInSponsor,
                   ],
                   (ttxx, result) => {
                     resolve({
@@ -194,7 +195,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , technician_code = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , technician_code = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     offlineData.reference_type,
@@ -204,6 +205,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.work_order_id,
                     uuidNo,
                     techId,
+                    loggedInSponsor,
                     offlineData.recent_view_id,
                   ],
                   (ttxx, result) => {

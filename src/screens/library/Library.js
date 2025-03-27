@@ -34,7 +34,7 @@ import {
   SMALLAUDIO,
 } from '../../utils/constants';
 
-import {getAttachmentDetailsByFilename, getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 
@@ -49,7 +49,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -155,7 +154,6 @@ const Library = ({route, navigation}) => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders, isFocused]);
 
-  
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
@@ -163,30 +161,29 @@ const Library = ({route, navigation}) => {
 
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {
-      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+      if (
+        fetchFlag &&
+        Array.isArray(workOrderData) &&
+        workOrderData.length > 0
+      ) {
         const [firstEntry] = workOrderData;
 
         if (
           firstEntry?.operation === 'INSERT' &&
           firstEntry?.tableName === 'attachment'
         ) {
-          const newNotes = workOrderData[0]?.objects[0];
+          const newNotes = firstEntry?.objects[0];
 
           // Fetch the attachment details
-          const attachSocket = await getAttachmentDetailsByFilename(
-            route.params.sono,
-            '',
-            newNotes?.reference_id,
-            newNotes?.filename,
+          const attachSocket = await getWorkOrderAttachments(
+            newNotes?.work_order_id,
           );
-          setGalleryAttachments(previous => [...previous, attachSocket[0]]);
+          setGalleryAttachments(attachSocket);
         }
       }
     },
     [galleryAttachments],
   );
-
-
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -208,7 +205,6 @@ const Library = ({route, navigation}) => {
       setGalleryAttachments(galleryAttachments);
     }
   };
-
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
@@ -281,15 +277,14 @@ const Library = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
-                          {data.file_type.startsWith('image/') ? (
+                          {data?.file_type?.startsWith('image/') ? (
                             <Image
                               key={data.id}
                               source={
-                                // data?.thumbnail.includes(Strings.BASE64)
-                                //   ? {uri: data?.thumbnail}
-                                //   :
-                                   {
-                                      uri:data?.file_path,
+                                data?.thumbnail.includes(Strings.BASE64)
+                                  ? {uri: data?.thumbnail}
+                                  : {
+                                      uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
                                     }
                               }
                               style={[
@@ -416,7 +411,8 @@ const Library = ({route, navigation}) => {
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                        style={Workorderstyles.newView}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -512,7 +508,8 @@ const Library = ({route, navigation}) => {
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                        style={Workorderstyles.newView}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

@@ -1112,3 +1112,27 @@ export const postPasscode = async pin => {
     throw error;
   }
 };
+
+export const getSpecificUserDetails = (id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM user where technician_code=?',
+        [id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const techDetails = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              techDetails.push(results.rows.item(i));
+            }
+            resolve(techDetails[0]);
+          } else {
+            resolve(null);
+          }
+        },
+        (_,) => {
+        }
+      );
+    });
+  });
+};

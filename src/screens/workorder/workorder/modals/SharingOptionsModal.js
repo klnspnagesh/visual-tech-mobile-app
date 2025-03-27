@@ -52,71 +52,77 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   };
 
   return (
-      <Modal
-        animationType={ModalPositions.FADE}
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={visible}
-        onRequestClose={close}>
-        <TouchableOpacity style={styles.maindateView} onPress={close}>
-          <TouchableWithoutFeedback>
-            <View style={styles.mainView}>
-              <View style={styles.modalView}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  <View>
-                    <Text style={styles.textStyleHeading}>Share</Text>
-                  </View>
-
-                  <TouchableOpacity onPress={close}>
-                    <CustomIcon
-                      imageUrl={CloseImg}
-                      imageStyle={styles.closeImg(iconSize)}
-                    />
-                  </TouchableOpacity>
+    <Modal
+      animationType={ModalPositions.FADE}
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+      propagateSwipe={true}
+      visible={visible}
+      onRequestClose={close}>
+      <TouchableOpacity style={styles.maindateView} onPress={close}>
+        <TouchableWithoutFeedback>
+          <View style={styles.mainView}>
+            <View style={styles.modalView}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}>
+                <View>
+                  <Text style={styles.textStyleHeading}>Share</Text>
                 </View>
-                <View style={styles.copyContainer}>
-                  <TouchableOpacity
-                    onPress={() => handleCopyToClipboard(url)}
-                    style={styles.textclipStyle}>
-                    <TextInput
+
+                <TouchableOpacity onPress={close}>
+                  <CustomIcon
+                    imageUrl={CloseImg}
+                    imageStyle={styles.closeImg(iconSize)}
+                  />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.copyContainer}>
+                <TouchableOpacity
+                  onPress={() => handleCopyToClipboard(url)}
+                  style={styles.textclipStyle}>
+                  <View
+                    style={{justifyContent: 'center', alignItems: 'center'}}>
+                    <Text style={styles.SharelinkTextinput} numberOfLines={1}>
+                      {url}
+                    </Text>
+                  </View>
+                  {/* <TextInput
                       editable={false}
                       value={url}
-                      style={styles.SharelinkTextinput}
-                      pointerEvents="none"
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
-                    <Icon
-                      name={isCopied ? 'check-circle' : 'content-copy'}
-                      size={24}
-                      color={isCopied ? 'green' : 'black'}
-                      style={styles.clipboardIcon}
-                    />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.buttonsView}>
-                  <TouchableOpacity
-                    style={styles.btnView}
-                    onPress={() => shareFun(item)}>
-                    <Text style={styles.textStyle}>Quick Share</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.btnView}
-                    onPress={generateQRFun}>
-                    <Text style={styles.textStyle}>Generate QR Code</Text>
-                  </TouchableOpacity>
-                </View>
+                      // style={styles.SharelinkTextinput}
+                      style={[styles.SharelinkTextinput]}
+                    /> */}
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
+                  <Icon
+                    name={isCopied ? 'check-circle' : 'content-copy'}
+                    size={24}
+                    color={isCopied ? 'green' : 'black'}
+                    style={styles.clipboardIcon}
+                  />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.buttonsView}>
+                <TouchableOpacity
+                  style={styles.btnView}
+                  onPress={() => shareFun(item)}>
+                  <Text style={styles.textStyle}>Quick Share</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnView}
+                  onPress={generateQRFun}>
+                  <Text style={styles.textStyle}>Generate QR Code</Text>
+                </TouchableOpacity>
               </View>
             </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-        <Toast visible={toastVisible} message={toastMessage} />
-        {url.length > 0 && (
+          </View>
+        </TouchableWithoutFeedback>
+      </TouchableOpacity>
+      <Toast visible={toastVisible} message={toastMessage} />
+      {url.length > 0 && (
         <QRGenerateModal
           isVisible={qrModal}
           requestClose={() => setQRModal(false)}
@@ -125,9 +131,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
           showToast={showToast}
         />
       )}
-      </Modal>
-
-
+    </Modal>
   );
 };
 
@@ -155,21 +159,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   SharelinkTextinput: {
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    borderRadius: 8,
-    width: '90%',
+    width: '98%',
+    paddingHorizontal: 5,
     height: 40,
-    paddingLeft: 10,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    borderRadius: 5,
+    textAlign: 'center',
+    textAlignVertical: 'center',
   },
   textclipStyle: {
-    width: '90%',
+    width: '92%',
     height: 40,
   },
   copyContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '95%',
+    width: '100%',
     alignSelf: 'center',
     marginVertical: 10,
   },

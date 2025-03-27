@@ -34,13 +34,7 @@ import {
   CreateDuplicateAsyn,
   createOfflineDuplicateWorder,
 } from '../../../../services/CustomerService';
-import {
-  InsertWorkorderWorkFlow,
-  InsertWorkorderstep,
-} from '../../../../services/WorkFlowService';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {insertAndStepForWorkflow} from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -63,40 +57,30 @@ const DuplicateWoCreationModal = ({
   cID, //workorderId
   interfaceNo,
   navigation,
-  route,
   customerId,
-  totalItem,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);
   const [selectedWork, setSelectedWork] = useState([]);
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+
   const [techn, setTech] = useState([]);
   const [selectedTech, setSelectedTech] = useState([]);
   const [techUserId, setTectUserId] = useState(null);
-  const [workOrderId, setWorkOrderId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const IsConnected = useIsConnected();
+
   const [woWf, setWoWf] = useState(
-    selectedWork.map((item, index) => {
+    selectedWork.map((item, _index) => {
       return item?.work_order_workflow_id;
     }),
   );
 
-  const [equipKey, setEquipKey] = useState([
-    {value: 'AC Unit', key: 1},
-    {value: 'Heaters', key: 2},
-    {value: 'Humedifer', key: 3},
-    {value: 'Evaporative Coolers', key: 4},
-    {value: 'Thermostats', key: 5},
-  ]);
   const [equipments, setEquipments] = useState([]);
   const [eqData, setEqData] = useState([]);
   const [selectedEquip, setSelectedEquip] = useState([]);
   const [eqId, setEqId] = useState([]);
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   useEffect(() => {
     const workflowIDs = selectedWork.map(item => item.work_order_workflow_id);
@@ -106,10 +90,6 @@ const DuplicateWoCreationModal = ({
     const tech = techIDs.map(number => Number(number));
 
     setTectUserId(tech);
-
-    const SelectedEqKey = selectedEquip.map((item, index) => {
-      return item.equipment_type;
-    });
 
     const updatedEqId = selectedEquip.map(selected =>
       Math.trunc(selected.equipment_id),
@@ -136,7 +116,7 @@ const DuplicateWoCreationModal = ({
     };
 
     fetchData();
-  }, [cID, equipKey]);
+  }, [cID]);
 
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(customerId);
@@ -158,7 +138,7 @@ const DuplicateWoCreationModal = ({
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const Today = new Date();
+
       const uuidNo = await generateUuidGlobal();
       const data = {
         workorder_id: Math.trunc(`${cID}`),
@@ -206,6 +186,7 @@ const DuplicateWoCreationModal = ({
             });
           }
         } else {
+          /* empty */
         }
       } else {
         const responseData = await createOfflineDuplicateWorder(data);
@@ -237,12 +218,12 @@ const DuplicateWoCreationModal = ({
             navigation: navigation,
           });
         } else {
+          /* empty */
         }
       }
     } catch (error) {
-      // Optionally, show a user-friendly error message
     } finally {
-      setLoading(false); // Stop loading
+      setLoading(false);
     }
   };
 
@@ -254,255 +235,6 @@ const DuplicateWoCreationModal = ({
     }
   }, [equipments, equipments.length, techn, techn.length, work]);
 
-  const getMaxWoworkflowId = async () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT MAX(work_order_workflow_id) AS maxId FROM work_order_workflow',
-          [],
-          (_tx, result) => {
-            if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
-              resolve(maxWoId);
-            } else {
-              resolve(1); // If the table is empty, start with ID 1
-            }
-          },
-          error => {
-            reject(error); // Reject if there's an error in the SQL execution
-          },
-        );
-      });
-    });
-  };
-
-  const getMaxWoworkstepId = async () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
-          [],
-          (_tx, result) => {
-            if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
-              resolve(maxWoId);
-            } else {
-              resolve(1); // If the table is empty, start with ID 1
-            }
-          },
-          error => {
-            reject(error); // Reject if there's an error in the SQL execution
-          },
-        );
-      });
-    });
-  };
-
-  const insertworkorderstep = async (
-    workorder_step_id,
-    workflowstepitem,
-    workorder_workflow_id,
-    user,
-    Today,
-    woId,
-  ) => {
-    const network = await InternetConnectionCheck();
-    insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
-          [
-            workorder_step_id,
-            woId,
-            workflowstepitem.step_id,
-            '',
-            [],
-            user,
-            user,
-            Today,
-            Today,
-            sponsor_id,
-            workorder_workflow_id,
-            '',
-            0,
-            0,
-          ],
-          (_tx, wostep) => {
-            tx.executeSql(
-              'SELECT * FROM work_order_workflow_step',
-              [],
-              (_txwos, wostepsselection) => {
-                const woflowsteparray = [];
-
-                for (let i = 0; i < wostepsselection.rows.length; i++) {
-                  woflowsteparray.push(wostepsselection.rows.item(i));
-                }
-              },
-            );
-
-            if (wostep.rowsAffected > 0) {
-              if (network) {
-                insertTransactionFun(
-                  'work_order_workflow_step',
-                  'add',
-                  workorder_step_id,
-                  true,
-                  workorder_step_id,
-                );
-              }
-            }
-          },
-          error => {},
-        );
-      });
-    } catch (error) {}
-  };
-
-  function insertData(selOptions, wono, user, Today) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const promises = [];
-        for (const it of selOptions) {
-          let workorder_workflow_id = 0;
-          let woworkflowres;
-          const network = await InternetConnectionCheck();
-          if (network) {
-            try {
-              woworkflowres = await InsertWorkorderWorkFlow({
-                work_order_id: JSON.parse(wono),
-                label: it?.workflow_name,
-                notes: it?.workflow_name || '',
-                workflow_id: it?.workflow_id,
-              });
-
-              if (woworkflowres.success) {
-                workorder_workflow_id = woworkflowres.data.woworkflowId;
-              }
-            } catch (error) {}
-          } else {
-            workorder_workflow_id = getMaxWoworkflowId();
-          }
-          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
-          promises.push(
-            new Promise((resolve, reject) => {
-              db.transaction(
-                tx => {
-                  tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, note, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-                    [
-                      it.workflow_id,
-                      workorder_workflow_id,
-                      wono,
-                      sponsor_id,
-                      it.workflow_name,
-                      it?.note || null,
-                      user,
-                      Today,
-                    ],
-                    (_tx, woworkflow) => {
-                      if (woworkflow.rowsAffected > 0) {
-                        if (network) {
-                          insertTransactionFun(
-                            'work_order_workflow',
-                            'add',
-                            workorder_workflow_id,
-                            true,
-                            workorder_workflow_id,
-                          );
-                        }
-                      }
-                      tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=?',
-                        [it.workflow_id],
-                        (_txres, workflowstepresults) => {
-                          const workflowsteparray = [];
-                          for (
-                            let i = 0;
-                            i < workflowstepresults.rows.length;
-                            i++
-                          ) {
-                            workflowsteparray.push(
-                              workflowstepresults.rows.item(i),
-                            );
-                          }
-
-                          const promises = workflowsteparray.map(
-                            async workflowstepitem => {
-                              let workorder_step_id = 0;
-
-                              if (network) {
-                                try {
-                                  const response = await InsertWorkorderstep({
-                                    work_order_id: wono,
-                                    workflow_id: workflowstepitem.workflow_id,
-                                    step_id: workflowstepitem.step_id,
-                                    attachment_list: 0,
-                                    content_note: '',
-                                    workorder_workflow_id:
-                                      workorder_workflow_id,
-                                  });
-
-                                  if (response.success) {
-                                    workorder_step_id =
-                                      response.data.woworkflowstepId;
-                                  }
-                                } catch (ex) {}
-                              } else {
-                                workorder_step_id = await getMaxWoworkstepId();
-                              }
-
-                              const resultwostep = await insertworkorderstep(
-                                workorder_step_id,
-                                workflowstepitem,
-                                workorder_workflow_id,
-                                user,
-                                Today,
-                                wono,
-                              );
-
-                              return resultwostep;
-                            },
-                          );
-
-                          Promise.all(promises)
-                            .then(results => {
-                              resolve();
-                            })
-                            .catch(error => {
-                              reject(error);
-                            });
-                        },
-                      );
-                    },
-                  );
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            }),
-          );
-        }
-
-        Promise.all(promises)
-          .then(() => {
-            // All tasks completed successfully, navigate here
-            navigation.goBack();
-            resolve();
-          })
-          .catch(error => {
-            reject(error);
-          });
-      } catch (error) {
-        reject(error);
-      }
-    });
-  }
-
   return (
     <View>
       <Modal
@@ -513,9 +245,9 @@ const DuplicateWoCreationModal = ({
         visible={duplicateModalStatus}>
         <View style={CustomerModalStyles.mainView}>
           <View style={CustomerModalStyles.viewAlign1(orientation)}>
-            <View style={CustomerModalStyles.viewAlign2}>
+            <View style={CustomerModalStyles.viewAlign2(orientation)}>
               <View style={CustomerModalStyles.viewAlign33(orientation)}>
-                <View style={CustomerModalStyles.fisrtView}>
+                <View style={CustomerModalStyles.fisrtView(orientation)}>
                   <CustomText
                     txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                     text={`Duplicate Work Order for #${interfaceNo}`}
@@ -670,7 +402,7 @@ const DuplicateWoCreationModal = ({
 
                               setSelectedEquip(updatedSelection);
                             }}
-                            disabled={false} // Set to true if you want to disable the checkbox
+                            disabled={false}
                           />
                         </View>
 

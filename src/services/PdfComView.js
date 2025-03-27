@@ -25,6 +25,7 @@ import {
 } from '../services/WorkFlowService';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
 import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import OverlayLoader from '../utils/OverlayLoader';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -44,6 +45,7 @@ const PdfComView = ({route, navigation}) => {
   const [filedPath, setFiledPath] = useState(null);
   const [pdfMap, setPdfMap] = useState(false);
   const readerRef = useRef();
+  const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -111,6 +113,7 @@ const PdfComView = ({route, navigation}) => {
   const onPageChanged = pageIndex => {};
 
   const saveDocument = () => {
+    setLoading(true);
     updateDatabaseFields();
   };
 
@@ -206,10 +209,10 @@ const PdfComView = ({route, navigation}) => {
       };
 
       const medRed = await PostAttachMediaAsync({...inpObj, ...img});
-      if (medRed) {
-        await navigation.goBack();
-        saveFlagForTabRender(true);
-      }
+
+      await navigation.goBack();
+      setLoading(false);
+      saveFlagForTabRender(true);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -308,7 +311,7 @@ const PdfComView = ({route, navigation}) => {
               (_, result) =>
                 result.rows.length > 0
                   ? resolve(result.rows.item(0))
-                  : reject('No customer found'),
+                  : reject([]),
               error => reject(error),
             );
           });
@@ -321,7 +324,7 @@ const PdfComView = ({route, navigation}) => {
               (_, result) =>
                 result.rows.length > 0
                   ? resolve(result.rows.item(0))
-                  : reject('No contact found'),
+                  : resolve([]),
               error => reject(error),
             );
           });
@@ -780,6 +783,7 @@ const PdfComView = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={{flex: 1}}>
+      {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title="Pdf Screen"
         onBackPress={() => {

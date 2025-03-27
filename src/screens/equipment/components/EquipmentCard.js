@@ -22,7 +22,7 @@ import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {EqptImageModal} from '../../workorder/modals/wolistimagemodal/EqptImageModal';
 import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
-import { equipmentDelete } from '../../../services/EquipmentServices';
+import {equipmentDelete} from '../../../services/EquipmentServices';
 
 const EquipmentCard = ({
   item,
@@ -239,23 +239,24 @@ const EquipmentCard = ({
     });
   };
 
-  const HandleEqpDelModal = (delitem) => {
+  const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
   };
-  const HandleEquipdelete = async() => {
-    try{
-      await equipmentDelete(eqpDeleteItem?.equipment_id,eqpDeleteItem?.work_order_id);
-      if(referencetype === 'workflows'){
+  const HandleEquipdelete = async () => {
+    try {
+      await equipmentDelete(
+        eqpDeleteItem?.equipment_id,
+        eqpDeleteItem?.work_order_id,
+      );
+      if (referencetype === 'workflows') {
         await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-      }else{
+      } else {
         await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
       }
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       setEqpDeleteModalVisible(false);
-    }catch(error){
-
-    }
+    } catch (error) {}
   };
   return (
     <View style={EquipmentStyles.equipView}>
@@ -293,9 +294,11 @@ const EquipmentCard = ({
             },
           });
         }}
-        onLongPress={()=>{
-          if(pageName !== 'Customer'){HandleEqpDelModal(item)}
-          }}
+        onLongPress={() => {
+          if (pageName !== 'Customer') {
+            HandleEqpDelModal(item);
+          }
+        }}
         // }}
       >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
@@ -307,7 +310,7 @@ const EquipmentCard = ({
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.equipment_type}
+                {eqItem?.equipment_type} / {eqItem?.manufacturer_code}
               </Text>
             </View>
             <View
@@ -481,7 +484,7 @@ const EquipmentCard = ({
           />
           <EquipmentDeleteModal
             HandleEquipdelete={HandleEquipdelete}
-            HandleModalClose={()=>setEqpDeleteModalVisible(false)}
+            HandleModalClose={() => setEqpDeleteModalVisible(false)}
             DeleteItem={eqpDeleteItem}
             eqpDeletemodalVisible={eqpDeletemodalVisible}
           />
