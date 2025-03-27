@@ -674,12 +674,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-        deleteWorkFlowAsync(
-          workflow_id,
-          sono,
-          uuidNo,
-          isConnected,
-        );
+        deleteWorkFlowAsync(workflow_id, sono, uuidNo, isConnected);
         await DeleteOfflineCreatedWorkflow(
           workflow_id,
           sono,
@@ -917,8 +912,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         return workflow;
       });
     });
-    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(workflowId, note, sono);
-    updateWorkflowNote(sono, workflowId, note);
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(_workflowId, note, sono);
+    updateWorkflowNote(sono, _workflowId, note);
   };
 
   const [preNotesEdit, setPreNotesEdit] = React.useState({});
