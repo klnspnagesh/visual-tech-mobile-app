@@ -35,9 +35,7 @@ export const UseSocketInit = onUpdateEvent => {
             }, 100);
           }
         } else {
-          setTimeout(() => {
           onUpdateEvent(data);
-        }, 100);
         }
       });
 

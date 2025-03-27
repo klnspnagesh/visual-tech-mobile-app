@@ -55,7 +55,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step WHERE work_order_id=? AND work_order_workflow_id=? ORDER BY workflow_step_id ASC',
+        'SELECT * FROM work_order_workflow_step WHERE work_order_id=? AND work_order_workflow_id=? ORDER BY line_number ASC',
         [sono, work_order_workflow_id],
         (_tx, RES) => {
           const workordersteparray = [];
