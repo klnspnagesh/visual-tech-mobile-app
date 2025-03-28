@@ -432,9 +432,13 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const handleDeletedCustomerNotePush = deletedNoteId => {
-    setCustomerNotesData(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    setCustomerNotesData(prevNotes => {
+      const updatedNotes = prevNotes.filter(
+        note =>  Math.trunc(note.note_id).toString() !== deletedNoteId,
+      );
+ 
+      return updatedNotes;
+    });
   };
 
   const handleEditDetails = data => {

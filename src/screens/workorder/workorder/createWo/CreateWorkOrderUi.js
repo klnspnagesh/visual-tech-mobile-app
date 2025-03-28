@@ -297,7 +297,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           defaultDropDownValues.default_work_order_type,
         browse_type: workOrderData?.browse_type,
       };
-      console.log(createWorkOrderData, workOrderData, 'jhghgjhghgf');
       const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {

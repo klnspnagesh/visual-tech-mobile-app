@@ -562,7 +562,7 @@ const WorkFlow = ({
                 // Function to update a single step or its children recursively
                 const updateStep = step => {
                   if (
-                    String(step.workorder_step_id) ===
+                    String(Math.trunc(step.workorder_step_id)) ===
                     String(workOrderWorkflowId)
                   ) {
                     return {
@@ -606,7 +606,7 @@ const WorkFlow = ({
                   // Helper function to update a step or its children
                   const updateStep = currentStep => {
                     if (
-                      String(currentStep.workorder_step_id) ===
+                      String(Math.trunc(currentStep.workorder_step_id)) ===
                       String(workOrderWorkflowId)
                     ) {
                       // Update content_note and choice_result with values from newNotes
@@ -657,7 +657,7 @@ const WorkFlow = ({
               return prevWorkflows.map(workflow => {
                 // Check if the workflow's Workflows_steps contains a step with the matching work_order_workflow_id
                 if (
-                  String(workflow.work_order_workflow_id) ===
+                  String(Math.trunc(workflow.work_order_workflow_id)) ===
                   String(workOrderWorkflowId)
                 ) {
                   // If found, push woequip into Equipments
@@ -680,7 +680,6 @@ const WorkFlow = ({
             const workOrderWorkflowId =
               workOrderData[0]?.objects[0]?.reference_id;
             const newNotes = workOrderData[0]?.objects[0];
-
             // Fetch the attachment details
             const attachSocket = await getAttachmentDetailsByFilename(
               sono,
@@ -693,7 +692,7 @@ const WorkFlow = ({
                 // Helper function to update attachment_list
                 const updateAttachmentList = step => {
                   if (
-                    String(step.workorder_step_id) ===
+                    String(Math.trunc(step.workorder_step_id)) ===
                     String(workOrderWorkflowId)
                   ) {
                     return {
@@ -729,7 +728,7 @@ const WorkFlow = ({
             });
           }
         }
-        resetFlagForSocketRender();
+
       }
     } else if (typeof workOrderData === 'object' && workOrderData !== null) {
       // Handle when workOrderData is a single object
@@ -746,7 +745,7 @@ const WorkFlow = ({
           setworkflows(prevState =>
             prevState.filter(
               workflow =>
-                String(workflow.work_order_workflow_id) !==
+                String(Math.trunc(workflow.work_order_workflow_id)) !==
                 String(workflowIdToDelete),
             ),
           );
@@ -763,7 +762,7 @@ const WorkFlow = ({
                   ...step.notes,
                   workorder_workflow_step_notes:
                     step.notes?.workorder_workflow_step_notes?.filter(
-                      note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                      note => Math.trunc(note.note_id) !== noteToDelete.note_id, // Match by `note_id`
                     ) || [],
                 };
 
@@ -775,7 +774,7 @@ const WorkFlow = ({
                           ...child.notes,
                           workorder_workflow_step_notes:
                             child.notes?.workorder_workflow_step_notes?.filter(
-                              note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                              note => Math.trunc(note.note_id) !== noteToDelete.note_id, // Match by `note_id`
                             ) || [],
                         };
                         return {
@@ -801,7 +800,6 @@ const WorkFlow = ({
           });
         }
       }
-      resetFlagForSocketRender();
     }
 
     if (workflows?.length === 0 || parsedTabFlag) {
@@ -821,11 +819,6 @@ const WorkFlow = ({
     if (parsedTabFlag) {
       setLoading(true);
       resetFlagForTabRender();
-    }
-
-    if (parsedSocketFlag) {
-      setLoading(true);
-      resetFlagForSocketRender();
     }
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 

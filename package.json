@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.22.0",
-    "@compdfkit_pdf_sdk/react_native": "^2.2.2",
+    "@compdfkit_pdf_sdk/react_native": "^2.3.0",
     "@openspacelabs/react-native-zoomable-view": "^2.1.6",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "7.9.0",
@@ -47,7 +47,7 @@
     "patch-package": "^8.0.0",
     "pdf-lib": "^1.17.1",
     "react": "18.3.1",
-    "react-native": "0.75.3",
+    "react-native": "0.76.3",
     "react-native-background-fetch": "^4.2.6",
     "react-native-compressor": "^1.10.3",
     "react-native-confirmation-code-field": "^7.4.0",
