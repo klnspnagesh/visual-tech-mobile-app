@@ -302,7 +302,9 @@ const EquipDynamicHeader = ({
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async inpObj => {
+  const handleimgChange = async (img,inpObj,selectedStep,
+    localinpObj,
+    companyId) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);

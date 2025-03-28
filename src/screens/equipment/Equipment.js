@@ -68,7 +68,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             item?.equipment_type
               ?.toString()
               .toLowerCase()
-              .includes(lowercaseText) ||
+              .includes(lowercaseText) || item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
             item?.serial_number?.toLowerCase().includes(lowercaseText) ||
             item?.model_number?.toLowerCase().includes(lowercaseText),
         )
