@@ -295,7 +295,6 @@ const DbTransaction = ({navigation}) => {
                 <Text style={[styles.cell, styles.headerCell]}>
                   Transaction Data
                 </Text>
-                {/* <Text style={[styles.cell, styles.headerCell]}>Header 7</Text> */}
               </View>
 
               <FlatList
@@ -345,12 +344,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     backgroundColor: Colors.gray_2,
     padding: 10,
-    // borderBottomWidth: 1,
     borderBottomColor: Colors.gray1,
   },
   headerCell: {
     flex: 1,
-    // borderRightWidth: 1, // Add vertical border between columns
     borderColor: Colors.gray1, // Border color
   },
   headerText: {
@@ -360,7 +357,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: FlexProps.DIRECTIONROW,
     padding: 10,
-    // borderBottomWidth: 1,
     borderBottomColor: Colors.gray_2,
   },
   cell: {
@@ -397,22 +393,15 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    // borderBottomWidth: 1,
-    // borderColor: '#000',
   },
   cell: {
     flex: 1,
     textAlign: 'center',
     width: 120,
     borderWidth: 1,
-    // borderColor: '#000',
   },
   header: {
     backgroundColor: '#f0f0f0',
-    // borderTopWidth: 1,
-  },
-  headerCell: {
-    // fontWeight: 'bold',
   },
 });
 

@@ -20,17 +20,12 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-import AddWorkFlowModal from './AddWorkFlowModal';
-import {shareFun} from '../../../services/WorkOrderService';
-import {AZURE_SHAREURL, Status, TAGSEARCH} from '../../../utils/constants';
+import {Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -38,6 +33,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import CryptoJS from 'crypto-js';
+import Environment from '../../../config/Environment';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -57,8 +53,6 @@ const WorkFlowHeaderModal = ({
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  // const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
-  //   React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
   const [enableInstructions, setenableInstructions] = React.useState(false);
@@ -67,13 +61,12 @@ const WorkFlowHeaderModal = ({
   const [sharingModal, setSharingModal] = React.useState(false);
   EsLintIssues && handleClick;
   const handleClick = () => {
-    // SetAddWorkFlowModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    // handleWorkFlowHeaderModal();
+    handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
     EventRegister.emit('SHOW_INSTUCTIONS', true);
@@ -83,7 +76,6 @@ const WorkFlowHeaderModal = ({
   const handleShowOpenSteps = async () => {
     setShowOpenSteps(!showOpenSteps);
     EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
-    // handleWorkFlowHeaderModal();
   };
 
   React.useEffect(() => {
@@ -111,7 +103,7 @@ const WorkFlowHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
-      AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
 
     http: setShareURL(Url);
@@ -200,8 +192,7 @@ const WorkFlowHeaderModal = ({
                 <TouchableOpacity
                   onPress={() => {
                     shareOptionModalFun(item);
-                    // shareFun(item);
-                    // handleWorkFlowHeaderModal();
+                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
@@ -261,13 +252,6 @@ const WorkFlowHeaderModal = ({
         url={shareURL}
         item={item}
       />
-      {/* <AddWorkFlowModal
-        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
-        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-        navigation={navigation}
-        route={route}
-      /> */}
     </View>
   );
 };
@@ -282,7 +266,6 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   shareText: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -290,7 +273,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   showOpenStepsTxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -298,14 +280,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   showOpenStepsImg: iconSize => ({
-    // marginTop: 10,
     marginLeft: 4,
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   toggleInstTxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -313,12 +293,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   }),
   toggleInstImg: iconSize => ({
-    // marginTop: 10,
     marginLeft: 5,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   updateStatusImg: (val, iconSize) => ({
-    // marginTop: 10,
     marginLeft: 3,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),

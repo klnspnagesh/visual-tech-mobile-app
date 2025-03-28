@@ -8,7 +8,7 @@ import {
   Image,
   Text,
   ActivityIndicator,
-  Alert,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -20,7 +20,6 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
-  AttachmentDimensions,
   increaseIconSize,
   increaseFontSize,
   FontsValues,
@@ -28,7 +27,6 @@ import {
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
@@ -39,12 +37,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import {
-  Status,
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
@@ -59,10 +52,7 @@ const WoStatusUpdateModal2 = ({
   handleWoStatusFun,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const [openStatus, setOpenStatus] = useState(false);
-  const [inProgressStatus, setInProgressStatus] = useState(false);
-  const [holdStatus, setHoldStatus] = useState(false);
-  const [completedStatus, setCompletedStatus] = useState(false);
+
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
@@ -82,53 +72,54 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
-    const updatedStatus = allStatus.find(it => it.status === newstatus);
+    console.log(newstatus, 'handleStatusChange');
+    try {
+      const updatedStatus = allStatus.find(it => it.status === newstatus);
 
-    if (updatedStatus) {
-      setSelectedStatus(updatedStatus.status);
-      setPrvStatus(updatedStatus.status);
-    } else {
-      console.error('Status not found!');
-    }
-    let res = null;
-
-    if (action) {
-      setLoading(true);
-      if (newstatus === 'COMPL') {
-        handleModal(!modalVisible);
-        setLoading(false);
-        handleCloseModal();
-        EventRegister.emit(
-          'EventListener for work order status change',
-          newstatus,
-        );
-        // res = await wostatusasync(params?.sono, newstatus);
-
-        // updateOfflineStatus(params?.sono, newstatus);
+      if (updatedStatus) {
+        setSelectedStatus(updatedStatus.status);
+        setPrvStatus(updatedStatus.status);
       }
 
-      if (newstatus !== 'COMPL') {
-        if (internetConnection) {
-          await updateOfflineStatus(params?.sono, newstatus);
-          res = {
-            success: true,
-            data: {wrk_ord_nbr: params?.sono, status: newstatus},
-            reason: '',
-          };
-        } else {
-          res = await wostatusasync(params?.sono, newstatus);
-          updateOfflineStatus(params?.sono, newstatus);
-        }
+      let res = null;
 
-        if (res?.success) {
-          setPrvS(res?.data?.status);
+      if (action) {
+        setLoading(true);
+
+        if (newstatus === 'COMPL' || newstatus === 'Completed') {
           handleModal(!modalVisible);
-          handleWoStatusFun(res);
-          saveUserInLocalStorageAsync(true, 'GOBACKHOME');
-          saveUserInLocalStorageAsync(newstatus, 'PrevS');
           setLoading(false);
+          handleCloseModal();
+          EventRegister.emit(
+            'EventListener for work order status change',
+            newstatus,
+          );
+        } else {
+          if (internetConnection) {
+            await updateOfflineStatus(params?.sono, newstatus);
+            res = {
+              success: true,
+              data: {wrk_ord_nbr: params?.sono, status: newstatus},
+              reason: '',
+            };
+          } else {
+            res = await wostatusasync(params?.sono, newstatus);
+            updateOfflineStatus(params?.sono, newstatus);
+          }
+
+          if (res?.success) {
+            setPrvS(res?.data?.status);
+            handleWoStatusFun(res);
+            saveUserInLocalStorageAsync(true, 'GOBACKHOME');
+            saveUserInLocalStorageAsync(newstatus, 'PrevS');
+            handleModal();
+          }
         }
       }
+    } catch (error) {
+      console.error('Error in handleStatusChange:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -138,7 +129,7 @@ const WoStatusUpdateModal2 = ({
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
         setPrvS(status ? status : params?.jobStatus);
-        if (status === 'COMPL') {
+        if (status === 'COMPL' || status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) {}
@@ -149,12 +140,12 @@ const WoStatusUpdateModal2 = ({
     const fetchAllStatus = async () => {
       try {
         const data = await selectAllStatus();
+        const sortedData = data?.sort((a, b) =>
+          a?.status?.localeCompare(b?.status),
+        );
 
-        setallStatus(data);
-      } catch (err) {
-        console.error('Failed to fetch statuses:', err);
-        // setError(err);
-      }
+        setallStatus(sortedData);
+      } catch (err) {}
     };
 
     fetchAllStatus();
@@ -199,58 +190,40 @@ const WoStatusUpdateModal2 = ({
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
-
-                <View
-                  pointerEvents={loading ? 'none' : 'auto'}
-                  style={{
-                    flexDirection: 'row', // Align items horizontally
-                    flexWrap: 'wrap',
-                  }}>
-                  {allStatus?.map(item => (
-                    <View>
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row', // Ensure icons and text are in a row
-                          alignItems: 'center', // Vertically align icons and text
-                          marginHorizontal: 10, // Add spacing between items
-                          marginVertical: 5,
-                        }}
-                        onPress={() => handleStatusChange(item?.status)}>
-                        <Icon
-                          // name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                          name={
-                            selectedStatus === item.status
-                              ? 'ellipse'
-                              : 'ellipse-outline'
-                          }
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={styles.iconStyle}
-                        />
-                        <Text style={{width: 90}}>{item.status}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                  {/* {allStatus?.map(item => (
-                    <View style={styles.rowStyle}>
-                      <Icon
-                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.black}
-                        style={styles.iconStyle}
-                      />
-                      <Text>{item.status}</Text>
-                    </View>
-                  ))} */}
-                </View>
-
+                <ScrollView>
+                  <View
+                    pointerEvents={loading ? 'none' : 'auto'}
+                    style={{
+                      flexDirection: 'row', // Align items horizontally
+                      flexWrap: 'wrap',
+                    }}>
+                    {allStatus?.map(item => (
+                      <View>
+                        <TouchableOpacity
+                          style={{
+                            flexDirection: 'row', // Ensure icons and text are in a row
+                            alignItems: 'center', // Vertically align icons and text
+                            marginHorizontal: 10, // Add spacing between items
+                            marginVertical: 5,
+                          }}
+                          onPress={() => handleStatusChange(item?.status)}>
+                          <Icon
+                            name={
+                              selectedStatus === item.status
+                                ? 'ellipse'
+                                : 'ellipse-outline'
+                            }
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.black}
+                            style={styles.iconStyle}
+                          />
+                          <Text style={{width: 90}}>{item.status}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
                     <TouchableOpacity onPress={handleCloseModal}>
@@ -265,7 +238,6 @@ const WoStatusUpdateModal2 = ({
                                 iconSize,
                               )}
                               style={styles.closebtn}
-                              // color={Colors.gray4}
                             />
                           </View>
                         </View>
@@ -307,18 +279,17 @@ const WoStatusUpdateModal2 = ({
           </View>
         </TouchableOpacity>
         <StatusChangeAlert
-        props={async () => {
-          setStatusChangeAlertVisible(false);
-          await saveUserInLocalStorageAsync(false, 'GOBACKHOME');
-          await removeUserFromStorageAsync('PrevS');
-        }}
-        props3={statusChangeAlertVisible}
-        navigation={navigation}
-        params={params}
-        prvS={prvS}
-      />
+          props={async () => {
+            setStatusChangeAlertVisible(false);
+            await saveUserInLocalStorageAsync(false, 'GOBACKHOME');
+            await removeUserFromStorageAsync('PrevS');
+          }}
+          props3={statusChangeAlertVisible}
+          navigation={navigation}
+          params={params}
+          prvS={prvS}
+        />
       </Modal>
-      
     </View>
   );
 };
@@ -328,15 +299,10 @@ export default WoStatusUpdateModal2;
 const styles = StyleSheet.create({
   statusView: {
     marginLeft: 40,
-    // marginTop: 5,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // marginRight: 60,
   },
   filterMainimg: {
     marginTop: 2,
     marginRight: 20,
-    // resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 30,
     height: 30,
   },
@@ -364,37 +330,38 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
-    // paddingEnd: 80,
   }),
   cancelView: {
-    backgroundColor: Colors.bgColor,
-    height: 40,
+    // backgroundColor: Colors.bgColor,
+    height: 38,
     width: 80,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
-    borderColor: 'black',
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
   },
 
   settingstxtView: {
-    // padding: 8,
-    // flex: 1,
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    maxHeight: '80%',
     paddingBottom: 10,
-    // width: (WINDOWWIDTH * 90) / 100,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
-    // margin: 25,
     borderRadius: 5,
   }),
   closebtn: {
@@ -403,7 +370,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 14,
+    color: Colors.black,
+  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -437,7 +408,6 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
-    // flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
@@ -452,7 +422,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   changestatussubview: {
-    backgroundColor: Colors.bgColor,
     height: 40,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -460,6 +429,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     marginLeft: 18,
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
 });

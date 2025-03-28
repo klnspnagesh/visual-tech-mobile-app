@@ -4,7 +4,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
+  ninePackUrl,
   TOKEN,
   equipement_type,
   manufacture_type,
@@ -28,6 +28,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 import Strings from '../utils/Strings';
+import Environment from '../config/Environment';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addEquipmentFun = async (
   technician,
@@ -63,7 +65,9 @@ export const addEquipmentFun = async (
       data: updatedRest,
     };
 
-    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${Math.trunc(
+    const requestUrl = `${
+      Environment.ninePackUrl
+    }/equipment/trans/add/${technician}/${Math.trunc(
       workorder,
     )}/${workOrderWorkflowid}`;
 
@@ -211,40 +215,9 @@ export const addEquipmentFun = async (
   }
 };
 
-// export const addEquipmentFun = async (
-//   technician,
-//   workorder,
-//   workOrderWorkflowid,
-//   inpObj,
-// ) => {
-//   const token = await getUserFromStorageAsync(TOKEN);
-//   const res = await RNFetchBlob.config({
-//     trusty: true,
-//   })
-//     .fetch(
-//       APIMETHODS.POST,
-//       DEV_NINEPACK_URL +
-//         `/equipment/add/${technician}/${workorder}/${workOrderWorkflowid}`,
-//       {
-//         'Content-Type': CONTENT_TYPE,
-//         Accept: ACCEPT,
-//         Authorization: `${BEARER_VALUE} ${token}`,
-//       },
-//       JSON.stringify(inpObj),
-//     )
-//     .then(resp => resp.json())
-//     .then(resJson => {
-//       return resJson;
-//     })
-//     .catch(_err => {});
-//   return res;
-// };
-
 export const equipAdditionalFieldFun = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
-    // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    // if () {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -269,8 +242,8 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
                 active: field.active,
                 browse: field.browse,
-                browsecheck: field.browsecheck
-              
+                browsecheck: field.browsecheck,
+                packcolumn: field.packcolumn,
               });
             });
             resolve(n);
@@ -281,85 +254,31 @@ export const equipAdditionalFieldFun = async () => {
         );
       });
     });
-    // }
-    //  else {
-    //   const token = await getUserFromStorageAsync(TOKEN);
-    //   const response = await fetch(
-    //     DEV_NINEPACK_URL + '/workorder/additional/fields',
-    //     {
-    //       method: APIMETHODS.GET,
-    //       headers: {
-    //         'Content-Type': CONTENT_TYPE,
-    //         Accept: ACCEPT,
-    //         Authorization: `${BEARER_VALUE} ${token}`,
-    //       },
-    //     },
-    //   );
-    //   if (!response.ok) {
-    //     throw new Error('Failed to fetch contacts');
-    //   }
-    //   const resJson = await response.json();
-    //   return resJson;
-    // }
   } catch (error) {
     throw error;
   }
 };
 
-// export const equipAdditionalFieldFun = async () => {
-//   try {
-//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-//     if (!isConnected) {
-//       return new Promise((resolve, reject) => {
-//         db.transaction(
-//           tx => {
-//             tx.executeSql(
-//               'SELECT * FROM equipment',
-//               [],
-//               (_, res) => {
-//                 const equipments = [];
-//                 for (let i = 0; i < res.rows.length; i++) {
-//                   equipments.push(res.rows.item(i));
-//                 }
+export const equipmentDelete = async (eqid, woid) => {
+  const requestUrl =
+    ninePackUrl +
+    `/equipment/delete/${Math.trunc(eqid)}?workorder_id=${Math.trunc(woid)}`;
+  const isConnected = await InternetConnectionCheck();
 
-//                 resolve(equipments);
-//               },
-//               (_, error) => {
-//                 reject(error);
-//               },
-//             );
-//           },
-//           error => {
-//             reject(error);
-//           },
-//           () => {
-//             // Transaction completed successfully if needed
-//           },
-//         );
-//       });
+  if (isConnected) {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
 
-//       // Handle offline scenario
-//       // You can add your offline handling logic here
-//       // For example: showing an alert or loading cached data
-//     }
-
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + EQUIPADDFIELDS_API, {
-//         'Content-Type': CONTENT_TYPE,
-//         Accept: ACCEPT,
-//         Authorization: `${BEARER_VALUE} ${token}`,
-//       })
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       })
-//       .catch(_err => {});
-
-//     return res;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
+    await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.DELETE, requestUrl, headers)
+      .then(resp => resp.json())
+      .then({})
+      .catch(_err => {});
+  }
+};

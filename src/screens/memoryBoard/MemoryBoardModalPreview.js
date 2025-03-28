@@ -31,7 +31,6 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  IconNames,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -50,7 +49,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {findAndRemoveIfExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
-import CustomText from '../../components/atoms/CustomText';
 import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
@@ -141,16 +139,13 @@ const MemoryBoardModalPreview = ({
 
               const descText = mNote?.note;
 
-              // const descText = preview?.note ? preview?.note : mNote?.note;
               setDescription(descText);
 
               setmemoryBoardNote(mNote);
             } else {
             }
           },
-          (_, error) => {
-            console.error('SQL error:', error);
-          },
+          (_, error) => {},
         );
       });
     },
@@ -172,7 +167,6 @@ const MemoryBoardModalPreview = ({
     } else if (preview && preview.type === 'CUSTOMER') {
       getMemoryInfoPreview(preview?.reference_id, notesTagsTypes.customer); //10
     } else {
-      console.warn('Unknown preview type');
       return;
     }
   }, [preview, getMemoryInfoPreview]);
@@ -182,23 +176,6 @@ const MemoryBoardModalPreview = ({
   };
 
   let orientation = HandleModeChange();
-  // const handlePress = React.useCallback(
-  //   async (viewType, referenceId, refType, recentViewId) => {
-  //     try {
-  //       // Call the database function to find and remove if exists
-  //       let res = await findAndRemoveIfExists(
-  //         viewType,
-  //         referenceId,
-  //         refType,
-  //         recentViewId,
-  //       );
-  //       res && removeItem(viewType, referenceId, refType, recentViewId);
-  //       !res && Alert.alert('Record not exist');
-  //       ModalVisible();
-  //     } catch (error) {}
-  //   },
-  //   [ModalVisible, removeItem],
-  // );
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     try {
@@ -226,7 +203,6 @@ const MemoryBoardModalPreview = ({
         Alert.alert('Record not exist');
       }
     } catch (error) {
-      console.error('Error occurred:', error);
       // Handle errors as needed
     }
     setisRemoveProgress(false);
@@ -249,7 +225,6 @@ const MemoryBoardModalPreview = ({
 
       if (result.success) {
         if (pageName === 'MediaCenter') {
-          // onRefresh(result?.data);
           onRefresh({
             ...result?.data,
             recent_view_note: description,
@@ -272,6 +247,7 @@ const MemoryBoardModalPreview = ({
   return (
     <Modal
       animationType={Strings.FADE}
+      supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}
@@ -289,19 +265,28 @@ const MemoryBoardModalPreview = ({
             <View
               pointerEvents={loading === true ? 'none' : 'auto'}
               style={{
+                height: '100%',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
               {preview?.type === 'WORKORDER' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
                     borderRadius: 5,
                     width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.35, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '12%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -313,7 +298,9 @@ const MemoryBoardModalPreview = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity onPress={handleCancelButton}>
+                    <TouchableOpacity
+                      onPress={handleCancelButton}
+                      disabled={isRemoveProgress}>
                       <CustomIcon
                         imageUrl={CloseImg}
                         imageStyle={styles.closeImg(iconSize)}
@@ -346,13 +333,8 @@ const MemoryBoardModalPreview = ({
                         style={{
                           paddingLeft: 10, // Adjust the value as needed
                         }}
-                        editable={true}
+                        editable={!isRemoveProgress}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -362,7 +344,6 @@ const MemoryBoardModalPreview = ({
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
-                            // 10,
                             preview?.work_order_id
                               ? preview?.work_order_id
                               : preview?.id,
@@ -400,8 +381,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -441,8 +422,8 @@ const MemoryBoardModalPreview = ({
                                 },
                                 navigation: navigation,
                               });
-                              // handleCancelButton();
                             }}
+                            disabled={isRemoveProgress}
                             style={styles.secondbtn}>
                             <View
                               style={{
@@ -464,20 +445,18 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open Work Order'}
                               </Text>
                             </View>
                           </TouchableOpacity>
                         )}
-                        {/* )} */}
 
                         <TouchableOpacity
                           style={styles.firstBtn}
-                          // onPress={ModalVisible}
-                          disabled={loading}
+                          disabled={loading || isRemoveProgress}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
@@ -508,8 +487,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -521,18 +500,25 @@ const MemoryBoardModalPreview = ({
                   </View>
                 </View>
               )}
-              {/* </View> */}
 
               {preview?.type === 'WORKFLOW' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
-                    borderRadius: 5,
+                    borderRadius: 8,
                     width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    minHeight:
+                      orientation === Varaitions.LANDSCAPE
+                        ? WINDOWWIDTH * 0.3
+                        : WINDOWHEIGHT * 0.3, // Ensures fixed height
+                    marginVertical: isKeyboardVisible
+                      ? orientation === Varaitions.LANDSCAPE
+                        ? '0%'
+                        : '20%'
+                      : orientation === Varaitions.LANDSCAPE
+                      ? '5%'
+                      : '65%', // Controls vertical position
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -582,11 +568,6 @@ const MemoryBoardModalPreview = ({
                         }}
                         editable={true}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -633,8 +614,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -650,9 +631,7 @@ const MemoryBoardModalPreview = ({
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
                             editmbnote(memoryBoardNote, uuidNo);
-                          }}
-                          // onPress={ModalVisible}
-                        >
+                          }}>
                           {loading ? (
                             <ActivityIndicator
                               size="small"
@@ -675,8 +654,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Save'}
                               </Text>
@@ -724,8 +703,8 @@ const MemoryBoardModalPreview = ({
                                     FontsValues.SEMISMALL13,
                                     fontSize,
                                   ),
-                                  fontFamily: FontsFamily.SOFIAPRO,
-                                  color: Colors.black3,
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
                                 }}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -846,8 +825,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -859,7 +838,6 @@ const MemoryBoardModalPreview = ({
                     <View style={styles.btnsView}>
                       <TouchableOpacity
                         style={styles.firstBtn}
-                        // onPress={ModalVisible}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           editmbnote(memoryBoardNote, uuidNo);
@@ -886,8 +864,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -941,8 +919,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Open Equipment'}
                             </Text>
@@ -969,7 +947,9 @@ const MemoryBoardModalPreview = ({
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.headertext(fontSize)}>
+                      <Text
+                        style={styles.headertext(fontSize)}
+                        numberOfLines={1}>
                         {preview?.customer_name
                           ? preview?.customer_name
                           : preview?.name}
@@ -1019,11 +999,6 @@ const MemoryBoardModalPreview = ({
                         }}
                         editable={true}
                       />
-                      {/* {descriptionError && (
-                      <Text style={{color: 'red'}}>
-                        Description exceeds 200 characters.
-                      </Text>
-                    )} */}
                     </View>
                   </View>
 
@@ -1065,8 +1040,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Remove from Memory Board'}
                             </Text>
@@ -1078,7 +1053,6 @@ const MemoryBoardModalPreview = ({
                     <View style={styles.btnsView}>
                       <TouchableOpacity
                         style={styles.firstBtn}
-                        // onPress={ModalVisible}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           editmbnote(memoryBoardNote, uuidNo);
@@ -1105,8 +1079,8 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
-                                color: Colors.black3,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
                               }}>
                               {'Save'}
                             </Text>
@@ -1201,7 +1175,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+    height: orientation === Varaitions.LANDSCAPE ? '40%' : 'auto',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '100%',
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -1217,13 +1191,10 @@ const styles = StyleSheet.create({
   },
 
   memorycontainer: {
-    // flex: 1,
     borderWidth: 1,
-    borderColor: 'gray',
+    borderColor: Colors.gray4,
     borderRadius: 8,
     marginTop: 5,
-    // backgroundColor: 'green',
-    // padding: 8,
     height: '50%',
     minWidth: '96%',
   },
@@ -1235,18 +1206,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
     height: 'auto',
   },
 
   memorycontainereqpttt: {
-    // flex: 1,
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    // padding: 8,
     height: '50%',
   },
 
@@ -1264,42 +1232,44 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    width: '89%',
+    width: '95%',
     alignSelf: 'center',
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
+    borderBottomWidth: 3,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '48%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
+    // backgroundColor: Colors.searchbgColor,
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
     width: '70%',
-    borderColor: Colors.black,
+    borderColor: Colors.gray4,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    backgroundColor: Colors.searchbgColor,
-    // marginTop: 10,
+    borderBottomWidth: 3,
+    // backgroundColor: Colors.searchbgColor,
   },
   IconStyle: {marginRight: 3},
 });

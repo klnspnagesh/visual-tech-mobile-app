@@ -4,7 +4,7 @@ import {AvatarOverlayStyle} from './AvatarOverlayStyle';
 import {useFontSize} from '../../../../../components/FontSizeContext';
 
 const AvatarOverlay = ({avatars}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   return (
     <View style={AvatarOverlayStyle.avatarOverlay}>
       {avatars.map((avatar, index) => (

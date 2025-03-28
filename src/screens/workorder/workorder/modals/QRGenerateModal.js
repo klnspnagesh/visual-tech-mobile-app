@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -13,7 +13,6 @@ import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
-// import Toast from 'react-native-simple-toast';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
@@ -27,10 +26,6 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
-// Define your static URL for QR code generation
-// const Url =
-// AZURE_SHAREURL +
-// `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
 const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
@@ -44,13 +39,11 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const downloadQRCode = async () => {
     try {
       if (!qrRef.current) {
-        console.error('QR Code ref is null.');
         return;
       }
       const snapshot = await makeImageFromView(qrRef);
 
       if (!snapshot) {
-        console.error('Failed to capture QR Code.');
         return;
       }
 
@@ -78,7 +71,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
 
   const closeModal = () => {
     requestClose();
-    // close();
   };
 
   React.useEffect(() => {
@@ -92,7 +84,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
 
         setQRCodeValue(uri);
       })
-      .catch(error => console.log('Cannot create QR code', error));
+      .catch(error => {});
   }, []);
   return (
     <Modal
@@ -122,7 +114,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                     imageStyle={styles.closeImg(iconSize)}
                   />
                 </TouchableOpacity>
-                {/* </View> */}
               </View>
               <View style={styles.qrImageView}>
                 <Image
@@ -191,10 +182,9 @@ const styles = StyleSheet.create({
   },
   btnView: {
     width: '45%',
-    backgroundColor: '#E9EBEC',
-    // backgroundColor: Colors.blue7,
+    borderBottomWidth: 3,
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
     height: 35,
     justifyContent: 'center',
     alignItems: 'center',

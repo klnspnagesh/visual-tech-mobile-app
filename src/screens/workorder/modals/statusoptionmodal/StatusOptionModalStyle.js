@@ -48,7 +48,6 @@ export const StatusOptionModalStyle = StyleSheet.create({
     width: '34%',
     alignSelf: alignProps.FLEXEND,
     marginTop: 80,
-    // marginRight: 5,
   },
   mainView: {
     width: '95%',

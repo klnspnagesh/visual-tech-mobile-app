@@ -14,17 +14,14 @@ export const configureBackgroundFetch = async () => {
       async taskId => {
         // Perform API call here
         await uploadTransactions();
-        // Must call BackgroundFetch.finish(taskId) to signal completion of the background task
         BackgroundFetch.finish(taskId);
       },
       error => {
-        console.error('[BackgroundFetch] configure error:', error);
       },
     );
 
     // Start background fetch
     BackgroundFetch.start();
   } catch (error) {
-    console.error('Error configuring background fetch:', error);
   }
 };

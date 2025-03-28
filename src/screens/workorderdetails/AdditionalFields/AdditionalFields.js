@@ -1,12 +1,10 @@
 import React from 'react';
 import {View, Image, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   JustifyContentProps,
   increaseFontSize,
 } from '../../../utils/Values';
@@ -50,16 +48,6 @@ const AdditionalFields = ({
                   <Text style={styles.addFieldsText(fontSize)}>
                     Additional Fields
                   </Text>
-                  {/* <Icon
-                    name={
-                      !additionalFields
-                        ? Strings.ARROWUP
-                        : Strings.CHEVRONDOWNOUTLINE
-                    }
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={styles.iconStyle}
-                  /> */}
                 </View>
               </View>
             </View>

@@ -13,7 +13,6 @@ import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
-  FontWeight,
   FontsFamily,
   IconNames,
   IconSizes,
@@ -23,17 +22,8 @@ import {
   alignProps,
   increaseIconSize,
 } from '../../../utils/Values';
-import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
-import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {
-  TAGSEARCH,
-  SUPPORT_CHATS,
-  Status,
-  notesTagsTypes,
-  DocumentPickerTabs,
-  AZURE_SHAREURL,
-} from '../../../utils/constants';
+import {TAGSEARCH, Status, DocumentPickerTabs} from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
@@ -45,9 +35,6 @@ import VideoModal from '../../workflow/VideoModal';
 import {compressImagefun} from '../../../components/organisms/CompressFunction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import insertattachmentlistFn, {
-  getWorkOrderAttachments,
-} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import RNFS from 'react-native-fs';
@@ -59,6 +46,8 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import Environment from '../../../config/Environment';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -116,15 +105,12 @@ const DetailHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
-    // handleWorkFlowHeaderModal();
+    handleWorkFlowHeaderModal();
   };
 
   const handleAttachModal = () => {
-    // Alert.alert('clicked');
-    // handleWorkFlowHeaderModal();
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
     setCustAttachmentsModal(!custAttachmentsModal);
-    // item;
   };
   const handleAddMediaModal = () => {
     setaddMediaModalVisible();
@@ -133,14 +119,14 @@ const DetailHeaderModal = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    // setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    // setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -150,7 +136,6 @@ const DetailHeaderModal = ({
         await cameraRef.current.startRecording({
           flash: 'off',
           onRecordingError: error => {
-            console.error('Recording failed!', error);
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -159,7 +144,6 @@ const DetailHeaderModal = ({
           },
         });
       } catch (error) {
-        console.error('Failed to start recording!', error);
         setRecVideo(false);
       }
     }
@@ -185,7 +169,6 @@ const DetailHeaderModal = ({
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -196,9 +179,7 @@ const DetailHeaderModal = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -209,25 +190,16 @@ const DetailHeaderModal = ({
         setRecVideo(false);
         setvideoModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to stop recording!', error);
-      }
+      } catch (error) {}
     }
   };
 
   const handlenoteImageFun = async (
     img,
-    // item,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    // const res = await getWorkOrderAttachments(route.sono);
-    // // item?.attachment_list?.push(img);
-    // setWorkOrderAttachments(item?.attachment_list);
-    // item.resallowAttachment = true;
-    // setContentState(true);
-
     executeInBackground(
       {},
       img,
@@ -235,8 +207,6 @@ const DetailHeaderModal = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
-    // setcameraModalVisible(false);
   };
 
   const executeInBackground = async (
@@ -247,38 +217,18 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     try {
-      // setcameraModalVisible(false);
-      // setvideoModalVisible(false);
-      // handleWorkFlowHeaderModal();
-      EventRegister.emit('EventListener for Library add', inpObj);
-      // let localAttachFun = await insertattachmentlistFn(
-      //   {},
-      //   inpObj,
-      //   localfileattachmentscompressed,
-      //   localfileattachmentsoriginal,
-      //   conpanyId,
-      // );
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      handleWorkFlowHeaderModal();
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
-      // if (checkStepRules(item)) {
-      //   updateStepComplete(item?.workorder_step_id, false);
-      //   item.step_complete = 1;
-      // }
+      let tempInpObj = {
+        ...inpObj,
+        id: res?.data?.attachment?.attachResponses?.attachment_id,
+      };
+      EventRegister.emit('EventListener for Library add', tempInpObj);
 
       if (res.success) {
-        // setcameraModalVisible(false);
-        // setvideoModalVisible(false);
-        // handleWorkFlowHeaderModal();
-
-        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-        // const base64forpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.path_url,
-        // );
-        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.original_path_url,
-        // );
-
         return true;
       } else {
         return false;
@@ -288,9 +238,7 @@ const DetailHeaderModal = ({
     }
   };
   const PostAttachmentMedia = async (data, type) => {
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
 
@@ -315,32 +263,39 @@ const DetailHeaderModal = ({
       isConnected: isConnected,
       id: uuid_id,
     };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
       inpObj.filename,
-      data.base64Compressed,
     );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
 
-    handlenoteImageFun(
-      attachmentData,
-      // item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
+      handlenoteImageFun(
+        attachmentData,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    }
     // Execute in background
   };
   const takePicture = async photo => {
@@ -362,9 +317,7 @@ const DetailHeaderModal = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -392,13 +345,6 @@ const DetailHeaderModal = ({
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(!false);
     handleWorkFlowHeaderModal();
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
     await PostAttachMediaAsync(inpObj, handleAttachmentTable);
   };
   //
@@ -420,7 +366,7 @@ const DetailHeaderModal = ({
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
 
     const Url =
-      AZURE_SHAREURL +
+      Environment.shareUrl +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/0/1`;
     http: setShareURL(Url);
     setSharingModal(!sharingModal);
@@ -464,42 +410,11 @@ const DetailHeaderModal = ({
                   </TouchableOpacity>
                 )}
 
-                {/* {route?.custNo === undefined || route?.custNo === 0 ? (
-                  <TouchableOpacity>
-                    <View style={DetailModalStyles.headerModal}>
-                      <Icon
-                        name={IconNames.PERSON}
-                        size={IconSizes.SEMISMALL}
-                        style={DetailModalStyles.woheadericon}
-                      />
-                      <Text style={DetailModalStyles.sharetxt}>Contact</Text>
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setCustomerModalVisible(true);
-                      setCustName(route?.customerName);
-                      setCustDesc(route?.customerDesc);
-                      setCustId(route?.custNo);
-                    }}>
-                    <View style={DetailModalStyles.headerModal}>
-                      <Icon
-                        name={IconNames.PERSON}
-                        size={IconSizes.SEMISMALL}
-                        style={DetailModalStyles.woheadericon}
-                      />
-                      <Text style={DetailModalStyles.sharetxt}>Contact</Text>
-                    </View>
-                  </TouchableOpacity>
-                )} */}
-
                 <View style={DetailModalStyles.headerModal}>
                   <TouchableOpacity
                     onPress={() => {
-                      // shareFun(item);
                       shareOptionModalFun(item);
-                      // handleWorkFlowHeaderModal();
+                      handleWorkFlowHeaderModal();
                     }}
                     style={DetailModalStyles.headerModal}>
                     <Icon
@@ -516,11 +431,7 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     {route?.jobStatus === Status.COMPLETED ? (
                       <View>
-                        <View
-                          // onPress={() => shareFun(item)}
-                          // onPress={handleAddMediaModal}
-                          // onPress={handleAttachModal}
-                          style={DetailModalStyles.headerModal}>
+                        <View style={DetailModalStyles.headerModal}>
                           <Icon
                             name={IconNames.Add}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -536,8 +447,6 @@ const DetailHeaderModal = ({
                       </View>
                     ) : (
                       <TouchableOpacity
-                        // onPress={() => shareFun(item)}
-                        // onPress={handleAddMediaModal}
                         onPress={handleAttachModal}
                         style={DetailModalStyles.headerModal}>
                         <Icon
@@ -553,8 +462,6 @@ const DetailHeaderModal = ({
                   </View>
                 ) : title === 'Library' ? (
                   <TouchableOpacity
-                    // onPress={() => shareFun(item)}
-                    // onPress={handleAddMediaModal}
                     onPress={handleAttachModal}
                     style={DetailModalStyles.headerModal}>
                     <Icon
@@ -592,44 +499,32 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-        {/* <CustomerModal
-        props={() => setCustomerModalVisible(false)}
-        props3={CustomerModalVisible}
-        customerName={custName}
-        customerdesc={custDesc}
-        custNo={custId}
-        navigation={navigation}
-      /> */}
-        {cameraModalVisible && (
-          <CameraModal
-            handleCameraModal={() => {
-              setcameraModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }} // Handle camera modal close
-            handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
-            takePicture={takePicture}
-            switchCameraFun={switchCameraFun}
-            cameraFlip={cameraSwitch}
-          />
-        )}
-        {videoModalVisible && (
-          <VideoModal
-            handleVideoModal={() => {
-              setvideoModalVisible(false);
-              setSelectedDocPickerModalVisible(false);
-            }}
-            handleVideoCloseModal={videoModalVisible}
-            switchCameraFun={switchVideoFun}
-            takeVideo={handleStartRecording}
-            stopRecording={stopRecording}
-            RecVideo={RecVideo}
-            cameraFlip={videoSwitch}
-          />
-        )}
+        <CameraModal
+          handleCameraModal={() => {
+            setcameraModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }} // Handle camera modal close
+          handleCameraCloseModal={cameraModalVisible} // Directly passing visibility state here
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+        <VideoModal
+          handleVideoModal={() => {
+            setvideoModalVisible(false);
+            setSelectedDocPickerModalVisible(false);
+          }}
+          handleVideoCloseModal={videoModalVisible}
+          switchCameraFun={switchVideoFun}
+          takeVideo={handleStartRecording}
+          stopRecording={stopRecording}
+          RecVideo={RecVideo}
+          cameraFlip={videoSwitch}
+        />
         <AttachPickerModal
           handleAttachPickerModal={() => {
-            setSelectedDocPickerModalVisible(false),
-              setCustAttachmentsModal(false);
+            setSelectedDocPickerModalVisible(false);
+            setCustAttachmentsModal(false);
           }}
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}
@@ -647,10 +542,6 @@ const DetailHeaderModal = ({
           mediamodalVisible={addMediaModalVisible}
           handleCloseModal={() => setaddMediaModalVisible(false)}
           navigation={navigation}
-          // status={route?.jobStatus}
-          // sono={route?.sono}
-          // handleNewStatusPush={handleNewStatusPush}
-          // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
         />
       </Modal>
       <WoStatusUpdateModal
@@ -675,21 +566,18 @@ export default DetailHeaderModal;
 
 const styles = StyleSheet.create({
   updateImage: iconSize => ({
-    // marginTop: 10,
     marginLeft: 3,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   updateImagecomplete: iconSize => ({
-    // marginTop: 10,
     marginLeft: 3,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
     tintColor: '#979797',
   }),
-  // #979797
   iconStyle: {
     width: '10%',
     justifyContent: JustifyContentProps.FLEXEND,
@@ -707,7 +595,6 @@ const styles = StyleSheet.create({
   },
   settingsIcon: iconSize => ({
     marginLeft: 7,
-    // marginTop:10,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,

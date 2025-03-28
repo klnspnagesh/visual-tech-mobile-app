@@ -1,12 +1,5 @@
 import React, {useEffect} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -32,8 +25,6 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import CheckPermissions from '../../../../components/organisms/CheckPermissions';
-// import RNFetchBlob from 'rn-fetch-blob';
-// import Loginstyles from '../../login/LoginStyles';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -47,7 +38,6 @@ const AttachPickerContactModal = ({
 
   const openDocumentPicker = async type => {
     const companyId = await getUserFromStorageAsync('companyId');
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
       switch (type) {
@@ -55,20 +45,16 @@ const AttachPickerContactModal = ({
           handleNextPageNavigation();
           break;
         case PickerTypes.DOCUMENT:
-          // setLoading(true);
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
-          // Alert.alert('clicked');
           PostAttachmentMedia(res[0], companyId);
           break;
         default:
           break;
       }
-    } catch (err) {
-      // setLoading(false);
-    }
+    } catch (err) {}
   };
   const closeModal = () => {
     if (selectedDocument) {
@@ -99,7 +85,6 @@ const AttachPickerContactModal = ({
       } else {
         try {
           base64Content = await RNFS.readFile(item.uri, 'base64');
-          // base64Content_original = await RNFS.readFile(item.uri, 'base64');
         } catch (error) {}
       }
 
@@ -156,6 +141,7 @@ const AttachPickerContactModal = ({
     <View>
       <Modal
         visible={handleAttachPickerCloseModal}
+        supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         animationType={ModalPositions.FADE}>
         <TouchableOpacity

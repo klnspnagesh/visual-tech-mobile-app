@@ -20,6 +20,7 @@ export default {
   WINDOW: 'window',
   //............Note search keys.............//
   CONTENT: 'content',
+  NOTE:'note',
   TITLE: 'title',
   NOTES1: 'notes',
   CREATEDBY: 'created_by',
@@ -84,7 +85,6 @@ export default {
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
-  // MEDIACENTER: 'Mediacenter',
   WORKORDERDETAILS: 'WorkOrderDetails',
   THEREARENOWOTODISPLAY: 'There are no Work orders to display',
   DESCRIPTION:
@@ -284,6 +284,7 @@ export default {
   NOMATCHESFOUND: 'No matches found',
   ADDWORKFLOW: 'Add',
   DELETEDESC: 'Are you sure you want to delete',
+  DELETEATTACH: 'Are you sure you want to delete the Attachment ?',
   DELETESUCCESS: 'Deleted Successfully',
   ADDEDSUCCESS: 'Added Successfully',
   NOINTERNET: 'you are currently offline',
@@ -319,6 +320,7 @@ export default {
   FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
+  EQUIPMENTIMAGE: 'EquipmentImage',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
@@ -440,6 +442,7 @@ export default {
   SELECTDATE: 'Select Date',
   SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
+  TIME: 'time',
   SCHEDULED_DATEE: 'scheduled_date',
   TEXTTAG: 'Add Tag - WorkOrder',
   TEXTCUSTTAG: 'Add Tag - Customer',

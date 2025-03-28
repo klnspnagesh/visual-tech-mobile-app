@@ -22,23 +22,19 @@ import {
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
-import Loader from '../../utils/Loader';
 
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import {getTechnicianAync} from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import TechsUi from './TechsUi';
 import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
-const SAVE = require('../../assets/Images/saveLarge.png');
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -54,57 +50,6 @@ const AllTechnicians = ({route, navigation}) => {
   const handleCheckboxPress = () => {
     setChecked(!checked);
   };
-
-  // const getTechniciansList = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
-  //   try {
-  //     const network = await InternetConnectionCheck();
-  //     let res = await getTechnicianAync();
-
-  //     if (res.data) {
-  //       res = res.data;
-  //     }
-
-  //     if (techCode === 0) {
-  //       const sortedTechnicians = res.sort((a, b) =>
-  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  //       );
-
-  //       network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
-  //     } else {
-  //       let filteredTechnicians1 = res.filter(item => item.id === techCode);
-
-  //       filteredTechnicians1 = filteredTechnicians1.map(item => ({
-  //         ...item,
-  //         checked: true,
-  //       }));
-
-  //       setselectedTechs(filteredTechnicians1);
-
-  //       let filteredTechnicians2 = res.filter(item => item.id !== techCode);
-
-  //       filteredTechnicians2 = filteredTechnicians2.map(item => ({
-  //         ...item,
-  //         checked: false,
-  //       }));
-
-  //       let totalTechs = [...filteredTechnicians1, ...filteredTechnicians2];
-
-  //       const sortedTechnicians = totalTechs.sort((a, b) =>
-  //         a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  //       );
-  //       network
-  //         ? setTechnicianList(sortedTechnicians)
-  //         : setTechnicianList(sortedTechnicians);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching technicians:', error);
-  //     // Handle error fetching technicians
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }, [setLoading, setTechnicianList]);
 
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
@@ -154,7 +99,6 @@ const AllTechnicians = ({route, navigation}) => {
           : setTechnicianList(sortedTechnicians);
       }
     } catch (error) {
-      console.error('Error fetching technicians:', error);
       // Handle error fetching technicians
     } finally {
       setLoading(false);
@@ -166,29 +110,6 @@ const AllTechnicians = ({route, navigation}) => {
   React.useEffect(() => {
     getTechniciansList();
   }, [getTechniciansList]);
-
-  // const handleCustomerPress = async (item, checked) => {
-
-  //   if (checked === true) {
-  //     setselectedTechs(tempArr => [...tempArr, item]);
-  //   } else {
-
-  //     let uncheckedObject = selectedTechs.find(it => it.id === item.id);
-  //     const delassignment = await deleteWoAssignment(item.id);
-
-  //     if (selectedTechs.some(tech => tech.id === uncheckedObject.id)) {
-  //       unselectedTechs.push(uncheckedObject);
-  //     }
-
-  //     const updatedTechs = selectedTechs.filter(it => it.id !== item.id);
-  //     //  setunselectedTechs(tempArr => [...tempArr, item]);
-
-  //     setselectedTechs(updatedTechs);
-  //   }
-
-  //   // route.params.getTechFromStorage(item);
-  //   // navigation.goBack();
-  // };
 
   const handleCustomerPress = async (item, checked) => {
     setTechnicianList(prevList =>
@@ -226,7 +147,6 @@ const AllTechnicians = ({route, navigation}) => {
       await Promise.all(deletePromises);
       return true;
     } catch (error) {
-      console.error('Error deleting assignment:', error);
       return false;
     }
   };
@@ -274,7 +194,6 @@ const AllTechnicians = ({route, navigation}) => {
           <View
             style={{
               width: '5%',
-              // backgroundColor: 'violet',
               alignItems: 'flex-end',
             }}>
             <TouchableOpacity onPress={handleTechSave}>
@@ -286,20 +205,8 @@ const AllTechnicians = ({route, navigation}) => {
                   height: increaseIconSize(IconSizes.LARGE, iconSize),
                   width: increaseIconSize(IconSizes.LARGE, iconSize),
                   marginTop: 3,
-
-                  // marginRight: 10,
                 }}
               />
-              {/* <Image
-                source={SAVE}
-                style={{
-                  height: increaseIconSize(IconSizes.LARGE, iconSize),
-                  width: increaseIconSize(IconSizes.LARGE, iconSize),
-                  marginTop: 3,
-
-                  // marginRight: 10,
-                }}
-              /> */}
             </TouchableOpacity>
           </View>
         </View>
@@ -308,25 +215,28 @@ const AllTechnicians = ({route, navigation}) => {
             width: '100%',
             height: 2,
             backgroundColor: Colors.blue7,
-            // marginVertical: 5,
           }}
         />
-        {/* <View style={styles.borderLine} /> */}
-        <View>
-          <Search
-            onChangeText={filterTechnicians}
-            placeholder={Strings.SEARCHCUSTOMER}
-            placeholderTextColor={Colors.detailsSearch}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-            iconColor={Colors.iconColor}
-          />
-        </View>
+        {technicianList?.length > 0 &&
+          <View>
+            <Search
+              onChangeText={filterTechnicians}
+              placeholder={Strings.SEARCHCUSTOMER}
+              placeholderTextColor={Colors.black3}
+              width={'98%'}
+              height={SearchDimensions.HEIGHT}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              backgroundColor={Colors.white}
+              inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+              iconColor={Colors.iconColor}
+            />
+          </View>
+        }
         <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>
@@ -348,35 +258,12 @@ const AllTechnicians = ({route, navigation}) => {
                 <View key={item.id} style={styles.main}>
                   <TechsUi
                     it={item}
-                    // item={it}
 
-                    handlerClick={handleCustomerPress} // handlerLongClick={handlerLongClick}
-                    // isEquipmentTag={true}
+                    handlerClick={handleCustomerPress}
                   />
                 </View>
               )}
             />
-            // .sort((a, b) => {
-            //   return a.checked === b.checked ? 0 : a.checked ? -1 : 1;
-            // })
-            // (searchText.length > 0
-            //   ? filteredTechnicianList
-            //   : technicianList
-            // ).map(
-            //   item =>
-            //     item.name && (
-            //       <View key={item.field_id} style={styles.main}>
-            //         <TechsUi
-            //           key={item.field_id}
-            //           it={item}
-            //           // item={it}
-            //           handlerClick={handleCustomerPress}
-            //           // handlerLongClick={handlerLongClick}
-            //           // isEquipmentTag={true}
-            //         />
-            //       </View>
-            //     ),
-            // )
           )}
           <View style={{marginBottom: 100}}></View>
         </ScrollView>
@@ -394,7 +281,6 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     paddingHorizontal: 5,
     paddingVertical: 4,
-    // backgroundColor: 'red',
   }),
   iconView: {width: '5%'},
   addcust: orientation => ({
@@ -402,7 +288,6 @@ const styles = StyleSheet.create({
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'orange',
   }),
   addcustText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),

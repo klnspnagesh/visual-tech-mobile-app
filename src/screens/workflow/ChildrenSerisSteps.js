@@ -53,14 +53,12 @@ import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
-import Voice from '@react-native-voice/voice';
+// import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
-import DocumentPicker from 'react-native-document-picker';
+// import TextRecognition from '@react-native-ml-kit/text-recognition';
 import {ChildSerisStepsStyles} from './ChildSerisStepsStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
@@ -73,7 +71,10 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
@@ -101,6 +102,8 @@ import {PDFDocument} from 'pdf-lib';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import RNFetchBlob from 'rn-fetch-blob';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -115,25 +118,18 @@ let debounceTimer;
 const ChildrenSerisSteps = ({
   item,
   checked: defaultChecked,
-  onChange,
   navigation,
   custNo,
   route,
-  workorder_workflow_step_notes,
-  onAddNote,
   sono,
   handleCheckbox,
   jobStatus,
   itemEquipmets,
   it,
   replaceWorkflowStep,
-  showOpenSteps,
   EsLintIssues,
-  forciblyCompletesFalse,
-  wWfId,
   forwardworkflowfun,
 }) => {
-  // console.timeLog(item, 'line14444');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -151,8 +147,6 @@ const ChildrenSerisSteps = ({
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
       item?.content_note,
-    // &&
-    // JSON.parse(item?.content_note),
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -194,7 +188,7 @@ const ChildrenSerisSteps = ({
     React.useState(false);
 
   const [checked] = React.useState(defaultChecked || false);
-  let orientation = Strings.PORTRAIT;
+  const orientation = Strings.PORTRAIT;
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -232,7 +226,7 @@ const ChildrenSerisSteps = ({
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
-    item?.attachment_list?.length > 0 ? true : false,
+    item?.attachment_list?.length > 0,
   );
 
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
@@ -241,9 +235,8 @@ const ChildrenSerisSteps = ({
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
-  // NetInfo.fetch().then(state => {
-  //   setinternetConnection(state.isConnected);
-  // });
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -252,36 +245,15 @@ const ChildrenSerisSteps = ({
   });
 
   const isFocused = useIsFocused();
-  // const uuid_id = Uuid();
   const uuid_id = useUuid();
-  // const isConnected = useIsConnected();
 
-  const NoteSuccess = (val, Item) => {
-    // Item.notes.workorder_workflow_step_notes.push(val);
-    // let x = [...localdbnotes];
-    // x[0] = val;
-    // Item.notes.content = val.content;
+  const NoteSuccess = (_val, Item) => {
     Item.resallowNote = true;
-    // setShowNotes(true);
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
 
-  const executeInBackground = async (
-    item,
-    inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
+  const executeInBackground = async (item, inpObj) => {
     try {
-      // let localAttachFun = await insertattachmentlistFn(
-      //   item,
-      //   inpObj,
-      //   localfileattachmentscompressed,
-      //   localfileattachmentsoriginal,
-      //   conpanyId,
-      // );
-
       const res = await PostAttachMediaAsync(inpObj);
 
       if (checkStepRules({item: item, isConnected: isConnected})) {
@@ -290,14 +262,6 @@ const ChildrenSerisSteps = ({
       }
 
       if (res.success) {
-        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-        // const base64forpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.path_url,
-        // );
-        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.original_path_url,
-        // );
-
         return true;
       } else {
         return false;
@@ -307,9 +271,13 @@ const ChildrenSerisSteps = ({
     }
   };
 
+  React.useEffect(() => {
+    setlocaldbnotes(item?.notes?.workorder_workflow_step_notes);
+    setWorkOrderAttachments(item?.attachment_list);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
+
   const PostAttachmentMedia = async (data, type) => {
     if (!data?.uri) {
-      console.warn('Invalid data: URI is missing');
       return;
     }
     const conpanyId = await getUserFromStorageAsync('companyId');
@@ -331,32 +299,40 @@ const ChildrenSerisSteps = ({
       id: uuid_id,
       isConnected: internetConnection,
     };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
       inpObj.filename,
-      data.base64Compressed,
     );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
+    if (ifFileExists) {
+      Alert.alert('File Already Exsits!');
+      return;
+    } else {
+      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+        'original_' + inpObj.filename,
+        inpObj.content,
+      );
+      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+        inpObj.filename,
+        data.base64Compressed,
+      );
+      let attachmentData = {
+        ...inpObj,
+        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+        'thumbnail-name': inpObj.filename,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        attachment_name: inpObj.filename,
+        file_path: localfileattachmentscompressed,
+        original_file_path: localfileattachmentsoriginal,
+      };
 
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
+      handlenoteImageFun(
+        attachmentData,
+        item,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+    }
     // Execute in background
   };
 
@@ -373,15 +349,9 @@ const ChildrenSerisSteps = ({
           uri: photo.path,
         };
 
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
+        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
         setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -392,7 +362,6 @@ const ChildrenSerisSteps = ({
         await cameraRef.current.startRecording({
           flash: 'off',
           onRecordingError: error => {
-            console.error('Recording failed!', error);
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -401,7 +370,6 @@ const ChildrenSerisSteps = ({
           },
         });
       } catch (error) {
-        console.error('Failed to start recording!', error);
         setRecVideo(false);
       }
     }
@@ -427,7 +395,6 @@ const ChildrenSerisSteps = ({
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -438,9 +405,7 @@ const ChildrenSerisSteps = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -449,10 +414,7 @@ const ChildrenSerisSteps = ({
       try {
         await cameraRef.current.stopRecording();
         setRecVideo(false);
-        setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to stop recording!', error);
-      }
+      } catch (error) {}
     }
   };
   const showPdfFun = async data => {
@@ -516,19 +478,15 @@ const ChildrenSerisSteps = ({
     setSelectedDocPickerModalVisible(false);
 
     await PostAttachMediaAsync(inpObj);
-    // if (checkStepRules(item, true, replaceWorkflowStep, it)) {
-    //   updateStepComplete(item?.workorder_step_id, false);
-    //   item.step_complete = 1;
-    // }
   };
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const hideDatePicker = () => {
@@ -628,59 +586,40 @@ const ChildrenSerisSteps = ({
     }, 1000);
   };
 
-  // const onSpeechStartHandler = e => {
-  //   setIsListening(true);
-  // };
-
-  // const onSpeechRecognizedHandler = e => {
-  //   // Handle recognition started event
-  // };
-
-  // const onSpeechResultsHandler = e => {
-  //   const recognizedSpeech = e.value[0];
-  //   setRecognizedText(recognizedSpeech);
-  //   setIsListening(false);
-  // };
-
-  // const onSpeechErrorHandler = e => {
-  //   setIsListening(false);
-  // };
-
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
-  const startListening = async () => {
-    try {
-      await Voice.start('en-US');
-    } catch (e) {}
-  };
+  // const startListening = async () => {
+  //   try {
+  //     await Voice.start('en-US');
+  //   } catch (e) {}
+  // };
 
-  const recognizeTextFromImage = async (path, item2) => {
-    try {
-      const recognizedText2 = await TextRecognition.recognize(path);
-      setText(recognizedText2.text);
-      item2.content_note = recognizedText2.text;
-      addinputFunction(item2, item2.content_note, '');
-    } catch (err) {
-      setText('');
-    }
-    setProgress(0);
-    progress;
-  };
+  // const recognizeTextFromImage = async (path, item2) => {
+  //   try {
+  //     const recognizedText2 = await TextRecognition.recognize(path);
+  //     setText(recognizedText2.text);
+  //     item2.content_note = recognizedText2.text;
+  //     addinputFunction(item2, item2.content_note, '');
+  //   } catch (err) {
+  //     setText('');
+  //   }
+  //   setProgress(0);
+  //   progress;
+  // };
 
-  const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
-      imgSrc;
-    } catch (err) {
-      if (err.message !== Strings.USERCALLEDIMGSECTION) {
-      }
-    }
-  };
+  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     await recognizeTextFromImage(image.path, item3);
+  //     setImgSrc({uri: image.path});
+  //     imgSrc;
+  //   } catch (err) {
+  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
+  //     }
+  //   }
+  // };
 
-  // const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
     const DataArray = [];
     db.transaction(tx => {
@@ -691,64 +630,11 @@ const ChildrenSerisSteps = ({
           for (let i = 0; i < res.rows.length; i++) {
             DataArray.push(res.rows.item(i));
           }
-          // setisArray(DataArray);
         },
         error => {},
       );
     });
   }, []);
-
-  // const addinputFunction = async (inputitem, addInput, inputFrom) => {
-  //   try {
-  //     if (inputFrom === 'dropdown') {
-  //       inputitem.choice_result = addInput;
-  //     }
-  //     await new Promise(async (resolve, reject) => {
-  //       if (internetConnection) {
-  //         await UpdateWorkorderstep({
-  //           workorder_step_id: inputitem.workorder_step_id,
-  //           workorder_id: sono,
-  //           workorder_workflow_id: inputitem.work_order_workflow_id,
-  //           content_note: inputFrom === 'dropdown' ? '' : addInput,
-  //           choice_result: inputFrom === 'dropdown' ? addInput : '',
-  //         });
-  //       }
-  //       db.transaction(tx => {
-  //         tx.executeSql(
-  //           'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-  //           [addInput, addInput, inputitem.workorder_step_id],
-  //           (_tx, res2) => {
-  //             tx.executeSql(
-  //               'SELECT * from work_order_workflow_step',
-  //               [],
-  //               (_tx2, res) => {
-  //                 for (let i = 0; i < res.rows.length; i++) {}
-  //                 resolve();
-  //               },
-  //               error => {
-  //                 reject(error);
-  //               },
-  //             );
-  //           },
-  //           error => {
-  //             reject(error);
-  //           },
-  //         );
-  //       });
-
-  //       if (NonRequiredStepRules(item)) {
-  //         updateStepComplete(item?.workorder_step_id, false);
-  //         item.step_complete = 1;
-  //         setSoftRelaodCheck(!softRelaodCheck);
-  //       } else {
-  //         updateStepComplete(item?.workorder_step_id, true);
-  //         item.step_complete = 0;
-  //         setSoftRelaodCheck(!softRelaodCheck);
-  //       }
-  //       forwardworkflowfun(it);
-  //     });
-  //   } catch (error) {}
-  // };
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
@@ -893,7 +779,6 @@ const ChildrenSerisSteps = ({
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
-    // await addNoteByIdsInLocal(res);
   };
 
   function getShorterForm(inputField, unit) {
@@ -915,12 +800,9 @@ const ChildrenSerisSteps = ({
   };
 
   const handleDateClear = () => {
-    // Alert.alert('cancellerd');
-
     item.content_note = '';
     setText('');
     addinputFunction(item, '', '');
-    // setSelectedDateField(null); // Reset the selected date to null
     setIsLocalDateTimeVisible(false); // Hide the date picker
   };
   const createworkorderUI_keys = {
@@ -1091,8 +973,6 @@ const ChildrenSerisSteps = ({
   ];
 
   const renderDay = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1101,8 +981,6 @@ const ChildrenSerisSteps = ({
   };
 
   const renderDaysOfMonth = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1110,8 +988,6 @@ const ChildrenSerisSteps = ({
     );
   };
   const renderMonth = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1184,7 +1060,6 @@ const ChildrenSerisSteps = ({
       );
 
       if (!response?.success || !response?.data?.length) {
-        console.error('PDF mapping fields fetch failed or no data available.');
         return;
       }
 
@@ -1198,7 +1073,6 @@ const ChildrenSerisSteps = ({
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
-        console.error('File not found at path:', filePath);
         return;
       }
 
@@ -1230,9 +1104,7 @@ const ChildrenSerisSteps = ({
             }
             const acroField = field.getAcroField();
             acroField.setFlag('ReadOnly', false); // Make sure it's editable
-          } catch (error) {
-            console.error(`Error updating field "${fieldName}":`, error);
-          }
+          } catch (error) {}
         });
       }
 
@@ -1251,7 +1123,6 @@ const ChildrenSerisSteps = ({
       // Open the updated PDF with the "Open with" dialog
       await FileViewer.open(filePath);
     } catch (error) {
-      console.error('Error processing the PDF:', error);
     } finally {
       setLoading(false);
     }
@@ -1300,7 +1171,10 @@ const ChildrenSerisSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-              [workorderId ? workorderId : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+              [
+                workorderId ? workorderId : 0,
+                workorder_workflow_id ? workorder_workflow_id : 0,
+              ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
             );
@@ -1427,14 +1301,6 @@ const ChildrenSerisSteps = ({
       let masterformArr = JSON.parse(master_form);
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        //   const mappings = await this.masterFormModel.findOne({
-        //     where: {
-        //       master_form_id: master_form_id['master_form_id'],
-        //       sponsor_id: token['sponsor'],
-        //     },
-        //     attributes: ['pdf_mapping_fields', 'pdf'],
-        //   });
-        // Fetch mapping fields data
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
@@ -1580,9 +1446,7 @@ const ChildrenSerisSteps = ({
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-          console.error('Error reading file from local storage:', error);
-        }
+        } catch (error) {}
       }
 
       return {success: true, data: mappingsFields};
@@ -1635,6 +1499,13 @@ const ChildrenSerisSteps = ({
     setNoteState(true);
   };
 
+  const HandleAttachmentDeleteModal = item1 => {
+    setDeleteModal(true);
+    setAttachmentItem(item1);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
   return (
     <View
       key={item.name}
@@ -1647,12 +1518,7 @@ const ChildrenSerisSteps = ({
       <View
         key={item.name}
         style={{
-          // flex: 1,
           width: '100%',
-          // alignSelf: 'flex-end',
-          // backgroundColor: 'red',
-          // justifyContent: 'flex-end',
-          // alignItems: 'center',
         }}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
           <View style={ChildSerisStepsStyles.mainBorderView}>
@@ -1692,52 +1558,6 @@ const ChildrenSerisSteps = ({
                 </View>
 
                 <View style={ChildrenworkflowStyles.nameStyle}>
-                  {/* {item?.image_required ? (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      {item.attachment_list.length === 0 ? (
-                        <View style={ChildrenworkflowStyles.userIconView}>
-                          <Image
-                            source={REQ_IMG}
-                            style={ChildrenworkflowStyles.usericon(iconSize)}
-                          />
-                        </View>
-                      ) : (
-                        <View style={ChildrenworkflowStyles.userIconView}>
-                          <Image
-                            source={REQ_IMAGE}
-                            style={
-                              item.attachment_list.length > 0
-                                ? ChildrenworkflowStyles.usericonadd(iconSize)
-                                : ChildrenworkflowStyles.usericon(iconSize)
-                            }
-                          />
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      {item.attachment_list.length === 0 ? (
-                        <View style={ChildrenworkflowStyles.userIconView}>
-                          <Image
-                            source={USER_ICON}
-                            style={ChildrenworkflowStyles.usericon(iconSize)}
-                          />
-                        </View>
-                      ) : (
-                        <View style={ChildrenworkflowStyles.userIconView}>
-                          <View style={ChildrenworkflowStyles.userIconView}>
-                            <Image
-                              source={GALLERY}
-                              style={ChildrenworkflowStyles.usericonadd(
-                                iconSize,
-                              )}
-                            />
-                          </View>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  )} */}
-
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -1858,11 +1678,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes?.notes?.length}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -1894,19 +1709,10 @@ const ChildrenSerisSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {/* <TouchableOpacity onPress={() => NavigateToImage(it)}>
-                <Image
-                  source={{
-                    uri: `file:///storage/emulated/0/Android/data/com.vtmapp/files/ninepack/12790_kasjhdaksj.PNG}`,
-                  }}
-                  style={Workorderstyles.imageStyle(iconSize)}
-                />
-              </TouchableOpacity> */}
 
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
@@ -1918,7 +1724,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -2030,8 +1839,6 @@ const ChildrenSerisSteps = ({
                       )}
                     </TouchableOpacity>
                   )}
-
-                  {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -2126,8 +1933,6 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2141,9 +1946,6 @@ const ChildrenSerisSteps = ({
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
-
-                              // alignItems: 'center',
-
                               borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
@@ -2189,7 +1991,6 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
                         }}></View>
 
                       <Dropdown
@@ -2207,8 +2008,6 @@ const ChildrenSerisSteps = ({
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -2237,7 +2036,6 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
                         }}></View>
 
                       <Dropdown
@@ -2255,8 +2053,6 @@ const ChildrenSerisSteps = ({
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -2284,8 +2080,6 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2299,7 +2093,6 @@ const ChildrenSerisSteps = ({
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
-                              // alignItems: 'center',
 
                               borderRadius: 8,
                             }}>
@@ -2346,7 +2139,6 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
                         }}></View>
 
                       <Dropdown
@@ -2364,8 +2156,6 @@ const ChildrenSerisSteps = ({
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -2391,8 +2181,6 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           flexDirection: 'row',
-                          // paddingHorizontal: 10,
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2466,13 +2254,8 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 8,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2541,7 +2324,6 @@ const ChildrenSerisSteps = ({
                         style={{
                           flexDirection: 'row',
                           paddingHorizontal: 10,
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2614,13 +2396,8 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2677,13 +2454,8 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             marginLeft: 10,
-                            // height: 36,
-                            // width: 80,
-                            // borderWidth: 1,
-                            // backgroundColor: 'red',
                             justifyContent: 'center',
                             alignItems: 'center',
-                            // borderRadius: 8,
                           }}>
                           <Text
                             style={{
@@ -2813,13 +2585,8 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
                         }}>
                         <Text
                           style={{
@@ -2910,13 +2677,8 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
                         }}>
                         <Text
                           style={{
@@ -2940,7 +2702,6 @@ const ChildrenSerisSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2966,13 +2727,8 @@ const ChildrenSerisSteps = ({
                       <View
                         style={{
                           marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
                         }}>
                         <Text
                           style={{
@@ -3005,7 +2761,6 @@ const ChildrenSerisSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -3064,16 +2819,17 @@ const ChildrenSerisSteps = ({
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
+
+                        // debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={item.content_note}
-                      // onBlur={() => addinputFunction(item, text, '')}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
+                      keyboardType="numeric"
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
-                  {/* <View style={ChildrenworkflowStyles.customtxtinptView}> */}
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
                     <TouchableOpacity>
@@ -3112,14 +2868,11 @@ const ChildrenSerisSteps = ({
                         <View
                           style={{
                             height: 30,
-                            // width: (WINDOWWIDTH * 27) / 100,
                             width: 'auto',
                             paddingHorizontal: 8,
-                            // padding: 8,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             borderRadius: 8,
-                            // marginLeft: 1,
                             justifyContent: JustifyContentProps.CONTENTCENTER,
                           }}>
                           <Text
@@ -3174,12 +2927,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
                         item={item}
@@ -3210,7 +2957,6 @@ const ChildrenSerisSteps = ({
                       key={workOrderAttachments}
                       media={workOrderAttachments}
                       route={route}
-                      // data={imageget}
                       showPdfFun={showPdfFun}
                       navigation={navigation}
                     />
@@ -3228,7 +2974,10 @@ const ChildrenSerisSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -3351,7 +3100,6 @@ const ChildrenSerisSteps = ({
                     </TouchableOpacity>
                   )}
 
-                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -3515,12 +3263,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -3552,7 +3294,6 @@ const ChildrenSerisSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -3567,7 +3308,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3780,7 +3524,6 @@ const ChildrenSerisSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -3795,7 +3538,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -3837,12 +3583,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -4051,9 +3791,6 @@ const ChildrenSerisSteps = ({
                       obj={obj}
                       index={i}
                       isSelected={obj.choice_id === Number(item.choice_result)}
-                      // onPress={() =>
-                      //   addinputFunction(item, obj.choice_id, 'dropdown')
-                      // }
                       onPress={() => handleRadioButtonPress(obj.choice_id)}
                       borderWidth={1}
                       buttonInnerColor={Colors.black3}
@@ -4097,12 +3834,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -4134,7 +3865,6 @@ const ChildrenSerisSteps = ({
                       key={workOrderAttachments}
                       media={workOrderAttachments}
                       route={route}
-                      // data={imageget}
                       showPdfFun={showPdfFun}
                     />
                   </View>
@@ -4151,7 +3881,10 @@ const ChildrenSerisSteps = ({
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4191,20 +3924,14 @@ const ChildrenSerisSteps = ({
                     <View
                       style={{
                         paddingHorizontal: 5,
-                        // justifyContent: 'center',
-                        // alignItems: 'center',
                       }}>
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          // width: '75%',
-                          // width: (WINDOWWIDTH * 50) / 100,
                           width:
                             orientation === Varaitions.LANDSCAPE
                               ? '80%'
                               : '75%',
-                          // maxWidth: '100%',
-                          // paddingHorizontal: 4,
                         }}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
@@ -4223,12 +3950,6 @@ const ChildrenSerisSteps = ({
                           {item.type}
                         </Text>
                       </View>
-                      {/* <Text style={ChildSerisStepsStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={ChildSerisStepsStyles.NotifHeading(fontSize)}>
-                        {item.name}
-                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -4309,9 +4030,6 @@ const ChildrenSerisSteps = ({
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -4361,15 +4079,11 @@ const ChildrenSerisSteps = ({
               </View>
             )}
 
-            {/* {contentState ? ( */}
             <View>
               <Text style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
                 Content :
               </Text>
             </View>
-            {/* ) : (
-              ''
-            )} */}
 
             <RadioForm
               formHorizontal={true}
@@ -4431,9 +4145,6 @@ const ChildrenSerisSteps = ({
                                 )}>
                                 Yes
                               </Text>
-                              {/* <Text style={ChildrenworkflowStyles.selected(fontSize)}>
-                                selected
-                              </Text> */}
                             </View>
                           )
                         ) : orientation === Varaitions.LANDSCAPE ? (
@@ -4452,9 +4163,6 @@ const ChildrenSerisSteps = ({
                               )}>
                               No
                             </Text>
-                            {/* <Text style={ChildrenworkflowStyles.selected(fontSize)}>
-                              selected
-                            </Text> */}
                           </View>
                         )}
                       </RadioButton>
@@ -4480,12 +4188,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -4515,7 +4217,6 @@ const ChildrenSerisSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -4530,7 +4231,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4612,12 +4316,6 @@ const ChildrenSerisSteps = ({
                           {item.type}
                         </Text>
                       </View>
-                      {/* <Text style={ChildSerisStepsStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={ChildSerisStepsStyles.NotifHeading(fontSize)}>
-                        {item.name}
-                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -4668,7 +4366,6 @@ const ChildrenSerisSteps = ({
                       )}
                     </TouchableOpacity>
                   )}
-                  {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -4751,13 +4448,7 @@ const ChildrenSerisSteps = ({
             )}
 
             <View style={ChildrenworkflowStyles.textInptStyle}>
-              <View style={ChildrenworkflowStyles.searchandtextView}>
-                {/* // onChangeText={text => {
-                    //   setaddinput(text);
-                    //   // setisArray([]);
-                    // }} // Changed from {text} to text
-                    // value={item.content_note} */}
-              </View>
+              <View style={ChildrenworkflowStyles.searchandtextView} />
             </View>
 
             <View style={ChildrenworkflowStyles.scanView}>
@@ -4805,7 +4496,7 @@ const ChildrenSerisSteps = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() => {
                         recognizeFromCamera(item);
                       }}>
@@ -4820,7 +4511,7 @@ const ChildrenSerisSteps = ({
                           Scan Data Plate
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               )}
@@ -4855,12 +4546,6 @@ const ChildrenSerisSteps = ({
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -4891,7 +4576,6 @@ const ChildrenSerisSteps = ({
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -4906,7 +4590,10 @@ const ChildrenSerisSteps = ({
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4954,9 +4641,7 @@ const ChildrenSerisSteps = ({
                         {item.name}
                       </Text>
                     </View>
-                    <View style={ChildrenworkflowStyles.starView}>
-                      {/* <Text style={ChildrenworkflowStyles.required}>*</Text> */}
-                    </View>
+                    <View style={ChildrenworkflowStyles.starView}></View>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -5044,12 +4729,6 @@ const ChildrenSerisSteps = ({
                           keyExtractor={workflownotes.id}
                           initialNumToRender={workflownotes.noteslength}
                           renderItem={({obj}) => (
-                            // <StepNotes
-                            //   item={obj}
-                            //   params={route.params}
-                            //   action={false}
-                            //   // selectedNoteId={selectedNoteId2}
-                            // />
                             <WorkflowNoteItem
                               item={obj}
                               params={route.params}
@@ -5081,7 +4760,7 @@ const ChildrenSerisSteps = ({
               )}
             </View>
 
-            <View style={ChildrenworkflowStyles.titleMargin}>
+            {/* <View style={ChildrenworkflowStyles.titleMargin}>
               <View>
                 <View style={ChildrenworkflowStyles.titleSubView}>
                   <View style={ChildrenworkflowStyles.titleSubView3}>
@@ -5099,9 +4778,7 @@ const ChildrenSerisSteps = ({
                           {Strings.SPEECHTOTEXT}
                         </Text>
                       </View>
-                      <View style={ChildrenworkflowStyles.starView}>
-                        {/* <Text style={ChildrenworkflowStyles.required}>*</Text> */}
-                      </View>
+                      <View style={ChildrenworkflowStyles.starView}></View>
                     </View>
                     <View>
                       <View style={ChildrenworkflowStyles.nameStyle}>
@@ -5158,7 +4835,7 @@ const ChildrenSerisSteps = ({
                   ''
                 )}
               </View>
-            </View>
+            </View> */}
 
             <View style={ChildrenworkflowStyles.scanView}>
               <View>
@@ -5176,9 +4853,7 @@ const ChildrenSerisSteps = ({
                       {Strings.SCANDATAFROMIMG}
                     </Text>
                   </View>
-                  <View style={ChildrenworkflowStyles.starView}>
-                    {/* <Text style={ChildrenworkflowStyles.required}>*</Text> */}
-                  </View>
+                  <View style={ChildrenworkflowStyles.starView}></View>
                 </View>
               </View>
             </View>
@@ -5201,6 +4876,7 @@ const ChildrenSerisSteps = ({
         route={route}
         selectedStep={item}
         handleimg={handleimgChange}
+        reference_id={item?.workorder_step_id}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
@@ -5284,7 +4960,7 @@ const ChildrenSerisSteps = ({
         isVisible={startDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedStartDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
@@ -5296,7 +4972,7 @@ const ChildrenSerisSteps = ({
         isVisible={endDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedEndDateFun}
-        display="spinner"
+        display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');
@@ -5304,18 +4980,13 @@ const ChildrenSerisSteps = ({
           setEndDateModalIsVisible(false);
         }}
       />
-
       <AddEditNoteNewModal
-        // propsNote={() => setAddEditNoteModal(false)}
-        // props3={AddEditNoteModal}
-        // params={addEditNoteParams}
-        // flag={true}
         isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
         route={route}
         params={route.params}
         item={selectedWorkflowstepItem}
-        flag={false} // Add flag: true to params
+        flag={false}
         isDetailsNotes={true}
         navigateTwoStop={true}
         handleDetailsSelectedNoteId={null}
@@ -5328,9 +4999,13 @@ const ChildrenSerisSteps = ({
         customerName={'WorkflowStep'}
         addNoteForStepSoftReload={addNoteForStepSoftReload}
         selectedWorkflowstepItem={selectedWorkflowstepItem}
-        handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
-        // handleNoteModal={toggleModal}
+      />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
       />
     </View>
   );

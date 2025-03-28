@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import axios from 'axios';
 import {
@@ -19,15 +18,11 @@ import Colors from '../../utils/Colors';
 import {
   ModalPositions,
   IconSizes,
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWWIDTH} from '../../utils/constants';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
@@ -108,9 +103,7 @@ const AIModal = ({
 
         setLabel(newLabels);
         setValue(newValues);
-      } catch (err) {
-        console.error('Error fetching data:', err);
-      }
+      } catch (err) {}
     };
 
     fetchData();
@@ -146,9 +139,7 @@ const AIModal = ({
             setResponseLabel(prevLabels => [...prevLabels, label[aux]]);
             setResponseValue(prevValues => [...prevValues, selectedOption]);
           }
-        } catch (err) {
-          console.error('Error fetching new data:', err);
-        }
+        } catch (err) {}
       };
 
       fetchNewData();
@@ -262,6 +253,7 @@ const AIModal = ({
       </View>
       <Modal
         transparent={true}
+        supportedOrientations={['portrait', 'landscape']}
         visible={showError}
         animationType="slide"
         // onRequestClose={handleClose}

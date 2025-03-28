@@ -1,13 +1,7 @@
-import {Alert} from 'react-native';
 import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable} from './DbAssignmentTable';
-import {CHANNEL_SOUND, WORKORDER} from '../../utils/constants';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {
-  pushnotifcationasync,
-  wopushnotifcationasync,
-} from '../../services/AuthService';
 
 export const createandUpdateWoFn = async (
   woitem,
@@ -31,8 +25,6 @@ export const createandUpdateWoFn = async (
                 woitem.name,
                 woitem.status,
                 woitem.description,
-                // woitem.user_id === null ? 0 : woitem.user_id,
-                // woitem?.technician_code === null ? 0 : woitem?.technician_code,
                 woitem.call_type_code === null ? 0 : woitem.call_type_code,
                 woitem.customer_id === null ? 0 : woitem.customer_id,
                 woitem.telephone,
@@ -76,7 +68,6 @@ export const createandUpdateWoFn = async (
               ],
               async (innertx, results) => {
                 if (results.rowsAffected > 0) {
-                  // SELECT query after insertion
                   const selectQuery =
                     'SELECT * FROM work_order WHERE work_order_id = ?';
                   tx.executeSql(
@@ -99,47 +90,10 @@ export const createandUpdateWoFn = async (
                           scheduled,
                           scheduled_time,
                         };
-
-                        // const body = {
-                        //   token:
-                        //     'dn159tfISAGgxfIQyXRhgV:APA91bF-wVE8WAKrkc6rgpmAjDAnnIQPY3uSILoSCRNaT4HhFFYOSKBDFddHOs9xbfqXnAGAJXrq-1A8a8KjLBNQcPA9eWCMKFcjsxnPYNR5lvx6WrrwPBsYUoyK6CNWp4hK2uR2DGE1',
-                        //   title: updatedWorkOrder?.work_order_id,
-                        //   body: 'This workorder is edited',
-                        //   data: {
-                        //     type: WORKORDER,
-                        //     sender: techId,
-                        //     woObject: JSON.stringify(updatedWorkOrder),
-                        //   },
-                        // };
-
-                        // const body = {
-                        //   message: {
-                        //     //  token: participantsDeviceIds[0],
-                        //     token:
-                        //       'c3tKdaCA0UuxmnxK6Iahn9:APA91bF8qCzR3L7UXF1AeEu7lWOPsejbQq_YBApOBoZ5VTW9uanAhqML37zcnXkB_PvBIk6Yw_a09mrVzjbJSgmp6lTgZHRfV5ZeC5iEVdpGw3UfLGRZGklxb_LgPklnEOCO9hP57Nk9',
-                        //     notification: {
-                        //       title: updatedWorkOrder?.work_order_id,
-                        //       body: 'This workorder is edited',
-                        //       // sound: CHANNEL_SOUND,
-                        //       // priority: Importance.HIGH,
-                        //       // show_in_foreground: true,
-                        //       // content_available: true,
-                        //     },
-                        //     data: {
-                        //       type: WORKORDER,
-                        //       sender: techId,
-                        //       woObject: JSON.stringify(updatedWorkOrder),
-                        //       // conversationId: conversationId.sid,
-                        //     },
-                        //   },
-                        // };
-                        // const res = await wopushnotifcationasync(body);
                       } else {
                       }
                     },
-                    error => {
-                      console.error('Error executing SELECT query:', error);
-                    },
+                    error => {},
                   );
                 }
               },
@@ -219,15 +173,12 @@ export const createandUpdateWoFn = async (
                     } else {
                     }
                   },
-                  error => {
-                    console.error('Error executing SELECT query:', error);
-                  },
+                  error => {},
                 );
               },
 
               error => {
                 // Log any errors
-                console.error('Error inserting into work_order:', error);
               },
             );
           }
@@ -252,7 +203,6 @@ export const updateWorkOrderDb = (woitem, clientId) => {
             woitem.name,
             woitem.status,
             woitem.description || '',
-            // woitem.technician_code === null ? 0 : woitem.technician_code,
             woitem.call_type_code === null ? 0 : woitem.call_type_code,
             woitem.customer_id === null ? 0 : woitem.customer_id,
             woitem.telephone,
@@ -328,6 +278,7 @@ export const insertWorkOrderOfflineDb = (
   try {
     return new Promise((resolve, reject) => {
       db.transaction(async tx => {
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
         // Step 1: Check if work_order_id exists
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order WHERE work_order_id = ?',
@@ -340,7 +291,7 @@ export const insertWorkOrderOfflineDb = (
               tx.executeSql(
                 'UPDATE work_order SET sponsor_id=?, name=?, status=?, description=?, call_type_code=?, customer_id=?, work_order_date=?, telephone=?, interface_number=?, contact_id=?, extra_field_1=?, extra_field_2=?, extra_field_3=?, extra_field_4=?, extra_field_5=?, extra_field_6=?, extra_field_7=?, extra_field_8=?, extra_field_9=?, extra_field_10=?, extra_field_11=?, extra_field_12=?, extra_field_13=?, extra_field_14=?, extra_field_15=?, extra_field_16=?, extra_field_17=?, extra_field_18=?, extra_field_19=?, extra_field_20=?, extra_field_21=?, extra_field_22=?, extra_field_23=?, extra_field_24=?, extra_field_25=?, extra_field_26=?, extra_field_27=?, extra_field_28=?, extra_field_29=?, extra_field_30=?, created_date=?, created_by=?, modified_by=?, modified_date=?, reason=?, transaction_id=?, work_order_type=? WHERE work_order_id=?',
                 [
-                  woitem.sponsor_id,
+                  loggedInSponsor,
                   woitem.name,
                   woitem.status,
                   woitem.description,
@@ -426,7 +377,7 @@ export const insertWorkOrderOfflineDb = (
                 'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id,work_order_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
                 [
                   woitem.work_order_id,
-                  woitem.sponsor_id,
+                  loggedInSponsor,
                   woitem.name,
                   woitem.status,
                   woitem.description,
@@ -495,7 +446,6 @@ export const insertWorkOrderOfflineDb = (
                         },
                         error => {
                           // This code runs on SQL execution error
-                          console.error('SQL execution error:', error);
                           reject({
                             success: false,
                             error: 'SQL execution failed',
@@ -504,7 +454,6 @@ export const insertWorkOrderOfflineDb = (
                       );
                     } catch (error) {
                       // This catch block will handle any errors not related to SQL execution
-                      console.error('Error fetching work order:', error);
                       reject({
                         success: false,
                         error: 'Failed to fetch work order',

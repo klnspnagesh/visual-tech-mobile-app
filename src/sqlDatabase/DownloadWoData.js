@@ -1,6 +1,7 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
+import {getUserFromStorageAsync} from './yourStorageHelper'; // Import your async storage function
 
 const insertOrReplaceBulkObjects = async tableData => {
   try {
@@ -8,46 +9,52 @@ const insertOrReplaceBulkObjects = async tableData => {
     InteractionManager.runAfterInteractions(async () => {
       try {
         await executeTransaction(async tx => {
-          for (const {tableName, objects} of tableData) {
-            if (
-              objects?.length &&
-              tableName !== 'attachment' &&
-              tableName !== 'master_field'
-            ) {
-              const columns = Object.keys(objects[0]).join(', ');
-              const placeholders = Object.keys(objects[0])
-                .map(() => '?')
-                .join(', ');
-              const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
+          for (let i = 0; i < tableData.length; i++) {
+            const {tableName, objects} = tableData[i];
 
-              console.log(`Executing query for ${tableName}`);
+            if (objects !== null) {
+              if (
+                objects?.length &&
+                tableName !== 'attachment' &&
+                tableName !== 'master_field'
+              ) {
+                const columns = Object.keys(objects[0]).join(', ');
+                const placeholders = Object.keys(objects[0])
+                  .map(() => '?')
+                  .join(', ');
+                const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
 
-              // Prepare batch execution
-              const queries = objects.map(object => ({
-                sql: insertOrReplaceQuery,
-                args: Object.values(object),
-              }));
+                // Prepare batch execution
+                const queries = objects.map(object => ({
+                  sql: insertOrReplaceQuery,
+                  args: Object.values(object),
+                }));
 
-              // Execute queries in batch
-              await executeBatch(tx, queries);
+                // Execute queries in batch
+                await executeBatch(tx, queries);
+                if (i === tableData.length - 1) {
+                  console.log(i === tableData.length - 1, 'countload12');
+                  EventRegister.emit('LASTWORKORDER', false);
+                }
+              }
             }
           }
         });
+        // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
-        console.error('Error in bulk insert', error.message);
-      } finally {
-        EventRegister.emit('LASTWORKORDER', false);
+        console.error('Transaction Error:', error);
+        // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
     });
-    EventRegister.emit('LASTWORKORDER', false);
+
     return true; // Immediately return to unblock UI
   } catch (error) {
-    console.error('Bulk insert start error', error.message);
+    console.error('Error:', error);
     return false;
   }
 };
 
-// Execute multiple SQL statements in a single transaction
+// Function to execute multiple SQL statements in a single transaction
 const executeTransaction = callback => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -56,19 +63,17 @@ const executeTransaction = callback => {
           await callback(tx); // Execute all queries in a single transaction
           resolve();
         } catch (error) {
-          console.error('Transaction error:', error.message);
           reject(error);
         }
       },
       error => {
-        console.error('Transaction failed:', error.message);
         reject(error);
       },
     );
   });
 };
 
-// Execute multiple queries in batch
+// Function to execute multiple queries in batch
 const executeBatch = (tx, queries) => {
   return new Promise((resolve, reject) => {
     try {
@@ -77,7 +82,8 @@ const executeBatch = (tx, queries) => {
       });
       resolve();
     } catch (error) {
-      console.error('Batch execution error:', error.message);
+
+      console.log( 'error insert :::::', error)
       reject(error);
     }
   });

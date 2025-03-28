@@ -1,16 +1,7 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import React, {useEffect, useState} from 'react';
 import {getUserFromStorageAsync} from './LocalStorage';
-import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
-  DEV_NINEPACK_URL,
-  TOKEN,
-} from '../utils/constants';
-import NetInfo from '@react-native-community/netinfo';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
-import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
 import {
@@ -19,127 +10,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
-
-// export const addMemoryBoardNoteAsync = async InpObj => {
-
-//   const network = await InternetConnectionCheck();
-
-//   try {
-//     let response = {};
-//     if (network) {
-//       const token = await getUserFromStorageAsync(TOKEN);
-//       const res = await RNFetchBlob.config({
-//         trusty: true,
-//       })
-
-//         .fetch(
-//           'POST',
-//           DEV_NINEPACK_URL + `/customer/recent/view`,
-//           {
-//             'Content-Type': CONTENT_TYPE,
-//             Accept: ACCEPT,
-//             Authorization: `Bearer ${token}`,
-//           },
-//           JSON.stringify(InpObj),
-//         )
-//         .then(resp => resp.json())
-//         .then(resJson => {
-//           return resJson;
-//         })
-//         .catch(_err => {
-//           throw new Error('Error fetching data');
-//         });
-//       response = res;
-//     }
-//     // if (!internetConnection) {
-
-//     // Handle offline scenario
-//     return new Promise((resolve, reject) => {
-//       let maxRecentViewId = response?.data?.recent_view_id
-//         ? response?.data?.recent_view_id
-//         : 0;
-
-//       // Get maximum recent_view_id from the local database
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'SELECT MAX(recent_view_id) AS maxRecentViewId FROM recent_view',
-//           [],
-//           (_tx, result) => {
-//             maxRecentViewId = response?.data?.recent_view_id
-//               ? response?.data?.recent_view_id
-//               : result?.rows?.item(0)?.maxRecentViewId
-//               ? result?.rows?.item(0)?.maxRecentViewId
-//               : 0; // Handle case where no rows are found
-
-//             let newRecentViewId = 0;
-//             if (network) {
-//               newRecentViewId = maxRecentViewId;
-//             } else {
-//               newRecentViewId = maxRecentViewId + 1;
-//             }
-
-//             // Update InpObj with the new ID
-//             const offlineData = {...InpObj, recent_view_id: newRecentViewId};
-
-//             // Insert data into local database
-//             db.transaction(txInsert => {
-//               if (InpObj.recent_view_id === 0) {
-//               txInsert.executeSql(
-//                 'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
-//                 [
-//                   offlineData.recent_view_id,
-//                   offlineData.view_type,
-//                   offlineData.reference_type,
-//                   offlineData.reference_id,
-//                   offlineData.resolve,
-//                   offlineData.note,
-//                   offlineData.work_order_id,
-//                 ],
-//                 (ttxx, result) => {
-//                   try {
-//                     ttxx.executeSql(
-//                       'SELECT * FROM recent_view',
-//                       [],
-//                       (_tx, selectResults) => {
-//                         try {
-//                           // Get the rows from the selectResults
-//                           let len = selectResults.rows.length;
-
-//                           // Loop through each row and display the data
-//                           for (let i = 0; i < len; i++) {
-//                             let row = selectResults.rows.item(i);
-//                           }
-//                         } catch (error) {}
-//                       },
-//                       (tx, error) => {},
-//                     );
-//                   } catch (error) {
-//                     console.error('Error executing SQL transaction: ', error);
-//                   }
-
-//                   resolve({
-//                     success: true,
-//                     data: {...offlineData, success: true},
-//                   }); // Resolve promise with success status
-//                 },
-//                 (txInsert, error) => {
-//                   reject(error); // Reject promise in case of error
-//                 },
-//               );
-//             });
-//           },
-//           (_tx, error) => {
-//             reject(error); // Reject promise if there's an error in fetching the max ID
-//           },
-//         );
-//       });
-//     });
-//     // } else {
-//   } catch (error) {
-//     console.error('Error in addMemoryBoardNoteAsync:', error);
-//     throw error;
-//   }
-// };
+import Environment from '../config/Environment';
+import Strings from '../utils/Strings';
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
@@ -212,9 +84,11 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
+  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     let response = {};
-    const requestUrl = DEV_NINEPACK_URL + `/customer/recent/view`;
+    const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
     await addTransactionInUUID('', uuidNo);
 
     await insertTransactionFun(
@@ -295,7 +169,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               if (InpObj.recent_view_id === 0) {
                 // Insert the record
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?)',
+                  'INSERT INTO recent_view (recent_view_id, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, technician_code,sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?)',
                   [
                     offlineData.recent_view_id,
                     offlineData.view_type,
@@ -305,6 +179,8 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
+                    techId,
+                    loggedInSponsor,
                   ],
                   (ttxx, result) => {
                     resolve({
@@ -319,7 +195,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , technician_code = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     offlineData.reference_type,
@@ -328,6 +204,8 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.note,
                     offlineData.work_order_id,
                     uuidNo,
+                    techId,
+                    loggedInSponsor,
                     offlineData.recent_view_id,
                   ],
                   (ttxx, result) => {
@@ -350,7 +228,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       });
     });
   } catch (error) {
-    console.error('Error in addMemoryBoardNoteAsync:', error);
     throw error;
   }
 };
@@ -364,7 +241,7 @@ export const deleteMemoryBoardNoteAsync = async (
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/customer/delete/recent/view/${recViewId}?workorder=${Math.trunc(woId)}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
@@ -420,12 +297,10 @@ export const UpdateTransactionsForDelete = clientId => {
          AND (transaction_type = 'Add' OR transaction_type = 'Edit')`, // Added condition
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
         (tx, {rowsAffected}) => {
-          // Fix: Correct callback signature
           if (rowsAffected > 0) {
             uploadTransactions()
               .then(() => resolve(rowsAffected))
               .catch(error => {
-                console.error('Error uploading transactions:', error);
                 reject(error);
               });
           } else {
@@ -433,7 +308,6 @@ export const UpdateTransactionsForDelete = clientId => {
           }
         },
         (tx, error) => {
-          console.error('Error updating records:', error.message);
           reject(error);
         },
       );

@@ -1,12 +1,11 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-// import db from '../sqlDatabase/SqliteMainDb';
+import Environment from '../config/Environment';
 
 import {
   ACCEPT,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -17,7 +16,7 @@ export const getSponsorAync = async () => {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        DEV_NINEPACK_URL + '/company/details/fetch',
+        Environment.ninePackUrl + '/company/details/fetch',
         {
           method: APIMETHODS.GET,
           headers: {
@@ -34,21 +33,6 @@ export const getSponsorAync = async () => {
 
       return resJson;
     } else {
-      //   return new Promise((resolve, reject) => {
-      //     db.transaction(tx => {
-      //       tx.executeSql(
-      //         'SELECT * FROM technician',
-      //         [],
-      //         (_, {rows}) => {
-      //           const data = rows.raw();
-      //           resolve(data);
-      //         },
-      //         (_, error) => {
-      //           reject(error);
-      //         },
-      //       );
-      //     });
-      //   });
     }
   } catch (error) {
     throw error;
@@ -61,7 +45,7 @@ export const getSponsorMaintenanceAync = async () => {
     if (network) {
       const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
-        DEV_NINEPACK_URL + '/company/companymaintanancedetails/fetch',
+        Environment.ninePackUrl + '/company/companymaintanancedetails/fetch',
         {
           method: APIMETHODS.GET,
           headers: {
@@ -79,21 +63,6 @@ export const getSponsorMaintenanceAync = async () => {
 
       return resJson;
     } else {
-      //   return new Promise((resolve, reject) => {
-      //     db.transaction(tx => {
-      //       tx.executeSql(
-      //         'SELECT * FROM technician',
-      //         [],
-      //         (_, {rows}) => {
-      //           const data = rows.raw();
-      //           resolve(data);
-      //         },
-      //         (_, error) => {
-      //           reject(error);
-      //         },
-      //       );
-      //     });
-      //   });
     }
   } catch (error) {
     throw error;

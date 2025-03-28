@@ -88,7 +88,6 @@ export const StatusChangeAlertStyles = StyleSheet.create({
   closestepsIcon: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    // marginTop: 8,
     position: 'absolute',
     right: -40,
   }),

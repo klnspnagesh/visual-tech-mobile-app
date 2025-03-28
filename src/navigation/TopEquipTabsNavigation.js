@@ -11,7 +11,6 @@ import {
   JustifyContentProps,
   increaseFontSize,
   increaseIconSize,
-  IconNames,
   IconSizes,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
@@ -19,8 +18,7 @@ import {Image} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {CREATEEQUIPMENT, Varaitions, WINDOWWIDTH} from '../utils/constants';
-import {SubNavigation} from './SubNavigation';
+import {Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -194,7 +192,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             width: Dimensions.get(Varaitions.WINDOW).width / 3.2,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
-            // justifyContent: 'flex-start',
             marginHorizontal: 0,
           },
           tabBarIndicatorStyle: {
@@ -217,7 +214,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           name={'Details'}
           component={EquipmentInfoComponent}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_INFO),
@@ -229,7 +225,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           name={'Work Orders'}
           component={EquipmentWorkOrdersComponent}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_WORKFLOWS),
@@ -241,7 +236,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           name={'Library'}
           component={() => EquipmentLibraryComponent(route, navigation)}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_LIBRARY),

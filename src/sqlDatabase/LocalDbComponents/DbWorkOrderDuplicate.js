@@ -1,10 +1,8 @@
-import React from 'react';
 import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable} from './DbAssignmentTable';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {error} from 'pdf-lib';
 
 export const DbWorkOrderDuplicate = (data, cID) => {
   return new Promise((resolve, reject) => {
@@ -19,7 +17,6 @@ export const DbWorkOrderDuplicate = (data, cID) => {
             data.name,
             data.status,
             data.description,
-            // data.technician_code,
             data.call_type_code,
             data.customer_id,
             data.work_order_date,
@@ -85,12 +82,6 @@ export const DbWorkOrderDuplicate = (data, cID) => {
                       techId,
                     );
                   }
-
-                  // presentWorkOrder,
-                  // scheduled,
-                  // scheduled_time,
-                  // technician,
-
                   resolve(data);
                 },
                 (_, error) => {},

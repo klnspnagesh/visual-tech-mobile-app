@@ -2,9 +2,7 @@ import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import CustomButton from '../../../components/atoms/CustomButton';
 import {
-  FlexProps,
   FontsFamily,
   FontsValues,
   IconSizes,
@@ -14,14 +12,11 @@ import {
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {CREATEEQUIPMENT, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
-import CommonEquipObj from '../CommonEquipObj';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import Strings from '../../../utils/Strings';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
 
@@ -159,7 +154,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   createView: orientation => ({
-    // marginTop: orientation === Varaitions.LANDSCAPE ? '4%' : 10,
     marginLeft: 10,
     height: 'auto',
     width: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
@@ -169,7 +163,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'orange',
   }),
 
   wobtn: fontSize => ({
@@ -184,8 +177,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.2,
     paddingHorizontal: 10,
-    // paddingTop: 5,
-    // marginTop: 5,
     textAlign: 'center',
   }),
 });

@@ -13,13 +13,11 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
-  YEARMONTHDATE,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -29,10 +27,6 @@ const WorkOrderTables = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
-
-  // const extraFields = Object.keys(data).filter(key =>
-  //   key.startsWith('extra_field_'),
-  // );
 
   return (
     <View style={styles.container}>

@@ -4,33 +4,25 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   Alert,
   StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconNames,
-  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   SearchDimensions,
-  alignProps,
   increaseFontSize,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
-import {
-  deleteWorkFlowAsync,
-  getEquipmentWorkFlows,
-} from '../../../services/WorkFlowService';
+import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
 
 import {
   EquipmentWorkFlows_Values,
@@ -40,9 +32,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../utils/constants';
-import WorkFlowSteps from '../../workflow/WorkFlowSteps';
 import Loader from '../../../utils/Loader';
-import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from '../../workflow/WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import {useFocusEffect} from '@react-navigation/native';
@@ -60,7 +50,6 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import Search from '../../workorder/search/Search';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {HandleModeChange} from '../../../utils/OrientationChange';
@@ -177,7 +166,6 @@ const EquipmentWorkFlows = ({
   };
 
   React.useEffect(() => {
-    // Alert.alert('eqptworkorders');
     getcustName();
   }, []);
 
@@ -292,7 +280,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     const res = await fetchEquipmentDetails(equipId);
-
+    
     setworkflows(res);
     setworkflowsFilter(res);
     setLoading(false);
@@ -371,7 +359,9 @@ const EquipmentWorkFlows = ({
 
       const result = workflows.map(workflow => {
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => step.required && !checkStepRules({item:step , isConnected:isConnected}),
+          step =>
+            step.required &&
+            !checkStepRules({item: step, isConnected: isConnected}),
         ).map(step => step.name);
 
         return {
@@ -420,10 +410,6 @@ const EquipmentWorkFlows = ({
               ?.toString()
               ?.toLowerCase()
               .includes(lowercaseText),
-          // item?.model_number?.toLowerCase().includes(lowercaseText),
-          // item?.model_number?.some(tag =>
-          //   tag.name?.toLowerCase().includes(lowercaseText),
-          //     ),
         )
       : workflowsFilter;
     setworkflows(searchResults);
@@ -444,9 +430,10 @@ const EquipmentWorkFlows = ({
             value={search}
             width={SearchDimensions.WIDTH}
             height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
+            borderWidth={1}
+            borderColor={Colors.gray4}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
+            borderBottomWidth={3}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
           />
@@ -468,14 +455,7 @@ const EquipmentWorkFlows = ({
                           route?.params?.route?.customerName ||
                           route?.params?.custName ||
                           custNameFromdb?.name,
-                        // customerName: route?.params?.route?.customerName
-                        //   ? route?.params?.route?.customerName
-                        //   : route?.params.custName,
-                        // customerDesc: item?.note,
                         jobStatus: it.status,
-                        // cookies: params?.cookies,
-                        // attachment: item?.attachments,
-                        // woObject: item,
                         screen: Strings.EQUIPMENTS,
                       },
                       navigation: navigation,
@@ -486,14 +466,12 @@ const EquipmentWorkFlows = ({
                       <View
                         style={{
                           flexDirection: 'row',
-                          // backgroundColor: 'red',
                           width: '60%',
                           overflow: 'hidden',
                         }}>
                         <View
                           style={{
                             flexDirection: 'row',
-                            // backgroundColor: 'red',
                             width: '100%',
                           }}>
                           <View style={{width: 'auto', maxWidth: '50%'}}>
@@ -531,18 +509,6 @@ const EquipmentWorkFlows = ({
                             </Text>
                           </View>
                         </View>
-                        {/* <CustomText
-                          txtStyle={styles.woNameTextmain(fontSize)}
-                          numberOfLines={1}
-                          text={it.name}
-                        />
-                        <CustomText
-                          numberOfLines={1}
-                          txtStyle={styles.woNameTextsubmain(fontSize)}
-                          text={
-                            '#dssdsdsdssdsdsdsdsdssd' + it?.interface_number
-                          }
-                        /> */}
                       </View>
 
                       <View style={{width: '40%', alignItems: 'flex-end'}}>
@@ -661,7 +627,6 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    // width: 'auto',
     width: '100%',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     backgroundColor: 'orange',
@@ -671,7 +636,6 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
-    // width: 'auto',
     width: '100%',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     backgroundColor: 'orange',
@@ -692,32 +656,24 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     width: 170,
-    // marginLeft: 5,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPRO,
   }),
 
   bordertextView: orientation => ({
-    // height:
-    //   orientation === Varaitions.LANDSCAPE
-    //     ? (WINDOWWIDTH * 70) / 100
-    //     : (WINDOWHEIGHT * 80) / 100,
     width: orientation === Varaitions.LANDSCAPE ? '97%' : '97%',
     height: 'auto',
-    // width: 'auto',
     borderWidth: 1,
     borderColor: 'gray',
     marginTop: 10,
     borderRadius: 4,
     padding: 8,
-    // paddingHorizontal: 10,
     alignSelf: 'center',
   }),
   nameanddate: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginRight: 5,
-    // backgroundColor: 'green',
     width: '100%',
   },
   dateView: fontSize => ({

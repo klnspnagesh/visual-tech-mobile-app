@@ -19,7 +19,7 @@ const BrowseDropdown = ({
   handleDropdownChange,
   onChangeTextUpdate,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [dropdownData, setDropdownData] = useState([]);
   const [selectedValue, setSelectedValue] = useState(null);
 
@@ -31,7 +31,7 @@ const BrowseDropdown = ({
         tx.executeSql(
           sql,
           params,
-          (tx, result) => {
+          (_tx, result) => {
             if (result.rows.length > 0) {
               const data = result.rows.item(0);
 
@@ -39,16 +39,13 @@ const BrowseDropdown = ({
 
               setDropdownData(parsedData);
             } else {
+              /* empty */
             }
           },
-          (tx, error) => {
-            console.error('Error executing SQL:', error);
-          },
+          (_tx, _error) => {},
         );
       });
-    } catch (error) {
-      console.error('Error fetching data from local DB:', error);
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
@@ -103,11 +100,11 @@ const styles = StyleSheet.create({
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    // color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
     alignItems: 'center',
+    color: '#6e6e6e',
   }),
   selectedTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

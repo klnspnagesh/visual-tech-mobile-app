@@ -14,7 +14,6 @@ import {
   FORGET_PASSWORD,
   BOTTOM_TAB_NAVIGATION,
   DYNAMIC_HEADER,
-  CUSTOMER,
   WORKFLOW,
   EQUIPMENT,
   LIBRARY,
@@ -35,11 +34,11 @@ import {
   DBTRANSACTION,
   CREATEEQUIPMENT,
   ADD_WORKFLOW_PAGE,
-  ENTERPIN,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
   RESET_PASSWORD,
   ENTERPASSCODE,
+  PDFCOMVIEW,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -67,7 +66,6 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import PinLogin from '../screens/login/PinLogin';
-import EnterPin from '../screens/login/EnterPin';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -81,7 +79,7 @@ import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerCo
 import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 import ResetPassword from '../screens/login/ResetPassword';
 import EnterPassCode from '../screens/login/EnterPassCode';
-import PdfComView from '../../PdfComView';
+import PdfComView from '../services/PdfComView';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = ({route}) => {
@@ -438,7 +436,7 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
-      name={'PdfComView'}
+      name={PDFCOMVIEW}
       component={PdfComView}
       options={{
         headerShown: false,
@@ -500,6 +498,7 @@ const Navigation = () => {
               headerShown: false,
             }}
           />
+
           <Stack.Screen
             name={'Homepage'}
             component={HomepageStack}

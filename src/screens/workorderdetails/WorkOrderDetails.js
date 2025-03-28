@@ -8,7 +8,7 @@ import {
   FlatList,
   Linking,
   StyleSheet,
-  Alert,
+  RefreshControl,
 } from 'react-native';
 import {
   Collapse,
@@ -29,7 +29,6 @@ import {FlexProps, IconSizes, increaseIconSize} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
-  ADDEDITNOTE,
   NOTES,
   BOTTOM_TAB_NAVIGATION,
   TWILIO_TOKEN,
@@ -43,7 +42,7 @@ import {
   CREATEEQUIPMENT,
 } from '../../utils/constants';
 
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
@@ -74,7 +73,6 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import {useIsFocused} from '@react-navigation/native';
 
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 import {useUuid} from '../../services/Uuid';
@@ -85,14 +83,15 @@ import Loader from '../../utils/Loader';
 import OverlayLoader from '../../utils/OverlayLoader';
 import {WorkFlowStyles} from '../workflow/WorkFlowStyles';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {RefreshControl} from 'react-native';
+
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
 
-const CONTACT_USER = require('../../assets/Images/ChatUser.png');
-const CALL_USER = require('../../assets/Images/Callimg.png');
-const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
-const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');
+import CONTACT_USER from '../../assets/Images/ChatUser.png';
+import CALL_USER from '../../assets/Images/Callimg.png';
+import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
+import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -121,7 +120,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [addEditNoteParams, setaddEditNoteParams] = React.useState([]);
 
   const [loading, setLoading] = useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -158,12 +156,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     setwoScheduledDate,
     workodrDetailsTags,
     setworkodrDetailsTags,
-    addTagToWorkodrDetailsTags,
-    updateTagInWorkodrDetailsTags,
     selectedItem,
     setSelectedItem,
-    onDeleteNote,
   } = useTabData();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [initialLoading, setInitialLoading] = useState(!WoData);
 
@@ -177,8 +173,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [techId, setTechId] = React.useState('');
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
-
-  const [AddEditNoteModal, setAddEditNoteModal] = React.useState(false);
 
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
@@ -214,7 +208,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         setCompleteCountStatus(completeCount);
         return totalCount === completeCount;
       } catch (error) {
-        console.error('Error:', error);
         return false;
       }
     };
@@ -247,9 +240,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           });
         }
       })
-      .catch(error => {
-        console.error(error);
-      });
+      .catch(_error => {});
   }, [
     dispatch,
     sono,
@@ -262,37 +253,31 @@ const WorkOrderDetails = ({route, navigation}) => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const LoginDate = await getUserFromStorageAsync(
-        Strings.FORMATTEDLOGINDATE,
-      );
-      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
       const woRes = await getModifiedWoByDate(sono);
       await insertOrReplaceBulkObjects(woRes);
 
       await getWorkOrdersDetails();
     } catch (error) {
-      console.error('Error refreshing data:', error);
     } finally {
       setRefreshing(false);
     }
   };
 
-  const getCount = async (workOrderId, stepComplete) => {
-    return await new Promise((resolve, reject) => {
+  const getCount = (workOrderId, stepComplete) => {
+    return new Promise((resolve, reject) => {
       db.transaction(tx => {
         let sqlQuery =
           'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
-        let params = [workOrderId];
+        const params = [workOrderId];
 
         if (stepComplete) {
           sqlQuery += ' AND step_complete = ?';
           params.push(1);
         }
-
         tx.executeSql(
           sqlQuery,
           params,
-          (tx2, results) => {
+          (_tx2, results) => {
             const count = results.rows.item(0).count;
             resolve(count);
           },
@@ -352,7 +337,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const selectassignment = () => {
-    return new Promise((resolve, reject) => {
+    return new Promise((_resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM assignment where work_order_id=?',
@@ -361,7 +346,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             const data = rows.raw();
 
             setwoScheduledDate(data[0]);
-            // resolve(data);
           },
           (_, error) => {
             reject(error);
@@ -371,26 +355,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     });
   };
 
-  // const handleNewTagPush = tag => {
-  //   addTagToWorkodrDetailsTags(tag);
-  //   setServiceId('');
-  // };
   const handleNewTagPush = async tag => {
-    // const inpObj = {
-    //   work_order_id: sono,
-    //   referenceType: tag?.referenceType,
-    //   referenceId: tag?.referenceId,
-    //   name: tag?.name,
-    //   color: tag?.color,
-    // };
-    // const res = await postTagsAsync(inpObj, uuid);
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
 
-  // const handleDeletedNotePush = deletedNoteId => {
-  //   onDeleteNote(deletedNoteId);
-  // };
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
@@ -403,12 +372,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
   };
 
-  // const tagUpdated = value => {
-  //   updateTagInWorkodrDetailsTags(value);
-  // };
-
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
+    const tagId = value?.id ? value?.id : value?.tag_id;
     const updateTagArr = workodrDetailsTags?.filter(it => it.id !== tagId);
     setworkodrDetailsTags(updateTagArr);
   };
@@ -423,7 +388,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             tx.executeSql(
               'SELECT * FROM Technician WHERE id = ?',
               [technicianId],
-              (tx, results) => {
+              (_tx, results) => {
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
 
@@ -457,7 +422,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     try {
       const [isConnected, user] = await Promise.all([
         NetInfo.fetch().then(state => state.isConnected),
@@ -491,7 +456,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         ]);
       }
     } catch (error) {
-      console.error('Error in getWorkOrdersDetails:', error);
     } finally {
       setLoading(false);
       setInitialLoading(false);
@@ -509,7 +473,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const getConverstaionList = useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversationList = (await client.getSubscribedConversations()).items;
@@ -527,10 +491,10 @@ const WorkOrderDetails = ({route, navigation}) => {
       (a, b) => new Date(b.date) - new Date(a.date),
     );
     emailArr = emailArr === undefined ? [] : emailArr;
-    const conversationArr = targetConversation.sort(
+    const conversationArr = targetConversation.toSorted(
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
-    let communicationArr = [...conversationArr, ...emailArr];
+    const communicationArr = [...conversationArr, ...emailArr];
     setDataArr(communicationArr);
     setLoading(false);
   }, [sono]);
@@ -539,10 +503,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     return new Client(Ttoken);
   };
 
-  // const temporaryContactPush = item => {
-  //   setcontactDisplayObj(item);
-  // };
-
   const getMemoryInfo = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -550,21 +510,20 @@ const WorkOrderDetails = ({route, navigation}) => {
         [],
         async (_, results) => {
           if (results.rows.length > 0) {
-            let memoryNoteData = [];
+            const memoryNoteData = [];
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
 
             const filteredData = memoryNoteData;
 
-            let res = await fetchSingeResultSet(filteredData);
-
-            // setSingeEntity(res);
+            const res = await fetchSingeResultSet(filteredData);
             setmemoryBoardNote(res);
           } else {
+            /* empty */
           }
         },
-        (_, error) => {
+        (_, _error) => {
           // Handle SQL error
         },
       );
@@ -601,7 +560,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   React.useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_WORKORDER_DETAILS',
-      newStatus => {
+      _newStatus => {
         showWorkOrderDetailsHandle();
       },
     );
@@ -610,9 +569,85 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
+
+    React.useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+      if (fetchFlag) {
+        setSocketUpdate(fetchFlag, workOrderData);
+      }
+    }, [getFlagForSocketRender]);
+
+    const setSocketUpdate = React.useCallback(
+      async (fetchFlag, workOrderData) => {
+        if (
+          fetchFlag &&
+          Array.isArray(workOrderData) &&
+          workOrderData.length > 0
+        ) {
+          if (
+            (workOrderData[0]?.operation === 'INSERT' ||
+              workOrderData[0]?.operation === 'UPDATE') &&
+            workOrderData[0]?.tableName === 'note'
+          ) {
+            setServiceOrderNotes(prev => {
+              const workOrderWorkflowId = workOrderData[0]?.objects[0]?.reference_id;
+              const newNotes = workOrderData[0]?.objects[0];
+              const newNoteID = newNotes?.note_id;
+          
+              // If it's an INSERT operation
+              if (workOrderData[0]?.operation === 'INSERT') {
+                return prev && Array.isArray(prev)
+                  ? [...prev, newNotes]
+                  : [newNotes];
+              }
+          
+              // If it's an UPDATE operation
+              if (workOrderData[0]?.operation === 'UPDATE') {
+                return prev && Array.isArray(prev)
+                  ? prev.map(note =>
+                      note.note_id.toString() === newNoteID.toString() ? { ...note, ...newNotes } : note
+                    )
+                  : [newNotes];
+              }
+          
+              return prev;
+            });
+          }
+          else if (
+            workOrderData[0]?.operation === 'INSERT' &&
+            workOrderData[0]?.tableName === 'work_order_equipment'
+          ) {
+            if (workOrderData?.length > 1) {
+              let updatedNotes = [...workOrderList];
+
+              const newNotes = workOrderData[1]?.objects[0];
+              updatedNotes.push(newNotes);
+              setWorkOrderList(updatedNotes);
+            }
+          } else {
+            getWorkOrdersDetails()
+          }
+        } else if (
+          fetchFlag &&
+          typeof workOrderData === 'object' &&
+          workOrderData.objects?.length > 0
+        ) {
+          const tableName = workOrderData?.tableName; // "work_order_workflow"
+          const operation = workOrderData?.operation;
+          const firstObject = workOrderData?.objects[0];
+          if (operation === 'DELETE' && tableName === 'note') {
+            handleDeletedNotePush(firstObject?.note_id.toString());
+          }
+        }
+      },
+      [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
+    );
+
+
   const checkAndUpdateData = useCallback(async () => {
-    const parsedReturnFlag = await getFlagForTabRender();
-    if (!WoData || parsedReturnFlag) {
+
+    const tabFlag = await getFlagForTabRender();
+    if (!WoData || tabFlag ) {
       if (!WoData) {
         setInitialLoading(true);
       } else {
@@ -620,11 +655,13 @@ const WorkOrderDetails = ({route, navigation}) => {
       }
       triggerApiIfNeeded();
     }
-    if (parsedReturnFlag) {
+
+    // If any flag is true, set loading
+    if (tabFlag) {
       setLoading(true);
     }
-    resetFlagForTabRender();
-  }, [WoData, triggerApiIfNeeded]);
+    if (tabFlag) resetFlagForTabRender();
+  }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
@@ -656,29 +693,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
-    // setSearch('');
 
     getWorkOrdersDetails();
     setSelectedNoteId2(selectedNoteId);
   };
-
-  // function chunkArray(arr, size) {
-  //   const chunkedArr = [];
-  //   let index = 0;
-
-  //   while (index < arr.length) {
-  //     const chunk = arr.slice(index, index + size);
-  //     chunkedArr.push(chunk);
-  //     index += size;
-  //   }
-
-  //   return chunkedArr;
-  // }
-
-  // const contactModalOpen = async item => {
-  //   setContactObj(item);
-  //   setCreateContactModal(false);
-  // };
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
@@ -686,7 +704,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const getContactFromStorage = item => {
     setcontactDisplayObj(item);
-    // setcontactDisplayObj();
   };
 
   const handleinstantNotePush = (instantnote, isEdited) => {
@@ -696,9 +713,9 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = serviceOrderNotes.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
-          return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
+          return {...note, note: noteData?.note};
         } else {
-          return note; // Keep the note unchanged
+          return note;
         }
       });
 
@@ -712,7 +729,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const refreshnewEquipment = equipement => {
+  const refreshnewEquipment = _equipement => {
     navigation.goBack();
   };
 
@@ -741,6 +758,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
     return targetObj;
   }
+  const equipmentUpdate = equipId => {
+    let temp_list = workOrderList?.filter(
+      item => item?.equipment_id !== equipId,
+    );
+    setWorkOrderList(temp_list);
+  };
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
@@ -866,7 +889,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={WoDetailsStyles.servicedateView}>
                     <View
                       style={{
-                        // backgroundColor: 'red',
                         width: (WINDOWWIDTH * 70) / 100,
                       }}>
                       <Text
@@ -904,7 +926,8 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {convertUtcToLocalDate(woScheduledDate?.scheduled)}
+                    {/* {convertUtcToLocalDate(woScheduledDate?.scheduled)} */}
+                    {woScheduledDate?.scheduled}
                   </Text>
                 </View>
               </View>
@@ -927,8 +950,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                       marginLeft: -72,
                     }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment
+                      {/* {moment
                         .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                        .local()
+                        .format('h:mm A')
+                        .replace(':00', '')} */}
+
+                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}
@@ -949,8 +977,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View
                       style={{
                         paddingHorizontal: 10,
-
-                        // backgroundColor: 'red',
                       }}>
                       <View>
                         <Text
@@ -989,27 +1015,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.city}
-                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                        <Text>, </Text>
-                      )} */}
                     </Text>
                   </View>
                 )}
-
-                {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && ( */}
-                {/* <View>
-                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
-                  </Text>
-                </View> */}
-                {/* )} */}
-                {/* {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                  <View style={{paddingHorizontal: 10}}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.zip}{' '}
-                    </Text>
-                  </View>
-                )} */}
               </View>
 
               <View>
@@ -1017,20 +1025,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={{paddingHorizontal: 10}}>
                     <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
-                      {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                        <Text>, </Text>
-                      )} */}
                     </Text>
                   </View>
                 )}
               </View>
-              {/* {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                <View style={{paddingHorizontal: 13}}>
-                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
-                  </Text>
-                </View>
-              )} */}
               {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
                 <View style={{paddingHorizontal: 13}}>
                   <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
@@ -1086,7 +1084,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
               </View>
 
-              {/* {woDetails !== undefined && */}
               {WoTechinicians.map((item, index) => (
                 <View key={index} style={WoDetailsStyles.techsView}>
                   <TouchableOpacity
@@ -1109,8 +1106,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </TouchableOpacity>
                 </View>
               ))}
-
-              {/* // )} */}
             </CollapseBody>
           </Collapse>
           <Collapse
@@ -1122,12 +1117,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    {/* <TouchableOpacity> */}
                     <Image
                       source={CUSTOMER_DETAILS}
                       style={styles.customerDetails(iconSize)}
                     />
-                    {/* </TouchableOpacity> */}
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
@@ -1169,26 +1162,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.contactsSubView}>
                       <View style={WoDetailsStyles.iconTxtView}>
                         <View style={WoDetailsStyles.iconTxtView}>
-                          {/* <TouchableOpacity
-                          onPress={() => {
-                            contactModalOpen(contactDisplayObj);
-                            setNewContact(contactDisplayObj);
-                            setEditContactModal(!editContactModal);
-                          }}> */}
                           <View>
                             <Image
                               source={CONTACT_USER}
                               style={WoDetailsStyles.contactUserImg(iconSize)}
                             />
                           </View>
-                          {/* </TouchableOpacity> */}
                           <View style={WoDetailsStyles.custText}>
                             <Text
                               style={CreateWoUiStyles.ContactText(fontSize)}>
                               {' '}
-                              {/* {WoData?.WorkOrderDetails
-                              ? contactDisplayObj?.name
-                              : ''} */}
                               {WoData?.WorkOrderDetails &&
                               contactDisplayObj?.first_name !== null &&
                               contactDisplayObj?.last_name !== null
@@ -1197,13 +1180,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   }`.trim()
                                 : contactDisplayObj?.name}
                             </Text>
-
-                            {/* <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
-                              {' '}
-                              {WoData?.WorkOrderDetails
-                                ? contactDisplayObj?.telephone
-                                : ''}
-                            </Text> */}
 
                             {WoData?.WorkOrderDetails &&
                               contactDisplayObj?.telephone && (
@@ -1285,8 +1261,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                   }}>
                   <Text
                     style={{
-                      fontSize: 16, // Adjust as needed
-                      fontWeight: 'bold', // Optional
+                      fontSize: 16,
+                      fontWeight: 'bold',
                       color: 'black',
                     }}>
                     Please add contact
@@ -1409,11 +1385,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.searchTop}></View>
-              {WoData &&
+              {/* {WoData &&
               WoData?.WorkOrderDetails &&
-              workOrderList?.length > 0 ? (
+              workOrderList?.length > 0 ? ( */}
+
+              {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
                 <View>
-                  {workOrderList?.slice(0, 3).map((item, index) => (
+                  {(workOrderList?.slice(0, 3) || []).map((item, index) => (
                     <EquipmentCard
                       key={index}
                       item={item}
@@ -1434,6 +1412,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           WoData?.WorkOrderDetails?.interfacenumber,
                         WoData: WoData,
                       }}
+                      equipmentUpdate={equipmentUpdate}
                     />
                   ))}
                 </View>
@@ -1523,7 +1502,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                       item={item}
                       params={route.params}
                       action={false}
-                      // refresh={isFocused}
                       selectedNoteId={selectedNoteId2}
                       id={id}
                       isEdited={true}
@@ -1669,7 +1647,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
-              // wolisttype={true}
               wodetails={true}
               removeItem={removeItem}
               mBoardProps={{
@@ -1691,12 +1668,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           />
 
           <AddEditNoteNewModal
-            // propsNote={() => setAddEditNoteModal(false)}
-            // props3={AddEditNoteModal}
-            // params={addEditNoteParams}
-            // flag={true}
             NoteModalVisible={isNoteModalVisible}
-            // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
             handleNoteModal={toggleModal}
             sono={sono}
             jobStatus={prevStatus}
@@ -1758,7 +1730,6 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     tintColor: 'black',
     marginRight: 10,
-    // marginTop: 2,
   }),
   callImage: iconSize => ({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),

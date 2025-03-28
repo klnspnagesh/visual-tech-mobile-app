@@ -33,18 +33,16 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-// import StepNotes from '../workflow/StepNotes';
 import {checkChildrenStepRules, checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
-  NOTES,
   DocumentPickerTabs,
   CREATEEQUIPMENT,
   Varaitions,
-  ADDEDITNOTE,
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
+  PDFCOMVIEW,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -53,8 +51,7 @@ import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
-import Voice from '@react-native-voice/voice';
+
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -87,58 +84,47 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
-import {
-  updateNoteByIdsInLocal,
-  updateStepComplete,
-} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 import {
   generateUuidGlobal,
   generateUuiduuidv4,
-  useUuid,
   Uuid,
 } from '../../services/Uuid';
 import {PDFDocument} from 'pdf-lib';
-import {getWorkorderPDF} from '../../services/WorkOrderService';
 import RNFetchBlob from 'rn-fetch-blob';
-import {JsonData} from './JsonData';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import USER_ICON from '../../assets/Images/image_add_overlay.png';
+import GALLERY from '../../assets/Images/gallery.png';
+import REQ_IMG from '../../assets/Images/Req_Img.png';
+import REQ_IMAGE from '../../assets/Images/gallery.png';
+import PENCIL from '../../assets/Images/pencil_filled_add.png';
+import EDIT_ICON from '../../assets/Images/EditIcon.png';
+import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
+import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
+import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
-const USER_ICON = require('../../assets/Images/image_add_overlay.png');
-const GALLERY = require('../../assets/Images/gallery.png');
-const REQ_IMG = require('../../assets/Images/Req_Img.png');
-const REQ_IMAGE = require('../../assets/Images/gallery.png');
-const PENCIL = require('../../assets/Images/pencil_filled_add.png');
-const EDIT_ICON = require('../../assets/Images/EditIcon.png');
-const REDADDPENCIL = require('../../assets/Images/red-add-pencil.png');
-const REDEDITPENCIL = require('../../assets/Images/EditIcon.png');
 let debounceTimer;
 
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
-  onChange,
   navigation,
   custNo,
   route,
-  workorder_workflow_step_notes,
-  onAddNote,
   sono,
   handleCheckbox,
   jobStatus,
   itemEquipmets,
   it,
   replaceWorkflowStep,
-  showOpenSteps,
   EsLintIssues,
-  forciblyCompletesFalse,
-  wWfId,
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
@@ -153,15 +139,14 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
 
-  const [serisStepsToggle, setserisStepsToggle] = React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
-      item?.content_note,
-    // &&
-    // JSON.parse(item?.content_note),
+      typeof item?.content_note === 'string'
+      ? JSON.parse(item?.content_note)
+      : '',
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -186,10 +171,7 @@ const WorkFlowSteps = ({
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
-  const [selectedDateField, setSelectedDateField] = useState(null);
-  const [formData, setFormData] = useState({});
-  const [fields, setFields] = useState([]);
-  const [mapping, setMapping] = useState('');
+
   const isConnected = useIsConnected();
 
   EsLintIssues && iconSize;
@@ -207,10 +189,7 @@ const WorkFlowSteps = ({
   const [isNoteDeleteState, setIsNoteDeleteState] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
-  // const [loading, setLoading] = React.useState(true);
-  // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-  // const orientation = HandleModeChange();
 
   let orientation = Strings.PORTRAIT;
 
@@ -229,17 +208,13 @@ const WorkFlowSteps = ({
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState(
     item?.attachment_list,
   );
-  // const [imageget, setimageget] = React.useState('');
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [RecVideo, setRecVideo] = React.useState(false);
-  const [StepnotesViewExpanded, setstepNotesViewExpanded] =
-    React.useState(true);
-  const [isListening, setIsListening] = React.useState(false);
-  const [recognizedText, setRecognizedText] = React.useState('');
+
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
@@ -256,9 +231,8 @@ const WorkFlowSteps = ({
   const [error, setError] = React.useState('');
   const [loading, setLoading] = useState(false);
   const [selectedWorkflowstepItem, setselectedWorkflowstepItem] = useState('');
-  // NetInfo.fetch().then(state => {
-  //   setinternetConnection(state.isConnected);
-  // });
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -268,31 +242,9 @@ const WorkFlowSteps = ({
 
   const isFocused = useIsFocused();
   const uuid_id = Uuid();
-  // const uuid_id = useUuid();
-  // const isConnected = useIsConnected();
-
-  const getWorkOrdersDetails = React.useCallback(async () => {
-    const responseWorkFlows = await getWorkFlowsAsync(sono);
-    const source =
-      responseWorkFlows?.data?.workorder_workflow
-        ?.find(
-          workflow =>
-            workflow?.work_order_workflow_id === item?.work_order_workflow_id,
-        )
-        ?.Workflows_steps.find(
-          step => step?.workorder_step_id === item?.workorder_step_id,
-        )?.notes?.workorder_workflow_step_notes || [];
-
-    setworkflownotes(source);
-  }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
-    // Item.notes.workorder_workflow_step_notes.push(val);
-    // let x = [...localdbnotes];
-    // x[0] = val;
-    // Item.notes.content = val.content;
     Item.resallowNote = true;
-    // setShowNotes(true);
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
 
@@ -304,14 +256,6 @@ const WorkFlowSteps = ({
     conpanyId,
   ) => {
     try {
-      // let localAttachFun = await insertattachmentlistFn(
-      //   item,
-      //   inpObj,
-      //   localfileattachmentscompressed,
-      //   localfileattachmentsoriginal,
-      //   conpanyId,
-      // );
-
       const res = await PostAttachMediaAsync(inpObj);
 
       const dataFlag = checkStepRules({item: item});
@@ -324,14 +268,6 @@ const WorkFlowSteps = ({
       updateSoftCheck(result);
 
       if (res.success) {
-        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-        // const base64forpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.path_url,
-        // );
-        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        //   localAttachFun.original_path_url,
-        // );
-
         return true;
       } else {
         return false;
@@ -340,62 +276,9 @@ const WorkFlowSteps = ({
       return false;
     }
   };
-
-  // const PostAttachmentMedia = async (data, type) => {
-  //   // const user = await getUserFromStorageAsync(Strings.EMPID);
-  //   const uuidNo = await generateUuidGlobal();
-  //   const conpanyId = await getUserFromStorageAsync('companyId');
-  //   const fileName = data.uri.split('/').pop();
-  //   const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-  //   const imageObj = {
-  //     base64: data.base64,
-  //     fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-  //     fileName: fileName,
-  //   };
-  //   const inpObj = {
-  //     file_type: imageObj.fileType,
-  //     filename: item.workorder_step_id + '_' + imageObj.fileName,
-  //     content: imageObj.base64,
-  //     work_order_id: sono,
-  //     reference_id: item?.workorder_step_id,
-  //     reference_type: notesTagsTypes.work_order_step,
-  //     uuid_uuid: uuidNo,
-  //     id: uuidNo,
-  //     isConnected: internetConnection,
-  //   };
-
-  //   const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-  //     'original_' + inpObj.filename,
-  //     inpObj.content,
-  //   );
-  //   const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-  //     inpObj.filename,
-  //     data.base64Compressed,
-  //   );
-  //   let attachmentData = {
-  //     ...inpObj,
-  //     thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-  //     'thumbnail-name': inpObj.filename,
-  //     thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-  //     attachment_name: inpObj.filename,
-  //     file_path: localfileattachmentscompressed,
-  //     original_file_path: localfileattachmentsoriginal,
-  //   };
-
-  //   handlenoteImageFun(
-  //     attachmentData,
-  //     item,
-  //     localfileattachmentscompressed,
-  //     localfileattachmentsoriginal,
-  //     conpanyId,
-  //   );
-  //   // Execute in background
-  // };
-
   const PostAttachmentMedia = async (data, type) => {
     // Check if data is valid before proceeding
     if (!data || Object.keys(data).length === 0) {
-      console.error('PostAttachmentMedia: Invalid data received', data);
       return; // Exit function if data is null, undefined, or empty
     }
 
@@ -405,7 +288,6 @@ const WorkFlowSteps = ({
 
       // Ensure `data.uri` is valid before using it
       if (!data.uri) {
-        console.error('PostAttachmentMedia: data.uri is missing', data);
         return;
       }
 
@@ -419,7 +301,6 @@ const WorkFlowSteps = ({
       };
 
       if (!imageObj.base64) {
-        console.error('PostAttachmentMedia: base64 data is missing', data);
         return;
       }
 
@@ -428,42 +309,49 @@ const WorkFlowSteps = ({
         filename: item.workorder_step_id + '_' + imageObj.fileName,
         content: imageObj.base64,
         work_order_id: sono,
-        reference_id: item?.workorder_step_id,
+        reference_id: Math.trunc(item?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: internetConnection,
       };
-
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
         inpObj.filename,
-        data.base64Compressed,
       );
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        return;
+      } else {
+        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+          'original_' + inpObj.filename,
+          inpObj.content,
+        );
+        const localfileattachmentscompressed =
+          await storeLocalDeviceAttachments(
+            inpObj.filename,
+            data.base64Compressed,
+          );
 
-      let attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-      };
+        let attachmentData = {
+          ...inpObj,
+          thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+          'thumbnail-name': inpObj.filename,
+          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          attachment_name: inpObj.filename,
+          file_path: localfileattachmentscompressed,
+          original_file_path: localfileattachmentsoriginal,
+        };
 
-      handlenoteImageFun(
-        attachmentData,
-        item,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    } catch (error) {
-      console.error('Error in PostAttachmentMedia:', error);
-    }
+        handlenoteImageFun(
+          attachmentData,
+          item,
+          localfileattachmentscompressed,
+          localfileattachmentsoriginal,
+          conpanyId,
+        );
+      }
+    } catch (error) {}
   };
 
   const takePicture = async photo => {
@@ -485,9 +373,7 @@ const WorkFlowSteps = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to process photo!', error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -497,8 +383,7 @@ const WorkFlowSteps = ({
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: error => {
-            console.error('Recording failed!', error);
+          onRecordingError: _error => {
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -507,7 +392,6 @@ const WorkFlowSteps = ({
           },
         });
       } catch (error) {
-        console.error('Failed to start recording!', error);
         setRecVideo(false);
       }
     }
@@ -533,7 +417,6 @@ const WorkFlowSteps = ({
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -544,9 +427,7 @@ const WorkFlowSteps = ({
           uri: uri,
         };
         await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -568,36 +449,31 @@ const WorkFlowSteps = ({
         const fieldName = field.getName();
         const fieldType = field.constructor.name;
 
-        let fieldValue = ''; // Default value for the field
+        let fieldValue = '';
 
         try {
-          // Handle different field types
           if (fieldType === 'PDFTextField') {
-            fieldValue = field.getText() || ''; // Get text from text fields
+            fieldValue = field.getText() || '';
           } else if (fieldType === 'PDFCheckBox') {
-            fieldValue = field.isChecked() ? 'checked' : 'unchecked'; // Get checkbox state
+            fieldValue = field.isChecked() ? 'checked' : 'unchecked';
           } else if (fieldType === 'PDFDropdown') {
-            fieldValue = field.getSelected() || ''; // Get selected value from dropdowns
+            fieldValue = field.getSelected() || '';
           } else if (fieldType === 'PDFButton') {
-            fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
+            fieldValue = field.isPressed ? 'pressed' : 'not pressed';
           }
 
-          // Push field details into the array
           extractedFieldsArray.push({
             key: fieldName,
             value: fieldValue,
             type: fieldType,
           });
-        } catch (error) {
-          console.error(`Error processing field "${fieldName}":`, error);
-        }
+        } catch (error) {}
       });
 
       // Step 5: Return the extracted field values as an array
       return extractedFieldsArray;
     } catch (error) {
       // Handle errors and return an empty array with the error reason
-      console.error('Error processing PDF:', error.message);
       return {success: false, data: [], reason: error.message};
     }
   };
@@ -618,9 +494,7 @@ const WorkFlowSteps = ({
         selectedStep?.workflow_id,
         jsonPdf,
       );
-    } catch (error) {
-      console.error('Error processing the PDF:', error);
-    }
+    } catch (error) {}
   };
 
   async function updatePdfmapping_fields(
@@ -949,24 +823,6 @@ const WorkFlowSteps = ({
 
                 if (!note) {
                   if (updatedText) {
-                    // const note = [
-                    //   {
-                    //     note_id: 0,
-                    //     workorder_id: workOrder.work_order_id,
-                    //     type: '',
-                    //     notes: updatedText,
-                    //     title: updatedText,
-                    //     reference_type: notesTagsTypes.work_order_step,
-                    //     reference_id: woStep?.work_order_workflow_step_id,
-                    //     created_by: '',
-                    //     created_date: '',
-                    //     modified_by: '',
-                    //     modified_date: '',
-                    //     uuid_id: '',
-                    //     transaction_id: 0,
-                    //     note_id: 0,
-                    //   },
-                    // ];
                     const inpObj = {title: '', content: updatedText};
 
                     await addWorkFlowNotesAsync(
@@ -986,12 +842,6 @@ const WorkFlowSteps = ({
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
-
-                    // await insertOrUpdateNotesToDb(
-                    //   note,
-                    //   false,
-                    //   workOrder.customer_id,
-                    // );
                   }
                 } else {
                   if (updatedText != '' && note?.notes != updatedText) {
@@ -1013,13 +863,6 @@ const WorkFlowSteps = ({
                       woStep?.work_order_workflow_step_id,
                     );
                   }
-                  // await updateRecord(
-                  //   'note',
-                  //   'notes',
-                  //   updatedText,
-                  //   data.whereCondition,
-                  //   data.whereArgs,
-                  // );
                 }
               } else if (
                 ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
@@ -1053,20 +896,6 @@ const WorkFlowSteps = ({
                         choices['workflow_step_choice_id'],
                         'dropdown',
                       );
-
-                      // let choicesconditiions = {
-                      //   work_order_workflow_step_id:
-                      //     woStep.work_order_workflow_step_id,
-                      // };
-                      // data = await frameWhereCondition(choicesconditiions);
-
-                      // await updateRecord(
-                      //   'work_order_workflow_step',
-                      //   'choice_result',
-                      //   choices['workflow_step_choice_id'],
-                      //   data.whereCondition,
-                      //   data.whereArgs,
-                      // );
                     }
                   }
                 }
@@ -1093,9 +922,7 @@ const WorkFlowSteps = ({
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-          console.error('Error reading file from local storage:', error);
-        }
+        } catch (error) {}
       }
       return {success: true, data: mappingsFields};
     } catch (error) {
@@ -1148,7 +975,6 @@ const WorkFlowSteps = ({
             }
           },
           error => {
-            console.error('Error executing query:', error);
             reject({success: false, message: error.message});
           },
         );
@@ -1163,9 +989,7 @@ const WorkFlowSteps = ({
         setRecVideo(false);
         setvideoModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {
-        console.error('Failed to stop recording!', error);
-      }
+      } catch (error) {}
     }
   };
   const showPdfFun = async data => {
@@ -1210,9 +1034,6 @@ const WorkFlowSteps = ({
     };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
-
-    // const uuidNo = await generateUuidGlobal();
-    // updateStepComplete(item?.workorder_step_id, false, uuidNo);
     const dataFlag = checkStepRules({
       item: item,
       flag: true,
@@ -1229,29 +1050,20 @@ const WorkFlowSteps = ({
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
-
-    //   updateDatabaseFields(img, inpObj, localinpObj, selectedStep);
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   newObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
     await PostAttachMediaAsync(inpObj);
   };
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
 
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const hideDatePicker = () => {
@@ -1289,14 +1101,10 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
       try {
         const uuidNo = await generateUuiduuidv4(); // Generate UUID inside setTimeout
         await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      } catch (error) {
-        console.error('Error in updateStepComplete:', error);
-      }
+      } catch (error) {}
       item.step_complete = 1;
     }
     const result = areAllCompeted(it);
@@ -1305,12 +1113,6 @@ const WorkFlowSteps = ({
     setContentState(true);
     setcameraModalVisible(false);
     setvideoModalVisible(false);
-
-    // if (checkStepRules(item)) {
-
-    //   updateStepComplete(item?.workorder_step_id, false);
-    //   item.step_complete = 1;
-    // }
     executeInBackground(
       item,
       img,
@@ -1332,12 +1134,6 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
-
-  // const handleTextChange = (inpttext, newitem) => {
-  //   newitem.content_note = inpttext;
-
-  //   setText(inpttext);
-  // };
 
   const handleTextChange = (inpttext, newitem, inputType) => {
     newitem.content_note = inpttext;
@@ -1372,38 +1168,7 @@ const WorkFlowSteps = ({
   const refreshnewEquipment = equipment => {
     setaddedEquipment(equipment?.data);
   };
-  const startListening = async () => {
-    try {
-      await Voice.start('en-US');
-    } catch (e) {}
-  };
 
-  // const recognizeTextFromImage = async (path, item2) => {
-  //   try {
-  //     const recognizedText2 = await TextRecognition.recognize(path);
-  //     setText(recognizedText2.text);
-  //     item2.content_note = recognizedText2.text;
-  //     addinputFunction(item2, item2.content_note, '');
-  //   } catch (err) {
-  //     setText('');
-  //   }
-  //   setProgress(0);
-  //   progress;
-  // };
-
-  // const recognizeFromCamera = async (item3, options = defaultPickerOptions) => {
-  //   try {
-  //     const image = await ImagePicker.openCamera(options);
-  //     await recognizeTextFromImage(image.path, item3);
-  //     setImgSrc({uri: image.path});
-  //     imgSrc;
-  //   } catch (err) {
-  //     if (err.message !== Strings.USERCALLEDIMGSECTION) {
-  //     }
-  //   }
-  // };
-
-  // const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
     const DataArray = [];
     db.transaction(tx => {
@@ -1414,7 +1179,6 @@ const WorkFlowSteps = ({
           for (let i = 0; i < res.rows.length; i++) {
             DataArray.push(res.rows.item(i));
           }
-          // setisArray(DataArray);
         },
         error => {},
       );
@@ -1462,35 +1226,11 @@ const WorkFlowSteps = ({
         if (NonReq) {
           const uuidNo = await generateUuiduuidv4();
           updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          // setTimeout(async () => {
-          //   try {
-          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          //     await updateStepComplete(
-          //       item?.workorder_step_id,
-          //       false,
-          //       uuidNo,
-          //     );
-          //   } catch (error) {
-          //     console.error('Error in updateStepComplete:', error);
-          //   }
-          // }, 2000);
           item.step_complete = 1;
           setSoftRelaodCheck(!softRelaodCheck);
         } else {
           const uuidNo = await generateUuiduuidv4();
           updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          // setTimeout(async () => {
-          //   try {
-          //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-          //     await updateStepComplete(
-          //       item?.workorder_step_id,
-          //       false,
-          //       uuidNo,
-          //     );
-          //   } catch (error) {
-          //     console.error('Error in updateStepComplete:', error);
-          //   }
-          // }, 2000);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
         }
@@ -1507,33 +1247,6 @@ const WorkFlowSteps = ({
       });
     } catch (error) {}
   };
-
-  //commented code may required for future
-  // const openDocumentPicker = async (type, pickeritem) => {
-  //   try {
-  //     let res;
-  //     switch (type) {
-  //       case Strings.DOCPICKERTABS:
-  //         res = await DocumentPicker.pickSingle({
-  //           type: [DocumentPicker.types.images],
-  //           allowMultiSelection: false,
-  //           copyTo: 'documentDirectory',
-  //         });
-  //         if (res) {
-  //           if (res?.fileCopyUri) {
-  //             await recognizeTextFromImage(res?.fileCopyUri, pickeritem);
-  //             setpickImgSrc({uri: res?.fileCopyUri});
-  //             pickimgSrc;
-  //           } else {
-  //           }
-  //         }
-
-  //         break;
-  //       default:
-  //         break;
-  //     }
-  //   } catch (err) {}
-  // };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;
@@ -1583,14 +1296,6 @@ const WorkFlowSteps = ({
     if (item?.step_required === true) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
-      // setTimeout(async () => {
-      //   try {
-      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      //   } catch (error) {
-      //     console.error('Error in updateStepComplete:', error);
-      //   }
-      // }, 2000);
       item.step_complete = 0;
     }
     const result = areAllCompeted(it);
@@ -1606,18 +1311,9 @@ const WorkFlowSteps = ({
     reference_type,
     newContent,
   ) => {
-    // item.notes.workorder_workflow_step_notes =
-
     item.notes.workorder_workflow_step_notes[0] = internetConnection
       ? newContent
       : target;
-    // await updateNoteByIdsInLocal(
-    //   noteId,
-    //   reference_id,
-    //   reference_type,
-    //   newContent?.notes,
-    // );
-    // setSelectedNoteId2(noteId);
     setSelectedNoteId2(target?.note_id ? target?.note_id : target);
     if (
       checkStepRules({
@@ -1629,30 +1325,11 @@ const WorkFlowSteps = ({
         isConnected: isConnected,
       })
     ) {
-      // const uuidNo = await generateUuidGlobal();
-      // updateStepComplete(item?.workorder_step_id, false, uuidNo);
-
       item.step_complete = 1;
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
   };
-  //   noteId,
-  //   reference_id,
-  //   reference_type,
-  //   newContent,
-  // ) => {
-  //   // item.notes.workorder_workflow_step_notes =
-  //   item.notes.workorder_workflow_step_notes[0] = newContent;
-
-  //   await updateNoteByIdsInLocal(
-  //     noteId,
-  //     reference_id,
-  //     reference_type,
-  //     newContent?.notes,
-  //   );
-  //   setSelectedNoteId2(noteId);
-  // };
 
   const addNoteForStepSoftReload = async res => {
     if (!internetConnection) {
@@ -1678,19 +1355,10 @@ const WorkFlowSteps = ({
     ) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      // setTimeout(async () => {
-      //   try {
-      //     const uuidNo = await generateUuidGlobal(); // Generate UUID inside setTimeout
-      //     await updateStepComplete(item?.workorder_step_id, false, uuidNo);
-      //   } catch (error) {
-      //     console.error('Error in updateStepComplete:', error);
-      //   }
-      // }, 2000);
       item.step_complete = 1;
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
-    // await addNoteByIdsInLocal(res);
   };
 
   React.useEffect(() => {
@@ -1706,7 +1374,8 @@ const WorkFlowSteps = ({
 
   React.useEffect(() => {
     setlocaldbnotes(item?.notes?.workorder_workflow_step_notes || '');
-  }, [item?.notes?.workorder_workflow_step_notes]);
+    setWorkOrderAttachments(item?.attachment_list);
+  }, [item?.notes?.workorder_workflow_step_notes, item?.attachment_list]);
 
   function getShorterForm(inputField, unit) {
     if (
@@ -1720,8 +1389,6 @@ const WorkFlowSteps = ({
   }
 
   const handleDateConfirm = date => {
-    // Alert.alert('dateselected');
-    // setSelectedDateField(date);
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
     addinputFunction(item, date.toLocaleDateString(), '');
@@ -1729,12 +1396,9 @@ const WorkFlowSteps = ({
   };
 
   const handleDateClear = () => {
-    // Alert.alert('cancellerd');
-
     item.content_note = '';
     setText('');
     addinputFunction(item, '', '');
-    // setSelectedDateField(null); // Reset the selected date to null
     setIsLocalDateTimeVisible(false); // Hide the date picker
   };
   const createworkorderUI_keys = {
@@ -1801,6 +1465,7 @@ const WorkFlowSteps = ({
     addinputFunction(item, stringify, '');
     setStartDateModalIsVisible(false);
   };
+
   const selectedEndDateFun = date => {
     const formattedDate = moment(date).format('M/D/Y');
     setLocalDateAndTime({
@@ -1817,7 +1482,8 @@ const WorkFlowSteps = ({
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    const {[keyToRemove]: _, ...updatedLocalDateAndTime} = localDateAndTime;
+    const {[keyToRemove]: _, ...updatedLocalDateAndTime} =
+      localDateAndTime || {};
     setLocalDateAndTime(updatedLocalDateAndTime);
     const stringify = JSON.stringify(updatedLocalDateAndTime);
     item.content_note = stringify;
@@ -1905,8 +1571,6 @@ const WorkFlowSteps = ({
   ];
 
   const renderDay = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1915,8 +1579,6 @@ const WorkFlowSteps = ({
   };
 
   const renderDaysOfMonth = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1924,8 +1586,6 @@ const WorkFlowSteps = ({
     );
   };
   const renderMonth = (i, index) => {
-    // item.content_note = i.label;
-    // addinputFunction(item, i.label, '');
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
         <Text>{i.label}</Text>
@@ -1953,8 +1613,6 @@ const WorkFlowSteps = ({
     return base64Data;
   }
   const HandleUpdateFields = (textObj, textName, field_values) => {
-    // if (!textObj || !field_values) return;
-
     const isValidField =
       textObj?.constructor?.name === 'PDFTextField' ||
       textObj?.constructor?.name === 't';
@@ -1965,14 +1623,11 @@ const WorkFlowSteps = ({
     const updatedText = field_values
       ?.find(item => item?.uuid === textName)
       ?.value?.toString();
-    // if (updatedText) {
-      textObj.setText(updatedText); // Update the text field value
+
+    textObj.setText(updatedText); // Update the text field value
 
     // Ensure the text field remains editable
     textObj.enableEditing();
-    // textObj.acroField.setFlag(1, false);
-    // textObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
-    // }
   };
 
   const HandleUpdateCheckBox = useCallback(
@@ -1997,8 +1652,6 @@ const WorkFlowSteps = ({
 
       // Ensure the checkbox remains editable
       checkBoxObj.enableEditing();
-      // checkBoxObj.acroField.setFlag(1, false);
-      checkBoxObj.setFlag('readOnly', false); // Ensure it's not marked as read-only
     },
     [],
   );
@@ -2017,7 +1670,6 @@ const WorkFlowSteps = ({
       );
 
       if (!response?.success || !response?.data?.length) {
-        console.error('PDF mapping fields fetch failed or no data available.');
         return;
       }
 
@@ -2033,7 +1685,6 @@ const WorkFlowSteps = ({
       // Check if the file exists
       const fileExists = await RNFS.exists(filePath);
       if (!fileExists) {
-        console.error('File not found at path:', filePath);
         return;
       }
 
@@ -2062,11 +1713,9 @@ const WorkFlowSteps = ({
                 item?.field_values,
               );
             }
-            // const acroField = field.getAcroField();
-            // acroField.setFlag('ReadOnly', false); // Make sure it's editable
-          } catch (error) {
-            console.error(`Error updating field "${fieldName}":`, error);
-          }
+            const acroField = field.getAcroField();
+            acroField.setFlag('ReadOnly', false); // Make sure it's editable
+          } catch (error) {}
         });
       }
       // Save the modified PDF
@@ -2079,7 +1728,7 @@ const WorkFlowSteps = ({
       // Save the updated PDF back to the same path
       await RNFetchBlob.fs.writeFile(filePath, updatedPdfBase64, 'base64');
       SubNavigation({
-        to: 'PdfComView',
+        to: PDFCOMVIEW,
         navigation: navigation,
         params: {
           filePath: filePath,
@@ -2087,12 +1736,14 @@ const WorkFlowSteps = ({
           workflow_step_id: stepId,
           workorder_workflow: woworkflowId,
           workflow_id: workFlowId,
+          item: item,
+          areAllCompeted,
+          updateSoftCheck
         },
       });
       // Open the updated PDF with the "Open with" dialog
       // await FileViewer.open(filePath);
     } catch (error) {
-      console.error('Error processing the PDF:', error);
     } finally {
       setLoading(false);
     }
@@ -2141,7 +1792,10 @@ const WorkFlowSteps = ({
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-              [workorderId ? workorderId : 0, workorder_workflow_id ? workorder_workflow_id : 0],
+              [
+                workorderId ? workorderId : 0,
+                workorder_workflow_id ? workorder_workflow_id : 0,
+              ],
               (_, results) => resolve(results.rows.raw()),
               (_, err) => reject(err),
             );
@@ -2209,39 +1863,24 @@ const WorkFlowSteps = ({
             );
           });
         }),
-      //   new Promise((resolve, reject) => {
-      //     db.transaction(tx => {
-      //       tx.executeSql(
-      //         'SELECT * FROM contact WHERE contact_id = ?',
-      //         [workOrder.contact_id ? workOrder.contact_id : 0],
-      //         (_, result) =>
-      //           result.rows.length > 0
-      //             ? resolve(result.rows.item(0))
-      //             : reject('No contact found'),
-      //         error => reject(error),
-      //       );
-      //     });
-      //   }),
-      // ]);
-      new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM contact WHERE contact_id = ?',
-            [workOrder.contact_id ? workOrder.contact_id : 0],
-            (_, result) => {
-              if (result.rows.length > 0) {
-                resolve(result.rows.item(0)); // Contact found
-              } else {
-                resolve(null); // No contact found, resolve with null instead of rejecting
-              }
-            },
-            error => reject(error) // Handle SQL execution errors
-          );
-        });
-      }),
-    ]);
+        new Promise((resolve, reject) => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM contact WHERE contact_id = ?',
+              [workOrder.contact_id ? workOrder.contact_id : 0],
+              (_, result) => {
+                if (result.rows.length > 0) {
+                  resolve(result.rows.item(0));
+                } else {
+                  resolve(null);
+                }
+              },
+              error => reject(error),
+            );
+          });
+        }),
+      ]);
 
-      // Fetch choices and notes data in parallel
       const [choicesRes, noteSummary] = await Promise.all([
         new Promise((resolve, reject) => {
           db.transaction(tx => {
@@ -2282,14 +1921,6 @@ const WorkFlowSteps = ({
       let masterformArr = JSON.parse(master_form);
       const mappingsFields = [];
       for (let master_form_id of masterformArr) {
-        //   const mappings = await this.masterFormModel.findOne({
-        //     where: {
-        //       master_form_id: master_form_id['master_form_id'],
-        //       sponsor_id: token['sponsor'],
-        //     },
-        //     attributes: ['pdf_mapping_fields', 'pdf'],
-        //   });
-        // Fetch mapping fields data
         const mappings = await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
@@ -2336,7 +1967,6 @@ const WorkFlowSteps = ({
             reason: 'pdf_mapping_fields must be an array.',
           };
         }
-console.log(pdfMappingFields,'pdfMappingFields');
         for (const field of pdfMappingFields) {
           let fieldValue = '';
           const fieldName = field?.name || field;
@@ -2432,9 +2062,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-          console.error('Error processing the PDF:', error);
-        }
+        } catch (error) {}
       }
 
       return {success: true, data: mappingsFields};
@@ -2454,6 +2082,13 @@ console.log(pdfMappingFields,'pdfMappingFields');
     setNoteState(true);
   };
 
+  const HandleAttachmentDeleteModal = item1 => {
+    setDeleteModal(true);
+    setAttachmentItem(item1);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
   return (
     <View
       key={item.name}
@@ -2499,50 +2134,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item?.image_required ? (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      {item.attachment_list.length === 0 ? (
-                        <View style={WorkFlowStyles.userIconView}>
-                          <Image
-                            source={REQ_IMG}
-                            style={WorkFlowStyles.usericon(iconSize)}
-                          />
-                        </View>
-                      ) : (
-                        <View style={WorkFlowStyles.userIconView}>
-                          <Image
-                            source={REQ_IMAGE}
-                            style={
-                              item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd(iconSize)
-                                : WorkFlowStyles.usericon(iconSize)
-                            }
-                          />
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      {item.attachment_list.length === 0 ? (
-                        <View style={WorkFlowStyles.userIconView}>
-                          <Image
-                            source={USER_ICON}
-                            style={WorkFlowStyles.usericon(iconSize)}
-                          />
-                        </View>
-                      ) : (
-                        <View style={WorkFlowStyles.userIconView}>
-                          <View style={WorkFlowStyles.userIconView}>
-                            <Image
-                              source={GALLERY}
-                              style={WorkFlowStyles.usericonadd(iconSize)}
-                            />
-                          </View>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  )} */}
-
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -2660,11 +2251,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes?.notes?.length}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      // />
                       <WorkflowNoteItem
                         item={item}
                         params={route.params}
@@ -2696,20 +2282,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {/* <TouchableOpacity onPress={() => NavigateToImage(it)}>
-                <Image
-                  source={{
-                    uri: `file:///storage/emulated/0/Android/data/com.vtmapp/files/ninepack/12790_kasjhdaksj.PNG}`,
-                  }}
-                  style={Workorderstyles.imageStyle(iconSize)}
-                />
-              </TouchableOpacity> */}
-
               {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
                   {chunkArray(workOrderAttachments.slice(5), 5).map(
@@ -2720,7 +2296,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -2828,7 +2407,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     </TouchableOpacity>
                   )}
 
-                  {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -2854,9 +2432,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                  ''
-                )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -2919,8 +2494,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       <View
                         style={{
                           flexDirection: 'row',
-
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -2934,9 +2507,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
-
-                              // alignItems: 'center',
-
                               borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
@@ -2975,14 +2545,16 @@ console.log(pdfMappingFields,'pdfMappingFields');
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                item?.numeric_unit === 'Day of the week selection' && (
+                (item?.numeric_unit === 'Day of the week selection' ||
+                  item?.numeric_unit === 'Day of the week') && (
+                  // item?.numeric_unit === 'Day of the week selection' && (
                   <View>
                     <View>
                       <View
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
+                          marginTop: 5,
                         }}></View>
 
                       <Dropdown
@@ -3000,8 +2572,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
+                          height: 36,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -3030,14 +2601,14 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          // marginTop: 3,
+                          marginTop: 5,
                         }}></View>
 
                       <Dropdown
                         data={months}
                         labelField="label"
                         valueField="value"
-                        placeholder="Select month"
+                        placeholder="Select months"
                         value={selectedMonth}
                         onChange={i => {
                           setSelectedMonth(i.value);
@@ -3048,8 +2619,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
-                          // backgroundColor: 'red',
-                          // marginTop: 5,
+                          height: 34,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -3077,8 +2647,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       <View
                         style={{
                           flexDirection: 'row',
-
-                          // justifyContent: 'center',
                           alignItems: 'center',
                           marginTop: 3,
                         }}>
@@ -3092,8 +2660,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                               backgroundColor: 'white',
                               justifyContent: 'center',
                               borderColor: Colors.bgColor,
-                              // alignItems: 'center',
-
                               borderRadius: 8,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
@@ -3136,6 +2702,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
+                          marginTop: 5,
                         }}></View>
 
                       <Dropdown
@@ -3153,6 +2720,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           borderWidth: 1,
                           borderColor: Colors.bgColor,
                           borderRadius: 8,
+                          height: 36,
                         }}
                         placeholderStyle={{
                           marginHorizontal: 10,
@@ -3251,7 +2819,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         <View
                           style={{
                             marginLeft: 8,
-
                             justifyContent: 'center',
                             alignItems: 'center',
                           }}>
@@ -3522,6 +3089,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 8,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3555,6 +3123,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
+                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedStartTime &&
                         localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -3579,14 +3148,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </View>
                       <View
                         style={{
-                          marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
+                          // marginLeft: 10,
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
+                          paddingHorizontal: 4,
                         }}>
                         <Text
                           style={{
@@ -3601,7 +3166,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         onPress={() => setEndTimeModalIsVisible(true)}>
                         <View
                           style={{
-                            marginLeft: 10,
+                            // marginLeft: 10,
                             height: 45,
                             width: 90,
                             borderWidth: 1,
@@ -3609,6 +3174,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
                           localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -3651,6 +3217,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
+                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedEndTime &&
                         localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -3677,13 +3244,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       <View
                         style={{
                           marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
                         }}>
                         <Text
                           style={{
@@ -3707,7 +3269,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -3733,13 +3295,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       <View
                         style={{
                           marginLeft: 10,
-                          // height: 36,
-                          // width: 80,
-                          // borderWidth: 1,
-                          // backgroundColor: 'red',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          // borderRadius: 8,
                         }}>
                         <Text
                           style={{
@@ -3772,7 +3329,400 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
+                            borderColor: Colors.bgColor,
+                          }}>
+                          {localDateAndTime?.selectedEndDate ? (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {localDateAndTime?.selectedEndDate}
+                            </Text>
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Input Date (M/D/Y)
+                            </Text>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+              {/* //added new */}
+              {item?.numeric_type === 'Date' &&
+                item?.numeric_unit === 'Date Range' && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => setStartDateModalIsVisible(true)}>
+                      <View
+                        style={{
+                          // marginLeft: 10,
+                          height: 45,
+                          width: 155,
+                          borderWidth: 1,
+                          backgroundColor: 'white',
+                          borderColor: Colors.bgColor,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 10,
+                        }}>
+                        {localDateAndTime?.selectedStartDate ? (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {localDateAndTime?.selectedStartDate}
+                          </Text>
+                        ) : (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            Input Date (M/D/Y)
+                          </Text>
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        To
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // marginTop: 8,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => setEndDateModalIsVisible(true)}>
+                        <View
+                          style={{
+                            marginLeft: 10,
+                            height: 45,
+                            width: 155,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 10,
+                            borderColor: Colors.bgColor,
+                          }}>
+                          {localDateAndTime?.selectedEndDate ? (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {localDateAndTime?.selectedEndDate}
+                            </Text>
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Input Date (M/D/Y)
+                            </Text>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+              {item?.numeric_type === 'Date/Time' &&
+                item?.numeric_unit === 'Time' && (
+                  <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: 3,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => setStartTimeModalIsVisible(true)}>
+                        <View
+                          style={{
+                            height: 45,
+                            width: 90,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 8,
+                            borderColor: Colors.bgColor,
+                          }}>
+                          {localDateAndTime?.selectedStartTime &&
+                          localDateAndTime?.selectedStartTime.length === 2 ? (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {localDateAndTime?.selectedStartTime[0]}
+                            </Text>
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Input Time
+                            </Text>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                      <View
+                        style={{
+                          marginLeft: 10,
+                          height: 45,
+                          width: 90,
+                          borderWidth: 1,
+                          backgroundColor: 'white',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 10,
+                          borderColor: Colors.bgColor,
+                        }}>
+                        {localDateAndTime?.selectedStartTime &&
+                        localDateAndTime?.selectedStartTime.length === 2 ? (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {localDateAndTime?.selectedStartTime[1]}
+                          </Text>
+                        ) : (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            AM/PM
+                          </Text>
+                        )}
+                      </View>
+                      <View
+                        style={{
+                          // marginLeft: 3,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                            // marginLeft: 5,
+                            paddingHorizontal: 5,
+                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          }}>
+                          Between
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => setEndTimeModalIsVisible(true)}>
+                        <View
+                          style={{
+                            //  marginLeft: 10,
+                            height: 45,
+                            width: 90,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 10,
+                            borderColor: Colors.bgColor,
+                          }}>
+                          {localDateAndTime?.selectedEndTime &&
+                          localDateAndTime?.selectedEndTime.length === 2 ? (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {localDateAndTime?.selectedEndTime[0]}
+                            </Text>
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Input Time
+                            </Text>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                    {/* Second Line */}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: 8,
+                      }}>
+                      <View
+                        style={{
+                          marginLeft: 10,
+                          height: 45,
+                          width: 90,
+                          borderWidth: 1,
+                          backgroundColor: 'white',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          borderRadius: 10,
+                          borderColor: Colors.bgColor,
+                        }}>
+                        {localDateAndTime?.selectedEndTime &&
+                        localDateAndTime?.selectedEndTime.length === 2 ? (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            {localDateAndTime?.selectedEndTime[1]}
+                          </Text>
+                        ) : (
+                          <Text
+                            style={{
+                              fontSize: 15,
+                              letterSpacing: 0.5,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            AM/PM
+                          </Text>
+                        )}
+                      </View>
+
+                      <View
+                        style={{
+                          marginLeft: 10,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          }}>
+                          On
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity
+                        onPress={() => setStartDateModalIsVisible(true)}>
+                        <View
+                          style={{
+                            marginLeft: 10,
+                            height: 45,
+                            width: 155,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 10,
+                            borderColor: Colors.bgColor,
+                          }}>
+                          {localDateAndTime?.selectedStartDate ? (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              {localDateAndTime?.selectedStartDate}
+                            </Text>
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 15,
+                                letterSpacing: 0.5,
+                                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                              }}>
+                              Input Date (M/D/Y)
+                            </Text>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                      <View
+                        style={{
+                          marginLeft: 10,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          }}>
+                          And
+                        </Text>
+                      </View>
+                    </View>
+                    {/* Third Line */}
+
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: 8,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => setEndDateModalIsVisible(true)}>
+                        <View
+                          style={{
+                            marginLeft: 10,
+                            height: 45,
+                            width: 155,
+                            borderWidth: 1,
+                            backgroundColor: 'white',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -3831,7 +3781,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             item?.numeric_unit,
                           ),
                         );
-                        debouncedAddInputFunction(item, Inpttext, '');
                       }}
                       value={
                         item?.content_note !==
@@ -3839,15 +3788,12 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           ? item?.content_note
                           : ''
                       }
-                      // onPressOut={() => {
-                      //   addinputFunction(item, text, '');
-                      // }}
+                      keyboardType="numeric"
                       placeholder={'Enter value'}
-                      // placeholder={item.content_note === 'Add Input Field' ? 'Add Input Field' : 'Enter value'}
                       placeholderTextColor="#CCCCCC"
+                      onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>
-                  {/* <View style={WorkFlowStyles.customtxtinptView}> */}
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
                     <TouchableOpacity>
@@ -3885,14 +3831,11 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         <View
                           style={{
                             height: 30,
-                            // width: (WINDOWWIDTH * 27) / 100,
                             width: 'auto',
                             paddingHorizontal: 8,
-                            // padding: 8,
                             borderWidth: 1,
                             borderColor: Colors.bgColor,
                             borderRadius: 8,
-                            // marginLeft: 1,
                             justifyContent: JustifyContentProps.CONTENTCENTER,
                           }}>
                           <Text
@@ -3944,16 +3887,9 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         editNoteForStepSoftReload={editNoteForStepSoftReload}
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -3980,7 +3916,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       key={workOrderAttachments}
                       media={workOrderAttachments}
                       route={route}
-                      // data={imageget}
                       showPdfFun={showPdfFun}
                       navigation={navigation}
                     />
@@ -3998,7 +3933,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4028,7 +3966,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
         ) : ContentTypes.COMPLETEFORM === item.type ? (
           <View
             style={
-              // item?.children?.length > 0
               item?.type === ContentTypes.CREATESERIES
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
@@ -4120,7 +4057,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     </TouchableOpacity>
                   )}
 
-                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -4146,9 +4082,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -4269,7 +4202,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
             )}
             {localdbnotes?.length > 0 ? (
               <View>
-                {/* pointerEvents={disableTouch ? 'none' : 'auto'} */}
                 <View>
                   <FlatList
                     data={localdbnotes}
@@ -4278,15 +4210,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -4314,7 +4239,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -4329,7 +4253,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4358,7 +4285,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
         ) : ContentTypes.TABLE === item.type ? (
           <View
             style={
-              // item?.children?.length > 0
               item?.type === ContentTypes.CREATESERIES
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
@@ -4471,9 +4397,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -4539,7 +4462,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -4554,7 +4476,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -4596,15 +4521,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -4629,7 +4547,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
         ) : ContentTypes.MULTIPLECHOICE === item.type ? (
           <View
             style={
-              // item?.children?.length > 0
               item?.type === ContentTypes.CREATESERIES
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
@@ -4736,9 +4653,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -4810,9 +4724,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       obj={obj}
                       index={i}
                       isSelected={obj.choice_id === Number(item.choice_result)}
-                      // onPress={() =>
-                      //   addinputFunction(item, obj.choice_id, 'dropdown')
-                      // }
                       onPress={async () => {
                         const uuidNo = await generateUuidGlobal();
                         handleRadioButtonPress(obj.choice_id, uuidNo);
@@ -4859,15 +4770,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -4896,7 +4800,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       key={workOrderAttachments}
                       media={workOrderAttachments}
                       route={route}
-                      // data={imageget}
                       showPdfFun={showPdfFun}
                     />
                   </View>
@@ -4913,7 +4816,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -4943,7 +4849,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
         ) : ContentTypes.YESNO === item.type ? (
           <View
             style={
-              // item?.children?.length > 0
               item?.type === ContentTypes.CREATESERIES
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
@@ -4959,20 +4864,14 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     <View
                       style={{
                         paddingHorizontal: 5,
-                        // justifyContent: 'center',
-                        // alignItems: 'center',
                       }}>
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          // width: '75%',
-                          // width: (WINDOWWIDTH * 50) / 100,
                           width:
                             orientation === Varaitions.LANDSCAPE
                               ? '80%'
                               : '75%',
-                          // maxWidth: '100%',
-                          // paddingHorizontal: 4,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
@@ -4988,12 +4887,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           {item.type}
                         </Text>
                       </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
-                        {item.name}
-                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -5068,9 +4961,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -5120,15 +5010,11 @@ console.log(pdfMappingFields,'pdfMappingFields');
               </View>
             )}
 
-            {/* {contentState ? ( */}
             <View>
               <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                 Content :
               </Text>
             </View>
-            {/* ) : (
-              ''
-            )} */}
 
             <RadioForm
               formHorizontal={true}
@@ -5188,9 +5074,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                                 style={WorkFlowStyles.yesSelected(fontSize)}>
                                 Yes
                               </Text>
-                              {/* <Text style={WorkFlowStyles.selected(fontSize)}>
-                                selected
-                              </Text> */}
                             </View>
                           )
                         ) : orientation === Varaitions.LANDSCAPE ? (
@@ -5203,9 +5086,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                             <Text style={WorkFlowStyles.yesSelected(fontSize)}>
                               No
                             </Text>
-                            {/* <Text style={WorkFlowStyles.selected(fontSize)}>
-                              selected
-                            </Text> */}
                           </View>
                         )}
                       </RadioButton>
@@ -5230,15 +5110,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -5265,7 +5138,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -5280,7 +5152,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5309,7 +5184,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
         ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View
             style={
-              // item?.children?.length > 0
               item?.type === ContentTypes.CREATESERIES
                 ? WorkflowLatestStyles.SubmainBorderView
                 : WorkflowLatestStyles.mainBorderView
@@ -5362,12 +5236,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                           {item.type}
                         </Text>
                       </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
-                        {item.name}
-                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -5416,7 +5284,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       )}
                     </TouchableOpacity>
                   )}
-                  {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -5442,9 +5309,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
@@ -5495,13 +5359,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
             )}
 
             <View style={WorkFlowStyles.textInptStyle}>
-              <View style={WorkFlowStyles.searchandtextView}>
-                {/* // onChangeText={text => {
-                    //   setaddinput(text);
-                    //   // setisArray([]);
-                    // }} // Changed from {text} to text
-                    // value={item.content_note} */}
-              </View>
+              <View style={WorkFlowStyles.searchandtextView} />
             </View>
             {localdbnotes?.length > 0 && (
               <View>
@@ -5520,15 +5378,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
-                      // <StepNotes
-                      //   item={item}
-                      //   params={route.params}
-                      //   action={false}
-                      //   // selectedNoteId={selectedNoteId2}
-                      // />
                       <WorkflowNoteItem
                         item={item}
-                        // params={route.params}
                         action={false}
                         refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
@@ -5556,7 +5407,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                     key={workOrderAttachments}
                     media={workOrderAttachments}
                     route={route}
-                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -5571,7 +5421,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
+                              onPress={() => NavigateToImage(it)}
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(it)
+                              }>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle(iconSize)}
@@ -5657,18 +5510,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                   </View>
                 </View>
               )}
-              {/* {item.content_note ? (
-                  <View>
-                    <Text style={WorkFlowStyles.recognizedData(fontSize)}>
-                      {Strings.RECOGNIZDATA}
-                    </Text>
-                    <Text style={WorkFlowStyles.emptyText(fontSize)}>
-                      {item.content_note}
-                    </Text>
-                  </View>
-                ) : (
-                  ''
-                )} */}
             </View>
           </View>
         ) : ContentTypes.CREATESERIES === item.type ? (
@@ -5682,10 +5523,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    {/* <Image
-                      source={require('../../assets/Images/AttachImg.png')}
-                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
-                    /> */}
                     <Icon
                       name={'menu'}
                       size={increaseIconSize(IconSizes.SIZE38, iconSize)}
@@ -5837,32 +5674,6 @@ console.log(pdfMappingFields,'pdfMappingFields');
                   </Text>
                 </View>
               )}
-
-              {/* <View>
-                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                  Content :
-                </Text>
-              </View> */}
-              {/* <TouchableOpacity onPress={handleAttachModal}>
-                <View style={styles.attachContentMain}>
-                  <View style={styles.attachContentSub}>
-                    <View style={styles.attachContentFlex}>
-                      <Text
-                        style={{
-                          fontFamily: FontsFamily.ROBOTO,
-                          fontWeight: FontWeight.WEIGHT_300,
-                        }}>
-                        Attach Content
-                      </Text>
-
-                      <Image
-                        source={require('../../assets/Images/new-plus.png')}
-                        style={styles.newplusImg(iconSize)}
-                      />
-                    </View>
-                  </View>
-                </View>
-              </TouchableOpacity> */}
               {localdbnotes?.length > 0 && (
                 <View>
                   <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -5880,14 +5691,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       initialNumToRender={localdbnotes?.notes?.length}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
-                        // <StepNotes
-                        //   item={item}
-                        //   params={route.params}
-                        //   action={false}
-                        // />
                         <WorkflowNoteItem
                           item={item}
-                          // params={route.params}
                           action={false}
                           refresh={isFocused}
                           selectedNoteId={selectedNoteId2}
@@ -5916,19 +5721,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                       key={workOrderAttachments}
                       media={workOrderAttachments}
                       route={route}
-                      // data={imageget}
                       showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
-                {/* <TouchableOpacity onPress={() => NavigateToImage(it)}>
-                <Image
-                  source={{
-                    uri: `file:///storage/emulated/0/Android/data/com.vtmapp/files/ninepack/12790_kasjhdaksj.PNG}`,
-                  }}
-                  style={Workorderstyles.imageStyle(iconSize)}
-                />
-              </TouchableOpacity> */}
 
                 {imageViewExpanded && workOrderAttachments.length > 1 && (
                   <View style={Workorderstyles.mainexpandimagetagView}>
@@ -5942,7 +5738,10 @@ console.log(pdfMappingFields,'pdfMappingFields');
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle(iconSize)}
@@ -5982,6 +5781,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
         route={route}
         selectedStep={item}
         handleimg={handleimgChange}
+        reference_id={item?.workorder_step_id}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
@@ -6005,7 +5805,7 @@ console.log(pdfMappingFields,'pdfMappingFields');
         handleNoteCloseModal={handleAddNoteModalVisible}
         navigation={navigation}
         route={route}
-        Item={item} // Pass the updated item here
+        Item={item}
         workorder_workflow_step_notes={workflownotes}
         handleAddedNote={NoteSuccess}
         handleAddedNote2={editNoteForStepSoftReload}
@@ -6065,15 +5865,16 @@ console.log(pdfMappingFields,'pdfMappingFields');
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
+        // onConfirm={selectedStartDateFun}
         onConfirm={selectedStartDateFun}
         display="inline"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
-
           setStartDateModalIsVisible(false);
         }}
       />
+
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
@@ -6086,17 +5887,19 @@ console.log(pdfMappingFields,'pdfMappingFields');
         }}
       />
 
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+      />
+
       <AddEditNoteNewModal
-        // propsNote={() => setAddEditNoteModal(false)}
-        // props3={AddEditNoteModal}
-        // params={addEditNoteParams}
-        // flag={true}
         isEdited={localdbnotes?.length === 0 ? false : true}
         NoteModalVisible={isNoteModalVisible}
         route={route}
         params={route.params}
         item={selectedWorkflowstepItem}
-        flag={false} // Add flag: true to params
+        flag={false}
         isDetailsNotes={true}
         navigateTwoStop={true}
         handleDetailsSelectedNoteId={null}
@@ -6109,9 +5912,8 @@ console.log(pdfMappingFields,'pdfMappingFields');
         customerName={'WorkflowStep'}
         addNoteForStepSoftReload={addNoteForStepSoftReload}
         selectedWorkflowstepItem={selectedWorkflowstepItem}
-        handleNoteModal={() => setNoteModalVisible(false)} // Close modal
+        handleNoteModal={() => setNoteModalVisible(false)}
         editNoteForStepSoftReload={editNoteForStepSoftReload}
-        // handleNoteModal={toggleModal}
       />
     </View>
   );

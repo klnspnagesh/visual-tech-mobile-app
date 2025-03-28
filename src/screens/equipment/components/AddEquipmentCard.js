@@ -11,17 +11,17 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 
 const AddEquipmentCard = ({item, handleEqipCard}) => {
   const eqItem = CommonEquipObj(item);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <TouchableOpacity
       style={styles.equipCard}
       onPress={() => handleEqipCard(item)}>
       <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_type_name}
+        {eqItem?.name?.equipment_type_name} / {eqItem?.manufacturer_code}
       </Text>
       <View
         style={{
@@ -37,20 +37,6 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
           <Text style={{color: ''}}>{eqItem?.serial_number}</Text>
         </View>
       </View>
-      {/* <View style={styles.secondLine}>
-        <Text style={styles.modalNoKey(fontSize)}>
-          Model:
-          <Text style={styles.modalNoValue(fontSize)}>
-            {eqItem?.model_number}
-          </Text>
-        </Text>
-        <Text style={styles.serialKey(fontSize)}>
-          Serial No:
-          <Text style={styles.modalNoValue(fontSize)}>
-            {eqItem?.serial_number}
-          </Text>
-        </Text>
-      </View> */}
     </TouchableOpacity>
   );
 };
@@ -65,8 +51,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignSelf: alignProps.SELFCENTER,
     borderColor: Colors.TXTINPT,
-    // marginTop: 10,
-    // backgroundColor: 'red',
     borderRadius: 5,
     marginTop: 8,
   },
@@ -105,6 +89,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     backgroundColor: 'green',
     width: (WINDOWWIDTH * 50) / 100,
-    // marginLeft: 20,
   }),
 });

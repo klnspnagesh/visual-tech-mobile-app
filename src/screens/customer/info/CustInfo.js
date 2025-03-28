@@ -16,11 +16,9 @@ import {WoDetailsStyles} from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
-  ADDEDITNOTE,
   NOTES,
   STATIC_EMIAL,
   Varaitions,
-  WINDOWHEIGHT,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {
@@ -48,27 +46,22 @@ import TagItems from '../../workorder/workorder/tags/TagItems';
 import {getCusttagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {
-  fetchSingeResultSet,
-  findByCustomerRcentViewExists,
-  findByRecordeRcentViewExists,
-} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {findByCustomerRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFocusEffect} from '@react-navigation/native';
-import TagModal from '../../workorderdetails/TagModal';
 import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
-import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {useUuid, Uuid} from '../../../services/Uuid';
+import {useUuid} from '../../../services/Uuid';
 import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
-
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -101,37 +94,17 @@ const CustInfo = ({route, navigation, data}) => {
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
-  const [createCnctenable, setCreateCnctenable] = useState(false)
+  const [createCnctenable, setCreateCnctenable] = useState(false);
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [editData, setEditData] = useState();
-  // const uuid = Uuid();
   const uuid = useUuid();
 
   let orientation = HandleModeChange();
 
-  // const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+  const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
 
-  //   const targetObj = {
-  //     work_order_id: noteObj?.workorder_id,
-  //     reference_id: noteObj?.reference_id,
-  //     reference_type: noteObj?.reference_type,
-  //     uuid_id: noteObj?.uuid_id,
-  //     created_date: noteObj?.created_date,
-  //     title: noteObj?.title,
-  //     modified_date: noteObj?.modified_date,
-  //     modified_by: noteObj?.modified_by,
-  //     transaction_id: noteObj?.transaction_id,
-  //     created_by: noteObj?.created_by,
-  //     note: noteObj?.note,
-  //     type: noteObj?.type,
-  //     note_id: noteObj?.id,
-  //   };
-  //   setSelectedNoteId2(noteObj?.id);
-  //   setCustomerNotesData(prevNotes => [...prevNotes, targetObj]);
-  // };
-
-  const handleCustomerSelectedNoteId = (noteObj, isEdited) => {
+   const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
       reference_id: noteObj?.reference_id,
@@ -145,12 +118,12 @@ const CustInfo = ({route, navigation, data}) => {
       created_by: noteObj?.created_by,
       note: noteObj?.note,
       type: noteObj?.type,
-      note_id: noteObj?.id,
+      note_id: noteID,
     };
-    setSelectedNoteId2(noteObj?.id);
+    setSelectedNoteId2(noteID);
     if (isEdited) {
       const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id.toString() === noteObj?.id.toString()) {
+        if (note.note_id.toString() === noteID.toString()) {
           return {...note, note: noteObj?.note}; // Replace the old note with the edited instantNote
         } else {
           return note;
@@ -315,7 +288,6 @@ const CustInfo = ({route, navigation, data}) => {
             let addedData = {...combinedData[0], type: 'CUSTOMER'};
 
             setmemoryBoardNote(addedData);
-            // setCustomerData({...combinedData[0], type: 'CUSTOMER'});
           } else {
             // Handle case when there are no results
           }
@@ -337,7 +309,9 @@ const CustInfo = ({route, navigation, data}) => {
     const checkMemoryBoard = async () => {
       const create_contact = await getUserFromStorageAsync('create_contact');
       setCreateCnctenable(create_contact);
-      const communication_enable = await getUserFromStorageAsync('communication_enable');
+      const communication_enable = await getUserFromStorageAsync(
+        'communication_enable',
+      );
       setCommunicationenable(communication_enable);
       const flag = await findByCustomerRcentViewExists(
         10,
@@ -357,6 +331,7 @@ const CustInfo = ({route, navigation, data}) => {
 
   useFocusEffect(
     React.useCallback(() => {
+
       const loadData = () => {
         try {
           Promise.all([getCustomerInfo()]);
@@ -365,6 +340,44 @@ const CustInfo = ({route, navigation, data}) => {
       loadData();
     }, [getCustomerInfo]),
   );
+
+
+
+  React.useEffect(() => {
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+  
+      setSocketNote( fetchFlag, workOrderData); // Trigger `setSocketNote` reactively when state changes
+  }, [getFlagForSocketRender, setSocketNote]); // Track changes to state values
+  
+  const setSocketNote = React.useCallback(async ( fetchFlag, workOrderData) => {
+  
+    if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+      const [firstEntry] = workOrderData;
+  
+      if (
+        firstEntry?.operation === 'INSERT' &&
+        firstEntry?.tableName === 'note'
+      ) {
+        handleCustomerSelectedNoteId(firstEntry?.objects[0], false, true);
+      }   else if (
+        firstEntry?.operation === 'UPDATE' &&
+        firstEntry?.tableName === 'note'
+      ) {
+        handleCustomerSelectedNoteId(firstEntry?.objects[0], true, true);
+      }
+    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+
+      if (workOrderData?.objects?.length > 0 &&
+        workOrderData?.operation === 'DELETE' &&
+        workOrderData?.tableName === 'note'
+      ) {
+    
+        handleDeletedCustomerNotePush(workOrderData?.objects[0]?.note_id.toString())
+      }
+    }
+  }, [ handleCustomerSelectedNoteId]);
+  
+  
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => {
@@ -391,10 +404,7 @@ const CustInfo = ({route, navigation, data}) => {
       });
   };
 
-  const getContactFromStorage = React.useCallback(item => {
-    // setcustomerContact(item);
-    // setWorkOrderData({...workOrderData, contact_id: item.contact_id});
-  }, []);
+  const getContactFromStorage = React.useCallback(item => {}, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -409,8 +419,6 @@ const CustInfo = ({route, navigation, data}) => {
 
   const handleClearAction = () => {
     setServiceId('');
-    // setEquipmentId('');
-    // setWorkflowId('');
   };
 
   const handlerLongClick = tag => {
@@ -482,29 +490,31 @@ const CustInfo = ({route, navigation, data}) => {
                             style={styles.grayImg(iconSize)}
                           />
                         )}
-                        {communicationEnable === true &&
-                        <TouchableOpacity
-                          onPress={() => {
-                            Linking.openURL(
-                              `tel:${customerData[0]?.telephone}`,
-                            );
-                          }}>
-                          <View style={styles.imageicons}>
-                            <Image
-                              source={require('../../../assets/Images/Callimg.png')}
-                              style={[styles.callImageStyle(iconSize)]}
-                            />
-                          </View>
-                        </TouchableOpacity>}
-                        {communicationEnable === true &&
-                        <TouchableOpacity>
-                          <View style={styles.imageicons}>
-                            <Image
-                              source={require('../../../assets/Images/Chatbubbleimg.png')}
-                              style={styles.chatBubbleImageStyle(iconSize)}
-                            />
-                          </View>
-                        </TouchableOpacity>}
+                        {communicationEnable === true && (
+                          <TouchableOpacity
+                            onPress={() => {
+                              Linking.openURL(
+                                `tel:${customerData[0]?.telephone}`,
+                              );
+                            }}>
+                            <View style={styles.imageicons}>
+                              <Image
+                                source={require('../../../assets/Images/Callimg.png')}
+                                style={[styles.callImageStyle(iconSize)]}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        )}
+                        {communicationEnable === true && (
+                          <TouchableOpacity>
+                            <View style={styles.imageicons}>
+                              <Image
+                                source={require('../../../assets/Images/Chatbubbleimg.png')}
+                                style={styles.chatBubbleImageStyle(iconSize)}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        )}
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
                             <TouchableOpacity
@@ -544,7 +554,6 @@ const CustInfo = ({route, navigation, data}) => {
                       style={{
                         flex: 1,
                         width: '100%',
-                        // backgroundColor: 'yellow',
                       }}>
                       {customerData?.map((item, index) => (
                         <View>
@@ -590,7 +599,6 @@ const CustInfo = ({route, navigation, data}) => {
                             style={{
                               flex: 1,
                               flexDirection: 'row',
-                              // backgroundColor: 'orange',
                               width: '100%',
                               justifyContent: 'space-between',
                             }}>
@@ -629,7 +637,6 @@ const CustInfo = ({route, navigation, data}) => {
                             </View>
                           </View>
                           <View>
-                            {/* {item?.zip_code && ( */}
                             <Text style={styles.addressView(fontSize)}>
                               {item?.telephone.replace(
                                 /(\d{3})(\d{3})(\d{4})/,
@@ -703,27 +710,28 @@ const CustInfo = ({route, navigation, data}) => {
                         Contacts ({customerAllContactsList?.length})
                       </Text>
                     </View>
-                     {createCnctenable === true &&
-                    <TouchableOpacity
-                      onPress={() => {
-                        setCreateContactModal(!createContactModal);
-                      }}>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                        <View style={WoDetailsStyles.servicedateView}>
-                          <View style={styles.singleIcon}>
-                            <Icon
-                              name={'add'}
-                              size={increaseIconSize(
-                                IconSizes.MEDIUM,
-                                iconSize,
-                              )}
-                              color={Colors.shadow}
-                              style={WoDetailsStyles.iconsView}
-                            />
+                    {createCnctenable === true && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setCreateContactModal(!createContactModal);
+                        }}>
+                        <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                          <View style={WoDetailsStyles.servicedateView}>
+                            <View style={styles.singleIcon}>
+                              <Icon
+                                name={'add'}
+                                size={increaseIconSize(
+                                  IconSizes.MEDIUM,
+                                  iconSize,
+                                )}
+                                color={Colors.shadow}
+                                style={WoDetailsStyles.iconsView}
+                              />
+                            </View>
                           </View>
                         </View>
-                      </View>
-                    </TouchableOpacity>}
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -731,7 +739,6 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   {Array.isArray(customerAllContactsList) &&
                     customerAllContactsList
-                      // ?.reverse()
                       .sort((a, b) => b.contact_id - a.contact_id)
                       .slice(0, 3)
                       .map((it, index) => {
@@ -757,7 +764,6 @@ const CustInfo = ({route, navigation, data}) => {
                                       flex: 1,
                                       padding: 2,
                                       height: 'auto',
-                                      // width: (WINDOWWIDTH * 95) / 100,
                                       width:
                                         orientation === Varaitions.LANDSCAPE
                                           ? '98%'
@@ -802,7 +808,6 @@ const CustInfo = ({route, navigation, data}) => {
 
                                         <View>
                                           <View>
-                                            {/* {it?.name && ( */}
                                             <View>
                                               <Text
                                                 style={CreateWoUiStyles.headingTextNAME(
@@ -813,7 +818,6 @@ const CustInfo = ({route, navigation, data}) => {
                                                   : `${it.first_name} ${it.last_name}`}
                                               </Text>
                                             </View>
-                                            {/* )} */}
                                           </View>
                                           {it?.telephone && (
                                             <View>
@@ -852,7 +856,7 @@ const CustInfo = ({route, navigation, data}) => {
                                           alignItems: 'center',
                                           flexDirection: 'row',
                                         }}>
-                                        {communicationEnable === true &&
+                                        {communicationEnable === true && (
                                           <>
                                             <Image
                                               resizeMode="contain"
@@ -869,7 +873,7 @@ const CustInfo = ({route, navigation, data}) => {
                                               )}
                                             />
                                           </>
-                                        }
+                                        )}
                                       </View>
                                     </View>
                                   </View>
@@ -972,9 +976,6 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         isEdited={true}
-                        // refresh={isFocused}
-                        // selectedNoteId={selectedNoteId2}
-                        // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
                         isDetailsNotes={false}
                         isCustomerName={true}
@@ -1046,20 +1047,13 @@ const CustInfo = ({route, navigation, data}) => {
             />
 
             <AddEditNoteNewModal
-              // propsNote={() => setAddEditNoteModal(false)}
-              // props3={AddEditNoteModal}
-              // params={addEditNoteParams}
-              // flag={true}
               NoteModalVisible={isNoteModalVisible}
-              // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
               handleNoteModal={toggleModal}
               sono={route?.params?.wonum}
               jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}
               customerName={route?.params?.custName}
-              // work_order_workflow_id: 0,
-              // workorder_step_id: 0,
               action={Strings.WORKORDERNOTE}
               flag={true}
               isCustomerNotes={true}
@@ -1076,14 +1070,12 @@ const CustInfo = ({route, navigation, data}) => {
                 handleModal={MemoryBoardPreview}
                 navigation={navigation}
                 preview={memoryBoardNote}
-                // customermbnote={true}
                 custtype={true}
                 removeItem={removeItem}
                 mBoardProps={{
                   sono: route?.params?.sono, //sending custnum as sono
                   custNo: route?.params?.custItem,
                   wonumb: route?.params?.wonum,
-                  // customerName: item?.Customer?.name,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
               />
@@ -1132,7 +1124,6 @@ const styles = StyleSheet.create({
   MBoardImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    // tintColor: 'black',
     marginTop: 1,
   }),
   MBoardBlueStyle: iconSize => ({
@@ -1151,7 +1142,6 @@ const styles = StyleSheet.create({
     tintColor: 'black',
     marginTop: 2,
     marginRight: 10,
-    // marginBottom: 2,
   }),
   locImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

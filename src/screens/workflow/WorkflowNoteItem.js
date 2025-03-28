@@ -22,10 +22,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
-// import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
-
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEDITNOTE, EMP_NAME} from '../../utils/constants';
+import {EMP_NAME} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -55,7 +52,6 @@ const WorkflowNoteItem = ({
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
-  // const [notesViewExpanded, setNotesViewExpanded] = useState(false);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
@@ -88,7 +84,7 @@ const WorkflowNoteItem = ({
   const handlePressOut = () => {
     setTimeout(() => {
       setShowDeleteIcon(false);
-    }, 7000); // 10 seconds in milliseconds
+    }, 7000);
   };
 
   const handleDeletenote = noteId => {
@@ -109,7 +105,6 @@ const WorkflowNoteItem = ({
 
   const handleCloseModal = item2 => {
     setSelectedItemId('');
-    // item.notes = '';
     setNotesHistoryModalVisible(false);
   };
   return (
@@ -121,7 +116,6 @@ const WorkflowNoteItem = ({
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
-          // onLongPress={() => handleLongPress(item.id)}
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
           onPress={() => {
@@ -129,26 +123,6 @@ const WorkflowNoteItem = ({
 
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);
-
-            // SubNavigation({
-            //   to: ADDEDITNOTE,
-            //   params: {
-            //     ...params,
-            //     item: newItem,
-            //     flag: false, // Add flag: true to params
-            //     isDetailsNotes: isDetailsNotes,
-            //     navigateTwoStop: true,
-            //     handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
-            //     newFigmaScreens: newFigmaScreens.NotesScreenVersion,
-            //     when: when,
-            //     isWorkflows: true,
-            //     sono: sono,
-            //     customerName: 'WorkflowStep',
-            //     editNoteForStepSoftReload: editNoteForStepSoftReload,
-            //   },
-
-            //   navigation: navigation,
-            // });
           }}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
@@ -169,14 +143,9 @@ const WorkflowNoteItem = ({
                     {item?.title ? item.title : techname}
                   </Text>
                   <Text style={styles.itemYou(fontSize)}>
-                    {/* {+item?.owner === +id && <Text>(You)</Text>} */}
                     {+item?.owner === +id}
                   </Text>
                 </View>
-                {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                  {item?.title}
-                  <Text>{+item?.owner === +id && <Text>(You)</Text>}</Text>
-                </Text> */}
               </View>
 
               <View style={WoDetailsStyles.oneView}>
@@ -235,16 +204,6 @@ const WorkflowNoteItem = ({
         </TouchableOpacity>
       </View>
 
-      {/* {lock ? (
-        <View style={WoDetailsStyles.lineCenterView2}>
-          <View style={WoDetailsStyles.lineViewNotes2} />
-        </View>
-      ) : (
-        <View style={WoDetailsStyles.lineCenterView}>
-          <View style={WoDetailsStyles.lineViewNotes(orientation)} />
-        </View>
-      )} */}
-
       {lock ? (
         <View />
       ) : (
@@ -270,20 +229,13 @@ const WorkflowNoteItem = ({
         onClose={handleCloseModal}
         referenceId={item?.reference_id}
         referenceType={item?.reference_type}
-        // workOrderWorkflowId={item?.workorder_workflow_id}
-        // workOrderStepId={item?.workorder_step_id}
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
       />
 
       <AddEditNoteNewModal
-        // propsNote={() => setAddEditNoteModal(false)}
-        // props3={AddEditNoteModal}
-        // params={addEditNoteParams}
-        // flag={true}
         NoteModalVisible={isNoteModalVisible}
         refreshdiscription={selectedNoteItem?.note}
-        // handleNoteModal={() => setNoteModalVisible(false)} // Close modal
         handleNoteModal={toggleModal}
         sono={sono}
         route={params}
@@ -313,7 +265,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
     padding: 10,
-    // backgroundColor: '#E9EBEC',
     width: '98%',
     borderRadius: 4,
   },

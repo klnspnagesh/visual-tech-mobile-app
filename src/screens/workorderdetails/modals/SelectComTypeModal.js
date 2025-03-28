@@ -12,16 +12,12 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconNames,
-  IconSizes,
   JustifyContentProps,
   ModalPositions,
   increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -29,7 +25,7 @@ import {ADDTECHNICIAN} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const handleComMethod = type => {
     switch (type) {
       case Strings.CALL:
@@ -78,16 +74,10 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     {Strings.SELECTCOMMETHOD}
                   </Text>
                   <TouchableOpacity onPress={handleComModal}>
-                    {/* <Icon
-                      name={IconNames.CLOSE}
-                      style={styles.closeicon}
-                      size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
-                    /> */}
 
                     <Image
                       source={require('../../../assets/Images/Overlay_Close.png')}
                       style={styles.closeicon}
-                      // size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
                     />
                   </TouchableOpacity>
                 </View>

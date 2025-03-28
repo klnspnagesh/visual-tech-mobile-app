@@ -5,12 +5,10 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   StyleSheet,
 } from 'react-native';
 import {ErrorMsgModalStyles} from './ErrorMsgModalStyles';
 import {
-  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   IconNames,
@@ -24,11 +22,7 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
-const ForwardImg = '../../../assets/Images/close.png';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Strings from '../../../utils/Strings';
-import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
@@ -68,12 +62,6 @@ const ErrorMsgModal = ({...props}) => {
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {/* <View
-                    style={[
-                      styles.bottomLine,
-                      {borderBottomColor: Colors.searchbgColor},
-                    ]}
-                  /> */}
                 </View>
 
                 <View>
@@ -92,7 +80,6 @@ const ErrorMsgModal = ({...props}) => {
                       </View>
                     </View>
                   ))}
-                  {/* </Text> */}
                   <View style={{marginBottom: 10}}></View>
                 </View>
               </View>
@@ -115,11 +102,8 @@ const styles = StyleSheet.create({
   closeIcon: {borderRadius: 5},
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
-    // marginRight: 40,
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
-    // width: 22,
-    // height: 22,
     marginBottom: 2,
     marginRight: 3,
     alignItems: alignProps.ITEMSCENTER,

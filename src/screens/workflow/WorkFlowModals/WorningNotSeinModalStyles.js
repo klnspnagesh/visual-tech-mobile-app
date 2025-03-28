@@ -73,7 +73,6 @@ export const WorningNotSelectedModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SEMIMEDIUM,
     padding: 4,
-    // marginBottom: 3,
     letterSpacing: 0.5,
   },
   closeIcon: {

@@ -2,19 +2,16 @@ import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
-  FontStyle,
   FontsValues,
-  LettersSpacing,
   FlexProps,
   paddingValues,
   alignProps,
-  FontWeight,
   ImageDimensions,
   RadiusValues,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 
 export const EquipmentStyles = StyleSheet.create({
   mainView: {
@@ -153,15 +150,12 @@ export const EquipmentStyles = StyleSheet.create({
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
-    // borderColor: 'gray',
     borderColor: Colors.TXTINPT,
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',
-    // alignItems: 'center',
     paddingHorizontal: 5,
     width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
-    // width: (WINDOWWIDTH * 98) / 100,
   }),
   EqHeaderText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),

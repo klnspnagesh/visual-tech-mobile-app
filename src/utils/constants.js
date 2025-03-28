@@ -1,16 +1,11 @@
 import moment from 'moment';
 import {Dimensions} from 'react-native';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from '../screens/equipment/components/EquipDropDownAPI';
 import config from '../config/config';
-export const DEV_NINEPACK_URL = config.DEV_NINEPACK_URL;
-export const DEV_AZUREMIDDLEWARENINEPACK_URL =
-  config.DEV_AZUREMIDDLEWARENINEPACK_URL;
-export const AZURE_SHAREURL = config.AZURE_SHAREURL;
-// 'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
-// export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+export const ninePackUrl = config.ninePackUrl;
+export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
+export const GEMINI_VERSION = 'gemini-1.5-flash';
+export const middleWareUrl = config.middleWareUrl;
+export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
   'https://fcm.googleapis.com/v1/projects/visualtech-6a646/messages:send';
 export const WO_FIREBASE_PUSH_NOTIFICATION = '/fcm/sendNotification';
@@ -109,14 +104,11 @@ export const ContentTypes = {
   NUMERIC: 'Add Input Field',
   COMPLETEFORM: 'Complete Form',
   DATE: 'Date',
-  // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No Selection',
   TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
-  // NOTEONLY: 'Fill out table',
-  // VIDEO: DocumentPickerTabs.VIDEO,
 };
 
 export const DocumentPickerTabs = {
@@ -190,6 +182,7 @@ export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
+export const PDFCOMVIEW = 'PdfComView';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
@@ -251,8 +244,6 @@ export const INPUT_EMPTY = 'Input should not be empty';
 export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
 export const FIREBASE_SERVER_KEY =
   'Bearer ya29.a0AcM612xGVs_Jrjl03ENbgktmNJLEXw1S33IZFJh0CVaha0HcPb4lpGDtbDn_NBwITL9d4fdo6pnLwpRNw3EnLZe11ezIaw6xVQdOK5RorH1tMjsfB9Uu26I_rGKLBo0Grz1bk98fvvEJFkyFcS_RiQs1uIddilbjWEWwCgw1aCgYKAZsSARISFQHGX2MiLO9Un5riLT1-kWw0gDmmfg0175';
-// export const FIREBASE_SERVER_KEY =
-//   'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
@@ -371,13 +362,11 @@ export const equipementUI_keys = {
   ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
   SerialNumber_Placeholder: 'Please enter serial number.',
-  // Install_Date: 'install_date',
   Install_Date: 'Install Date',
   Warranty_Date: 'Warranty Date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
-  // Warranty_Date: 'warranty_date',
   WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
@@ -718,15 +707,6 @@ export const mappingsMeasurement = {
     'Phone number input': 'tel',
   },
 };
-
-// export const transactionType = {
-//   TYPE_ADD_EQUIPMENT: 'Add Equipment',
-//   TYPE_ADD_NOTES: 'Add Notes',
-//   TYPE_ADD_WORK_ORDER: 'Add WORK ORDER',
-//   TYPE_EDIT_WORK_ORDER: 'Edit WORK ORDER',
-//   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
-// };
-
 export const transactionType = {
   TYPE_ADD_EQUIPMENT: 'Add Equipment',
   TYPE_EDIT_EQUIPMENT: 'Edit Equipment',
@@ -750,4 +730,23 @@ export const transactionTypePriority = {
   Add: 1,
   Edit: 2,
   Delete: 3,
+};
+export const imagequality = {
+  CompressQuality: 0.2,
+  OriginalCompressQuality: 0.4,
+};
+
+export const workorderErrorModal = {
+  CUSTOMER: 'Customer',
+  WORKORDERNAME: 'Work Order name',
+  ADDRESS: 'Address',
+  DATE: 'Date',
+  TIME: 'Time',
+  WORKORDERTYPE: 'Work Order type',
+  STATUSTYPE: 'Status type',
+  CALLTYPE: 'Call type',
+  DESCRIPTION: 'Description',
+  REASON: 'Reason',
+  TECHNICIAN: 'Technician',
+  CONTACT: 'Contact',
 };

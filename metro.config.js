@@ -8,7 +8,7 @@ const defaultConfig = getDefaultConfig(__dirname);
  *
  * @type {import('metro-config').MetroConfig}
  */
-
+process.env.MY_ENV = process.env.MY_ENV || 'dev';
 const config = {
   transformer: {
     getTransformOptions: async () => ({
@@ -25,9 +25,9 @@ const config = {
         keep_fnames: true,
       },
       compress: false, // Disable compression
-      properties: {
-        keep_quoted: true, // Preserve quoted object properties
-      },
+      // properties: {
+      //   keep_quoted: true, // Preserve quoted object properties
+      // },
     },
   },
   resolver: {

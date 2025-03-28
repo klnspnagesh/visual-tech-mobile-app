@@ -155,9 +155,9 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'flex-start',
     padding: 0,
-    width: width - 20, // Adjusted width for better visibility
-    maxWidth: 306, // Maximum width for larger screens
-    height: height * 0.25, // Adjusted height to show only the top 25%
+    width: width - 20,
+    maxWidth: 306,
+    height: height * 0.25,
     backgroundColor: '#F2F2F2',
     borderRadius: 5,
     overflow: 'hidden',
@@ -228,7 +228,6 @@ const styles = {
     borderRadius: 4,
   },
   buttonBackground: {
-    // position: 'absolute',
     height: 24,
     left: 0,
     right: 0,

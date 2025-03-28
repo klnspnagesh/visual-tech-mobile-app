@@ -31,7 +31,6 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import OverlayLoader from '../../../utils/OverlayLoader';
 
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
@@ -51,7 +50,6 @@ const AllCustomers = ({route, navigation}) => {
       setCustomerList(res);
       setFilteredCustomerList(res);
     } catch (error) {
-      console.error('Error fetching customers:', error);
     }
     setLoading(false);
   }, []);
@@ -77,26 +75,6 @@ const AllCustomers = ({route, navigation}) => {
     async item => {
       setLoading(true);
       try {
-        // const primaryById = await getCustomerPrimaryContactbyId(
-        //   item.customer_id,
-        // );
-
-        // const primaryContactData = primaryById?.data || [];
-
-        // const contactIdToMatch = primaryContactData[0]?.contact_id || null;
-        // const contactsArray = primaryContactData[0]?.contact || [];
-
-        // let contactToSave = null;
-
-        // // Check for matching contact
-        // if (contactIdToMatch && contactsArray.length > 0) {
-        //   const isMatch = contactsArray.find(
-        //     contact => contact?.contact_id === contactIdToMatch,
-        //   );
-
-        //   contactToSave = isMatch?.contact_id || null;
-        // }
-
         const primaryById = await getCustomerPrimaryContactbyId(
           item.customer_id,
         );
@@ -113,7 +91,6 @@ const AllCustomers = ({route, navigation}) => {
         route.params.getUserFromStorage(item);
         navigation.goBack();
       } catch (error) {
-        console.error('Error handling customer press:', error);
         Alert.alert('An error occurred while processing your request.');
       } finally {
         setLoading(false);

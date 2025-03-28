@@ -32,18 +32,18 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPASSCODE, ENTERPIN} from '../../utils/constants';
+import {ENTERPASSCODE} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
-import io from 'socket.io-client';
 
 const LogoutModal = ({
   handlePswdModal,
   handleModal,
   navigation,
   when,
+  visible,
   ModalVisible,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -54,39 +54,8 @@ const LogoutModal = ({
     handleClearPassword,
   } = state;
 
-  // const logoutFun = async () => {
-  //   // await removeUserFromStorageAsync('DownloadCount');
-  //   await removeUserFromStorageAsync(Strings.EWWWDATE);
-  //   await removeUserFromStorageAsync(Strings.LASTDATE);
-  //   await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-
-  //   if (hasPin && usePasswordLogin) {
-  //     SubNavigation({
-  //       to: ENTERPASSCODE,
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //     handleCloseLogoutModal();
-  //     handleHideResetPin();
-  //   } else {
-  //     db.transaction(tx => {
-  //       dropqueries.forEach(query => {
-  //         tx.executeSql(query, [], (_, resultSet) => {});
-  //       });
-  //     });
-  //     LogoutNavigation({
-  //       to: Strings.AUTHPAGE,
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //     handleCloseLogoutModal();
-  //   }
-  // };
-
   const logoutFun = async () => {
     try {
-      // Delete the socket connection before logging out
-      // await deleteSocketConnection();
       // Remove async storage data
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
@@ -97,7 +66,8 @@ const LogoutModal = ({
           params: '',
           navigation: navigation,
         });
-        handleCloseLogoutModal();
+        handlePswdModal();
+        ModalVisible();
         handleHideResetPin();
       } else {
         db.transaction(tx => {
@@ -107,17 +77,16 @@ const LogoutModal = ({
         });
         // Ensure navigation happens after cleanup
         setTimeout(() => {
+          handlePswdModal();
+          ModalVisible();
           LogoutNavigation({
             to: Strings.AUTHPAGE,
             params: '',
             navigation: navigation,
           });
-          handleCloseLogoutModal();
         }, 500);
       }
-    } catch (error) {
-      console.error('Logout failed:', error);
-    }
+    } catch (error) {}
   };
   const deleteSocketConnection = async () => {
     return new Promise(resolve => {
@@ -146,7 +115,7 @@ const LogoutModal = ({
       supportedOrientations={['portrait', 'landscape']}
       transparent={true}
       propagateSwipe={true}
-      visible={handleModal}>
+      visible={visible}>
       <TouchableOpacity
         onPress={closeModalAndNavigateBack}
         style={styles.modalfirst}>
@@ -170,7 +139,7 @@ const LogoutModal = ({
               <View style={styles.ConformCancelMainView}>
                 <TouchableOpacity
                   onPress={() => {
-                    handleCloseLogoutModal();
+                    handlePswdModal();
                   }}
                   style={styles.CancelView}>
                   <Text style={styles.ConformCancelText(fontSize)}>

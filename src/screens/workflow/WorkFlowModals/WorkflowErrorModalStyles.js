@@ -178,7 +178,6 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
   },
@@ -277,7 +276,6 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
   closeImgaddnote: {
     height: 20,
     width: 20,
-    // marginTop: 10,
     marginRight: 15,
   },
   attachmediaIcons: {

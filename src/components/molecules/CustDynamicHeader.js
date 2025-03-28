@@ -1,12 +1,11 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
   paddingValues,
   FlexProps,
   JustifyContentProps,
-  FontWeight,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -16,16 +15,12 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
 import {
-  BOTTOM_TAB_NAVIGATION,
-  Status,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {Dimensions} from 'react-native';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
@@ -33,8 +28,6 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {EventRegister} from 'react-native-event-listeners';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 import {useIsFocused} from '@react-navigation/native';
-
-const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -83,10 +76,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
   };
 
-  // const expandAllGalleryHandle = async () => {
-  //   setcollapsableValue(!collapsableValue);
-  //   EventRegister.emit('EventListener for Cutomer Library add', collapsableValue);
-  // };
 
   const getActionOnHeader = async () => {
     if (title === 'Library') {
@@ -104,12 +93,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             <TouchableOpacity
               onPress={() => {
                 navigation.goBack();
-                // SubNavigation({
-                //   to: BOTTOM_TAB_NAVIGATION,
-                //   params: '',
-                //   navigation: navigation,
-                //   custItem: route?.custItem,
-                // });
               }}>
               <Image
                 source={require(BackArrow)}
@@ -139,8 +122,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                   </TouchableOpacity>
                 </View>
                 <View style={styles.rightSideView}>
-                  {/* required code */}
-                  {/* {route?.custItem?.status === Status.COMPLETED ? ( */}
                   {route?.status === 'COMPL' ? (
                     ''
                   ) : (
@@ -155,14 +136,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                           />
                         </TouchableOpacity>
                       ) : title === 'Library' ? (
-                        // <TouchableOpacity onPress={handleIconPress}>
-                        //   <Icon
-                        //     name={'pencil'}
-                        //     size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        //     color={Colors.shadow}
-                        //     style={{height: 24, width: 24}}
-                        //   />
-                        // </TouchableOpacity>
                         <TouchableOpacity onPress={() => getActionOnHeader()}>
                           <Icon
                             name={IconNames.Add}
@@ -179,19 +152,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
               </View>
             ))}
           </View>
-          {/* <View style={styles.flexDir}>
-            {title === Strings.TITLELIBRARY && (
-              <View>
-                <TouchableOpacity>
-                  <Image
-                    style={styles.image}
-                    source={require(FilterMain)}
-                    color={Colors.shadow}
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
-          </View> */}
         </View>
         <View style={styles.borderLine(orientation)} />
         <DetailHeaderModal
@@ -215,11 +175,9 @@ export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
-    // width: (WINDOWWIDTH * 85) / 100,
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '70%',
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'red',
   }),
   line: {
     borderBottomWidth: 2,
@@ -255,11 +213,8 @@ const styles = StyleSheet.create({
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // paddingHorizontal: paddingValues.PADDING_10,
-    // marginTop: 2,
     width: '100%',
     height: 30,
-    // backgroundColor: 'red',
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -281,29 +236,22 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
-    // width: WINDOWWIDTH,
     justifyContent: 'space-between',
   },
   backButtonView: {
-    // width: (WINDOWWIDTH * 8) / 100,
     height: 30,
     alignSelf: 'center',
     justifyContent: 'center',
-    // backgroundColor: 'green',
     alignItems: 'center',
     paddingHorizontal: 7,
   },
   rightSideView: {
-    // width: (WINDOWWIDTH * 10) / 100,
-    // width: '100%',
     height: 30,
     alignSelf: 'center',
     justifyContent: 'center',
-    // backgroundColor: 'violet',
   },
   pencilIcon: orientation => ({
     height: 40,
     width: 40,
-    // backgroundColor: 'red',
   }),
 });

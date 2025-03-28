@@ -9,7 +9,6 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
-  IconNames,
   ModalPositions,
   IconSizes,
   increaseIconSize,

@@ -1,41 +1,51 @@
 import React, {useState, useEffect, useRef} from 'react';
+import {StyleSheet, Text, Alert, Platform} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  SafeAreaView,
-  Button,
-  Alert,
-} from 'react-native';
-import {
-  ComPDFKit,
-  CPDFDocument,
-  CPDFReaderView,
-} from '@compdfkit_pdf_sdk/react_native';
-import {Platform} from 'react-native';
+import {ComPDFKit, CPDFReaderView} from '@compdfkit_pdf_sdk/react_native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {PDFDocument} from 'pdf-lib';
 import RNFS from 'react-native-fs';
-import {addWorkFlowNotesAsync} from './src/services/NotesService';
-import {ReadFilesFromLocalStorage} from './src/services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from './src/services/LocalStorage';
-import db from './src/sqlDatabase/SqliteMainDb';
-import Strings from './src/utils/Strings';
-import {useUuid} from './src/services/Uuid';
-import {notesTagsTypes} from './src/utils/constants';
-import CommonHeader from './src/utils/CommonHeader';
-import {useTabData} from './src/navigation/CreateTopTabContext/TabDataContext';
+import {addWorkFlowNotesAsync} from '../services/NotesService';
+import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
+import db from '../sqlDatabase/SqliteMainDb';
+import Strings from '../utils/Strings';
+import {
+  generateUuidGlobal,
+  generateUuiduuidv4,
+  useUuid,
+} from '../services/Uuid';
+import {notesTagsTypes} from '../utils/constants';
+import CommonHeader from '../utils/CommonHeader';
+import {useTabData} from '../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../components/atoms/useIsConnected';
+import {
+  PostAttachMediaAsync,
+  UpdateWorkorderstep,
+} from '../services/WorkFlowService';
+import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
+import {updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import OverlayLoader from '../utils/OverlayLoader';
 
 const PdfComView = ({route, navigation}) => {
-  const {workorder, workflow_step_id, workorder_workflow, workflow_id} =
-    route.params;
+  const {
+    workorder,
+    workflow_step_id,
+    workorder_workflow,
+    workflow_id,
+    item: selectedStep,
+    areAllCompeted,
+    updateSoftCheck,
+  } = route.params;
   const uuid_id = useUuid();
+  const isConnected = useIsConnected();
   const {saveFlagForTabRender} = useTabData();
   const [versionCode, setVersionCode] = useState('');
+  const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const [filedPath, setFiledPath] = useState(null);
   const [pdfMap, setPdfMap] = useState(false);
   const readerRef = useRef();
+  const [loading, setLoading] = React.useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -48,7 +58,6 @@ const PdfComView = ({route, navigation}) => {
     if (filePath) {
       setFiledPath(filePath);
     } else {
-      console.error('File path not provided in navigation params.');
       Alert.alert('Error', 'File path not provided.');
     }
   }, [route?.params?.filePath]);
@@ -57,9 +66,7 @@ const PdfComView = ({route, navigation}) => {
     try {
       const version = await ComPDFKit.getVersionCode();
       setVersionCode(version);
-    } catch (error) {
-      console.error('Error getting version code:', error);
-    }
+    } catch (error) {}
   };
 
   const initialize = async () => {
@@ -75,10 +82,8 @@ const PdfComView = ({route, navigation}) => {
         );
       }
       setIsInitialized(true);
-    } catch (error) {
-      console.error('Error initializing ComPDFKit:', error);
-    }
-  }
+    } catch (error) {}
+  };
 
   // Pick a PDF file
   const pickPDFFile = async () => {
@@ -87,7 +92,12 @@ const PdfComView = ({route, navigation}) => {
         type: [DocumentPicker.types.pdf],
       });
 
-      const config = ComPDFKit.getDefaultConfig({});
+      const config = ComPDFKit.getDefaultConfig({
+        modeConfig: {
+          initialViewMode: CPDFViewMode.ANNOTATIONS,
+          availableViewModes: [CPDFViewMode.ANNOTATIONS],
+        },
+      });
       ComPDFKit.openDocument(pickerResult[0]?.uri, '', config);
     } catch (err) {}
   };
@@ -101,8 +111,9 @@ const PdfComView = ({route, navigation}) => {
 
   const onPageChanged = pageIndex => {};
 
-  const saveDocument = async () => {
-   await updateDatabaseFields();
+  const saveDocument = () => {
+    setLoading(true);
+    updateDatabaseFields();
   };
 
   const extractFieldsFromPdfBase64 = async filePath => {
@@ -122,42 +133,39 @@ const PdfComView = ({route, navigation}) => {
       form.getFields().forEach(field => {
         const fieldName = field.getName();
         const fieldType = field.constructor.name;
-        let fieldValue = ''; // Default value for the field
+
+        let fieldValue = '';
 
         try {
-          // Handle different field types
           if (fieldType === 'PDFTextField') {
-            fieldValue = field.getText() || ''; // Get text from text fields
+            fieldValue = field.getText() || '';
           } else if (fieldType === 'PDFCheckBox') {
-            fieldValue = field.isChecked() ? 'checked' : 'unchecked'; // Get checkbox state
+            fieldValue = field.isChecked() ? 'checked' : 'unchecked';
           } else if (fieldType === 'PDFDropdown') {
-            fieldValue = field.getSelected() || ''; // Get selected value from dropdowns
+            fieldValue = field.getSelected() || '';
           } else if (fieldType === 'PDFButton') {
-            fieldValue = field.isPressed ? 'pressed' : 'not pressed'; // Example for buttons
+            fieldValue = field.isPressed ? 'pressed' : 'not pressed';
           }
 
-          // Push field details into the array
           extractedFieldsArray.push({
             key: fieldName,
             value: fieldValue,
             type: fieldType,
           });
-        } catch (error) {
-          console.error(`Error processing field "${fieldName}":`, error);
-        }
+        } catch (error) {}
       });
 
       // Step 5: Return the extracted field values as an array
       return extractedFieldsArray;
     } catch (error) {
       // Handle errors and return an empty array with the error reason
-      console.error('Error processing PDF:', error.message);
       return {success: false, data: [], reason: error.message};
     }
   };
 
   const updateDatabaseFields = async () => {
     try {
+      const uuidNo = await generateUuiduuidv4();
       const jsonPdf = await extractFieldsFromPdfBase64(filedPath);
       const pdfMapping = updatePdfmapping_fields(
         workorder,
@@ -166,7 +174,44 @@ const PdfComView = ({route, navigation}) => {
         workflow_id,
         jsonPdf,
       );
+
       setPdfMap(pdfMapping?.success);
+
+      const inpObj = {
+        file_type: 'application/pdf',
+        filename: 'original' + '_' + pdfMapping?.data[0]?.name,
+        content: pdfMapping?.data[0]?.pdf,
+        work_order_id: workorder,
+        reference_id: selectedStep?.workorder_step_id
+          ? selectedStep.workorder_step_id
+          : selectedStep?.equipmentId
+          ? selectedStep?.equipmentId
+          : reference_id,
+        // reference_type: notesTagsTypes.work_order_step ? notesTagsTypes.work_order_step : reference_type,
+        reference_type: notesTagsTypes.work_order_step,
+        content_original: pdfMapping ? pdfMapping?.data[0]?.pdf : '',
+        uuid_uuid: uuidNo,
+        id: uuidNo,
+        isConnected: isConnected,
+        pdfExists: selectedStep?.attachment_list?.some(item =>
+          item.file_path.includes('original_warranty.pdf'),
+        ),
+      };
+      const img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj?.filename,
+        file_path: `file://${filedPath}`,
+        original_file_path: `file://${filedPath}`,
+        file_type: inpObj?.file_type,
+      };
+
+      const medRed = await PostAttachMediaAsync({...inpObj, ...img});
+
+      await navigation.goBack();
+      setLoading(false);
+      saveFlagForTabRender(true);
     } catch (error) {
       console.error('Error processing the PDF:', error);
     } finally {
@@ -265,7 +310,7 @@ const PdfComView = ({route, navigation}) => {
               (_, result) =>
                 result.rows.length > 0
                   ? resolve(result.rows.item(0))
-                  : reject('No customer found'),
+                  : reject([]),
               error => reject(error),
             );
           });
@@ -278,7 +323,7 @@ const PdfComView = ({route, navigation}) => {
               (_, result) =>
                 result.rows.length > 0
                   ? resolve(result.rows.item(0))
-                  : reject('No contact found'),
+                  : resolve([]),
               error => reject(error),
             );
           });
@@ -353,9 +398,9 @@ const PdfComView = ({route, navigation}) => {
         let pdfMappingFields;
         try {
           pdfMappingFields =
-            typeof mappings.pdf_mapping_fields === 'string'
-              ? JSON.parse(mappings.pdf_mapping_fields)
-              : mappings.pdf_mapping_fields;
+            typeof mappings?.pdf_mapping_fields === 'string'
+              ? JSON.parse(mappings?.pdf_mapping_fields)
+              : mappings?.pdf_mapping_fields;
         } catch (error) {
           return {
             success: false,
@@ -381,7 +426,7 @@ const PdfComView = ({route, navigation}) => {
             jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
             '';
           let data;
-          let key = field.field_name; // 'key' is declared but not used
+          let key = field?.field_name;
           let value = updatedText;
 
           switch (field?.table_name) {
@@ -393,10 +438,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(conditions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -409,10 +454,10 @@ const PdfComView = ({route, navigation}) => {
 
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -423,10 +468,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(contactconditiions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -437,10 +482,10 @@ const PdfComView = ({route, navigation}) => {
               data = await frameWhereCondition(assignmentconditiions);
               await updateRecord(
                 field?.table_name,
-                field.field_name,
+                field?.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
@@ -454,21 +499,21 @@ const PdfComView = ({route, navigation}) => {
                 field?.table_name,
                 field.field_name,
                 updatedText,
-                data.whereCondition,
-                data.whereArgs,
+                data?.whereCondition,
+                data?.whereArgs,
               );
               break;
 
             case 'workflow':
               let masterFieldName =
-                field.step_type_field !== 'Input Value'
-                  ? field.name.replace(/_[^_]*$/, '')
-                  : field.name;
+                field?.step_type_field !== 'Input Value'
+                  ? field?.name.replace(/_[^_]*$/, '')
+                  : field?.name;
+
               const matchedStep = workflowSteps.find(
                 step => step.master_form_field === masterFieldName,
               );
-
-              const stepId = matchedStep ? matchedStep.workflow_step_id : null;
+              const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
 
               const woStep = workOrderWorkflowStep.find(
                 step => step.workflow_step_id === stepId,
@@ -477,15 +522,15 @@ const PdfComView = ({route, navigation}) => {
               if (field.step_type_field === 'Input Value') {
                 let Inputconditiions = {
                   work_order_workflow_step_id:
-                    woStep.work_order_workflow_step_id,
+                    woStep?.work_order_workflow_step_id,
                 };
                 data = await frameWhereCondition(Inputconditiions);
                 await updateRecord(
                   'work_order_workflow_step',
                   'content_note',
                   updatedText,
-                  data.whereCondition,
-                  data.whereArgs,
+                  data?.whereCondition,
+                  data?.whereArgs,
                 );
               } else if (field.step_type_field === 'Comment') {
                 let note;
@@ -499,21 +544,17 @@ const PdfComView = ({route, navigation}) => {
                 const inpObj = {title: '', content: updatedText};
                 if (!note) {
                   if (updatedText) {
-
-
                     await addWorkFlowNotesAsync(
                       0,
-                      workOrder.work_order_id,
-                      workOrder.work_order_id,
+                      workOrder?.work_order_id,
+                      workOrder?.work_order_id,
                       '',
                       inpObj,
-                      102,
-                      workOrder.customer_id,
+                      notesTagsTypes.work_order_step,
+                      workOrder?.customer_id,
                       undefined,
                       uuid_id,
                       true,
-                      // false,
-                      // undefined,
                       0,
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
@@ -522,33 +563,26 @@ const PdfComView = ({route, navigation}) => {
                 } else {
                   if (note?.notes != updatedText) {
                     await addWorkFlowNotesAsync(
-                      note.note_id,
-                      workOrder.work_order_id,
-                      workOrder.work_order_id,
+                      note?.note_id,
+                      workOrder?.work_order_id,
+                      workOrder?.work_order_id,
                       '',
                       inpObj,
-                      102,
-                      workOrder.customer_id,
+                      notesTagsTypes.work_order_step,
+                      workOrder?.customer_id,
                       undefined,
                       uuid_id,
                       true,
-                      // false,
-                      // undefined,
-                      note.note_id,
+                      note?.note_id,
                       notesTagsTypes.work_order_step,
                       woStep?.work_order_workflow_step_id,
                     );
                   }
-                  // await updateRecord(
-                  //   'note',
-                  //   'notes',
-                  //   updatedText,
-                  //   data.whereCondition,
-                  //   data.whereArgs,
-                  // );
                 }
               } else if (
-                ['Yes', 'No', 'Selections Only'].includes(field.step_type_field)
+                ['Yes', 'No', 'Selections Only'].includes(
+                  field?.step_type_field,
+                )
               ) {
                 if (updatedText === 'checked') {
                   let choices;
@@ -574,26 +608,13 @@ const PdfComView = ({route, navigation}) => {
                         ...woStep,
                         workorder_step_id: woStep.work_order_workflow_step_id,
                       };
-                      // await addinputFunction(
-                      //   updatedObject,
-                      //   choices['workflow_step_choice_id'],
-                      //   'dropdown',
-                      // );
-
-                      // console.log(updatedText, 'updatedTextchecked');
-                      // let choicesconditiions = {
-                      //   work_order_workflow_step_id:
-                      //     woStep.work_order_workflow_step_id,
-                      // };
-                      // data = await frameWhereCondition(choicesconditiions);
-
-                      // await updateRecord(
-                      //   'work_order_workflow_step',
-                      //   'choice_result',
-                      //   choices['workflow_step_choice_id'],
-                      //   data.whereCondition,
-                      //   data.whereArgs,
-                      // );
+                      const uuidNo = await generateUuidGlobal();
+                      await addinputFunction(
+                        updatedObject,
+                        choices['workflow_step_choice_id'],
+                        'dropdown',
+                        uuidNo,
+                      );
                     }
                   }
                 }
@@ -620,9 +641,7 @@ const PdfComView = ({route, navigation}) => {
               : null,
             field_values: pdfMappingFields,
           });
-        } catch (error) {
-          console.error('Error reading file from local storage:', error);
-        }
+        } catch (error) {}
       }
       return {success: true, data: mappingsFields};
     } catch (error) {
@@ -657,7 +676,7 @@ const PdfComView = ({route, navigation}) => {
         tx.executeSql(
           query,
           [value, ...whereArgsArray], // Bind value and where condition arguments
-          (tx, results) => {
+          (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve({success: true, message: 'Record updated successfully.'});
             } else {
@@ -665,12 +684,78 @@ const PdfComView = ({route, navigation}) => {
             }
           },
           error => {
-            console.error('Error executing query:', error);
             reject({success: false, message: error.message});
           },
         );
       });
     });
+  };
+
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
+    try {
+      if (inputFrom === 'dropdown') {
+        inputitem.choice_result = addInput;
+      }
+      await new Promise(async (resolve, reject) => {
+        const res = await UpdateWorkorderstep({
+          workorder_step_id: inputitem?.workorder_step_id,
+          workorder_id: workorder,
+          workorder_workflow_id: inputitem?.work_order_workflow_id,
+          content_note: inputFrom === 'dropdown' ? '' : addInput,
+          choice_result: inputFrom === 'dropdown' ? addInput : '',
+          uuid_id: uuidNO,
+        });
+
+        db.transaction(tx => {
+          tx.executeSql(
+            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
+            ['', addInput, inputitem?.workorder_step_id],
+            (_tx, res2) => {
+              tx.executeSql(
+                'SELECT * from work_order_workflow_step',
+                [],
+                (_tx2, res) => {
+                  for (let i = 0; i < res.rows.length; i++) {}
+                  resolve();
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              reject(error);
+            },
+          );
+        });
+        const NonReq = NonRequiredStepRules(selectedStep);
+        if (NonReq) {
+          const uuidNo = await generateUuiduuidv4();
+          updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+        } else {
+          const uuidNo = await generateUuiduuidv4();
+          const res = await updateStepComplete(
+            inputitem?.workorder_step_id,
+            true,
+            uuidNo,
+          );
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+        }
+
+        let hasTriggered = false;
+
+        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+
+        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+          const result = areAllCompeted(it);
+          updateSoftCheck(result);
+          hasTriggered = true;
+        }
+      });
+    } catch (error) {}
   };
 
   const frameWhereCondition = async conditions => {
@@ -684,12 +769,6 @@ const PdfComView = ({route, navigation}) => {
   };
 
   // Handle button press for saving document
-  const handlePress = () => {
-    if (readerRef.current) {
-      readerRef.current.save();
-    } else {
-    }
-  };
 
   const config = ComPDFKit.getDefaultConfig({});
 
@@ -703,7 +782,8 @@ const PdfComView = ({route, navigation}) => {
   }
 
   return (
-    <SafeAreaView style={{flex: 1, marginTop: 25}}>
+    <SafeAreaView style={{flex: 1}}>
+      {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title="Pdf Screen"
         onBackPress={() => {

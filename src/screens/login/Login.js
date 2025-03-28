@@ -16,7 +16,6 @@ import {loginUserDataAsync} from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
-  saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -24,7 +23,6 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   ENTERPASSCODE,
-  ENTERPIN,
   FORGET_PASSWORD,
   TOKEN_EXP_TIME,
   Varaitions,
@@ -39,10 +37,6 @@ import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
-// import {
-//   resetPinCodeInternalStates,
-//   deleteUserPinCode,
-// } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
@@ -54,12 +48,11 @@ import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDo
 import {useFontSize} from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
-import moment from 'moment';
 import {EventRegister} from 'react-native-event-listeners';
 import {initialBrowseData} from '../../services/WorkOrderService';
 
 const Login = ({navigation, EsLintIssues}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -71,11 +64,11 @@ const Login = ({navigation, EsLintIssues}) => {
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
-  const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
+  const [isChecked, setIsChecked] = React.useState(false);
   const state = UseAppContext();
   const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
     state;
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   EsLintIssues &&
     setIsChecked(false) &&
@@ -105,8 +98,6 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   const clearPin = async () => {
-    // await deleteUserPinCode();
-    // await resetPinCodeInternalStates();
     handleClearPassword();
   };
 
@@ -125,11 +116,8 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
-
-      const resinsert = insertUser(response.data);
-    } catch (error) {
-      console.error('Error fetching user data:', error);
-    }
+      insertUser(response.data);
+    } catch (error) {}
   };
 
   const createTable = async () => {
@@ -154,25 +142,27 @@ const Login = ({navigation, EsLintIssues}) => {
           Promise.all(queryPromises).then(resolve).catch(reject);
         });
       });
-
+      await UserData();
       await insertWorkFlowlistFn();
       await localdbStepSummary();
-
-      if (!hasPin) {
-        SubNavigation({to: 'PinLogin', params: username, navigation});
-      } else if (usePasswordLogin && hasPin) {
-        clearPin();
-        SubNavigation({to: 'PinLogin', params: username, navigation});
-      } else {
+      const val = await getUserFromStorageAsync('pin_login');
+      await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
+      if (String(val).length > 0 && val !== null) {
         SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+      } else {
+        if (!hasPin) {
+          SubNavigation({to: 'PinLogin', params: username, navigation});
+        } else if (usePasswordLogin && hasPin) {
+          clearPin();
+          SubNavigation({to: 'PinLogin', params: username, navigation});
+        } else {
+          SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+        }
       }
-
       Promise.all([
-        localdbAllTechnicians(), //based on user divison we have to download techs
+        localdbAllTechnicians(),
         localEquipAndManufactureTypes(undefined),
         localdbStepChoice(undefined),
-        UserData(),
-        // localdbAllCallTypes(),
         localdbAllCustomers(),
         localdbSponsor(),
         localdbSponsorMaintanance(),
@@ -180,26 +170,13 @@ const Login = ({navigation, EsLintIssues}) => {
         localdbMultiplePdfs(),
         initialBrowseData(),
       ])
-        .then(() => {
-          console.log('Background tasks completed successfully.');
-        })
-        .catch(error => {
-          console.error('Error during background tasks:', error);
-        });
-    } catch (error) {
-      console.error(
-        'Error during table creation or main function execution:',
-        error,
-      );
-    }
+        .then(() => {})
+        .catch(_error => {});
+    } catch (error) {}
   };
 
   const handleButton = async () => {
-    if (
-      // companyId.length === 0 ||
-      username.length === 0 ||
-      password.length === 0
-    ) {
+    if (username.length === 0 || password.length === 0) {
       setisvalid(true);
     } else {
       try {
@@ -208,48 +185,33 @@ const Login = ({navigation, EsLintIssues}) => {
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,
-          0, // internetConnection ? companyId : storedCompanyId,
+          0,
         );
 
         if (internetConnection) {
-          // const timestamp = Date.now();
-          // const Logindate = new Date();
-
-          // // Format Logindate using moment
-          // // const formattedLoginDate = moment(Logindate)
-          // //   .utcOffset('+05:30') // Set the offset for IST (India Standard Time)
-          // //   .format('YYYY-MM-DD HH:mm:ss'); // Desired format
-
-          // const formattedLoginDate = moment(Logindate)
-          //   // .utcOffset('+05:30') // Parse the input as IST
-          //   .utc() // Convert to UTC
-          //   .format('YYYY-MM-DD HH:mm:ssZ'); // Format in UTC
-
-          // await saveUserInLocalStorageAsync(
-          //   formattedLoginDate,
-          //   Strings.FORMATTEDLOGINDATE,
-          // );
-          // const timestampString = timestamp.toString();
-
           if (res.success === true) {
             await saveUserInLocalStorageAsync(
-              res?.data?.create_work_order === '1' ? true : false,
+              res?.data?.pin_login,
+              'pin_login',
+            );
+            await saveUserInLocalStorageAsync(
+              res?.data?.create_work_order === '1',
               'create_work_order',
             );
             await saveUserInLocalStorageAsync(
-              res?.data?.create_customer === '1' ? true : false,
+              res?.data?.create_customer === '1',
               'create_customer',
             );
             await saveUserInLocalStorageAsync(
-              res?.data?.create_equipment === '1' ? true : false,
+              res?.data?.create_equipment === '1',
               'create_equipment',
             );
             await saveUserInLocalStorageAsync(
-              res?.data?.create_contact === '1' ? true : false,
+              res?.data?.create_contact === '1',
               'create_contact',
             );
             await saveUserInLocalStorageAsync(
-              res?.data?.communication_enable === '1' ? true : false,
+              res?.data?.communication_enable === '1',
               'communication_enable',
             );
 
@@ -276,10 +238,6 @@ const Login = ({navigation, EsLintIssues}) => {
               res?.data?.techid,
               Strings.TECH_ID,
             );
-            // await saveLoginTimeStampAsync(
-            //   timestampString,
-            //   Strings.LOGIN_TIME_STAMP,
-            // );
             setisvalid(false);
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
@@ -304,7 +262,6 @@ const Login = ({navigation, EsLintIssues}) => {
           }
         }
       } catch (error) {
-        console.error('Login error:', error);
       } finally {
         setIsLoading(false);
       }
@@ -315,8 +272,7 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    <ScrollView
-      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       <KeyboardAvoidingView
         style={LoginStyles.mainView}
         behavior={Strings.PADDINGS}>
@@ -340,7 +296,6 @@ const Login = ({navigation, EsLintIssues}) => {
             </View>
             <View />
             {isvalid === true &&
-            // companyId.length === 0 ||
             (username.length === 0 || password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
                 <CustomText
@@ -359,18 +314,6 @@ const Login = ({navigation, EsLintIssues}) => {
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
-                  {/* <CustomTextInput
-                    style={LoginStyles.customTIstyle(fontSize)}
-                    placeholder={Strings.COMPANYID}
-                    isCompanyIcon={true}
-                    value={companyId}
-                    inputStyle={LoginStyles.inputStyle(fontSize)}
-                    onChangeText={text => {
-                      setCompanyId(text);
-                      setisvalid(false);
-                    }}
-                    imageurl={require(CompanyImg)}
-                  /> */}
                   <CustomTextInput
                     style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}

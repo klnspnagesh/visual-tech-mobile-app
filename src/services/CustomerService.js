@@ -1,10 +1,8 @@
-import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {
   ACCEPT,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -14,6 +12,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
 import {generateUuiduuidv4} from './Uuid';
+import Environment from '../config/Environment';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
@@ -41,7 +40,7 @@ export const getCustomersAsync = async () => {
 export const getCustomersOnlineAsync = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    const response = await fetch(DEV_NINEPACK_URL + '/customer', {
+    const response = await fetch(Environment.ninePackUrl + '/customer', {
       method: APIMETHODS.GET,
       headers: {
         'Content-Type': CONTENT_TYPE,
@@ -80,7 +79,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
               if (isConnected) {
                 const token = await getUserFromStorageAsync(TOKEN);
                 const response = await fetch(
-                  DEV_NINEPACK_URL + `/customer/${Id}`,
+                  Environment.ninePackUrl + `/customer/${Id}`,
                   {
                     method: APIMETHODS.GET,
                     headers: {
@@ -119,7 +118,7 @@ export const CustomerContactAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + '/customer/contact/add';
+    const url = Environment.ninePackUrl + '/customer/contact/add';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
@@ -145,7 +144,7 @@ export const CreateDuplicateAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + '/workorder/duplicate/workorder';
+    const url = Environment.ninePackUrl + '/workorder/duplicate/workorder';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
@@ -436,32 +435,6 @@ const equipmentDataDuplicaeDetails = async data => {
   return results.filter(Boolean); // Remove null values if no records were found
 };
 
-// export const CreateDuplicateAsyn = async data => {
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const headers = {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url =
-//       'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
-//     const response = await fetch(url, {
-//       method: 'POST',
-//       headers: headers,
-//       body: JSON.stringify(data),
-//     });
-
-//     if (!response.ok) {
-//       throw new Error('error create Wo');
-//     }
-//     const responseData = await response.json();
-//     return responseData;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
-
 export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   try {
@@ -489,7 +462,7 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
       })
         .fetch(
           APIMETHODS.POST,
-          DEV_NINEPACK_URL + '/customer',
+          Environment.ninePackUrl + '/customer',
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,

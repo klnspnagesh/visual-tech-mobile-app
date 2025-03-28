@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Text,
-  Alert,
-} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet, Text} from 'react-native';
 import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
@@ -16,7 +9,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {
   getWoOriginalImages,
   getWoThumbnails,
-  WolistdownloadAttachmentsAsync,
 } from '../../../services/AuthService';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -24,10 +16,8 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../modals/wolistimagemodal/WoListImageModal';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {EventRegister} from 'react-native-event-listeners';
-import useIsConnected from '../../../components/atoms/useIsConnected';
+import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteModal';
 
 const WoListAttachments = ({
   data,
@@ -36,8 +26,7 @@ const WoListAttachments = ({
   navigation,
   attachmentList,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const isConnected = useIsConnected();
+  const {iconSize} = useFontSize();
 
   const [wolistImages, setwolistImages] = React.useState([]);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -45,23 +34,13 @@ const WoListAttachments = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [woAttachments, setWOAttachments] = React.useState([]);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
 
   const getAttachemetnsList = React.useCallback(async () => {
-    // const downloadcount = await getUserFromStorageAsync('DownloadCount');
-    // const network = await InternetConnectionCheck();
-    // if (network && (downloadcount < 1 || downloadcount === undefined)) {
-    //   // if (data?.id) {
-    //   fetchImagesapi(data.id);
-    //   // }
-    // } else {
-    if (attachmentList?.length > 0) {
-      const res = {
-        success: true,
-        data: attachmentList,
-        reason: '',
-      };
-      setwolistImages(res);
-    } else if (!isConnected) {
+    const network = await InternetConnectionCheck();
+
+    if ((attachmentList != null && attachmentList?.length > 0) || !network) {
       const res = {
         success: true,
         data: attachmentList,
@@ -71,7 +50,6 @@ const WoListAttachments = ({
     } else {
       fetchImagesapi(data.id);
     }
-    // }
   }, [attachmentList, data.id]);
 
   React.useEffect(() => {
@@ -81,7 +59,7 @@ const WoListAttachments = ({
   const fetchImagesapi = async woId => {
     try {
       const Woattachments = await getWoThumbnails(woId);
-
+      console.log(Woattachments, 'WoattachmentsWoattachments');
       setwolistImages(Woattachments);
 
       (async () => {
@@ -110,7 +88,9 @@ const WoListAttachments = ({
 
   const originalWoDownLoadAttachments = async (inputList, woId) => {
     try {
-      for (const attachment of inputList) {
+      for (let i = 0; i < inputList.length; i++) {
+        const attachment = inputList[i];
+
         const localFileThumbnail = await storeLocalDeviceAttachments(
           attachment.filename,
           attachment.thumbnail_content,
@@ -121,21 +101,15 @@ const WoListAttachments = ({
           attachment.content,
         );
 
-        const attachmentsUpload = await insertAttachment(
+        const result = await insertAttachment(
           attachment,
           localFileThumbnail,
           localFileOriginal,
         );
       }
-    } catch (error) {}
-    // finally {
-    //   const lastWorkorder = await getUserFromStorageAsync('LastWorkorder');
-    //   // This will always execute after the try/catch block
-    //   if (woId === lastWorkorder) {
-    //     EventRegister.emit('LASTWORKORDER', false);
-    //     // Perform any additional actions needed for woId
-    //   }
-    // }
+    } catch (error) {
+      console.error('Error in originalWoDownLoadAttachments:', error);
+    }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -159,26 +133,16 @@ const WoListAttachments = ({
                 technician_id: results.rows.item(i).technician_id,
                 file_path: results.rows.item(i).path_url,
                 original_file_path: results.rows.item(i).original_path_url,
-                // thumbnail_name : results.rows.item(i).filename,
-                // thumbnail: `data:${
-                //   results.rows.item(i).file_type
-                // };base64,${content_type_compressed}`,
-                // workorder_id: results.rows.item(i).workorder_id,
                 workorder_id: results.rows.item(i).work_order_id,
                 workorder_step_id: results.rows.item(i).workorder_step_id,
                 workorder_workflow_id:
                   results.rows.item(i).workorder_workflow_id,
-
-                // thumbnail: content_type_compressed,
-                // Original: content_type_original,
               });
-              // attachments.push(results.rows.item(i)); // Push each row into array
             }
             setWOAttachments(attachments);
             resolve(attachments); // Return the array
           },
           error => {
-            console.error('Error fetching attachments:', error);
             reject(error);
           },
         );
@@ -216,6 +180,24 @@ const WoListAttachments = ({
   const remainingAttachments = wolistImages?.data?.slice(6);
   const numRows = Math.ceil(remainingAttachments?.length / 6);
 
+  const HandleAttachmentDeleteModal = item => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      const filteredAttachments = wolistImages?.data
+        ? wolistImages.data.filter(
+            item => item?.id !== attachId && item?.attachment_id !== attachId,
+          )
+        : [];
+
+      setwolistImages({...wolistImages, data: filteredAttachments});
+    } catch (error) {}
+  };
   return (
     <View>
       {/* First Row with 6 attachments + Ellipsis if more exist */}
@@ -225,7 +207,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   key={it?.id}
                   source={{
@@ -242,7 +225,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.PDF) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/pdfimg.jpg')}
                   style={styles.pdfwordIcon(iconSize)}
@@ -253,7 +237,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/word.png')}
                   style={styles.pdfwordIcon(iconSize)}
@@ -262,7 +247,10 @@ const WoListAttachments = ({
             )}
 
             {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
-              <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+              <TouchableOpacity
+                key={it.ID}
+                onPress={() => showPdfFun(it)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/excel.png')}
                   style={styles.excelandText(iconSize)}
@@ -273,7 +261,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/videoimage.png')}
                   style={styles.excelandText(iconSize)}
@@ -284,7 +273,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/audio.png')}
                   style={styles.excelandText(iconSize)}
@@ -295,7 +285,8 @@ const WoListAttachments = ({
             {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
               <TouchableOpacity
                 key={index}
-                onPress={() => showPdfFun(it, index)}>
+                onPress={() => showPdfFun(it, index)}
+                onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
                   source={require('../../../assets/Images/Notes.png')}
                   style={styles.excelandText(iconSize)}
@@ -331,12 +322,10 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.IMAGE) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           key={it?.id}
-                          // source={{
-                          //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
-                          // }}
                           source={{
                             uri: it?.thumbnail_content
                               ? `data:${it?.file_type};base64,${it?.thumbnail_content}`
@@ -351,7 +340,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.PDF) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/pdfimg.jpg')}
                           style={styles.pdfwordIcon(iconSize)}
@@ -362,7 +352,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.MSWORD) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/word.png')}
                           style={styles.pdfwordIcon(iconSize)}
@@ -373,7 +364,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.EXCEL) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/excel.png')}
                           style={styles.excelandText(iconSize)}
@@ -384,7 +376,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.VIDEO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/videoimage.png')}
                           style={styles.excelandText(iconSize)}
@@ -395,7 +388,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.AUDIO) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/audio.png')}
                           style={styles.excelandText(iconSize)}
@@ -406,7 +400,8 @@ const WoListAttachments = ({
                     {it?.file_type?.includes(PICK_MEDIA.TEXT) && (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => showPdfFun(it)}>
+                        onPress={() => showPdfFun(it)}
+                        onLongPress={() => HandleAttachmentDeleteModal(it)}>
                         <Image
                           source={require('../../../assets/Images/Notes.png')}
                           style={styles.excelandText(iconSize)}
@@ -419,9 +414,7 @@ const WoListAttachments = ({
                 {isLastRow && (
                   <TouchableOpacity
                     onPress={() => setShowAll(false)}
-                    style={Workorderstyles.newView}
-                    // hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
-                  >
+                    style={Workorderstyles.newView}>
                     <Icon
                       name={Strings.UPARROW}
                       size={20}
@@ -439,11 +432,16 @@ const WoListAttachments = ({
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        // customerNum={CustNo}
         workOrderAttachments={woAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+      />
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
     </View>
   );
@@ -452,11 +450,6 @@ const WoListAttachments = ({
 export default WoListAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
-  pdfwordIcon: iconSize => ({
-    marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE45, iconSize),
     width: increaseIconSize(IconSizes.SIZE45, iconSize),
@@ -472,7 +465,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // justifyContent: 'center',
     alignItems: 'center',
     padding: 4,
   },
@@ -505,17 +497,6 @@ const styles = StyleSheet.create({
     marginLeft: 3,
     height: increaseIconSize(IconSizes.SIZE48, iconSize),
     width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    marginTop: 3,
-    marginLeft: 3,
-    borderRadius: 5,
-  }),
-  audioImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE38, iconSize),
-    width: increaseIconSize(IconSizes.SIZE38, iconSize),
   }),
   closeText: {fontSize: 14, fontWeight: 'bold'},
 });

@@ -1,10 +1,4 @@
-import {
-  DEV_NINEPACK_URL,
-  CONTENT_TYPE,
-  ACCEPT,
-  APIMETHODS,
-  TOKEN,
-} from '../utils/constants';
+import {CONTENT_TYPE, ACCEPT, APIMETHODS, TOKEN} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
@@ -28,7 +22,7 @@ import {
   DeleteTransactionTransactionUploader,
   updatedTransactionListForDependentEndPoint,
 } from './DbInteractor';
-import {generateUuidGlobal} from './Uuid';
+import Environment from '../config/Environment';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -38,7 +32,8 @@ export const getWorkFlowsAsync = async sono => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${Math.trunc(sono)}`,
+        Environment.ninePackUrl +
+          `/workorder_workflow/workorder/${Math.trunc(sono)}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -61,7 +56,7 @@ export const PostWorkFlowsAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/workorder_workflow',
+        Environment.ninePackUrl + '/workorder_workflow',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -86,7 +81,7 @@ export const getSpecificWorkFlowsAsync = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + '/workorder_workflow/workflow';
+    const url = Environment.ninePackUrl + '/workorder_workflow/workflow';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -108,7 +103,8 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     let UpdatedDBStatus;
     const token = await getUserFromStorageAsync(TOKEN);
 
-    const requestUrl = DEV_NINEPACK_URL + '/attachment/AddAttachmentUUID';
+    const requestUrl =
+      Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
     await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
 
@@ -187,36 +183,12 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   } catch (error) {}
 };
 
-// export const UpdateWorkorderstep = async inpObj => {
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await RNFetchBlob.config({
-//       trusty: true,
-//     })
-//       .fetch(
-//         APIMETHODS.POST,
-//         DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update',
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//         JSON.stringify(inpObj),
-//       )
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       });
-//     return res;
-//   } catch (error) {}
-// };
-
 export const UpdateWorkorderstep = async inpObj => {
   try {
     await addTransactionInUUID('', inpObj?.uuid_id);
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update';
+      Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
     const UpdatedObject = {
       workorder_step_id: inpObj.workorder_step_id,
@@ -269,7 +241,7 @@ export const UpdateWorkorderstep = async inpObj => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = DEV_NINEPACK_URL + `/tag/${tagId}`;
+    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'Tag Delete',
@@ -312,23 +284,10 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
 
       return res;
     } else {
-      // Offline mode
-      // await insertTransactionFun(
-      //   'tags',
-      //   'Delete',
-      //   tagId, //TODO: index id must  decide based on future requirement
-      //   isConnected,
-      //   tagId, // Client-UUID
-      //   requestUrl,
-      //   JSON.stringify(tagData),
-      //   isConnected,
-      // );
-
       // Assuming you have a function to handle offline delete operations
       return {success: true, offline: true};
     }
   } catch (error) {
-    console.error('Error in deleteTagAsync:', error);
     return {success: false, error: error.message};
   }
 };
@@ -343,7 +302,7 @@ export const deleteWorkFlowAsync = async (
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      DEV_NINEPACK_URL +
+      Environment.ninePackUrl +
       `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${Math.trunc(
         work_order_workflow_id,
       )}/workorder_id/${Math.trunc(sono)}`;
@@ -411,7 +370,6 @@ export const DeleteOfflineCreatedWorkflow = async (
               try {
                 json = JSON.parse(transData?.transaction_data);
               } catch (error) {
-                console.error('Failed to parse transaction_data:', error);
                 continue; // Skip this iteration
               }
 
@@ -452,7 +410,6 @@ export const DeleteOfflineCreatedWorkflow = async (
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {
-          console.error('SQL Execution Error:', error);
           reject(error);
         },
       );
@@ -479,7 +436,6 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
               try {
                 json = JSON.parse(transData?.transaction_data);
               } catch (error) {
-                console.error('Failed to parse transaction_data:', error);
                 continue; // Skip this iteration
               }
 
@@ -495,7 +451,6 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
           resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {
-          console.error('SQL Execution Error:', error);
           reject(error);
         },
       );
@@ -511,7 +466,7 @@ export const updateWorkFlowAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.PUT,
-        DEV_NINEPACK_URL + '/workorder_workflow/update/steps',
+        Environment.ninePackUrl + '/workorder_workflow/update/steps',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -537,7 +492,7 @@ export const getStepsSummary = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + '/workorder_workflow/stepsSummary';
+    const url = Environment.ninePackUrl + '/workorder_workflow/stepsSummary';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -562,7 +517,8 @@ export const getStepChoiceSummary = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + '/workorder_workflow/stepsChoiceSummary';
+    const url =
+      Environment.ninePackUrl + '/workorder_workflow/stepsChoiceSummary';
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -586,7 +542,7 @@ export const getwoWorkflowSummary = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + '/workorder_workflow/woWorkflowSummary',
+        Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -609,7 +565,7 @@ export const getwoWorkflowStepSummary = async () => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL + '/workorder_workflow/woWorkflowStepSummary',
+        Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -629,7 +585,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
     // Create an array of promises using map
     const promises = inpObj?.data.map(async (data, index) => {
       const requestUrl =
-        DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowUuid';
+        Environment.ninePackUrl + '/workorder_workflow/addWorkflowUuid';
       const token = await getUserFromStorageAsync(TOKEN);
 
       let obj = {
@@ -695,7 +651,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 
     return results;
   } catch (error) {
-    console.error(error, 'error in InsertWorkorderWorkFlow');
     return {success: false, reason: 'Error in InsertWorkorderWorkFlow', error};
   }
 };
@@ -708,7 +663,7 @@ export const workflowApiCall = async (
 ) => {
   try {
     const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/addWorkflowSumamryUuid';
+      Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
     const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await RNFetchBlob.config({trusty: true})
@@ -753,7 +708,6 @@ export const workflowApiCall = async (
     return res;
   } catch (error) {
     // Log the error and return or rethrow it as needed
-    console.error('Error during API call:workflowApiCall', error);
     throw error; // Re-throw if you want the caller function to handle it
   }
 };
@@ -795,7 +749,6 @@ export const insertWorkflowData = (dataArray, steps) => {
                     resolve('Workflow inserted successfully');
                   })
                   .catch(error => {
-                    console.error('Error inserting steps:', error);
                     reject(error);
                   });
               } else {
@@ -803,7 +756,6 @@ export const insertWorkflowData = (dataArray, steps) => {
               }
             },
             (tx, error) => {
-              console.error('Error during workflow insert:', error);
               reject(error);
             },
           );
@@ -873,15 +825,6 @@ export const insertworkorderstep = async (
 
           if (wostep.rowsAffected > 0) {
             return wostep.rows.item();
-            // if (internetConnection) {
-            //   // insertTransactionFun(
-            //   //   'work_order_workflow_step',
-            //   //   'add',
-            //   //   workorder_step_id,
-            //   //   true,
-            //   //   workorder_step_id,
-            //   // );
-            // }
           }
         },
         error => {},
@@ -1015,12 +958,7 @@ export const insertWorkflowDataOffline = (
                                         response.data.woworkflowstepId
                                           ?.workflowStepId;
                                     }
-                                  } catch (ex) {
-                                    console.error(
-                                      'Error inserting workorder step',
-                                      ex,
-                                    );
-                                  }
+                                  } catch (ex) {}
 
                                   const resultwostep =
                                     await insertworkorderstep(
@@ -1058,9 +996,7 @@ export const insertWorkflowDataOffline = (
             );
           }
         }
-      } catch (error) {
-        console.error('Error in API call InsertWorkorderWorkFlow', error);
-      }
+      } catch (error) {}
 
       Promise.all(promises)
         .then(() => {
@@ -1101,7 +1037,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
                     resolve('Workflow inserted successfully');
                   })
                   .catch(error => {
-                    console.error('Error inserting steps:', error);
                     reject(error);
                   });
               } else {
@@ -1109,7 +1044,6 @@ export const insertWorkflowDataDuplicate = (dataArray, steps) => {
               }
             },
             (tx, error) => {
-              console.error('Error during workflow insert:', error);
               reject(error);
             },
           );
@@ -1186,7 +1120,7 @@ export const InsertWorkorderstep = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
-      DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflowStepsUuid';
+      Environment.ninePackUrl + '/workorder_workflow/AddWoWorkflowStepsUuid';
 
     const obj = {
       device_local_db_id: 2,
@@ -1261,7 +1195,7 @@ export const getworkFlowsAttachments = async (
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder_workflow/getAttachmentsByStepID/${Math.trunc(
             sono,
           )}/${Math.trunc(workorder_workflow_id)}/${work_order_step_id}`,
@@ -1287,7 +1221,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/workorder_workflow/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -1313,7 +1247,7 @@ export const getEquipmentLibrary = async equipmentId => {
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL +
+        Environment.ninePackUrl +
           `/attachment/library/equipment/${Math.trunc(equipmentId)}`,
         {
           'Content-Type': CONTENT_TYPE,
@@ -1344,14 +1278,8 @@ export const workflowUpDateStep = async (
   try {
     await addTransactionInUUID('', uuid);
     const token = await getUserFromStorageAsync(TOKEN);
-    const requestUrl = DEV_NINEPACK_URL + `/workorder_workflow/upDateStep`;
-
-    // const updateStepobj = {
-    //   woWorkflowid: woWorkflowid,
-    //   wostepId: wostepId,
-    //   type: type ? type : 0,
-    // };
-
+    const requestUrl =
+      Environment.ninePackUrl + `/workorder_workflow/upDateStep`;
     const updateStepobj = {
       woWorkflowid: woWorkflowid,
       wostepId: Math.trunc(wostepId),
@@ -1424,16 +1352,11 @@ export const UpdateWork_Order_Workflow = (data, clientId) => {
             resolve(results);
           },
           (_, error) => {
-            console.error(
-              'Transactions work_order_workflow Update error:',
-              error,
-            );
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );
@@ -1481,16 +1404,11 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
             }
           },
           (_, error) => {
-            console.error(
-              'Transactions work_order_workflow Update error:',
-              error,
-            );
             reject(error);
           },
         );
       },
       error => {
-        console.error('Transaction error:', error);
         reject(error);
       },
     );

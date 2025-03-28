@@ -8,7 +8,7 @@ import {
   Image,
   TextInput,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   FlexProps,
   FontsFamily,
@@ -66,7 +66,6 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
 
                   <TouchableOpacity onPress={closeModalAndNavigateBack}>
                     <Image
-                      // source={require('../../../../assets/Images/Overlay_Close.png')}
                       source={require('../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
                     />

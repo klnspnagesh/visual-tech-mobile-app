@@ -17,7 +17,7 @@ const TopTabs = ({
   onClickAddMembers,
   typeOfCommunication,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <View style={TopTabsStyles.container}>
       <CustomButton

@@ -74,22 +74,6 @@ const AddWorkFlowModal = ({
     internetConnection ? getSpecificWorkFlows() : localdbaddWorkFlows();
   }, [getSpecificWorkFlows, internetConnection]);
 
-  // const sortWorkflows = React.useCallback(
-  //   order => {
-  //     let sortedWorkflows = [...specificWorkFlow];
-  //     if (order === 'asc') {
-  //       sortedWorkflows = sortedWorkflows.sort((a, b) =>
-  //         a.workflow_name.localeCompare(b.workflow_name),
-  //       );
-  //     } else {
-  //       sortedWorkflows = sortedWorkflows.sort((a, b) =>
-  //         b.workflow_name.localeCompare(a.workflow_name),
-  //       );
-  //     }
-  //     setspecificWorkFlow(sortedWorkflows);
-  //   },
-  //   [specificWorkFlow],
-  // );
 
   const PostWorkFlows = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -102,10 +86,6 @@ const AddWorkFlowModal = ({
       };
       workFlowArr = [...workFlowArr, workflowObj];
     });
-    // const inpObj = {
-    //   workorder_id: sono,
-    //   workflows: [...workFlowArr],
-    // };
 
     const Today = new Date();
 
@@ -125,8 +105,6 @@ const AddWorkFlowModal = ({
       sono,
     ]);
   };
-
-  // const res = await PostWorkFlowsAsync(inpObj);
 
   const insertworkorderstep = async (
     workorder_step_id,
@@ -176,10 +154,6 @@ const AddWorkFlowModal = ({
                   workorder_step_id,
                 );
               }
-              //offline task
-              // else{
-
-              // }
             }
           },
           error => {},
@@ -190,7 +164,6 @@ const AddWorkFlowModal = ({
 
   function insertData(selOptions, wono, user, Today) {
     return new Promise((resolve, reject) => {
-      // const promises = [];
       selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
@@ -258,11 +231,6 @@ const AddWorkFlowModal = ({
                       workorder_workflow_id,
                     );
                   }
-                  //offline task
-                  // else
-                  // {
-                  //   insertTransactionFun('work_order_workflow', it.workflow_id)
-                  // }
                 }
                 tx.executeSql(
                   'SELECT * FROM workflow_step WHERE workflow_id=?',
@@ -276,8 +244,6 @@ const AddWorkFlowModal = ({
                     const promises = workflowsteparray.map(
                       async (workflowstepitem, index) => {
                         let workorder_step_id = 0;
-
-                        // let responseforwflowstep = [];
                         if (internetConnection) {
                           try {
                             const response = await InsertWorkorderstep({
@@ -371,15 +337,6 @@ const AddWorkFlowModal = ({
         } catch (error) {
           reject(error);
         }
-
-        //offline task
-
-        // else {
-        //   db.transaction(tx => {
-        //   tx.executeSql(
-        //     'select * from '
-        //   )})
-        // }
       });
     });
   }
@@ -389,9 +346,7 @@ const AddWorkFlowModal = ({
       Alert.alert(Strings.SELECTWORKFLOW);
       return;
     }
-    // PostWorkFlows();
     await PostWorkFlows();
-    // const res = await getdbdata();
   };
 
   const handleOptionSelect = option => {
@@ -431,38 +386,10 @@ const AddWorkFlowModal = ({
           style={WorkFlowModalStyles.wfaddHeadermodalfirst} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
              <KeyboardAvoidingView style={{flex:1,justifyContent:'center'}} behavior= {(Platform.OS === 'ios')? "padding" : null}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
-            {/* <View style={WorkFlowModalStyles.smallModalView}>
-              <Text style={WorkFlowModalStyles.smallModalTxt}>
-                {Strings.ADDWORKFLOWMODALDESC}
-              </Text>
-              <Icon name={'chevron-down'} size={IconSizes.VERYSMALL} />
-            </View> */}
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.addworkflowHeadermodalView}>
               <View style={WorkFlowModalStyles.addworkflowHeadermodalView}>
                 <View style={WorkFlowModalStyles.sortingViews}>
-                  {/* <TouchableOpacity onPress={() => sortWorkflows('asc')}>
-                    <View style={WorkFlowModalStyles.sortAtoZView}>
-                      <Image
-                        source={require('../../../assets/Images/SortAtoZ.png')}
-                        style={WorkFlowModalStyles.sortImg}
-                      />
-                      <Text style={WorkFlowModalStyles.sortTxtView}>
-                        {Strings.ATOZ}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => sortWorkflows('desc')}>
-                    <View style={WorkFlowModalStyles.sortAtoZView}>
-                      <Image
-                        source={require('../../../assets/Images/SortZtoA.png')}
-                        style={WorkFlowModalStyles.sortImg}
-                      />
-                      <Text style={WorkFlowModalStyles.sortTxtView}>
-                        {Strings.ZTOA}
-                      </Text>
-                    </View>
-                  </TouchableOpacity> */}
 
                   <View>
                     <Text style={WorkFlowModalStyles.addwoflowheader(fontSize)}>

@@ -14,7 +14,7 @@ import {
   FontStyle,
   increaseFontSize,
 } from '../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
   mainView: {
@@ -28,7 +28,6 @@ const Loginstyles = StyleSheet.create({
   },
   indicator: {marginTop: 10},
   container: {
-    // marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
     height: 100,
@@ -56,7 +55,6 @@ const Loginstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
@@ -68,9 +66,7 @@ const Loginstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // borderBottomWidth: 1,
     paddingHorizontal: 5,
-    // marginTop: 5,
     borderBottomColor: Colors.shadowColor,
   }),
   customTIPswdstyle: (orientation, fontSize) => ({
@@ -98,8 +94,6 @@ const Loginstyles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
 
-    // fontWeight: FontsFamily.SOFIAPROBOLD,
-    // lineHeight: 28,
     fontWeight: '400',
     letterSpacing: 0.6,
   }),
@@ -235,10 +229,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.white,
     justifyContent: 'center',
     alignItems: 'center',
-    // width: SearchDimensions.WIDTH2,
-    // alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    // justifyContent: 'center',
   },
   activityIndicator: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -349,7 +340,6 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.ROBOTO,
     fontStyle: FontStyle.NORMAL,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // lineHeight: 14,
     color: Colors.black3,
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '5%' : '4.8%',
     flex: 0,

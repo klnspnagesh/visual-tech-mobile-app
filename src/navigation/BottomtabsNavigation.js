@@ -1,11 +1,10 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   StatusBar,
   StyleSheet,
   Image,
-  Platform,
-  Alert,
+  TouchableOpacity,
 } from 'react-native';
 import io from 'socket.io-client';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -16,49 +15,33 @@ import Mediacenter from '../screens/mediacenter/Mediacenter';
 
 import {
   BottomTabValues,
-  CHANNEL_ID,
-  CHATSCREEN,
   COMMUNICATION,
-  EMP_NAME,
   MEDIA_FILE,
-  TOKEN,
-  TWILIO_TOKEN,
-  VIDEOROOM,
   WORK_ORDER,
-  WORKORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes, SearchDimensions, increaseIconSize} from '../utils/Values';
 import {
-  getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
-} from '../services/LocalStorage';
-import {
-  addDeviceDetailsfun,
-  generateTokenAsync,
-  generateVideoToken,
-} from '../services/AuthService';
-import {FlexProps} from '../utils/Values';
+  IconSizes,
+  SearchDimensions,
+  increaseIconSize,
+  FlexProps,
+} from '../utils/Values';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
-import {TouchableOpacity} from 'react-native';
 import {useFontSize} from '../components/FontSizeContext';
-import DeviceInfo from 'react-native-device-info';
-import CheckPermissions from '../components/organisms/CheckPermissions';
-import NetInfo from '@react-native-community/netinfo';
-
+import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
+import {UseSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
-import LocationService from '../services/LocationService';
-import config from '../config/config';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
     return (
       <Image
@@ -101,83 +84,34 @@ const handleBIcon = (focused, tabName, iconSize) => {
   }
 };
 
-const BottomtabsNavigation = ({navigation, route}) => {
-  const {fontSize, iconSize} = useFontSize();
-  const [workOrderData, setWorkOrderData] = React.useState(null);
-  const [owndeviceId, setowndeviceId] = React.useState('');
+const BottomtabsNavigation = ({navigation, _route}) => {
+  const {iconSize} = useFontSize();
   const [communicationEnable, setCommunicationenable] = useState(false);
-  const getToken = useCallback(async () => {
-    const user = await getUserFromStorageAsync(EMP_NAME);
-    const res = await generateTokenAsync(user);
-
-    await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
-  }, []);
 
   const {handleIconStatusHide} = UseAppContext();
 
-  const fetchToken = async () => {
-    try {
-      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-      return token;
-    } catch (error) {
-      console.error('Error fetching token:', error);
-      return null;
-    }
-  };
+  const {saveFlagForSocketRender} = useWebSocket();
 
-  let socket = null; // Declare socket globally
+  const {initializeSocket, disconnectSocket} = UseSocketInit(async data => {
 
-  const initializeSocket = async () => {
-    const token = await fetchToken();
-    if (!token) return; // Exit if token retrieval fails
-    socket = io(config.DEV_NINEPACK_URL); // Replace with your backend server URL
-    socket.on('connect', () => {
-    });
-    socket.emit('join', `device-${token}`);
-    socket.on('updateEvent', async data => {
-      if (data?.operation === 'DELETE') {
-        await SocketDataDeleteFunction(data);
-      } else {
-        setWorkOrderData(data);
-        await SocketChangesFunction(data);
-      }
-    });
-    socket.on('disconnect', () => {
-    });
-  };
-
-  const deleteSocketConnection = () => {
-    if (socket) {
-      socket.off('updateEvent'); // Remove specific event listener
-      socket.disconnect(); // Disconnect from the server
-      socket = null; // Reset socket variable
-    }
-  };
-
-  const handleNetworkChange = (state) => {
-
-    if (state.isConnected) {
-      if (!socket || socket.connected === false) {
-        initializeSocket();
-      }
+    if (typeof data === 'object' && data?.operation === 'DELETE') {
+      await saveFlagForSocketRender({flag: true, data});
+      await SocketDataDeleteFunction(data);
     } else {
-      if (socket && socket.connected) {
-        socket.disconnect(); // Disconnect if the device goes offline
+      for (const dataBatch of data) {
+        const socketData = await SocketChangesFunction(dataBatch);
+        socketData && (await saveFlagForSocketRender({flag: true, data}));
       }
     }
-  };
 
-  useEffect(() => {
-    initializeSocket();
-
-    const unsubscribe = NetInfo.addEventListener(state => {
-      handleNetworkChange(state);
-    });
-    return () => {
-      unsubscribe(); // Stop listening for network changes
-      deleteSocketConnection(); // Cleanup the socket connection
-    };
-  }, []); // Empty dependency array to run the effect only once on mount
+    // if (data?.operation === 'DELETE') {
+    //   await SocketDataDeleteFunction(data);
+    //   await saveFlagForSocketRender({flag: true, data});
+    // } else {
+    //   await SocketChangesFunction(data);
+    //   await saveFlagForSocketRender({flag: true, data});
+    // }
+  });
 
   useEffect(() => {
     const updateCommunication = async () => {
@@ -187,16 +121,24 @@ const BottomtabsNavigation = ({navigation, route}) => {
       setCommunicationenable(communication_enable);
     };
     updateCommunication();
+
+    const setupSocket = async () => {
+      const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      if (token) {
+        initializeSocket(token);
+      }
+    };
+
+    setupSocket();
   }, []);
+
   return (
     <View style={styles.bottomTabContainer}>
-      {!Platform.OS === 'ios' && (
-        <StatusBar
-          translucent={true}
-          backgroundColor={Colors.transparent}
-          barStyle="default"
-        />
-      )}
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.transparent}
+        barStyle="default"
+      />
       <Tab.Navigator
         screenOptions={{
           tabBarLabel: '',
@@ -294,7 +236,7 @@ const styles = StyleSheet.create({
   bottomTabContainer: {
     flex: 1,
     backgroundColor: Colors.white,
-    paddingTop: StatusBar.currentHeight - 10,
+    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
   },
   documentStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
@@ -305,6 +247,5 @@ const styles = StyleSheet.create({
   iconStyle: orientation => ({
     marginTop: 5,
     width: orientation === Strings.LANDSCAPE ? 25 : SearchDimensions.WIDTHAUTO,
-    // resizeMode: 'contain',
   }),
 });

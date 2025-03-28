@@ -5,59 +5,48 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Text,
-  TextInput,
   Image,
   Platform,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Alert,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
   FontsValues,
   LettersSpacing,
-  paddingValues,
   alignProps,
   JustifyContentProps,
   FlexProps,
   ModalPositions,
-  SearchDimensions,
   increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import ColorPickerModal from './ColorPickerModal';
-import {addNewTag} from '../../services/WorkOrderService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
   navigation,
   serviceId,
   equipmentId,
-  workflowId,
   custNo,
   onNewTagPush,
   handleClearAction,
   workorderworkflowId,
   onNewTagPushWorkFlow,
   customertag,
-  uuid,
   referenceType,
-  equipmentTag,
-  workflowTag,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
@@ -66,7 +55,8 @@ const ColorModal = ({
   const [isTagSaving, setIsTagSaving] = React.useState(false);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
-  const [internetConnection, setInternetConnection] = React.useState(true);
+
+  const orientation = HandleModeChange();
 
   const handleColorChange = color => {
     setOldColor(color);
@@ -81,7 +71,6 @@ const ColorModal = ({
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
     let res = await DeviceInfo.getUniqueId();
-    // UUID format: device id, dd-mm-yy, hr-min-sec
     if (Platform.OS === 'ios') {
       res = res.replace(/-/g, '');
     }
@@ -89,12 +78,12 @@ const ColorModal = ({
   };
 
   const handleSaveColor = async () => {
-    if (title && title.trim() == '') {
+    if (title && title.trim() === '') {
       return;
     }
 
     setIsTagSaving(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+
     const uuid = await generateUuid();
     let res;
     const error = !title ? Strings.TAGERROR : '';
@@ -107,22 +96,13 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          // referenceType: referenceType ? referenceType : 100,
           referenceType: referenceType,
-          referenceId: equipmentId ? equipmentId : serviceId,
+          referenceId: equipmentId || serviceId,
           name: title,
           color: oldColor,
           uuid: uuid,
           work_order_id: serviceId,
           id: resp?.tag_id,
-
-          // color: oldColor,
-          // id: resp?.data?.tag?.tag_id,
-          // name: title,
-          // workorder_workflow: workorderworkflowId,
-          // workflow_id: resp?.data?.tag?.workflow_id,
-          // work_order_id: serviceId,
-          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -132,60 +112,36 @@ const ColorModal = ({
         if (workorderworkflowId) {
           onNewTagPushWorkFlow(fakeRes);
         }
-        // let item = [];
-
-        // item.unshift({
-        //   work_order_id: Number(serviceId),
-        //   workflow_id: resp?.workflow_id || 0,
-        //   tag_data: title,
-        //   color: oldColor,
-        //   equipment_id: resp?.equipment_id || undefined,
-        //   tag_id: resp?.tag_id,
-        //   workorder_workflow_id: workorderworkflowId,
-        //   workorder_step_id: 0,
-        //   created_by: resp?.created_by,
-        //   modified_by: resp?.modified_by,
-        //   created_date: resp?.created_date,
-        //   modified_date: resp?.modified_date,
-        //   sponsor_id: resp?.sponsor_id,
-        // });
-        // item.sort((a, b) => b.tag_id - a.tag_id);
-
-        // await inserttaglistFn(item, serviceId);
-
         handleClearAction();
       };
 
+      const getReferenceId = (
+        equipmentId,
+        workorderworkflowId,
+        custNo,
+        serviceId,
+      ) => {
+        if (equipmentId) {
+          return equipmentId;
+        } else if (workorderworkflowId) {
+          return workorderworkflowId;
+        } else if (custNo) {
+          return custNo;
+        } else {
+          return serviceId;
+        }
+      };
+
       try {
-        // const inpObj = {
-        //   referenceType: workorderworkflowId ? 50 : 100,
-        //   referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
-        //   name: title,
-        //   color: oldColor,
-        //   uuid: 'string',
-        //   work_order_id: serviceId || 0,
-
-        // workflow: workflowId || 0,
-        // workorder: serviceId || 0,
-        // equipment: equipmentId || 0,
-        // workorder_workflow: workorderworkflowId || 0,
-        // sponsor: 0,
-        // technician: user,
-        // name: title,
-        // color: oldColor,
-        // };
-
         const inpObj = {
           work_order_id: customertag === true ? 0 : serviceId,
-          // referenceType: referenceType ? referenceType : 100,
           referenceType: referenceType,
-          referenceId: equipmentId
-            ? equipmentId
-            : workorderworkflowId
-            ? workorderworkflowId
-            : custNo
-            ? custNo
-            : serviceId,
+          referenceId: getReferenceId(
+            equipmentId,
+            workorderworkflowId,
+            custNo,
+            serviceId,
+          ),
           name: title,
           color: oldColor,
         };
@@ -245,52 +201,25 @@ const ColorModal = ({
         style={styles.modalBackground}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView}>
-          <TouchableWithoutFeedback>
-            <View style={styles.modalContent}>
+          style={styles.centeredView(orientation)}>
+          <TouchableWithoutFeedback style={styles.centeredView(orientation)}>
+            <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
-                {/* <CustomText
-                  txtStyle={styles.headerText(fontSize)}
-                  text={customertag ? Strings.TEXTCUSTTAG : Strings.TEXTTAG}
-                /> */}
                 <View style={{flexDirection: 'row'}}>
                   <CustomText
                     txtStyle={styles.headerText(fontSize)}
                     text={'Add Tag'}
                   />
-                  {/* <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={
-                      customertag
-                        ? Strings.TEXTCUSTTAG
-                        : equipmentTag
-                        ? Strings.TEXTEQUIPTAG
-                        : workflowTag
-                        ? Strings.TEXTWORKFLOWTAG
-                        : Strings.TEXTTAG
-                    }
-                  /> */}
 
-                  <View>
-                    {/* <CustomText
-                      txtStyle={styles.headerText(fontSize)}
-                      // text={`#${equipmentId ? equipmentId : serviceId}`}
-                      text={`${
-                        customertag
-                          ? `#${custNo}`
-                          : `#${equipmentId ? equipmentId : serviceId}`
-                      }`}
-                    /> */}
-                  </View>
+                  <View></View>
                 </View>
                 <TouchableOpacity onPress={handleCancelColor}>
                   <View>
                     <Image
                       source={require('../../assets/Images/Overlay_Close.png')}
                       style={{
-                        height: 20,
-                        width: 20,
-                        // marginRight: 5,
+                        height: 18,
+                        width: 18,
                         resizeMode: 'contain',
                       }}
                     />
@@ -299,30 +228,33 @@ const ColorModal = ({
               </View>
 
               <View>
-                <View style={styles.inputContainer}>
-                  {/* <Text style={styles.labelText(fontSize)}>
-                    {Strings.TAGNAME}
-                  </Text> */}
-                  {isValid && !title && (
-                    <CustomText
-                      txtStyle={styles.errorText(fontSize)}
-                      text={errTxt}
-                    />
-                  )}
-                  <View style={{marginTop: 10}}>
-                    <CustomTextInput
-                      style={styles.textInput(fontSize)}
-                      placeholder={Strings.TAGNAMEPLACEHOLDER}
-                      inputStyle={styles.inputStyle(fontSize)}
-                      value={title}
-                      multiline={true}
-                      onChangeText={text => {
+                {isValid && !title && (
+                  <CustomText
+                    txtStyle={styles.errorText(fontSize)}
+                    text={errTxt}
+                  />
+                )}
+                <View style={{marginTop: 10}}>
+                  <CustomTextInput
+                    style={styles.textInput(fontSize, orientation)}
+                    placeholder={Strings.TAGNAMEPLACEHOLDER}
+                    inputStyle={styles.inputStyle(fontSize, orientation)}
+                    value={title}
+                    multiline={true}
+                    onChangeText={text => {
+                      if (text.length <= 2000) {
                         setTitle(text);
                         setIsValid(false);
-                      }}
-                    />
-                  </View>
+                      } else {
+                        Alert.alert(
+                          'Warning',
+                          'Tag length exceeded 2000 characters!',
+                        );
+                      }
+                    }}
+                  />
                 </View>
+
                 <View style={styles.buttons}>
                   <CustomButton
                     btnStyle={styles.cancelButton}
@@ -332,14 +264,16 @@ const ColorModal = ({
                     imageUrl={require('../../assets/Images/AddMain.png')}
                     imageStyle={{
                       transform: [{rotate: '45deg'}],
-                      height: 20,
-                      width: 20,
+                      height: 18,
+                      width: 18,
+                      marginTop: 1,
+                      marginLeft: 1,
                     }}
                   />
 
                   {isTagSaving ? (
                     <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.black} />
+                      <ActivityIndicator size={'small'} color={Colors.blue7} />
                     </View>
                   ) : (
                     <CustomButton
@@ -349,9 +283,9 @@ const ColorModal = ({
                       onClick={handleSaveColor}
                       imageUrl={require('../../assets/Images/saveLarge.png')}
                       imageStyle={{
-                        height: 20,
-                        width: 20,
-                        marginLeft: 5,
+                        height: 18,
+                        width: 18,
+                        marginLeft: 1,
                       }}
                     />
                   )}
@@ -361,12 +295,12 @@ const ColorModal = ({
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
       </TouchableOpacity>
-      <ColorPickerModal
+      {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}
         navigation={navigation}
         onColorChange={handleColorChange}
-      />
+      /> */}
     </Modal>
   );
 };
@@ -378,29 +312,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.modalbgColor,
   },
-  centeredView: {
+  centeredView: _orientation => ({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'orange',
-  },
-  modalContent: {
+  }),
+  modalContent: orientation => ({
     backgroundColor: Colors.white,
-    width: (WINDOWWIDTH * 90) / 100,
+
+    width: orientation === Varaitions.LANDSCAPE ? '70%' : '90%',
     borderRadius: 10,
     padding: 10,
-  },
+  }),
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    // marginBottom: 10,
   },
   headerText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    // width: (WINDOWWIDTH * 30) / 100,
   }),
   bodyContainer: {
     flex: 1,
@@ -411,32 +343,29 @@ const styles = StyleSheet.create({
   labelText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // marginBottom: 5,
     marginTop: 5,
   }),
-  textInput: fontSize => ({
-    height: 'auto', // Allows height to adjust based on content
-    // backgroundColor: '#E9EBEC',
+  textInput: (fontSize, _orientation) => ({
+    height: 'auto',
+
     borderWidth: 1.5,
-    // paddingVertical: 4,
     borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    // paddingHorizontal: 10,
-    // borderBottomColor: Colors.inptContainerColor,
     borderRadius: 5,
     alignItems: 'center',
   }),
-  inputStyle: fontSize => ({
+  inputStyle: (fontSize, orientation) => ({
     paddingVertical: 5,
     paddingHorizontal: 0,
     color: Colors.gray_7,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    maxHeight: (WINDOWHEIGHT * 60) / 100,
-
-    // marginBottom: 5,
+    maxHeight:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 15) / 100
+        : (WINDOWHEIGHT * 30) / 100,
   }),
   errorText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -446,44 +375,47 @@ const styles = StyleSheet.create({
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
-    // paddingVertical: 10,
-    // marginBottom: 5,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 10,
   },
   saveButton: {
-    flexDirection: 'row',
-    width: '48%',
+    width: '48.8%',
     backgroundColor: Colors.white,
-    height: 38,
+    height: 37,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    borderColor: 'black',
+    borderColor: Colors.gray4,
     borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
   },
   cancelButton: {
-    flexDirection: 'row',
-    width: '48%',
+    width: '48.8%',
     backgroundColor: Colors.white,
-    height: 38,
+    height: 37,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    borderColor: Colors.black3,
+    borderColor: Colors.gray4,
     borderWidth: 1,
+    flexDirection: 'row',
+    borderBottomWidth: 3,
+    // elevation: 5,
   },
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: alignProps.UPPERCASE,
+    // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: alignProps.UPPERCASE,
+    // textTransform: alignProps.UPPERCASE,
   }),
 });

@@ -46,14 +46,10 @@ export const ToggleSwitchStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   wfHeadermodalView: {
-    // padding: '2%',
     backgroundColor: Colors.white,
-    // height: '17%',
     paddingVertical: '2%',
-    // width: '65%',
     paddingHorizontal: '2%',
     borderRadius: 10,
-    // marginTop: '2.5%',
     justifyContent: 'center',
   },
   addworkflowHeadermodalView: {
@@ -404,7 +400,6 @@ export const ToggleSwitchStyles = StyleSheet.create({
   woheaderupdateicon: {marginLeft: 4},
   statusChange: iconSize => ({marginLeft: 5, marginTop: 5}),
   sharetxt: fontSize => ({
-    // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -423,7 +418,6 @@ export const ToggleSwitchStyles = StyleSheet.create({
 
   addIcon: {marginLeft: 4, color: Colors.details},
   headermodalsearchicon: {
-    // marginTop: 10,
     marginLeft: 6,
     width: 20,
     height: 20,

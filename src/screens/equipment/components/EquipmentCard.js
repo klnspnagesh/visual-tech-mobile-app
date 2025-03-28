@@ -1,37 +1,28 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
-import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
-import Colors from '../../../utils/Colors';
 import ColorModal from '../../workorderdetails/ColorModal';
-import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {
-  equipement_type,
-  notesTagsTypes,
-  WINDOWWIDTH,
-} from '../../../utils/constants';
+import {notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
   fetchSingeResultSet,
   findByEquipmentRcentViewExists,
-  findByRecordeRcentViewExists,
 } from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import {EqptImageModal} from '../../workorder/modals/wolistimagemodal/EqptImageModal';
+import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
+import {equipmentDelete} from '../../../services/EquipmentServices';
 
 const EquipmentCard = ({
   item,
@@ -41,6 +32,8 @@ const EquipmentCard = ({
   route,
   mBoardProps,
   pageName,
+  equipmentUpdate,
+  referencetype,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
@@ -48,10 +41,9 @@ const EquipmentCard = ({
     : route?.params;
   const eqItem = CommonEquipObj(item);
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const navigation = useNavigation();
-  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -62,17 +54,21 @@ const EquipmentCard = ({
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
+  const [eqptWoAttachments, seteqptWoAttachments] = React.useState([]);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
+  const [eqptImageModalVisible, seteqptImageModalVisible] =
+    React.useState(false);
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
-  const [eqptTagView, seteqptTagView] = React.useState(false);
+
   const [eqID, setEqID] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
+  const [eqpDeleteItem, setEqpDeleteItem] = useState({});
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -100,17 +96,6 @@ const EquipmentCard = ({
   React.useEffect(() => {
     getEquipmentTags();
   }, [getEquipmentTags]);
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index2 = 0;
-    while (index2 < arr.length) {
-      const chunk = arr.slice(index2, index2 + size);
-      chunkedArr.push(chunk);
-      index2 += size;
-    }
-    return chunkedArr;
-  }
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -146,19 +131,14 @@ const EquipmentCard = ({
 
             // Filter memoryNoteData to remove items with reference_type equal to 100
             const filteredData = memoryNoteData;
-            // .filter(
-            //   item => item.reference_type !== 100,
-            // );
 
             let res = await fetchSingeResultSet(filteredData);
-
-            // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
             // Handle case when there are no results
           }
         },
-        (_, error) => {
+        (_, _error) => {
           // Handle SQL error
         },
       );
@@ -173,9 +153,6 @@ const EquipmentCard = ({
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
           note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
@@ -188,21 +165,104 @@ const EquipmentCard = ({
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
-        // woId,
-        // route?.params?.sono?,
       );
 
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
   }, [item?.equipment_id, route?.params?.sono]);
+
+  const handleImageIndex = () => {};
+
+  const getWoEquipmentAttachments = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+        [item?.equipment_id, notesTagsTypes.equipment],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let woEqptAttachments = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              woEqptAttachments.push(results.rows.item(i));
+            }
+            seteqptWoAttachments(woEqptAttachments[0]);
+          } else {
+            /* empty */
+          }
+        },
+        (_, _error) => {},
+      );
+    });
+  }, [item?.equipment_id]);
+
+  React.useEffect(() => {
+    getWoEquipmentAttachments();
+  }, [getWoEquipmentAttachments]);
+  const deleteEquipmentByIdLocal = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
+          [EquipmentId],
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Equipment not found'});
+            }
+          },
+          (tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
+  const deleteWorkflowEquipmentByIdLocal = EquipmentId => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM equipment WHERE equipment_id = ?',
+          [EquipmentId],
+          (tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve({success: true});
+            } else {
+              resolve({success: false, message: 'Equipment not found'});
+            }
+          },
+          (tx, error) => {
+            reject({success: false, error: error.message});
+          },
+        );
+      });
+    });
+  };
+
+  const HandleEqpDelModal = delitem => {
+    setEqpDeleteModalVisible(true);
+    setEqpDeleteItem(delitem);
+  };
+  const HandleEquipdelete = async () => {
+    try {
+      await equipmentDelete(
+        eqpDeleteItem?.equipment_id,
+        eqpDeleteItem?.work_order_id,
+      );
+      if (referencetype === 'workflows') {
+        await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      } else {
+        await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      }
+      equipmentUpdate(eqpDeleteItem?.equipment_id);
+      setEqpDeleteModalVisible(false);
+    } catch (error) {}
+  };
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {
-          // if (route?.params?.screen !== 'INFO_CUSTOMER') {
-          // Navigate to the specified screen with the updated parameters
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
@@ -217,7 +277,7 @@ const EquipmentCard = ({
                   ? route?.params?.pageName
                   : pageName,
               // sono: woId,
-              sono: woId ? woId : route?.params?.sono,
+              sono: woId || route?.params?.sono,
               mBoardProps,
               status: route?.params?.jobStatus
                 ? route?.params?.jobStatus
@@ -225,7 +285,6 @@ const EquipmentCard = ({
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              // custNo: route?.params?.custNo ? route?.params?.custNo : null,
               custNo: route?.params?.custNo
                 ? route?.params?.custNo
                 : route?.params?.custItem,
@@ -235,13 +294,15 @@ const EquipmentCard = ({
             },
           });
         }}
+        onLongPress={() => {
+          if (pageName !== 'Customer') {
+            HandleEqpDelModal(item);
+          }
+        }}
         // }}
       >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
-            {/* <TouchableOpacity
-              onPress={() => setcardViewExpanded(!cardViewExpanded)}
-              > */}
             <View
               style={{
                 width: (WINDOWWIDTH * 60) / 100,
@@ -249,11 +310,9 @@ const EquipmentCard = ({
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {/* {eqItem?.name?.equipment_type_name} */}
-                {eqItem?.equipment_type}
+                {eqItem?.equipment_type} / {eqItem?.manufacturer_code}
               </Text>
             </View>
-            {/* </TouchableOpacity> */}
             <View
               style={EquipmentStyles.srNoView}
               pointerEvents={
@@ -263,10 +322,8 @@ const EquipmentCard = ({
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
-                      // if (route?.params?.screen !== 'INFO_CUSTOMER') {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'EQUIPMENT'});
-                      // }
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -292,8 +349,7 @@ const EquipmentCard = ({
               <TouchableOpacity
                 onPress={() => {
                   setColorModalVisible(true);
-                  // setServiceId(woId);
-                  setServiceId(woId ? woId : route?.params?.sono);
+                  setServiceId(woId || route?.params?.sono);
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
@@ -333,9 +389,8 @@ const EquipmentCard = ({
             <View>
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
-                horizontal={false} // Allows vertical scrolling
-                showsVerticalScrollIndicator={false} // Hide the scroll indicator
-              >
+                horizontal={false}
+                showsVerticalScrollIndicator={false}>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -353,142 +408,31 @@ const EquipmentCard = ({
                   ))}
                 </View>
               </ScrollView>
-              {/* <View style={Workorderstyles.tagView}>
-                {tagsArr?.slice(0, 4).map((it, index2) => (
-                  <TagItems
-                    key={it.id}
-                    it={it}
-                    item={item}
-                    handlerClick={handlerClick}
-                    handlerLongClick={handlerLongClick}
-                    isEquipmentTag={true}
-                  />
-                ))}
-                {tagsArr?.length > 4 && !tagViewExpanded && (
-                  <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                    <Image
-                      source={require('../../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.threedots(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {tagViewExpanded && tagsArr?.length > 1 && (
-                <View style={Workorderstyles.tagSecondView}>
-                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
-                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
-                      {chunk.map(it => (
-                        <TagItems
-                          key={it.id}
-                          it={it}
-                          item={item}
-                          handlerClick={handlerClick}
-                          handlerLongClick={handlerLongClick}
-                        />
-                      ))}
-                      {rowIndex ===
-                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                        <TouchableOpacity
-                          onPress={() => settagViewExpanded(false)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                          <Icon
-                            name="chevron-up-outline"
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                            color={Colors.black2}
-                            style={Workorderstyles.ChevronupIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
-              </View> */}
             </View>
           )}
-          <View style={Workorderstyles.imagesView}>
-            <View style={Workorderstyles.apiImage}>
-              {item?.attachment?.slice(0, 6).map((it, index2) => (
-                <View style={Workorderstyles.imageLeft} key={index2}>
-                  <TouchableOpacity>
-                    <WoListAttachments
-                      key={it}
-                      data={it}
-                      navigation={navigation}
-                    />
-                  </TouchableOpacity>
-                </View>
-              ))}
-              <View>
-                {item?.attachment?.length > 6 && !imageViewExpanded && (
-                  <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
-                    <Image
-                      source={require('../../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.imgthreedots(iconSize)}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
+          {Object.keys(eqptWoAttachments).length > 0 ? (
+            <View>
+              <TouchableOpacity onPress={() => seteqptImageModalVisible(true)}>
+                <Image
+                  // key={it?.id}
+                  // source={{
+                  //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
+                  // }}
+                  source={{
+                    uri: eqptWoAttachments?.thumbnail_content
+                      ? `data:${eqptWoAttachments?.file_type};base64,${eqptWoAttachments?.thumbnail_content}`
+                      : `file://${eqptWoAttachments?.path_url}`,
+                  }}
+                  style={{height: 48, width: 48}}
+                  resizeMode="stretch"
+                />
+              </TouchableOpacity>
             </View>
-          </View>
-
-          {imageViewExpanded && item?.attachment?.length > 1 && (
-            <View style={Workorderstyles.expandimagetagView}>
-              {chunkArray(item?.attachment?.slice(6), 6).map(
-                (chunk, rowIndex) => (
-                  <View
-                    key={rowIndex}
-                    style={Workorderstyles.secondimgExpanded}>
-                    {chunk.map((it, index2) => (
-                      <View style={Workorderstyles.specificImg} key={it?.ID}>
-                        <TouchableOpacity>
-                          <Image
-                            source={
-                              it?.thumbnail.includes('base64')
-                                ? {uri: it?.thumbnail}
-                                : {
-                                    uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                  }
-                            }
-                            style={Workorderstyles.imageStyle(iconSize)}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                ),
-              )}
-              {imageViewExpanded === true && (
-                <TouchableOpacity
-                  onPress={() => setimageViewExpanded(false)}
-                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                  <Icon
-                    name="chevron-up-outline"
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    color={Colors.black2}
-                    style={Workorderstyles.imgLstIcon}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
+          ) : (
+            ''
           )}
 
           <View style={EquipmentStyles.tagsBottomMargin} />
-
-          {/* <TagModal
-            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-            ColorModalVisible={ColorModalVisible}
-          /> */}
-
-          {/* <ColorModal
-            handlecolorModal={() => setColorModalVisible(false)}
-            handleCloseModal={ColorModalVisible}
-            navigation={navigation}
-            serviceId={serviceId}
-            equipmentId={equipmentId}
-            onNewTagPush={handleNewTagPush}
-            handleClearAction={handleClearAction}
-          /> */}
 
           <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
@@ -515,7 +459,6 @@ const EquipmentCard = ({
                   ? route?.params?.pageName
                   : pageName
               }
-              // eqptType={true}
               route={route}
               // eqptType={true}
               removeItem={removeItem}
@@ -529,15 +472,6 @@ const EquipmentCard = ({
                 WoData: mBoardProps?.WoData,
                 interfacenumber: mBoardProps?.interfacenumber,
               }}
-              // mBoardProps={{
-              //   sono: mBoardProps?.sono
-              //     ? mBoardProps?.sono
-              //     : route?.params?.sono,
-              //   custNo: mBoardProps?.custNo,
-              //   customerName: mBoardProps?.customerName,
-              //   interfacenumber: mBoardProps?.interfacenumber,
-
-              // }}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}
@@ -547,6 +481,12 @@ const EquipmentCard = ({
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
+          />
+          <EquipmentDeleteModal
+            HandleEquipdelete={HandleEquipdelete}
+            HandleModalClose={() => setEqpDeleteModalVisible(false)}
+            DeleteItem={eqpDeleteItem}
+            eqpDeletemodalVisible={eqpDeletemodalVisible}
           />
           <TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
@@ -561,7 +501,7 @@ const EquipmentCard = ({
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
             mBoardProps={{
-              sono: woId ? woId : route?.params?.sono,
+              sono: woId || route?.params?.sono,
             }}
             equipment={true}
             EQUIPMENTINFO={true}
@@ -569,16 +509,16 @@ const EquipmentCard = ({
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
 
-          {/* <AddMemoryBoardNote
-        ModalVisible={() => setAddMemoryBoardModalVisible(false)}
-        handleModal={AddMemoryBoardModalVisible}
-        navigation={navigation}
-        mBoardProps={{sono: route?.params?.equipmentId}}
-        equipment={true}
-        EQUIPMENTINFO={true}
-        EQUIPMENTID={route?.params?.equipmentId}
-        setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-      /> */}
+          <EqptImageModal
+            ImageModal={() => seteqptImageModalVisible(false)}
+            handleImage={eqptImageModalVisible}
+            activeObject={eqptWoAttachments}
+            // customerNum={CustNo}
+            workOrderAttachments={[eqptWoAttachments]}
+            // SetActiveObject={SetWoImage}
+            Index={0}
+            handleImageIndex={handleImageIndex}
+          />
         </View>
       </TouchableOpacity>
     </View>

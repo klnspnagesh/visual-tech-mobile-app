@@ -5,7 +5,6 @@ import {
   getwoWorkflowStepSummary,
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
-import { DeleteTransaction } from '../../services/NotesService';
 
 export const insertWorkFlowlistFn = async workflows => {
   let workflowres = {};
@@ -176,49 +175,6 @@ export const insertWorkorderWorkflowstep = async () => {
   return Promise.all(workflowstepSummaryPromises);
 };
 
-// export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
-//   return new Promise(async (resolve, reject) => {
-//     try {
-//       db.transaction(async tx => {
-//         tx.executeSql(
-//           'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)',
-//           [notesTagsTypes.work_order_step, work_order_workflow_id],
-//           async (_tx, attachmentres) => {
-//             _tx.executeSql(
-//               'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-//               [work_order_workflow_id],
-//               async (__steptx, results) => {
-//                 _tx.executeSql(
-//                   'DELETE FROM note WHERE reference_type = 40 AND reference_id = ?',
-//                   [work_order_workflow_id],
-//                   async (___tx, notesres) => {
-//                     resolve(true);
-//                   },
-//                   (___tx, noteserror) => {
-//                     console.error('Error deleting notes', noteserror);
-//                     reject(false);
-//                   },
-//                 );
-//               },
-//               (__steptx, error) => {
-//                 console.error('Error deleting steps', error);
-//                 reject(false);
-//               },
-//             );
-//           },
-//           (_tx, attachmenterror) => {
-//             console.error('Error deleting attachments', attachmenterror);
-//             reject(false);
-//           },
-//         );
-//       });
-//     } catch (error) {
-//       console.error('Transaction error', error);
-//       reject(false);
-//     }
-//   });
-// };
-
 export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -242,31 +198,26 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
                         resolve(true);
                       },
                       (____tx, tagserror) => {
-                        console.error('Error deleting tags', tagserror);
                         reject(false);
                       }
                     );
                   },
                   (___tx, noteserror) => {
-                    console.error('Error deleting notes', noteserror);
                     reject(false);
                   }
                 );
               },
               (__steptx, error) => {
-                console.error('Error deleting steps', error);
                 reject(false);
               }
             );
           },
           (_tx, attachmenterror) => {
-            console.error('Error deleting attachments', attachmenterror);
             reject(false);
           }
         );
       });
     } catch (error) {
-      console.error('Transaction error', error);
       reject(false);
     }
   });
@@ -293,19 +244,16 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
                 resolve(true); // Resolve with true when all deletions are successful
               },
               (___tx, noteserror) => {
-                console.error('Error deleting notes', noteserror);
                 reject(false); // Reject with false if there's an error deleting notes
               },
             );
           },
           (__steptx, error) => {
-            console.error('Error deleting steps', error);
             reject(false); // Reject with false if there's an error deleting steps
           },
         );
       });
     } catch (error) {
-      console.error('Transaction error', error);
       reject(false); // Reject with false if there's an error in the transaction
     }
   });
@@ -326,7 +274,6 @@ export const deleteWorkorderWorkflowBasedOnId =
             }
           },
           (_, error) => {
-            console.error('Error deleting work order workflow:', error);
             reject(error);
             return true; // Prevent further error handling by transaction
           },
@@ -351,7 +298,6 @@ export const deleteWorkorderWorkflowBasedOnId =
             }
           },
           (_, error) => {
-            console.error('Error deleting work order workflow:', error);
             reject(error);
             return true; // Prevent further error handling by transaction
           },

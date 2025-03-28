@@ -1,30 +1,22 @@
 import React from 'react';
 import {StyleSheet, Text, View, Image, TouchableOpacity} from 'react-native';
 import {
-  FlexProps,
   FontsFamily,
   FontsValues,
-  IconSizes,
   increaseFontSize,
   increaseIconSize,
-  JustifyContentProps,
-  alignProps,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
-import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 
-const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../assets/Images/UserCircle.png');
 const TechsUi = ({it, handlerClick}) => {
   const {fontSize, iconSize} = useFontSize();
   const [checked, setChecked] = React.useState(it.checked);
   const handleCheckboxPress = () => {
     handlerClick(it, !checked);
-    // setselectedTechs(techArr);
     setChecked(!checked);
   };
 
@@ -50,8 +42,6 @@ const TechsUi = ({it, handlerClick}) => {
           />
         </View>
       </View>
-      {/* </TouchableOpacity> */}
-      {/* </View> */}
     </TouchableOpacity>
   );
 };
@@ -60,17 +50,14 @@ export default TechsUi;
 
 const styles = StyleSheet.create({
   main: {
-    // paddingHorizontal: 13,
     flexDirection: 'row',
     alignItems: 'center',
 
-    // marginTop: 10,
   },
   second: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // backgroundColor: 'orange',
     alignItems: 'center',
   },
   imageText: {
