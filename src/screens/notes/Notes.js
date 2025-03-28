@@ -110,7 +110,7 @@ const Notes = ({route, navigation}) => {
 
     if (isEdited) {
       setSelectedNoteId2(noteData?.id);
-      const updatedNoteList = serviceOrderNotes.map(note => {
+      const updatedNoteList = noteList.map(note => {
         if (note.note_id.toString() === noteData?.id.toString()) {
           return {...note, note: noteData?.note}; // Replace the old note with the edited instantNote
         } else {
@@ -127,6 +127,7 @@ const Notes = ({route, navigation}) => {
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
+      setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),

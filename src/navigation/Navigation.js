@@ -60,7 +60,6 @@ import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
-import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
 import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
@@ -306,14 +305,6 @@ const HomepageStack = () => (
         headerStyle: {backgroundColor: Colors.blue_6},
         headerTitleStyle: {color: Colors.white},
         headerTintColor: Colors.white,
-      }}
-    />
-
-    <Stack.Screen
-      name={Strings.CUST_WO_HISTORY}
-      component={WorkorderHistory}
-      options={{
-        headerShown: false,
       }}
     />
     <Stack.Screen

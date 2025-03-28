@@ -82,19 +82,17 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
               <View style={styles.copyContainer}>
                 <TouchableOpacity
                   onPress={() => handleCopyToClipboard(url)}
-                  style={styles.textclipStyle}>
+                  style={styles.SharelinkTextinput}>
                   <View
-                    style={{justifyContent: 'center', alignItems: 'center'}}>
-                    <Text style={styles.SharelinkTextinput} numberOfLines={1}>
+                    style={{
+                      height: 40,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{color: '#000'}} numberOfLines={1}>
                       {url}
                     </Text>
                   </View>
-                  {/* <TextInput
-                      editable={false}
-                      value={url}
-                      // style={styles.SharelinkTextinput}
-                      style={[styles.SharelinkTextinput]}
-                    /> */}
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
                   <Icon
@@ -159,7 +157,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   SharelinkTextinput: {
-    width: '98%',
+    width: '90%',
     paddingHorizontal: 5,
     height: 40,
     borderColor: '#ccc',
@@ -171,6 +169,7 @@ const styles = StyleSheet.create({
   textclipStyle: {
     width: '92%',
     height: 40,
+    justifyContent: 'center',
   },
   copyContainer: {
     flexDirection: 'row',
@@ -178,6 +177,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     marginVertical: 10,
+    justifyContent: 'space-between',
   },
   clipboardIcon: {},
   buttonsView: {
