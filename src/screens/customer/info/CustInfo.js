@@ -103,8 +103,7 @@ const CustInfo = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
-
-   const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
+    const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
     const targetObj = {
       work_order_id: noteObj?.workorder_id,
       reference_id: noteObj?.reference_id,
@@ -325,7 +324,6 @@ const CustInfo = ({route, navigation, data}) => {
 
   useFocusEffect(
     React.useCallback(() => {
-
       const loadData = () => {
         try {
           Promise.all([getCustomerInfo()]);
@@ -335,43 +333,42 @@ const CustInfo = ({route, navigation, data}) => {
     }, [getCustomerInfo]),
   );
 
-
-
   React.useEffect(() => {
-    const { fetchFlag, workOrderData } = getFlagForSocketRender();
-  
-      setSocketNote( fetchFlag, workOrderData); // Trigger `setSocketNote` reactively when state changes
-  }, [getFlagForSocketRender, setSocketNote]); // Track changes to state values
-  
-  const setSocketNote = React.useCallback(async ( fetchFlag, workOrderData) => {
-  
-    if (Array.isArray(workOrderData) && workOrderData.length > 0) {
-      const [firstEntry] = workOrderData;
-  
-      if (
-        firstEntry?.operation === 'INSERT' &&
-        firstEntry?.tableName === 'note'
-      ) {
-        handleCustomerSelectedNoteId(firstEntry?.objects[0], false, true);
-      }   else if (
-        firstEntry?.operation === 'UPDATE' &&
-        firstEntry?.tableName === 'note'
-      ) {
-        handleCustomerSelectedNoteId(firstEntry?.objects[0], true, true);
-      }
-    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
 
-      if (workOrderData?.objects?.length > 0 &&
-        workOrderData?.operation === 'DELETE' &&
-        workOrderData?.tableName === 'note'
-      ) {
-    
-        handleDeletedCustomerNotePush(workOrderData?.objects[0]?.note_id.toString())
+    setSocketNote(fetchFlag, workOrderData); // Trigger `setSocketNote` reactively when state changes
+  }, [getFlagForSocketRender, setSocketNote]); // Track changes to state values
+
+  const setSocketNote = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'note'
+        ) {
+          handleCustomerSelectedNoteId(firstEntry?.objects[0], false, true);
+        } else if (
+          firstEntry?.operation === 'UPDATE' &&
+          firstEntry?.tableName === 'note'
+        ) {
+          handleCustomerSelectedNoteId(firstEntry?.objects[0], true, true);
+        }
+      } else if (typeof workOrderData === 'object' && workOrderData !== null) {
+        if (
+          workOrderData?.objects?.length > 0 &&
+          workOrderData?.operation === 'DELETE' &&
+          workOrderData?.tableName === 'note'
+        ) {
+          handleDeletedCustomerNotePush(
+            workOrderData?.objects[0]?.note_id.toString(),
+          );
+        }
       }
-    }
-  }, [ handleCustomerSelectedNoteId]);
-  
-  
+    },
+    [handleCustomerSelectedNoteId],
+  );
 
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => {
@@ -426,9 +423,13 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const handleDeletedCustomerNotePush = deletedNoteId => {
-    setCustomerNotesData(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    setCustomerNotesData(prevNotes => {
+      const updatedNotes = prevNotes.filter(
+        note => note.note_id.toString() !== deletedNoteId,
+      );
+
+      return updatedNotes;
+    });
   };
 
   const handleEditDetails = data => {

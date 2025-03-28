@@ -217,7 +217,7 @@ const AllTechnicians = ({route, navigation}) => {
             backgroundColor: Colors.blue7,
           }}
         />
-        {technicianList?.length > 0 &&
+        {technicianList?.length > 0 && (
           <View>
             <Search
               onChangeText={filterTechnicians}
@@ -229,14 +229,14 @@ const AllTechnicians = ({route, navigation}) => {
               borderColor={Colors.gray4}
               elevation={5}
               backgroundColor={Colors.white}
-              inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
               iconColor={Colors.iconColor}
             />
           </View>
-        }
+        )}
         <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>
@@ -256,11 +256,7 @@ const AllTechnicians = ({route, navigation}) => {
               keyExtractor={item => item.id}
               renderItem={({item}) => (
                 <View key={item.id} style={styles.main}>
-                  <TechsUi
-                    it={item}
-
-                    handlerClick={handleCustomerPress}
-                  />
+                  <TechsUi it={item} handlerClick={handleCustomerPress} />
                 </View>
               )}
             />
@@ -278,13 +274,13 @@ const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
     paddingHorizontal: 5,
     paddingVertical: 4,
   }),
   iconView: {width: '5%'},
   addcust: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+    width: '90%',
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

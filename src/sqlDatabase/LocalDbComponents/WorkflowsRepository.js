@@ -10,6 +10,7 @@ import {workflowUpDateStep} from '../../services/WorkFlowService';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
+import Strings from '../../utils/Strings';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -93,7 +94,6 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
             [workOrderWorkflowId],
             (tx2, results) => {
               if (results.rows.length > 0) {
-          
                 const equipmentId = results.rows.item(0)?.equipment_id;
                 resolve(equipmentId && equipmentId !== '0'); // Return true if valid
               } else {
@@ -111,64 +111,85 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
     }
   };
 
-export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,note,line_number FROM work_order_workflow WHERE work_order_id=? order by line_number asc',
-          [id],
-          async (_, res) => {
-            const woWorkflowResponse = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              woWorkflowResponse.push(res.rows.item(i));
-            }
-
-            resolve(woWorkflowResponse);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `SELECT workflow_id, work_order_workflow_id, label_workflow as label, 
+               note, line_number 
+               FROM work_order_workflow 
+               WHERE work_order_id = ? AND sponsor_id=? 
+               ORDER BY line_number ASC`,
+            [id, loggedInSponsor],
+            async (_, res) => {
+              try {
+                const woWorkflowResponse = [];
+                for (let i = 0; i < res.rows.length; i++) {
+                  woWorkflowResponse.push(res.rows.item(i));
+                }
+                resolve(woWorkflowResponse);
+              } catch (error) {
+                reject(`Error processing results: ${error.message}`);
+              }
+            },
+            (_, error) => {
+              reject(`SQL error: ${error.message}`);
+            },
+          );
+        },
+        error => {
+          reject(`Transaction error: ${error.message}`);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    console.error(`Transaction failed: ${error.message}`);
+    throw new Error(`Transaction failed: ${error.message}`);
+  }
 }
-
-export function fetchBasicWorkflowIds(id) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id=?',
-          [id],
-          async (_, res) => {
-            const woWorkflowResponse = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              woWorkflowResponse.push(res.rows.item(i));
-            }
-
-            resolve(woWorkflowResponse);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
+export async function fetchBasicWorkflowIds(id) {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id=?',
+            [id, loggedInSponsor],
+            async (_, res) => {
+              try {
+                const woWorkflowResponse = [];
+                for (let i = 0; i < res.rows.length; i++) {
+                  woWorkflowResponse.push(res.rows.item(i));
+                }
+                resolve(woWorkflowResponse);
+              } catch (error) {
+                reject(`Error processing results: ${error.message}`);
+              }
+            },
+            (_, error) => {
+              reject(`SQL error: ${error.message}`);
+            },
+          );
+        },
+        error => {
+          reject(`Transaction error: ${error.message}`);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  } catch (error) {
+    console.error(`Transaction failed: ${error.message}`);
+    throw new Error(`Transaction failed: ${error.message}`);
+  }
 }
 
 export const deleteWorkflowNoteByIdsInLocal = async (
