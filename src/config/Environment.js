@@ -25,7 +25,7 @@ const getEnvVar = () => {
   } else if (process.env.MY_ENV === 'staging') {
     return ENV.production;
   } else {
-    return ENV.dev;
+    return ENV.production;
   }
 };
 export default getEnvVar();

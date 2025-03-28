@@ -188,7 +188,6 @@ const AttachPickerModal = ({
         setLoading(false);
         handleAttachPickerModal();
         closeModal();
-        return;
       } else {
         let img = {
           thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,

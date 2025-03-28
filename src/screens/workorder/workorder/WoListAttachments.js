@@ -25,6 +25,7 @@ const WoListAttachments = ({
   setimageViewExpanded,
   navigation,
   attachmentList,
+  HandleAttachCount,
 }) => {
   const {iconSize} = useFontSize();
 
@@ -194,7 +195,8 @@ const WoListAttachments = ({
             item => item?.id !== attachId && item?.attachment_id !== attachId,
           )
         : [];
-
+      const attach_count = filteredAttachments?.length;
+      HandleAttachCount(attach_count);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
   };

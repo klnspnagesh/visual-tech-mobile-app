@@ -597,7 +597,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               workOrderData[0]?.objects[0]?.reference_id;
             const newNotes = workOrderData[0]?.objects[0];
             const newNoteID = newNotes?.note_id;
-
             // If it's an INSERT operation
             if (workOrderData[0]?.operation === 'INSERT') {
               return prev && Array.isArray(prev)
