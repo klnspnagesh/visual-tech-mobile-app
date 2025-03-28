@@ -521,13 +521,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           } else {
             try {
+              const loggedInSponsor = await getUserFromStorageAsync(
+                Strings.SPONSOR,
+              );
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
-                {id: techcode, sponsor: 1},
+                {id: techcode, sponsor: loggedInSponsor},
                 sono,
                 selOptions,
               );
-
               await Promise.all(
                 result?.workflowData.map(async workflowData => {
                   try {
