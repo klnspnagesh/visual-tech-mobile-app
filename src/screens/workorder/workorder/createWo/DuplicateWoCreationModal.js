@@ -148,9 +148,10 @@ const DuplicateWoCreationModal = ({
         uuid: uuidNo,
       };
       const network = await InternetConnectionCheck();
-
+      console.log(data, 'datadatadata');
       if (network) {
         const responseData = await CreateDuplicateAsyn(data);
+        console.log(responseData, 'responseDataresponseData');
         if (responseData?.success) {
           const newWoId =
             responseData?.data?.WorkOrderData?.data?.work_order_id;

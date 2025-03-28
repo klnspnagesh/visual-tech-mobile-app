@@ -53,6 +53,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
+  const [logoutModal, setLogoutModal] = React.useState(false);
   const [transData, setTransData] = useState([]);
   const [techData, setTechData] = useState({});
   const state = UseAppContext();

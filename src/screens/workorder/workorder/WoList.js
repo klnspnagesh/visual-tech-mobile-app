@@ -401,7 +401,6 @@ const WoList = ({item, params, navigation}) => {
               </View>
 
               <View style={Workorderstyles.threeIconsRow}>
-                {console.log(item?.contact_id, 'item?.contact_id')}
                 {item?.contact_id === undefined ||
                 item?.contact_id === 0 ||
                 item?.contact_id === '' ||
@@ -639,18 +638,22 @@ const WoList = ({item, params, navigation}) => {
         navigation={navigation}
       />
 
-{CustomerModalVisible && <CustomerModal
-        closeCustomerModal={() => setCustomerModalVisible(false)}
-        custModalVisible={CustomerModalVisible}
-        customerItem={item}
-      />}
- {    DeleteTagModalVisible && <DeleteTagModal
-        handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-        handleDeleteTagCloseModal={DeleteTagModalVisible}
-        navigation={navigation}
-        tagname={DeleteTag}
-        tagupdate={value => tagUpdated(value)}
-      />}
+      {CustomerModalVisible && (
+        <CustomerModal
+          closeCustomerModal={() => setCustomerModalVisible(false)}
+          custModalVisible={CustomerModalVisible}
+          customerItem={item}
+        />
+      )}
+      {DeleteTagModalVisible && (
+        <DeleteTagModal
+          handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+          handleDeleteTagCloseModal={DeleteTagModalVisible}
+          navigation={navigation}
+          tagname={DeleteTag}
+          tagupdate={value => tagUpdated(value)}
+        />
+      )}
       <TagNameModal
         handleTagNameModal={() => setTagNameModalVisible(false)}
         handleTagNameCloseModal={TagNameModalVisible}
@@ -658,12 +661,14 @@ const WoList = ({item, params, navigation}) => {
         tagfullname={TagFullName}
         workordernum={Wonum}
       />
-   { sharingModal && <SharingOptionsModal
-      visible={sharingModal}
-      close={() => setSharingModal(false)}
-      url={shareURL}
-      item={item}
-    />}
+      {sharingModal && (
+        <SharingOptionsModal
+          visible={sharingModal}
+          close={() => setSharingModal(false)}
+          url={shareURL}
+          item={item}
+        />
+      )}
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
@@ -679,18 +684,20 @@ const WoList = ({item, params, navigation}) => {
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}
-  {   AddMemoryBoardModalVisible &&  <AddMemoryBoardNote
-        ModalVisible={() => setAddMemoryBoardModalVisible(false)}
-        handleModal={AddMemoryBoardModalVisible}
-        navigation={navigation}
-        WORKORDER={true}
-        mBoardProps={{
-          sono: item.id,
-          custNo: item?.Customer?.id,
-          customerName: item?.Customer?.name,
-        }}
-        setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
-      />}
+      {AddMemoryBoardModalVisible && (
+        <AddMemoryBoardNote
+          ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+          handleModal={AddMemoryBoardModalVisible}
+          navigation={navigation}
+          WORKORDER={true}
+          mBoardProps={{
+            sono: item.id,
+            custNo: item?.Customer?.id,
+            customerName: item?.Customer?.name,
+          }}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+        />
+      )}
     </View>
   );
 };

@@ -591,7 +591,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   technicianIds.push(workOrderDetails.technician_code);
                 }
                 const workOrderDetails = results.rows.item(0);
-
                 const custDetails = await getCustDeatils(
                   workOrderDetails.customer_id,
                 );
@@ -851,6 +850,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const ValidationsFun = async () => {
+    console.log(workOrderData, 'ValidationsFun', defaultDropDownValues);
     setSpinnerSave(true);
     let Errormsg = 0;
     if (!customername) {
