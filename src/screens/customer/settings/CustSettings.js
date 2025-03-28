@@ -89,7 +89,7 @@ const CustSettings = ({route, navigation, data}) => {
           setcustomerWorkOrders(previous =>
             previous.map(
               workOrder =>
-                workOrder?.work_order_id?.toString() ===
+                Math.trunc(workOrder?.work_order_id)?.toString() ===
                 firstEntry?.work_order_id?.toString()
                   ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
                   : workOrder, // Keep other objects unchanged
