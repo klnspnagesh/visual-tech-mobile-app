@@ -202,8 +202,7 @@ const WorkFlow = ({
   const itemRefs = useRef({}); // Store references for each workflow step
   const inputRefs = useRef({});
   const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
-  console.log('lastItemId', refreshing);
-  console.log(selectedList,"jbhvuygihjguhjbvyuhkjb000099999t")
+
 
 
 
@@ -1325,50 +1324,47 @@ const WorkFlow = ({
   };
 
 
+  
   useEffect(() => {
-    if (!selectedList?.length) return;
+    if (lastItemId.length === 0) return;
   
-    selectedList.forEach((item, index) => {
-      if (itemRefs.current[item?.step_id]) {
-        setTimeout(() => {
-          scrollToItem(item?.step_id);
-        }, 300);
-      }
-    });
-  
-  }, [initialLoading, JSON.stringify(selectedList), toggleIconExpand,toggleStep]);
-  
-
-  console.log(selectedList, "vhyguhjbcgvuhjbcgyh9087654")
-
-
-
-  const scrollToItem = (itemId) => {
-    console.log(itemId, itemRefs.current[itemId], "tfyuhgcfyuhgfyguhvfyg999t");
-  
-    if (itemRefs.current[itemId]) {
-      itemRefs.current[itemId].measureLayout(
-        scrollRef.current,
-        (x, y) => {
-          scrollRef.current.scrollTo({ y, animated: true });
-  
-          // Focus the TextInput after scrolling
-          setTimeout(() => {
-            if (inputRefs.current[itemId]) {
-              inputRefs.current[itemId].focus();
-            }
-          }, 300); // Delay to ensure scroll finishes before focus
+    lastItemId.forEach((item, index) => {
+      setTimeout(() => {
+        if(item?.workOrder_id === Number(sono)){
+          scrollRef.current?.scrollTo({ y: item?.lastScrollPosition, animated: false });
         }
-      );
-    }
-  };
+      }, 100);
+    });
+  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
+
+
+  const handleScroll = useCallback((position) => {
+    setLastItemId((prev) => {
+      const workOrderID = Number(sono);
   
+      // Remove any previous instance of the workOrderID
+      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+  
+      // Add the new entry with the updated step_id
+      return [...filteredList, { workOrder_id: workOrderID, lastScrollPosition: position }];
+    });
+  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]); 
+  
+  
+console.log(lastItemId, 'lastItemId999t')
+
 
   return (
-   
+
     <GestureHandlerRootView style={{ flex: 1 }}>
     <ScrollView
       ref={scrollRef}
+      onMomentumScrollEnd={(event) => {
+        const scrollY = event.nativeEvent.contentOffset.y;
+        console.log("Scroll Position:", scrollY);
+   handleScroll(scrollY);
+}}
+      scrollEventThrottle={16}
       style={WorkFlowStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

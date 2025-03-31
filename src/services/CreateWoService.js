@@ -4,7 +4,9 @@ import {getUserFromStorageAsync} from './LocalStorage';
 import {
   action,
   referenceType,
+  tableName,
   TOKEN,
+  transactionType,
 } from '../utils/constants';
 
 import {
@@ -42,9 +44,9 @@ export const createWorkOrderasync = async (
       Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
 
     await insertTransactionFun(
-      'work_order',
-      route.params.type === 'Add' ? 'Add' : 'Edit',
-      route.params.type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
+      tableName?.work_order,
+      route.params.type === transactionType?.TYPE_ADD ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT,
+      route.params.type === transactionType?.TYPE_ADD  ? 0 : createWorkOrderData.work_order_id, // Zero
       isConnected,
       route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
       requestUrl,

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -41,7 +41,7 @@ import {
   CREATEEQUIPMENT,
 } from '../../utils/constants';
 
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import {useFocusEffect, useIsFocused, useNavigationState} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
@@ -91,6 +91,7 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
+import { useWorkflowContext } from '../workflow/WorkflowContext';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -101,6 +102,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
+
+  console.log(route,"wodedetailsnbxvbsc999")
 
   const uuid = useUuid();
 
@@ -159,7 +162,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setSelectedItem,
   } = useTabData();
 
-  console.log(woScheduledDate,"hvgctfyuhjvgyuhijkn098765")
 
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
@@ -196,6 +198,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [communicationEnable, setCommunicationenable] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
+  const {workorderDetailsPosition,setWorkorderDetailsPosition} = useWorkflowContext();
+  const scrollRef = useRef(null);
   const {handleIconStatusShow} = UseAppContext();
   const {dispatch} = WorkOrderUseContext();
   const state = WorkOrderUseContext();
@@ -713,8 +717,42 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
     setWorkOrderList(temp_list);
   };
+ 
+    useEffect(() => {
+      if (workorderDetailsPosition?.length === 0) return;
+    
+      workorderDetailsPosition.forEach((item, index) => {
+        setTimeout(() => {
+          if(item?.work_order_id === Number(sono)){
+            scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
+          }
+        }, 100);
+      });
+    }, [initialLoading, sono, workorderDetailsPosition,interfacenumber]);
+  
+  
+    const handleScroll = useCallback((position) => {
+      setWorkorderDetailsPosition((prev) => {
+        const workOrderID = Number(sono);
+    
+        // Remove any previous instance of the workOrderID
+        const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
+    
+        // Add the new entry with the updated step_id
+        return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
+      });
+    }, []);
+
+    console.log("wodetails999", workorderDetailsPosition);
+
   return (
     <ScrollView
+    ref={scrollRef}
+      onMomentumScrollEnd={(event) => {
+      const scrollY = event.nativeEvent.contentOffset.y;
+      console.log("wodetails999t", scrollY);
+      handleScroll(scrollY);
+      }}
       style={WoDetailsStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

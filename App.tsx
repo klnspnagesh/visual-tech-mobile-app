@@ -6,6 +6,7 @@ import {WorkOrderProvider} from './src/screens/workorder/workorder/createWo/Crea
 import {TabDataProvider} from './src/navigation/CreateTopTabContext/TabDataContext';
 import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
 import {WebSocketProvider} from './src/screens/WebSocket/WebSocketContext';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function App() {
   LogBox.ignoreAllLogs();
@@ -16,7 +17,9 @@ export default function App() {
          <WorkflowProvider>
         <TabDataProvider>
           <WebSocketProvider>
-            <Navigation />
+              <GestureHandlerRootView style={{ flex: 1 }}>
+              <Navigation />
+              </GestureHandlerRootView>
           </WebSocketProvider>
         </TabDataProvider>
         </WorkflowProvider>
