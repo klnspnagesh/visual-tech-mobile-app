@@ -208,8 +208,8 @@ const Workorder = ({navigation, route}) => {
         ) {
           try {
             const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-            const res = await getUpdatedWorkOrdersData();
-            await insertOrReplaceBulkObjects(res?.data);
+            // const res = await getUpdatedWorkOrdersData();
+            await insertOrReplaceBulkObjects(workOrderData);
             const Wores = await fetchWoList(TechId);
 
             setWorkOrderList(Wores?.WorkOrderList || []);
