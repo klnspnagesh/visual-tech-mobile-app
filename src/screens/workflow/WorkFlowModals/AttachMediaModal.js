@@ -349,6 +349,7 @@ const AttachMediaModal = ({
         selectedStep={Item}
         mediapicker="true"
         handleMediaImg={handleimgChange}
+        reference_id={workordStepId}
       />
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}

@@ -43,12 +43,14 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
             return resJson;
           })
           .catch(_err => {});
+          await equipmentAssignArr([])
         await insertOrReplaceBulkObjects(res.data);
       }
     } catch (error) {
       throw error;
     }
   } else {
+    await manufactureAssignArr([])
     await insertOrReplaceBulkObjects(manufactureTypes);
   }
 };
@@ -131,10 +133,11 @@ export const selectAllStatus = async () => {
           [loggedInSponsor],
           (_tx, results) => {
             const len = results.rows.length;
-            const allStatusArr = [];
+            let allStatusArr = [];
             for (let i = 0; i < len; i++) {
               allStatusArr.push(results.rows.item(i));
             }
+            allStatusArr = allStatusArr?.sort((a,b)=>a?.status?.trim().localeCompare(b?.status?.trim()))
             resolve(allStatusArr);
           },
           error => {
@@ -164,10 +167,11 @@ export const selectAllCallTypes = async () => {
           [loggedInSponsor],
           (_tx, results) => {
             const len = results.rows.length;
-            const allCallTypesArr = [];
+            let allCallTypesArr = [];
             for (let i = 0; i < len; i++) {
               allCallTypesArr.push(results.rows.item(i));
             }
+            allCallTypesArr = allCallTypesArr?.sort((a,b)=>a?.call_type_code?.trim().localeCompare(b?.call_type_code?.trim()))
             resolve(allCallTypesArr);
           },
           error => {
@@ -197,12 +201,12 @@ export const selectAllWorkOrderTypes = async () => {
           [loggedInSponsor],
           async (_tx, results) => {
             const len = results.rows.length;
-            const allWorkOrderTypesArr = [];
+            let allWorkOrderTypesArr = [];
             for (let i = 0; i < len; i++) {
               allWorkOrderTypesArr.push(results.rows.item(i));
             }
             await allWorkOrderTypesAssignArr(allWorkOrderTypesArr);
-
+            allWorkOrderTypesArr = allWorkOrderTypesArr?.sort((a,b)=>a?.work_order_type_code?.trim().localeCompare(b?.work_order_type_code?.trim()))
             resolve(allWorkOrderTypesArr);
           },
           error => {

@@ -543,6 +543,7 @@ const EquipDynamicHeader = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={route?.params?.equipmentId}
       />
 
       <CameraModal

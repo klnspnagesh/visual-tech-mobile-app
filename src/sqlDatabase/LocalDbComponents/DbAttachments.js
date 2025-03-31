@@ -236,8 +236,10 @@ export const getAttachmentDetails = async (
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).filename,
+                    attachment_name: results.rows.item(i).file_name,
                     file_type: results.rows.item(i).file_type,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
@@ -294,8 +296,10 @@ export const getAttachmentDetailsByFilename = async (
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).filename,
+                    attachment_name: results.rows.item(i).file_name,
                     file_type: results.rows.item(i).file_type,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
@@ -401,9 +405,11 @@ export const getWorkOrderAttachments = async work_order_id => {
                   attachmentArray.push({
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,
-                    attachment_name: results.rows.item(i).filename,
+                    attachment_name: results.rows.item(i).file_name,
                     file_type: results.rows.item(i).file_type,
                     attachment_id: results.rows.item(i).id,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
                     thumbnail: `data:${
                       results.rows.item(i).file_type
                     };base64,${content_type_compressed}`,
@@ -545,22 +551,24 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   }
 };
 
-export const DeleteAttachmentFromDb = attachId => {
+export const DeleteAttachmentFromDb = (attachId,reference_type,reference_id) => {
+  console.log(attachId,reference_type,reference_id,'hhggffddss')
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'DELETE FROM attachment WHERE id = ?', // SQL query to delete a note by its ID
-        [attachId], // Replace the placeholder with the actual tagId
+        `DELETE FROM attachment
+          WHERE id = ? 
+          AND reference_type = ? 
+          AND reference_id = ?`,
+        [attachId,reference_type,reference_id],
         async (innertx, results) => {
           if (results && results.rowsAffected > 0) {
-            resolve(true); // Successfully deleted
+            resolve(true);
           } else {
-            resolve(false); // No rows were deleted (note might not exist)
+            resolve(false);
           }
         },
-        error => {
-          reject(error); // Reject the promise if there is an error
-        },
+        error => ({}),
       );
     });
   });

@@ -1714,7 +1714,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={woCallType}
                             search={woCallType?.length > 5}
-                            searchPlaceholder="Search Work Order Type"
+                            searchPlaceholder="Search Call Type"
                             maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
