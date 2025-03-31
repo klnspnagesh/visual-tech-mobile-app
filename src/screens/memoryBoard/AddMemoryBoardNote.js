@@ -29,7 +29,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 
-import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -129,7 +128,6 @@ const AddMemoryBoardNote = ({
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            await localdbAllMemoryBoardData(result);
             setDescription('');
             setLoading(false);
             ModalVisible(false);

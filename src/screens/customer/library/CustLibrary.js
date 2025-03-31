@@ -20,10 +20,13 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { getAttachmentDetailsByFilename, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
   const ContextData = WorkOrderUseContext();
+    const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -91,7 +94,6 @@ const CustLibrary = ({route, navigation, data}) => {
                 workorder_workflow_id: rowItem.workorder_workflow_id,
               });
             }
-
             setcustomerAttachments(custAttachments);
             setLoading(false);
           } else {
@@ -109,6 +111,42 @@ const CustLibrary = ({route, navigation, data}) => {
     route?.params?.wonum,
     ContextData.attachmentTableUpdate,
   ]);
+
+  
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'attachment'
+        ) {
+          const newNotes = workOrderData[0]?.objects[0];
+
+          // Fetch the attachment details
+          const attachSocket = await getAttachmentDetailsByFilenameForCustomer(
+            newNotes?.reference_type,
+            newNotes?.reference_id,
+            newNotes?.filename,
+          );
+
+          setcustomerAttachments(previous => [
+            ...previous, // Keep all the existing objects
+            attachSocket[0], // Add the new object
+          ]);
+        }
+      }
+    },
+    [customerAttachments],
+  );
+
 
   React.useEffect(() => {
     getCustomerAttachments();

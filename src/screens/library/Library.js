@@ -145,7 +145,6 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes(APPLICATIONSLASH) ||
         attachment.file_type === TEXTPLAIN,
     );
-
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
@@ -155,6 +154,36 @@ const Library = ({route, navigation}) => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders, isFocused]);
 
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (
+        fetchFlag &&
+        Array.isArray(workOrderData) &&
+        workOrderData.length > 0
+      ) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'attachment'
+        ) {
+          const newNotes = firstEntry?.objects[0];
+
+          // Fetch the attachment details
+          const attachSocket = await getWorkOrderAttachments(
+            newNotes?.work_order_id,
+          );
+          setGalleryAttachments(attachSocket);
+        }
+      }
+    },
+    [galleryAttachments],
+  );
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -176,36 +205,6 @@ const Library = ({route, navigation}) => {
       setGalleryAttachments(galleryAttachments);
     }
   };
-
-  useEffect(() => {
-    const {fetchFlag, workOrderData} = getFlagForSocketRender();
-
-    let socketFlag = false;
-
-    if (
-      workOrderData?.length > 0 &&
-      workOrderData[0]?.objects?.length > 0 &&
-      workOrderData[0]?.tableName === 'attachment'
-    ) {
-      const workOrderId = Number(workOrderData[0].objects[0].work_order_id);
-      socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
-    }
-
-    // Call your API if socketFlag is true
-    const fetchData = async () => {
-      if (socketFlag) {
-        try {
-          await getPreviousWorkorders();
-        } catch (error) {
-          console.error('Error fetching data:', error);
-        } finally {
-          resetFlagForSocketRender(); // Reset the flag after data fetch
-        }
-      }
-    };
-
-    fetchData();
-  }, [getFlagForSocketRender, resetFlagForSocketRender]);
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
@@ -278,14 +277,14 @@ const Library = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}
                           onLongPress={() => HandleAttachmentDeleteModal(data)}>
-                          {data.file_type.startsWith('image/') ? (
+                          {data?.file_type?.startsWith('image/') ? (
                             <Image
                               key={data.id}
                               source={
                                 data?.thumbnail.includes(Strings.BASE64)
                                   ? {uri: data?.thumbnail}
                                   : {
-                                      uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      uri: `data:${data?.file_type};base64,${data?.thumbnail}`,
                                     }
                               }
                               style={[

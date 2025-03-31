@@ -11,7 +11,7 @@ import {
   alignProps,
   ToggleSwitchPositions,
 } from '../../../utils/Values';
-import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   mainView: {
@@ -22,23 +22,18 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   },
   fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
   modalView: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 19) / 100,
+    height: (WINDOWHEIGHT * 17) / 100,
     width: (WINDOWWIDTH * 95) / 100,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    borderRadius: 3,
+    justifyContent: 'center',
+
+    borderRadius: 8,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    // padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -72,7 +67,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     marginLeft: 5,
-    marginBottom: 3,
+    // marginBottom: 3,
   },
   closeIcon: {
     height: 20,

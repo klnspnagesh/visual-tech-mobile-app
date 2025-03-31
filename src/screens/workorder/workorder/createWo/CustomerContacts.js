@@ -197,13 +197,14 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
-          placeholderTextColor={Colors.detailsSearch}
+          placeholderTextColor={Colors.black}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.searchbgColor}
           inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-          borderBottomWidth={2}
-          borderBottomColor={Colors.shadowColor}
+          borderBottomWidth={4}
+          borderWidth={1}
+          borderBottomColor={Colors.gray4}
+          borderColor={Colors.gray4}
           isIconVisible={true}
           iconColor={Colors.iconColor}
         />

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView, StyleSheet} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
@@ -8,7 +8,7 @@ import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import {useNavigation} from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import {notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
+import {APPLICATIONSLASH, notesTagsTypes, PDF, WINDOWWIDTH} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {
@@ -20,9 +20,12 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {EqptImageModal} from '../../workorder/modals/wolistimagemodal/EqptImageModal';
 import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
-import { equipmentDelete } from '../../../services/EquipmentServices';
+import {equipmentDelete} from '../../../services/EquipmentServices';
+import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import FileViewer from 'react-native-file-viewer';
+import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 
 const EquipmentCard = ({
   item,
@@ -69,6 +72,11 @@ const EquipmentCard = ({
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
   const [eqpDeleteItem, setEqpDeleteItem] = useState({});
+  const [selectedEqpImage,setSelectedEqpImage] = useState({});
+  const [imageindex, setImageindex] = React.useState(0);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
+
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -172,27 +180,43 @@ const EquipmentCard = ({
     checkMemoryBoard();
   }, [item?.equipment_id, route?.params?.sono]);
 
-  const handleImageIndex = () => {};
-
   const getWoEquipmentAttachments = React.useCallback(async () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
-        [item?.equipment_id, notesTagsTypes.equipment],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            let woEqptAttachments = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              woEqptAttachments.push(results.rows.item(i));
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM attachment WHERE reference_id=? AND reference_type=?',
+          [item?.equipment_id, notesTagsTypes.equipment],
+          async (_, results) => {
+            try {
+              if (results.rows.length > 0) {
+                const woEqptAttachments = await Promise.all(
+                  Array.from({ length: results.rows.length }).map(async (_, i) => {
+                    const row = results.rows.item(i);
+  
+                    const content_type_compressed = await ReadFilesFromLocalStorage(row.path_url);
+                    const content_type_original = await ReadFilesFromLocalStorage(row.original_path_url);
+
+                    return {
+                      file_path: row.path_url,
+                      original_file_path: row.original_path_url,
+                      attachment_name: row.filename,
+                      file_type: row.file_type,
+                      thumbnail: `data:${row.file_type};base64,${content_type_compressed}`,
+                      thumbnail_original: `data:${row.file_type};base64,${content_type_original}`,
+                      attachment_id: row.id,
+                    };
+                  })
+                );
+                seteqptWoAttachments(woEqptAttachments);
+              }
+            } catch (error) {
             }
-            seteqptWoAttachments(woEqptAttachments[0]);
-          } else {
-            /* empty */
-          }
-        },
-        (_, _error) => {},
-      );
-    });
+          },
+          (_, _error) => {}
+        );
+      });
+    } catch (error) {
+    }
   }, [item?.equipment_id]);
 
   React.useEffect(() => {
@@ -239,23 +263,61 @@ const EquipmentCard = ({
     });
   };
 
-  const HandleEqpDelModal = (delitem) => {
+  const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
   };
-  const HandleEquipdelete = async() => {
-    try{
-      await equipmentDelete(eqpDeleteItem?.equipment_id,eqpDeleteItem?.work_order_id);
-      if(referencetype === 'workflows'){
+  const HandleEquipdelete = async () => {
+    try {
+      await equipmentDelete(
+        eqpDeleteItem?.equipment_id,
+        eqpDeleteItem?.work_order_id,
+      );
+      if (referencetype === 'workflows') {
         await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-      }else{
+      } else {
         await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
       }
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       setEqpDeleteModalVisible(false);
-    }catch(error){
-
+    } catch (error) {}
+  };
+  const showPdfFun = async data => {
+    if (data?.file_type?.includes(PDF)) {
+      FileViewer.open(data?.original_path_url)
+        .then(() => { })
+        .catch(error => { });
     }
+  };
+  const NavigateToImage = (it, index) => {
+    if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+      showPdfFun(it);
+    } else {
+      seteqptImageModalVisible(true);
+      setImageindex(index);
+      setSelectedEqpImage(it);
+      seteqptWoAttachments(eqptWoAttachments);
+    }
+  };
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+    setSelectedEqpImage(eqptWoAttachments[activeIndex]);
+    seteqptWoAttachments(eqptWoAttachments);
+  };
+  const HandleAttachmentDeleteModal = item => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = eqptWoAttachments?.filter(
+        item => item?.attachment_id !== attachId && item?.id !== attachId,
+      );
+      seteqptWoAttachments(attachments);
+    } catch (error) {}
   };
   return (
     <View style={EquipmentStyles.equipView}>
@@ -294,9 +356,11 @@ const EquipmentCard = ({
             },
           });
         }}
-        onLongPress={()=>{
-          if(pageName !== 'Customer'){HandleEqpDelModal(item)}
-          }}
+        onLongPress={() => {
+          if (pageName !== 'Customer') {
+            HandleEqpDelModal(item);
+          }
+        }}
         // }}
       >
         <View key={index} style={EquipmentStyles.eqCardStyles(orientation)}>
@@ -308,7 +372,7 @@ const EquipmentCard = ({
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.equipment_type}
+                {eqItem?.equipment_type} / {eqItem?.manufacturer_code}
               </Text>
             </View>
             <View
@@ -408,28 +472,30 @@ const EquipmentCard = ({
               </ScrollView>
             </View>
           )}
-          {Object.keys(eqptWoAttachments).length > 0 ? (
+          <View style={styles.equipmentImageContainer}>
+          {eqptWoAttachments?.length > 0 && 
+          eqptWoAttachments?.map((item,index)=> 
+          (
             <View>
-              <TouchableOpacity onPress={() => seteqptImageModalVisible(true)}>
+              <TouchableOpacity onPress={() => NavigateToImage(item,index)}
+                onLongPress={() => HandleAttachmentDeleteModal(item)}>
                 <Image
                   // key={it?.id}
                   // source={{
                   //   uri: `data:${it?.file_type};base64,${it?.thumbnail_content}`,
                   // }}
                   source={{
-                    uri: eqptWoAttachments?.thumbnail_content
-                      ? `data:${eqptWoAttachments?.file_type};base64,${eqptWoAttachments?.thumbnail_content}`
-                      : `file://${eqptWoAttachments?.path_url}`,
+                    uri : item?.thumbnail_content
+                      ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
+                      : `file://${item?.file_path}`,
                   }}
                   style={{height: 48, width: 48}}
                   resizeMode="stretch"
                 />
               </TouchableOpacity>
             </View>
-          ) : (
-            ''
-          )}
-
+          ))}
+          </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 
           <ColorModal
@@ -481,7 +547,7 @@ const EquipmentCard = ({
           />
           <EquipmentDeleteModal
             HandleEquipdelete={HandleEquipdelete}
-            HandleModalClose={()=>setEqpDeleteModalVisible(false)}
+            HandleModalClose={() => setEqpDeleteModalVisible(false)}
             DeleteItem={eqpDeleteItem}
             eqpDeletemodalVisible={eqpDeletemodalVisible}
           />
@@ -506,15 +572,20 @@ const EquipmentCard = ({
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
 
-          <EqptImageModal
+          <WoListImageModal
             ImageModal={() => seteqptImageModalVisible(false)}
             handleImage={eqptImageModalVisible}
-            activeObject={eqptWoAttachments}
-            // customerNum={CustNo}
-            workOrderAttachments={[eqptWoAttachments]}
-            // SetActiveObject={SetWoImage}
-            Index={0}
+            activeObject={selectedEqpImage}
+            workOrderAttachments={eqptWoAttachments}
+            SetActiveObject={setSelectedEqpImage}
+            Index={imageindex}
             handleImageIndex={handleImageIndex}
+          />
+          <AttachmentDeleteModal
+            AttachmentCloseModal={AttachmentCloseModal}
+            deleteModal={deleteModal}
+            attachmentItem={attachmentItem}
+            TotalAttachmentsFilter={TotalAttachmentsFilter}
           />
         </View>
       </TouchableOpacity>
@@ -523,3 +594,10 @@ const EquipmentCard = ({
 };
 
 export default EquipmentCard;
+
+const styles = StyleSheet.create({
+  equipmentImageContainer: {
+    flexDirection: 'row',
+    gap : 3,
+  },
+})

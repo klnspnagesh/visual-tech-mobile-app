@@ -22,7 +22,7 @@ export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    padding: 10,
+    paddingHorizontal: 10,
     // alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
@@ -34,16 +34,33 @@ export const CustomerModalStyles = StyleSheet.create({
         ? (WINDOWHEIGHT * 60) / 100
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
   }),
 
-  viewAlign2: {
+  newView: orientation => ({
+    justifyContent: 'space-between',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
+  }),
+
+  viewAlign2: orientation => ({
     backgroundColor: '#fff',
     borderRadius: 5,
     paddingTop: 4,
-  },
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+  }),
 
   viewAlign3: orientation => ({
-    display: 'flex',
+    // display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
     width: orientation === Varaitions.LANDSCAPE ? '94%' : '100%',
@@ -55,7 +72,9 @@ export const CustomerModalStyles = StyleSheet.create({
     paddingHorizontal: orientation === Varaitions.LANDSCAPE ? 10 : 5,
   }),
 
-  fisrtView: {flexDirection: 'row'},
+  fisrtView: orientation => ({
+    flexDirection: 'row',
+  }),
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -94,7 +113,7 @@ export const CustomerModalStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWWIDTH * 90) / 100
-        : (WINDOWWIDTH * 60) / 100,
+        : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),
   closeIcon: iconSize => ({
@@ -105,7 +124,7 @@ export const CustomerModalStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     position: 'absolute',
-    right: -40,
+    // right: -40,
   }),
   locationIcon: {
     height: 15,

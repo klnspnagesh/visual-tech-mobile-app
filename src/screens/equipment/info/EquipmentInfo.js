@@ -240,7 +240,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     fontFamily: FontsFamily.SOFIAPROMEDIUM,
                     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                   }}>
-                  {item?.name}
+                  {item?.packcolumn}
                   {item.required === true ? (
                     <View style={{paddingHorizontal: 3}}>
                       <Text style={{color: 'red'}}>*</Text>

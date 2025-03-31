@@ -33,6 +33,7 @@ import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import CustomText from '../../../components/atoms/CustomText';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
 
 const CustSettings = ({route, navigation, data}) => {
   const {fontSize} = useFontSize();
@@ -41,6 +42,7 @@ const CustSettings = ({route, navigation, data}) => {
   const [search, setSearch] = useState('');
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
   let orientation = HandleModeChange();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -53,6 +55,7 @@ const CustSettings = ({route, navigation, data}) => {
               ?.toString()
               .toLowerCase()
               .includes(lowercaseText) || // Search by work_order_id
+              item?.interface_number?.toLowerCase().includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) || // Search by description
             item?.name?.toLowerCase().includes(lowercaseText), // Search by name
         )
@@ -61,6 +64,43 @@ const CustSettings = ({route, navigation, data}) => {
     setcustomerWorkOrders(searchResults); // Update filtered results
     setSearch(text); // Update search text
   };
+
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData?.length > 0) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'work_order'
+        ) {
+          setcustomerWorkOrders(previous => [
+            ...previous, // Keep all the existing objects
+            firstEntry?.objects[0], // Add the new object
+          ]);
+        } else if (
+          firstEntry?.operation === 'UPDATE' &&
+          firstEntry?.tableName === 'work_order'
+        ) {
+          setcustomerWorkOrders(previous =>
+            previous.map(
+              workOrder =>
+                workOrder?.work_order_id?.toString() ===
+                firstEntry?.work_order_id?.toString()
+                  ? {...workOrder, ...firstEntry?.objects[0]} // Update the matching object
+                  : workOrder, // Keep other objects unchanged
+            ),
+          );
+        }
+      }
+    },
+    [customerWorkOrders],
+  );
 
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
@@ -95,7 +135,7 @@ const CustSettings = ({route, navigation, data}) => {
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      {woListforFilter?.length > 0 &&
+      {woListforFilter?.length > 0 && (
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={'Search'}
@@ -106,12 +146,12 @@ const CustSettings = ({route, navigation, data}) => {
           elevation={5}
           borderColor={Colors.gray4}
           backgroundColor={Colors.white}
-          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}
+          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
         />
-      }
+      )}
       <ScrollView style={{flex: 1, marginTop: 10}}>
         <View>
           <View>

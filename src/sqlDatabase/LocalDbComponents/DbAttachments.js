@@ -25,7 +25,8 @@ const selectAttachmentByWoId =
 
 const selectAttachmentByfileName =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
-
+const selectAttachmentByfileNameforCustomer =
+  'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
 const getAttachmentByWoId = 'SELECT * FROM attachment WHERE work_order_id = ?';
 
 const countstar = 'count(*)';
@@ -51,7 +52,6 @@ const insertattachmentlistFn = async (
     throw error;
   }
 };
-
 export const insertOrUpdateAttachment = async (
   attachment,
   handleAttachmentTable,
@@ -63,85 +63,98 @@ export const insertOrUpdateAttachment = async (
         tx.executeSql(
           `SELECT * FROM attachment WHERE id = ?`,
           [attachment?.id],
-          (_, resultSet) => {
-            if (resultSet.rows.length > 0) {
-              // If the record exists, update it
-              tx.executeSql(
-                `
-                  UPDATE attachment
-                  SET work_order_id = ?, 
-                      path_url = ?, 
-                      original_path_url = ?, 
-                      type = ?, 
-                      file_name = ?, 
-                      file_type = ?, 
-                      created_by = ?, 
-                      modified_by = ?, 
-                      created_date = ?, 
-                      modified_date = ?, 
-                      reference_type = ?, 
-                      reference_id = ?, 
-                      uuid_id = ?
-                  WHERE id = ?
-                `,
-                [
-                  attachment?.work_order_id,
-                  attachment?.file_path,
-                  attachment?.original_file_path,
-                  attachment?.file_type,
-                  attachment?.filename,
-                  attachment?.file_type,
-                  attachment?.created_by,
-                  attachment?.modified_by,
-                  attachment?.created_date,
-                  attachment?.modified_date,
-                  attachment?.reference_type,
-                  attachment?.reference_id,
-                  attachment?.uuid_uuid,
-                  attachment?.id, // Only update where id matches
-                ],
-                (_, resultSetUpdate) => {
-                  if (resultSetUpdate.rowsAffected > 0) {
-                    resolve('updated');
-                    handleAttachmentTable();
-                  } else {
-                    resolve(false);
-                  }
-                },
-                (_, errorUpdate) => reject(errorUpdate),
-              );
-            } else {
-              // If the record doesn't exist, insert it
-              tx.executeSql(
-                `
-                  INSERT INTO attachment 
-                  (id,work_order_id, path_url, original_path_url, type, file_name, file_type,reference_type, reference_id, uuid_id)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                `,
-                [
-                  attachment?.uuid_uuid,
-                  attachment?.work_order_id,
-                  attachment?.file_path,
-                  attachment?.original_file_path,
-                  attachment?.file_type,
-                  attachment?.filename,
-                  attachment?.file_type,
-                  attachment?.reference_type,
-                  attachment?.reference_id,
-                  attachment?.uuid_uuid,
-                ],
-                (_, resultSetInsert) => {
-                  if (resultSetInsert.rowsAffected > 0) {
-                    resolve('inserted');
-                  } else {
-                    resolve(false);
-                  }
-                },
-                (_, errorInsert) => reject(errorInsert),
-              );
-            }
+          (_, resultSetById) => {
+            // Check if a record exists with the same reference_id and file_name
+            tx.executeSql(
+              `SELECT * FROM attachment WHERE reference_id = ? AND file_name = ?`,
+              [attachment?.reference_id, attachment?.filename],
+              (_, resultSetByRefAndName) => {
+                if (resultSetByRefAndName.rows.length > 0) {
+                  resolve(false); // Record with the same reference_id and file_name exists, skip
+                  return;
+                }
+
+                if (resultSetById.rows.length > 0) {
+                  // If the record exists (by ID), update it
+                  tx.executeSql(
+                    `
+                      UPDATE attachment
+                      SET work_order_id = ?, 
+                          path_url = ?, 
+                          original_path_url = ?, 
+                          type = ?, 
+                          file_name = ?, 
+                          file_type = ?, 
+                          created_by = ?, 
+                          modified_by = ?, 
+                          created_date = ?, 
+                          modified_date = ?, 
+                          reference_type = ?, 
+                          reference_id = ?, 
+                          uuid_id = ?
+                      WHERE id = ?
+                    `,
+                    [
+                      attachment?.work_order_id,
+                      attachment?.file_path,
+                      attachment?.original_file_path,
+                      attachment?.file_type,
+                      attachment?.filename,
+                      attachment?.file_type,
+                      attachment?.created_by,
+                      attachment?.modified_by,
+                      attachment?.created_date,
+                      attachment?.modified_date,
+                      attachment?.reference_type,
+                      attachment?.reference_id,
+                      attachment?.uuid_uuid,
+                      attachment?.id, // Only update where id matches
+                    ],
+                    (_, resultSetUpdate) => {
+                      if (resultSetUpdate.rowsAffected > 0) {
+                        resolve('updated');
+                        handleAttachmentTable();
+                      } else {
+                        resolve(false);
+                      }
+                    },
+                    (_, errorUpdate) => reject(errorUpdate),
+                  );
+                } else {
+                  // If the record doesn't exist (by ID), insert it
+                  tx.executeSql(
+                    `
+                      INSERT INTO attachment 
+                      (id, work_order_id, path_url, original_path_url, type, file_name, file_type, reference_type, reference_id, uuid_id)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    `,
+                    [
+                      attachment?.uuid_uuid,
+                      attachment?.work_order_id,
+                      attachment?.file_path,
+                      attachment?.original_file_path,
+                      attachment?.file_type,
+                      attachment?.filename,
+                      attachment?.file_type,
+                      attachment?.reference_type,
+                      attachment?.reference_id,
+                      attachment?.uuid_uuid,
+                    ],
+                    (_, resultSetInsert) => {
+                      if (resultSetInsert.rowsAffected > 0) {
+                        resolve('inserted');
+                      } else {
+                        resolve(false);
+                      }
+                    },
+                    (_, errorInsert) => reject(errorInsert),
+                  );
+                }
+              },
+              (_, errorRefAndName) => reject(errorRefAndName),
+            );
           },
-          (_, errorSelect) => reject(errorSelect),
+          (_, errorById) => reject(errorById),
         );
       },
       error => reject(error),
@@ -307,6 +320,65 @@ export const getAttachmentDetailsByFilename = async (
     }
   });
 };
+
+export const getAttachmentDetailsByFilenameForCustomer = async (
+  reference_type,
+  reference_id,
+  file_name,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        tx.executeSql(
+          selectAttachmentByfileNameforCustomer,
+          [reference_type, reference_id, file_name],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const content_type_compressed = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).path_url,
+                );
+                const content_type_original = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).original_path_url,
+                );
+                if (results.rows.item(i).path_url !== null) {
+                  attachmentArray.push({
+                    attachment_name: results?.rows?.item(0)?.filename,
+                    attachment_type: results?.rows?.item(0)?.file_type,
+                    company_id: results?.rows?.item(0)?.sponsor_id,
+                    customer_id: results?.rows?.item(0)?.reference_id,
+                    equipment_id: results?.rows?.item(0)?.equipment_id,
+                    file_type: results?.rows?.item(0)?.file_type,
+                    id: results?.rows?.item(0)?.id,
+                    technician_id: results?.rows?.item(0)?.technician_id,
+                    file_path: results?.rows?.item(0)?.path_url,
+                    original_file_path:
+                      results?.rows?.item(0)?.original_path_url,
+                    workorder_id: results?.rows?.item(0)?.work_order_id,
+                    workorder_step_id:
+                      results?.rows?.item(0)?.workorder_step_id,
+                    workorder_workflow_id:
+                      results?.rows?.item(0)?.workorder_workflow_id,
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export const getWorkOrderAttachments = async work_order_id => {
   return new Promise((resolve, reject) => {
     try {
@@ -491,6 +563,31 @@ export const DeleteAttachmentFromDb = attachId => {
         },
       );
     });
+  });
+};
+
+export const checkWorkOrderAttachmentExists = async (
+  reference_id,
+  filename,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        const query = `SELECT COUNT(*) as count FROM attachment WHERE reference_id = ? AND file_name = ?`;
+
+        tx.executeSql(
+          query,
+          [reference_id, filename],
+          (txsel, results) => {
+            const count = results.rows.item(0).count;
+            resolve(count > 0); // Returns true if attachment exists, false otherwise
+          },
+          error => reject(error),
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
   });
 };
 

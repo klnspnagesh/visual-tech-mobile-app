@@ -9,6 +9,7 @@ export const insertWOinAssignmentTable = async (
   technician,
 ) => {
   const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
   return new Promise((resolve, reject) => {
     let processedCount = 0; // Counter to track processed technicians
@@ -33,7 +34,7 @@ export const insertWOinAssignmentTable = async (
                     updatetx.executeSql(
                       'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE assignment_id =?',
                       [
-                        presentWorkOrder.sponsor_id,
+                        loggedInSponsor,
                         presentWorkOrder.status,
                         presentWorkOrder.description,
                         scheduled,
@@ -64,7 +65,7 @@ export const insertWOinAssignmentTable = async (
                 innertx.executeSql(
                   'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                   [
-                    presentWorkOrder.sponsor_id,
+                    loggedInSponsor,
                     presentWorkOrder.status,
                     presentWorkOrder.description,
                     scheduled,

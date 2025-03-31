@@ -197,7 +197,6 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
                 <View style={styles.woViewcreate(orientation)}>
                   <View>
                     <View>
-
                       <CustomText
                         txtStyle={styles.woNameText(fontSize)}
                         text={`${item?.name || ''} #${

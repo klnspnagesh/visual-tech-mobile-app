@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 
 import {
-  EMP_NAME,
   RESET_PASSWORD,
   settingsTechName,
   Varaitions,
@@ -45,7 +44,7 @@ import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
-import db from '../../sqlDatabase/SqliteMainDb';
+import {getSpecificUserDetails} from '../../services/AuthService';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -54,12 +53,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
-  const [techname, settechName] = React.useState('');
-  const [techid, settechid] = React.useState('');
-  const [phone, setPhone] = React.useState('');
-  const [email, setEmail] = React.useState('');
   const [transData, setTransData] = useState([]);
-  const [techData, setTechData] = useState([]);
+  const [techData, setTechData] = useState({});
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -69,36 +64,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const orientation = HandleModeChange();
 
   const getUserFromStorage = React.useCallback(async () => {
-    const name = await getUserFromStorageAsync(EMP_NAME);
-    settechName(name);
-    const id = await getUserFromStorageAsync(Strings.TECH_ID);
-    settechid(id);
-    getSpecificUserDetails(id);
-    const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
-    setPhone(phonenbr);
-    const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
-    setEmail(mail);
-  }, []);
-
-  const getSpecificUserDetails = React.useCallback(id => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM user where technician_code=?',
-        [id],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const techDetails = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              techDetails.push(results.rows.item(i));
-            }
-            setTechData(techDetails[0]);
-          } else {
-            /* empty */
-          }
-        },
-        (_, _error) => {},
-      );
-    });
+    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const resp = await getSpecificUserDetails(techId);
+    setTechData(resp);
   }, []);
 
   React.useEffect(() => {
@@ -290,7 +258,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Dev-24-03-2025
+                    App Version : Live-27-03-2025 Final
                   </Text>
                 </View>
               </View>

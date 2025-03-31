@@ -1,4 +1,3 @@
-
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
@@ -517,9 +516,7 @@ const WorkFlow = ({
     if (loading) return;
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    let socketFlag = false;
-
-    if (Array.isArray(workOrderData)) {
+    if (fetchFlag && Array.isArray(workOrderData)) {
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
@@ -533,13 +530,16 @@ const WorkFlow = ({
         // Original conditions preserved
         else if (workOrderData[0]?.work_order_id !== '') {
           if (
-            (workOrderData[0]?.operation === 'INSERT' || workOrderData[0]?.operation === 'UPDATE') &&
+            (workOrderData[0]?.operation === 'INSERT' ||
+              workOrderData[0]?.operation === 'UPDATE') &&
             workOrderData[0]?.tableName === 'note' &&
-            workOrderData[0]?.objects[0]?.reference_type === notesTagsTypes.work_order_workflow_step
+            workOrderData[0]?.objects[0]?.reference_type ===
+              notesTagsTypes.work_order_workflow_step
           ) {
-            const workOrderWorkflowId = workOrderData[0]?.objects[0]?.reference_id;
+            const workOrderWorkflowId =
+              workOrderData[0]?.objects[0]?.reference_id;
             const newNotes = workOrderData[0]?.objects[0];
-          
+
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 // Helper function to update notes based on operation
@@ -548,7 +548,8 @@ const WorkFlow = ({
                     ? {
                         ...currentNotes,
                         workorder_workflow_step_notes: [
-                          ...(currentNotes?.workorder_workflow_step_notes || []),
+                          ...(currentNotes?.workorder_workflow_step_notes ||
+                            []),
                           newNotes,
                         ],
                       }
@@ -557,10 +558,13 @@ const WorkFlow = ({
                         workorder_workflow_step_notes: [newNotes], // Replace notes for UPDATE
                       };
                 };
-          
+
                 // Function to update a single step or its children recursively
                 const updateStep = step => {
-                  if (String(step.workorder_step_id) === String(workOrderWorkflowId)) {
+                  if (
+                    String(step.workorder_step_id) ===
+                    String(workOrderWorkflowId)
+                  ) {
                     return {
                       ...step,
                       notes: updateNotes(step.notes),
@@ -568,7 +572,6 @@ const WorkFlow = ({
                   }
                   return step;
                 };
-          
                 // Update the Workflows_steps array
                 const updatedSteps = workflow.Workflows_steps.map(step => {
                   // Update the step itself
@@ -590,48 +593,50 @@ const WorkFlow = ({
                 };
               });
             });
-          }
-           else if (
+          } else if (
             workOrderData[0]?.operation === 'UPDATE' &&
             workOrderData[0]?.tableName === 'work_order_workflow_step'
           ) {
             const workOrderWorkflowId =
               workOrderData[0]?.objects[0]?.work_order_workflow_step_id;
             const newNotes = workOrderData[0]?.objects[0];
- 
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 const updatedSteps = workflow.Workflows_steps.map(step => {
                   // Helper function to update a step or its children
                   const updateStep = currentStep => {
-                    if (String(currentStep.workorder_step_id) === String(workOrderWorkflowId)) {
+                    if (
+                      String(currentStep.workorder_step_id) ===
+                      String(workOrderWorkflowId)
+                    ) {
                       // Update content_note and choice_result with values from newNotes
                       return {
                         ...currentStep,
-                        content_note: newNotes.content_note || currentStep.content_note,
-                        choice_result: newNotes.choice_result || currentStep.choice_result,
+                        content_note:
+                          newNotes.content_note || currentStep.content_note,
+                        choice_result:
+                          newNotes.choice_result || currentStep.choice_result,
                       };
                     }
                     return currentStep;
                   };
-            
+
                   // Update the current step
                   const updatedStep = updateStep(step);
-            
+
                   // Update the children array (if it exists and has elements)
                   const updatedChildren =
                     step.children && step.children.length > 0
                       ? step.children.map(child => updateStep(child))
                       : step.children; // Keep it unchanged if no children
-            
                   return {
                     ...updatedStep,
                     children: updatedChildren, // Replace with updated children
                   };
                 });
-            
+
                 // Return the updated workflow with the modified steps
-                return { ...workflow, Workflows_steps: updatedSteps };
+                return {...workflow, Workflows_steps: updatedSteps};
               });
             });
           } else if (
@@ -641,39 +646,41 @@ const WorkFlow = ({
             const woequip = [
               {
                 ...workOrderData[1]?.objects[0], // Object from second array (work_order_equipment)
-                ...workOrderData[2]?.objects[0]  // Object from third array (equipment)
-              }
+                ...workOrderData[2]?.objects[0], // Object from third array (equipment)
+              },
             ];
-            
-            const workOrderWorkflowId = workOrderData[0]?.objects[0]?.work_order_workflow_id;
- 
+
+            const workOrderWorkflowId =
+              workOrderData[0]?.objects[0]?.work_order_workflow_id;
+
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 // Check if the workflow's Workflows_steps contains a step with the matching work_order_workflow_id
-                if (String(workflow.work_order_workflow_id) === String(workOrderWorkflowId)) {
+                if (
+                  String(workflow.work_order_workflow_id) ===
+                  String(workOrderWorkflowId)
+                ) {
                   // If found, push woequip into Equipments
                   return {
                     ...workflow,
-                    Equipments: [...workflow.Equipments, ...woequip] // Add the woequip to Equipments
+                    Equipments: [...workflow.Equipments, ...woequip], // Add the woequip to Equipments
                   };
                 }
- 
+
                 // If no match is found, return the workflow unchanged
                 return workflow;
               });
             });
- 
-        
-           
-           //await fetchWOEquipmentDetails(workOrderData[0]?.objects[0]?.work_order_workflow_id)
- 
+
+            //await fetchWOEquipmentDetails(workOrderData[0]?.objects[0]?.work_order_workflow_id)
           } else if (
-            (workOrderData[0]?.operation === 'INSERT') &&
-            (workOrderData[0]?.tableName === 'attachment')
+            workOrderData[0]?.operation === 'INSERT' &&
+            workOrderData[0]?.tableName === 'attachment'
           ) {
-            const workOrderWorkflowId = workOrderData[0]?.objects[0]?.reference_id;
+            const workOrderWorkflowId =
+              workOrderData[0]?.objects[0]?.reference_id;
             const newNotes = workOrderData[0]?.objects[0];
-          
+
             // Fetch the attachment details
             const attachSocket = await getAttachmentDetailsByFilename(
               sono,
@@ -681,37 +688,38 @@ const WorkFlow = ({
               newNotes.reference_id,
               newNotes.filename,
             );
-          
             setworkflows(prevWorkflows => {
               return prevWorkflows.map(workflow => {
                 // Helper function to update attachment_list
                 const updateAttachmentList = step => {
-                  if (String(step.workorder_step_id) === String(workOrderWorkflowId)) {
+                  if (
+                    String(step.workorder_step_id) ===
+                    String(workOrderWorkflowId)
+                  ) {
                     return {
                       ...step,
-                      attachment_list: [...step.attachment_list, ...attachSocket],
+                      attachment_list: [
+                        ...step.attachment_list,
+                        ...attachSocket,
+                      ],
                     };
                   }
                   return step;
                 };
-          
                 // Update the Workflows_steps array
                 const updatedSteps = workflow.Workflows_steps.map(step => {
                   // Update the step itself
                   const updatedStep = updateAttachmentList(step);
-          
                   // Update the children array (if present)
                   const updatedChildren =
                     step.children && step.children.length > 0
                       ? step.children.map(child => updateAttachmentList(child))
                       : step.children; // Keep children unchanged if empty or not present
-          
                   return {
                     ...updatedStep,
                     children: updatedChildren, // Replace with updated children
                   };
                 });
-          
                 // Return the updated workflow with modified Workflows_steps
                 return {
                   ...workflow,
@@ -720,7 +728,6 @@ const WorkFlow = ({
               });
             });
           }
-          
         }
         resetFlagForSocketRender();
       }
@@ -749,32 +756,53 @@ const WorkFlow = ({
 
           setworkflows(prevWorkflows => {
             return prevWorkflows.map(workflow => {
-              // Update only the relevant workflow step with matching ID
+              // Update only the relevant workflow steps with matching ID
               const updatedSteps = workflow.Workflows_steps.map(step => {
-                if (
-                  String(step.workorder_step_id) === String(workOrderWorkflowId)
-                ) {
-                  // Remove the specific note from the notes array
-                  const updatedNotes = {
-                    ...step.notes,
-                    workorder_workflow_step_notes:
-                      step.notes?.workorder_workflow_step_notes?.filter(
-                        note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
-                      ) || [],
-                  };
-                  return {...step, notes: updatedNotes};
-                }
-                return step;
+                // Remove the specific note from the step's notes array
+                const updatedNotes = {
+                  ...step.notes,
+                  workorder_workflow_step_notes:
+                    step.notes?.workorder_workflow_step_notes?.filter(
+                      note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                    ) || [],
+                };
+
+                // Remove the specific note from the children array
+                const updatedChildren =
+                  step.children && step.children.length > 0
+                    ? step?.children.map(child => {
+                        const updatedChildNotes = {
+                          ...child.notes,
+                          workorder_workflow_step_notes:
+                            child.notes?.workorder_workflow_step_notes?.filter(
+                              note => note.note_id !== noteToDelete.note_id, // Match by `note_id`
+                            ) || [],
+                        };
+                        return {
+                          ...child,
+                          notes: updatedChildNotes,
+                        };
+                      })
+                    : step.children; // Keep children unchanged if empty or not present
+
+                return {
+                  ...step,
+                  notes: updatedNotes, // Replace with updated notes
+                  children: updatedChildren, // Replace with updated children
+                };
               });
 
               // Return the updated workflow with the modified steps
-              return {...workflow, Workflows_steps: updatedSteps};
+              return {
+                ...workflow,
+                Workflows_steps: updatedSteps,
+              };
             });
           });
         }
       }
       resetFlagForSocketRender();
-    } 
+    }
 
     if (workflows?.length === 0 || parsedTabFlag) {
       if (workflows?.length === 0) {
@@ -804,40 +832,42 @@ const WorkFlow = ({
   const handleWorkflowSocket = async workflowData => {
     try {
       let updatedWorkflows = [...workflows];
-
-      // Loop through the outer array (batches of workflows)
+  
       for (const workflowBatch of workflowData) {
-        // Filter for only 'work_order_workflow' records
         const workflowRecords = workflowBatch.filter(
           record => record.tableName === 'work_order_workflow',
         );
-
+  
         for (const record of workflowRecords) {
           const workflowId = record?.objects[0]?.work_order_workflow_id;
-
-          // Check if the workflowId already exists in the workflows state
+  
           const isWorkflowAlreadyExists = workflows.some(
             workflow => workflow.work_order_workflow_id === workflowId,
           );
-
+  
           if (isWorkflowAlreadyExists) {
-            continue; // Skip processing this workflow
+            continue;
           }
-
-          // Fetch and add the workflow data if it doesn't exist
+  
           const addedWorkflow = await woFlowResponse(sono, workflowId);
           if (addedWorkflow?.length > 0) {
             updatedWorkflows.push(addedWorkflow[0]);
           }
         }
       }
-
-      // Update the state with the modified workflows array
+  
+      updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
+  
       setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
     }
   };
+
+  const sortWorkflowsAsync = async workflows => {
+    return workflows.sort((a, b) => a.line_number - b.line_number);
+  };
+  
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -970,7 +1000,7 @@ const WorkFlow = ({
     const showInst = EventRegister.addEventListener(
       'SHOW_INSTUCTIONS',
       async () => {
-        setInitialLoading(true);
+        setInitialLoading(false);
         setShowInstructions(!showInstructions);
       },
     );
