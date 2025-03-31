@@ -187,6 +187,7 @@ export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
+export const PDFCOMVIEW = 'PdfComView';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';

@@ -21,7 +21,7 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
       style={styles.equipCard}
       onPress={() => handleEqipCard(item)}>
       <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_type_name}
+        {eqItem?.name?.equipment_type_name} / {eqItem?.manufacturer_code}
       </Text>
       <View
         style={{

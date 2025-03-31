@@ -164,6 +164,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     active: field.active,
                     browse: field.browse,
                     browsecheck: field.browsecheck,
+                    packcolumn: field.packcolumn,
                   }))
                 : [];
 
@@ -209,6 +210,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               active: field.active,
               browse: field.browse,
               browsecheck: field.browsecheck,
+              packcolumn: field.packcolumn,
             }));
 
             resolve(customerAdditionalField);

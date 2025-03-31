@@ -369,9 +369,13 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    setServiceOrderNotes(prevNotes => {
+      const updatedNotes = prevNotes.filter(
+        note => note.note_id.toString() !== deletedNoteId,
+      );
+
+      return updatedNotes;
+    });
   };
 
   const handleClearAction = () => {
@@ -577,27 +581,82 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
-  const checkAndUpdateData = useCallback(async () => {
-    // Fetch both flags
-    const tabFlag = await getFlagForTabRender();
+  React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
-    let socketFlag = false;
-    if (Array.isArray(workOrderData)) {
-      if (workOrderData.length > 0 && workOrderData[0]?.objects?.length > 0) {
-        const workOrderId = Number(workOrderData[0].work_order_id);
-        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
-        const woRes = await getModifiedWoByDate(sono);
-        await insertOrReplaceBulkObjects(woRes);
-      }
-    } else if (typeof workOrderData === 'object' && workOrderData !== null) {
-      // Handle when workOrderData is a single object
-      if (workOrderData.objects?.length > 0) {
-        const workOrderId = Number(workOrderData.objects[0].work_order_id);
-        socketFlag = fetchFlag && workOrderId === Number(route.params.sono);
-      }
+    if (fetchFlag) {
+      setSocketUpdate(fetchFlag, workOrderData);
     }
+  }, [getFlagForSocketRender]);
 
-    if (!WoData || tabFlag || socketFlag) {
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (
+        fetchFlag &&
+        Array.isArray(workOrderData) &&
+        workOrderData.length > 0
+      ) {
+        if (
+          (workOrderData[0]?.operation === 'INSERT' ||
+            workOrderData[0]?.operation === 'UPDATE') &&
+          workOrderData[0]?.tableName === 'note'
+        ) {
+          setServiceOrderNotes(prev => {
+            const workOrderWorkflowId =
+              workOrderData[0]?.objects[0]?.reference_id;
+            const newNotes = workOrderData[0]?.objects[0];
+            const newNoteID = newNotes?.note_id;
+            // If it's an INSERT operation
+            if (workOrderData[0]?.operation === 'INSERT') {
+              return prev && Array.isArray(prev)
+                ? [...prev, newNotes]
+                : [newNotes];
+            }
+            // If it's an UPDATE operation
+            if (workOrderData[0]?.operation === 'UPDATE') {
+              return prev && Array.isArray(prev)
+                ? prev.map(note =>
+                    note.note_id.toString() === newNoteID.toString()
+                      ? {...note, ...newNotes}
+                      : note,
+                  )
+                : [newNotes];
+            }
+
+            return prev;
+          });
+        } else if (
+          workOrderData[0]?.operation === 'INSERT' &&
+          workOrderData[0]?.tableName === 'work_order_equipment'
+        ) {
+          if (workOrderData?.length > 1) {
+            let updatedNotes = [...workOrderList];
+
+            const newNotes = workOrderData[1]?.objects[0];
+            updatedNotes.push(newNotes);
+            setWorkOrderList(updatedNotes);
+          }
+        } else {
+          getWorkOrdersDetails();
+        }
+      } else if (
+        fetchFlag &&
+        typeof workOrderData === 'object' &&
+        workOrderData.objects?.length > 0
+      ) {
+        const tableName = workOrderData?.tableName; // "work_order_workflow"
+        const operation = workOrderData?.operation;
+        const firstObject = workOrderData?.objects[0];
+        if (operation === 'DELETE' && tableName === 'note') {
+          handleDeletedNotePush(firstObject?.note_id.toString());
+        }
+      }
+    },
+    [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
+  );
+
+  const checkAndUpdateData = useCallback(async () => {
+    const tabFlag = await getFlagForTabRender();
+    if (!WoData || tabFlag) {
       if (!WoData) {
         setInitialLoading(true);
       } else {
@@ -610,11 +669,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     if (tabFlag) {
       setLoading(true);
     }
-
-    // Reset both flags after processing
-    if (socketFlag) resetFlagForSocketRender();
     if (tabFlag) resetFlagForTabRender();
-  }, [WoData, getFlagForSocketRender, getFlagForTabRender, triggerApiIfNeeded]);
+  }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {
     const communication_enable = await getUserFromStorageAsync(
@@ -1380,7 +1436,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               {WoData?.WorkOrderDetails && workOrderList?.length > 0 ? (
                 <View>
-                  {workOrderList?.slice(0, 3).map((item, index) => (
+                  {(workOrderList?.slice(0, 3) || []).map((item, index) => (
                     <EquipmentCard
                       key={index}
                       item={item}

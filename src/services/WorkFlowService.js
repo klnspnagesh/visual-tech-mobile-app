@@ -120,9 +120,8 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     );
 
     const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
-
     await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
+      transId[0]?.transaction_id, // Client-TransactionId
       inpObj?.uuid_uuid,
     );
 
@@ -168,7 +167,7 @@ console.log(res,'resPostAttachMediaAsync999t');
 
       await UpdateTransactionInUUID(
         res?.data?.attachment,
-        transId[0].transaction_id, // Client-TransactionId
+        transId[0]?.transaction_id, // Client-TransactionId
         inpObj?.uuid_uuid,
       );
       return res;

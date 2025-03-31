@@ -31,7 +31,10 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {
+  fetchDetails,
+  fetchWoList,
+} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -125,6 +128,7 @@ const Workorder = ({navigation, route}) => {
               .toLowerCase()
               .includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) ||
+            item?.name?.toString().toLowerCase().includes(lowercaseText) ||
             item?.tags?.some(tag =>
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
@@ -185,16 +189,20 @@ const Workorder = ({navigation, route}) => {
         });
 
         setWorkOrderList(res?.data);
+        setWoListforFilter(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
       } else {
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const Wores = await fetchWoList(techId);
+        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const Wores = await fetchWoList(techId, loggedInSponsor);
+
         setWorkOrderList(Wores.WorkOrderList);
+        setWoListforFilter(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
-        setWoListforFilter(Wores);
+        // setWoListforFilter(Wores);
       }
     } catch (error) {
     } finally {
@@ -203,48 +211,60 @@ const Workorder = ({navigation, route}) => {
     }
   });
 
-  useEffect(() => {
-    const {fetchFlag} = getFlagForSocketRender();
-    const fetchData = async () => {
-      if (fetchFlag) {
-        try {
-          const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-          const res = await getUpdatedWorkOrdersData();
-          await insertOrReplaceBulkObjects(res?.data);
-          const Wores = await fetchWoList(TechId);
-          setWorkOrderList(Wores?.WorkOrderList || []);
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
 
-//           const EMP_ID = await  getUserFromStorageAsync(Strings.EMPID);
-//           const Woresponce = await fetchDetails(EMP_ID, workOrderData[0]?.work_order_id, workOrderData[0]?.customer_id);
-// console.log(Woresponce, 'Woresponce>>>>>')
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+        if (
+          (firstEntry?.operation === 'INSERT' &&
+            firstEntry?.tableName === 'work_order') ||
+          (firstEntry?.operation === 'UPDATE' &&
+            firstEntry?.tableName === 'work_order') ||
+          fetchFlag
+        ) {
+          try {
+            const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+            const res = await getUpdatedWorkOrdersData();
+            await insertOrReplaceBulkObjects(res?.data);
+            const Wores = await fetchWoList(TechId);
 
-// setWorkOrderList(previous => {
-//   // Ensure Woresponce is treated as an array
-//   const responseArray = Array.isArray(Woresponce) ? Woresponce : [Woresponce];
-
-//   return [...previous, ...responseArray];
-// });
-        } catch (error) {
-          console.error('Error fetching data:', error);
-        } finally {
-          resetFlagForSocketRender(); // Reset the flag after data fetch
+            setWorkOrderList(Wores?.WorkOrderList || []);
+            setWoListforFilter(Wores?.WorkOrderList || []);
+            // const Woresponce = await fetchDetails(
+            //   EMP_ID,
+            //   workOrderData[0]?.work_order_id,
+            //   newNotes?.customer_id,
+            // );
+            // console.log(Woresponce, 'Woresponce>>>>');
+            // setWorkOrderList(previous => [...previous, newNotes]);
+          } catch (error) {
+            console.error('Error fetching data:', error);
+          } finally {
+            resetFlagForSocketRender(); // Reset the flag after data fetch
+          }
         }
       }
-    };
-
-    fetchData();
-  }, [getFlagForSocketRender, resetFlagForSocketRender]);
+    },
+    [workOrderList],
+  );
 
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
       const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
       isFirstLoad.current = true;
       const res = await getUpdatedWorkOrdersData();
       await insertOrReplaceBulkObjects(res?.data);
       await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      const Wores = await fetchWoList(TechId);
+      const Wores = await fetchWoList(TechId, loggedInSponsor);
       setWorkOrderList(Wores?.WorkOrderList);
+      setWoListforFilter(Wores?.WorkOrderList);
     } catch (error) {
     } finally {
       setisRefreshing(false);
@@ -266,7 +286,7 @@ const Workorder = ({navigation, route}) => {
         isFocused={isFocused}
         woListLenth={workOrderList?.length}
       />
-      {workOrderList?.length > 0 && (
+      {woListforFilter?.length > 0 && (
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={Strings.SEARCH}

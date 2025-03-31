@@ -24,7 +24,8 @@ export const UseSocketInit = onUpdateEvent => {
       socketRef.current.on('updateEvent', data => {
         if (
           (data[0]?.operation === 'INSERT' &&
-            data[0]?.tableName === 'work_order_workflow') || (Array.isArray(data[0]))
+            data[0]?.tableName === 'work_order_workflow') ||
+          Array.isArray(data[0])
         ) {
           batchData.push(data);
           if (!batchTimer) {
@@ -32,12 +33,10 @@ export const UseSocketInit = onUpdateEvent => {
               onUpdateEvent(batchData);
               batchData = [];
               batchTimer = null;
-            }, 100);
+            }, 300);
           }
         } else {
-          setTimeout(() => {
           onUpdateEvent(data);
-        }, 100);
         }
       });
 

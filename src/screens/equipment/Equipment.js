@@ -22,9 +22,15 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkflowContext } from '../workflow/WorkflowContext';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
+import { equipmentDataDuplicateDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
+      const {
+        getFlagForSocketRender,
+        resetFlagForSocketRender,
+      } = useWebSocket();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -66,7 +72,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             item?.equipment_type
               ?.toString()
               .toLowerCase()
-              .includes(lowercaseText) ||
+              .includes(lowercaseText) || item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
             item?.serial_number?.toLowerCase().includes(lowercaseText) ||
             item?.model_number?.toLowerCase().includes(lowercaseText),
         )
@@ -80,12 +86,52 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setTagsArr(updateTagArr);
   };
 
+    React.useEffect(() => {
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+    if (fetchFlag && workOrderData.length > 0) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [ getFlagForSocketRender]);
+
+
+  
+
+  const setSocketUpdate = React.useCallback(async (fetchFlag, workOrderData) => {
+      if (Array.isArray(workOrderData) && workOrderData.length > 0) {
+        const [firstEntry] = workOrderData;
+  
+        if (
+          workOrderData[0]?.operation === 'INSERT' &&
+          workOrderData[0]?.tableName === 'work_order_equipment'
+        ) {
+          if (workOrderData.length > 1) {
+            setWorkOrderList(previous => [
+              ...previous, // Keep all the existing objects
+              workOrderData[1]?.objects[0], // Add the new object
+            ]);
+
+
+          } else {
+            const equipmentList = await equipmentDataDuplicateDetails(
+              firstEntry?.objects[0]?.equipment_id?.toString()
+            );
+            setWorkOrderList(previous => [
+              ...previous, // Keep all the existing objects
+              equipmentList, // Add the new object
+            ]);
+          }
+        }
+      }
+      return () => {resetFlagForSocketRender()};
+  }, [eqptData]);
+  
+
   const getWorkOrdersDetails = React.useCallback(async () => {
+
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
-
     dynamicHeader
       ? setWorkOrderList(eqptData)
       : setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -113,7 +159,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       setWorkflowId('');
       setSearch('');
       getWorkOrdersDetails();
-
       return () => {};
     }, [getWorkOrdersDetails]),
   );
@@ -234,12 +279,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
           />
         </View>
       }
-
-      <EquipmentFilters
-        handleWOnumberfilter={handleSnoFilter} //for filtering ids
-        handleWODatefilter={handleModelfilter} //for filtering types
-        handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
-      />
+      {woListforFilter?.length > 0 &&
+        <EquipmentFilters
+          handleWOnumberfilter={handleSnoFilter} //for filtering ids
+          handleWODatefilter={handleModelfilter} //for filtering types
+          handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
+        />
+      }
       <View style={EquipmentStyles.mainView}>
         {loading ? (
           <WorkOrderSkeleton />

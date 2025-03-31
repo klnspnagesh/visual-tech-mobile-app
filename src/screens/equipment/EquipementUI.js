@@ -321,7 +321,18 @@ const EquipementUI = ({
       setEquipType(equipObject?.name);
       setWarrantyDate(equipObject?.warranty_date);
       setInstallDate(equipObject?.installed_date);
-      setselectedStatus(Number(equipObject?.active));
+      if (typeof equipObject?.active === 'object') {
+        const val = statusArray?.find(
+          it => it?.status === equipObject?.active?.status,
+        );
+        setselectedStatus(val);
+      } else {
+        Number(equipObject?.active) === 1
+          ? setselectedStatus(statusArray[0])
+          : setselectedStatus(statusArray[1]);
+      }
+
+      // setselectedStatus(Number(equipObject?.active));
     }
   }, [
     data?.equipObj,
@@ -434,7 +445,7 @@ const EquipementUI = ({
         <View
           style={{flexDirection: 'row', paddingHorizontal: 10, width: '30%'}}>
           <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
-            <Text>{item?.name}: </Text>
+            <Text>{item?.packcolumn}: </Text>
             <View>
               {item?.required ? (
                 <Text style={{color: 'red'}}>*</Text>
@@ -1185,7 +1196,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '45%',
+    // width: '45%',
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     paddingHorizontal: 5,

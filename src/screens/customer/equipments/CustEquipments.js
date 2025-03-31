@@ -3,9 +3,11 @@ import {View, StyleSheet} from 'react-native';
 import Equipment from '../../equipment/Equipment';
 import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
 
 const CustEquipments = ({route, navigation, data}) => {
   const [eqptData, seteqptData] = React.useState([]);
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const getCustomerEquipmentList = React.useCallback(async () => {
     db.transaction(tx => {
@@ -18,7 +20,6 @@ const CustEquipments = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               eqptAllData.push(results.rows.item(i));
             }
-
             seteqptData(eqptAllData);
           } else {
           }

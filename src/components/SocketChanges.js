@@ -5,14 +5,13 @@ import db from '../sqlDatabase/SqliteMainDb';
 
 export const SocketChangesFunction = async data => {
   let tableData = [];
-
+  
 
   if (data && data.tableName !== 'attachment') {
     const socketData = await insertOrReplaceBulkObjects(data);
-    if (socketData === true) {
-    }
+    return socketData;
   } else {
-    let attachments = data?.objects  ? data?.objects : [];
+    let attachments = data?.objects ? data?.objects : [];
 
     for (const attachment of attachments) {
       const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
@@ -30,6 +29,7 @@ export const SocketChangesFunction = async data => {
         localfileattachmentsoriginal,
       );
     }
+    return true;
   }
 };
 

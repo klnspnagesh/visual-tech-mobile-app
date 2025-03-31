@@ -265,16 +265,14 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'WORKORDER' && (
                 <View
                   style={{
-                    borderWidth: 1,
-
                     backgroundColor: 'white',
-                    padding: 10, // Padding on all sides
-                    borderRadius: 5,
-                    width: '96%', // Keeps width consistent
-                    minHeight: WINDOWHEIGHT * 0.35, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
-                    alignSelf: 'center', // Centers the modal
-                    justifyContent: 'center', // Evenly distributes content
+                    padding: 10,
+                    borderRadius: 8,
+                    width: '96%',
+                    minHeight: WINDOWHEIGHT * 0.35,
+                    marginVertical: isKeyboardVisible ? '12%' : '65%',
+                    alignSelf: 'center',
+                    justifyContent: 'center',
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
@@ -482,13 +480,12 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'WORKFLOW' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     backgroundColor: 'white',
                     padding: 10, // Padding on all sides
-                    borderRadius: 5,
+                    borderRadius: 8,
                     width: '96%', // Keeps width consistent
                     minHeight: WINDOWHEIGHT * 0.3, // Ensures fixed height
-                    marginVertical: isKeyboardVisible ? '12%' : '65%', // Controls vertical position
+                    marginVertical: isKeyboardVisible ? '12%' : '60%',
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
@@ -690,11 +687,10 @@ const MemoryBoardModalPreview = ({
               {preview?.type === 'EQUIPMENT' && (
                 <View
                   style={{
-                    borderWidth: 1,
                     height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
                     padding: 10,
-                    borderRadius: 5,
+                    borderRadius: 8,
                     width: '96%',
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
@@ -908,9 +904,9 @@ const MemoryBoardModalPreview = ({
                   style={{
                     height: isKeyboardVisible ? '85%' : '65%',
                     backgroundColor: 'white',
-                    borderWidth: 1,
+                    // borderWidth: 1,
                     padding: 10,
-                    borderRadius: 5,
+                    borderRadius: 8,
                     width: '96%',
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
@@ -919,7 +915,9 @@ const MemoryBoardModalPreview = ({
                   }}>
                   <View style={styles.settingstxtView}>
                     <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.headertext(fontSize)}>
+                      <Text
+                        style={styles.headertext(fontSize)}
+                        numberOfLines={1}>
                         {preview?.customer_name
                           ? preview?.customer_name
                           : preview?.name}

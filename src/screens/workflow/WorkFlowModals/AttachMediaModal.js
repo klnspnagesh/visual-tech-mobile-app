@@ -6,6 +6,7 @@ import {
   Image,
   Text,
   ScrollView,
+  Alert,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -27,6 +28,7 @@ import AttachPickerModal from './AttachPickerModal';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -108,16 +110,24 @@ const AttachMediaModal = ({
         reference_type: notesTagsTypes.work_order_step,
         uuid: '',
       };
+      const ifFileExists = await checkWorkOrderAttachmentExists(
+        inpObj.reference_id,
+        inpObj.filename,
+      );
+      if (ifFileExists) {
+        Alert.alert('File Already Exsits!');
+        return;
+      } else {
+        const res = await PostAttachMediaAsync(inpObj);
 
-      const res = await PostAttachMediaAsync(inpObj);
-
-      if (res.success) {
-        handlenoteimg(res?.data?.attachment);
-        indexNo++;
-        handleAttachMediaModal();
-        setBase64Data([]);
-        setLoading(false);
-        if (base64Data.length === indexNo) {
+        if (res.success) {
+          handlenoteimg(res?.data?.attachment);
+          indexNo++;
+          handleAttachMediaModal();
+          setBase64Data([]);
+          setLoading(false);
+          if (base64Data.length === indexNo) {
+          }
         }
       }
     });
@@ -157,7 +167,6 @@ const AttachMediaModal = ({
 
   const handleSaveNoteAndAttachment = async () => {
     await PostAttachmentMedia();
-
   };
 
   const combinedImages = [
@@ -256,7 +265,6 @@ const AttachMediaModal = ({
                     </View>
                   </View>
                 </View>
-
 
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0

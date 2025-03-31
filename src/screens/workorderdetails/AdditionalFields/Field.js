@@ -38,7 +38,7 @@ const Field = ({field}) => {
                 : WINDOWWIDTH,
           }}>
           <View style={styles.extraField(orientation)}>
-            <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
+            <Text style={styles.subTitle(fontSize)}>{field?.packcolumn}</Text>
 
             <View>
               <Text> : </Text>

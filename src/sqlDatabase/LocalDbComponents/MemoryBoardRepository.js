@@ -1,4 +1,6 @@
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {equipement_type} from '../../utils/constants';
+import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 const fetchSingeResultSet = request => {
   const refType = [
@@ -126,11 +128,12 @@ export const findByRecordeRcentViewExists = async (
   workorderId,
 ) => {
   try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ?',
-          [viewType, referenceId, referenceType, workorderId],
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ? AND sponsor_id = ?',
+          [viewType, referenceId, referenceType, workorderId, loggedInSponsor],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
@@ -153,11 +156,12 @@ export const findByCustomerRcentViewExists = async (
   referenceType,
 ) => {
   try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
-          [viewType, referenceId, referenceType],
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
+          [viewType, referenceId, referenceType, loggedInSponsor],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
@@ -180,11 +184,12 @@ export const findByEquipmentRcentViewExists = async (
   referenceType,
 ) => {
   try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
-          [viewType, referenceId, referenceType],
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND sponsor_id = ?',
+          [viewType, referenceId, referenceType, loggedInSponsor],
           (tx2, results) => {
             const count = results.rows.item(0).count;
 
