@@ -55,6 +55,7 @@ const CustSettings = ({route, navigation, data}) => {
               ?.toString()
               .toLowerCase()
               .includes(lowercaseText) || // Search by work_order_id
+              item?.interface_number?.toLowerCase().includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) || // Search by description
             item?.name?.toLowerCase().includes(lowercaseText), // Search by name
         )

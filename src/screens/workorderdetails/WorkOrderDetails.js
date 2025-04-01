@@ -360,9 +360,13 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    setServiceOrderNotes(prevNotes => {
+      const updatedNotes = prevNotes.filter(
+        note => note.note_id.toString() !== deletedNoteId,
+      );
+
+      return updatedNotes;
+    });
   };
 
   const handleClearAction = () => {
@@ -568,80 +572,78 @@ const WorkOrderDetails = ({route, navigation}) => {
     };
   }, [showWorkOrderDetailsHandle]);
 
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    if (fetchFlag) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [getFlagForSocketRender]);
 
-    React.useEffect(() => {
-      const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      if (fetchFlag) {
-        setSocketUpdate(fetchFlag, workOrderData);
-      }
-    }, [getFlagForSocketRender]);
-
-    const setSocketUpdate = React.useCallback(
-      async (fetchFlag, workOrderData) => {
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (
+        fetchFlag &&
+        Array.isArray(workOrderData) &&
+        workOrderData.length > 0
+      ) {
         if (
-          fetchFlag &&
-          Array.isArray(workOrderData) &&
-          workOrderData.length > 0
+          (workOrderData[0]?.operation === 'INSERT' ||
+            workOrderData[0]?.operation === 'UPDATE') &&
+          workOrderData[0]?.tableName === 'note'
         ) {
-          if (
-            (workOrderData[0]?.operation === 'INSERT' ||
-              workOrderData[0]?.operation === 'UPDATE') &&
-            workOrderData[0]?.tableName === 'note'
-          ) {
-            setServiceOrderNotes(prev => {
-              const workOrderWorkflowId = workOrderData[0]?.objects[0]?.reference_id;
-              const newNotes = workOrderData[0]?.objects[0];
-              const newNoteID = newNotes?.note_id;
-          
-              // If it's an INSERT operation
-              if (workOrderData[0]?.operation === 'INSERT') {
-                return prev && Array.isArray(prev)
-                  ? [...prev, newNotes]
-                  : [newNotes];
-              }
-          
-              // If it's an UPDATE operation
-              if (workOrderData[0]?.operation === 'UPDATE') {
-                return prev && Array.isArray(prev)
-                  ? prev.map(note =>
-                      note.note_id.toString() === newNoteID.toString() ? { ...note, ...newNotes } : note
-                    )
-                  : [newNotes];
-              }
-          
-              return prev;
-            });
-          }
-          else if (
-            workOrderData[0]?.operation === 'INSERT' &&
-            workOrderData[0]?.tableName === 'work_order_equipment'
-          ) {
-            if (workOrderData?.length > 1) {
-              let updatedNotes = [...workOrderList];
-
-              const newNotes = workOrderData[1]?.objects[0];
-              updatedNotes.push(newNotes);
-              setWorkOrderList(updatedNotes);
+          setServiceOrderNotes(prev => {
+            const workOrderWorkflowId =
+              workOrderData[0]?.objects[0]?.reference_id;
+            const newNotes = workOrderData[0]?.objects[0];
+            const newNoteID = newNotes?.note_id;
+            // If it's an INSERT operation
+            if (workOrderData[0]?.operation === 'INSERT') {
+              return prev && Array.isArray(prev)
+                ? [...prev, newNotes]
+                : [newNotes];
             }
-          } else {
-            getWorkOrdersDetails()
-          }
-        } else if (
-          fetchFlag &&
-          typeof workOrderData === 'object' &&
-          workOrderData.objects?.length > 0
-        ) {
-          const tableName = workOrderData?.tableName; // "work_order_workflow"
-          const operation = workOrderData?.operation;
-          const firstObject = workOrderData?.objects[0];
-          if (operation === 'DELETE' && tableName === 'note') {
-            handleDeletedNotePush(firstObject?.note_id.toString());
-          }
-        }
-      },
-      [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
-    );
+            // If it's an UPDATE operation
+            if (workOrderData[0]?.operation === 'UPDATE') {
+              return prev && Array.isArray(prev)
+                ? prev.map(note =>
+                    note.note_id.toString() === newNoteID.toString()
+                      ? {...note, ...newNotes}
+                      : note,
+                  )
+                : [newNotes];
+            }
 
+            return prev;
+          });
+        } else if (
+          workOrderData[0]?.operation === 'INSERT' &&
+          workOrderData[0]?.tableName === 'work_order_equipment'
+        ) {
+          if (workOrderData?.length > 1) {
+            let updatedNotes = [...workOrderList];
+
+            const newNotes = workOrderData[1]?.objects[0];
+            updatedNotes.push(newNotes);
+            setWorkOrderList(updatedNotes);
+          }
+        } else {
+          getWorkOrdersDetails();
+        }
+      } else if (
+        fetchFlag &&
+        typeof workOrderData === 'object' &&
+        workOrderData.objects?.length > 0
+      ) {
+        const tableName = workOrderData?.tableName; // "work_order_workflow"
+        const operation = workOrderData?.operation;
+        const firstObject = workOrderData?.objects[0];
+        if (operation === 'DELETE' && tableName === 'note') {
+          handleDeletedNotePush(firstObject?.note_id.toString());
+        }
+      }
+    },
+    [serviceOrderNotes, workOrderList, getWorkOrdersDetails],
+  );
 
   const checkAndUpdateData = useCallback(async () => {
     const showInst = EventRegister.addEventListener(
@@ -651,7 +653,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
 
     const tabFlag = await getFlagForTabRender();
-    if (!WoData || tabFlag ) {
+    if (!WoData || tabFlag) {
       if (!WoData) {
         setInitialLoading(true);
       } else {

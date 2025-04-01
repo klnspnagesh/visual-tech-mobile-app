@@ -1,4 +1,4 @@
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useEffect} from 'react';
 import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -88,6 +88,9 @@ const Notes = ({route, navigation}) => {
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
+    setNoteList(prevNotes =>
+        prevNotes.filter(note => note.note_id !== deletedNoteId),
+    );
     setNoteListforFilter(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     )
@@ -105,11 +108,15 @@ const Notes = ({route, navigation}) => {
           return note;
         }
       });
-
+      setNoteList(updatedNoteList);
       setServiceOrderNotes(updatedNoteList);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
+      setNoteList(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ])
       setServiceOrderNotes(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
@@ -236,7 +243,6 @@ const Notes = ({route, navigation}) => {
             });
           })
         : noteListforFilter;
-    console.log(searchResults,'searchResultssearchResults')
     setNoteList(searchResults);
       setSearch(text);
   };
@@ -254,6 +260,7 @@ const Notes = ({route, navigation}) => {
             }
 
             setNoteListforFilter(detailnotes);
+            setNoteList(detailnotes);
             setServiceOrderNotes(detailnotes);
           } else {
           }
@@ -288,10 +295,11 @@ const Notes = ({route, navigation}) => {
           return note;
         }
       });
-
+      setNoteList(updatedNoteList);
       setServiceOrderNotes(updatedNoteList);
       setNoteListforFilter(updatedNoteList)
     } else {
+      setNoteList(prevNotes => [targetObj, ...prevNotes])
       setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
       setNoteListforFilter(prevNotes => [targetObj, ...prevNotes])
     }
@@ -308,7 +316,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+            setNoteList(detailnotes);
             setServiceOrderNotes(detailnotes);
             setNoteListforFilter(detailnotes)
           } else {
@@ -342,6 +350,9 @@ const Notes = ({route, navigation}) => {
       getFlagForSocketRender,
     ]),
   );
+  useEffect(()=>{
+    setNoteList(serviceOrderNotes);
+  }, [serviceOrderNotes]);
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>

@@ -284,25 +284,35 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  const localdbaddWorkFlows = () => {
-    setIndicatorLoad(true);
-    db.transaction(function (tx) {
-      // Modify query to fetch results in alphabetical order based on a column
-      tx.executeSql(
-        'SELECT * FROM work_Flows ORDER BY workflow_name ASC',
-        [],
-        (_, results) => {
-          const rows = results.rows;
-          const data = [];
-          for (let i = 0; i < rows.length; i++) {
-            data.push(rows.item(i));
-          }
-          setspecificWorkFlow(data);
-          setFilteredWorkflows(data);
-        },
-      );
-    });
-    setIndicatorLoad(false);
+  const localdbaddWorkFlows = async () => {
+    try {
+      setIndicatorLoad(true);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      db.transaction(function (tx) {
+        tx.executeSql(
+          'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name ASC',
+          [loggedInSponsor],
+          (_, results) => {
+            const rows = results.rows;
+            const data = [];
+
+            for (let i = 0; i < rows.length; i++) {
+              data.push(rows.item(i));
+            }
+            setspecificWorkFlow(data);
+            setFilteredWorkflows(data);
+          },
+          (tx, error) => {
+            console.error('Error while fetching workflows:', error);
+            return false;
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction failed:', error);
+    } finally {
+      setIndicatorLoad(false);
+    }
   };
 
   const DeleteWorkFlows = React.useCallback(async () => {
@@ -1539,15 +1549,16 @@ const styles = StyleSheet.create({
   workflowsearch: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 34,
+    height: 40,
     borderRadius: 5,
     borderWidth: 1,
-    borderBottomWidth: 3,
+    borderBottomWidth: 4,
     borderColor: Colors.gray4,
     width: '98%',
+    alignItems: 'center',
   },
   searchIcon: {
-    marginTop: 3,
+    marginTop: -3,
     color: Colors.black3,
   },
 });

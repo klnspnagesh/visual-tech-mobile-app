@@ -150,8 +150,27 @@ const EquipmentLibrary = ({route, navigation}) => {
         (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];
+        
             for (let i = 0; i < results.rows.length; i++) {
-              woEqptAttachments.push(results.rows.item(i));
+              let rowItem = results.rows.item(i);
+              woEqptAttachments.push({
+              attachment_name: rowItem?.file_name,
+              attachment_type: rowItem?.file_type,
+              company_id: rowItem?.sponsor_id,
+              customer_id: rowItem?.reference_id,
+              equipment_id: rowItem?.equipment_id,
+              file_type: rowItem?.file_type,
+              id: rowItem?.id,
+              reference_type: rowItem?.reference_type,
+              reference_id: rowItem?.reference_id,
+              technician_id: rowItem?.technician_id,
+              file_path: rowItem?.path_url,
+              original_file_path: rowItem?.original_path_url,
+              workorder_id: rowItem?.work_order_id,
+              workorder_step_id: rowItem?.workorder_step_id,
+              workorder_workflow_id: rowItem?.workorder_workflow_id,
+            })
+              // woEqptAttachments.push(results.rows.item(i));
             }
 
             seteqptWoAttachments(woEqptAttachments);
@@ -246,9 +265,11 @@ const EquipmentLibrary = ({route, navigation}) => {
                                 <Image
                                   key={data.id}
                                   source={{
-                                    uri: data?.thumbnail?.includes('base64')
-                                      ? data?.thumbnail
-                                      : `data:${data?.file_type};base64,${data?.thumbnail}`,
+                                    uri: data?.file_path?.includes(
+                                      'storage',
+                                    )
+                                      ? `file://${data?.file_path}`
+                                      : data?.file_path,
                                   }}
                                   style={[
                                     Workorderstyles.mediaImageStyle(iconSize), // Remove the extra comma here

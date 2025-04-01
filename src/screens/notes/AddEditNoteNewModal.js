@@ -8,7 +8,6 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
-  Text,
 } from 'react-native';
 import {
   EMP_NAME,
@@ -16,7 +15,6 @@ import {
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
-import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
   FontsFamily,
@@ -27,7 +25,6 @@ import {
   FontsValues,
   increaseFontSize,
   increaseIconSize,
-  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -47,7 +44,7 @@ import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import CustomButton from '../../components/atoms/CustomButton';
-import NoteSaveLoader from './NoteSaveLoader';
+
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddEditNoteNewModal = ({
@@ -79,7 +76,7 @@ const AddEditNoteNewModal = ({
   const {fontSize, iconSize} = useFontSize();
   const [noteLoading, setNoteLoading] = React.useState(false);
   const [discription, setDiscription] = React.useState(item?.note);
-  const [title, setTitle] = React.useState('nagesh');
+  const [title, setTitle] = React.useState('');
   const [noteId, setNoteId] = React.useState(0);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
@@ -137,8 +134,7 @@ const AddEditNoteNewModal = ({
           const response = await addWorkFlowNotesAsync(
             noteId,
             isCustomerNotes === true ? custNo : sono,
-
-            sono ? sono : 0,
+            sono || 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,
@@ -153,7 +149,7 @@ const AddEditNoteNewModal = ({
             isConnected,
             noteId,
             item,
-            noteIdForUrl ? noteIdForUrl : item?.reference_id,
+            noteIdForUrl || item?.reference_id,
           );
 
           const {data} = response;
@@ -342,7 +338,7 @@ const AddEditNoteNewModal = ({
         const res = await addWorkFlowNotesAsync(
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono ? sono : 0,
+          sono || 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order_step,
@@ -368,7 +364,7 @@ const AddEditNoteNewModal = ({
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono ? sono : 0,
+          sono || 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order_step,
@@ -431,7 +427,7 @@ const AddEditNoteNewModal = ({
         const res = await addWorkFlowNotesAsync(
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono ? sono : 0,
+          sono || 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order_step,
@@ -456,7 +452,7 @@ const AddEditNoteNewModal = ({
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
-          sono ? sono : 0,
+          sono || 0,
           isCustomerNotes === true
             ? notesTagsTypes.customer
             : notesTagsTypes.work_order_step,
@@ -648,7 +644,7 @@ const AddEditNoteNewModal = ({
                     }}
                   />
                 )}
-                {/* 
+                {/*
                 <TouchableOpacity
                   style={styles.secondbtn}
                   onPress={
