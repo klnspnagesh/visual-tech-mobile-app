@@ -3803,8 +3803,14 @@ const WorkFlowSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
+                        let filteredText = Inpttext;
+
+                        if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Text Input') {
+                          filteredText = Inpttext.replace(/[0-9]/g, '');
+                        }
+
                         handleTextChange(
-                          Inpttext,
+                          filteredText,
                           item,
                           getShorterForm(
                             item?.numeric_type,
@@ -3819,7 +3825,12 @@ const WorkFlowSteps = ({
                           ? item?.content_note
                           : ''
                       }
-                      keyboardType="numeric"
+                      keyboardType={
+                        item?.numeric_type === 'General Fields' &&
+                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                          ? 'default'
+                          : 'numeric'
+                      }
                       placeholder={'Enter value'}
                       placeholderTextColor="#CCCCCC"
                       // onBlur={() => debouncedAddInputFunction(item, text, '')}
@@ -5818,7 +5829,7 @@ const WorkFlowSteps = ({
         handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        // reference_id={item?.workorder_step_id}
+        reference_id={item?.workorder_step_id}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

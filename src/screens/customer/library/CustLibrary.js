@@ -79,13 +79,15 @@ const CustLibrary = ({route, navigation, data}) => {
               let rowItem = results.rows.item(i);
 
               custAttachments.push({
-                attachment_name: rowItem.filename,
+                attachment_name: rowItem.file_name,
                 attachment_type: rowItem.file_type,
                 company_id: rowItem.sponsor_id,
                 customer_id: rowItem.reference_id,
                 equipment_id: rowItem.equipment_id,
                 file_type: rowItem.file_type,
                 id: rowItem.id,
+                reference_type: rowItem.reference_type,
+                reference_id: rowItem.reference_id,
                 technician_id: rowItem.technician_id,
                 file_path: rowItem.path_url,
                 original_file_path: rowItem.original_path_url,
