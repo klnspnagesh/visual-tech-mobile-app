@@ -101,6 +101,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedNoteId,
     jobStatus,
     interfacenumber,
+    woObject,
   } = route?.params;
 
   console.log(route,"wodedetailsnbxvbsc999")
@@ -773,27 +774,48 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
     setWorkOrderList(temp_list);
   };
- 
-    useEffect(() => {
-      if (workorderDetailsPosition?.length === 0) return;
-    
+
+  useEffect(()=>{
+  let timeout
+  if (workorderDetailsPosition?.length === 0) return;
+  if(isFocused){
+    timeout = setTimeout(() => {
       workorderDetailsPosition.forEach((item, index) => {
         setTimeout(() => {
-          if(item?.work_order_id === Number(sono)){
+          const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+          const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+          if(parsedWorkOrderId === parsedSono){
             scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
           }
         }, 100);
       });
-    }, [initialLoading, sono, workorderDetailsPosition,interfacenumber]);
-  
-  
+    }, 500);
+  }
+  return () => clearTimeout(timeout);
+  },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
+
+    // useEffect(() => {
+    //   if (workorderDetailsPosition?.length === 0) return;
+
+    //   workorderDetailsPosition.forEach((item, index) => {
+    //     setTimeout(() => {
+    //       if(item?.work_order_id === /^\d+$/.test(sono) ? Number(sono) : sono){
+    //         scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
+    //       }
+    //     }, 100);
+    //   });
+    // }, [initialLoading, sono, workorderDetailsPosition,interfacenumber]);
+
+    console.log(route,"xrdtyughcfyghvtfyg0987654")
+    console.log(woObject,'xrdtyughcfyghvtfyg0987654')
+
     const handleScroll = useCallback((position) => {
       setWorkorderDetailsPosition((prev) => {
-        const workOrderID = Number(sono);
-    
+        const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
+
         // Remove any previous instance of the workOrderID
         const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
-    
+
         // Add the new entry with the updated step_id
         return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
       });

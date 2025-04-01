@@ -130,8 +130,6 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
   areAllCompeted,
   updateSoftCheck,
-  scrollToItem,
-  inputRefs,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -2109,33 +2107,13 @@ const WorkFlowSteps = ({
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-
-  const handleSelectedSteps = (stepID, sono) => {
-    console.log(stepID, "stepID999t");
-    console.log(sono, "sono999t");
-  
-    setSelectedList((prev) => {
-      const workOrderID = Number(sono);
-  
-      // Remove any previous instance of the workOrderID
-      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
-  
-      // Add the new entry with the updated step_id
-      return [...filteredList, { workOrder_id: workOrderID, step_id: stepID }];
-    });
-  };
   
   console.log(item,"stepsseriescheck999t")
   console.log('item999tttt',selectedList );
   console.log('item999tttt',setSelectedList );
   return (
     <TouchableWithoutFeedback
-      onPress={() => {
-        // scrollToItem(item?.workorder_step_id);
-        // setLastItemId(item?.workorder_step_id);
-        handleSelectedSteps(item?.workorder_step_id,sono);
-      }}
-      key={item.workorder_step_id}
+     key={item.workorder_step_id}
       pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
       <View key={item.workorder_step_id}>
         {ContentTypes.CONTENT_TYPE === item.type ? (
@@ -3823,10 +3801,6 @@ const WorkFlowSteps = ({
                       style={WorkFlowStyles.txtInptStyle3(
                         item?.numeric_type === 'Text Field',
                       )}
-                       onFocus={() => {
-                        //  scrollToItem(item?.workorder_step_id);
-                        handleSelectedSteps(item?.workorder_step_id,sono);
-                       }}
                       editable={true}
                       onChangeText={Inpttext => {
                         handleTextChange(
@@ -3838,8 +3812,6 @@ const WorkFlowSteps = ({
                           ),
                         );
                         debouncedAddInputFunction(item, Inpttext, '');
-                        // setLastItemId(item?.workorder_step_id);
-                        handleSelectedSteps(item?.workorder_step_id,sono);
                       }}
                       value={
                         item?.content_note !==
@@ -3850,7 +3822,6 @@ const WorkFlowSteps = ({
                       keyboardType="numeric"
                       placeholder={'Enter value'}
                       placeholderTextColor="#CCCCCC"
-                      ref={(ref) => (inputRefs.current[item?.workorder_step_id] = ref)}
                       // onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>

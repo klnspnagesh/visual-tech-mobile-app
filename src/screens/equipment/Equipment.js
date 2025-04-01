@@ -234,12 +234,14 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       });
     }, [loading]);
 
+    console.log(cusEquipmentPosition, 'cusEquipmentPosition999t');
+
 
     const handleScroll = useCallback((position) => {
       setCustomerEquipmentPosition((prev) => {
     
         // Remove any previous instance of the workOrderID
-        const filteredList = prev.filter((item) => item.custId !== custId);
+        const filteredList = prev.filter((item) => item.cust_id !== custId);
     
         // Add the new entry with the updated step_id
         return [...filteredList, { cust_id: custId, EquipmentlastScrollPosition: position }];

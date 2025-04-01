@@ -1358,10 +1358,12 @@ const WorkFlow = ({
   
   useEffect(() => {
     if (lastItemId.length === 0) return;
-  
+
     lastItemId.forEach((item, index) => {
       setTimeout(() => {
-        if(item?.workOrder_id === Number(sono)){
+        const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+        const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
+        if(parsedWorkOrderId === parsedSono) {
           scrollRef.current?.scrollTo({ y: item?.lastScrollPosition, animated: false });
         }
       }, 100);
@@ -1371,7 +1373,7 @@ const WorkFlow = ({
 
   const handleScroll = useCallback((position) => {
     setLastItemId((prev) => {
-      const workOrderID = Number(sono);
+      const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
   
       // Remove any previous instance of the workOrderID
       const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
@@ -1379,7 +1381,7 @@ const WorkFlow = ({
       // Add the new entry with the updated step_id
       return [...filteredList, { workOrder_id: workOrderID, lastScrollPosition: position }];
     });
-  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]); 
+  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
   
   
 console.log(lastItemId, 'lastItemId999t')
@@ -1699,7 +1701,6 @@ console.log(lastItemId, 'lastItemId999t')
                                     updateSoftCheck={value =>
                                       updateSoftCheck(index, value)
                                     }
-                                    inputRefs={inputRefs}
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}

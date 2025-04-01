@@ -1510,18 +1510,18 @@ const ChildrenSerisSteps = ({
   };
 
   const handleSelectedSteps = (stepID, sono) => {
-    console.log(stepID, "stepID999t");
-    console.log(sono, "sono999t");
+    // console.log(stepID, "stepID999t");
+    // console.log(sono, "sono999t");
   
-    setSelectedList((prev) => {
-      const workOrderID = Number(sono);
+    // setSelectedList((prev) => {
+    //   const workOrderID = Number(sono);
   
-      // Remove any previous instance of the workOrderID
-      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+    //   // Remove any previous instance of the workOrderID
+    //   const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
   
-      // Add the new entry with the updated step_id
-      return [...filteredList, { workOrder_id: workOrderID, step_id: stepID }];
-    });
+    //   // Add the new entry with the updated step_id
+    //   return [...filteredList, { workOrder_id: workOrderID, step_id: stepID }];
+    // });
   };
 
   return (
