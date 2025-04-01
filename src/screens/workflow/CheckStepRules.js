@@ -7,7 +7,9 @@ export const checkStepRules = ({
   replaceWorkflowStep,
   it,
   autoCheck,
+  isConnected,
 }) => {
+  console.log(item, flag, replaceWorkflowStep, it, autoCheck, 'neausdasg');
   // Helper function to recursively check children
   const areChildrenValid = children => {
     const childrenStepCheck = children.every(
@@ -26,10 +28,8 @@ export const checkStepRules = ({
     item.step_required &&
     (item.note_required === 1
       ? item.notes.workorder_workflow_step_notes.length > 0
-      : item.notes.workorder_workflow_step_notes.length > 0) &&
-    (item.image_required === 1
-      ? item.attachment_list.length > 0
-      : item.attachment_list.length > 0) &&
+      : true) &&
+    (item.image_required === 1 ? item.attachment_list.length > 0 : true) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== null) ||
       (item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
@@ -65,17 +65,14 @@ export const checkStepRules = ({
     }
 
     return true;
-
   } else if (!item?.step_required && item?.step_complete === 1) {
     return true;
   } else if (
     !item.step_required &&
     (item?.note_required === 1
-      ? item?.notes.workorder_workflow_step_notes?.length > 0
-      : item?.notes.workorder_workflow_step_notes?.length > 0) &&
-    (item.image_required === 1
-      ? item.attachment_list.length > 0
-      : item.attachment_list.length > 0) &&
+      ? item?.notes?.workorder_workflow_step_notes?.length > 0
+      : true) &&
+    (item?.image_required === 1 ? item.attachment_list.length > 0 : true) &&
     (item.type === ContentTypes.NUMERIC ||
       item.type === ContentTypes.CREATEEQUIPMENT ||
       item.type === ContentTypes.CONTENT_TYPE ||
@@ -105,11 +102,10 @@ export const checkStepRules = ({
   return false;
 };
 
-
-export const checkChildrenStepRules = (item) =>{
+export const checkChildrenStepRules = item => {
   const incompleteChildren = item?.children?.filter(
     child => child.step_complete !== 1,
   );
 
-return incompleteChildren
-}
+  return incompleteChildren;
+};

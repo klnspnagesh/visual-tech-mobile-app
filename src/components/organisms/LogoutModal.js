@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
-  ChangePswdModal,
   FlexProps,
   FontsFamily,
   FontsValues,
@@ -21,8 +20,7 @@ import {
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
+import {SubNavigation, LogoutNavigation} from '../../navigation/SubNavigation';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
@@ -30,8 +28,14 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {ENTERPASSCODE} from '../../utils/constants';
+import {
+  ENTERPASSCODE,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const {fontSize} = useFontSize();
@@ -43,11 +47,9 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     usePasswordLogin,
     handleShowResetPin,
   } = state;
-
+  const orientation = HandleModeChange();
   const logoutFun = async () => {
     try {
-
-      // Remove async storage data
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
@@ -63,11 +65,10 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
       } else {
         db.transaction(tx => {
           dropqueries.forEach(query => {
-            tx.executeSql(query, [], (_, resultSet) => {});
+            tx.executeSql(query, [], (_, _resultSet) => {});
           });
         });
 
-        // Ensure navigation happens after cleanup
         setTimeout(() => {
           LogoutNavigation({
             to: Strings.AUTHPAGE,
@@ -77,15 +78,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           handleCloseLogoutModal();
         }, 500);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const closeModalAndNavigateBack = () => {
-    handlePswdModal(); // Close the current modal
+    handlePswdModal();
 
     if (when === Strings.FORGETPASSWORD) {
-      navigation.goBack(); // Navigate back if 'FORGET_PASSWORD'
+      navigation.goBack();
     }
   };
 
@@ -100,8 +100,8 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View>
                   <CustomText
                     txtStyle={styles.headertextLogout(fontSize)}
@@ -178,12 +178,16 @@ const styles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   }),
 
-  pswdmodalView: {
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
-    height: '17%',
-    width: ChangePswdModal.WIDTH,
+    // height: '17%',
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 18) / 100
+        : (WINDOWWIDTH * 35) / 100,
+    width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 15,
-  },
+  }),
   viewTxt: {
     padding: paddingValues.PADDING_10,
   },

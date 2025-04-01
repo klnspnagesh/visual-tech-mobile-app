@@ -951,7 +951,7 @@ const MemoryBoardModalPreview = ({
                         letterSpacing: LettersSpacing.NORMAL,
                         color: Colors.Icon_black,
                       }}>
-                      Address # : {preview?.address}
+                      Address : {preview?.address}
                     </Text>
                   </View>
 

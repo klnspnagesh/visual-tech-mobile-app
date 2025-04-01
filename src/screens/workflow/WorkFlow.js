@@ -832,32 +832,32 @@ const WorkFlow = ({
   const handleWorkflowSocket = async workflowData => {
     try {
       let updatedWorkflows = [...workflows];
-  
+
       for (const workflowBatch of workflowData) {
         const workflowRecords = workflowBatch.filter(
           record => record.tableName === 'work_order_workflow',
         );
-  
+
         for (const record of workflowRecords) {
           const workflowId = record?.objects[0]?.work_order_workflow_id;
-  
+
           const isWorkflowAlreadyExists = workflows.some(
             workflow => workflow.work_order_workflow_id === workflowId,
           );
-  
+
           if (isWorkflowAlreadyExists) {
             continue;
           }
-  
+
           const addedWorkflow = await woFlowResponse(sono, workflowId);
           if (addedWorkflow?.length > 0) {
             updatedWorkflows.push(addedWorkflow[0]);
           }
         }
       }
-  
+
       updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
-  
+
       setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
@@ -867,7 +867,6 @@ const WorkFlow = ({
   const sortWorkflowsAsync = async workflows => {
     return workflows.sort((a, b) => a.line_number - b.line_number);
   };
-  
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -1128,6 +1127,7 @@ const WorkFlow = ({
   };
 
   const areAllCompeted = (workflow, index) => {
+    console.log(workflow, index, 'line5454');
     if (softRefersh) {
       const softCheckValue =
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
