@@ -225,54 +225,7 @@ const EquipmentCard = ({
   React.useEffect(() => {
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
-//   const deleteEquipmentByIdLocal = EquipmentId => {
-//     return new Promise((resolve, reject) => {
-//       db.transaction(tx => {
-//         tx.executeSql(
-//           'DELETE FROM work_order_equipment WHERE equipment_id = ?',
-//           [EquipmentId],
-//           (tx, results) => {
-//             if (results.rowsAffected > 0) {
-//               resolve({success: true});
-//             } else {
-//               resolve({success: false, message: 'Equipment not found'});
-//             }
-//           },
-//           (tx, error) => {
-//             reject({success: false, error: error.message});
-//           },
-//         );
-//       });
-//     });
-//   };
-//   const deleteWorkflowEquipmentByIdLocal = work_order_workflow_id => {
-//     Alert.alert(work_order_workflow_id)
-//     return new Promise((resolve, reject) => {
-//       try{
-//         db.transaction(tx => {
-//           tx.executeSql(
-//             `UPDATE work_order_workflow 
-//                  SET equipment_id = ?
-//                  WHERE work_order_workflow_id = ?`,
-//             [0,work_order_workflow_id],
-//             (tx, results) => {console.log(results,'resultsresults')
-//               if (results.rowsAffected > 0) {
-//                 resolve({success: true});
-//               } else {
-//                 resolve({success: false, message: 'Equipment not found'});
-//               }
-//             },
-//             (tx, error) => {console.log(error.message,'resultsresults')
-//               reject({success: false, error: error.message});
-//             },
-//           );
-//         });
-//       }catch(error){
-// console.log(error,'errorerror')
-//       }
 
-//     });
-//   };
 const deleteEquipmentByIdLocal = EquipmentId => { 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -287,7 +240,6 @@ const deleteEquipmentByIdLocal = EquipmentId => {
             (tx, selectResults) => {
               if (selectResults.rows.length > 0) {
                 const workOrderWorkflowId = selectResults.rows.item(0).work_order_workflow_id;
-                console.log(workOrderWorkflowId, 'workOrderWorkflowId');
 
                  tx.executeSql(
                   `UPDATE work_order_workflow 
@@ -431,7 +383,7 @@ const {saveFlagForTabRender} = useTabData();
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.equipment_type} / {eqItem?.manufacturer_code}
+                {eqItem?.equipment_type}{'  '}{eqItem?.manufacturer_code}
               </Text>
             </View>
             <View
@@ -485,9 +437,9 @@ const {saveFlagForTabRender} = useTabData();
           </View>
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={EquipmentStyles.modelView}>
-              <Text style={EquipmentStyles.modelText(fontSize)}>
+              {/* <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :
-              </Text>
+              </Text> */}
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.modelTextVal(fontSize)}>
@@ -495,9 +447,9 @@ const {saveFlagForTabRender} = useTabData();
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
-              <Text style={EquipmentStyles.serNoText(fontSize)}>
+              {/* <Text style={EquipmentStyles.serNoText(fontSize)}>
                 Serial No # :
-              </Text>
+              </Text> */}
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.serNoValText(fontSize)}>

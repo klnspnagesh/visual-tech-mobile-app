@@ -536,7 +536,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           <FlatList
-            data={custAdditionalFields}
+            data={custAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
             keyExtractor={item => item?.field_id}
             renderItem={renderItemFun}
           />

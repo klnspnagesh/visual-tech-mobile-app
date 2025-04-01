@@ -738,8 +738,8 @@ export const transactionTypePriority = {
   Delete: 3,
 };
 export const imagequality = {
-  CompressQuality: 0.2,
-  OriginalCompressQuality: 0.4,
+  CompressQuality: 0.3,
+  OriginalCompressQuality: 0.5,
 };
 
 export const workorderErrorModal = {

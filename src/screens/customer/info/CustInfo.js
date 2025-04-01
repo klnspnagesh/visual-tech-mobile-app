@@ -437,7 +437,7 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   return (
-    <ScrollView style={WoDetailsStyles.mainView}>
+    <ScrollView style={WoDetailsStyles.mainView} keyboardShouldPersistTaps="always">
       <View>
         {loading ? (
           <View>

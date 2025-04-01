@@ -659,13 +659,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   customer_id: custDetails.customer_id,
                   telephone: workOrderDetails.telephone,
                   address:
-                    custDetails.address +
-                    ', ' +
-                    custDetails.city +
-                    ', ' +
-                    custDetails?.state +
-                    ', ' +
-                    custDetails?.zip_code,
+                  [custDetails?.address, custDetails?.city, custDetails?.state, custDetails?.zip_code]
+                  .filter(Boolean)
+                  .join(', '),
                   reason:
                     workOrderDetails.reason === null
                       ? ''
@@ -763,13 +759,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setWorkOrderData(prev => ({
       ...prev,
       address:
-      item?.address +
-      ', ' +
-      item?.city +
-      ', ' +
-      item?.state +
-      ', ' +
-      item?.zip_code,
+        [item?.address, item?.city, item?.state, item?.zip_code]
+          .filter(Boolean)
+          .join(', '),
     contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
     }));
     setCustomerId(item.customer_id);
@@ -2144,7 +2136,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
-                        {getAddFields?.map((item, index) => (
+                        {getAddFields.sort((a, b) => a.field_id - b.field_id)?.map((item, index) => (
                           <View
                             ref={ref => {
                               fieldRefs.current[item.packcolumn] = ref;

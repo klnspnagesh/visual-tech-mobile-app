@@ -777,6 +777,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
+      keyboardShouldPersistTaps="always"
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
@@ -893,160 +894,127 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}></View>
-
-              <View style={WoDetailsStyles.detailsMainView}>
-                {WoData?.WorkOrderDetails?.Customer?.name && (
-                  <View style={WoDetailsStyles.servicedateView}>
-                    <View
-                      style={{
-                        width: (WINDOWWIDTH * 70) / 100,
-                      }}>
-                      <Text
-                        numberOfLines={1}
-                        style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {WoData && WoData.WorkOrderDetails
-                          ? WoData?.WorkOrderDetails?.Customer?.name
-                          : ''}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                <View>
-                  <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {woDetails?.work_order_type}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              <View style={WoDetailsStyles.detailsMainView}>
-                <View>
-                  {WoData?.WorkOrderDetails?.Customer?.email && (
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {WoData && WoData.WorkOrderDetails
-                          ? WoData?.WorkOrderDetails?.Customer?.email
-                          : ''}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-
-                <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {/* {convertUtcToLocalDate(woScheduledDate?.scheduled)} */}
-                    {woScheduledDate?.scheduled}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={WoDetailsStyles.detailsMainView}>
-                <View style={WoDetailsStyles.servicetagView}>
-                  <View>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                        ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
-                            /(\d{3})(\d{3})(\d{4})/,
-                            (_, areaCode, prefix, lineNumber) =>
-                              `${areaCode}-${prefix}-${lineNumber}`,
-                          )}`
-                        : ''}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      marginLeft: -72,
-                    }}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {/* {moment
-                        .utc(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                        .local()
-                        .format('h:mm A')
-                        .replace(':00', '')} */}
-
-                      {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                        .local()
-                        .format('h:mm A')
-                        .replace(':00', '')}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              <View
-                style={{
-                  flex: 1,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  width: '100%',
-                }}>
-                <View style={{width: '80%'}}>
-                  {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
-                    <View
-                      style={{
-                        paddingHorizontal: 10,
-                      }}>
+                <View style={WoDetailsStyles.detailsMainView}>
+                  <View style={{ flex: 1, alignItems: 'flex-start' }}>
+                    {WoData?.WorkOrderDetails?.Customer?.name && (
+                      <View style={WoDetailsStyles.servicedateView}>
+                        <View
+                          style={{
+                            width: (WINDOWWIDTH * 70) / 100,
+                          }}>
+                          <Text
+                            numberOfLines={1}
+                            style={WoDetailsStyles.servicetypeText(fontSize)}>
+                            {WoData && WoData.WorkOrderDetails
+                              ? WoData?.WorkOrderDetails?.Customer?.name
+                              : ''}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                    {WoData?.WorkOrderDetails?.Customer?.email && (
+                      <View style={WoDetailsStyles.servicedateView}>
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {WoData && WoData.WorkOrderDetails
+                            ? WoData?.WorkOrderDetails?.Customer?.email
+                            : ''}
+                        </Text>
+                      </View>
+                    )}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.street_1 &&
                       <View>
-                        <Text
-                          style={WoDetailsStyles.servicetypeTextstreet(
-                            fontSize,
-                          )}
-                          numberOfLines={1}>
-                          {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                            ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
+                              /(\d{3})(\d{3})(\d{4})/,
+                              (_, areaCode, prefix, lineNumber) =>
+                                `${areaCode}-${prefix}-${lineNumber}`,
+                            )}`
+                            : ''}
+                        </Text>
+                      </View>
+                    }
+
+                    {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
+                      <View
+                        style={{ width: '150%' }}
+                      >
+                        <View>
+                          <View>
+                            <Text
+                              style={WoDetailsStyles.servicetypeTextstreet(
+                                fontSize,
+                              )}
+                              numberOfLines={1}
+                            >
+                              {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    )}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                      <View >
+                        <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                          {WoData?.WorkOrderDetails?.Customer?.address?.city}
+                        </Text>
+                      </View>
+                    )}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                      <View>
+                        <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                          {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
+                        </Text>
+                      </View>
+                    )}
+                    {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                      <View style={{marginLeft:4}}>
+                        <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                          {WoData?.WorkOrderDetails?.Customer?.address?.zip}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                    <View>
+                      <View style={WoDetailsStyles.servicedateView}>
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {woDetails?.work_order_type}
                         </Text>
                       </View>
                     </View>
-                  )}
-                </View>
-                <View style={{marginRight: 10}}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setColorModalVisible(true);
-                      setServiceId(sono);
-                    }}>
-                    <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text
-                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                        Tag
+                    <View style={WoDetailsStyles.servicedateView}>
+                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {woScheduledDate?.scheduled}
                       </Text>
-                      <Image
-                        source={require('../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
-                      />
                     </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                  <View style={{paddingHorizontal: 10}}>
-                    <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city}
-                    </Text>
+                    <View>
+                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                          .local()
+                          .format('h:mm A')
+                          .replace(':00', '')}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setColorModalVisible(true);
+                        setServiceId(sono);
+                      }}>
+                      <View style={WoDetailsStyles.DetailsRighttagView}>
+                        <Text
+                          style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                          Tag
+                        </Text>
+                        <Image
+                          source={require('../../assets/Images/addround.png')}
+                          style={WoDetailsStyles.DetailsAddImage(iconSize)}
+                        />
+                      </View>
+                    </TouchableOpacity>
                   </View>
-                )}
-              </View>
-
-              <View>
-                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                  <View style={{paddingHorizontal: 10}}>
-                    <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
-                    </Text>
-                  </View>
-                )}
-              </View>
-              {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                <View style={{paddingHorizontal: 13}}>
-                  <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.zip}
-                  </Text>
                 </View>
-              )}
-
+             
               <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
                 horizontal={false}
