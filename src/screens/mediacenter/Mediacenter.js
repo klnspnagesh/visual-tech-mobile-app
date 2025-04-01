@@ -113,10 +113,11 @@ const Mediacenter = ({route, navigation}) => {
 
   const getMemoryInfo = React.useCallback(async () => {
     const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM recent_view where technician_code = ?',
-        [techId],
+        'SELECT * FROM recent_view where technician_code = ? AND sponsor_id = ?',
+        [techId, loggedInSponsor],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];

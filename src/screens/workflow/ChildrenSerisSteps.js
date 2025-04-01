@@ -2811,8 +2811,13 @@ const ChildrenSerisSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
+                        let filteredText = Inpttext;
+
+                        if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Text Input') {
+                          filteredText = Inpttext.replace(/[0-9]/g, '');
+                        }
                         handleTextChange(
-                          Inpttext,
+                          filteredText,
                           item,
                           getShorterForm(
                             item?.numeric_type,
@@ -2825,7 +2830,12 @@ const ChildrenSerisSteps = ({
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
-                      keyboardType="numeric"
+                      keyboardType={
+                        item?.numeric_type === 'General Fields' &&
+                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                          ? 'default'
+                          : 'numeric'
+                      }
                       placeholderTextColor="#CCCCCC"
                       onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
@@ -4879,6 +4889,7 @@ const ChildrenSerisSteps = ({
         reference_id={item?.workorder_step_id}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={item?.workorder_step_id}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

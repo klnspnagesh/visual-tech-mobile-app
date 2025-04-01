@@ -477,6 +477,10 @@ const EquipementUI = ({
                 item?.field_id,
                 fontSize,
               )}
+              multiline={true}
+              paddingVertical={6}
+               textAlign="left" 
+              textAlignVertical="top"
               placeholder={
                 item.control_type === 'numeric'
                   ? 'Enter Numeric Value'
@@ -511,9 +515,9 @@ const EquipementUI = ({
               <View
                 style={{
                   flexDirection: 'row',
-                  height: 36,
+                  height: 'auto',
                   marginTop: 5,
-                  width: (WINDOWWIDTH * 95) / 100,
+                  width: (WINDOWWIDTH * 93) / 100,
                 }}>
                 <Icon name="calendar" size={18} color="gray" />
                 <Text
@@ -1233,7 +1237,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 36,
+    height: 'auto',  // Allow dynamic height
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -1242,7 +1246,10 @@ const styles = StyleSheet.create({
     borderColor: emptyRequiredFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
+    minHeight: 34,
+    flexWrap: 'wrap',
   }),
+
   dropdown: (highlightedFields, field) => ({
     height: 40,
     borderRadius: 7,

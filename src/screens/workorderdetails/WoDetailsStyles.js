@@ -586,8 +586,9 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   NotesDisplayMainView: {
-    marginTop: 5,
-    paddingHorizontal: 5,
+     marginTop: 5,
+     paddingHorizontal: 10,
+
   },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

@@ -560,6 +560,7 @@ const EquipDynamicHeader = ({
         reference_id={Math.trunc(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_id={route?.params?.equipmentId}
       />
 
       {cameraModalVisible && (

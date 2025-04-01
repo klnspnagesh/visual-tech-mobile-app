@@ -258,7 +258,7 @@ const WoStatusUpdateModal2 = ({
                                 Change Status
                               </Text>
                               <Image
-                                source={require('../../../assets/Images/update.png')}
+                                source={require('../../../assets/Images/newStatus.png')}
                                 style={{
                                   height: 15,
                                   width: 15,

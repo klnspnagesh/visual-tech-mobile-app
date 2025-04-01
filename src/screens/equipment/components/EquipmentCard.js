@@ -26,6 +26,7 @@ import { WoListImageModal } from '../../workorder/modals/wolistimagemodal/WoList
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 
 const EquipmentCard = ({
   item,
@@ -199,11 +200,13 @@ const EquipmentCard = ({
                     return {
                       file_path: row.path_url,
                       original_file_path: row.original_path_url,
-                      attachment_name: row.filename,
+                      attachment_name: row.file_name,
                       file_type: row.file_type,
                       thumbnail: `data:${row.file_type};base64,${content_type_compressed}`,
                       thumbnail_original: `data:${row.file_type};base64,${content_type_original}`,
                       attachment_id: row.id,
+                      reference_type: row.reference_type,
+                      reference_id: row.reference_id,
                     };
                   })
                 );
@@ -222,47 +225,101 @@ const EquipmentCard = ({
   React.useEffect(() => {
     getWoEquipmentAttachments();
   }, [getWoEquipmentAttachments]);
-  const deleteEquipmentByIdLocal = EquipmentId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM work_order_equipment WHERE equipment_id = ?',
-          [EquipmentId],
-          (tx, results) => {
-            if (results.rowsAffected > 0) {
-              resolve({success: true});
-            } else {
-              resolve({success: false, message: 'Equipment not found'});
-            }
-          },
-          (tx, error) => {
-            reject({success: false, error: error.message});
-          },
-        );
-      });
-    });
-  };
-  const deleteWorkflowEquipmentByIdLocal = EquipmentId => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM equipment WHERE equipment_id = ?',
-          [EquipmentId],
-          (tx, results) => {
-            if (results.rowsAffected > 0) {
-              resolve({success: true});
-            } else {
-              resolve({success: false, message: 'Equipment not found'});
-            }
-          },
-          (tx, error) => {
-            reject({success: false, error: error.message});
-          },
-        );
-      });
-    });
-  };
+//   const deleteEquipmentByIdLocal = EquipmentId => {
+//     return new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           'DELETE FROM work_order_equipment WHERE equipment_id = ?',
+//           [EquipmentId],
+//           (tx, results) => {
+//             if (results.rowsAffected > 0) {
+//               resolve({success: true});
+//             } else {
+//               resolve({success: false, message: 'Equipment not found'});
+//             }
+//           },
+//           (tx, error) => {
+//             reject({success: false, error: error.message});
+//           },
+//         );
+//       });
+//     });
+//   };
+//   const deleteWorkflowEquipmentByIdLocal = work_order_workflow_id => {
+//     Alert.alert(work_order_workflow_id)
+//     return new Promise((resolve, reject) => {
+//       try{
+//         db.transaction(tx => {
+//           tx.executeSql(
+//             `UPDATE work_order_workflow 
+//                  SET equipment_id = ?
+//                  WHERE work_order_workflow_id = ?`,
+//             [0,work_order_workflow_id],
+//             (tx, results) => {console.log(results,'resultsresults')
+//               if (results.rowsAffected > 0) {
+//                 resolve({success: true});
+//               } else {
+//                 resolve({success: false, message: 'Equipment not found'});
+//               }
+//             },
+//             (tx, error) => {console.log(error.message,'resultsresults')
+//               reject({success: false, error: error.message});
+//             },
+//           );
+//         });
+//       }catch(error){
+// console.log(error,'errorerror')
+//       }
 
+//     });
+//   };
+const deleteEquipmentByIdLocal = EquipmentId => { 
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'DELETE FROM work_order_equipment WHERE equipment_id = ?',
+        [EquipmentId],
+        (tx, deleteResults) => {
+          const equipmentDeleted = deleteResults.rowsAffected > 0;
+          tx.executeSql(
+            'SELECT work_order_workflow_id FROM work_order_workflow WHERE equipment_id = ?',
+            [EquipmentId],
+            (tx, selectResults) => {
+              if (selectResults.rows.length > 0) {
+                const workOrderWorkflowId = selectResults.rows.item(0).work_order_workflow_id;
+                console.log(workOrderWorkflowId, 'workOrderWorkflowId');
+
+                 tx.executeSql(
+                  `UPDATE work_order_workflow 
+                   SET equipment_id = ? 
+                   WHERE work_order_workflow_id = ?`,
+                  [0, workOrderWorkflowId],
+                  (tx, updateResults) => {
+                    resolve({
+                      success: true,
+                      message: `Equipment ${equipmentDeleted ? 'deleted and' : 'not found but'} workflow updated`
+                    });
+                  },
+                  (tx, error) => ({})
+                );
+              } else {
+                resolve({
+                  success: equipmentDeleted,
+                  message: equipmentDeleted
+                    ? 'Equipment deleted successfully'
+                    : 'Equipment not found, no workflow update needed'
+                });
+              }
+            },
+            (tx, error) => ({})
+          );
+        },
+        (tx, error) => ({})
+      );
+    });
+  });
+};
+const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
@@ -273,12 +330,14 @@ const EquipmentCard = ({
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id,
       );
-      if (referencetype === 'workflows') {
-        await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-      } else {
-        await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-      }
+      // if (referencetype === 'workflows') {
+      //   await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.work_order_workflow_id);
+      // } else {
+      //   await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+      // }
+      const res = await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
       equipmentUpdate(eqpDeleteItem?.equipment_id);
+      saveFlagForTabRender(true);
       setEqpDeleteModalVisible(false);
     } catch (error) {}
   };

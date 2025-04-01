@@ -165,7 +165,7 @@ const AttachPickerModal = ({
           ? selectedStep.equipmentId
           : sono
           ? sono
-          : wonum,
+          : reference_id,
         reference_type:
           wonum !== undefined && sono === undefined
             ? reference_type
