@@ -296,17 +296,21 @@ const EquipDynamicHeader = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async (img,inpObj,selectedStep,
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
     localinpObj,
-    companyId) => {
+    companyId,
+  ) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);

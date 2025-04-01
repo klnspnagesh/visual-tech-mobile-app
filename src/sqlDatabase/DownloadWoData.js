@@ -1,7 +1,6 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from './yourStorageHelper'; // Import your async storage function
 
 const insertOrReplaceBulkObjects = async tableData => {
   try {

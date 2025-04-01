@@ -14,7 +14,7 @@ const config = {
     getTransformOptions: async () => ({
       transform: {
         experimentalImportSupport: false, // Disabling experimental import support
-        inlineRequires: true, // Enabling inline requires for faster startup
+        inlineRequires: false, // Enabling inline requires for faster startup
       },
     }),
     minifierConfig: {

@@ -358,7 +358,7 @@ const Notes = ({route, navigation}) => {
       getFlagForSocketRender,
     ]),
   );
-  useEffect(() => {
+  React.useEffect(() => {
     setNoteList(serviceOrderNotes);
   }, [serviceOrderNotes]);
 

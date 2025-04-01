@@ -34,8 +34,8 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    areAllCompeted,
-    updateSoftCheck,
+    // areAllCompeted,
+    // updateSoftCheck,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -81,6 +81,7 @@ const PdfComView = ({route, navigation}) => {
           '1PLZCzClssHJLEeQrIaMCNPMXxKWbylcZHMEvdLi9hAQEv/b8i9YbUC7Up5U/LsiTCx67NZXdWs4e5/UfjcjM9JoMy06IhhyP0ExtURcww42qIThO3Vl2yP+T4zdzaGEQluNXICt2Y3ZQxysOuHH0j8/z8lxpro5hlI/7wB5HbmpSh0tgljWp6xmMNK2PN18y6chqIFPo6gZNoEnQWcYObb/jjsZhaOJoFRWqwddCfjL+tlaO6nhv/jW00VLsBc9fJL5eFIOs1vmbF+FnmyyGTPGtvN6VSP3xEibQOouIhlpYLAYI8VESvyjqLdToEPmRiCtwQVQZTQMGpZ2laW8PK8kD+Q9C95FZo3W7DLPF5J41QbkSyEMs5ffPlNC3tbjoIrL3FsqhLgMXbIc7jTZFsD/3MsM7N4yVFpLCQ4sLfuzwnl0z9Lcwb4/70nJqxIW85O0QGnKeEiuBYUGp8ODzrmkLiq0ZlDhqUGOc2QgmYIC8sRgGgX5JHTjuHThCHGTBtWTLZAv/x3AGhRYzxcniAcwiPhmitzFT21UfM6yM4YYommsdpEAYEIurnL5+0pjIY2A9o7vFFdTFuhphCOIkBT9J+kNZLfU7A90Jb1p/G7UqhvNKE4QqZreNtV9KONmWov9TZA4vk0G4+FC9rbSiRMUV1ryaAhawcdJ+cxWma0lImIHj3L6HFIgMCGVmDVK48RlPL8TmbfKOzv4LiJvwWuV9a18HbxZydI24m2i1gAtY9g29lkoKl42/60YimlM1rtfnLPcCJuoBNlj12eq0FlNGJrQ8J+9WmX3PX6DyIbCo8z8ODaudUGDP0lPTK0ZuJj6zOAxMB7EYvSml654/Q==',
         );
       }
+      console.log(result, 'result>>>>>');
       setIsInitialized(true);
     } catch (error) {}
   };
@@ -749,11 +750,11 @@ const PdfComView = ({route, navigation}) => {
 
         const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
 
-        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          const result = areAllCompeted(it);
-          updateSoftCheck(result);
-          hasTriggered = true;
-        }
+        // if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
+        //   const result = areAllCompeted(it);
+        //   updateSoftCheck(result);
+        //   hasTriggered = true;
+        // }
       });
     } catch (error) {}
   };

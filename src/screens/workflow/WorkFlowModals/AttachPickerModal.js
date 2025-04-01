@@ -73,8 +73,8 @@ const AttachPickerModal = ({
           break;
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles],
-            copyTo: 'documentDirectory',
+            type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
+            copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
           });
           PostAttachmentMedia(res[0], companyId);
           break;
@@ -183,6 +183,7 @@ const AttachPickerModal = ({
         inpObj.reference_id,
         inpObj.filename,
       );
+      console.log(ifFileExists, 'ifFileExistsifFileExists');
       if (ifFileExists) {
         Alert.alert('File Already Exsits!');
         setLoading(false);

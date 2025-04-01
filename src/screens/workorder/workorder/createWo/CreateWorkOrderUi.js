@@ -898,9 +898,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (
-      Object.keys(WorkOrderTypeObj)?.length === 0 
-    ) {
+    if (Object.keys(WorkOrderTypeObj)?.length === 0) {
       setvalidationErrors(prevState => ({
         ...prevState,
         workOrder_TypeErr: true,
@@ -909,9 +907,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (
-      Object.keys(StatusTypeObj).length === 0 
-    ) {
+    if (Object.keys(StatusTypeObj).length === 0) {
       setvalidationErrors(prevState => ({
         ...prevState,
         statusType_Err: true,
@@ -920,9 +916,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (
-      Object.keys(CallTypeObj).length === 0 
-    ) {
+    if (Object.keys(CallTypeObj).length === 0) {
       setvalidationErrors(prevState => ({
         ...prevState,
         type_Err: true,
@@ -2309,6 +2303,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       <DateTimePickerModal
         isVisible={datePickerStatus}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        // pickerStyleIOS={{width: '100%', marginBottom: 10}}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
         date={new Date(workOrderData?.scheduled || previousDate)}
@@ -2318,6 +2314,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       />
       <DateTimePickerModal
         isVisible={timePickerStatus}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.TIME}
         date={new Date(previousTime)}
         onConfirm={handleTimeConfirm}
@@ -2326,6 +2323,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
+        modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
         mode={Strings.DATEE}
         display="inline"
         onConfirm={handleAddDateConfirm}
