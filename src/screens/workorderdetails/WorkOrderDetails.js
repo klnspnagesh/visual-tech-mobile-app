@@ -646,6 +646,12 @@ const WorkOrderDetails = ({route, navigation}) => {
   );
 
   const checkAndUpdateData = useCallback(async () => {
+    const showInst = EventRegister.addEventListener(
+      'SHOW_EQUIP_DETAILS', (bool) => {
+        triggerApiIfNeeded();
+      }
+    );
+
     const tabFlag = await getFlagForTabRender();
     if (!WoData || tabFlag) {
       if (!WoData) {
@@ -661,6 +667,10 @@ const WorkOrderDetails = ({route, navigation}) => {
       setLoading(true);
     }
     if (tabFlag) resetFlagForTabRender();
+
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
   }, [WoData, getFlagForTabRender, triggerApiIfNeeded]);
 
   const getEnablevalues = async () => {

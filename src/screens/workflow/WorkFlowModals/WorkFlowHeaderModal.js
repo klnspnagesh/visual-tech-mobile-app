@@ -129,7 +129,7 @@ const WorkFlowHeaderModal = ({
                   <TouchableOpacity onPress={handleUpdateStatus}>
                     <View style={ToggleSwitchStyles.headerModal}>
                       <Image
-                        source={require('../../../assets/Images/update.png')}
+                        source={require('../../../assets/Images/newStatus.png')}
                         style={styles.updateStatusImg(
                           JobStatusValue === Status.COMPLETED,
                           iconSize,

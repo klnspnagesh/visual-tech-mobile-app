@@ -1549,15 +1549,16 @@ const styles = StyleSheet.create({
   workflowsearch: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 34,
+    height: 40,
     borderRadius: 5,
     borderWidth: 1,
-    borderBottomWidth: 3,
+    borderBottomWidth: 4,
     borderColor: Colors.gray4,
     width: '98%',
+    alignItems: 'center',
   },
   searchIcon: {
-    marginTop: 3,
+    marginTop: -3,
     color: Colors.black3,
   },
 });

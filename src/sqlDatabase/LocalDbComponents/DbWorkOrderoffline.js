@@ -374,6 +374,8 @@ export const getwoAttachmentDetails = async work_order_id => {
                     equipment_id: results.rows.item(i).equipment_id,
                     file_type: results.rows.item(i).file_type,
                     id: results.rows.item(i).id,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
                     technician_id: results.rows.item(i).technician_id,
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,

@@ -1077,6 +1077,7 @@ const CustInfo = ({route, navigation, data}) => {
             )}
           </View>
         )}
+        <View style={{marginBottom:50}}></View>
       </View>
     </ScrollView>
   );

@@ -177,7 +177,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     status: StatusTypeObj?.status || '',
     description: '',
     created_by: 0,
-    technician_code: 0,
+    technician_code: [],
     work_order_type: WorkOrderTypeObj?.work_order_type_code || '',
     call_type_code: CallTypeObj?.call_type_code || '',
     customer_id: CustomerId,
@@ -414,10 +414,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
               setStatusTypeObj({});
             } else {
               setStatusTypeObj(statusResObj);
-              setWorkOrderData({
-                ...workOrderData,
+              setWorkOrderData(prev => ({
+                ...prev,
                 status: statusResObj.status,
-              });
+              }));
               setvalidationErrors({
                 ...validationErrors,
                 statusType_Err: false,
@@ -430,10 +430,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
               setWorkOrderTypeObj({});
             } else {
               setWorkOrderTypeObj(workOrderTypesObj);
-              setWorkOrderData({
-                ...workOrderData,
+
+              setWorkOrderData(prev => ({
+                ...prev,
                 work_order_type: workOrderTypesObj.work_order_type_code,
-              });
+              }));
+
               setvalidationErrors({
                 ...validationErrors,
                 workOrder_TypeErr: false,
@@ -493,7 +495,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         } else {
           techItems = res?.filter(item => idsArray.includes(item?.id));
         }
-        setWorkOrderData({...workOrderData, technician_code: []});
+        setWorkOrderData(prev => ({
+          ...prev,
+          technician_code: []
+        }));
 
         const technicianNames = techItems.map(item => item.name).join(', ');
         setTechnicianName(technicianNames);
@@ -502,7 +507,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           ...prevState,
           technician_Err: false,
         }));
-        setWorkOrderData({...workOrderData, technician_code: Techids});
+        setWorkOrderData(prev => ({
+          ...prev,
+          technician_code: Techids
+        }));
         return Techids;
       } catch (error) {}
     },
@@ -715,11 +723,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       date_Err: false,
     }));
-
-    setWorkOrderData({
-      ...workOrderData,
+    setWorkOrderData(prev => ({
+      ...prev,
       scheduled: formattedDate,
-    });
+    }));
     handleDatePickerModal();
   };
 
@@ -729,10 +736,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       time_Err: false,
     }));
-    setWorkOrderData({
-      ...workOrderData,
+
+    setWorkOrderData(prev => ({
+      ...prev,
       scheduled_time: formattedTime,
-    });
+    }));
     previousTime = date;
     handleTimePickerModal();
   };
@@ -740,7 +748,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const getContactFromStorage = React.useCallback(item => {
     setcustomerContact(item);
-    setWorkOrderData({...workOrderData, contact_id: item.contact_id});
+    setWorkOrderData(prev => ({
+      ...prev,
+      contact_id: item.contact_id
+    }));
     setiscontactEmpty(false);
   });
 
@@ -749,19 +760,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     setcontactidNo(contactstoredId);
 
     const res = await getDbContactdata(contactstoredId);
-
-    setWorkOrderData({
-      ...workOrderData,
+    setWorkOrderData(prev => ({
+      ...prev,
       address:
-        item?.address +
-        ', ' +
-        item?.city +
-        ', ' +
-        item?.state +
-        ', ' +
-        item?.zip_code,
-      contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
-    });
+      item?.address +
+      ', ' +
+      item?.city +
+      ', ' +
+      item?.state +
+      ', ' +
+      item?.zip_code,
+    contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
+    }));
     setCustomerId(item.customer_id);
     setcustomerContact(res[0]);
     setcustomerName(item.name);
@@ -781,7 +791,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const getTechFromStorage = items => {
     if (items.length === 0) {
       setTechnicianName('');
-      setWorkOrderData({...workOrderData, technician_code: []});
+      setWorkOrderData(prev => ({
+        ...prev,
+        technician_code: []
+      }));
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: true,
@@ -799,7 +812,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       technician_Err: false,
     }));
 
-    setWorkOrderData({...workOrderData, technician_code: techCodes});
+    setWorkOrderData(prev => ({
+      ...prev,
+      technician_code: techCodes
+    }));
+
   };
 
   const handleChangeText = (value, item) => {
@@ -1022,10 +1039,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const handleBrowseDropdown = value => {
     setbrowseData(value);
-    setWorkOrderData({
-      ...workOrderData,
+    setWorkOrderData(prev => ({
+      ...prev,
       browse_type: value?.name || '',
-    });
+    }));
     setDynamicFieldErrors(prevState => ({
       ...prevState,
       [value.field_id]: false,
@@ -1093,10 +1110,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const today = new Date();
       const formattedDate = today.toISOString().split('T')[0];
 
-      setWorkOrderData({
-        ...workOrderData,
+      setWorkOrderData(prev => ({
+        ...prev,
         scheduled: formattedDate,
-      });
+      }));
     }
   };
 
@@ -1336,10 +1353,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     ...prevState,
                                     name_Err: false,
                                   }));
-                                  setWorkOrderData({
-                                    ...workOrderData,
+
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
                                     name: text,
-                                  });
+                                  }));
                                 }}
                                 onContentSizeChange={e => {
                                   if (workOrderData.name?.length > 0) {
@@ -1577,11 +1595,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             }
                             onChange={item => {
                               setWorkOrderTypeObj(item);
-                              setWorkOrderData({
-                                ...workOrderData,
+                              setWorkOrderData(prev => ({
+                                ...prev,
                                 work_order_type:
                                   item?.work_order_type_code || '',
-                              });
+                              }));
                               setvalidationErrors({
                                 ...validationErrors,
                                 workOrder_TypeErr: false,
@@ -1665,10 +1683,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             }
                             onChange={item => {
                               setStatusTypeObj(item);
-                              setWorkOrderData({
-                                ...workOrderData,
+                              setWorkOrderData(prev => ({
+                                ...prev,
                                 status: item.status,
-                              });
+                              }));
                               setvalidationErrors({
                                 ...validationErrors,
                                 statusType_Err: false,
@@ -1714,7 +1732,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             iconStyle={CreateWoUiStyles.iconStyle}
                             data={woCallType}
                             search={woCallType?.length > 5}
-                            searchPlaceholder="Search Work Order Type"
+                            searchPlaceholder="Search Call Type"
                             maxHeight={250}
                             placeholder={
                               CallTypeObj?.call_type_code ||
@@ -1724,10 +1742,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             }
                             onChange={item => {
                               setCallTypeObj(item);
-                              setWorkOrderData({
-                                ...workOrderData,
+                              setWorkOrderData(prev => ({
+                                ...prev,
                                 call_type_code: item.call_type_code,
-                              });
+                              }));
                               setvalidationErrors({
                                 ...validationErrors,
                                 type_Err: false,
@@ -1775,10 +1793,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 }
                                 value={String(workOrderData?.description)}
                                 onChangeText={text => {
-                                  setWorkOrderData({
-                                    ...workOrderData,
+
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
                                     description: text,
-                                  });
+                                  }));
                                   setvalidationErrors(prevState => ({
                                     ...prevState,
                                     note_Err: false,
@@ -1833,10 +1852,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 }
                                 value={String(workOrderData?.reason)}
                                 onChangeText={text => {
-                                  setWorkOrderData({
-                                    ...workOrderData,
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
                                     reason: text,
-                                  });
+                                  }));
                                   setvalidationErrors(prevState => ({
                                     ...prevState,
                                     reason_Err: false,

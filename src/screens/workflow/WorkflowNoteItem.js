@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
     padding: 10,
-    width: '98%',
+    width: '99%',
     borderRadius: 4,
   },
 });

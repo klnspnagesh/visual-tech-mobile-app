@@ -823,10 +823,6 @@ const WorkFlow = ({
       resetFlagForTabRender();
     }
 
-    if (parsedSocketFlag) {
-      setLoading(true);
-      resetFlagForSocketRender();
-    }
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const handleWorkflowSocket = async workflowData => {
