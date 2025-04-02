@@ -350,6 +350,7 @@ const AttachMediaModal = ({
         mediapicker="true"
         handleMediaImg={handleimgChange}
         reference_id={workordStepId}
+        reference_type={notesTagsTypes.work_order_step}
       />
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}

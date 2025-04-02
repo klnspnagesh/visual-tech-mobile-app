@@ -15,6 +15,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
 import {
+  notesTagsTypes,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -168,7 +169,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           handleNewStatusPush={handleNewStatusPush}
           title={title}
           reference_id={route?.custItem}
-          reference_type={10}
+          reference_type={notesTagsTypes.customer}
           wonum={route?.wonum}
           attachmentPicker={attachmentPicker}
         />
