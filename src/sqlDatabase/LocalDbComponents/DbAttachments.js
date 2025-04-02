@@ -550,11 +550,33 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
     return {success: false, error: error.message};
   }
 };
+export const getAttachmentId = (
+  reference_type,
+  reference_id,
+  attachment_name,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM attachment
+          WHERE reference_type = ? 
+          AND reference_id = ?
+          AND file_name = ?`,
+        [reference_type, reference_id, attachment_name],
+        async (innertx, results) => {
+          resolve(results.rows.item(0));
+        },
+        error => ({}),
+      );
+    });
+  });
+};
 
 export const DeleteAttachmentFromDb = (
   attachId,
   reference_type,
   reference_id,
+  attachment_name,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -562,8 +584,9 @@ export const DeleteAttachmentFromDb = (
         `DELETE FROM attachment
           WHERE id = ? 
           AND reference_type = ? 
-          AND reference_id = ?`,
-        [attachId, reference_type, reference_id],
+          AND reference_id = ?
+          AND file_name = ?`,
+        [attachId, reference_type, reference_id, attachment_name],
         async (innertx, results) => {
           if (results && results.rowsAffected > 0) {
             resolve(true);

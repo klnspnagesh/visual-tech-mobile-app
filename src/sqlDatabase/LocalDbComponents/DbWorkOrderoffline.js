@@ -367,7 +367,7 @@ export const getwoAttachmentDetails = async work_order_id => {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: results.rows.item(i).filename,
+                    attachment_name: results.rows.item(i).file_name,
                     attachment_type: results.rows.item(i).file_type,
                     company_id: results.rows.item(i).sponsor_id,
                     customer_id: results.rows.item(i).customer_id,
