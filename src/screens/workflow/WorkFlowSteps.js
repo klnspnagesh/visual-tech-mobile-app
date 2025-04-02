@@ -3791,17 +3791,9 @@ const WorkFlowSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
-                        let filteredText = Inpttext;
-
-                        if (
-                          item?.numeric_type === 'General Fields' &&
-                          item?.numeric_unit === 'Text Input'
-                        ) {
-                          filteredText = Inpttext.replace(/[0-9]/g, '');
-                        }
 
                         handleTextChange(
-                          filteredText,
+                          Inpttext,
                           item,
                           getShorterForm(
                             item?.numeric_type,
