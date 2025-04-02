@@ -87,12 +87,11 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-
+  const [loading, setLoading] = useState(false);
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
-  const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [selectedStatus, setselectedStatus] = useState({});
@@ -586,6 +585,7 @@ const EquipementUI = ({
     const processScanner = async () => {
       setLoading(true);
       try {
+        setLoading(true);
         const {scannedImages} = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
@@ -1179,6 +1179,11 @@ const EquipementUI = ({
           onCancel={() => handleAddFieldDateModal()}
         />
       </ScrollView>
+      {loading && (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#ffffff" />
+        </View>
+      )}
     </View>
   );
 };
@@ -1186,6 +1191,17 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)', // Semi-transparent black background
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999, // Ensures it appears above everything
+  },
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,

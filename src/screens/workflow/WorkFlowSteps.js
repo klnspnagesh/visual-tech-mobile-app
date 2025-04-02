@@ -5844,10 +5844,9 @@ const WorkFlowSteps = ({
         route={route}
         selectedStep={item}
         handleimg={handleimgChange}
-        reference_id={item?.workorder_step_id}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={item?.workorder_step_id}
+        reference_id={Math.trunc(item?.workorder_step_id)}
         reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal

@@ -318,14 +318,24 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
-  let types = data?.filter((it)=>it?.equipment_type_name?.trim() !== '')
-  equipement_type = [...types?.sort((a,b)=>a?.equipment_type_name?.trim().localeCompare(b?.equipment_type_name?.trim()))];
+  let types = data?.filter(it => it?.equipment_type_name?.trim() !== '');
+  equipement_type = [
+    ...types?.sort((a, b) =>
+      a?.equipment_type_name
+        ?.trim()
+        .localeCompare(b?.equipment_type_name?.trim()),
+    ),
+  ];
 };
 
 export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
-  let manufacturers = data?.filter((it)=>it?.manufacturer_name?.trim() !== '')
-  manufacture_type = [...manufacturers?.sort((a,b)=>a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()))];
+  let manufacturers = data?.filter(it => it?.manufacturer_name?.trim() !== '');
+  manufacture_type = [
+    ...manufacturers?.sort((a, b) =>
+      a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()),
+    ),
+  ];
 };
 export const allStatusAssignArr = async data => {
   all_status = [...data];

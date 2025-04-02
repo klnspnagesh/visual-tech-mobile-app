@@ -2319,7 +2319,22 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       <DateTimePickerModal
         isVisible={datePickerStatus}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
-        // pickerStyleIOS={{width: '100%', marginBottom: 10}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: 'space-evenly',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
         mode={Strings.DATEE}
         onConfirm={handleDateConfirm}
         date={new Date(workOrderData?.scheduled || previousDate)}

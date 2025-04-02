@@ -88,8 +88,8 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
-  const [attachCount,setAttachCount] = React.useState(
-    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0)
+  const [attachCount, setAttachCount] = React.useState(
+    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
   );
 
   const tagUpdated = value => {
@@ -212,6 +212,7 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const shareOptionModalFun = async item => {
+    console.log('askdfjipwjgoisafhkl', sharingModal);
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
@@ -235,12 +236,15 @@ const WoList = ({item, params, navigation}) => {
     } catch (error) {}
   };
 
-  const HandleAttachCount = (count) => {
+  const HandleAttachCount = count => {
     setAttachCount(count);
-  }
-React.useEffect(()=>{
-  setAttachCount(item.attachments_count ?? (item?.attachments ? item.attachments.length : 0));
-},[item?.attachments]);
+  };
+  React.useEffect(() => {
+    setAttachCount(
+      item.attachments_count ??
+        (item?.attachments ? item.attachments.length : 0),
+    );
+  }, [item?.attachments]);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
