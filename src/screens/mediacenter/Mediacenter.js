@@ -212,6 +212,7 @@ const Mediacenter = ({route, navigation}) => {
       />
 
       <ScrollView
+        keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

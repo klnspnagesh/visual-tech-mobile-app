@@ -105,7 +105,7 @@ const ForgetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE}>
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE} keyboardShouldPersistTaps="always">
       <KeyboardAvoidingView
         style={LoginStyles.mainView}
         behavior={Strings.PADDINGS}>

@@ -1139,7 +1139,7 @@ const EquipementUI = ({
           </TouchableOpacity>
           {AddfieldsExpanded === true && (
             <FlatList
-              data={addtionalFields}
+              data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
               initialNumToRender={addtionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}

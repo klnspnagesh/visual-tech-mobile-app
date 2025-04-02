@@ -551,8 +551,11 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   }
 };
 
-export const DeleteAttachmentFromDb = (attachId,reference_type,reference_id) => {
-  console.log(attachId,reference_type,reference_id,'hhggffddss')
+export const DeleteAttachmentFromDb = (
+  attachId,
+  reference_type,
+  reference_id,
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -560,7 +563,7 @@ export const DeleteAttachmentFromDb = (attachId,reference_type,reference_id) => 
           WHERE id = ? 
           AND reference_type = ? 
           AND reference_id = ?`,
-        [attachId,reference_type,reference_id],
+        [attachId, reference_type, reference_id],
         async (innertx, results) => {
           if (results && results.rowsAffected > 0) {
             resolve(true);
