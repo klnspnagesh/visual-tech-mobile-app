@@ -822,7 +822,6 @@ const WorkFlow = ({
       setLoading(true);
       resetFlagForTabRender();
     }
-
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const handleWorkflowSocket = async workflowData => {
@@ -1338,6 +1337,7 @@ const WorkFlow = ({
   };
   return (
     <ScrollView
+      showsVerticalScrollIndicator={true}
       keyboardShouldPersistTaps="always"
       style={WorkFlowStyles.mainView}
       refreshControl={
@@ -1577,7 +1577,9 @@ const WorkFlow = ({
                             width: '100%',
                             paddingHorizontal: 5,
                           }}>
-                          {it?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number).map(item => {
+                          {it?.Workflows_steps?.sort(
+                            (a, b) => a.line_number - b.line_number,
+                          ).map(item => {
                             const hasChildren = item?.children?.length > 0;
 
                             return (

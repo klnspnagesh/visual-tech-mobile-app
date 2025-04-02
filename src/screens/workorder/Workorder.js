@@ -137,7 +137,7 @@ const Workorder = ({navigation, route}) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
-
+    console.log(res, 'lineasdasd');
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');

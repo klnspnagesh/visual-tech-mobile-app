@@ -5563,9 +5563,10 @@ const WorkFlowSteps = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => {
-                        recognizeFromCamera(item);
-                      }}>
+                    // onPress={() => {
+                    //   recognizeFromCamera(item);
+                    // }}
+                    >
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}

@@ -2810,7 +2810,10 @@ const ChildrenSerisSteps = ({
                       onChangeText={Inpttext => {
                         let filteredText = Inpttext;
 
-                        if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Text Input') {
+                        if (
+                          item?.numeric_type === 'General Fields' &&
+                          item?.numeric_unit === 'Text Input'
+                        ) {
                           filteredText = Inpttext.replace(/[0-9]/g, '');
                         }
                         handleTextChange(
@@ -2829,7 +2832,8 @@ const ChildrenSerisSteps = ({
                       placeholder="Enter value"
                       keyboardType={
                         item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                        (item?.numeric_unit === 'Text Input' ||
+                          item?.numeric_unit === 'Email input')
                           ? 'default'
                           : 'numeric'
                       }

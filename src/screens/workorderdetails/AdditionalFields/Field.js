@@ -24,7 +24,7 @@ const Field = ({field}) => {
 
   return (
     <View style={styles.autoLayout(orientation)}>
-      {field?.value?.length > 0 && (
+      {field?.required === true && (
         <View
           style={{
             flexDirection: 'row',
