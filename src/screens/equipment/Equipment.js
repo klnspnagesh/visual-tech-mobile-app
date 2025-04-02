@@ -296,7 +296,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             {dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView
+                  <ScrollView keyboardShouldPersistTaps="always"
                   ref={scrollRef}
                   onMomentumScrollEnd={(event) => {
                     const scrollY = event.nativeEvent.contentOffset.y;
@@ -344,7 +344,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView style={{marginTop: 5}}>
+                  <ScrollView style={{marginTop: 5}} keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

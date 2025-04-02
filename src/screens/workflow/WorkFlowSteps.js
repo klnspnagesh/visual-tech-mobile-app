@@ -1308,10 +1308,12 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.step_required === true) {
+    if (item?.note_required === 1) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
+    } else{
+        item.step_complete = 0;
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -3803,14 +3805,8 @@ const WorkFlowSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
-                        let filteredText = Inpttext;
-
-                        if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Text Input') {
-                          filteredText = Inpttext.replace(/[0-9]/g, '');
-                        }
-
                         handleTextChange(
-                          filteredText,
+                          Inpttext,
                           item,
                           getShorterForm(
                             item?.numeric_type,

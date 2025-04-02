@@ -1394,6 +1394,7 @@ console.log(lastItemId, 'lastItemId999t')
    handleScroll(scrollY);
 }}
       scrollEventThrottle={16}
+      keyboardShouldPersistTaps="always"
       style={WorkFlowStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -1631,7 +1632,7 @@ console.log(lastItemId, 'lastItemId999t')
                             width: '100%',
                             paddingHorizontal: 5,
                           }}>
-                          {it?.Workflows_steps?.map(item => {
+                          {it?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number).map(item => {
                             const hasChildren = item?.children?.length > 0;
 
                             return (
