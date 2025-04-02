@@ -355,10 +355,11 @@ const AttachMediaModal = ({
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}
           route={route}
-          reference_id={workordStepId}
           selectedStep={Item}
           mediapicker="true"
           handleMediaImg={handleimgChange}
+          reference_id={workordStepId}
+          reference_type={notesTagsTypes.work_order_step}
         />
         <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}

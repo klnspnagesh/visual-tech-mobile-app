@@ -234,7 +234,7 @@ const EquipDynamicHeader = ({
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
-        EventRegister.emit('SHOW_EQUIP_DETAILS',true);
+        EventRegister.emit('SHOW_EQUIP_DETAILS', true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -251,7 +251,7 @@ const EquipDynamicHeader = ({
         });
       } else if (route?.params?.pageName === 'workflows') {
         saveFlagForTabRender(true);
-        EventRegister.emit('SHOW_EQUIP_DETAILS',true);
+        EventRegister.emit('SHOW_EQUIP_DETAILS', true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           params: {
@@ -536,6 +536,7 @@ const EquipDynamicHeader = ({
         navigation={navigation}
         route={route}
         isFocused={isFocused}
+        reference_type={notesTagsTypes.equipment}
       />
       <WorkFlowFilterModal
         modalVisible={filterHeaderModalVisable}
@@ -566,7 +567,7 @@ const EquipDynamicHeader = ({
         reference_id={Math.trunc(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
-        reference_id={route?.params?.equipmentId}
+        reference_type={notesTagsTypes.equipment}
       />
 
       {cameraModalVisible && (

@@ -6,6 +6,7 @@ import {
   StyleSheet,
   BackHandler,
   StatusBar,
+  ScrollView,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -37,25 +38,18 @@ import {dropqueries} from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
 
 const EnterPassCode = ({navigation, route}) => {
-  const {
-    handleClearPassword,
-    handleShowResetPin,
-    resetPin,
-    handleUsePasswordLogin,
-    handleUsePasswordLoginHide,
-  } = UseAppContext();
+  const {handleUsePasswordLoginHide} = UseAppContext();
 
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
-  const [isPinSet, setIsPinSet] = useState(false); // To check if Pin is already set
-  const [storedPin, setStoredPin] = useState(''); // Store the previously entered Pin
-  const [attempts, setAttempts] = useState(0); // Track number of incorrect attempts
-  const [showNewPinMessage, setShowNewPinMessage] = useState(false); // To control
+  const [isPinSet, setIsPinSet] = useState(false);
+  const [storedPin, setStoredPin] = useState('');
+  const [attempts, setAttempts] = useState(0);
+  const [showNewPinMessage, setShowNewPinMessage] = useState(false);
   const [verifyFailed, setVerifyFailed] = useState(false);
   const [errText, seterrTxt] = useState('Login Passcode required');
   const [suberrText, setSubterrTxt] = useState('');
-  // showing the message
 
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
@@ -143,7 +137,7 @@ const EnterPassCode = ({navigation, route}) => {
                 } else {
                   db.transaction(tx => {
                     dropqueries.forEach(query => {
-                      tx.executeSql(query, [], (_, resultSet) => {});
+                      tx.executeSql(query, [], (_, _resultSet) => {});
                     });
                   });
                   LogoutNavigation({
@@ -160,7 +154,7 @@ const EnterPassCode = ({navigation, route}) => {
                   } Remaining.`,
                 );
               }
-              setIsPinSet(false); // Reset Pin set flag, prompting the user to set a new Pin
+              setIsPinSet(false);
               setValue('');
             }
           } else {
@@ -203,8 +197,7 @@ const EnterPassCode = ({navigation, route}) => {
             setValue(value);
           }
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     };
 
     handlePinCodeText();
@@ -299,8 +292,7 @@ const EnterPassCode = ({navigation, route}) => {
             localdbSponsorMaintanance(),
           ])
             .then(() => {})
-            .catch(error => {
-            });
+            .catch(error => {});
         }
 
         // Proceed with navigation immediately
@@ -313,112 +305,110 @@ const EnterPassCode = ({navigation, route}) => {
         }
         console.log('refreshTokenFunctionnSubNavigation', res);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   return (
-    <View style={{flex: 1}}>
-      {/* LoginHeader at the top */}
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle={Strings.DARKCONTENT}
-      />
-      <LoginHeader />
+    <ScrollView>
+      <View style={{flex: 1}}>
+        {/* LoginHeader at the top */}
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
+        <LoginHeader />
 
-      {/* Pin-related UI below */}
-      {verifyFailed ? (
-        <View style={{marginTop: 5}}>
-          <Text style={styles.PinCodeTextTitle(fontSize)}>
-            {errText}
-          </Text>
-          <Text style={styles.PinCodeTextSubTitle(fontSize)}>
-            {suberrText}
-          </Text>
-          <TouchableOpacity
-            onPress={() =>
-              LogoutNavigation({
-                to: Strings.AUTHPAGE,
-                params: '',
-                navigation: navigation,
-              })
-            }>
-            <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
-              Login via password
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <View>
+        {/* Pin-related UI below */}
+        {verifyFailed ? (
           <View style={{marginTop: 5}}>
-            <Text style={styles.PinCodeTextTitle(fontSize)}>
-              {errText}
-            </Text>
+            <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>
               {suberrText}
             </Text>
-            <CodeField
-              value={value}
-              onChangeText={setValue}
-              cellCount={codeLength}
-              rootStyle={{
+            <TouchableOpacity
+              onPress={() =>
+                LogoutNavigation({
+                  to: Strings.AUTHPAGE,
+                  params: '',
+                  navigation: navigation,
+                })
+              }>
+              <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>
+                Login via password
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View>
+            <View style={{marginTop: 5}}>
+              <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
+              <Text style={styles.PinCodeTextSubTitle(fontSize)}>
+                {suberrText}
+              </Text>
+              <CodeField
+                value={value}
+                onChangeText={setValue}
+                cellCount={codeLength}
+                rootStyle={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+                keyboardType="number-pad"
+                renderCell={({index, symbol, isFocused}) => (
+                  <Text
+                    key={index}
+                    style={{
+                      fontSize: 35,
+                      textAlign: 'center',
+                      color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
+                      marginHorizontal: 10,
+                      paddingVertical: 5,
+                    }}>
+                    {symbol ? '●' : '●'}
+                    {/* Always show a dot; black if entered, gray if not */}
+                  </Text>
+                )}
+              />
+
+              {renderCustomNumberPad()}
+
+              {isVerified && (
+                <Text style={styles.successMessage}>Pin Verified!</Text>
+              )}
+
+              {/* Delete button at the bottom right */}
+            </View>
+
+            <View
+              style={{
+                paddingHorizontal: 30,
+                marginBottom: 100,
                 flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              keyboardType="number-pad"
-              renderCell={({index, symbol, isFocused}) => (
-                <Text
-                  key={index}
-                  style={{
-                    fontSize: 35,
-                    textAlign: 'center',
-                    color: symbol ? '#000' : 'gray', // Black for entered Pin, gray for placeholder
-                    marginHorizontal: 10,
-                    paddingVertical: 5,
-                  }}>
-                  {symbol ? '●' : '●'}
-                  {/* Always show a dot; black if entered, gray if not */}
-                </Text>
-              )}
-            />
-
-            {renderCustomNumberPad()}
-
-            {isVerified && (
-              <Text style={styles.successMessage}>Pin Verified!</Text>
-            )}
-
-            {/* Delete button at the bottom right */}
-          </View>
-
-          <View
-            style={{
-              paddingHorizontal: 30,
-              flexDirection: 'row',
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
-            }}>
-            <View>
-              {!route?.params?.route?.length > 0 ? (
-                <TouchableOpacity onPress={handleLogout} zIndex={1}>
-                  <Text>Use Password Login</Text>
+                justifyContent: JustifyContentProps.SPACEBETWEEN,
+              }}>
+              <View>
+                {!route?.params?.route?.length > 0 ? (
+                  <TouchableOpacity onPress={handleLogout} zIndex={1}>
+                    <Text>Use Password Login</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
+                    <Text>Cancel</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <View>
+                <TouchableOpacity onPress={handleDelete}>
+                  <Text>Delete</Text>
                 </TouchableOpacity>
-              ) : (
-                <TouchableOpacity onPress={handleCancelButton} zIndex={1}>
-                  <Text>Cancel</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            <View>
-              <TouchableOpacity onPress={handleDelete}>
-                <Text>Delete</Text>
-              </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      )}
-    </View>
+        )}
+      </View>
+    </ScrollView>
   );
 };
 

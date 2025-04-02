@@ -1293,9 +1293,11 @@ const WorkFlowSteps = ({
     );
     item.notes.workorder_workflow_step_notes = updatedNotes;
 
-    if (item?.step_required === true) {
+    if (item?.note_required === 1) {
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
+      item.step_complete = 0;
+    } else {
       item.step_complete = 0;
     }
     const result = areAllCompeted(it);
@@ -1742,7 +1744,7 @@ const WorkFlowSteps = ({
           workflow_id: workFlowId,
           item: item,
           areAllCompeted,
-          updateSoftCheck
+          updateSoftCheck,
         },
       });
       // Open the updated PDF with the "Open with" dialog
@@ -2167,8 +2169,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -2440,8 +2448,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -3779,7 +3793,10 @@ const WorkFlowSteps = ({
                       onChangeText={Inpttext => {
                         let filteredText = Inpttext;
 
-                        if (item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Text Input') {
+                        if (
+                          item?.numeric_type === 'General Fields' &&
+                          item?.numeric_unit === 'Text Input'
+                        ) {
                           filteredText = Inpttext.replace(/[0-9]/g, '');
                         }
 
@@ -3800,7 +3817,8 @@ const WorkFlowSteps = ({
                       }
                       keyboardType={
                         item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                        (item?.numeric_unit === 'Text Input' ||
+                          item?.numeric_unit === 'Email input')
                           ? 'default'
                           : 'numeric'
                       }
@@ -4101,8 +4119,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4416,8 +4440,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4672,8 +4702,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4980,8 +5016,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -5328,8 +5370,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -5800,6 +5848,7 @@ const WorkFlowSteps = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={item?.workorder_step_id}
+        reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

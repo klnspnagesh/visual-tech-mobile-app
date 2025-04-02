@@ -132,41 +132,57 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabLabel === WORK_ORDER_DETAILS) {
       return (
         <View style={styles.detailsView}>
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text style={styles.detailsText(focused, fontSize)} numberOfLines={1}>
-            {Strings.DETAILS}
-          </Text>
+          <View style={{marginBottom: 13}}>
+            <Image
+              source={focused ? require(FilledDoc) : require(UnFilledDoc)}
+              style={styles.iconTop(iconSize)}
+            />
+          </View>
+          <View>
+            <Text
+              style={styles.detailsText(focused, fontSize)}
+              numberOfLines={1}>
+              {Strings.DETAILS}
+            </Text>
+          </View>
         </View>
       );
     }
     if (tabLabel === WORK_FLOW) {
       return (
         <View style={styles.workflowView}>
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text
-            style={styles.workflowText(focused, fontSize)}
-            numberOfLines={1}>
-            {Strings.WORKFLOW}
-          </Text>
+          <View style={{marginBottom: 13}}>
+            <Image
+              source={focused ? require(FilledWrench) : require(UnFilledWrench)}
+              style={styles.iconTop(iconSize)}
+            />
+          </View>
+          <View>
+            <Text
+              style={styles.workflowText(focused, fontSize)}
+              numberOfLines={1}>
+              {Strings.WORKFLOW}
+            </Text>
+          </View>
         </View>
       );
     }
     if (tabLabel === MEDIA_CENTER) {
       return (
         <View style={styles.mediacenter}>
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.iconTop(iconSize)}
-          />
-          <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
-            {Strings.MEDIACENTER2}
-          </Text>
+          <View style={{marginBottom: 13}}>
+            <Image
+              source={
+                focused ? require(FilledLibrary) : require(UnFilledLibrary)
+              }
+              style={styles.iconTop(iconSize)}
+            />
+          </View>
+          <View>
+            <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
+              {Strings.MEDIACENTER2}
+            </Text>
+          </View>
         </View>
       );
     }
@@ -328,6 +344,10 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     marginRight: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // marginBottom: 15,
+    // alignSelf: 'center',
   }),
   detailsView: {
     flexDirection: 'row',
@@ -335,7 +355,9 @@ const styles = StyleSheet.create({
     height: 40,
     marginHorizontal: 0,
     justifyContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center', // Center items vertically
+    // gap: 5, // Adds space between icon and text
+    // backgroundColor: 'red',
   },
   iconStyles: {
     justifyContent: alignProps.ITEMSCENTER,
@@ -343,23 +365,25 @@ const styles = StyleSheet.create({
   },
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
+    marginBottom: 12,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
     color: focused ? Colors.black : Colors.grey35,
+    // alignSelf: 'center',
   }),
   workflowView: {
     flexDirection: 'row',
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
     marginHorizontal: 0,
-
     justifyContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center', // Center items vertically
+    // gap: 5, // Adds space between icon and text
+    // backgroundColor: 'orange',
   },
   workflowText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
+    marginBottom: 12,
     color: focused ? Colors.black : Colors.grey35,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
@@ -369,13 +393,14 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
     marginHorizontal: 0,
-
     justifyContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center', // Center items vertically
+    // gap: 5, // Adds space between icon and text
+    // backgroundColor: 'green',
   },
   mediatext: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    marginBottom: 10,
+    marginBottom: 12,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: focused ? Colors.black : Colors.grey35,
   }),

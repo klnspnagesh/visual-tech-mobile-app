@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Keyboard,
+  ScrollView,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -48,8 +48,13 @@ import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
 import {compressImagefun} from '../../../../components/organisms/CompressFunction';
-import {DocumentPickerTabs} from '../../../../utils/constants';
+import {
+  DocumentPickerTabs,
+  Varaitions,
+  WINDOWHEIGHT,
+} from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -95,7 +100,7 @@ const CreateContactModal = ({
   const closeModalAndNavigateBack = () => {
     handleModalContact();
   };
-
+  let orientation = HandleModeChange();
   const handleFirstName = text => {
     setFirstName(text);
     if (text) {
@@ -545,10 +550,8 @@ const CreateContactModal = ({
           keyboardVerticalOffset={Platform.OS === 'ios' ? -55 : 0}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback
-              style={styles.pswdmodalView}
-              onPress={() => Keyboard.dismiss()}>
-              <View style={styles.pswdmodalView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View style={styles.headerView}>
                   <View>
                     <Text style={styles.headerText}>
@@ -588,148 +591,153 @@ const CreateContactModal = ({
                 </View>
 
                 <View style={styles.UserImageView}></View>
-
-                {/* Create Contact first name view */}
-                <View>
-                  <View style={{marginTop: 5}}>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.FirstNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter First Name
-                        </Text>
-                      ) : (
-                        'First Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.FirstNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        placeholder={Strings.MEDIA_FIRST_NAME}
-                        onChangeText={handleFirstName}
-                        value={firstName}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact last name view */}
-                <View style={{marginTop: 5}}>
+                <ScrollView>
+                  {/* Create Contact first name view */}
                   <View>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.LastNamErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Last Name
-                        </Text>
-                      ) : (
-                        'Last Name'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.LastNamErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        placeholder={Strings.MEDIA_LAST_NAME}
-                        onChangeText={handleLastName}
-                        value={lastName}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Create Contact phone number view */}
-                <View style={{marginTop: 5}}>
-                  <View>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.PhoneErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Phone Number
-                        </Text>
-                      ) : (
-                        'Phone Number'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.PhoneErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <Text style={{fontSize: 16, alignSelf: 'center'}}>
-                        {`+${countryCode}`} -
+                    <View style={{marginTop: 5}}>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.FirstNamErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter First Name
+                          </Text>
+                        ) : (
+                          'First Name'
+                        )}
                       </Text>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        placeholder={Strings.MEDIA_PHONE_NUMBER}
-                        onChangeText={handlePhNum}
-                        value={formattedNumber}
-                        keyboardType="numeric"
-                      />
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.FirstNamErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_FIRST_NAME}
+                          onChangeText={handleFirstName}
+                          value={firstName}
+                        />
+                      </View>
                     </View>
                   </View>
-                </View>
 
-                {/* Create Contact Email view */}
-                <View style={{marginTop: 5}}>
-                  <View>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      {validationErrors.EmailErr ? (
-                        <Text style={CreateWoUiStyles.headingTextred(fontSize)}>
-                          Please Enter Valid Email Address
+                  {/* Create Contact last name view */}
+                  <View style={{marginTop: 5}}>
+                    <View>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.LastNamErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Last Name
+                          </Text>
+                        ) : (
+                          'Last Name'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.LastNamErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_LAST_NAME}
+                          onChangeText={handleLastName}
+                          value={lastName}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Create Contact phone number view */}
+                  <View style={{marginTop: 5}}>
+                    <View>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.PhoneErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Phone Number
+                          </Text>
+                        ) : (
+                          'Phone Number'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.PhoneErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <Text style={{fontSize: 16, alignSelf: 'center'}}>
+                          {`+${countryCode}`} -
                         </Text>
-                      ) : (
-                        'Email Address'
-                      )}
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.EmailErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
-                        placeholder={Strings.MEDIA_EMAIL}
-                        onChangeText={handleEmail}
-                        value={email}
-                      />
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_PHONE_NUMBER}
+                          onChangeText={handlePhNum}
+                          value={formattedNumber}
+                          keyboardType="numeric"
+                        />
+                      </View>
                     </View>
                   </View>
-                </View>
 
-                <View style={{marginTop: 5}}>
-                  <View>
-                    <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
-                      Description
-                    </Text>
-                  </View>
-                  <View
-                    style={CreateWoUiStyles.CcnameInputView(
-                      validationErrors.descriptionErr,
-                    )}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <TextInput
-                        style={[
-                          CreateWoUiStyles.custEquipNbrInput(fontSize),
-                          {paddingTop: 9},
-                        ]}
-                        multiline={true}
-                        placeholder={Strings.MEDIA_DESCRIPTION}
-                        onChangeText={handledescription}
-                        value={description}
-                      />
+                  {/* Create Contact Email view */}
+                  <View style={{marginTop: 5}}>
+                    <View>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        {validationErrors.EmailErr ? (
+                          <Text
+                            style={CreateWoUiStyles.headingTextred(fontSize)}>
+                            Please Enter Valid Email Address
+                          </Text>
+                        ) : (
+                          'Email Address'
+                        )}
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.EmailErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_EMAIL}
+                          onChangeText={handleEmail}
+                          value={email}
+                        />
+                      </View>
                     </View>
                   </View>
-                </View>
 
+                  <View style={{marginTop: 5}}>
+                    <View>
+                      <Text style={CreateWoUiStyles.headingTextCc(fontSize)}>
+                        Description
+                      </Text>
+                    </View>
+                    <View
+                      style={CreateWoUiStyles.CcnameInputView(
+                        validationErrors.descriptionErr,
+                      )}>
+                      <View style={CreateWoUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          multiline={true}
+                          placeholder={Strings.MEDIA_DESCRIPTION}
+                          onChangeText={handledescription}
+                          value={description}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                </ScrollView>
                 <View style={styles.footerView}>
                   <View>
                     <CustomButton
@@ -903,14 +911,17 @@ const styles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   },
 
-  pswdmodalView: {
+  pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     display: 'flex',
-    width: 345,
+    // width: 345,
+    height:
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '75%',
+    width: orientation === Varaitions.LANDSCAPE ? '45%' : '90%',
     borderRadius: 8,
     paddingVertical: '2%',
     paddingHorizontal: '2%',
-  },
+  }),
 
   mediamodalView: {
     backgroundColor: Colors.white,

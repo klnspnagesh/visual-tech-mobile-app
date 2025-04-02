@@ -223,7 +223,7 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true && (
+          {eqptAdditionalFields === true && item.required === true && (
             <View style={{flexDirection: 'row'}}>
               <View style={{flexDirection: 'row'}}>
                 <Text
@@ -516,8 +516,8 @@ const EquipmentInfo = ({route, navigation}) => {
             </TouchableOpacity>
 
             <FlatList
-              data={additionalFields}
-              initialNumToRender={additionalFields?.length}
+              data={additionalFields?.sort((a, b) => a.field_id - b.field_id)}
+              initialNumToRender={additionalFields.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

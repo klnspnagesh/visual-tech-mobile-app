@@ -17,8 +17,10 @@ import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
   DeleteAttachmentFromDb,
   DeleteAttachmnetById,
+  getAttachmentId,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -26,15 +28,53 @@ const AttachmentDeleteModal = ({
   attachmentItem,
   TotalAttachmentsFilter,
 }) => {
+    const {workflows, setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
     let attachId = attachmentItem?.id
       ? attachmentItem?.id
       : attachmentItem?.attachment_id;
+    let attachName = attachmentItem?.attachment_name
+    ? attachmentItem?.attachment_name
+    : attachmentItem?.filename;
+    const response = await getAttachmentId(attachmentItem?.reference_type,attachmentItem?.reference_id,attachName);
     const uuidNo = await generateUuidGlobal();
-    await DeleteAttachmnetById(isConnected, uuidNo, attachId);
-    await DeleteAttachmentFromDb(attachId,attachmentItem?.reference_type,attachmentItem?.reference_id);
+    const res1 = await DeleteAttachmnetById(isConnected, uuidNo, response?.id);
+    const res2 = await DeleteAttachmentFromDb(response?.id,attachmentItem?.reference_type,attachmentItem?.reference_id,attachName);
+
+    workflows?.length > 0 && setworkflows(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        // Helper function to filter attachment_list
+        const filterAttachmentList = step => {
+            return {
+              ...step,
+              attachment_list: step.attachment_list.filter(
+                attachment => String(attachment.id) !== String(attachId)
+              ),
+            };
+        };
+        // Update the Workflows_steps array
+        const updatedSteps = workflow.Workflows_steps.map(step => {
+          // Update the step itself
+          const updatedStep = filterAttachmentList(step);
+          // Update the children array (if present)
+          const updatedChildren =
+            step.children && step.children.length > 0
+              ? step.children.map(child => filterAttachmentList(child))
+              : step.children; // Keep children unchanged if empty or not present
+          return {
+            ...updatedStep,
+            children: updatedChildren, // Replace with updated children
+          };
+        });
+        // Return the updated workflow with modified Workflows_steps
+        return {
+          ...workflow,
+          Workflows_steps: updatedSteps,
+        };
+      });
+    });
     TotalAttachmentsFilter(attachId);
     AttachmentCloseModal();
   };

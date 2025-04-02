@@ -261,7 +261,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             {dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView>
+                  <ScrollView keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}
@@ -302,7 +302,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView style={{marginTop: 5}}>
+                  <ScrollView style={{marginTop: 5}} keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

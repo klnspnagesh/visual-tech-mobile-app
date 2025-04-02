@@ -1122,6 +1122,7 @@ const WorkFlow = ({
   };
 
   const areAllCompeted = (workflow, index) => {
+    console.log(workflow, index, 'line5454');
     if (softRefersh) {
       const softCheckValue =
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
@@ -1338,6 +1339,8 @@ const WorkFlow = ({
   };
   return (
     <ScrollView
+      showsVerticalScrollIndicator={true}
+      keyboardShouldPersistTaps="always"
       style={WorkFlowStyles.mainView}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -1577,7 +1580,9 @@ const WorkFlow = ({
                             width: '100%',
                             paddingHorizontal: 5,
                           }}>
-                          {it?.Workflows_steps?.map(item => {
+                          {it?.Workflows_steps?.sort(
+                            (a, b) => a.line_number - b.line_number,
+                          ).map(item => {
                             const hasChildren = item?.children?.length > 0;
 
                             return (

@@ -238,6 +238,10 @@ const WoList = ({item, params, navigation}) => {
   const HandleAttachCount = (count) => {
     setAttachCount(count);
   }
+React.useEffect(()=>{
+  setAttachCount(item.attachments_count ?? (item?.attachments ? item.attachments.length : 0));
+},[item?.attachments]);
+
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight

@@ -10,6 +10,9 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Alert,
+  ScrollView,
+  KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -145,6 +148,7 @@ const ColorModal = ({
           name: title,
           color: oldColor,
         };
+        setIsTagSaving(true);
 
         res = await postTagsAsync(inpObj, uuid);
         console.log(res, 'respostTagsAsync');
@@ -162,6 +166,10 @@ const ColorModal = ({
           await handleSuccessCase(res?.data);
         }
         setIsTagSaving(false);
+        setTimeout(() => {
+          setIsTagSaving(false);
+          Alert.alert('Success', 'Tag saved successfully!');
+        }, 2000);
       } catch (err) {
         setIsTagSaving(false);
       }
@@ -182,6 +190,23 @@ const ColorModal = ({
     handlecolorModal();
   };
 
+  // Effect to listen to keyboard dismissal
+  React.useEffect(() => {
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        if (title.length > 0 && title.length <= 2000) {
+          handleSaveColor(); // Automatically save when keyboard is dismissed
+        }
+      },
+    );
+
+    // Cleanup the listener
+    return () => {
+      keyboardDidHideListener.remove();
+    };
+  }, [title]);
+
   return (
     <Modal
       useNativeDriver={true}
@@ -199,101 +224,119 @@ const ColorModal = ({
       <TouchableOpacity
         onPress={handlecolorModal}
         style={styles.modalBackground}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView(orientation)}>
-          <TouchableWithoutFeedback style={styles.centeredView(orientation)}>
-            <View style={styles.modalContent(orientation)}>
-              <View style={styles.headerContainer}>
-                <View style={{flexDirection: 'row'}}>
-                  <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={'Add Tag'}
-                  />
-
-                  <View></View>
-                </View>
-                <TouchableOpacity onPress={handleCancelColor}>
-                  <View>
-                    <Image
-                      source={require('../../assets/Images/Overlay_Close.png')}
-                      style={{
-                        height: 18,
-                        width: 18,
-                        resizeMode: 'contain',
-                      }}
-                    />
-                  </View>
-                </TouchableOpacity>
-              </View>
-
-              <View>
-                {isValid && !title && (
-                  <CustomText
-                    txtStyle={styles.errorText(fontSize)}
-                    text={errTxt}
-                  />
-                )}
-                <View style={{marginTop: 10}}>
-                  <CustomTextInput
-                    style={styles.textInput(fontSize, orientation)}
-                    placeholder={Strings.TAGNAMEPLACEHOLDER}
-                    inputStyle={styles.inputStyle(fontSize, orientation)}
-                    value={title}
-                    multiline={true}
-                    onChangeText={text => {
-                      if (text.length <= 2000) {
-                        setTitle(text);
-                        setIsValid(false);
-                      } else {
-                        Alert.alert(
-                          'Warning',
-                          'Tag length exceeded 2000 characters!',
-                        );
-                      }
-                    }}
-                  />
-                </View>
-
-                <View style={styles.buttons}>
-                  <CustomButton
-                    btnStyle={styles.cancelButton}
-                    text={Strings.CANCEL}
-                    textStyle={styles.buttonText2(fontSize)}
-                    onClick={handleCancelColor}
-                    imageUrl={require('../../assets/Images/AddMain.png')}
-                    imageStyle={{
-                      transform: [{rotate: '45deg'}],
-                      height: 18,
-                      width: 18,
-                      marginTop: 1,
-                      marginLeft: 1,
-                    }}
-                  />
-
-                  {isTagSaving ? (
-                    <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.blue7} />
+        <View style={styles.centeredView(orientation)}>
+          <KeyboardAvoidingView
+            style={{flex: 1}}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+            <TouchableWithoutFeedback>
+              <ScrollView
+                contentContainerStyle={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  padding: 16,
+                }}>
+                <View style={styles.modalContent(orientation)}>
+                  <View style={styles.headerContainer}>
+                    <View style={{flexDirection: 'row'}}>
+                      <CustomText
+                        txtStyle={styles.headerText(fontSize)}
+                        text={'Add Tag'}
+                      />
+                      <View></View>
                     </View>
-                  ) : (
-                    <CustomButton
-                      btnStyle={styles.saveButton}
-                      text={Strings.SAVE}
-                      textStyle={styles.buttonText(fontSize)}
-                      onClick={handleSaveColor}
-                      imageUrl={require('../../assets/Images/saveLarge.png')}
-                      imageStyle={{
-                        height: 18,
-                        width: 18,
-                        marginLeft: 1,
-                      }}
-                    />
-                  )}
+                    <TouchableOpacity onPress={handleCancelColor}>
+                      <View>
+                        <Image
+                          source={require('../../assets/Images/Overlay_Close.png')}
+                          style={{
+                            height: 18,
+                            width: 18,
+                            resizeMode: 'contain',
+                          }}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View>
+                    {isValid && !title && (
+                      <CustomText
+                        txtStyle={styles.errorText(fontSize)}
+                        text={errTxt}
+                      />
+                    )}
+                    <View style={{marginTop: 10}}>
+                      <CustomTextInput
+                        style={styles.textInput(fontSize, orientation)}
+                        placeholder={Strings.TAGNAMEPLACEHOLDER}
+                        inputStyle={styles.inputStyle(fontSize, orientation)}
+                        value={title}
+                        multiline={true}
+                        onChangeText={text => {
+                          if (text.length <= 2000) {
+                            setTitle(text);
+                            setIsValid(false);
+                          } else {
+                            Alert.alert(
+                              'Warning',
+                              'Tag length exceeded 2000 characters!',
+                            );
+                          }
+                        }}
+                        onBlur={() => {
+                          if (title.length > 0 && title.length <= 2000) {
+                            handleSaveColor(); // Automatically save when input is blurred
+                            Keyboard.dismiss(); // Dismiss the keyboard
+                          }
+                        }}
+                      />
+                    </View>
+
+                    <View style={styles.buttons}>
+                      <CustomButton
+                        btnStyle={styles.cancelButton}
+                        text={Strings.CANCEL}
+                        textStyle={styles.buttonText2(fontSize)}
+                        onClick={handleCancelColor}
+                        imageUrl={require('../../assets/Images/AddMain.png')}
+                        imageStyle={{
+                          transform: [{rotate: '45deg'}],
+                          height: 18,
+                          width: 18,
+                          marginTop: 1,
+                          marginLeft: 1,
+                        }}
+                      />
+
+                      {isTagSaving ? (
+                        <View style={styles.saveButton}>
+                          <ActivityIndicator
+                            size={'small'}
+                            color={Colors.blue7}
+                          />
+                        </View>
+                      ) : (
+                        <CustomButton
+                          btnStyle={styles.saveButton}
+                          text={Strings.SAVE}
+                          textStyle={styles.buttonText(fontSize)}
+                          onClick={handleSaveColor}
+                          imageUrl={require('../../assets/Images/saveLarge.png')}
+                          imageStyle={{
+                            height: 18,
+                            width: 18,
+                            marginLeft: 1,
+                            marginLeft: 3,
+                          }}
+                        />
+                      )}
+                    </View>
+                  </View>
                 </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+              </ScrollView>
+            </TouchableWithoutFeedback>
+          </KeyboardAvoidingView>
+        </View>
       </TouchableOpacity>
       {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}

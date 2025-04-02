@@ -657,14 +657,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   ),
                   customer_id: custDetails.customer_id,
                   telephone: workOrderDetails.telephone,
-                  address:
-                    custDetails.address +
-                    ', ' +
-                    custDetails.city +
-                    ', ' +
-                    custDetails?.state +
-                    ', ' +
+                  address: [
+                    custDetails?.address,
+                    custDetails?.city,
+                    custDetails?.state,
                     custDetails?.zip_code,
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
                   reason:
                     workOrderDetails.reason === null
                       ? ''
@@ -761,14 +761,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const res = await getDbContactdata(contactstoredId);
     setWorkOrderData(prev => ({
       ...prev,
-      address:
-        item?.address +
-        ', ' +
-        item?.city +
-        ', ' +
-        item?.state +
-        ', ' +
-        item?.zip_code,
+      address: [item?.address, item?.city, item?.state, item?.zip_code]
+        .filter(Boolean)
+        .join(', '),
       contact_id: res[0]?.contact_id ? res[0].contact_id : item?.contact_id,
     }));
     setCustomerId(item.customer_id);
@@ -2146,138 +2141,142 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                     </TouchableOpacity>
                     {AddFieldsExpanded === true && (
                       <View>
-                        {getAddFields?.map((item, index) => (
-                          <View
-                            ref={ref => {
-                              fieldRefs.current[item.packcolumn] = ref;
-                            }}
-                            key={item?.field_id}
-                            style={CreateWoUiStyles.addFields}>
-                            <View style={CreateWoUiStyles.addFieldsSubView}>
-                              <View style={CreateWoUiStyles.extraFields}>
-                                {item?.packcolumn && (
-                                  <Text
-                                    style={CreateWoUiStyles.extrafieldText(
-                                      fontSize,
-                                    )}>
-                                    {item?.packcolumn}
-                                  </Text>
+                        {getAddFields
+                          .sort((a, b) => a.field_id - b.field_id)
+                          ?.map((item, index) => (
+                            <View
+                              ref={ref => {
+                                fieldRefs.current[item.packcolumn] = ref;
+                              }}
+                              key={item?.field_id}
+                              style={CreateWoUiStyles.addFields}>
+                              <View style={CreateWoUiStyles.addFieldsSubView}>
+                                <View style={CreateWoUiStyles.extraFields}>
+                                  {item?.packcolumn && (
+                                    <Text
+                                      style={CreateWoUiStyles.extrafieldText(
+                                        fontSize,
+                                      )}>
+                                      {item?.packcolumn}
+                                    </Text>
+                                  )}
+                                </View>
+                              </View>
+                              <View>
+                                <Text>:</Text>
+                              </View>
+                              <View style={{marginBottom: 5, marginLeft: 3}}>
+                                {item?.required === true ? (
+                                  <View style={CreateWoUiStyles.MarginProp}>
+                                    <Text style={CreateWoUiStyles.StarMandate}>
+                                      *
+                                    </Text>
+                                  </View>
+                                ) : (
+                                  <View>
+                                    <Text>{'   '}</Text>
+                                  </View>
+                                )}
+                              </View>
+                              <View>
+                                {item?.name &&
+                                item?.active === true &&
+                                item?.browsecheck === true ? (
+                                  <View
+                                    style={{
+                                      marginLeft: 10,
+                                      marginTop: 4,
+                                      width:
+                                        orientation === Varaitions.LANDSCAPE
+                                          ? (WINDOWHEIGHT * 55) / 100
+                                          : (WINDOWWIDTH * 60) / 100,
+                                    }}>
+                                    <BrowseDropdown
+                                      browseData={item}
+                                      validationError={
+                                        dynamicFieldErrors[item.field_id]
+                                      }
+                                      handleDropdownChange={
+                                        handleBrowseDropdown
+                                      }
+                                      onChangeTextUpdate={handleChangeText}
+                                    />
+                                  </View>
+                                ) : (
+                                  item?.name && (
+                                    <View
+                                      style={CreateWoUiStyles.custAdditionalFields(
+                                        dynamicFieldErrors[item.field_id],
+                                        orientation,
+                                      )}>
+                                      <View
+                                        style={CreateWoUiStyles.textinputIcon}>
+                                        {item.control_type !== 'date' ? (
+                                          <TextInput
+                                            multiline={true}
+                                            maxLength={50}
+                                            style={[
+                                              CreateWoUiStyles.custEquipNbrInput(
+                                                fontSize,
+                                              ),
+                                            ]}
+                                            placeholder={getPlaceholder(
+                                              item.control_type,
+                                            )}
+                                            keyboardType={getKeyboardType(
+                                              item.control_type,
+                                            )}
+                                            value={item.value}
+                                            onChangeText={text =>
+                                              handleChangeText(text, item)
+                                            }
+                                          />
+                                        ) : (
+                                          <TouchableOpacity
+                                            onPress={() =>
+                                              showDatePicker(
+                                                index,
+                                                item.field_id,
+                                                item,
+                                              )
+                                            }>
+                                            <View
+                                              style={{
+                                                flexDirection: 'row',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                height: 36,
+                                              }}>
+                                              <Icon
+                                                name="calendar"
+                                                size={18}
+                                                color="gray"
+                                              />
+                                              <Text
+                                                style={{
+                                                  marginRight: 8,
+                                                  color: item?.value
+                                                    ? '#000'
+                                                    : '#6e6e6e',
+                                                }}>
+                                                {' '}
+                                                {/* Add margin for spacing */}
+                                                {item?.value
+                                                  ? item.value
+                                                  : 'Select Date'}
+                                              </Text>
+
+                                              {/* Adjust icon size and color */}
+                                            </View>
+                                          </TouchableOpacity>
+                                        )}
+                                      </View>
+                                    </View>
+                                  )
                                 )}
                               </View>
                             </View>
-                            <View>
-                              <Text>:</Text>
-                            </View>
-                            <View style={{marginBottom: 5, marginLeft: 3}}>
-                              {item?.required === true ? (
-                                <View style={CreateWoUiStyles.MarginProp}>
-                                  <Text style={CreateWoUiStyles.StarMandate}>
-                                    *
-                                  </Text>
-                                </View>
-                              ) : (
-                                <View>
-                                  <Text>{'   '}</Text>
-                                </View>
-                              )}
-                            </View>
-                            <View>
-                              {item?.name &&
-                              item?.active === true &&
-                              item?.browsecheck === true ? (
-                                <View
-                                  style={{
-                                    marginLeft: 10,
-                                    marginTop: 4,
-                                    width:
-                                      orientation === Varaitions.LANDSCAPE
-                                        ? (WINDOWHEIGHT * 55) / 100
-                                        : (WINDOWWIDTH * 60) / 100,
-                                  }}>
-                                  <BrowseDropdown
-                                    browseData={item}
-                                    validationError={
-                                      dynamicFieldErrors[item.field_id]
-                                    }
-                                    handleDropdownChange={handleBrowseDropdown}
-                                    onChangeTextUpdate={handleChangeText}
-                                  />
-                                </View>
-                              ) : (
-                                item?.name && (
-                                  <View
-                                    style={CreateWoUiStyles.custAdditionalFields(
-                                      dynamicFieldErrors[item.field_id],
-                                      orientation,
-                                    )}>
-                                    <View
-                                      style={CreateWoUiStyles.textinputIcon}>
-                                      {item.control_type !== 'date' ? (
-                                        <TextInput
-                                          multiline={true}
-                                          maxLength={50}
-                                          style={[
-                                            CreateWoUiStyles.custEquipNbrInput(
-                                              fontSize,
-                                            ),
-                                          ]}
-                                          placeholder={getPlaceholder(
-                                            item.control_type,
-                                          )}
-                                          keyboardType={getKeyboardType(
-                                            item.control_type,
-                                          )}
-                                          value={item.value}
-                                          onChangeText={text =>
-                                            handleChangeText(text, item)
-                                          }
-                                        />
-                                      ) : (
-                                        <TouchableOpacity
-                                          onPress={() =>
-                                            showDatePicker(
-                                              index,
-                                              item.field_id,
-                                              item,
-                                            )
-                                          }>
-                                          <View
-                                            style={{
-                                              flexDirection: 'row',
-                                              justifyContent: 'center',
-                                              alignItems: 'center',
-                                              height: 36,
-                                            }}>
-                                            <Icon
-                                              name="calendar"
-                                              size={18}
-                                              color="gray"
-                                            />
-                                            <Text
-                                              style={{
-                                                marginRight: 8,
-                                                color: item?.value
-                                                  ? '#000'
-                                                  : '#6e6e6e',
-                                              }}>
-                                              {' '}
-                                              {/* Add margin for spacing */}
-                                              {item?.value
-                                                ? item.value
-                                                : 'Select Date'}
-                                            </Text>
-
-                                            {/* Adjust icon size and color */}
-                                          </View>
-                                        </TouchableOpacity>
-                                      )}
-                                    </View>
-                                  </View>
-                                )
-                              )}
-                            </View>
-                          </View>
-                        ))}
+                          ))}
                       </View>
                     )}
 
