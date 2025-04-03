@@ -27,8 +27,7 @@ const Loginstyles = StyleSheet.create({
     width: 100,
   },
   indicator: {marginTop: 10},
-  container: {
-  },
+  container: {},
   inputContainer: {
     height: 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,

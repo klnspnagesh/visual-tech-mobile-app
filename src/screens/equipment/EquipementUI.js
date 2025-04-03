@@ -8,6 +8,7 @@ import {
   StyleSheet,
   FlatList,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -59,6 +60,7 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {loadData} from '@shopify/react-native-skia';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -92,6 +94,7 @@ const EquipementUI = ({
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
+  const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [selectedStatus, setselectedStatus] = useState({});
@@ -482,7 +485,7 @@ const EquipementUI = ({
               )}
               multiline={true}
               paddingVertical={6}
-               textAlign="left" 
+              textAlign="left"
               textAlignVertical="top"
               placeholder={
                 item.control_type === 'numeric'
@@ -584,6 +587,7 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     const processScanner = async () => {
+      setLoading(true);
       try {
         const {scannedImages} = await DocumentScanner.scanDocument();
         if (
@@ -688,6 +692,7 @@ const EquipementUI = ({
             setEquipLoc(value);
           }
         });
+        setLoading(false);
       } catch (error) {}
     } catch (error) {}
   };
@@ -696,6 +701,11 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
+      {Loading && (
+        <View style={{justifyContent: 'center', alignItems: 'center'}}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+        </View>
+      )}
       <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
@@ -1237,7 +1247,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 'auto',  // Allow dynamic height
+    height: 'auto', // Allow dynamic height
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,

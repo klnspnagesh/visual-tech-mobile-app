@@ -515,6 +515,7 @@ const EquipDynamicHeader = ({
           navigation={navigation}
           route={route}
           isFocused={isFocused}
+          reference_type={notesTagsTypes.equipment}
         />
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
@@ -546,6 +547,7 @@ const EquipDynamicHeader = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={route?.params?.equipmentId}
+        reference_type={notesTagsTypes.equipment}
       />
 
       <CameraModal

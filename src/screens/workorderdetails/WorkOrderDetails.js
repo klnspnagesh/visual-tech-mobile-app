@@ -1491,6 +1491,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       noteIdUrl={item.sono}
                     />
                   )}
+                  keyboardShouldPersistTaps="always"
                 />
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
