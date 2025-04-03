@@ -1534,13 +1534,14 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -1763,14 +1764,15 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+
+                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -3019,14 +3021,15 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+
+                       
 
                         <TouchableOpacity>
                           <Image
@@ -3344,16 +3347,16 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                       
+                        </Text>
+
+                      
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
@@ -3612,13 +3615,14 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -3915,13 +3919,14 @@ const ChildrenSerisSteps = ({
                         style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -4275,15 +4280,15 @@ const ChildrenSerisSteps = ({
                         <View style={{marginLeft: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepName(fontSize)}>
-                            {item.name}
-                          </Text>
-                        </View>
-                        {item?.step_required && (
+                            {item.name} {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                          </Text>
+                        </View>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
