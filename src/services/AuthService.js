@@ -1111,7 +1111,7 @@ export const postPasscode = async pin => {
   }
 };
 
-export const getSpecificUserDetails = (id) => {
+export const getSpecificUserDetails = id => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -1128,8 +1128,7 @@ export const getSpecificUserDetails = (id) => {
             resolve(null);
           }
         },
-        (_,) => {
-        }
+        _ => {},
       );
     });
   });

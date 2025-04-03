@@ -285,86 +285,90 @@ const WorkFlow = ({
 
   EsLintIssues && rerender;
 
-  const handleCheckbox = item => {
+  const handleCheckbox = async item => {
     const AttachContentRules = [];
+  
+    if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
+      
+  
+      const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
+      if (incompleteChildren.length > 0) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+  
+        // Generate a bullet list of incomplete steps
+        const incompleteSteps = incompleteChildren
+          .map(child => `* ${child.name}.`)
+          .join('\n');
+          AttachContentRules.push(`Series Steps are incomplete:\n${incompleteSteps}`);
+     
 
+      }
+      await itemValidation(item,AttachContentRules)
+    }  
+    else{
+      await itemValidation(item,AttachContentRules);
+    }
+  
+    setErrorMsg(AttachContentRules);
+  };
+
+  const itemValidation =async  (item,AttachContentRules) =>{
     if (item?.step_required === true) {
-      if (
-        item.note_required === 1 &&
-        item.notes.workorder_workflow_step_notes.length === 0
-      ) {
+      if (item.note_required === 1 && item.notes.workorder_workflow_step_notes.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
+  
       if (item.image_required === 1 && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       }
+  
       if (
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === '') ||
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === null)
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field && item.content_note === '') ||
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field && item.content_note === null)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
       }
-      if (
-        item.type === EquipmentWorkFlows_Values.Attach_Content &&
+  
+      if (item.type === EquipmentWorkFlows_Values.Attach_Content &&
         item?.attachment_list?.length === 0 &&
-        !AttachContentRules.includes(
-          EquipmentWorkFlows_Values.Attachment_Required,
-        )
+        !AttachContentRules.includes(EquipmentWorkFlows_Values.Attachment_Required)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-        item.content_note === ''
-      ) {
+      } else if (item.type === EquipmentWorkFlows_Values.Create_Equipment && item.content_note === '') {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+      } else if (item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
         (item.choice_result === '' || item.choice_result === null)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-        !item.choice_result
-      ) {
+      } else if (item.type === EquipmentWorkFlows_Values.YesNo_Selection && !item.choice_result) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (
-        item.type === ContentTypes.CREATESERIES &&
-        item?.children.length > 0
-      ) {
-        const incompleteChildren = item?.children?.filter(
-          child => child.step_complete !== 1,
-        );
-
+      } else if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
+        const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
+  
         if (incompleteChildren.length > 0) {
           setErrorMsgVisible(!ErrorMsgVisible);
-
+  
           // Generate a bullet list of incomplete steps
           const incompleteSteps = incompleteChildren
             .map(child => `* ${child.name}.`)
             .join('\n');
-
-          AttachContentRules.push(
-            `Series Steps are incomplete:\n${incompleteSteps}`,
-          );
+  
+          AttachContentRules.push(`Series Steps are incomplete:\n${incompleteSteps}`);
         }
       }
     } else {
-      if (
-        item.note_required === 1 &&
-        item.notes.workorder_workflow_step_notes.length === 0
-      ) {
+      if (item.note_required === 1 && item.notes.workorder_workflow_step_notes.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
+  
       if (item.image_required === 1 && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
@@ -373,8 +377,7 @@ const WorkFlow = ({
         completeNonRequiredwoStep(item);
       }
     }
-    setErrorMsg(AttachContentRules);
-  };
+  }
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -833,38 +836,37 @@ const WorkFlow = ({
       setLoading(true);
       resetFlagForTabRender();
     }
-
   }, [loading, triggerApiIfNeeded, getFlagForSocketRender]);
 
   const handleWorkflowSocket = async workflowData => {
     try {
       let updatedWorkflows = [...workflows];
-  
+
       for (const workflowBatch of workflowData) {
         const workflowRecords = workflowBatch.filter(
           record => record.tableName === 'work_order_workflow',
         );
-  
+
         for (const record of workflowRecords) {
           const workflowId = record?.objects[0]?.work_order_workflow_id;
-  
+
           const isWorkflowAlreadyExists = workflows.some(
             workflow => workflow.work_order_workflow_id === workflowId,
           );
-  
+
           if (isWorkflowAlreadyExists) {
             continue;
           }
-  
+
           const addedWorkflow = await woFlowResponse(sono, workflowId);
           if (addedWorkflow?.length > 0) {
             updatedWorkflows.push(addedWorkflow[0]);
           }
         }
       }
-  
+
       updatedWorkflows = await sortWorkflowsAsync(updatedWorkflows);
-  
+
       setworkflows(updatedWorkflows);
     } catch (error) {
       console.error('Error processing workflow data:', error);
@@ -874,7 +876,6 @@ const WorkFlow = ({
   const sortWorkflowsAsync = async workflows => {
     return workflows.sort((a, b) => a.line_number - b.line_number);
   };
-  
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
@@ -1135,10 +1136,19 @@ const WorkFlow = ({
   };
 
   const areAllCompeted = (workflow, index) => {
+    console.log(workflow, index, 'line5454');
     if (softRefersh) {
-      const softCheckValue =
-        workflow.Workflows_steps.filter(step => step?.step_complete === 1)
-          .length === workflow.Workflows_steps.length;
+      const softCheckValue = workflow.Workflows_steps.every(step => {
+        // Check if step is completed
+        const isStepCompleted = step?.step_complete === 1;
+  
+        // Check if all children of this step are completed
+        const areChildrenCompleted = step?.children?.every(child => child?.step_complete === 1) ?? true;
+  
+        // Return true if both the step and its children are completed
+        return isStepCompleted && areChildrenCompleted;
+      });
+  
       updateSoftCheck(index, softCheckValue);
       return softCheckValue;
     } else {
@@ -1416,6 +1426,7 @@ console.log(lastItemId, 'lastItemId999t')
         handleScroll(scrollY);
 }}
       scrollEventThrottle={16}
+      showsVerticalScrollIndicator={true}
       keyboardShouldPersistTaps="always"
       style={WorkFlowStyles.mainView}
       refreshControl={
@@ -1654,7 +1665,9 @@ console.log(lastItemId, 'lastItemId999t')
                             width: '100%',
                             paddingHorizontal: 5,
                           }}>
-                          {it?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number).map(item => {
+                          {it?.Workflows_steps?.sort(
+                            (a, b) => a.line_number - b.line_number,
+                          ).map(item => {
                             const hasChildren = item?.children?.length > 0;
 
                             return (

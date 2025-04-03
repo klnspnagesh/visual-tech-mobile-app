@@ -1715,6 +1715,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -2851,7 +2852,8 @@ const ChildrenSerisSteps = ({
                       placeholder="Enter value"
                       keyboardType={
                         item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                        (item?.numeric_unit === 'Text Input' ||
+                          item?.numeric_unit === 'Email input')
                           ? 'default'
                           : 'numeric'
                       }
@@ -2973,6 +2975,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3309,6 +3312,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3629,6 +3633,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3879,6 +3884,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4233,6 +4239,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4592,6 +4599,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4777,6 +4785,7 @@ const ChildrenSerisSteps = ({
                               isEdited={true}
                             />
                           )}
+                          keyboardShouldPersistTaps="always"
                         />
                       </View>
                     </View>
@@ -4908,6 +4917,7 @@ const ChildrenSerisSteps = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={item?.workorder_step_id}
+        reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

@@ -106,8 +106,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
         </Text>
-{item?.active === true &&
-          item?.browsecheck === true ? (
+        {item?.active === true && item?.browsecheck === true ? (
           <View
             style={{
               width:
@@ -129,7 +128,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               item,
               fontSize,
             )}
-            placeholder={equipementUI_keys.AdditionalField_Placeholder}
+            placeholder={'Enter Text'}
             value={item?.value}
             onChangeText={text => onChangeTextHandler(text, item)}
           />

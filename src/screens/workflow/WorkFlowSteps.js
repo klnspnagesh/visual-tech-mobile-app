@@ -1312,8 +1312,8 @@ const WorkFlowSteps = ({
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
-    } else{
-        item.step_complete = 0;
+    } else {
+      item.step_complete = 0;
     }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
@@ -1755,7 +1755,7 @@ const WorkFlowSteps = ({
           workflow_id: workFlowId,
           item: item,
           areAllCompeted,
-          updateSoftCheck
+          updateSoftCheck,
         },
       });
       // Open the updated PDF with the "Open with" dialog
@@ -2187,8 +2187,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -2292,6 +2298,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -2460,8 +2467,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -3805,6 +3818,7 @@ const WorkFlowSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
+
                         handleTextChange(
                           Inpttext,
                           item,
@@ -3823,7 +3837,8 @@ const WorkFlowSteps = ({
                       }
                       keyboardType={
                         item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                        (item?.numeric_unit === 'Text Input' ||
+                          item?.numeric_unit === 'Email input')
                           ? 'default'
                           : 'numeric'
                       }
@@ -3941,6 +3956,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4124,8 +4140,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4266,6 +4288,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4442,8 +4465,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4578,6 +4607,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4698,8 +4728,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -4826,6 +4862,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5006,8 +5043,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -5167,6 +5210,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5355,8 +5399,14 @@ const WorkFlowSteps = ({
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
+                      checkStepRules({
+                        item: item,
+                        flag: true,
+                        replaceWorkflowStep: replaceWorkflowStep,
+                        it: it,
+                        autoCheck: true,
+                        isConnected: isConnected,
+                      }) === true
                         ? true
                         : false
                     }
@@ -5436,6 +5486,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5534,9 +5585,10 @@ const WorkFlowSteps = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                   onPress={() => {
-                    recognizeFromCamera(item);
-                  }}>
+                    // onPress={() => {
+                    //   recognizeFromCamera(item);
+                    // }}
+                    >
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}
@@ -5748,6 +5800,7 @@ const WorkFlowSteps = ({
                           isEdited={true}
                         />
                       )}
+                      keyboardShouldPersistTaps="always"
                     />
                   </View>
                 </View>
@@ -5826,6 +5879,7 @@ const WorkFlowSteps = ({
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={item?.workorder_step_id}
+        reference_type={notesTagsTypes.work_order_step}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

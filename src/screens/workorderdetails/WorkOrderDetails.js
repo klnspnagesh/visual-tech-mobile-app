@@ -1570,6 +1570,7 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
                       noteIdUrl={item.sono}
                     />
                   )}
+                  keyboardShouldPersistTaps="always"
                 />
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>

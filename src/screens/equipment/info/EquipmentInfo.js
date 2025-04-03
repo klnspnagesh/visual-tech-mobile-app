@@ -116,8 +116,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     };
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused ]);
-
+  }, [data?.equipment_id, sono, route, isFocused]);
 
   const getManufType = key => {
     return manufacture_type?.find(item => item?.manufacturer_id === key)
@@ -206,7 +205,6 @@ const EquipmentInfo = ({route, navigation}) => {
               ...prevState,
               ...memoryNoteEqipmentData,
             ]);
-
           } else {
           }
         },
@@ -216,19 +214,16 @@ const EquipmentInfo = ({route, navigation}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
-
   React.useEffect(() => {
     getAdditionalFieldsFun();
     getEquipmentMemoryBoard();
   }, []);
 
-
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true && (
-
+          {eqptAdditionalFields === true && item.required === true && (
             <View style={{flexDirection: 'row'}}>
               <View style={{flexDirection: 'row'}}>
                 <Text
@@ -304,7 +299,9 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const tagUpdated = value => {
     const tagId = value?.id ? value?.id : value?.tag_id;
-    const updateTagArr = equipTags?.filter(it => (it?.id ? it?.id : it?.tag_id)  !== tagId);
+    const updateTagArr = equipTags?.filter(
+      it => (it?.id ? it?.id : it?.tag_id) !== tagId,
+    );
     setEquipTags(updateTagArr);
   };
 
