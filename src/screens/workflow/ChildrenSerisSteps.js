@@ -1674,6 +1674,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes?.notes?.length}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -2925,6 +2926,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -3258,6 +3260,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -3576,6 +3579,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -3824,6 +3828,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4172,6 +4177,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4526,6 +4532,7 @@ const ChildrenSerisSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4712,6 +4719,7 @@ const ChildrenSerisSteps = ({
                           extraData={workflownotes}
                           keyExtractor={workflownotes.id}
                           initialNumToRender={workflownotes.noteslength}
+                          keyboardShouldPersistTaps="always"
                           renderItem={({obj}) => (
                             <WorkflowNoteItem
                               item={obj}

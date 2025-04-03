@@ -2261,6 +2261,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes?.notes?.length}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -2280,7 +2281,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3910,6 +3910,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -3928,7 +3929,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4240,6 +4240,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4258,7 +4259,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4558,6 +4558,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4576,7 +4577,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4814,6 +4814,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -4831,7 +4832,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5161,6 +5161,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -5178,7 +5179,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5436,6 +5436,7 @@ const WorkFlowSteps = ({
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
+                    keyboardShouldPersistTaps="always"
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <WorkflowNoteItem
@@ -5454,7 +5455,6 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
-                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5750,6 +5750,7 @@ const WorkFlowSteps = ({
                       extraData={localdbnotes}
                       keyExtractor={localdbnotes.id}
                       initialNumToRender={localdbnotes?.notes?.length}
+                      keyboardShouldPersistTaps="always"
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <WorkflowNoteItem
@@ -5768,7 +5769,6 @@ const WorkFlowSteps = ({
                           isEdited={true}
                         />
                       )}
-                      keyboardShouldPersistTaps="always"
                     />
                   </View>
                 </View>
