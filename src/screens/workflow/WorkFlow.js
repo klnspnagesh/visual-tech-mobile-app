@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -199,8 +199,6 @@ const WorkFlow = ({
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
   const scrollRef = useRef(null);
-  const itemRefs = useRef({}); // Store references for each workflow step
-  const inputRefs = useRef({});
   const { lastItemId, setLastItemId ,selectedList, setSelectedList} = useWorkflowContext();
 
 
@@ -1352,32 +1350,56 @@ const WorkFlow = ({
 
 
   
-  useEffect(() => {
-    if (lastItemId.length === 0) return;
+  // useEffect(() => {
+  //   if (lastItemId.length === 0) return;
 
-    lastItemId.forEach((item, index) => {
-      setTimeout(() => {
-        const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-        const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
-        if(parsedWorkOrderId === parsedSono) {
-          scrollRef.current?.scrollTo({ y: item?.lastScrollPosition, animated: false });
-        }
-      }, 100);
+  //   lastItemId.forEach((item, index) => {
+  //     setTimeout(() => {
+  //       const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+  //       const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
+  //       if(parsedWorkOrderId === parsedSono) {
+  //         scrollRef.current?.scrollTo({ y: item?.lastScrollPosition, animated: false });
+  //       }
+  //     }, 100);
+  //   });
+  // }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
+
+  useLayoutEffect(() => {
+    if (!scrollRef.current || initialLoading || lastItemId.length === 0) return;
+  
+    // Find the matching work order
+    const matchingItem = lastItemId.find((item) => {
+      const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+      const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
+      return parsedWorkOrderId === parsedSono;
     });
-  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
+  console.log(matchingItem, 'matchingItem999t');
+    if (matchingItem  && scrollRef.current) {
+      // Use requestAnimationFrame to wait for UI updates
+      requestAnimationFrame(() => {
+        setTimeout(()=>{
+          scrollRef.current?.scrollTo({ y: matchingItem.lastScrollPosition, animated: false });
+        },50);
+      });
+    }
+  }, [initialLoading, lastItemId, sono, toggleIconExpand, toggleStep]);
 
 
   const handleScroll = useCallback((position) => {
     setLastItemId((prev) => {
       const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
   
-      // Remove any previous instance of the workOrderID
-      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+      // Check if the work order ID already exists with the same scroll position
+      const existingItem = prev.find((item) => item.workOrder_id === workOrderID);
+      if (existingItem?.lastScrollPosition === position) return prev; // Prevent duplicate updates
   
-      // Add the new entry with the updated step_id
-      return [...filteredList, { workOrder_id: workOrderID, lastScrollPosition: position }];
+      // Remove previous instance and add updated scroll position
+      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+      const filteredData = filteredList.filter((item) => item.workOrder_id === workOrderID && item.lastScrollPosition === position);
+      return [...filteredData, { workOrder_id: workOrderID, lastScrollPosition: position }];
     });
-  }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
+  }, [initialLoading, toggleIconExpand, toggleStep]);  // Removed `lastItemId` to avoid unnecessary re-renders
+  
   
   
 console.log(lastItemId, 'lastItemId999t')
@@ -1391,7 +1413,7 @@ console.log(lastItemId, 'lastItemId999t')
       onMomentumScrollEnd={(event) => {
         const scrollY = event.nativeEvent.contentOffset.y;
         console.log("Scroll Position:", scrollY);
-   handleScroll(scrollY);
+        handleScroll(scrollY);
 }}
       scrollEventThrottle={16}
       keyboardShouldPersistTaps="always"
@@ -1638,7 +1660,6 @@ console.log(lastItemId, 'lastItemId999t')
                             return (
                               <View
                                 key={item?.workorder_step_id}
-                                ref={(el) => (itemRefs.current[item?.workorder_step_id] = el)}
                                 style={{
                                   paddingHorizontal: 5,
                                   width: '100%',
@@ -1709,7 +1730,6 @@ console.log(lastItemId, 'lastItemId999t')
                                       {item?.children.map(childItem => (
                                         <View
                                           key={childItem?.workorder_step_id}
-                                          ref={(el) => (itemRefs.current[childItem?.workorder_step_id] = el)}
                                           style={{
                                             width: '100%',
                                             alignItems: 'flex-end',
@@ -1748,7 +1768,6 @@ console.log(lastItemId, 'lastItemId999t')
                                               forciblyCompletesFalse
                                             }
                                             wWfId={it?.work_order_workflow_id}
-                                            inputRefs={inputRefs}
                                           />
                                           <View
                                             style={WorkFlowStyles.labelGap}

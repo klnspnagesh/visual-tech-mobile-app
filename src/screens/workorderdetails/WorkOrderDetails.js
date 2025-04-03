@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -785,39 +785,53 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderList(temp_list);
   };
 
-  useEffect(()=>{
-  let timeout
-  if (workorderDetailsPosition?.length === 0) return;
-  if(isFocused){
-    timeout = setTimeout(() => {
-      workorderDetailsPosition.forEach((item, index) => {
-        setTimeout(() => {
-          const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-          const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-          if(parsedWorkOrderId === parsedSono){
-            scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
-          }
-        }, 100);
+  // useEffect(()=>{
+  // let timeout
+  // if (workorderDetailsPosition?.length === 0) return;
+  // if(isFocused){
+  //   timeout = setTimeout(() => {
+  //     workorderDetailsPosition.forEach((item, index) => {
+  //       setTimeout(() => {
+  //         const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+  //         const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+  //         if(parsedWorkOrderId === parsedSono){
+  //           scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
+  //         }
+  //       }, 100);
+  //     });
+  //   }, 500);
+  // }
+  // return () => clearTimeout(timeout);
+  // },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
+//  const { tabChange,setTabChange}= WorkOrderUseContext();
+
+//  console.log(tabChange,'tabChange99999ttttt')
+
+
+  useLayoutEffect(() => {
+    if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
+  
+    const matchingItem = workorderDetailsPosition.find((item) => {
+      const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+      const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+      return parsedWorkOrderId === parsedSono;
+    });
+  console.log(matchingItem,'matchingItem9999999999999999999999999999')
+    if (matchingItem && scrollRef.current) {
+      requestAnimationFrame(() => {
+  console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
+    setTimeout(()=>{
+scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
+    },100)
+        
       });
-    }, 500);
-  }
-  return () => clearTimeout(timeout);
-  },[isFocused,initialLoading, sono, workorderDetailsPosition,interfacenumber])
+    }
+  }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
 
-    // useEffect(() => {
-    //   if (workorderDetailsPosition?.length === 0) return;
 
-    //   workorderDetailsPosition.forEach((item, index) => {
-    //     setTimeout(() => {
-    //       if(item?.work_order_id === /^\d+$/.test(sono) ? Number(sono) : sono){
-    //         scrollRef.current?.scrollTo({ y: item?.WorkOrderDetailslastScrollPosition, animated: false });
-    //       }
-    //     }, 100);
-    //   });
-    // }, [initialLoading, sono, workorderDetailsPosition,interfacenumber]);
 
     console.log(route,"xrdtyughcfyghvtfyg0987654")
-    console.log(woObject,'xrdtyughcfyghvtfyg0987654')
+    console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
 
     const handleScroll = useCallback((position) => {
       setWorkorderDetailsPosition((prev) => {
@@ -835,7 +849,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   return (
     <ScrollView
-    ref={scrollRef}
+      ref={scrollRef}
       onMomentumScrollEnd={(event) => {
       const scrollY = event.nativeEvent.contentOffset.y;
       console.log("wodetails999t", scrollY);
@@ -1782,3 +1796,25 @@ const styles = StyleSheet.create({
     marginTop: 1,
   }),
 });
+
+
+// import { FlatList, StyleSheet, Text, View } from 'react-native'
+// import React from 'react'
+
+// const WorkOrderDetails = () => {
+//   console.log("rendertime999t")
+//   return (
+//     <View>
+//       <FlatList
+//       data={Array(100).fill('list')}
+//       renderItem={(({item,index})=>{
+//          return <Text style={{color:'black'}}>{item}{index}</Text>
+//       })}
+//       />
+//     </View>
+//   )
+// }
+
+// export default WorkOrderDetails
+
+// const styles = StyleSheet.create({})

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {View, Text, ScrollView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -222,17 +222,31 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   };
 
 
-    useEffect(() => {
-      if (cusEquipmentPosition.length === 0) return;
+    // useEffect(() => {
+    //   if (cusEquipmentPosition.length === 0) return;
     
-      cusEquipmentPosition.forEach((item, index) => {
-        setTimeout(() => {
-          if(item?.cust_id === custId){
-            scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
-          }
-        }, 100);
-      });
-    }, [loading]);
+    //   cusEquipmentPosition.forEach((item, index) => {
+    //     setTimeout(() => {
+    //       if(item?.cust_id === custId){
+    //         scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
+    //       }
+    //     }, 100);
+    //   });
+    // }, [loading]);
+
+
+    useLayoutEffect(() => {
+      if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
+    
+      const matchingItem = cusEquipmentPosition.find((item) => item?.cust_id === custId);
+    
+      if (matchingItem && scrollRef.current) {
+        requestAnimationFrame(() => {
+          scrollRef.current?.scrollTo({ y: matchingItem.EquipmentlastScrollPosition, animated: false });
+        });
+      }
+    }, [loading, cusEquipmentPosition, custId]);
+    
 
     console.log(cusEquipmentPosition, 'cusEquipmentPosition999t');
 

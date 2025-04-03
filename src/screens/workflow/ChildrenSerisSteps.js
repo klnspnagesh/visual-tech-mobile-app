@@ -128,7 +128,6 @@ const ChildrenSerisSteps = ({
   replaceWorkflowStep,
   EsLintIssues,
   forwardworkflowfun,
-  inputRefs
 }) => {
   console.log(item,"rdtfyguhjvhuyij09876")
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
@@ -2857,7 +2856,6 @@ const ChildrenSerisSteps = ({
                           : 'numeric'
                       }
                       placeholderTextColor="#CCCCCC"
-                      ref={(ref) => (inputRefs.current[item?.workorder_step_id] = ref)}
                       // onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
                   </View>

@@ -7,9 +7,16 @@ export const WorkflowProvider = ({ children }) => {
   const [selectedList, setSelectedList] = useState([]);
   const [cusEquipmentPosition,setCustomerEquipmentPosition] = useState([]);
   const [workorderDetailsPosition,setWorkorderDetailsPosition] = useState([]);
+  const [topTabStatus,setTopTabStatus] = useState('');
 
   return (
-    <WorkflowContext.Provider value={{ lastItemId, setLastItemId ,selectedList, setSelectedList,cusEquipmentPosition,setCustomerEquipmentPosition,workorderDetailsPosition,setWorkorderDetailsPosition}}>
+    <WorkflowContext.Provider value={{
+    lastItemId, setLastItemId ,
+    selectedList, setSelectedList,cusEquipmentPosition,
+    setCustomerEquipmentPosition,
+    workorderDetailsPosition,setWorkorderDetailsPosition,
+    topTabStatus,setTopTabStatus
+    }}>
       {children}
     </WorkflowContext.Provider>
   );
