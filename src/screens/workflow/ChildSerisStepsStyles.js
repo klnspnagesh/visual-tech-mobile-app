@@ -9,7 +9,7 @@ import {
   increaseFontSize,
   FontsValues,
 } from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const ChildSerisStepsStyles = StyleSheet.create({
   mainBorderView: {
@@ -21,6 +21,13 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     width: '100%',
   },
+  nameTextView: orientation => ({
+    flexDirection: FlexProps.DIRECTIONROW,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 65) / 100
+        : (WINDOWWIDTH * 55) / 100,
+  }),
 
   StepType: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

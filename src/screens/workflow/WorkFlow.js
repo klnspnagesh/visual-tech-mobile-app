@@ -277,88 +277,112 @@ const WorkFlow = ({
 
   const handleCheckbox = async item => {
     const AttachContentRules = [];
-  
+
     if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
-      
-  
-      const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
+      const incompleteChildren = item?.children?.filter(
+        child => child.step_complete !== 1,
+      );
       if (incompleteChildren.length > 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
-  
+
         // Generate a bullet list of incomplete steps
         const incompleteSteps = incompleteChildren
           .map(child => `* ${child.name}.`)
           .join('\n');
-          AttachContentRules.push(`Series Steps are incomplete:\n${incompleteSteps}`);
-     
-
+        AttachContentRules.push(
+          `Series Steps are incomplete:\n${incompleteSteps}`,
+        );
       }
-      await itemValidation(item,AttachContentRules)
-    }  
-    else{
-      await itemValidation(item,AttachContentRules);
+      await itemValidation(item, AttachContentRules);
+    } else {
+      await itemValidation(item, AttachContentRules);
     }
-  
+
     setErrorMsg(AttachContentRules);
   };
 
-  const itemValidation =async  (item,AttachContentRules) =>{
+  const itemValidation = async (item, AttachContentRules) => {
     if (item?.step_required === true) {
-      if (item.note_required === 1 && item.notes.workorder_workflow_step_notes.length === 0) {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
-  
+
       if (item.image_required === 1 && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
       }
-  
+
       if (
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field && item.content_note === '') ||
-        (item.type === EquipmentWorkFlows_Values.Add_Input_Field && item.content_note === null)
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === '') ||
+        (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+          item.content_note === null)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
       }
-  
-      if (item.type === EquipmentWorkFlows_Values.Attach_Content &&
+
+      if (
+        item.type === EquipmentWorkFlows_Values.Attach_Content &&
         item?.attachment_list?.length === 0 &&
-        !AttachContentRules.includes(EquipmentWorkFlows_Values.Attachment_Required)
+        !AttachContentRules.includes(
+          EquipmentWorkFlows_Values.Attachment_Required,
+        )
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-      } else if (item.type === EquipmentWorkFlows_Values.Create_Equipment && item.content_note === '') {
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+        item.content_note === ''
+      ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-      } else if (item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
         (item.choice_result === '' || item.choice_result === null)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (item.type === EquipmentWorkFlows_Values.YesNo_Selection && !item.choice_result) {
+      } else if (
+        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+        !item.choice_result
+      ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
-        const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
-  
+      } else if (
+        item.type === ContentTypes.CREATESERIES &&
+        item?.children.length > 0
+      ) {
+        const incompleteChildren = item?.children?.filter(
+          child => child.step_complete !== 1,
+        );
+
         if (incompleteChildren.length > 0) {
           setErrorMsgVisible(!ErrorMsgVisible);
-  
+
           // Generate a bullet list of incomplete steps
           const incompleteSteps = incompleteChildren
             .map(child => `* ${child.name}.`)
             .join('\n');
-  
-          AttachContentRules.push(`Series Steps are incomplete:\n${incompleteSteps}`);
+
+          AttachContentRules.push(
+            `Series Steps are incomplete:\n${incompleteSteps}`,
+          );
         }
       }
     } else {
-      if (item.note_required === 1 && item.notes.workorder_workflow_step_notes.length === 0) {
+      if (
+        item.note_required === 1 &&
+        item.notes.workorder_workflow_step_notes.length === 0
+      ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
       }
-  
+
       if (item.image_required === 1 && item.attachment_list.length === 0) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
@@ -367,7 +391,7 @@ const WorkFlow = ({
         completeNonRequiredwoStep(item);
       }
     }
-  }
+  };
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -1125,19 +1149,19 @@ const WorkFlow = ({
   };
 
   const areAllCompeted = (workflow, index) => {
-    console.log(workflow, index, 'line5454');
     if (softRefersh) {
       const softCheckValue = workflow.Workflows_steps.every(step => {
         // Check if step is completed
         const isStepCompleted = step?.step_complete === 1;
-  
+
         // Check if all children of this step are completed
-        const areChildrenCompleted = step?.children?.every(child => child?.step_complete === 1) ?? true;
-  
+        const areChildrenCompleted =
+          step?.children?.every(child => child?.step_complete === 1) ?? true;
+
         // Return true if both the step and its children are completed
         return isStepCompleted && areChildrenCompleted;
       });
-  
+
       updateSoftCheck(index, softCheckValue);
       return softCheckValue;
     } else {
@@ -1586,6 +1610,7 @@ const WorkFlow = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             width: '100%',
+
                             paddingHorizontal: 5,
                           }}>
                           {it?.Workflows_steps?.sort(
@@ -1608,7 +1633,6 @@ const WorkFlow = ({
                                       ? '#d9d9d9'
                                       : '',
                                   borderRadius: 10,
-                                  marginBottom: 5,
                                 }}>
                                 {/* Parent Workflow Step */}
                                 <TouchableOpacity
@@ -1658,60 +1682,58 @@ const WorkFlow = ({
                                   />
                                 </TouchableOpacity>
                                 {/* Children Series Steps (Expanded/Collapsed) */}
-                                {hasChildren &&
-                                  expandedSteps[
-                                    item?.work_order_workflow_id
-                                  ] && (
-                                    <View>
-                                      {item?.children.map(childItem => (
-                                        <View
-                                          key={childItem?.name}
-                                          style={{
-                                            width: '100%',
-                                            alignItems: 'flex-end',
-                                            alignSelf: 'flex-end',
-                                          }}>
-                                          <ChildrenSerisSteps
-                                            item={
-                                              showInstructions
-                                                ? {
-                                                    ...childItem,
-                                                    step_instructions:
-                                                      undefined,
-                                                  }
-                                                : childItem
-                                            }
-                                            route={route}
-                                            forwardworkflowfun={
-                                              forwardworkflowfun
-                                            }
-                                            customerNum={customerNum}
-                                            onChange={handleWorkflowData}
-                                            handleCheckbox={handleCheckbox}
-                                            navigation={navigation}
-                                            workorder_workflow_step_notes={
-                                              childItem?.notes
-                                                ?.workorder_workflow_step_notes
-                                            }
-                                            itemEquipmets={it?.Equipments}
-                                            sono={sono}
-                                            jobStatus={jobStatus}
-                                            it={it}
-                                            replaceWorkflowStep={
-                                              replaceWorkflowStep
-                                            }
-                                            forciblyCompletesFalse={
-                                              forciblyCompletesFalse
-                                            }
-                                            wWfId={it?.work_order_workflow_id}
-                                          />
-                                          <View
-                                            style={WorkFlowStyles.labelGap}
-                                          />
-                                        </View>
-                                      ))}
-                                    </View>
-                                  )}
+                                {hasChildren && (
+                                  //  &&
+                                  //   expandedSteps[
+                                  //     item?.work_order_workflow_id
+                                  //   ]
+                                  <View>
+                                    {item?.children.map(childItem => (
+                                      <View
+                                        key={childItem?.name}
+                                        style={{
+                                          width: '100%',
+                                          alignItems: 'flex-end',
+                                          alignSelf: 'flex-end',
+                                        }}>
+                                        <ChildrenSerisSteps
+                                          item={
+                                            showInstructions
+                                              ? {
+                                                  ...childItem,
+                                                  step_instructions: undefined,
+                                                }
+                                              : childItem
+                                          }
+                                          route={route}
+                                          forwardworkflowfun={
+                                            forwardworkflowfun
+                                          }
+                                          customerNum={customerNum}
+                                          onChange={handleWorkflowData}
+                                          handleCheckbox={handleCheckbox}
+                                          navigation={navigation}
+                                          workorder_workflow_step_notes={
+                                            childItem?.notes
+                                              ?.workorder_workflow_step_notes
+                                          }
+                                          itemEquipmets={it?.Equipments}
+                                          sono={sono}
+                                          jobStatus={jobStatus}
+                                          it={it}
+                                          replaceWorkflowStep={
+                                            replaceWorkflowStep
+                                          }
+                                          forciblyCompletesFalse={
+                                            forciblyCompletesFalse
+                                          }
+                                          wWfId={it?.work_order_workflow_id}
+                                        />
+                                        <View style={WorkFlowStyles.labelGap} />
+                                      </View>
+                                    ))}
+                                  </View>
+                                )}
                                 <View style={WorkFlowStyles.labelGap} />
                               </View>
                             );

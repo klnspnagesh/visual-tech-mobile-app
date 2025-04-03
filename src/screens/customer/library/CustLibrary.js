@@ -11,22 +11,22 @@ import FileViewer from 'react-native-file-viewer';
 import {LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {
-  APPLICATIONSLASH,
-  PDF,
-} from '../../../utils/constants';
+import {APPLICATIONSLASH, PDF} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../../components/FontSizeContext';
 import PdfIcon from '../../../assets/Images/pdfimg.jpg';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentDetailsByFilename, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
+import {
+  getAttachmentDetailsByFilename,
+  getAttachmentDetailsByFilenameForCustomer,
+} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const CustLibrary = ({route, navigation, data}) => {
   const {fontSize, iconSize} = useFontSize();
   const ContextData = WorkOrderUseContext();
-    const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -114,7 +114,6 @@ const CustLibrary = ({route, navigation, data}) => {
     ContextData.attachmentTableUpdate,
   ]);
 
-  
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);
@@ -122,7 +121,6 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const setSocketUpdate = React.useCallback(
     async (fetchFlag, workOrderData) => {
-
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
 
@@ -149,7 +147,6 @@ const CustLibrary = ({route, navigation, data}) => {
     [customerAttachments],
   );
 
-
   React.useEffect(() => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
@@ -164,7 +161,6 @@ const CustLibrary = ({route, navigation, data}) => {
     }
     return chunkedArr;
   }
-
 
   const NavigateToImage = (attachment, fullIndex) => {
     if (attachment.file_type?.startsWith('application/')) {
@@ -191,21 +187,20 @@ const CustLibrary = ({route, navigation, data}) => {
     attachment.file_type.startsWith('application/'),
   ).length;
 
-  const HandleAttachmentDeleteModal = (item) => {
+  const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = (attachId) => {
-    try{
-      let attachments = customerAttachments?.filter((item)=>
-      item?.id !== attachId);
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = customerAttachments?.filter(
+        item => item?.id !== attachId,
+      );
       setcustomerAttachments(attachments);
-    }catch(error){
-
-    }
+    } catch (error) {}
   };
   return (
     <View style={CustLibraryStyles.mainView}>
@@ -253,7 +248,9 @@ const CustLibrary = ({route, navigation, data}) => {
                                 rowIndex * 6 + colIndex,
                               )
                             }
-                            onLongPress={()=>HandleAttachmentDeleteModal(attachment)}>
+                            onLongPress={() =>
+                              HandleAttachmentDeleteModal(attachment)
+                            }>
                             {!attachment.file_type.startsWith(
                               APPLICATIONSLASH,
                             ) && (
@@ -330,7 +327,6 @@ const CustLibrary = ({route, navigation, data}) => {
                         ))}
                       </View>
                     ))}
-
                   </ScrollView>
                 </View>
               </View>
@@ -367,7 +363,9 @@ const CustLibrary = ({route, navigation, data}) => {
                       ) && (
                         <TouchableOpacity
                           onPress={() => NavigateToImage(docAttachItem, index)}
-                          onLongPress={()=>HandleAttachmentDeleteModal(docAttachItem)}>
+                          onLongPress={() =>
+                            HandleAttachmentDeleteModal(docAttachItem)
+                          }>
                           <Image
                             key={docAttachItem.id}
                             source={PdfIcon}
@@ -395,10 +393,10 @@ const CustLibrary = ({route, navigation, data}) => {
         handleImageIndex={handleImageIndex}
       />
       <AttachmentDeleteModal
-       AttachmentCloseModal={AttachmentCloseModal}
-       deleteModal={deleteModal}
-       attachmentItem={attachmentItem}
-       TotalAttachmentsFilter={TotalAttachmentsFilter}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
       />
       <View style={CustLibraryStyles.bottomLine} />
     </View>

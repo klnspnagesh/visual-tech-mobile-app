@@ -720,30 +720,33 @@ const EquipementUI = ({
           {InfoViewExpanded === true && (
             <View>
               <View>
-                <View style={EquipmentUiStyles.EquipView(orientation)}>
-                  <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Equipment_ID}
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
+                {equipID && (
+                  <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View>
+                      <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                        {equipementUI_keys.Equipment_ID}
+                        <Text
+                          style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                          {' '}
+                          *
+                        </Text>
                       </Text>
-                    </Text>
-                  </View>
+                    </View>
 
-                  <View
-                    style={EquipmentUiStyles.custnameInputView(orientation)}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
-                        editable={false}
-                        placeholder={equipementUI_keys.EquipID_Placeholder}
-                        value={String(equipID)}
-                        onChangeText={text => setEquipID(text)}
-                      />
+                    <View
+                      style={EquipmentUiStyles.custnameInputView(orientation)}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={EquipmentUiStyles.eqptIdView(fontSize)}
+                          editable={false}
+                          placeholder={equipementUI_keys.EquipID_Placeholder}
+                          value={String(equipID)}
+                          onChangeText={text => setEquipID(text)}
+                        />
+                      </View>
                     </View>
                   </View>
-                </View>
+                )}
               </View>
 
               <View>
