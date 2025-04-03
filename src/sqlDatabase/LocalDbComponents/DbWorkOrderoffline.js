@@ -669,6 +669,7 @@ export async function fetchDetails(_techcode, workorder, customer) {
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
+      call_type_code: woDetails[0]?.call_type_code || '',
     };
 
     return serviceOrder;

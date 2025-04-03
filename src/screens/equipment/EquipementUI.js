@@ -97,7 +97,6 @@ const EquipementUI = ({
   const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const [selectedStatus, setselectedStatus] = useState({});
   const [inputHeight, setInputHeight] = useState(0);
   const IsConnected = useIsConnected();
   const [model, setModel] = React.useState('');
@@ -115,6 +114,7 @@ const EquipementUI = ({
     {status: 'Active', statusId: 1},
     {status: 'InActive', statusId: 0},
   ];
+  const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
 
   const orientation = HandleModeChange();
 

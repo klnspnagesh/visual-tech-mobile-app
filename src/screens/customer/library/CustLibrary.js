@@ -70,8 +70,8 @@ const CustLibrary = ({route, navigation, data}) => {
       tx.executeSql(
         `SELECT *
          FROM attachment
-         WHERE reference_id = ?`,
-        [route?.params?.custItem],
+         WHERE reference_id = ? OR work_order_id = ?`,
+        [route?.params?.custItem,route?.params?.wonum],
         (_, results) => {
           if (results.rows.length > 0) {
             let custAttachments = [];
