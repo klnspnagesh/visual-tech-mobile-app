@@ -1537,7 +1537,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                         </Text>
@@ -1767,7 +1767,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                         </Text>
@@ -3024,7 +3024,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                         </Text>
@@ -3350,7 +3350,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                        
@@ -3618,7 +3618,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                         </Text>
@@ -3922,7 +3922,7 @@ const ChildrenSerisSteps = ({
                           {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                         </Text>
@@ -4283,7 +4283,7 @@ const ChildrenSerisSteps = ({
                             {item.name} {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
-                            *
+                            {' '}*
                           </Text>
                         )}
                           </Text>
