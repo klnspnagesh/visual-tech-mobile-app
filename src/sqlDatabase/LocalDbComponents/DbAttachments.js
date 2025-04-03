@@ -27,7 +27,7 @@ const selectAttachmentByfileName =
   'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
 const selectAttachmentByfileNameforCustomer =
   'SELECT * FROM attachment WHERE  reference_type = ? AND  reference_id = ? AND  file_name= ?';
-const getAttachmentByWoId = 'SELECT * FROM attachment WHERE work_order_id = ?';
+const getAttachmentByWoId = 'SELECT * FROM attachment WHERE reference_id = ?';
 
 const countstar = 'count(*)';
 

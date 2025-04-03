@@ -9,7 +9,6 @@
 //   autoCheck,
 // }) => {
 
-
 //   // Helper function to recursively check children
 //   const areChildrenValid = children => {
 //     const childrenStepCheck = children.every(child => child.step_complete === 1);
@@ -76,8 +75,8 @@
 //   const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
 //   return incompleteChildren;
 // };
-import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { ContentTypes } from '../../utils/constants';
+import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {ContentTypes} from '../../utils/constants';
 
 export const checkStepRules = ({
   item,
@@ -90,7 +89,9 @@ export const checkStepRules = ({
   console.log(item, flag, replaceWorkflowStep, it, autoCheck, 'neausdasg');
   // Helper function to recursively check children
   const areChildrenValid = children => {
-    const childrenStepCheck = children.every(child => child.step_complete === 1);
+    const childrenStepCheck = children.every(
+      child => child.step_complete === 1,
+    );
 
     // Update step completion based on children status
     updateStepComplete(item?.workorder_step_id, !childrenStepCheck);
@@ -100,22 +101,38 @@ export const checkStepRules = ({
   };
 
   // Independent validation for notes and images
-  const isNoteValid = item.note_required === 1 ? item.notes?.workorder_workflow_step_notes?.length > 0 : true;
-  const isImageValid = item.image_required === 1 ? item.attachment_list?.length > 0 : true;
+  const isNoteValid =
+    item.note_required === 1
+      ? item.notes?.workorder_workflow_step_notes?.length > 0
+      : true;
+  const isImageValid =
+    item.image_required === 1 ? item.attachment_list?.length > 0 : true;
 
   // Content validity check based on item type (only relevant when step_required is true)
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note) ||
     (item.type === ContentTypes.CREATEEQUIPMENT && item.content_note) ||
-    (item.type === ContentTypes.CONTENT_TYPE && item.attachment_list?.length > 0) ||
-    (item.type === ContentTypes.COMPLETEFORM && item.attachment_list?.length > 0 && item.notes?.workorder_workflow_step_notes?.length > 0) ||
-    (item.type === ContentTypes.CREATESERIES && item.attachment_list?.length > 0 && item.notes?.workorder_workflow_step_notes?.length > 0) ||
-    (item.type === ContentTypes.TABLE && item.attachment_list?.length > 0 && item.notes?.workorder_workflow_step_notes?.length > 0) ||
+    (item.type === ContentTypes.CONTENT_TYPE &&
+      item.attachment_list?.length > 0) ||
+    (item.type === ContentTypes.COMPLETEFORM &&
+      item.attachment_list?.length > 0 &&
+      item.notes?.workorder_workflow_step_notes?.length > 0) ||
+    (item.type === ContentTypes.CREATESERIES &&
+      item.attachment_list?.length > 0 &&
+      item.notes?.workorder_workflow_step_notes?.length > 0) ||
+    (item.type === ContentTypes.TABLE &&
+      item.attachment_list?.length > 0 &&
+      item.notes?.workorder_workflow_step_notes?.length > 0) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
     (item.type === ContentTypes.YESNO && item.choice_result);
 
   //If step_required is false, and both note_required and image_required are false, directly return true
-  if (!item.step_required && !item.note_required && !item.image_required && item.step_complete != 1) {
+  if (
+    !item.step_required &&
+    !item.note_required &&
+    !item.image_required &&
+    item.step_complete != 1
+  ) {
     return false;
   }
 
@@ -123,7 +140,10 @@ export const checkStepRules = ({
   if (item.step_required) {
     if (isNoteValid && isImageValid && isContentValid) {
       if (flag) {
-        if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
+        if (
+          item.type === ContentTypes.CREATESERIES &&
+          item.children?.length > 0
+        ) {
           // Recursively validate children
           return areChildrenValid(item.children);
         }
@@ -137,11 +157,7 @@ export const checkStepRules = ({
   }
 
   // Handle case where step is not required but other conditions need validation
-  if (
-    !item.step_required &&
-    isNoteValid &&
-    isImageValid
-  ) {
+  if (!item.step_required && isNoteValid && isImageValid) {
     if (item.type === ContentTypes.CREATESERIES && item.children?.length > 0) {
       return areChildrenValid(item.children);
     }
@@ -155,7 +171,9 @@ export const checkStepRules = ({
   return false;
 };
 
-export const checkChildrenStepRules = (item) => {
-  const incompleteChildren = item?.children?.filter(child => child.step_complete !== 1);
+export const checkChildrenStepRules = item => {
+  const incompleteChildren = item?.children?.filter(
+    child => child.step_complete !== 1,
+  );
   return incompleteChildren;
 };

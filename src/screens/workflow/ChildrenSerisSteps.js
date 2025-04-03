@@ -44,6 +44,7 @@ import {
   WINDOWWIDTH,
   mappingsMeasurement,
   notesTagsTypes,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -104,6 +105,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import RNFetchBlob from 'rn-fetch-blob';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -188,7 +190,7 @@ const ChildrenSerisSteps = ({
     React.useState(false);
 
   const [checked] = React.useState(defaultChecked || false);
-  const orientation = Strings.PORTRAIT;
+  const orientation = HandleModeChange();
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -1532,21 +1534,17 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 50) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -1695,6 +1693,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -1765,23 +1764,18 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-
-                          width: (WINDOWWIDTH * 50) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+
+                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -2950,6 +2944,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3026,22 +3021,18 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+
+                       
 
                         <TouchableOpacity>
                           <Image
@@ -3286,6 +3277,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3355,22 +3347,19 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                       
+                        </Text>
+
+                      
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
@@ -3606,6 +3595,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3625,21 +3615,17 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -3856,6 +3842,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3932,24 +3919,17 @@ const ChildrenSerisSteps = ({
                         paddingHorizontal: 5,
                       }}>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width:
-                            orientation === Varaitions.LANDSCAPE
-                              ? '80%'
-                              : '75%',
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
-                          {item?.children?.length > 0 &&
-                            `(${item.children.length})`}
-                        </Text>
-                        {item?.step_required && (
+                          {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                        </Text>
+                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -4210,6 +4190,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4298,24 +4279,19 @@ const ChildrenSerisSteps = ({
                   <View>
                     <View>
                       <View
-                        style={{
-                          flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
-                        }}>
+                        style={ChildSerisStepsStyles.nameTextView(orientation)}>
                         <View style={{marginLeft: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepName(fontSize)}>
-                            {item.name}
-                            {item?.children?.length > 0 &&
-                              `(${item.children.length})`}
-                          </Text>
-                        </View>
-                        {item?.step_required && (
+                            {item.name} {item?.step_required && (
                           <Text
                             style={ChildrenworkflowStyles.required(fontSize)}>
                             *
                           </Text>
                         )}
+                          </Text>
+                        </View>
+                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -4569,6 +4545,7 @@ const ChildrenSerisSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4639,7 +4616,8 @@ const ChildrenSerisSteps = ({
                       style={ChildrenworkflowStyles.editIconView}
                       size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     />
-                    <View>
+                    <View
+                      style={ChildSerisStepsStyles.nameTextView(orientation)}>
                       <Text
                         style={ChildrenworkflowStyles.titleofStepDropdown(
                           fontSize,
@@ -4754,6 +4732,7 @@ const ChildrenSerisSteps = ({
                               isEdited={true}
                             />
                           )}
+                          keyboardShouldPersistTaps="always"
                         />
                       </View>
                     </View>

@@ -894,8 +894,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
-            <CollapseBody>
-              <View style={WoDetailsStyles.detailsMainView}></View>
+              <CollapseBody>
+                <View style={WoDetailsStyles.detailsMainView}></View>
                 <View style={WoDetailsStyles.detailsMainView}>
                   <View style={{ flex: 1, alignItems: 'flex-start' }}>
                     {WoData?.WorkOrderDetails?.Customer?.name && (
@@ -923,10 +923,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </Text>
                       </View>
                     )}
-                    {WoData?.WorkOrderDetails?.Customer?.address?.street_1 &&
+                    {WoData?.WorkOrderDetails?.Customer?.phone &&
                       <View>
                         <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                          {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                          {WoData?.WorkOrderDetails?.Customer?.phone
                             ? `${WoData?.WorkOrderDetails?.Customer?.phone.replace(
                               /(\d{3})(\d{3})(\d{4})/,
                               (_, areaCode, prefix, lineNumber) =>
@@ -970,34 +970,91 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </View>
                     )}
                     {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                      <View style={{marginLeft:4}}>
+                      <View style={{ marginLeft: 4 }}>
                         <Text style={WoDetailsStyles.servicetypestateText(fontSize)}>
                           {WoData?.WorkOrderDetails?.Customer?.address?.zip}
                         </Text>
                       </View>
                     )}
+                    {workodrDetailsTags?.length > 0 &&
+                      <ScrollView
+                        // contentContainerStyle={{ flexGrow: 1 }}
+                        horizontal={false}
+                        showsVerticalScrollIndicator={false}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            // padding: 3,
+                          }}>
+                          {Array.isArray(workodrDetailsTags) &&
+                            workodrDetailsTags.map(it => (
+                              <TagItems
+                                key={it.id}
+                                it={it}
+                                item={it}
+                                handlerClick={handlerClick}
+                                handlerLongClick={handlerLongClick}
+                              />
+                            ))}
+                        </View>
+                      </ScrollView>
+                    }
+                    {WoData?.WorkOrderDetails?.reason?.length > 0 &&
+                      <View style={WoDetailsStyles.descriptionView}>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Reason :
+                          <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                            {' '}
+                            {WoData?.WorkOrderDetails?.reason}
+                          </Text>
+                        </Text>
+                      </View>
+                    }
+                    {WoData?.WorkOrderDetails?.description?.length > 0 &&
+                      <View style={WoDetailsStyles.descriptionView}>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Description :
+                          <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                            {' '}
+                            {WoData?.WorkOrderDetails?.description}
+                          </Text>
+                        </Text>
+                      </View>
+                    }
                   </View>
                   <View style={{ flex: 1, alignItems: 'flex-end' }}>
-                    <View>
+                    {woDetails?.work_order_type &&
                       <View style={WoDetailsStyles.servicedateView}>
                         <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                           {woDetails?.work_order_type}
                         </Text>
                       </View>
-                    </View>
-                    <View style={WoDetailsStyles.servicedateView}>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {woScheduledDate?.scheduled}
-                      </Text>
-                    </View>
-                    <View>
-                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
-                          .local()
-                          .format('h:mm A')
-                          .replace(':00', '')}
-                      </Text>
-                    </View>
+                    }
+                    {woDetails?.call_type_code &&
+                      <View style={WoDetailsStyles.servicedateView}>
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {woDetails?.call_type_code}
+                        </Text>
+                      </View>
+                    }
+                    {woScheduledDate?.scheduled &&
+                      <View style={WoDetailsStyles.servicedateView}>
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {woScheduledDate?.scheduled}
+                        </Text>
+                      </View>
+                    }
+                    {woScheduledDate?.scheduled_time &&
+                      <View>
+                        <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                          {moment(woScheduledDate?.scheduled_time, 'HH:mm:ss')
+                            .local()
+                            .format('h:mm A')
+                            .replace(':00', '')}
+                        </Text>
+                      </View>
+                    }
                     <TouchableOpacity
                       onPress={() => {
                         setColorModalVisible(true);
@@ -1016,77 +1073,40 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-             
-              <ScrollView
-                contentContainerStyle={{flexGrow: 1}}
-                horizontal={false}
-                showsVerticalScrollIndicator={false}>
+                <View style={WoDetailsStyles.descriptiontechview}>
+                  <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
+                </View>
                 <View
                   style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
-                    padding: 3,
+                    width: '95%',
+                    alignSelf: 'center',
                   }}>
-                  {Array.isArray(workodrDetailsTags) &&
-                    workodrDetailsTags.map(it => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        item={it}
-                        handlerClick={handlerClick}
-                        handlerLongClick={handlerLongClick}
-                      />
-                    ))}
-                </View>
-              </ScrollView>
-
-              <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView(fontSize)}>
-                  Reason :
-                  <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                    {' '}
-                    {WoData?.WorkOrderDetails?.reason}
-                  </Text>
-                </Text>
-              </View>
-
-              <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView(fontSize)}>
-                  Description :
-                  <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                    {' '}
-                    {WoData?.WorkOrderDetails?.description}
-                  </Text>
-                </Text>
-              </View>
-
-              <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
-              </View>
-
-              {WoTechinicians.map((item, index) => (
-                <View key={index} style={WoDetailsStyles.techsView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setTechnicianModalVisible(true, item);
-                      setTechName(item?.name);
-                      setTechId(item.id);
-                    }}>
-                    <View style={WoDetailsStyles.techsborderView}>
-                      <Image
-                        source={require('../../assets/Images/customerImg.png')}
-                        style={WoDetailsStyles.techImageView(iconSize)}
-                      />
-                      <Text
-                        numberOfLines={1}
-                        style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                        {item?.name}
-                      </Text>
+                  {WoTechinicians.map((item, index) => (
+                    <View key={index} style={WoDetailsStyles.techsView}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setTechnicianModalVisible(true, item);
+                          setTechName(item?.name);
+                          setTechId(item.id);
+                        }}>
+                        <View style={WoDetailsStyles.techsborderView}>
+                          <Image
+                            source={require('../../assets/Images/customerImg.png')}
+                            style={WoDetailsStyles.techImageView(iconSize)}
+                          />
+                          <Text
+                            numberOfLines={1}
+                            style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
+                            {item?.name}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
+                  ))}
                 </View>
-              ))}
-            </CollapseBody>
+              </CollapseBody>
           </Collapse>
           <Collapse
             isExpanded={!ContactsExpanded}
@@ -1493,6 +1513,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       noteIdUrl={item.sono}
                     />
                   )}
+                  keyboardShouldPersistTaps="always"
                 />
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>

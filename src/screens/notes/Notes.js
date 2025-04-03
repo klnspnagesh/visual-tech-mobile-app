@@ -497,6 +497,7 @@ const Notes = ({route, navigation}) => {
               }
             />
           )}
+          keyboardShouldPersistTaps="always"
         />
       </View>
       <NoteSearchHeaderModal

@@ -421,6 +421,7 @@ export const createworkorderUI_keys = {
   Reason_Placeholder: 'Please enter a Reason.',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
+  Work_Order: 'Work Order',
 };
 
 export const equipmentHeader_values = {

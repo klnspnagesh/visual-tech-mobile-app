@@ -2280,6 +2280,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -3791,7 +3792,6 @@ const WorkFlowSteps = ({
                       )}
                       editable={true}
                       onChangeText={Inpttext => {
-
                         handleTextChange(
                           Inpttext,
                           item,
@@ -3928,6 +3928,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4257,6 +4258,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4574,6 +4576,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -4828,6 +4831,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5174,6 +5178,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5449,6 +5454,7 @@ const WorkFlowSteps = ({
                         isEdited={true}
                       />
                     )}
+                    keyboardShouldPersistTaps="always"
                   />
                 </View>
               </View>
@@ -5762,6 +5768,7 @@ const WorkFlowSteps = ({
                           isEdited={true}
                         />
                       )}
+                      keyboardShouldPersistTaps="always"
                     />
                   </View>
                 </View>

@@ -24,8 +24,8 @@ import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../utils/constants';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
@@ -40,7 +40,7 @@ const ErrorMsgModal = ({...props}) => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <View  style={styles.modalfirst}>
+        <View style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <View style={styles.statusupdatemodalView(orientation)}>
               <View style={styles.statusupdatemodalView(orientation)}>
@@ -53,7 +53,10 @@ const ErrorMsgModal = ({...props}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={props.props} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+                      <TouchableOpacity
+                        style={{}}
+                        onPress={props.props}
+                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(
@@ -67,30 +70,29 @@ const ErrorMsgModal = ({...props}) => {
                     </View>
                   </View>
                 </View>
-              <ScrollView>
-                <View>
-                  {list?.map((error, index) => (
-                    <View key={index}>
-                      <View style={[ErrorMsgModalStyles.prtText]}>
-                        <Text style={{letterSpacing: 0.3, color: 'black'}}>
-                          *
-                        </Text>
-                        <Text
-                          style={[
-                            ErrorMsgModalStyles.custdescTxtStyle(fontSize),
-                          ]}>
-                          {error}
-                        </Text>
+                <ScrollView>
+                  <View>
+                    {list?.map((error, index) => (
+                      <View key={index}>
+                        <View style={[ErrorMsgModalStyles.prtText]}>
+                          <Text style={{letterSpacing: 0.3, color: 'black'}}>
+                            *
+                          </Text>
+                          <Text
+                            style={[
+                              ErrorMsgModalStyles.custdescTxtStyle(fontSize),
+                            ]}>
+                            {error}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  ))}
-                  <View style={{marginBottom: 10}}></View>
-                </View>
-              </ScrollView>
+                    ))}
+                    <View style={{marginBottom: 10}}></View>
+                  </View>
+                </ScrollView>
               </View>
             </View>
           </View>
-      
         </View>
       </Modal>
     </View>
@@ -148,11 +150,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    minHeight: 'auto',
     maxHeight: (WINDOWHEIGHT * 40) / 100,
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 40) / 100
-        : (WINDOWHEIGHT * 60) / 100,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE
+    //     ? (WINDOWHEIGHT * 40) / 100
+    //     : (WINDOWHEIGHT * 60) / 100,
     width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 3,
   }),
