@@ -1300,7 +1300,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
-                                    {height: customerInputHeights},
+                                    {
+                                      height: customerInputHeights,
+                                      paddingTop: 8,
+                                    },
                                   ]}
                                   multiline={true}
                                   editable={false}

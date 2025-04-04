@@ -336,6 +336,7 @@ export const WoListImageModal = ({
         style={{
           flex: 1,
           backgroundColor: 'white',
+          marginTop: '10%',
         }}>
         <View
           style={{
@@ -482,7 +483,7 @@ export const WoListImageModal = ({
                                   : WINDOWWIDTH,
                               justifyContent: 'center',
                               alignItems: 'center',
-                              marginBottom: '7%',
+                              marginBottom: '20%',
                               // backgroundColor: 'red',
                             }}>
                             <ReactNativeZoomableView

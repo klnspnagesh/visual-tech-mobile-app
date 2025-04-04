@@ -197,7 +197,6 @@ const WorkFlow = ({
   const [refreshing, setRefreshing] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const isConnected = useIsConnected();
-
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef(null);
@@ -269,7 +268,6 @@ const WorkFlow = ({
       }, FADE_OUT_DELAY);
     }
   };
-
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
       setinternetConnection(state.isConnected);
@@ -576,7 +574,6 @@ const WorkFlow = ({
         setworkflows([]);
         setWWflowsMain([]);
       }
-
       const initialExpandedSteps = {};
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
@@ -586,7 +583,6 @@ const WorkFlow = ({
         });
       });
       setExpandedSteps(initialExpandedSteps);
-
       setLoading(false);
       setInitialLoading(false);
 
@@ -1455,13 +1451,6 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
   return (
-    // <ScrollView
-    //   showsVerticalScrollIndicator={true}
-    //   keyboardShouldPersistTaps="always"
-    //   style={WorkFlowStyles.mainView}
-    //   refreshControl={
-    //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-    //   }>
     <View style={{flex: 1}} onLayout={handleLayout}>
       <ScrollView
         ref={scrollViewRef}
@@ -1483,7 +1472,6 @@ const WorkFlow = ({
             {workflows?.length > 0 ? (
               <View>
                 {loading && <OverlayLoader visible={true} />}
-
                 {[...workflows]
                   .sort((a, b) => a.line_number - b.line_number)
                   .map((it, index) => (
@@ -1571,13 +1559,14 @@ const WorkFlow = ({
                                         to: ADDEQUIPMENT,
                                         navigation: navigation,
                                         params: {
-                                          sono: route.params.sono,
+                                          sono: Math.trunc(route?.params?.sono),
                                           jobStatus: route.params.jobStatus,
                                           custNo: route.params.custNo,
                                           customerName:
                                             route.params.customerName,
-                                          work_order_workflow_id:
+                                          work_order_workflow_id: Math.trunc(
                                             it?.work_order_workflow_id,
+                                          ),
                                           workorder_step_id: 0,
                                           pageName: 'workflows',
                                           interfacenumber:
@@ -1718,7 +1707,6 @@ const WorkFlow = ({
                               (a, b) => a.line_number - b.line_number,
                             ).map(item => {
                               const hasChildren = item?.children?.length > 0;
-
                               return (
                                 <View
                                   key={item?.name}
