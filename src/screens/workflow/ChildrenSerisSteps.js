@@ -103,6 +103,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {WorkFlowStyles} from './WorkFlowStyles';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
@@ -1535,13 +1536,13 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
-                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -1765,14 +1766,13 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
-
-                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -3022,14 +3022,13 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
-
-                       
 
                         <TouchableOpacity>
                           <Image
@@ -3348,15 +3347,14 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
-                       
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
 
-                      
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
@@ -3616,13 +3614,13 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
-                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -3920,13 +3918,13 @@ const ChildrenSerisSteps = ({
                         <Text style={ChildSerisStepsStyles.StepName(fontSize)}>
                           {item.name}
                           {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            <Text
+                              style={ChildrenworkflowStyles.required(fontSize)}>
+                              {' '}
+                              *
+                            </Text>
+                          )}
                         </Text>
-                        
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -4280,15 +4278,18 @@ const ChildrenSerisSteps = ({
                         <View style={{marginLeft: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepName(fontSize)}>
-                            {item.name} {item?.step_required && (
-                          <Text
-                            style={ChildrenworkflowStyles.required(fontSize)}>
-                            {' '}*
-                          </Text>
-                        )}
+                            {item.name}{' '}
+                            {item?.step_required && (
+                              <Text
+                                style={ChildrenworkflowStyles.required(
+                                  fontSize,
+                                )}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
                           </Text>
                         </View>
-                       
                       </View>
                       <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
@@ -4838,6 +4839,274 @@ const ChildrenSerisSteps = ({
                   <View style={ChildrenworkflowStyles.starView}></View>
                 </View>
               </View>
+            </View>
+          </View>
+        ) : ContentTypes.CHECKBOX === item.type ? (
+          <View>
+            <View style={ChildSerisStepsStyles.mainBorderView}>
+              <View style={ChildrenworkflowStyles.mainItemView}>
+                <View style={ChildSerisStepsStyles.ImageNameView}>
+                  <View style={ChildrenworkflowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/Check_Box_4K.png')}
+                      style={WorkFlowStyles.titleAttachCheckImgView(iconSize)}
+                    />
+                    <View>
+                      <View
+                        style={{
+                          paddingHorizontal: 5,
+                        }}>
+                        <View
+                          style={ChildSerisStepsStyles.nameTextView(
+                            orientation,
+                          )}>
+                          <Text
+                            style={ChildSerisStepsStyles.StepName(fontSize)}>
+                            {item.name}
+                            {item?.step_required && (
+                              <Text
+                                style={ChildrenworkflowStyles.required(
+                                  fontSize,
+                                )}>
+                                {' '}
+                                *
+                              </Text>
+                            )}
+                          </Text>
+                        </View>
+                        <View style={{marginBottom: 4}}>
+                          <Text
+                            style={ChildSerisStepsStyles.StepType(fontSize)}>
+                            {item.type}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={ChildrenworkflowStyles.nameStyle}>
+                    {item?.image_required ? (
+                      <TouchableOpacity onPress={handleAttachModal}>
+                        {item.attachment_list.length === 0 ? (
+                          <View style={ChildrenworkflowStyles.userIconView}>
+                            <Image
+                              source={REQ_IMG}
+                              style={ChildrenworkflowStyles.usericon(iconSize)}
+                            />
+                          </View>
+                        ) : (
+                          <View style={ChildrenworkflowStyles.userIconView}>
+                            <Image
+                              source={REQ_IMAGE}
+                              style={
+                                item.attachment_list.length > 0
+                                  ? ChildrenworkflowStyles.usericonadd(iconSize)
+                                  : ChildrenworkflowStyles.usericon(iconSize)
+                              }
+                            />
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity onPress={handleAttachModal}>
+                        {item.attachment_list.length === 0 ? (
+                          <View style={ChildrenworkflowStyles.userIconView}>
+                            <Image
+                              source={USER_ICON}
+                              style={ChildrenworkflowStyles.usericon(iconSize)}
+                            />
+                          </View>
+                        ) : (
+                          <View style={ChildrenworkflowStyles.userIconView}>
+                            <View style={ChildrenworkflowStyles.userIconView}>
+                              <Image
+                                source={GALLERY}
+                                style={ChildrenworkflowStyles.usericonadd(
+                                  iconSize,
+                                )}
+                              />
+                            </View>
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    )}
+
+                    <View>
+                      {localdbnotes?.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => handleNoteModalToggle(item)}>
+                          <View style={ChildrenworkflowStyles.pencilView}>
+                            <Image
+                              source={
+                                item?.note_required ? REDADDPENCIL : PENCIL
+                              }
+                              style={ChildrenworkflowStyles.pencilImgstyle(
+                                iconSize,
+                              )}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => handleNoteEditPress(item)}>
+                          <View style={ChildrenworkflowStyles.editIconView2}>
+                            <Image
+                              source={
+                                item?.note_required ? REDEDITPENCIL : EDIT_ICON
+                              }
+                              style={ChildrenworkflowStyles.editimgstyle(
+                                iconSize,
+                              )}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={() => handleCheckbox(item)}
+                      disabled={
+                        checkStepRules({
+                          item: item,
+                          isConnected: isConnected,
+                        }) === true
+                          ? true
+                          : false
+                      }
+                      activeOpacity={0.8}>
+                      <View style={ChildrenworkflowStyles.checkmarkView}>
+                        {checkStepRules({
+                          item: item,
+                          flag: true,
+                          replaceWorkflowStep: replaceWorkflowStep,
+                          it: it,
+                          autoCheck: true,
+                          isConnected: isConnected,
+                        }) ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            style={ChildrenworkflowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            color={Colors.white}
+                            style={ChildrenworkflowStyles.checkMark}
+                          />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              {item?.step_instructions && (
+                <View>
+                  <Text
+                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                    Instructions:
+                  </Text>
+                  <Text style={ChildSerisStepsStyles.descTxt(fontSize)}>
+                    {item.step_instructions}
+                  </Text>
+                </View>
+              )}
+
+              {localdbnotes?.length > 0 && (
+                <View>
+                  <Text
+                    style={ChildSerisStepsStyles.instructionStyle(fontSize)}>
+                    Notes :
+                  </Text>
+                </View>
+              )}
+
+              {localdbnotes?.length > 0 ? (
+                <View>
+                  <View>
+                    <FlatList
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <WorkflowNoteItem
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          refresh={isFocused}
+                          selectedNoteId={selectedNoteId2}
+                          id={userId}
+                          when={del => {}}
+                          isDetailsNotes={true}
+                          handleDetailsSelectedNoteId={() => {}}
+                          removeNoteForStep={removeNoteForStep}
+                          editNoteForStepSoftReload={editNoteForStepSoftReload}
+                          sono={sono}
+                          isEdited={true}
+                        />
+                      )}
+                      keyboardShouldPersistTaps="always"
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
+              <ScrollView>
+                <View style={ChildrenworkflowStyles.attachmentView}>
+                  <View key={workOrderAttachments}>
+                    <WorkFlowAttachments
+                      key={workOrderAttachments}
+                      media={workOrderAttachments}
+                      route={route}
+                      showPdfFun={showPdfFun}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(workOrderAttachments.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}
+                                onLongPress={() =>
+                                  HandleAttachmentDeleteModal(it)
+                                }>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle(iconSize)}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
             </View>
           </View>
         ) : ContentTypes.CREATESERIES === item.type ? (

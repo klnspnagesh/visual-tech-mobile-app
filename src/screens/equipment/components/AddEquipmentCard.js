@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   equipName: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.18,
     paddingHorizontal: 5,
   }),
