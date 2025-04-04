@@ -109,6 +109,7 @@ export const ContentTypes = {
   TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
+  CHECKBOX: 'Check Box',
 };
 
 export const DocumentPickerTabs = {
@@ -763,3 +764,8 @@ export const workorderErrorModal = {
   TECHNICIAN: 'Technician',
   CONTACT: 'Contact',
 };
+
+export const inputErrors = {
+  phoneNumberInput: 'Please enter a valid phone number',
+  emailInput: 'Please enter a valid email',
+}

@@ -717,7 +717,7 @@ const EquipementUI = ({
           {InfoViewExpanded === true && (
             <View>
               <View>
-                {equipID && (
+                {equipID !== 0 && (
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>

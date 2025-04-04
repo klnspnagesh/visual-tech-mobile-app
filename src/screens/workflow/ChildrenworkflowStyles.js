@@ -248,7 +248,7 @@ export const ChildrenworkflowStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-    marginTop: 5,
+    marginTop: 4,
     paddingHorizontal: 2,
   }),
   mainItemView: {

@@ -13,6 +13,7 @@ import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -21,6 +22,7 @@ const EquipmentDeleteModal = ({
   DeleteItem,
 }) => {
   const {fontSize} = useFontSize();
+  const orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -33,8 +35,9 @@ const EquipmentDeleteModal = ({
           onPress={HandleModalClose}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
-            <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
-              <View style={WorkFlowModalStyles.DelTAGmodalView}>
+            <TouchableWithoutFeedback
+              style={WorkFlowModalStyles.eqptdel(orientation)}>
+              <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {Strings.DELETEDESC}
@@ -55,15 +58,19 @@ const EquipmentDeleteModal = ({
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton2}
-                      text={Strings.DELETION}
+                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
+                        orientation,
+                      )}
+                      text={Strings.REMOVE}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={HandleEquipdelete}
                       imageUrl={require('../../../assets/Images/trash.png')}
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                     />
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton}
+                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
+                        orientation,
+                      )}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => HandleModalClose()}
