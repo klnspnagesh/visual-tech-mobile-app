@@ -28,6 +28,7 @@ import CreateWoUiStyles from './CreateWoUiStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
+import Icon from 'react-native-vector-icons/Ionicons';
 import {
   CustomerContactAsyn,
   getContactId,
@@ -314,7 +315,7 @@ const CreateContactModal = ({
       city: '',
       state: '',
       zip_code: '',
-      telephone: `${phNum}`,
+      telephone: `${formattedNumber}`,
       email: `${email}`,
       note: `${description}`,
       telephone_2: '',
@@ -552,7 +553,7 @@ const CreateContactModal = ({
               <View style={styles.pswdmodalView(orientation)}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText}>
+                    <Text style={styles.headerText(fontSize)}>
                       {editContactModal ? 'Edit Contact' : 'Create Contact'}
                     </Text>
                   </View>
@@ -571,13 +572,13 @@ const CreateContactModal = ({
 
                 <View style={{justifyContent: 'center', alignItems: 'center'}}>
                   <TouchableOpacity
-                    onPress={() => {
-                      handleAttachModal();
-                    }}>
-                    {thumbnail && thumbnail?.includes('base64') ? (
+                    onPress={handleAttachModal}
+                    style={{position: 'relative'}}>
+                    {/* Display User Image or Default Placeholder */}
+                    {thumbnail && thumbnail.includes('base64') ? (
                       <Image
                         source={{uri: thumbnail}}
-                        style={{height: 65, width: 65}}
+                        style={{height: 65, width: 65, borderRadius: 35}}
                       />
                     ) : (
                       <Image
@@ -585,6 +586,36 @@ const CreateContactModal = ({
                         style={{height: 65, width: 65}}
                       />
                     )}
+
+                    {/* Conditional Icon: Edit if Thumbnail Exists, Camera Otherwise */}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        backgroundColor: 'white',
+                        borderRadius: 12,
+                        padding: 2,
+                        elevation: 5,
+                        shadowColor: '#000',
+                        shadowOffset: {width: 0, height: 2},
+                        shadowOpacity: 0.2,
+                        shadowRadius: 3,
+                        transform:
+                          thumbnail && thumbnail.includes('base64')
+                            ? []
+                            : [{translateY: -2}],
+                      }}>
+                      <Icon
+                        name={
+                          thumbnail && thumbnail.includes('base64')
+                            ? 'pencil'
+                            : 'camera'
+                        }
+                        size={18}
+                        color={'black'}
+                      />
+                    </View>
                   </TouchableOpacity>
                 </View>
 
@@ -905,8 +936,8 @@ const styles = StyleSheet.create({
     display: 'flex',
     // width: 345,
     height:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '75%',
-    width: orientation === Varaitions.LANDSCAPE ? '45%' : '90%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '78%',
+    width: orientation === Varaitions.LANDSCAPE ? '47.4%' : '90%',
     borderRadius: 8,
     paddingVertical: '2%',
     paddingHorizontal: '2%',
@@ -935,8 +966,8 @@ const styles = StyleSheet.create({
   },
 
   headerText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '700',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // fontWeight: '700',
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     lineHeight: 21,
     color: '#050709',

@@ -397,8 +397,16 @@ const Workorderstyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   unCollapseIconFigma: iconSize => ({
-    width: increaseIconSize(20, iconSize),
-    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(18, iconSize),
+    height: increaseIconSize(18, iconSize),
+    flex: 0,
+    flexGrow: 0,
+    right: '3.88%',
+    marginTop: 1,
+  }),
+  unCollapseIconshareFigma: iconSize => ({
+    width: increaseIconSize(18, iconSize),
+    height: increaseIconSize(18, iconSize),
     flex: 0,
     flexGrow: 0,
     right: '3.88%',

@@ -145,7 +145,7 @@ const WorkFlowSteps = ({
       item?.numeric_unit !== 'Month' &&
       item?.numeric_unit !== 'Day' &&
       typeof item?.content_note === 'string'
-      ? JSON.parse(item?.content_note)
+      ? item?.content_note
       : '',
   );
   const [selectedDay, setSelectedDay] = useState(

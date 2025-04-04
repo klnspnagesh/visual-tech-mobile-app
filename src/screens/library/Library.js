@@ -132,7 +132,7 @@ const Library = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
-    let attachmentList = await getWorkOrderAttachments(route.params.sono);
+    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
     let galleryAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes(SMALLIMAGE) ||
