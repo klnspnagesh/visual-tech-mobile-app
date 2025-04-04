@@ -768,3 +768,8 @@ export const workorderErrorModal = {
   TECHNICIAN: 'Technician',
   CONTACT: 'Contact',
 };
+
+export const inputErrors = {
+  phoneNumberInput: 'Please enter a valid phone number',
+  emailInput: 'Please enter a valid email',
+}

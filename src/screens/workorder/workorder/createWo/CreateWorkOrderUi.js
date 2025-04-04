@@ -1127,6 +1127,31 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return `${hours12}:${minutes}`;
   };
 
+  const scheduledTimeFun = () => {
+    if (!workOrderData?.scheduled_time) {
+      const now = new Date();
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+  
+      const roundedMinute = Math.floor(minute / 10) * 10;
+  
+      const roundedDate = new Date(now);
+      roundedDate.setMinutes(roundedMinute);
+      roundedDate.setSeconds(0);
+      roundedDate.setMilliseconds(0);
+  
+      const formattedTime = roundedDate.toTimeString().split(' ')[0];
+  
+      const times = convertTo12HourFormat(formattedTime);
+      const suffix = hour >= 12 ? 'PM' : 'AM';
+      const finalTime = `${times} ${suffix}`;
+    
+      setWorkOrderData(prev => ({
+        ...prev,
+        scheduled_time: finalTime,
+      }));
+    }
+  };
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
@@ -1538,9 +1563,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Time_Placeholder
                                   }
-                                  value={convertTo12HourFormat(
+                                  value={ workOrderData.scheduled_time ?
+                                    convertTo12HourFormat(
                                     workOrderData.scheduled_time,
-                                  )}
+                                  ) :
+                                  scheduledTimeFun()
+                                }
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon
