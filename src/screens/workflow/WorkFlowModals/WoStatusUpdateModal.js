@@ -39,7 +39,6 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 
 import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-
 const FADE_DURATION = 100; // in ms
 const FADE_OUT_DELAY = 1000; // in ms
 const WoStatusUpdateModal = ({
@@ -251,8 +250,7 @@ const WoStatusUpdateModal = ({
         visible={modalVisible}>
         <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback
-              style={styles.statusupdatemodalView(orientation)}>
+            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
@@ -282,7 +280,6 @@ const WoStatusUpdateModal = ({
                   style={{
                     maxHeight:
                       orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
-                    height: 'auto',
                   }}>
                   <ScrollView
                     ref={scrollViewRef}

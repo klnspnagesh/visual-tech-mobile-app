@@ -483,7 +483,7 @@ export const WoListImageModal = ({
                                   : WINDOWWIDTH,
                               justifyContent: 'center',
                               alignItems: 'center',
-                              marginBottom: '20%',
+                              marginBottom: '7%',
                               // backgroundColor: 'red',
                             }}>
                             <ReactNativeZoomableView

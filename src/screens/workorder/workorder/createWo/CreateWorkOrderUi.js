@@ -1566,7 +1566,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Time_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
                                   value={
                                     workOrderData.scheduled_time
                                       ? convertTo12HourFormat(

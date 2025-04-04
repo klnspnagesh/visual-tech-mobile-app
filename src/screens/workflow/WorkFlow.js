@@ -202,6 +202,11 @@ const WorkFlow = ({
   const scrollViewRef = useRef(null);
   const timeoutRef = useRef(null);
 
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef(null);
+  const timeoutRef = useRef(null);
+
   const [contentHeight, setContentHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
 
@@ -1451,6 +1456,13 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
   return (
+    // <ScrollView
+    //   showsVerticalScrollIndicator={true}
+    //   keyboardShouldPersistTaps="always"
+    //   style={WorkFlowStyles.mainView}
+    //   refreshControl={
+    //     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+    //   }>
     <View style={{flex: 1}} onLayout={handleLayout}>
       <ScrollView
         ref={scrollViewRef}
@@ -1472,6 +1484,7 @@ const WorkFlow = ({
             {workflows?.length > 0 ? (
               <View>
                 {loading && <OverlayLoader visible={true} />}
+
                 {[...workflows]
                   .sort((a, b) => a.line_number - b.line_number)
                   .map((it, index) => (
