@@ -287,6 +287,22 @@ const EquipmentCard = ({
       });
     });
   };
+  const deleteAttachmentsEquipment = (EquipmentId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+    tx.executeSql(
+      `DELETE FROM attachment WHERE reference_id = ?`,
+      [EquipmentId],
+      (tx, updateResults) => {
+        resolve({
+          success: true,
+        });
+      },
+      (tx, error) => ({}),
+    );
+  });
+  });
+  };
   const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
@@ -303,11 +319,13 @@ const EquipmentCard = ({
       // } else {
       //   await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
       // }
-      const res = await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+       await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
+       await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       saveFlagForTabRender(true);
       setEqpDeleteModalVisible(false);
-    } catch (error) {}
+    } catch (error) {
+    }
   };
   const showPdfFun = async data => {
     if (data?.file_type?.includes(PDF)) {
