@@ -503,18 +503,18 @@ export const WoListImageModal = ({
                                     ? `file://${activeObject?.original_file_path}`
                                     : activeObject?.original_file_path,
                                 }}
-                                resizeMode={
-                                  AttachmentDimensions.AttachmentDimensions
-                                }
+                                // resizeMode={
+                                //   AttachmentDimensions.AttachmentDimensions
+                                // }
                                 style={{
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
-                                      : WINDOWHEIGHT,
+                                      : '60%',
                                   width: WINDOWWIDTH,
 
-                                  alignSelf: 'center',
-                                  justifyContent: 'center',
+                                  // alignSelf: 'center',
+                                  // justifyContent: 'center',
                                   transform: [
                                     {
                                       rotate:

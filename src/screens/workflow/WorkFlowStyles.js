@@ -160,6 +160,12 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 2,
     marginTop: 6,
   }),
+  titleAttachCheckImgView: iconSize => ({
+    height: increaseIconSize(28, iconSize),
+    width: increaseIconSize(28, iconSize),
+    borderRadius: 2,
+    marginTop: 8,
+  }),
   titleAttachImgYESView: iconSize => ({
     height: increaseIconSize(36, iconSize),
     width: increaseIconSize(36, iconSize),
@@ -248,11 +254,12 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   required: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-    marginTop: 5,
-    paddingHorizontal: 2,
+    // marginTop: 5,
+    marginLeft: 25,
+    paddingHorizontal: 5,
   }),
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -595,8 +602,8 @@ export const WorkFlowStyles = StyleSheet.create({
   addInpt: {
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    marginTop: 5,
-    padding: 5,
+    marginTop: 2,
+    paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
