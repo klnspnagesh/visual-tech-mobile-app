@@ -2382,7 +2382,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4082,7 +4081,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -4400,7 +4398,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4616,7 +4613,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4949,7 +4945,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -5279,7 +5274,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -5542,7 +5536,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -5767,28 +5760,21 @@ const WorkFlowSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={
-                        checkStepRules({
-                          item: item,
-                          flag: true,
-                          replaceWorkflowStep: replaceWorkflowStep,
-                          it: it,
-                          autoCheck: true,
-                          isConnected: isConnected,
-                        }) === true
-                          ? true
-                          : false
-                      }
+                      // disabled={
+                      //   checkStepRules({
+                      //     item: item,
+                      //     flag: true,
+                      //     replaceWorkflowStep: replaceWorkflowStep,
+                      //     it: it,
+                      //     autoCheck: true,
+                      //     isConnected: isConnected,
+                      //   }) === true
+                      //     ? true
+                      //     : false
+                      // }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {checkStepRules({
-                          item: item,
-                          flag: true,
-                          replaceWorkflowStep: replaceWorkflowStep,
-                          it: it,
-                          autoCheck: true,
-                          isConnected: isConnected,
-                        }) ? (
+                        {item?.step_complete === 1 ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -6116,7 +6102,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -6268,7 +6253,7 @@ const WorkFlowSteps = ({
         isVisible={endDateModalIsVisible}
         mode={'date'}
         onConfirm={selectedEndDateFun}
-        display="clock"
+        display="inline"
         // themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');

@@ -109,47 +109,49 @@ const AttachmentDeleteModal = ({
     //   });
     // });
 
-    await deleteAttachment(attachId);
-    // setworkflows((prevWorkflows) => {
-    //   return prevWorkflows.map((workflow) => {
-    //     console.log(prevWorkflows, 'prevWorkflows>>>>>>')
-    //     if (!workflow?.Workflows_steps) return workflow;
-
-    //     const filterAttachmentList = (step) => {
-    //       return {
-    //         ...step,
-    //         attachment_list: step.attachment_list?.filter(
-    //           (item) =>
-    //             item?.attachment_id
-    //               ? item?.attachment_id.toString() !== attachId.toString()
-    //               : item?.id?.toString() !== attachId.toString()
-    //         ) || [],
-    //         step_complete: 0,
-    //       };
-    //     };
-
-    //     // Update the Workflows_steps array
-    //     const updatedSteps = workflow.Workflows_steps.map((step) => {
-    //       // Update the step itself
-    //       const updatedStep = filterAttachmentList(step);
-
-    //       // Update the children array (if present)
-    //       const updatedChildren = step.children?.length > 0
-    //         ? step.children.map((child) => filterAttachmentList(child))
-    //         : step.children;
-
-    //       return {
-    //         ...updatedStep,
-    //         children: updatedChildren, // Replace with updated children
-    //       };
-    //     });
-
-    //     return {
-    //       ...workflow,
-    //       Workflows_steps: updatedSteps,
-    //     };
-    //   });
-    // });
+    !specificStepItem && (await deleteAttachment(attachId));
+    specificStepItem &&
+      setworkflows(prevWorkflows => {
+        return prevWorkflows.map(workflow => {
+          if (!workflow?.Workflows_steps) return workflow;
+ 
+          const filterAttachmentList = (step) => {
+            const { attachment_id: specificAttachmentId, id: specificId } = attachmentItem || {};
+          
+            return {
+              ...step,
+              attachment_list: step.attachment_list?.filter(item =>
+                item?.attachment_id?.toString() !== specificAttachmentId?.toString() &&
+                item?.id?.toString() !== specificId?.toString()
+              ) || [],
+              step_complete: 0,
+            };
+          };
+          
+ 
+          // Update the Workflows_steps array
+          const updatedSteps = workflow.Workflows_steps.map(step => {
+            // Update the step itself
+            const updatedStep = filterAttachmentList(step);
+ 
+            // Update the children array (if present)
+            const updatedChildren =
+              step.children?.length > 0
+                ? step.children.map(child => filterAttachmentList(child))
+                : step.children;
+ 
+            return {
+              ...updatedStep,
+              children: updatedChildren, // Replace with updated children
+            };
+          });
+ 
+          return {
+            ...workflow,
+            Workflows_steps: updatedSteps,
+          };
+        });
+      });
     TotalAttachmentsFilter(attachId);
     setAttachDeleteProgress(false);
     AttachmentCloseModal();
