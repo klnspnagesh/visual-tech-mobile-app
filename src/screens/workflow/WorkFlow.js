@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-=======
-import React, {useCallback, useEffect, useState, useRef} from 'react';
->>>>>>> Feature
 import {
   View,
   Text,
@@ -1486,41 +1482,41 @@ const WorkFlow = ({
   //   });
   // }, [initialLoading, lastItemId, toggleIconExpand, toggleStep]);
 
-  useLayoutEffect(() => {
-    if (!scrollRef.current || initialLoading || lastItemId.length === 0) return;
+  // useLayoutEffect(() => {
+  //   if (!scrollRef.current || initialLoading || lastItemId.length === 0) return;
   
-    // Find the matching work order
-    const matchingItem = lastItemId.find((item) => {
-      const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-      const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
-      return parsedWorkOrderId === parsedSono;
-    });
-  console.log(matchingItem, 'matchingItem999t');
-    if (matchingItem  && scrollRef.current) {
-      // Use requestAnimationFrame to wait for UI updates
-      requestAnimationFrame(() => {
-        setTimeout(()=>{
-          scrollRef.current?.scrollTo({ y: matchingItem.lastScrollPosition, animated: false });
-        },50);
-      });
-    }
-  }, [initialLoading, lastItemId, sono, toggleIconExpand, toggleStep]);
+  //   // Find the matching work order
+  //   const matchingItem = lastItemId.find((item) => {
+  //     const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+  //     const parsedWorkOrderId = /^\d+$/.test(item?.workOrder_id) ? Number(item.workOrder_id) : String(item.workOrder_id);
+  //     return parsedWorkOrderId === parsedSono;
+  //   });
+  // console.log(matchingItem, 'matchingItem999t');
+  //   if (matchingItem  && scrollRef.current) {
+  //     // Use requestAnimationFrame to wait for UI updates
+  //     requestAnimationFrame(() => {
+  //       setTimeout(()=>{
+  //         scrollRef.current?.scrollTo({ y: matchingItem.lastScrollPosition, animated: false });
+  //       },50);
+  //     });
+  //   }
+  // }, [initialLoading, lastItemId, sono, toggleIconExpand, toggleStep]);
 
 
-  const handleScroll = useCallback((position) => {
-    setLastItemId((prev) => {
-      const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
+  // const handleScroll = useCallback((position) => {
+  //   setLastItemId((prev) => {
+  //     const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
   
-      // Check if the work order ID already exists with the same scroll position
-      const existingItem = prev.find((item) => item.workOrder_id === workOrderID);
-      if (existingItem?.lastScrollPosition === position) return prev; // Prevent duplicate updates
+  //     // Check if the work order ID already exists with the same scroll position
+  //     const existingItem = prev.find((item) => item.workOrder_id === workOrderID);
+  //     if (existingItem?.lastScrollPosition === position) return prev; // Prevent duplicate updates
   
-      // Remove previous instance and add updated scroll position
-      const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
-      const filteredData = filteredList.filter((item) => item.workOrder_id === workOrderID && item.lastScrollPosition === position);
-      return [...filteredData, { workOrder_id: workOrderID, lastScrollPosition: position }];
-    });
-  }, [initialLoading, toggleIconExpand, toggleStep]);  // Removed `lastItemId` to avoid unnecessary re-renders
+  //     // Remove previous instance and add updated scroll position
+  //     const filteredList = prev.filter((item) => item.workOrder_id !== workOrderID);
+  //     const filteredData = filteredList.filter((item) => item.workOrder_id === workOrderID && item.lastScrollPosition === position);
+  //     return [...filteredData, { workOrder_id: workOrderID, lastScrollPosition: position }];
+  //   });
+  // }, [initialLoading, toggleIconExpand, toggleStep]);  // Removed `lastItemId` to avoid unnecessary re-renders
   
   
   
@@ -1528,52 +1524,6 @@ console.log(lastItemId, 'lastItemId999t')
 
 
   return (
-<<<<<<< HEAD
-
-    <GestureHandlerRootView style={{ flex: 1 }}>
-    <ScrollView
-      ref={scrollRef}
-      onMomentumScrollEnd={(event) => {
-        const scrollY = event.nativeEvent.contentOffset.y;
-        console.log("Scroll Position:", scrollY);
-        handleScroll(scrollY);
-}}
-      scrollEventThrottle={16}
-      showsVerticalScrollIndicator={true}
-      keyboardShouldPersistTaps="always"
-      style={WorkFlowStyles.mainView}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
-      {initialLoading ? (
-        <View style={WorkFlowStyles.loaderStyle}>
-          <Loader />
-        </View>
-      ) : (
-        <View>
-          {workflows?.length > 0 ? (
-            <View>
-              {loading && <OverlayLoader visible={true} />}
-
-              {[...(isConnected ? workflows?.sort((a, b) => a.line_number - b.line_number) : workflows || [])]
-                .map((it, index) => (
-                  <View
-                    key={it?.workflow_id}
-                    style={
-                      workflows?.length - 1 === index ? Colors.INWHITE : null
-                    }>
-                    <TouchableOpacity onPress={() => toggleIconExpand(it)}>
-                      <View style={WorkFlowStyles.wfnameStyle}>
-                        <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                          <View>
-                            <TouchableOpacity
-                              onPress={() => {
-                                setRequiredStepExistModalVisible(true);
-                                setIsReqWWID(it.work_order_workflow_id);
-                                setIsAllRequiredStepsAreDone(
-                                  areAllRequiredStepsCompleted(it),
-                                );
-=======
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
     //   keyboardShouldPersistTaps="always"
@@ -1622,7 +1572,6 @@ console.log(lastItemId, 'lastItemId999t')
                                   setIsAllRequiredStepsAreDone(
                                     areAllRequiredStepsCompleted(it),
                                   );
->>>>>>> Feature
 
                                   setIsAllNonRequiredStepsAreDone(
                                     areAllNonRequiredStepsCompleted(it),
@@ -1839,95 +1788,6 @@ console.log(lastItemId, 'lastItemId999t')
                             ).map(item => {
                               const hasChildren = item?.children?.length > 0;
 
-<<<<<<< HEAD
-                            return (
-                              <View
-                                key={item?.workorder_step_id}
-                                style={{
-                                  paddingHorizontal: 5,
-                                  width: '100%',
-                                  borderWidth:
-                                    item.type === ContentTypes.CREATESERIES
-                                      ? 3
-                                      : 0,
-                                  borderColor:
-                                    item.type === ContentTypes.CREATESERIES
-                                      ? '#d9d9d9'
-                                      : '',
-                                  borderRadius: 10,
-                                  marginBottom: 5,
-                                }}>
-                                {/* Parent Workflow Step */}
-                                <TouchableOpacity
-                                  onPress={
-                                    hasChildren
-                                      ? () =>
-                                          toggleStep(
-                                            it?.work_order_workflow_id,
-                                            hasChildren,
-                                          )
-                                      : null
-                                  }
-                                  disabled={!hasChildren}>
-                                  <WorkFlowSteps
-                                    item={
-                                      showInstructions
-                                        ? {
-                                            ...item,
-                                            step_instructions: undefined,
-                                          }
-                                        : item
-                                    }
-                                    route={route}
-                                    forwardworkflowfun={forwardworkflowfun}
-                                    customerNum={customerNum}
-                                    onChange={handleWorkflowData}
-                                    handleCheckbox={handleCheckbox}
-                                    navigation={navigation}
-                                    workorder_workflow_step_notes={
-                                      item?.notes?.workorder_workflow_step_notes
-                                    }
-                                    itemEquipmets={it?.Equipments}
-                                    sono={sono}
-                                    jobStatus={jobStatus}
-                                    it={it}
-                                    replaceWorkflowStep={replaceWorkflowStep}
-                                    forciblyCompletesFalse={
-                                      forciblyCompletesFalse
-                                    }
-                                    wWfId={it?.work_order_workflow_id}
-                                    areAllCompeted={workflow =>
-                                      areAllCompeted(workflow, index)
-                                    }
-                                    updateSoftCheck={value =>
-                                      updateSoftCheck(index, value)
-                                    }
-                                  />
-                                </TouchableOpacity>
-                                {/* Children Series Steps (Expanded/Collapsed) */}
-                                {hasChildren &&
-                                  expandedSteps[
-                                    item?.work_order_workflow_id
-                                  ] && (
-                                    <View>
-                                      {item?.children.map(childItem => (
-                                        <View
-                                          key={childItem?.workorder_step_id}
-                                          style={{
-                                            width: '100%',
-                                            alignItems: 'flex-end',
-                                            alignSelf: 'flex-end',
-                                          }}>
-                                          <ChildrenSerisSteps
-                                            item={
-                                              showInstructions
-                                                ? {
-                                                    ...childItem,
-                                                    step_instructions:
-                                                      undefined,
-                                                  }
-                                                : childItem
-=======
                               return (
                                 <View
                                   key={item?.name}
@@ -1962,7 +1822,6 @@ console.log(lastItemId, 'lastItemId999t')
                                           ? {
                                               ...item,
                                               step_instructions: undefined,
->>>>>>> Feature
                                             }
                                           : item
                                       }
@@ -2231,12 +2090,7 @@ console.log(lastItemId, 'lastItemId999t')
           />
         </View>
       )}
-<<<<<<< HEAD
-    </ScrollView>
-    </GestureHandlerRootView>
-=======
     </View>
->>>>>>> Feature
   );
 };
 
