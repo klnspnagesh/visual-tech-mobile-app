@@ -130,7 +130,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ? workOrderData?.description?.length
       : 36,
   );
-
+  const [customerInputHeights, setCustomerInputHeights] = React.useState(
+    customername !== undefined ? customername?.length : 36,
+  );
   const [addressinputHeights, setAddressInputHeights] = React.useState(
     workOrderData?.address !== undefined ? workOrderData?.address?.length : 36,
   );
@@ -174,7 +176,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [workOrderData, setWorkOrderData] = React.useState({
     work_order_id: 0,
     sponsor_id: 1,
-    name: '',
+    name: createworkorderUI_keys.Work_Order,
     status: StatusTypeObj?.status || '',
     description: '',
     created_by: 0,
@@ -1135,6 +1137,31 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     return `${hours12}:${minutes}`;
   };
 
+  const scheduledTimeFun = () => {
+    if (!workOrderData?.scheduled_time) {
+      const now = new Date();
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+  
+      const roundedMinute = Math.floor(minute / 10) * 10;
+  
+      const roundedDate = new Date(now);
+      roundedDate.setMinutes(roundedMinute);
+      roundedDate.setSeconds(0);
+      roundedDate.setMilliseconds(0);
+  
+      const formattedTime = roundedDate.toTimeString().split(' ')[0];
+  
+      const times = convertTo12HourFormat(formattedTime);
+      const suffix = hour >= 12 ? 'PM' : 'AM';
+      const finalTime = `${times} ${suffix}`;
+    
+      setWorkOrderData(prev => ({
+        ...prev,
+        scheduled_time: finalTime,
+      }));
+    }
+  };
   const setNewContact = item => {
     setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
@@ -1281,6 +1308,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             <View
                               style={CreateWoUiStyles.custnameInputView(
                                 validationErrors.customer_NameErr,
+                                customerInputHeights,
                                 orientation,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
@@ -1289,12 +1317,23 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
                                     ),
+                                    {height: customerInputHeights},
                                   ]}
+                                  multiline={true}
                                   editable={false}
                                   placeholder={
                                     createworkorderUI_keys.Select_Placeholder
                                   }
                                   value={String(customername)}
+                                  onContentSizeChange={e => {
+                                    if (customername?.length > 0) {
+                                      setCustomerInputHeights(
+                                        17 + e.nativeEvent.contentSize.height,
+                                      );
+                                    } else {
+                                      setCustomerInputHeights(36);
+                                    }
+                                  }}
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon
@@ -1534,9 +1573,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Time_Placeholder
                                   }
-                                  value={convertTo12HourFormat(
+                                  value={ workOrderData.scheduled_time ?
+                                    convertTo12HourFormat(
                                     workOrderData.scheduled_time,
-                                  )}
+                                  ) :
+                                  scheduledTimeFun()
+                                }
                                 />
                                 <View style={CreateWoUiStyles.edgeiconStyle}>
                                   <Icon

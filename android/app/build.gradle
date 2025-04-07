@@ -25,8 +25,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20250326
-        versionName "20250326"
+        versionCode 20250403
+        versionName "20250403"
     }
 
     packagingOptions {

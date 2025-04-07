@@ -21,7 +21,8 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
       style={styles.equipCard}
       onPress={() => handleEqipCard(item)}>
       <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_type_name} / {eqItem?.manufacturer_code}
+        {eqItem?.name?.equipment_type_name} {'  '}
+        {eqItem?.manufacturer_code}
       </Text>
       <View
         style={{
@@ -30,11 +31,14 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
           paddingHorizontal: 5,
         }}>
         <View style={{width: (WINDOWWIDTH * 47) / 100}}>
-          <Text numberOfLines={1}>Model: {eqItem?.model_number}</Text>
+          <Text> {eqItem?.model_number}</Text>
         </View>
-        <View style={{width: (WINDOWWIDTH * 47) / 100, flexDirection: 'row'}}>
-          <Text> Serial No: </Text>
-          <Text style={{color: ''}}>{eqItem?.serial_number}</Text>
+        <View
+          style={{
+            width: (WINDOWWIDTH * 47) / 100,
+            alignItems: 'flex-end',
+          }}>
+          <Text>{eqItem?.serial_number}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -65,7 +69,7 @@ const styles = StyleSheet.create({
   equipName: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.18,
     paddingHorizontal: 5,
   }),

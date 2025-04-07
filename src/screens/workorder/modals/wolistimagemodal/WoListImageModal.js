@@ -464,8 +464,10 @@ export const WoListImageModal = ({
                         </View>
                         <View
                           style={{
+                            width: '100%',
                             alignSelf: 'center',
                             justifyContent: 'center',
+                            alignItems: 'center',
                           }}>
                           <View
                             style={{
@@ -479,6 +481,8 @@ export const WoListImageModal = ({
                                   : WINDOWWIDTH,
                               justifyContent: 'center',
                               alignItems: 'center',
+                              marginBottom: '7%',
+                              // backgroundColor: 'red',
                             }}>
                             <ReactNativeZoomableView
                               maxZoom={30}
@@ -503,15 +507,18 @@ export const WoListImageModal = ({
                                     ? `file://${activeObject?.original_file_path}`
                                     : activeObject?.original_file_path,
                                 }}
-                                resizeMode={
-                                  AttachmentDimensions.AttachmentDimensions
-                                }
+                                // resizeMode={
+                                //   AttachmentDimensions.AttachmentDimensions
+                                // }
                                 style={{
                                   height:
                                     orientation === Varaitions.LANDSCAPE
                                       ? '100%'
-                                      : WINDOWHEIGHT,
-                                  width: WINDOWWIDTH,
+                                      : '60%',
+                                  width:
+                                    orientation === Varaitions.LANDSCAPE
+                                      ? (WINDOWWIDTH * 90) / 100
+                                      : WINDOWWIDTH,
 
                                   alignSelf: 'center',
                                   justifyContent: 'center',

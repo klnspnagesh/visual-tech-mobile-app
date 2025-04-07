@@ -1,8 +1,8 @@
 import {
+  Image,
   Modal,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
@@ -20,16 +20,17 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 import QRGenerateModal from './QRGenerateModal';
 import {shareFun} from '../../../../services/WorkOrderService';
 import Clipboard from '@react-native-clipboard/clipboard';
-import Icon from 'react-native-vector-icons/MaterialIcons'; // Add your preferred icon library
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import Toast from '../../../../utils/Toast';
+import Workorderstyles from '../WorkorderStyles';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -39,7 +40,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
 
   const handleCopyToClipboard = url => {
     Clipboard.setString(url);
-    setIsCopied(true); // Update the state to show the icon
+    setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -48,7 +49,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     setToastVisible(true);
     setTimeout(() => {
       setToastVisible(false);
-    }, 3000); // Toast duration
+    }, 3000);
   };
 
   return (
@@ -109,11 +110,19 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                   <TouchableOpacity
                     style={styles.btnView}
                     onPress={() => shareFun(item)}>
+                    <Image
+                      source={require('../../../../assets/Images/Shareimg.png')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
                     <Text style={styles.textStyle}>Quick Share</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.btnView}
                     onPress={generateQRFun}>
+                    <Image
+                      source={require('../../../../assets/Images/qrimage.jpeg')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
                     <Text style={styles.textStyle}>Generate QR Code</Text>
                   </TouchableOpacity>
                 </View>
@@ -188,7 +197,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   btnView: {
-    width: '45%',
+    flexDirection: 'row',
+    width: '49%',
     // backgroundColor: '#E9EBEC',
     height: 35,
     borderWidth: 1,

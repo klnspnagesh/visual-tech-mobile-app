@@ -81,6 +81,13 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 10,
     maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
   }),
+  eqptdel: orientation => ({
+    backgroundColor: Colors.red,
+    height: orientation === Varaitions.LANDSCAPE ? 'auto' : 'auto',
+    width: orientation === Varaitions.LANDSCAPE ? '50%' : '95%',
+    borderRadius: 10,
+    // maxHeight: orientation === Varaitions.LANDSCAPE ? '90%' : 'auto',
+  }),
   tagnamemodalView: {
     backgroundColor: 'red',
     height: 165,
@@ -95,7 +102,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    width: '100%',
+    width: '94%',
     borderRadius: 10,
     height: 'auto',
     // height: '80%',
@@ -103,6 +110,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
 
     // paddingVertical: 10,
   },
+  DelEqptmodalView: orientation => ({
+    backgroundColor: Colors.white,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 95) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+    height: 'auto',
+    // height: '80%',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+
+    // paddingVertical: 10,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -118,7 +138,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
+    borderColor: Colors.gray4,
     paddingHorizontal: 15,
+    borderBottomWidth: 3,
   },
   customButton2: {
     marginTop: 10,
@@ -131,6 +153,37 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: 'black',
+  },
+
+  customButtonEqpt: orientation => ({
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 43) / 100
+        : (WINDOWWIDTH * 43) / 100,
+    alignSelf: alignProps.SELFCENTER,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+  }),
+
+  customButton2DEL: {
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '34%',
+    alignSelf: alignProps.SELFCENTER,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
