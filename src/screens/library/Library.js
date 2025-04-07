@@ -542,6 +542,7 @@ const Library = ({route, navigation}) => {
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.id ? attachmentItem?.id : attachmentItem?.attachment_id}
       />
       <View style={LibraryStyles.bottomLine} />
     </View>

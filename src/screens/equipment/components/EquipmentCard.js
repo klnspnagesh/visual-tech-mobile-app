@@ -308,19 +308,17 @@ const EquipmentCard = ({
   });
   };
   const getAttachmentsEquipment = (EquipmentId) => {
-    console.log(EquipmentId,'updateResults');
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
     tx.executeSql(
       `SELECT * FROM attachment WHERE reference_id = ?`,
       [EquipmentId],
-      (tx, selectResults) => {console.log(selectResults,selectResults?.rows?.length,'updateResults')
+      (tx, selectResults) => {
         if(selectResults?.rows?.length > 0){
           let items = [];
           for(let i = 0; i < selectResults?.rows?.length ; i ++){
             items.push(selectResults?.rows.item(i)?.id ? selectResults?.rows.item(i)?.id : selectResults?.rows.item(i)?.attachment_id)
           }
-          console.log(items,'items>>')
           resolve(items);
         }else{
           resolve([]);

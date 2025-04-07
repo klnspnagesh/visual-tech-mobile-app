@@ -1816,7 +1816,6 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -3075,7 +3074,6 @@ const ChildrenSerisSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -3396,7 +3394,6 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -3611,7 +3608,6 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -3939,7 +3935,6 @@ const ChildrenSerisSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -4274,7 +4269,6 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4621,7 +4615,6 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -5030,24 +5023,17 @@ const ChildrenSerisSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={
-                        checkStepRules({
-                          item: item,
-                          isConnected: isConnected,
-                        }) === true
-                          ? true
-                          : false
-                      }
+                      // disabled={
+                      //   checkStepRules({
+                      //     item: item,
+                      //     isConnected: isConnected,
+                      //   }) === true
+                      //     ? true
+                      //     : false
+                      // }
                       activeOpacity={0.8}>
                       <View style={ChildrenworkflowStyles.checkmarkView}>
-                        {checkStepRules({
-                          item: item,
-                          flag: true,
-                          replaceWorkflowStep: replaceWorkflowStep,
-                          it: it,
-                          autoCheck: true,
-                          isConnected: isConnected,
-                        }) ? (
+                        {item?.step_complete === 1 ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}

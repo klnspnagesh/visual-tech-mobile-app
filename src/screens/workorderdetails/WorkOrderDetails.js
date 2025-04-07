@@ -363,9 +363,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
-        note => Math.trunc(note.note_id).toString() !== deletedNoteId,
+        note => Math.trunc(note.note_id) !== deletedNoteId,
       );
-
       return updatedNotes;
     });
   };

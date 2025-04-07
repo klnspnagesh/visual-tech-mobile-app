@@ -1270,9 +1270,6 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-  if (!type) {
-    return;
-  }
 
   try {
     await addTransactionInUUID('', uuid);
