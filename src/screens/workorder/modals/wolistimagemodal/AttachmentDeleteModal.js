@@ -31,11 +31,13 @@ const AttachmentDeleteModal = ({
   specificStepItem,
   deleteAttachment,
 }) => {
+  const [attachDeleteProgress,setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
   const {workflows, setworkflows} = useTabData();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const attachmentsDelete = async () => {
+    setAttachDeleteProgress(true);
     let attachId = attachmentItem?.id
       ? attachmentItem?.id
       : attachmentItem?.attachment_id;
@@ -149,6 +151,7 @@ const AttachmentDeleteModal = ({
     //   });
     // });
     TotalAttachmentsFilter(attachId);
+    setAttachDeleteProgress(false);
     AttachmentCloseModal();
   };
   return (
@@ -187,10 +190,10 @@ const AttachmentDeleteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
-                      text={Strings.DELETION}
+                      text={attachDeleteProgress === true ? Strings.DELETING : Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={attachmentsDelete}
-                      imageUrl={require('../../../../assets/Images/trash.png')}
+                      imageUrl={attachDeleteProgress === true ? null : require('../../../../assets/Images/trash.png')}
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                     />
                     <CustomButton

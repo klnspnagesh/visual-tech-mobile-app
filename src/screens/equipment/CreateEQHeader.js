@@ -88,7 +88,9 @@ const CreateEQHeader = ({
                   />
                 </TouchableOpacity>
               ) : (
+                <View style={styles.saveLoader}>
                 <WorkflowSaveLoader />
+                </View>
               )}
             </View>
           </View>
@@ -194,6 +196,11 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
+  },
+  saveLoader: {
+    flex: 1,
+    marginTop: 3,
+    marginRight:10,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: orientation => ({
