@@ -20,7 +20,6 @@ const WorkFlowAttachments = ({
   data,
   route,
   showPdfFun,
-  specificStepItem,
   deleteAttachment,
 }) => {
   const {fontSize, iconSize} = useFontSize();
@@ -321,7 +320,6 @@ const WorkFlowAttachments = ({
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
-        specificStepItem={specificStepItem}
         deleteAttachment={deleteAttachment}
       />
 

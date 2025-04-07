@@ -20,6 +20,7 @@ const EquipmentDeleteModal = ({
   HandleModalClose,
   HandleEquipdelete,
   DeleteItem,
+  equipDeleteProgress,
 }) => {
   const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
@@ -60,10 +61,12 @@ const EquipmentDeleteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
-                      text={Strings.REMOVE}
+                      text={equipDeleteProgress === true ? Strings.REMOVE1 : Strings.REMOVE}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={HandleEquipdelete}
-                      imageUrl={require('../../../assets/Images/trash.png')}
+                      imageUrl={
+                        equipDeleteProgress ? null : require('../../../assets/Images/trash.png')
+                      }
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                     />
                     <CustomButton

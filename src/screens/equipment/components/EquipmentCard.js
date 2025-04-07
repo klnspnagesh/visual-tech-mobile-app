@@ -30,7 +30,7 @@ import {
 import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {Uuid} from '../../../services/Uuid';
+import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import EquipmentDeleteModal from '../modals/EquipmentDeleteModal';
 import {equipmentDelete} from '../../../services/EquipmentServices';
@@ -39,6 +39,8 @@ import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const EquipmentCard = ({
   item,
@@ -89,12 +91,14 @@ const EquipmentCard = ({
   const [imageindex, setImageindex] = React.useState(0);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [equipDeleteProgress,setEquipDeleteProgress] = React.useState(false);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
   const uuid = Uuid();
+  const isConnected = useIsConnected();
 
   const getEquipmentTags = React.useCallback(async () => {
     const TagsList = await getEquiptagDetails(
@@ -303,6 +307,28 @@ const EquipmentCard = ({
   });
   });
   };
+  const getAttachmentsEquipment = (EquipmentId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+    tx.executeSql(
+      `SELECT * FROM attachment WHERE reference_id = ?`,
+      [EquipmentId],
+      (tx, selectResults) => {
+        if(selectResults?.rows?.length > 0){
+          let items = [];
+          for(let i = 0; i < selectResults?.rows?.length ; i ++){
+            items.push(selectResults?.rows.item(i)?.id ? selectResults?.rows.item(i)?.id : selectResults?.rows.item(i)?.attachment_id)
+          }
+          resolve(items);
+        }else{
+          resolve([]);
+        }
+      },
+      (tx, error) => ({}),
+    );
+  });
+  });
+  };
   const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
     setEqpDeleteModalVisible(true);
@@ -310,19 +336,23 @@ const EquipmentCard = ({
   };
   const HandleEquipdelete = async () => {
     try {
+      setEquipDeleteProgress(true);
+      const uuidNo = await generateUuidGlobal();
+      const ids = await getAttachmentsEquipment(eqpDeleteItem?.equipment_id);
+      if(ids?.length > 0){
+        for(let i = 0; i < ids?.length; i++){
+          const rest = await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
+        }
+      }   
+      await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
         eqpDeleteItem?.work_order_id,
       );
-      // if (referencetype === 'workflows') {
-      //   await deleteWorkflowEquipmentByIdLocal(eqpDeleteItem?.work_order_workflow_id);
-      // } else {
-      //   await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-      // }
-       await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
-       await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
+      await deleteEquipmentByIdLocal(eqpDeleteItem?.equipment_id);
       equipmentUpdate(eqpDeleteItem?.equipment_id);
       saveFlagForTabRender(true);
+      setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
     } catch (error) {
     }
@@ -597,6 +627,7 @@ const EquipmentCard = ({
             HandleModalClose={() => setEqpDeleteModalVisible(false)}
             DeleteItem={eqpDeleteItem}
             eqpDeletemodalVisible={eqpDeletemodalVisible}
+            equipDeleteProgress={equipDeleteProgress}
           />
           <TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}

@@ -11,6 +11,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Button,
+  Keyboard,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -140,6 +141,8 @@ const WorkFlowSteps = ({
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
+  const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
+  React.useState(false);
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -1543,6 +1546,15 @@ const WorkFlowSteps = ({
     setEndTimeModalIsVisible(false);
   };
 
+  const selectedSeperateTimeFun = date => {
+    const formattedTime = moment(date).format('hh:mm A');
+ 
+    item.content_note = formattedTime;
+ 
+    addinputFunction(item, formattedTime, '');
+    setSeperateTimeModalIsVisible(false);
+  };
+
   const selectedStartDateFun = date => {
     const formattedDate = moment(date).format('M/D/Y');
     setLocalDateAndTime({
@@ -2370,7 +2382,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -3838,8 +3849,8 @@ const WorkFlowSteps = ({
 
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
 
-            {(item?.numeric_type !== 'Date' ||
-              item?.numeric_type !== 'Date/Time') && (
+            {/* {(item?.numeric_type !== 'Date' ||
+              item?.numeric_type !== 'Date/Time') && ( */}
               <View
                 style={[
                   WorkFlowStyles.textInptStyle,
@@ -3853,6 +3864,39 @@ const WorkFlowSteps = ({
                 ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <View>
+                    {item?.numeric_type === 'Time'  ?
+                    (
+                      <View>
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => {
+                          if (item?.numeric_type === 'Time') {
+                            Keyboard.dismiss();
+                            setSeperateTimeModalIsVisible(true);
+                          }
+                        }}>
+                        <TextInput
+                          style={WorkFlowStyles.txtInptStyle4(
+                            item?.numeric_type === 'Time',
+                          )}
+                          editable={false}
+                          pointerEvents="none"
+                          value={item?.content_note || ''}
+                          placeholder="Enter Time"
+                          placeholderTextColor="#CCCCCC"
+                          keyboardType={
+                            item?.numeric_type === 'Time'
+                              ? 'default'
+                              : 'numeric'
+                          }
+                          // onBlur={() =>
+                          //   debouncedAddInputFunction(item, text, '')
+                          // }
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    ) : 
+                  (<View>
                     <TextInput
                       style={[
                         WorkFlowStyles.txtInptStyle3(
@@ -3910,6 +3954,7 @@ const WorkFlowSteps = ({
                         {genericFieldError.email}
                       </Text>
                     )}
+                  </View>)}
                   </View>
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
@@ -3986,7 +4031,7 @@ const WorkFlowSteps = ({
                   </View>
                 </View>
               </View>
-            )}
+            {/* )} */}
 
             {localdbnotes?.length > 0 && (
               <View>
@@ -4036,7 +4081,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -4354,7 +4398,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4570,7 +4613,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -4903,7 +4945,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -5233,7 +5274,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -5496,7 +5536,6 @@ const WorkFlowSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
-                    specificStepItem={item}
                     deleteAttachment={deleteAttachment}
                   />
                 </View>
@@ -5721,28 +5760,21 @@ const WorkFlowSteps = ({
 
                     <TouchableOpacity
                       onPress={() => handleCheckbox(item)}
-                      disabled={
-                        checkStepRules({
-                          item: item,
-                          flag: true,
-                          replaceWorkflowStep: replaceWorkflowStep,
-                          it: it,
-                          autoCheck: true,
-                          isConnected: isConnected,
-                        }) === true
-                          ? true
-                          : false
-                      }
+                      // disabled={
+                      //   checkStepRules({
+                      //     item: item,
+                      //     flag: true,
+                      //     replaceWorkflowStep: replaceWorkflowStep,
+                      //     it: it,
+                      //     autoCheck: true,
+                      //     isConnected: isConnected,
+                      //   }) === true
+                      //     ? true
+                      //     : false
+                      // }
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {checkStepRules({
-                          item: item,
-                          flag: true,
-                          replaceWorkflowStep: replaceWorkflowStep,
-                          it: it,
-                          autoCheck: true,
-                          isConnected: isConnected,
-                        }) ? (
+                        {item?.step_complete === 1 ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -6070,7 +6102,6 @@ const WorkFlowSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      specificStepItem={item}
                       deleteAttachment={deleteAttachment}
                     />
                   </View>
@@ -6187,8 +6218,8 @@ const WorkFlowSteps = ({
         isVisible={startTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedStartTimeFun}
-        display="spinner"
-        themeVariant="light"
+        display="clock"
+        // themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
@@ -6223,12 +6254,25 @@ const WorkFlowSteps = ({
         mode={'date'}
         onConfirm={selectedEndDateFun}
         display="inline"
-        themeVariant="light"
+        // themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');
           setEndDateModalIsVisible(false);
         }}
       />
+
+      <DateTimePickerModal
+        isVisible={seperateTimeModalIsVisible}
+        mode={'time'}
+        onConfirm={selectedSeperateTimeFun}
+        display="clock"
+        // themeVariant="light"
+        onCancel={() => {
+          removeLocalDateAndTimeKey('selectedEndTime');
+          setSeperateTimeModalIsVisible(false);
+        }}
+      />
+ 
 
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

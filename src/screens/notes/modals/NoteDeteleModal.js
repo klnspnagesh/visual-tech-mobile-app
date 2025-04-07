@@ -27,7 +27,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
   const orientation = HandleModeChange();
   const deleteNote = async noteId => {
     const uuidNo = await generateUuidGlobal();
-    await deleteNoteAsync(noteId, uuidNo);
+    const res = await deleteNoteAsync(noteId, uuidNo);
     await deleteNoteOffline(noteId);
 
     props?.navBack && props?.navigation.goBack();
