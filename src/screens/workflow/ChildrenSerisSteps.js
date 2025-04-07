@@ -132,6 +132,7 @@ const ChildrenSerisSteps = ({
   replaceWorkflowStep,
   EsLintIssues,
   forwardworkflowfun,
+  backwardworkflowfun,
 }) => {
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
@@ -141,6 +142,10 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
+  const [genericFieldError,setGenericFieldError] = React.useState({
+      phoneNumber : '',
+      email : '',
+    })
 
   const isConnected = useIsConnected();
 
@@ -479,7 +484,7 @@ const ChildrenSerisSteps = ({
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
     setSelectedDocPickerModalVisible(false);
-
+    await backwardworkflowfun(item);
     await PostAttachMediaAsync(inpObj);
   };
 
@@ -507,7 +512,7 @@ const ChildrenSerisSteps = ({
     setWorkOrderAttachments(item.attachment_list);
   };
 
-  const handlenoteImageFun = (
+  const handlenoteImageFun = async (
     img,
     item,
     localfileattachmentscompressed,
@@ -541,7 +546,7 @@ const ChildrenSerisSteps = ({
       localfileattachmentsoriginal,
       conpanyId,
     );
-
+    await backwardworkflowfun(item);
     setcameraModalVisible(false);
   };
 
@@ -559,6 +564,10 @@ const ChildrenSerisSteps = ({
   const handleTextChange = (inpttext, newitem, inputType) => {
     newitem.content_note = inpttext;
     setText(inpttext);
+    setGenericFieldError({
+      phoneNumber : '',
+      email : '',
+    });
 
     if (inputType === 'Enter Email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -581,12 +590,49 @@ const ChildrenSerisSteps = ({
     }
   };
 
-  const debouncedAddInputFunction = (item, text, extra) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(async () => {
+  const debouncedAddInputFunction = async (item, text, extra) => {
+    let errors = false;
+    let input = text;
+    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+      const phoneRegex =
+        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+ 
+      if (input.trim() !== '' && !phoneRegex.test(input)) {
+        setGenericFieldError(prev => ({
+          ...prev,
+          phoneNumber: inputErrors?.phoneNumberInput,
+        }));
+        errors = true;
+      } else {
+        setGenericFieldError(prev => ({
+          ...prev,
+          phoneNumber: '',
+        }));
+        errors = false;
+        input = formatPhoneNumber(input);
+      }
+    }
+    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+      if (input.trim() !== '' && !emailRegex.test(input)) {
+        setGenericFieldError(prev => ({
+          ...prev,
+          email: inputErrors?.emailInput,
+        }));
+        errors = true;
+      } else {
+        setGenericFieldError(prev => ({
+          ...prev,
+          email: '',
+        }));
+        errors = false;
+      }
+    }
+    if(errors === false){
       const uuidNo = await generateUuidGlobal();
-      await addinputFunction(item, text, extra, uuidNo);
-    }, 1000);
+      await addinputFunction(item, input, extra, uuidNo);
+    }
   };
 
   const refreshnewEquipment = equipment => {
@@ -675,18 +721,24 @@ const ChildrenSerisSteps = ({
             },
           );
         });
-        if (item.step_complete === 0) {
+        const uuidNo = await generateUuidGlobal();
+        if (item?.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
-            const uuidNo = await generateUuidGlobal();
             updateStepComplete(item?.workorder_step_id, false, uuidNo);
             item.step_complete = 1;
             setSoftRelaodCheck(!softRelaodCheck);
+            await backwardworkflowfun(item);
           } else {
-            const uuidNo = await generateUuidGlobal();
             updateStepComplete(item?.workorder_step_id, true, uuidNo);
             item.step_complete = 0;
             setSoftRelaodCheck(!softRelaodCheck);
+            await backwardworkflowfun(item);
           }
+        } else if (!addInput) {
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
         }
       });
     } catch (error) {}
@@ -716,9 +768,15 @@ const ChildrenSerisSteps = ({
     );
   };
 
-  const removeNoteForStep = (noteId, WorkOrderWorkflowId, workOrderStepId) => {
+  const removeNoteForStep = async (
+    noteId,
+    WorkOrderWorkflowId,
+    workOrderStepId,
+  ) => {
     const afterDeleteNote = localdbnotes.filter(note => {
       const condition = !(
+        (note.id ? note.id.toString() : note.note_id.toString()) ===
+          noteId.toString() &&
         note.workorder_workflow_id === WorkOrderWorkflowId &&
         note.workorder_step_id === workOrderStepId
       );
@@ -728,7 +786,8 @@ const ChildrenSerisSteps = ({
     const updatedNotes = item?.notes?.workorder_workflow_step_notes.filter(
       note =>
         !(
-          note.note_id === noteId &&
+          (note.id ? note.id.toString() : note.note_id.toString()) ===
+            noteId.toString() &&
           note.workorder_workflow_id === WorkOrderWorkflowId &&
           note.workorder_step_id === workOrderStepId
         ),
@@ -738,10 +797,63 @@ const ChildrenSerisSteps = ({
     if (item?.note_required === 1) {
       updateStepComplete(item?.workorder_step_id, true);
       item.step_complete = 0;
+    } else {
+      item.step_complete = 0;
     }
     setlocaldbnotes(afterDeleteNote);
     setIsNoteDeleteState(true);
     forwardworkflowfun(it);
+    await backwardworkflowfun(item);
+  };
+
+  // const deleteAttachment = async attachId => {
+  //   const afterDeleteNote = workOrderAttachments.filter(item =>
+  //     item?.attachment_id
+  //       ? item.attachment_id.toString() !== attachId.toString()
+  //       : item?.id?.toString() !== attachId.toString(),
+  //   );
+
+  //   const updatedNotes =
+  //     item?.attachment_list.filter(item =>
+  //       item?.attachment_id
+  //         ? item.attachment_id.toString() !== attachId.toString()
+  //         : item?.id?.toString() !== attachId.toString(),
+  //     ) || [];
+  //   item.attachment_list = updatedNotes;
+
+  //   if (item?.image_required === 1) {
+  //     updateStepComplete(item?.workorder_step_id, true);
+  //     item.step_complete = 0;
+  //   }
+  //   setWorkOrderAttachments(afterDeleteNote);
+  //   setIsNoteDeleteState(true);
+  //   forwardworkflowfun(it);
+  //   await backwardworkflowfun(item);
+  // };
+
+  const deleteAttachment = async attachId => {
+    const afterDeleteNote = workOrderAttachments.filter(item =>
+      item?.attachment_id
+        ? item.attachment_id.toString() !== attachId.toString()
+        : item?.id?.toString() !== attachId.toString(),
+    );
+
+    const updatedNotes =
+      item?.attachment_list.filter(item =>
+        item?.attachment_id
+          ? item.attachment_id.toString() !== attachId.toString()
+          : item?.id?.toString() !== attachId.toString(),
+      ) || [];
+
+    item.attachment_list = [...updatedNotes];
+
+    if (item?.image_required === 1 && item.attachment_list?.length === 0) {
+      updateStepComplete(item?.workorder_step_id, true);
+      item.step_complete = 0;
+    }
+    setWorkOrderAttachments([...afterDeleteNote]);
+    await forwardworkflowfun(it);
+    await backwardworkflowfun(item);
   };
 
   const editNoteForStepSoftReload = async (
@@ -782,6 +894,7 @@ const ChildrenSerisSteps = ({
       updateStepComplete(item?.workorder_step_id, false);
       item.step_complete = 1;
     }
+    await backwardworkflowfun(item);
   };
 
   function getShorterForm(inputField, unit) {
@@ -1589,22 +1702,15 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
+                    // disabled={
+                    //   checkStepRules({item: item, isConnected: isConnected}) ===
+                    //   true
+                    //     ? true
+                    //     : false
+                    // }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -1710,6 +1816,8 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
+                    specificStepItem={item}
+                    deleteAttachment={deleteAttachment}
                   />
                 </View>
               </View>
@@ -1868,22 +1976,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -2800,9 +2895,12 @@ const ChildrenSerisSteps = ({
                 <View style={ChildrenworkflowStyles.searchandtextView}>
                   <View>
                     <TextInput
-                      style={ChildrenworkflowStyles.txtInptStyle3(
-                        item?.numeric_type === 'Text Field',
-                      )}
+                      style={[
+                        ChildrenworkflowStyles.txtInptStyle3(
+                          item?.numeric_type === 'Text Field',
+                        ),
+                        {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                      ]}
                       editable={true}
                       onChangeText={Inpttext => {
                         handleTextChange(
@@ -2818,7 +2916,15 @@ const ChildrenSerisSteps = ({
                       }}
                       value={item.content_note}
                       onEndEditing={() => addinputFunction(item, text, '')}
-                      placeholder="Enter value"
+                      placeholder={
+                        item?.numeric_type === 'General Fields'
+                          ? item?.numeric_unit === 'Email input'
+                            ? 'Enter valid mail'
+                            : item?.numeric_unit === 'Phone number input'
+                            ? 'Enter valid phone number'
+                            : 'Enter value'
+                          : 'Enter value'
+                      }
                       keyboardType={
                         item?.numeric_type === 'General Fields' &&
                         (item?.numeric_unit === 'Text Input' ||
@@ -2829,6 +2935,16 @@ const ChildrenSerisSteps = ({
                       placeholderTextColor="#CCCCCC"
                       onBlur={() => debouncedAddInputFunction(item, text, '')}
                     />
+                    {genericFieldError.phoneNumber?.length > 0 && (
+                      <Text style={{color: 'red'}}>
+                        {genericFieldError.phoneNumber}
+                      </Text>
+                    )}
+                    {genericFieldError.email?.length > 0 && (
+                      <Text style={{color: 'red'}}>
+                        {genericFieldError.email}
+                      </Text>
+                    )}
                   </View>
                   {(item?.numeric_type === 'Area' ||
                     item?.numeric_type === 'Volume') && (
@@ -2959,7 +3075,8 @@ const ChildrenSerisSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
-                      navigation={navigation}
+                      specificStepItem={item}
+                      deleteAttachment={deleteAttachment}
                     />
                   </View>
                 </View>
@@ -3131,22 +3248,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3292,6 +3396,8 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
+                    specificStepItem={item}
+                    deleteAttachment={deleteAttachment}
                   />
                 </View>
               </View>
@@ -3455,22 +3561,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3518,6 +3611,8 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
+                    specificStepItem={item}
+                    deleteAttachment={deleteAttachment}
                   />
                 </View>
               </View>
@@ -3716,22 +3811,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -3857,6 +3939,8 @@ const ChildrenSerisSteps = ({
                       media={workOrderAttachments}
                       route={route}
                       showPdfFun={showPdfFun}
+                      specificStepItem={item}
+                      deleteAttachment={deleteAttachment}
                     />
                   </View>
                 </View>
@@ -4017,22 +4101,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4203,6 +4274,8 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
+                    specificStepItem={item}
+                    deleteAttachment={deleteAttachment}
                   />
                 </View>
               </View>
@@ -4384,22 +4457,9 @@ const ChildrenSerisSteps = ({
 
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
-                    disabled={
-                      checkStepRules({item: item, isConnected: isConnected}) ===
-                      true
-                        ? true
-                        : false
-                    }
                     activeOpacity={0.8}>
                     <View style={ChildrenworkflowStyles.checkmarkView}>
-                      {checkStepRules({
-                        item: item,
-                        flag: true,
-                        replaceWorkflowStep: replaceWorkflowStep,
-                        it: it,
-                        autoCheck: true,
-                        isConnected: isConnected,
-                      }) ? (
+                      {item?.step_complete === 1 ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={increaseIconSize(IconSizes.SMALL, iconSize)}
@@ -4561,6 +4621,8 @@ const ChildrenSerisSteps = ({
                     media={workOrderAttachments}
                     route={route}
                     showPdfFun={showPdfFun}
+                    specificStepItem={item}
+                    deleteAttachment={deleteAttachment}
                   />
                 </View>
               </View>

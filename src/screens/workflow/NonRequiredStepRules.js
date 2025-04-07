@@ -66,43 +66,56 @@ export const NonRequiredStepRules = (
   replaceWorkflowStep,
   it
 ) => {
-  // Check if the note is required or exists
-  const hasNotes = !item.note_required || (item.notes?.workorder_workflow_step_notes?.length > 0);
-  
-  // Check if the image is required or exists
-  const hasImages = !item.image_required || (item.attachment_list?.length > 0);
-  
-  // Check if content is valid based on item type and other conditions
+  // Independent validation for notes and images
+  const isNoteValid =
+    item.note_required === 1
+      ? item.notes?.workorder_workflow_step_notes?.length > 0
+      : true;
+  const isImageValid =
+    item.image_required === 1 ? item.attachment_list?.length > 0 : true;
+
+  // Content validity check based on item type
   const isContentValid =
     (item.type === ContentTypes.NUMERIC && item.content_note !== "") ||
     (item.type === ContentTypes.CREATEEQUIPMENT && item.content_note !== "") ||
     (item.type === ContentTypes.CONTENT_TYPE && item.content_note === "") ||
-    (item.type === ContentTypes.COMPLETEFORM && hasImages && hasNotes) ||
-    (item.type === ContentTypes.TABLE && hasImages && hasNotes) ||
+    (item.type === ContentTypes.COMPLETEFORM && isImageValid && isNoteValid) ||
+    (item.type === ContentTypes.TABLE && isImageValid && isNoteValid) ||
     (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
     (item.type === ContentTypes.YESNO && item.choice_result);
 
-  // Independently check for step_required and non-step_required cases
-  if (isContentValid) {
-    // Handling when step is required
-    if (item.step_required) {
-      if (hasNotes && hasImages) {
-        if (flag) {
-          replaceWorkflowStep(it, item);
-        }
-        return true;
-      }
-    }
-    // Handling when step is not required
-    else if (!item.step_required) {
-      if (hasNotes && hasImages) {
-        if (flag) {
-          replaceWorkflowStep(it, item);
-        }
-        return true;
-      }
-    }
+  // If step_required is false, check if either note_required or image_required is true
+  if (
+    !item.step_required &&
+    !(
+      item.note_required === 1 || item.image_required === 1
+    ) &&
+    item.step_complete !== 1
+  ) {
+    return false;
   }
 
+  // Handle case where step is required and conditions are met
+  if (item.step_required) {
+    if (isNoteValid && isImageValid && isContentValid) {
+      if (flag) {
+        replaceWorkflowStep(it, item); // Step is valid, so replace
+      }
+      return true; // Step is valid
+    }
+  } 
+  // Handle case where step is not required but already marked as complete
+  else if (!item.step_required && item.step_complete === 1) {
+    return true;
+  }
+
+  // Handle case where step is not required but notes or images are required and conditions are valid
+  if (!item.step_required && (isNoteValid || isImageValid)) {
+    return true;
+  }
+
+  // Fallback condition
   return false;
 };
+
+
