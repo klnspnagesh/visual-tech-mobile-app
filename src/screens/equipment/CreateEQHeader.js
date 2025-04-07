@@ -121,6 +121,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: '15%',
   },
   leftSideView: {
     width: '10%',

@@ -118,7 +118,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 3,
+    marginTop: 3.5,
   }),
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -133,7 +133,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 8,
-    marginTop: 2,
+    marginTop: 5,
   }),
   lineView: {
     borderBottomColor: Colors.black3,
@@ -864,7 +864,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5.5,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginLeft: 10,
+    marginLeft: 7,
   }),
   Notes: {
     flex: 1,
@@ -876,11 +876,11 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   collapseNotes: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
-    marginTop: 1,
+    paddingLeft: 5,
+    marginTop: 5,
   }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });

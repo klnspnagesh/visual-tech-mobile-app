@@ -1174,10 +1174,15 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
+
+                    <View
+                    style={{marginRight:5,left:3}}>
                     <Image
                       source={CUSTOMER_DETAILS}
                       style={styles.customerDetails(iconSize)}
                     />
+                    </View>
+              
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
@@ -1367,10 +1372,16 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
                           navigation: navigation,
                         });
                       }}>
-                      <Image
+
+                        <View
+                       style={{marginRight: 10,left: 5}}
+                        >
+                        <Image
                         source={require('../../assets/Images/inkedEqpt.png')}
                         style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                       />
+                        </View>
+                   
                     </TouchableOpacity>
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
@@ -1508,10 +1519,17 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
                             navigation: navigation,
                           });
                         }}>
+
+                          <View
+                           style={{marginRight: 10,left: 5}}
+                          >
                         <Image
                           source={require('../../assets/Images/EditIcon.png')}
                           style={WoDetailsStyles.newPencilIcon(iconSize)}
                         />
+
+                          </View>
+              
                       </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.collapseNotes(fontSize)}>
@@ -1602,10 +1620,16 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
                           });
                           handleIconStatusShow();
                         }}>
-                        <Image
+
+                          <View
+                           style={{marginRight: 10,left: 5}}
+                           >
+                          <Image
                           source={require('../../assets/Images/Chatbubbleimg.png')}
                           style={WoDetailsStyles.chatImg(iconSize)}
                         />
+                          </View>
+                      
                       </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
