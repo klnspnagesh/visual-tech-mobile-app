@@ -113,7 +113,6 @@ import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import YearModalPicker from './YearModalPicker';
 
 let debounceTimer;
 
@@ -146,7 +145,6 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
 
-  const [yearModalvisible, setYearModalvisible] = React.useState(false);
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -2755,12 +2753,7 @@ const WorkFlowSteps = ({
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
-                          onPress={() =>
-                            // item?.numeric_unit === 'Year'
-                            //   ? setYearModalvisible(true)
-                            //   :
-                            setStartDateModalIsVisible(true)
-                          }>
+                          onPress={() => setStartDateModalIsVisible(true)}>
                           <View
                             style={{
                               height: 37,
@@ -6269,12 +6262,6 @@ const WorkFlowSteps = ({
           removeLocalDateAndTimeKey('selectedStartDate');
           setStartDateModalIsVisible(false);
         }}
-      />
-
-      <YearModalPicker
-        visibleModal={yearModalvisible}
-        setVisibleModal={() => setYearModalvisible(false)}
-        setChooseYear={setChooseYear}
       />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
