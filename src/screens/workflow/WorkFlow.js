@@ -636,8 +636,8 @@ const WorkFlow = ({
         setworkflows([]);
         setWWflowsMain([]);
       }
+
       const initialExpandedSteps = {};
-      console.log('setExpandedSteps');
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
