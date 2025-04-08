@@ -101,11 +101,11 @@ const PinLogin = ({navigation}) => {
           // Check if the entered PIN matches the stored PIN
           if (value === storedPin) {
             setIsVerified(true); // Mark as verified
-            try {
-              await postPasscode(value);
-              await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
-            } catch (error) {
-            }
+            // try {
+            //   await postPasscode(value);
+            //   await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
+            // } catch (error) {
+            // }
             SubNavigation({
               to: 'Homepage',
               params: storedUser,
