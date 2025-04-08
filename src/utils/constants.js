@@ -109,6 +109,7 @@ export const ContentTypes = {
   TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   CREATESERIES: 'Create Series',
+  CHECKBOX: 'Check Box',
 };
 
 export const DocumentPickerTabs = {
@@ -318,12 +319,24 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
-  equipement_type = [...data];
+  let types = data?.filter(it => it?.equipment_type_name?.trim() !== '');
+  equipement_type = [
+    ...types?.sort((a, b) =>
+      a?.equipment_type_name
+        ?.trim()
+        .localeCompare(b?.equipment_type_name?.trim()),
+    ),
+  ];
 };
 
 export let manufacture_type = [];
 export const manufactureAssignArr = async data => {
-  manufacture_type = [...data];
+  let manufacturers = data?.filter(it => it?.manufacturer_name?.trim() !== '');
+  manufacture_type = [
+    ...manufacturers?.sort((a, b) =>
+      a?.manufacturer_name?.trim().localeCompare(b?.manufacturer_name?.trim()),
+    ),
+  ];
 };
 export const allStatusAssignArr = async data => {
   all_status = [...data];
@@ -409,6 +422,7 @@ export const createworkorderUI_keys = {
   Reason_Placeholder: 'Please enter a Reason.',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
+  Work_Order: 'Work Order',
 };
 
 export const equipmentHeader_values = {
@@ -732,8 +746,8 @@ export const transactionTypePriority = {
   Delete: 3,
 };
 export const imagequality = {
-  CompressQuality: 0.2,
-  OriginalCompressQuality: 0.4,
+  CompressQuality: 0.3,
+  OriginalCompressQuality: 1,
 };
 
 export const workorderErrorModal = {
@@ -749,4 +763,9 @@ export const workorderErrorModal = {
   REASON: 'Reason',
   TECHNICIAN: 'Technician',
   CONTACT: 'Contact',
+};
+
+export const inputErrors = {
+  phoneNumberInput: 'Please enter a valid phone number',
+  emailInput: 'Please enter a valid email',
 };

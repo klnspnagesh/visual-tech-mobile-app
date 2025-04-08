@@ -68,7 +68,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             item?.equipment_type
               ?.toString()
               .toLowerCase()
-              .includes(lowercaseText) ||
+              .includes(lowercaseText) || item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
             item?.serial_number?.toLowerCase().includes(lowercaseText) ||
             item?.model_number?.toLowerCase().includes(lowercaseText),
         )
@@ -261,7 +261,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
             {dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView>
+                  <ScrollView keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}
@@ -302,7 +302,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView style={{marginTop: 5}}>
+                  <ScrollView style={{marginTop: 5}} keyboardShouldPersistTaps="always">
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

@@ -1,8 +1,8 @@
 import {
+  Image,
   Modal,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
@@ -20,16 +20,17 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 import QRGenerateModal from './QRGenerateModal';
 import {shareFun} from '../../../../services/WorkOrderService';
 import Clipboard from '@react-native-clipboard/clipboard';
-import Icon from 'react-native-vector-icons/MaterialIcons'; // Add your preferred icon library
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import Toast from '../../../../utils/Toast';
+import Workorderstyles from '../WorkorderStyles';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 const SharingOptionsModal = ({visible, close, url, item}) => {
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -39,7 +40,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
 
   const handleCopyToClipboard = url => {
     Clipboard.setString(url);
-    setIsCopied(true); // Update the state to show the icon
+    setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -48,7 +49,7 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
     setToastVisible(true);
     setTimeout(() => {
       setToastVisible(false);
-    }, 3000); // Toast duration
+    }, 3000);
   };
 
   return (
@@ -83,11 +84,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                 <TouchableOpacity
                   onPress={() => handleCopyToClipboard(url)}
                   style={styles.textclipStyle}>
-                  <View
-                    style={{justifyContent: 'center', alignItems: 'center'}}>
-                    <Text style={styles.SharelinkTextinput} numberOfLines={1}>
-                      {url}
-                    </Text>
+                  <View>
+                    <Text style={styles.SharelinkTextinput}>{url}</Text>
                   </View>
                   {/* <TextInput
                       editable={false}
@@ -96,7 +94,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       style={[styles.SharelinkTextinput]}
                     /> */}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
+                <TouchableOpacity
+                  onPress={() => handleCopyToClipboard(url)}
+                  style={{alignSelf: 'center'}}>
                   <Icon
                     name={isCopied ? 'check-circle' : 'content-copy'}
                     size={24}
@@ -109,11 +109,19 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                 <TouchableOpacity
                   style={styles.btnView}
                   onPress={() => shareFun(item)}>
+                  <Image
+                    source={require('../../../../assets/Images/Shareimg.png')}
+                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                  />
                   <Text style={styles.textStyle}>Quick Share</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.btnView}
                   onPress={generateQRFun}>
+                  <Image
+                    source={require('../../../../assets/Images/qrimage.jpeg')}
+                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                  />
                   <Text style={styles.textStyle}>Generate QR Code</Text>
                 </TouchableOpacity>
               </View>
@@ -146,38 +154,37 @@ const styles = StyleSheet.create({
   },
   mainView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 120,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 'auto',
+    // justifyContent: 'center',
+    // alignItems: 'center',
   },
   modalView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 150,
+    height: 'auto',
     backgroundColor: Colors.white,
     borderRadius: 8,
-    padding: 8,
+    padding: 10,
     justifyContent: 'space-around',
   },
   SharelinkTextinput: {
-    width: '98%',
+    width: '90%',
     paddingHorizontal: 5,
-    height: 40,
+    height: 'auto',
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: 5,
-    textAlign: 'center',
-    textAlignVertical: 'center',
+    padding: 3,
+    // textAlign: 'center',
+    // textAlignVertical: 'center',
   },
   textclipStyle: {
     width: '92%',
-    height: 40,
   },
   copyContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
     width: '100%',
-    alignSelf: 'center',
-    marginVertical: 10,
+    marginVertical: 5,
+    justifyContent: 'space-between',
   },
   clipboardIcon: {},
   buttonsView: {
@@ -187,7 +194,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   btnView: {
-    width: '45%',
+    flexDirection: 'row',
+    width: '49%',
     // backgroundColor: '#E9EBEC',
     height: 35,
     borderWidth: 1,

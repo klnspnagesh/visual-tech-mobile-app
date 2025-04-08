@@ -234,6 +234,7 @@ const EquipDynamicHeader = ({
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
+        // EventRegister.emit('SHOW_EQUIP_DETAILS', true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -263,6 +264,7 @@ const EquipDynamicHeader = ({
           },
           navigation: navigation,
         });
+        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
       } else if (params?.pageName === 'Customer') {
         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
           screen: Strings.TITLECUSTEQUIPMENTS,
@@ -296,15 +298,21 @@ const EquipDynamicHeader = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async inpObj => {
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);
@@ -528,6 +536,7 @@ const EquipDynamicHeader = ({
         navigation={navigation}
         route={route}
         isFocused={isFocused}
+        reference_type={notesTagsTypes.equipment}
       />
       <WorkFlowFilterModal
         modalVisible={filterHeaderModalVisable}
@@ -558,6 +567,7 @@ const EquipDynamicHeader = ({
         reference_id={Math.trunc(route?.params?.equipmentId)}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
+        reference_type={notesTagsTypes.equipment}
       />
 
       {cameraModalVisible && (

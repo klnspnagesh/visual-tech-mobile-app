@@ -63,7 +63,6 @@ export const EqptImageModal = ({
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [BackButton, setBackButton] = React.useState(false);
   const [NextButton, setNextButton] = React.useState(false);
-  const [currentPosition, setCurrentPosition] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
 
   const orientation = HandleModeChange();
@@ -79,8 +78,8 @@ export const EqptImageModal = ({
     if (!loading) {
       setAttachmentsLoaded(true);
       if (
-        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.IMAGE) ||
-        workOrderAttachments[Index]?.file_type.includes(PICK_MEDIA.VIDEO)
+        activeObject?.file_type.includes(PICK_MEDIA.IMAGE) ||
+        activeObject?.file_type.includes(PICK_MEDIA.VIDEO)
       ) {
         handleImageIndex(Index);
       } else {
@@ -114,7 +113,6 @@ export const EqptImageModal = ({
         try {
           const info = await SoundPlayer.getInfo();
 
-          setCurrentPosition(Math.round(info.currentTime));
           setDuration(Math.round(info.duration));
         } catch (e) {}
       }, 1000);

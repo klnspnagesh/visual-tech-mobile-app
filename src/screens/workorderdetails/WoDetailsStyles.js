@@ -132,7 +132,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 8,
+    paddingLeft: 5,
     marginTop: 2,
   }),
   lineView: {
@@ -332,6 +332,13 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {
+    flex: 1,
+    marginTop: 4,
+    // paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: JustifyContentProps.WRAP,
+  },
+  descriptiontechview: {
     flex: 1,
     marginTop: 4,
     paddingHorizontal: 11,
@@ -586,8 +593,9 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   NotesDisplayMainView: {
-    marginTop: 5,
-    paddingHorizontal: 5,
+     marginTop: 5,
+     paddingHorizontal: 10,
+
   },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -804,7 +812,8 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
   newVectorEqptIcon: iconSize => ({
     marginTop: 5,
-    marginLeft: 8,
+    // marginLeft: 8,
+    marginLeft: 12,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
@@ -824,20 +833,22 @@ export const WoDetailsStyles = StyleSheet.create({
   iconsViewchat: {marginTop: 8, marginRight: 4},
   locationIcon: {marginTop: 2, marginRight: 7},
   techsView: {
-    paddingHorizontal: 14,
+    // paddingHorizontal: 14,
+    marginRight: 8,
     marginTop: 4,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 42,
-    width: 'auto',
+    // width: 'auto',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
-    padding: 10,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    paddingHorizontal:10,
+    // padding: 10,
+    // justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   techImageView: iconSize => ({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),

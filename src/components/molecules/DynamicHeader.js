@@ -31,6 +31,7 @@ import {
   WINDOWWIDTH,
   Status,
   Varaitions,
+  notesTagsTypes,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -341,6 +342,7 @@ const DynamicHeader = ({
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}
+        reference_type={notesTagsTypes.work_order}
         reference_id={route?.sono}
       />
     </View>

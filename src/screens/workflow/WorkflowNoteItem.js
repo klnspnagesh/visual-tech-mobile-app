@@ -19,6 +19,8 @@ import {
   YEARMONTHDATE,
   IconNames,
   increaseIconSize,
+  alignProps,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
@@ -31,7 +33,6 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 
 const WorkflowNoteItem = ({
   item,
-  stepItem,
   params,
   action,
   refresh,
@@ -150,18 +151,23 @@ const WorkflowNoteItem = ({
 
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
-                {item?.modified_date ? (
-                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.modified_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
-                    - {moment(item?.modified_date).format(YEARMONTHDATE.HHMMA)}
-                  </Text>
-                ) : (
-                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}{' '}
-                    - {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
-                  </Text>
-                )}
-                </View>            
+                  {item?.modified_date ? (
+                    <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
+                      {moment(item?.modified_date).format(
+                        YEARMONTHDATE.MMDDYYYY,
+                      )}{' '}
+                      -{' '}
+                      {moment(item?.modified_date).format(YEARMONTHDATE.HHMMA)}
+                    </Text>
+                  ) : (
+                    <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
+                      {moment(item?.date_created).format(
+                        YEARMONTHDATE.MMDDYYYY,
+                      )}{' '}
+                      - {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+                    </Text>
+                  )}
+                </View>
 
                 {showDeleteIcon && (
                   <TouchableOpacity
@@ -241,7 +247,7 @@ const WorkflowNoteItem = ({
         route={params}
         params={params}
         item={selectedNoteItem}
-        flag={false} // Add flag: true to params
+        flag={false}
         isDetailsNotes={isDetailsNotes}
         navigateTwoStop={true}
         handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
@@ -259,13 +265,13 @@ const WorkflowNoteItem = ({
 const styles = StyleSheet.create({
   custContentView: {marginTop: 3},
   itemYou: fontSize => ({marginLeft: 7}),
-  itemTitle: {flexDirection: 'row'},
+  itemTitle: {flexDirection: FlexProps.DIRECTIONROW},
   SelectedNote: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignSelf: 'center',
-    padding: 10,
-    width: '98%',
+    alignSelf: alignProps.ITEMSCENTER,
+    marginTop: 2,
+    width: '99%',
     borderRadius: 4,
   },
 });

@@ -8,6 +8,7 @@ import {
   StyleSheet,
   FlatList,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -58,6 +59,7 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {loadData} from '@shopify/react-native-skia';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -85,14 +87,13 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
-
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
+  const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const [selectedStatus, setselectedStatus] = useState({});
   const [inputHeight, setInputHeight] = useState(0);
   const IsConnected = useIsConnected();
   const [model, setModel] = React.useState('');
@@ -110,6 +111,7 @@ const EquipementUI = ({
     {status: 'Active', statusId: 1},
     {status: 'InActive', statusId: 0},
   ];
+  const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
 
   const orientation = HandleModeChange();
 
@@ -457,11 +459,8 @@ const EquipementUI = ({
             <View
               style={{
                 marginLeft: 10,
-                marginTop: 4,
-                width:
-                  orientation === Varaitions.LANDSCAPE
-                    ? (WINDOWHEIGHT * 55) / 100
-                    : (WINDOWWIDTH * 64) / 100,
+                // marginTop: 4,
+                width: '65%',
               }}>
               <BrowseDropdown
                 browseData={item}
@@ -477,6 +476,10 @@ const EquipementUI = ({
                 item?.field_id,
                 fontSize,
               )}
+              multiline={true}
+              paddingVertical={6}
+              textAlign="left"
+              textAlignVertical="top"
               placeholder={
                 item.control_type === 'numeric'
                   ? 'Enter Numeric Value'
@@ -500,34 +503,32 @@ const EquipementUI = ({
             />
           )
         ) : (
-          <View>
-            <TouchableOpacity
-              onPress={() => showDatePicker(index, item.field_id, item)}
-              style={styles.addInputStyle(
-                emptyRequiredFields,
-                item?.field_id,
-                fontSize,
-              )}>
-              <View
+          <TouchableOpacity
+            onPress={() => showDatePicker(index, item.field_id, item)}
+            style={styles.addInputStyle(
+              emptyRequiredFields,
+              item?.field_id,
+              fontSize,
+            )}>
+            <View
+              style={{
+                flexDirection: 'row',
+                height: 'auto',
+                marginTop: 5,
+                width: '100%',
+              }}>
+              <Icon name="calendar" size={18} color="gray" />
+              <Text
                 style={{
-                  flexDirection: 'row',
-                  height: 36,
-                  marginTop: 5,
-                  width: (WINDOWWIDTH * 95) / 100,
+                  marginRight: 8,
+                  color: item?.value ? Colors.black : '#6e6e6e',
                 }}>
-                <Icon name="calendar" size={18} color="gray" />
-                <Text
-                  style={{
-                    marginRight: 8,
-                    color: item?.value ? Colors.black : '#6e6e6e',
-                  }}>
-                  {' '}
-                  {/* Add margin for spacing */}
-                  {item?.value ? item.value : 'Select Date'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+                {' '}
+                {/* Add margin for spacing */}
+                {item?.value ? item.value : 'Select Date'}
+              </Text>
+            </View>
+          </TouchableOpacity>
         )}
       </View>
     );
@@ -577,7 +578,9 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     const processScanner = async () => {
+      setLoading(true);
       try {
+        setLoading(true);
         const {scannedImages} = await DocumentScanner.scanDocument();
         if (
           scannedImages &&
@@ -675,6 +678,7 @@ const EquipementUI = ({
             setEquipLoc(value);
           }
         });
+        setLoading(false);
       } catch (error) {}
     } catch (error) {}
   };
@@ -683,6 +687,11 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
+      {Loading && (
+        <View style={{justifyContent: 'center', alignItems: 'center'}}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+        </View>
+      )}
       <ScrollView automaticallyAdjustKeyboardInsets={true}>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
@@ -697,30 +706,33 @@ const EquipementUI = ({
           {InfoViewExpanded === true && (
             <View>
               <View>
-                <View style={EquipmentUiStyles.EquipView(orientation)}>
-                  <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                      {equipementUI_keys.Equipment_ID}
-                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                        {' '}
-                        *
+                {equipID !== 0 && (
+                  <View style={EquipmentUiStyles.EquipView(orientation)}>
+                    <View>
+                      <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                        {equipementUI_keys.Equipment_ID}
+                        <Text
+                          style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                          {' '}
+                          *
+                        </Text>
                       </Text>
-                    </Text>
-                  </View>
+                    </View>
 
-                  <View
-                    style={EquipmentUiStyles.custnameInputView(orientation)}>
-                    <View style={EquipmentUiStyles.textinputIcon}>
-                      <TextInput
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
-                        editable={false}
-                        placeholder={equipementUI_keys.EquipID_Placeholder}
-                        value={String(equipID)}
-                        onChangeText={text => setEquipID(text)}
-                      />
+                    <View
+                      style={EquipmentUiStyles.custnameInputView(orientation)}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={EquipmentUiStyles.eqptIdView(fontSize)}
+                          editable={false}
+                          placeholder={equipementUI_keys.EquipID_Placeholder}
+                          value={String(equipID)}
+                          onChangeText={text => setEquipID(text)}
+                        />
+                      </View>
                     </View>
                   </View>
-                </View>
+                )}
               </View>
 
               <View>
@@ -1127,7 +1139,7 @@ const EquipementUI = ({
           </TouchableOpacity>
           {AddfieldsExpanded === true && (
             <FlatList
-              data={addtionalFields}
+              data={addtionalFields?.sort((a, b) => a.field_id - b.field_id)}
               initialNumToRender={addtionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
@@ -1137,6 +1149,23 @@ const EquipementUI = ({
         </View>
         <DateTimePickerModal
           isVisible={datePickerModalVisible}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
@@ -1146,6 +1175,23 @@ const EquipementUI = ({
 
         <DateTimePickerModal
           isVisible={warrantyDatePickerModalVisible}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
           display="inline"
@@ -1154,6 +1200,23 @@ const EquipementUI = ({
         />
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           display="inline"
           onConfirm={handleAddDateConfirm}
@@ -1167,6 +1230,17 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)', // Semi-transparent black background
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999, // Ensures it appears above everything
+  },
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
@@ -1213,6 +1287,7 @@ const styles = StyleSheet.create({
     width: '98%',
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 6,
+    justifyContent: 'space-between',
   },
   addItemTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1228,7 +1303,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 36,
+    height: 'auto', // Allow dynamic height
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -1237,7 +1312,10 @@ const styles = StyleSheet.create({
     borderColor: emptyRequiredFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
+    minHeight: 34,
+    flexWrap: 'wrap',
   }),
+
   dropdown: (highlightedFields, field) => ({
     height: 40,
     borderRadius: 7,

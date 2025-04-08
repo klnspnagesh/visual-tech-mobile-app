@@ -27,7 +27,6 @@ import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
-import ColorPickerModal from './ColorPickerModal';
 import {useFontSize} from '../../components/FontSizeContext';
 import {postTagsAsync} from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
@@ -35,7 +34,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 const ColorModal = ({
   handlecolorModal,
   handleCloseModal,
-  navigation,
   serviceId,
   equipmentId,
   custNo,
@@ -47,8 +45,6 @@ const ColorModal = ({
   referenceType,
 }) => {
   const {fontSize} = useFontSize();
-  const [ColorPickerModalVisible, setColorPickerModalVisible] =
-    React.useState(false);
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const [title, setTitle] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
@@ -57,10 +53,6 @@ const ColorModal = ({
   const [errTxt, seterrTxt] = React.useState('');
 
   const orientation = HandleModeChange();
-
-  const handleColorChange = color => {
-    setOldColor(color);
-  };
 
   const generateUuid = async () => {
     const now = new Date();
@@ -199,10 +191,8 @@ const ColorModal = ({
       <TouchableOpacity
         onPress={handlecolorModal}
         style={styles.modalBackground}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.centeredView(orientation)}>
-          <TouchableWithoutFeedback style={styles.centeredView(orientation)}>
+        <View style={styles.centeredView(orientation)}>
+          <TouchableWithoutFeedback>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{flexDirection: 'row'}}>
@@ -286,6 +276,7 @@ const ColorModal = ({
                         height: 18,
                         width: 18,
                         marginLeft: 1,
+                        marginLeft: 3,
                       }}
                     />
                   )}
@@ -293,7 +284,7 @@ const ColorModal = ({
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+        </View>
       </TouchableOpacity>
       {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
@@ -389,7 +380,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
   },
   cancelButton: {
     width: '48.8%',
@@ -402,20 +392,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     borderBottomWidth: 3,
-    // elevation: 5,
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
   }),
 });

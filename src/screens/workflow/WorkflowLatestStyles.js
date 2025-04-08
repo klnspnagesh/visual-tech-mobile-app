@@ -9,7 +9,7 @@ import {
   increaseFontSize,
   FontsValues,
 } from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkflowLatestStyles = StyleSheet.create({
   mainBorderView: {
@@ -40,6 +40,13 @@ export const WorkflowLatestStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
   },
+  nameTextView: orientation => ({
+    flexDirection: FlexProps.DIRECTIONROW,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? WINDOWWIDTH
+        : (WINDOWWIDTH * 55) / 100,
+  }),
   StepName: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,

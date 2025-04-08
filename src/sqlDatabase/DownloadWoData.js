@@ -1,7 +1,6 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from './yourStorageHelper'; // Import your async storage function
 
 const insertOrReplaceBulkObjects = async tableData => {
   try {
@@ -32,10 +31,8 @@ const insertOrReplaceBulkObjects = async tableData => {
 
                 // Execute queries in batch
                 await executeBatch(tx, queries);
-                if (i === tableData.length - 1) {
-                  console.log(i === tableData.length - 1, 'countload12');
-                  EventRegister.emit('LASTWORKORDER', false);
-                }
+
+                EventRegister.emit('LASTWORKORDER', false);
               }
             }
           }
@@ -43,6 +40,7 @@ const insertOrReplaceBulkObjects = async tableData => {
         // EventRegister.emit('LASTWORKORDER', false); // Emit after all tables processed
       } catch (error) {
         console.error('Transaction Error:', error);
+        EventRegister.emit('LASTWORKORDER', false);
         // EventRegister.emit('LASTWORKORDER', false); //Emit also on error.
       }
     });
@@ -50,6 +48,7 @@ const insertOrReplaceBulkObjects = async tableData => {
     return true; // Immediately return to unblock UI
   } catch (error) {
     console.error('Error:', error);
+    EventRegister.emit('LASTWORKORDER', false);
     return false;
   }
 };
@@ -82,8 +81,6 @@ const executeBatch = (tx, queries) => {
       });
       resolve();
     } catch (error) {
-
-      console.log( 'error insert :::::', error)
       reject(error);
     }
   });

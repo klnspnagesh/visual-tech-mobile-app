@@ -11,6 +11,7 @@ import {
   FlatList,
   Platform,
   Dimensions,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -81,6 +82,7 @@ import {
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {workflows, setworkflows} = useTabData();
@@ -284,25 +286,35 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  const localdbaddWorkFlows = () => {
-    setIndicatorLoad(true);
-    db.transaction(function (tx) {
-      // Modify query to fetch results in alphabetical order based on a column
-      tx.executeSql(
-        'SELECT * FROM work_Flows ORDER BY workflow_name ASC',
-        [],
-        (_, results) => {
-          const rows = results.rows;
-          const data = [];
-          for (let i = 0; i < rows.length; i++) {
-            data.push(rows.item(i));
-          }
-          setspecificWorkFlow(data);
-          setFilteredWorkflows(data);
-        },
-      );
-    });
-    setIndicatorLoad(false);
+  const localdbaddWorkFlows = async () => {
+    try {
+      setIndicatorLoad(true);
+      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      db.transaction(function (tx) {
+        tx.executeSql(
+          'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name ASC',
+          [loggedInSponsor],
+          (_, results) => {
+            const rows = results.rows;
+            const data = [];
+
+            for (let i = 0; i < rows.length; i++) {
+              data.push(rows.item(i));
+            }
+            setspecificWorkFlow(data);
+            setFilteredWorkflows(data);
+          },
+          (tx, error) => {
+            console.error('Error while fetching workflows:', error);
+            return false;
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction failed:', error);
+    } finally {
+      setIndicatorLoad(false);
+    }
   };
 
   const DeleteWorkFlows = React.useCallback(async () => {
@@ -1219,171 +1231,179 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )}
           </View>
           <View pointerEvents={spinnerSave ? 'none' : 'auto'} style={{flex: 1}}>
-            {orientation ? (
-              <ScrollView>
-                <View
-                  style={{
-                    height:
-                      combinedWorkflowsRef.current.length > 0
-                        ? (WINDOWHEIGHT * 37) / 100
-                        : WINDOWHEIGHT,
-                    position: 'relative',
-                  }}>
-                  <FlatList
-                    ref={scrollViewRef}
-                    data={filteredWorkflows}
-                    renderItem={renderWoAddItem}
-                    keyExtractor={item => item?.workflow_id?.toString()}
-                    onEndReached={handleEndReached}
-                    onEndReachedThreshold={0}
-                    onScroll={handleScroll}
-                    nestedScrollEnabled={true}
-                  />
-                  {combinedWorkflowsRef.current.length > 0 ? (
-                    <View style={{padding: 0}} />
-                  ) : (
-                    <View />
-                  )}
+            <KeyboardAwareScrollView
+              extraScrollHeight={100} // Adjust scroll height
+              enableOnAndroid={true}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{flexGrow: 1}}>
+              {orientation ? (
+                <ScrollView>
+                  <View
+                    style={{
+                      height:
+                        combinedWorkflowsRef.current.length > 0
+                          ? (WINDOWHEIGHT * 37) / 100
+                          : WINDOWHEIGHT,
+                      position: 'relative',
+                    }}>
+                    <FlatList
+                      ref={scrollViewRef}
+                      data={filteredWorkflows}
+                      renderItem={renderWoAddItem}
+                      keyExtractor={item => item?.workflow_id?.toString()}
+                      onEndReached={handleEndReached}
+                      onEndReachedThreshold={0}
+                      onScroll={handleScroll}
+                      nestedScrollEnabled={true}
+                    />
+                    {combinedWorkflowsRef.current.length > 0 ? (
+                      <View style={{padding: 0}} />
+                    ) : (
+                      <View />
+                    )}
 
-                  {specificWorkFlow.length > 0 && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        backgroundColor: 'red',
-                        bottom:
-                          combinedWorkflowsRef.current.length > 0
-                            ? (WINDOWHEIGHT * 45) / 500
-                            : (WINDOWHEIGHT * 43) / 130,
-                        right: 0,
-                      }}></View>
-                  )}
-                </View>
+                    {specificWorkFlow.length > 0 && (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          backgroundColor: 'red',
+                          bottom:
+                            combinedWorkflowsRef.current.length > 0
+                              ? (WINDOWHEIGHT * 45) / 500
+                              : (WINDOWHEIGHT * 43) / 130,
+                          right: 0,
+                        }}></View>
+                    )}
+                  </View>
 
-                {/* Display added workflows */}
-                <View
-                  style={[
-                    styles.displyAddedWf,
-                    {display: isAddedExist ? 'none' : 'flex'},
-                  ]}>
-                  {/*  added workflows */}
+                  {/* Display added workflows */}
+                  <View
+                    style={[
+                      styles.displyAddedWf,
+                      {display: isAddedExist ? 'none' : 'flex'},
+                    ]}>
+                    {/*  added workflows */}
 
-                  <View style={styles.workflowName}>
-                    <View style={styles.workflowNameSub}>
-                      <Text style={styles.workflownametxt(fontSize)}>
-                        Workflow Name:
-                      </Text>
+                    <View style={styles.workflowName}>
+                      <View style={styles.workflowNameSub}>
+                        <Text style={styles.workflownametxt(fontSize)}>
+                          Workflow Name:
+                        </Text>
+                      </View>
+                      <View style={styles.noteTitle}>
+                        <Text style={styles.workflownametxt(fontSize)}>
+                          Note:
+                        </Text>
+                      </View>
                     </View>
-                    <View style={styles.noteTitle}>
-                      <Text style={styles.workflownametxt(fontSize)}>
-                        Note:
-                      </Text>
+                    <View>
+                      <View
+                        style={{
+                          height: (WINDOWHEIGHT * 38) / 100,
+                        }}>
+                        <GestureHandlerRootView style={{flex: 1}}>
+                          <DraggableFlatList
+                            data={combinedWorkflowsRef.current}
+                            renderItem={renderItem}
+                            keyExtractor={(item, _index) =>
+                              item.work_order_workflow_id
+                                ? item.work_order_workflow_id.toString()
+                                : item?.uuid_id.toString()
+                            }
+                            onDragEnd={onDragEnd}
+                            style={{flexGrow: 1}}
+                            keyboardShouldPersistTaps="handled"
+                          />
+                        </GestureHandlerRootView>
+                      </View>
                     </View>
                   </View>
-                  <View>
-                    <View
-                      style={{
-                        height: (WINDOWHEIGHT * 38) / 100,
-                      }}>
-                      <GestureHandlerRootView style={{flex: 1}}>
-                        <DraggableFlatList
-                          data={combinedWorkflowsRef.current}
-                          renderItem={renderItem}
-                          keyExtractor={(item, _index) =>
-                            item.work_order_workflow_id
-                              ? item.work_order_workflow_id.toString()
-                              : item?.uuid_id.toString()
-                          }
-                          onDragEnd={onDragEnd}
-                          style={{flexGrow: 1}}
-                        />
-                      </GestureHandlerRootView>
+                </ScrollView>
+              ) : (
+                <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
+                  <View
+                    style={{
+                      height:
+                        combinedWorkflowsRef.current.length > 0
+                          ? (WINDOWHEIGHT * 37) / 100
+                          : WINDOWHEIGHT,
+                      position: 'relative',
+                    }}>
+                    <FlatList
+                      ref={scrollViewRef}
+                      data={filteredWorkflows}
+                      renderItem={renderWoAddItem}
+                      keyExtractor={item => item?.workflow_id?.toString()}
+                      onEndReached={handleEndReached}
+                      onEndReachedThreshold={0}
+                      onScroll={handleScroll}
+                      nestedScrollEnabled={true}
+                    />
+                    {combinedWorkflowsRef.current.length > 0 ? (
+                      <View style={{padding: 10}} />
+                    ) : (
+                      <View style={{paddingBottom: 30}} />
+                    )}
+
+                    {specificWorkFlow.length > 0 && (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          backgroundColor: 'red',
+                          bottom:
+                            combinedWorkflowsRef.current.length > 0
+                              ? (WINDOWHEIGHT * 45) / 500
+                              : (WINDOWHEIGHT * 43) / 130,
+                          right: 0,
+                        }}></View>
+                    )}
+                  </View>
+
+                  {/* Display added workflows */}
+                  <View
+                    style={[
+                      styles.displyAddedWf,
+                      {display: isAddedExist ? 'none' : 'flex'},
+                    ]}>
+                    {/*  added workflows */}
+
+                    <View style={styles.workflowName}>
+                      <View style={styles.workflowNameSub}>
+                        <Text style={styles.workflownametxt(fontSize)}>
+                          Workflow Name:
+                        </Text>
+                      </View>
+                      <View style={styles.noteTitle}>
+                        <Text style={styles.workflownametxt(fontSize)}>
+                          Note:
+                        </Text>
+                      </View>
+                    </View>
+                    <View>
+                      <View
+                        style={{
+                          height: (WINDOWHEIGHT * 38) / 100,
+                        }}>
+                        <GestureHandlerRootView style={{flex: 1}}>
+                          <DraggableFlatList
+                            data={combinedWorkflowsRef.current}
+                            renderItem={renderItem}
+                            keyExtractor={(item, _index) =>
+                              item.work_order_workflow_id
+                                ? item.work_order_workflow_id.toString()
+                                : item?.uuid_id.toString()
+                            }
+                            onDragEnd={onDragEnd}
+                            style={{flexGrow: 1}}
+                            keyboardShouldPersistTaps="handled"
+                          />
+                        </GestureHandlerRootView>
+                      </View>
                     </View>
                   </View>
-                </View>
-              </ScrollView>
-            ) : (
-              <ScrollView scrollEnabled={false} nestedScrollEnabled={true}>
-                <View
-                  style={{
-                    height:
-                      combinedWorkflowsRef.current.length > 0
-                        ? (WINDOWHEIGHT * 37) / 100
-                        : WINDOWHEIGHT,
-                    position: 'relative',
-                  }}>
-                  <FlatList
-                    ref={scrollViewRef}
-                    data={filteredWorkflows}
-                    renderItem={renderWoAddItem}
-                    keyExtractor={item => item?.workflow_id?.toString()}
-                    onEndReached={handleEndReached}
-                    onEndReachedThreshold={0}
-                    onScroll={handleScroll}
-                    nestedScrollEnabled={true}
-                  />
-                  {combinedWorkflowsRef.current.length > 0 ? (
-                    <View style={{padding: 10}} />
-                  ) : (
-                    <View style={{paddingBottom: 30}} />
-                  )}
-
-                  {specificWorkFlow.length > 0 && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        backgroundColor: 'red',
-                        bottom:
-                          combinedWorkflowsRef.current.length > 0
-                            ? (WINDOWHEIGHT * 45) / 500
-                            : (WINDOWHEIGHT * 43) / 130,
-                        right: 0,
-                      }}></View>
-                  )}
-                </View>
-
-                {/* Display added workflows */}
-                <View
-                  style={[
-                    styles.displyAddedWf,
-                    {display: isAddedExist ? 'none' : 'flex'},
-                  ]}>
-                  {/*  added workflows */}
-
-                  <View style={styles.workflowName}>
-                    <View style={styles.workflowNameSub}>
-                      <Text style={styles.workflownametxt(fontSize)}>
-                        Workflow Name:
-                      </Text>
-                    </View>
-                    <View style={styles.noteTitle}>
-                      <Text style={styles.workflownametxt(fontSize)}>
-                        Note:
-                      </Text>
-                    </View>
-                  </View>
-                  <View>
-                    <View
-                      style={{
-                        height: (WINDOWHEIGHT * 38) / 100,
-                      }}>
-                      <GestureHandlerRootView style={{flex: 1}}>
-                        <DraggableFlatList
-                          data={combinedWorkflowsRef.current}
-                          renderItem={renderItem}
-                          keyExtractor={(item, _index) =>
-                            item.work_order_workflow_id
-                              ? item.work_order_workflow_id.toString()
-                              : item?.uuid_id.toString()
-                          }
-                          onDragEnd={onDragEnd}
-                          style={{flexGrow: 1}}
-                        />
-                      </GestureHandlerRootView>
-                    </View>
-                  </View>
-                </View>
-              </ScrollView>
-            )}
+                </ScrollView>
+              )}
+            </KeyboardAwareScrollView>
           </View>
         </View>
       ) : (
@@ -1533,15 +1553,16 @@ const styles = StyleSheet.create({
   workflowsearch: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 34,
+    height: 40,
     borderRadius: 5,
     borderWidth: 1,
-    borderBottomWidth: 3,
+    borderBottomWidth: 4,
     borderColor: Colors.gray4,
     width: '98%',
+    alignItems: 'center',
   },
   searchIcon: {
-    marginTop: 3,
+    marginTop: -3,
     color: Colors.black3,
   },
 });

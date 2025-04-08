@@ -46,6 +46,7 @@ const WorkorderList = ({
               <WoList item={item} params={params} navigation={navigation} />
             );
           }}
+          keyboardShouldPersistTaps="always"
         />
       ) : (
         <ScrollView

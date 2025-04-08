@@ -10,14 +10,12 @@ import {
   increaseFontSize,
   increaseIconSize,
   IconNames,
+  alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
-import {
-  Varaitions,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {Dimensions} from 'react-native';
@@ -76,7 +74,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     EventRegister.emit('EXPANDED_ALL_CUSTOMERS', collapsableValue);
   };
 
-
   const getActionOnHeader = async () => {
     if (title === 'Library') {
       setDetailsHeaderModalVisable(true);
@@ -110,7 +107,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 }}>
                 <View style={styles.custTitleView(orientation)}>
                   <TouchableOpacity onPress={() => expandAllCustomersHandle()}>
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={styles.nameView(orientation)}>
                       <Text numberOfLines={1} style={styles.title1(fontSize)}>
                         {item.name}
                       </Text>
@@ -121,7 +118,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     </View>
                   </TouchableOpacity>
                 </View>
-                <View style={styles.rightSideView}>
+                <View style={styles.rightSideView(orientation)}>
                   {route?.status === 'COMPL' ? (
                     ''
                   ) : (
@@ -164,7 +161,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
           handleNewStatusPush={handleNewStatusPush}
           title={title}
           reference_id={route?.custItem}
-          reference_type={10}
+          reference_type={notesTagsTypes.customer}
           wonum={route?.wonum}
           attachmentPicker={attachmentPicker}
         />
@@ -176,13 +173,20 @@ export default CustDynamicHeader;
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '70%',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   }),
   line: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
   },
+  nameView: orientation => ({
+    flexDirection: 'row',
+    // backgroundColor: 'red',
+    marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '20%',
+    // justifyContent: 'center',
+    // alignItems: 'center',
+  }),
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -215,7 +219,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width: '100%',
     height: 30,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   borderLine: orientation => ({
     width:
@@ -236,20 +240,21 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   backButtonView: {
     height: 30,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
+    alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 7,
   },
-  rightSideView: {
+  rightSideView: orientation => ({
     height: 30,
-    alignSelf: 'center',
-    justifyContent: 'center',
-  },
+    width: orientation === Varaitions.LANDSCAPE ? '12%' : '10%',
+    alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  }),
   pencilIcon: orientation => ({
     height: 40,
     width: 40,

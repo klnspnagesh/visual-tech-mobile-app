@@ -25,6 +25,7 @@ const WoListAttachments = ({
   setimageViewExpanded,
   navigation,
   attachmentList,
+  HandleAttachCount,
 }) => {
   const {iconSize} = useFontSize();
 
@@ -123,13 +124,15 @@ const WoListAttachments = ({
             for (let i = 0; i < results.rows.length; i++) {
               console.log(results.rows.item(i), 'sadlkfjwoit');
               attachments.push({
-                attachment_name: results.rows.item(i).filename,
+                attachment_name: results.rows.item(i).file_name,
                 attachment_type: results.rows.item(i).file_type,
                 company_id: results.rows.item(i).sponsor_id,
                 customer_id: results.rows.item(i).customer_id,
                 equipment_id: results.rows.item(i).equipment_id,
                 file_type: results.rows.item(i).file_type,
                 id: results.rows.item(i).id,
+                reference_type: results.rows.item(i).reference_type,
+                reference_id: results.rows.item(i).reference_id,
                 technician_id: results.rows.item(i).technician_id,
                 file_path: results.rows.item(i).path_url,
                 original_file_path: results.rows.item(i).original_path_url,
@@ -194,7 +197,8 @@ const WoListAttachments = ({
             item => item?.id !== attachId && item?.attachment_id !== attachId,
           )
         : [];
-
+      const attach_count = filteredAttachments?.length;
+      HandleAttachCount(attach_count);
       setwolistImages({...wolistImages, data: filteredAttachments});
     } catch (error) {}
   };

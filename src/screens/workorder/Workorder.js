@@ -110,10 +110,7 @@ const Workorder = ({navigation, route}) => {
               .toLowerCase()
               .includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) ||
-            item?.name
-              ?.toString()
-              .toLowerCase()
-              .includes(lowercaseText) ||
+            item?.name?.toString().toLowerCase().includes(lowercaseText) ||
             item?.tags?.some(tag =>
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
@@ -145,7 +142,6 @@ const Workorder = ({navigation, route}) => {
     EventRegister.emit('LASTWORKORDER', true);
 
     const res = await workorderListAsync();
-    console.log(res?.data, 'aksfjiowuvna');
     await insertOrReplaceBulkObjects(res?.data);
     const lastWorkorder = workorders[workorders.length - 1];
     await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
@@ -176,7 +172,7 @@ const Workorder = ({navigation, route}) => {
           workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
         });
         setWorkOrderList(res?.data);
-        setWoListforFilter(res?.data)
+        setWoListforFilter(res?.data);
         setLoading(false);
         startBackgroundTask(workorder);
       } else {
@@ -185,7 +181,7 @@ const Workorder = ({navigation, route}) => {
         const Wores = await fetchWoList(techId, loggedInSponsor);
 
         setWorkOrderList(Wores.WorkOrderList);
-        setWoListforFilter(Wores.WorkOrderList)
+        setWoListforFilter(Wores.WorkOrderList);
         if (Wores?.WorkOrderList?.length > 0) {
           await saveUserInLocalStorageAsync(1, 'DownloadCount');
         }
@@ -215,13 +211,11 @@ const Workorder = ({navigation, route}) => {
           fetchFlag
         ) {
           try {
-            // const newNotes = workOrderData[0]?.objects[0];
-            // console.log(newNotes, 'newNotes>>>>');
             const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-            const res = await getUpdatedWorkOrdersData();
-            await insertOrReplaceBulkObjects(res?.data);
+            // const res = await getUpdatedWorkOrdersData();
+            await insertOrReplaceBulkObjects(workOrderData);
             const Wores = await fetchWoList(TechId);
-            console.log(Wores, 'LINEYFHGFDHGDGFD');
+
             setWorkOrderList(Wores?.WorkOrderList || []);
             setWoListforFilter(Wores?.WorkOrderList || []);
             // const Woresponce = await fetchDetails(

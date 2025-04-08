@@ -23,6 +23,7 @@ import {
 } from '../../../../utils/Values';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
@@ -35,7 +36,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
 
   const {fontSize, iconSize} = useFontSize();
-
   const downloadQRCode = async () => {
     try {
       if (!qrRef.current) {
@@ -48,8 +48,15 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       }
 
       const base64 = snapshot.encodeToBase64();
-      const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
+      const fileName = `QRCode_${Date.now()}.png`;
 
+      let path;
+
+      if (Platform.OS === 'ios') {
+        path = `${RNFS.CachesDirectoryPath}/${fileName}`; // Temporary storage
+      } else {
+        path = `${RNFS.PicturesDirectoryPath}/${fileName}`;
+      }
       await RNFS.writeFile(path, base64, 'base64');
 
       if (Platform.OS === 'android') {
@@ -59,11 +66,10 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       }
 
       showToast('QR Code saved successfully!');
-
       setQRCodeCount(prevCount => prevCount + 1);
-
       requestClose();
     } catch (error) {
+      console.log(error, 'akfjlksdjflksdjflk');
       showToast('Download failed.');
       requestClose();
     }

@@ -27,11 +27,11 @@ const ForgetPassword = ({navigation}) => {
 
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
     state;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [username, setUsername] = React.useState('');
   const [userEmail, setUserEmail] = React.useState('');
   const [isValid, setisValid] = React.useState(false);
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
@@ -40,7 +40,7 @@ const ForgetPassword = ({navigation}) => {
     const regexPatterns = {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       username: /^[a-zA-Z0-9._-]{3,16}$/,
-      phone: /^\+?[1-9]\d{1,14}$/, // Example pattern for phone numbers in E.164 format
+      phone: /^\+?[1-9]\d{1,14}$/,
     };
 
     if (regexPatterns.email.test(value)) {
@@ -77,7 +77,6 @@ const ForgetPassword = ({navigation}) => {
       return;
     }
 
-
     if (!trimmedEmail) {
       setEmailError(Strings.EMAIL_REQUIRED);
       return;
@@ -106,8 +105,7 @@ const ForgetPassword = ({navigation}) => {
   };
 
   return (
-    <ScrollView
-      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE} keyboardShouldPersistTaps="always">
       <KeyboardAvoidingView
         style={LoginStyles.mainView}
         behavior={Strings.PADDINGS}>
@@ -140,17 +138,17 @@ const ForgetPassword = ({navigation}) => {
             </View>
             <View
               style={{
-                width: orientation === Varaitions.LANDSCAPE ? '90%' : '90%',
+                width: '90%',
               }}>
-
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
                   style={LoginStyles.customTIResetstyle(fontSize)}
                   placeholder={'Enter Username or Email or Phone number'}
-                  value={userEmail} // Corrected to use `userEmail`
+                  value={userEmail}
                   inputStyle={LoginStyles.inputStyle(fontSize)}
                   onChangeText={text => handleFieldChange(text, 'email')}
-                  imageurl={require('../../assets/Images/user.png')}
+                  imageurl={require('../../assets/Images/User_main_fill.png')}
+                  isUserIcon={true}
                 />
               </View>
             </View>

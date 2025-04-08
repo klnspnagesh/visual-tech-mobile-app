@@ -341,11 +341,11 @@ const DetailHeaderModal = ({
       created_date: '',
       modified_date: '',
     };
+    PostAttachMediaAsync(inpObj, handleAttachmentTable);
     EventRegister.emit('EventListener for Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
-    setCustAttachmentsModal(!false);
+    setCustAttachmentsModal(false);
     handleWorkFlowHeaderModal();
-    await PostAttachMediaAsync(inpObj, handleAttachmentTable);
   };
   //
   React.useEffect(() => {
@@ -389,7 +389,7 @@ const DetailHeaderModal = ({
                 {route?.jobStatus === Status.COMPLETED ? (
                   <View style={DetailModalStyles.headerModal}>
                     <Image
-                      source={require('../../../assets/Images/update.png')}
+                      source={require('../../../assets/Images/newStatus.png')}
                       style={styles.updateImagecomplete(iconSize)}
                     />
                     <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
@@ -400,7 +400,7 @@ const DetailHeaderModal = ({
                   <TouchableOpacity onPress={handleUpdateStatus}>
                     <View style={DetailModalStyles.headerModal}>
                       <Image
-                        source={require('../../../assets/Images/update.png')}
+                        source={require('../../../assets/Images/newStatus.png')}
                         style={styles.updateImage(iconSize)}
                       />
                       <Text style={DetailModalStyles.sharetxt(fontSize)}>

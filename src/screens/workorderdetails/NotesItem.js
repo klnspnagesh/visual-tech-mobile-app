@@ -118,7 +118,7 @@ const NotesItem = ({
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.note_id && styles.SelectedNote,
         ]}>
-        <TouchableOpacity
+        <TouchableOpacity style={{borderRadius:3,padding:7,borderWidth:1,borderColor:Colors.gray4}}
           onLongPress={() => handleLongPress(item.id)}
           delayLongPress={1000}
           onPressOut={handlePressOut}
@@ -269,13 +269,16 @@ const styles = StyleSheet.create({
   itemYou: fontSize => ({marginLeft: 10}),
   itemTitle: {flexDirection: 'row'},
   SelectedNote: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignSelf: 'center',
-    padding: 10,
-    backgroundColor: '#E9EBEC',
-    width: '98%',
-    borderRadius: 4,
+    // flex: 1,
+    //  justifyContent: JustifyContentProps.CONTENTCENTER,
+    //  alignSelf: 'center',
+    // // padding: 10,
+    // width:WINDOWWIDTH*99.5/100,
+    //  backgroundColor: '#E9EBEC',
+    //  borderWidth:1,     
+    // // borderColor:Colors.gray4,
+    //  width: '98%',
+    // borderRadius: 4,
   },
 });
 

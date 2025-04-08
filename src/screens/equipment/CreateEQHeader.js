@@ -1,11 +1,6 @@
 import React from 'react';
 
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -19,11 +14,7 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Image} from 'react-native';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -52,8 +43,7 @@ const CreateEQHeader = ({
       );
 
       setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   React.useEffect(() => {
@@ -78,7 +68,7 @@ const CreateEQHeader = ({
             </Text>
           </View>
           <View style={styles.rightSideView(orientation)}>
-            <View style={styles.rightSideButton}>
+            <View style={styles.rightSideIconButton}>
               <TouchableOpacity
                 onPress={handleScanDataFun}
                 style={styles.rightSideViewStyle}>
@@ -97,7 +87,9 @@ const CreateEQHeader = ({
                   />
                 </TouchableOpacity>
               ) : (
+                <View style={styles.saveLoader}>
                 <WorkflowSaveLoader />
+                </View>
               )}
             </View>
           </View>
@@ -119,6 +111,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+
+  rightSideIconButton: {
+    width: '2%',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 25,
   },
   leftSideView: {
     width: '10%',
@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
   backbuttonsave: iconSize => ({
     marginTop: 2,
     resizeMode: 'contain',
+    marginRight: 12,
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
@@ -193,6 +194,11 @@ const styles = StyleSheet.create({
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
+  },
+  saveLoader: {
+    flex: 1,
+    marginTop: 3,
+    marginRight:10,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: orientation => ({

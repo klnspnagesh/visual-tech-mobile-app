@@ -7,27 +7,36 @@ import {notesTagsTypes} from '../../utils/constants';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 
-export const getWoWorkFlow = sono => {
-  return new Promise((resolve, reject) => {
-    const workordworkflowarray = [];
+export const getWoWorkFlow = async sono => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      const workordworkflowarray = [];
 
-    db.transaction(function (tx) {
-      tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE work_order_id = ? ORDER BY line_number ASC',
-        [sono],
-        (_tx, res) => {
-          for (let i = 0; i < res.rows.length; i++) {
-            workordworkflowarray.push(res.rows.item(i));
-          }
-
-          resolve(workordworkflowarray);
-        },
-        (_tx, error) => {
-          reject(error);
-        },
-      );
+      db.transaction(function (tx) {
+        tx.executeSql(
+          'SELECT * FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id =? ORDER BY line_number ASC',
+          [sono, loggedInSponsor],
+          (_tx, res) => {
+            try {
+              for (let i = 0; i < res.rows.length; i++) {
+                workordworkflowarray.push(res.rows.item(i));
+              }
+              resolve(workordworkflowarray);
+            } catch (error) {
+              reject(`Error processing results: ${error.message}`);
+            }
+          },
+          (_tx, error) => {
+            reject(`SQL error: ${error.message}`);
+          },
+        );
+      });
     });
-  });
+  } catch (error) {
+    console.error(`Transaction error: ${error.message}`);
+    throw new Error(`Transaction failed: ${error.message}`);
+  }
 };
 
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
@@ -203,78 +212,153 @@ export const getworkflowsteps = async step_id => {
   }
 };
 
-export const getworkflowstepchoice = (step_id, sponsor_id, workflow_id) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(function (tx) {
-      tx.executeSql(
-        'SELECT * FROM workflow_step_choice WHERE  workflow_step_id = ? AND sponsor_id = ? AND workflow_id = ?',
-        [step_id, sponsor_id, workflow_id],
-        (_tx, res) => {
-          const workflowstepchoice = [];
-          for (let i = 0; i < res.rows.length; i++) {
-            workflowstepchoice.push(res.rows.item(i));
-          }
-          resolve(workflowstepchoice);
+export const getworkflowstepchoice = async (
+  step_id,
+  sponsor_id,
+  workflow_id,
+) => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(function (tx) {
+        tx.executeSql(
+          'SELECT * FROM workflow_step_choice WHERE workflow_step_id = ? AND sponsor_id = ? AND workflow_id = ?',
+          [step_id, loggedInSponsor, workflow_id],
+          (_tx, res) => {
+            try {
+              const workflowstepchoice = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                workflowstepchoice.push(res.rows.item(i));
+              }
+              resolve(workflowstepchoice);
+            } catch (error) {
+              reject(`Error processing results: ${error.message}`);
+            }
+          },
+          (_tx, error) => {
+            reject(`SQL error: ${error.message}`);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    console.error(`Transaction error: ${error.message}`);
+    throw new Error(`Transaction failed: ${error.message}`);
+  }
+};
+
+// export const fetchWOEquipmentDetails = workorderworkflow => {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(
+//       tx => {
+//         tx.executeSql(
+//           `
+//           SELECT
+//             eq.*,
+//             woflow.work_order_workflow_id,
+//             woflow.work_order_id,
+//             woflow.sponsor_id,
+//             woflow.label_workflow,
+//             woflow.created_by AS woflow_created_by,
+//             woflow.modified_by AS woflow_modified_by,
+//             woflow.created_date AS woflow_created_date,
+//             woflow.modified_date AS woflow_modified_date,
+//             woflow.workflow_id,
+//             woflow.equipment_id,
+//             woflow.exchangeId,
+//             woflow.line_number
+//           FROM
+//             equipment eq
+//           INNER JOIN
+//             work_order_workflow woflow
+//           ON
+//             woflow.equipment_id = eq.equipment_id
+//           WHERE
+//             woflow.work_order_workflow_id = ?
+//           `,
+//           [workorderworkflow],
+//           async (_, res) => {
+//             const equipments = [];
+//             for (let i = 0; i < res.rows.length; i++) {
+//               equipments.push(res.rows.item(i));
+//             }
+
+//             resolve(equipments);
+//           },
+//           (_, error) => {
+//             reject(error);
+//           },
+//         );
+//       },
+//       error => {
+//         reject(error);
+//       },
+//       () => {
+//         // Transaction completed successfully
+//       },
+//     );
+//   });
+// };
+
+export const fetchWOEquipmentDetails = async workorderworkflow => {
+  try {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `
+            SELECT 
+              eq.*,
+              woflow.work_order_workflow_id,
+              woflow.work_order_id,
+              woflow.sponsor_id,
+              woflow.label_workflow,
+              woflow.created_by AS woflow_created_by,
+              woflow.modified_by AS woflow_modified_by,
+              woflow.created_date AS woflow_created_date,
+              woflow.modified_date AS woflow_modified_date,
+              woflow.workflow_id,
+              woflow.equipment_id,
+              woflow.exchangeId,
+              woflow.line_number
+            FROM 
+              equipment eq
+            INNER JOIN 
+              work_order_workflow woflow
+            ON 
+              woflow.equipment_id = eq.equipment_id
+            WHERE 
+              woflow.work_order_workflow_id = ? AND woflow.sponsor_id = ?
+            `,
+            [workorderworkflow, loggedInSponsor],
+            async (_, res) => {
+              try {
+                const equipments = [];
+                for (let i = 0; i < res.rows.length; i++) {
+                  equipments.push(res.rows.item(i));
+                }
+                resolve(equipments);
+              } catch (err) {
+                reject(err);
+              }
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
         },
-        (_tx, error) => {
+        error => {
           reject(error);
+        },
+        () => {
+          // Transaction completed successfully
         },
       );
     });
-  });
-};
-
-export const fetchWOEquipmentDetails = workorderworkflow => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          `
-          SELECT 
-            eq.*,
-            woflow.work_order_workflow_id,
-            woflow.work_order_id,
-            woflow.sponsor_id,
-            woflow.label_workflow,
-            woflow.created_by AS woflow_created_by,
-            woflow.modified_by AS woflow_modified_by,
-            woflow.created_date AS woflow_created_date,
-            woflow.modified_date AS woflow_modified_date,
-            woflow.workflow_id,
-            woflow.equipment_id,
-            woflow.exchangeId,
-            woflow.line_number
-          FROM 
-            equipment eq
-          INNER JOIN 
-            work_order_workflow woflow
-          ON 
-            woflow.equipment_id = eq.equipment_id
-          WHERE 
-            woflow.work_order_workflow_id = ?
-          `,
-          [workorderworkflow],
-          async (_, res) => {
-            const equipments = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              equipments.push(res.rows.item(i));
-            }
-
-            resolve(equipments);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully
-      },
-    );
-  });
+  } catch (error) {
+    return Promise.reject(error);
+  }
 };
 
 export const HandleSeriesSubArr = data => {
@@ -993,7 +1077,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             notesTagsTypes.work_order_work_flow, //reftype
             workOrderID,
           );
-
+          
           workorderWorkflowResponse.push({
             workflow_id: workflows.workflow_id,
             sponsor_id: workflows.sponsor_id,

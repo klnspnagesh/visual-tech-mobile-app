@@ -73,8 +73,8 @@ const AttachPickerModal = ({
           break;
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles],
-            copyTo: 'documentDirectory',
+            type: [DocumentPicker.types.allFiles, 'image/*'], // Include image type
+            copyTo: 'cachesDirectory', // Try cachesDirectory instead of documentDirectory
           });
           PostAttachmentMedia(res[0], companyId);
           break;
@@ -159,19 +159,8 @@ const AttachPickerModal = ({
         filename: (reference_id ? reference_id : uuid_id) + '_' + item.name,
         content: base64Content?.base64 ? base64Content?.base64 : base64Content,
         work_order_id: sono ? sono : wonum,
-        reference_id: selectedStep?.workorder_step_id
-          ? selectedStep.workorder_step_id
-          : selectedStep?.equipmentId
-          ? selectedStep.equipmentId
-          : sono
-          ? sono
-          : wonum,
-        reference_type:
-          wonum !== undefined && sono === undefined
-            ? reference_type
-            : selectedStep?.equipmentId
-            ? notesTagsTypes.equipment
-            : notesTagsTypes.work_order_step,
+        reference_id: reference_id,
+        reference_type: reference_type,
         content_original: base64Content_original?.base64_original
           ? base64Content_original?.base64_original
           : '',
@@ -183,12 +172,12 @@ const AttachPickerModal = ({
         inpObj.reference_id,
         inpObj.filename,
       );
+      console.log(ifFileExists, 'ifFileExistsifFileExists');
       if (ifFileExists) {
         Alert.alert('File Already Exsits!');
         setLoading(false);
         handleAttachPickerModal();
         closeModal();
-        return;
       } else {
         let img = {
           thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
@@ -198,6 +187,7 @@ const AttachPickerModal = ({
           file_path: item?.fileCopyUri,
           original_file_path: item?.fileCopyUri,
           file_type: inpObj?.file_type,
+          ...inpObj,
         };
         mediapicker === 'true' && handleMediaImg(inpObj);
         handleimg(

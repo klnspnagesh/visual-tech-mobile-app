@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useRef} from 'react';
 import {
   View,
   Modal,
@@ -9,6 +9,7 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  Animated,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -44,6 +45,9 @@ import {selectAllStatus} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 const FilterMain = '../../../assets/Images/Overlay_Close.png';
 
+const FADE_DURATION = 100; // in ms
+const FADE_OUT_DELAY = 1000; // in ms
+
 const WoStatusUpdateModal2 = ({
   modalVisible,
   handleModal,
@@ -62,6 +66,79 @@ const WoStatusUpdateModal2 = ({
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   let orientation = HandleModeChange();
+
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef(null);
+  const timeoutRef = useRef(null);
+
+  const [contentHeight, setContentHeight] = useState(0);
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const isScrollable = contentHeight > containerHeight;
+
+  const indicatorHeight = isScrollable
+    ? (containerHeight * containerHeight) / contentHeight
+    : 0;
+
+  const scrollableHeight = contentHeight - containerHeight;
+
+  const translateY = scrollY.interpolate({
+    inputRange: [0, scrollableHeight > 0 ? scrollableHeight : 1],
+    outputRange: [0, containerHeight - indicatorHeight],
+    extrapolate: 'clamp',
+  });
+
+  const handleLayout = e => {
+    const {height} = e.nativeEvent.layout;
+    if (height !== containerHeight) {
+      setContainerHeight(height);
+    }
+  };
+
+  const handleContentSizeChange = (_width, height) => {
+    if (height !== contentHeight) {
+      setContentHeight(height);
+    }
+  };
+
+  const fadeIn = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 0,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const fadeOut = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: FADE_DURATION,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handleScroll = e => {
+    const y = e.nativeEvent.contentOffset.y;
+
+    if (isScrollable) {
+      // Immediately set scroll position
+      scrollY.setValue(y);
+
+      // Instantly trigger fade in
+      fadeIn();
+
+      // Reset fade-out timer
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        fadeOut();
+      }, FADE_OUT_DELAY);
+    }
+  };
+
   React.useEffect(() => {
     setSelectedStatus(prvS);
     setPrvStatus(prvS);
@@ -191,39 +268,68 @@ const WoStatusUpdateModal2 = ({
                     </View>
                   </View>
                 </View>
-                <ScrollView>
-                  <View
-                    pointerEvents={loading ? 'none' : 'auto'}
-                    style={{
-                      flexDirection: 'row', // Align items horizontally
-                      flexWrap: 'wrap',
-                    }}>
-                    {allStatus?.map(item => (
-                      <View>
-                        <TouchableOpacity
-                          style={{
-                            flexDirection: 'row', // Ensure icons and text are in a row
-                            alignItems: 'center', // Vertically align icons and text
-                            marginHorizontal: 10, // Add spacing between items
-                            marginVertical: 5,
-                          }}
-                          onPress={() => handleStatusChange(item?.status)}>
-                          <Icon
-                            name={
-                              selectedStatus === item.status
-                                ? 'ellipse'
-                                : 'ellipse-outline'
-                            }
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            color={Colors.black}
-                            style={styles.iconStyle}
-                          />
-                          <Text style={{width: 90}}>{item.status}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
+                <View
+                  onLayout={handleLayout}
+                  style={{
+                    maxHeight:
+                      orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
+                    height: 'auto',
+                  }}>
+                  <ScrollView
+                    ref={scrollViewRef}
+                    showsVerticalScrollIndicator={false}
+                    onScroll={handleScroll}
+                    onContentSizeChange={handleContentSizeChange}
+                    scrollEventThrottle={16}>
+                    <View
+                      pointerEvents={loading ? 'none' : 'auto'}
+                      style={{
+                        flexDirection: 'row', // Align items horizontally
+                        flexWrap: 'wrap',
+                      }}>
+                      {allStatus?.map(item => (
+                        <View>
+                          <TouchableOpacity
+                            style={{
+                              flexDirection: 'row', // Ensure icons and text are in a row
+                              alignItems: 'center', // Vertically align icons and text
+                              marginHorizontal: 10, // Add spacing between items
+                              marginVertical: 5,
+                            }}
+                            onPress={() => handleStatusChange(item?.status)}>
+                            <Icon
+                              name={
+                                selectedStatus === item.status
+                                  ? 'ellipse'
+                                  : 'ellipse-outline'
+                              }
+                              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                              color={Colors.black}
+                              style={styles.iconStyle}
+                            />
+                            <Text style={{width: 90}}>{item.status}</Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
+                    </View>
+                  </ScrollView>
+
+                  {isScrollable && (
+                    <View style={styles.scrollBar}>
+                      <Animated.View
+                        style={[
+                          styles.indicator,
+                          {
+                            height: indicatorHeight,
+                            transform: [{translateY}],
+                            opacity: fadeAnim, // Fade in/out
+                          },
+                        ]}
+                      />
+                    </View>
+                  )}
+                </View>
+
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
                     <TouchableOpacity onPress={handleCloseModal}>
@@ -258,7 +364,7 @@ const WoStatusUpdateModal2 = ({
                                 Change Status
                               </Text>
                               <Image
-                                source={require('../../../assets/Images/update.png')}
+                                source={require('../../../assets/Images/newStatus.png')}
                                 style={{
                                   height: 15,
                                   width: 15,
@@ -343,6 +449,20 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
   },
 
+  scrollBar: {
+    position: 'absolute',
+    top: 0,
+    right: 2,
+    bottom: 0,
+    width: 5,
+    backgroundColor: 'transparent',
+  },
+  indicator: {
+    width: 5,
+    backgroundColor: Colors.blue7, // Customize the color here
+    borderRadius: 4,
+  },
+
   settingstxtView: {
     marginTop: 5,
     paddingHorizontal: 10,
@@ -357,7 +477,7 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '80%',
-    paddingBottom: 10,
+    paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100

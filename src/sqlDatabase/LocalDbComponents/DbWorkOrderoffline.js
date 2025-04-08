@@ -360,20 +360,22 @@ export const getwoAttachmentDetails = async work_order_id => {
       db.transaction(tx => {
         let attachmentArray = [];
         tx.executeSql(
-          `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type NOT IN (${notesTagsTypes.customer})`,
+          `SELECT * FROM attachment WHERE work_order_id = ? AND reference_type != ${notesTagsTypes.customer}`,
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: results.rows.item(i).filename,
+                    attachment_name: results.rows.item(i).file_name,
                     attachment_type: results.rows.item(i).file_type,
                     company_id: results.rows.item(i).sponsor_id,
                     customer_id: results.rows.item(i).customer_id,
                     equipment_id: results.rows.item(i).equipment_id,
                     file_type: results.rows.item(i).file_type,
                     id: results.rows.item(i).id,
+                    reference_type: results.rows.item(i).reference_type,
+                    reference_id: results.rows.item(i).reference_id,
                     technician_id: results.rows.item(i).technician_id,
                     file_path: results.rows.item(i).path_url,
                     original_file_path: results.rows.item(i).original_path_url,
@@ -667,6 +669,7 @@ export async function fetchDetails(_techcode, workorder, customer) {
       additional_fields: resAdditional,
       contact: contactDetailItem[0] || [],
       work_order_type: woDetails[0]?.work_order_type || '',
+      call_type_code: woDetails[0]?.call_type_code || '',
     };
     return serviceOrder;
   } catch (error) {

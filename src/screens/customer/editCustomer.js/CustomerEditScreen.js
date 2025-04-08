@@ -106,8 +106,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
         </Text>
-{item?.active === true &&
-          item?.browsecheck === true ? (
+        {item?.active === true && item?.browsecheck === true ? (
           <View
             style={{
               width:
@@ -129,7 +128,7 @@ const CustomerEditScreen = ({route, navigation}) => {
               item,
               fontSize,
             )}
-            placeholder={equipementUI_keys.AdditionalField_Placeholder}
+            placeholder={'Enter Text'}
             value={item?.value}
             onChangeText={text => onChangeTextHandler(text, item)}
           />
@@ -536,7 +535,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           <FlatList
-            data={custAdditionalFields}
+            data={custAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
             keyExtractor={item => item?.field_id}
             renderItem={renderItemFun}
           />

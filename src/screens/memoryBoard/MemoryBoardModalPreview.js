@@ -394,7 +394,33 @@ const MemoryBoardModalPreview = ({
                     <View>
                       <View style={styles.btnsView}>
                         {wodetails === true ? (
-                          ''
+                          <TouchableOpacity
+                            style={styles.newsecondbtn3}
+                            onPress={handleCancelButton}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Image
+                                style={{
+                                  height: increaseIconSize(16, iconSize),
+                                  width: increaseIconSize(16, iconSize),
+                                  marginTop: 1,
+                                  marginRight: 3,
+                                  transform: [{rotate: '45deg'}],
+                                }}
+                                source={require('../../assets/Images/AddMain.png')}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
+                                }}>
+                                {'Cancel'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
                             onPress={() => {
@@ -663,7 +689,33 @@ const MemoryBoardModalPreview = ({
                           )}
                         </TouchableOpacity>
                         {workflowpreview === true ? (
-                          ''
+                          <TouchableOpacity
+                            style={styles.newsecondbtn3}
+                            onPress={handleCancelButton}>
+                            <View style={{flexDirection: 'row'}}>
+                              <Image
+                                style={{
+                                  height: increaseIconSize(16, iconSize),
+                                  width: increaseIconSize(16, iconSize),
+                                  marginTop: 1,
+                                  marginRight: 3,
+                                  transform: [{rotate: '45deg'}],
+                                }}
+                                source={require('../../assets/Images/AddMain.png')}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: increaseFontSize(
+                                    FontsValues.SEMISMALL13,
+                                    fontSize,
+                                  ),
+                                  fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                  color: Colors.black,
+                                }}>
+                                {'Cancel'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
                             style={styles.secondbtn}
@@ -873,7 +925,35 @@ const MemoryBoardModalPreview = ({
                         )}
                       </TouchableOpacity>
 
-                      {eqptinfo === true ? null : (
+                      {eqptinfo === true ? (
+                        <TouchableOpacity
+                          style={styles.newsecondbtn3}
+                          onPress={handleCancelButton}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                                transform: [{rotate: '45deg'}],
+                              }}
+                              source={require('../../assets/Images/AddMain.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Cancel'}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
                         <TouchableOpacity
                           onPress={() => {
                             navigation.navigate(
@@ -983,7 +1063,7 @@ const MemoryBoardModalPreview = ({
                         letterSpacing: LettersSpacing.NORMAL,
                         color: Colors.Icon_black,
                       }}>
-                      Address # : {preview?.address}
+                      Address : {preview?.address}
                     </Text>
                   </View>
 
@@ -1088,7 +1168,33 @@ const MemoryBoardModalPreview = ({
                         )}
                       </TouchableOpacity>
                       {custtype === true ? (
-                        ''
+                        <TouchableOpacity
+                          style={styles.newsecondbtn3}
+                          onPress={handleCancelButton}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Image
+                              style={{
+                                height: increaseIconSize(16, iconSize),
+                                width: increaseIconSize(16, iconSize),
+                                marginTop: 1,
+                                marginRight: 3,
+                                transform: [{rotate: '45deg'}],
+                              }}
+                              source={require('../../assets/Images/AddMain.png')}
+                            />
+                            <Text
+                              style={{
+                                fontSize: increaseFontSize(
+                                  FontsValues.SEMISMALL13,
+                                  fontSize,
+                                ),
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                                color: Colors.black,
+                              }}>
+                              {'Cancel'}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
@@ -1119,7 +1225,7 @@ const MemoryBoardModalPreview = ({
                                   FontsValues.SEMISMALL13,
                                   fontSize,
                                 ),
-                                fontFamily: FontsFamily.SOFIAPRO,
+                                fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
                                 color: Colors.black3,
                               }}>
                               {'Open Customer'}
@@ -1271,5 +1377,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     // backgroundColor: Colors.searchbgColor,
   },
-  IconStyle: {marginRight: 3},
+  newsecondbtn3: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 35,
+    width: '50%',
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderBottomWidth: 3,
+    // backgroundColor: Colors.searchbgColor,
+  },
+  IconStyle: {marginRight: 3, marginTop: 1},
 });

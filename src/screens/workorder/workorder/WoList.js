@@ -88,6 +88,9 @@ const WoList = ({item, params, navigation}) => {
   const [sharingModal, setSharingModal] = React.useState(false);
   const [shareURL, setShareURL] = React.useState('');
   const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [attachCount, setAttachCount] = React.useState(
+    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0),
+  );
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -209,6 +212,7 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const shareOptionModalFun = async item => {
+    console.log('askdfjipwjgoisafhkl', sharingModal);
     try {
       const User = await getUserFromStorageAsync('EmpID');
       const Password = await getUserFromStorageAsync('pswd');
@@ -232,8 +236,15 @@ const WoList = ({item, params, navigation}) => {
     } catch (error) {}
   };
 
-  const attachmentCount =
-    item.attachments_count ?? (item?.attachments ? item.attachments.length : 0);
+  const HandleAttachCount = count => {
+    setAttachCount(count);
+  };
+  React.useEffect(() => {
+    setAttachCount(
+      item.attachments_count ??
+        (item?.attachments ? item.attachments.length : 0),
+    );
+  }, [item?.attachments]);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -582,7 +593,7 @@ const WoList = ({item, params, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                        text={`${Strings.MEDIA} (${attachmentCount})`}
+                        text={`${Strings.MEDIA} (${attachCount})`}
                         // text={`${Strings.MEDIA} (${
                         //   item.attachments_count
                         //     ? item.attachments_count
@@ -611,6 +622,7 @@ const WoList = ({item, params, navigation}) => {
                   imageViewExpanded={imageViewExpanded}
                   setimageViewExpanded={setimageViewExpanded}
                   navigation={navigation}
+                  HandleAttachCount={HandleAttachCount}
                 />
               </View>
             )}

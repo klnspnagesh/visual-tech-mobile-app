@@ -1,11 +1,5 @@
 import React, {useState, useRef} from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -27,6 +21,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {Orientation} from 'react-native-video';
 
 const CameraModal = ({
   handleCameraModal,
@@ -47,7 +42,7 @@ const CameraModal = ({
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
-        setLoading(true); // Show loader
+        setLoading(true);
 
         const photo = await cameraRef.current.takePhoto({
           flash: 'off',
@@ -58,12 +53,12 @@ const CameraModal = ({
         await takePicture(photo);
       } catch (error) {
       } finally {
-        setLoading(false); // Hide loader
+        setLoading(false);
       }
     }
   };
 
-  if (device == null && !hasPermission) return <View />; // Return empty view if device is not yet loaded
+  if (device == null && !hasPermission) return <View />;
 
   return (
     <View>
@@ -80,6 +75,8 @@ const CameraModal = ({
             device={device}
             isActive={true}
             photo={true}
+            Orientation={'landscape-left'}
+            outputOrientation="preview"
           />
           <View style={styles.flipIconView}>
             <Icon
