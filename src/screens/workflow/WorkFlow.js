@@ -637,6 +637,7 @@ const WorkFlow = ({
         setWWflowsMain([]);
       }
       const initialExpandedSteps = {};
+      console.log('setExpandedSteps');
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
           if (step?.children?.length > 0) {
@@ -683,6 +684,7 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     if (fetchFlag && Array.isArray(workOrderData)) {
+      console.log(workOrderData[0], 'alkjfdoiejwmdnsv');
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
@@ -1031,6 +1033,15 @@ const WorkFlow = ({
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
+    const initialExpandedSteps = {};
+    workflows?.forEach(workflow => {
+      workflow?.Workflows_steps?.forEach(step => {
+        if (step?.children?.length > 0) {
+          initialExpandedSteps[step.work_order_workflow_id] = true;
+        }
+      });
+    });
+    setExpandedSteps(initialExpandedSteps);
     setCreateEqpenable(create_equipment);
   };
   useFocusEffect(
