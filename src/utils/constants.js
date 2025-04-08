@@ -751,7 +751,7 @@ export const transactionTypePriority = {
 };
 export const imagequality = {
   CompressQuality: 0.3,
-  OriginalCompressQuality: 0.5,
+  OriginalCompressQuality: 1,
 };
 
 export const workorderErrorModal = {
@@ -772,4 +772,4 @@ export const workorderErrorModal = {
 export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
-}
+};

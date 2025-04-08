@@ -60,7 +60,6 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {loadData} from '@shopify/react-native-skia';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -84,6 +83,7 @@ const EquipementUI = ({
 
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
+  const [unitReference, setunitReference] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
@@ -275,7 +275,7 @@ const EquipementUI = ({
         install_date: installDate,
         warranty_date: warrantyDate,
         active: selectedStatus?.statusId,
-        unit_reference: '1',
+        unit_reference: equipObject?.unit_reference,
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
@@ -334,8 +334,6 @@ const EquipementUI = ({
           ? setselectedStatus(statusArray[0])
           : setselectedStatus(statusArray[1]);
       }
-
-      // setselectedStatus(Number(equipObject?.active));
     }
   }, [
     data?.equipObj,
@@ -740,8 +738,8 @@ const EquipementUI = ({
                           style={EquipmentUiStyles.eqptIdView(fontSize)}
                           editable={false}
                           placeholder={equipementUI_keys.EquipID_Placeholder}
-                          value={String(equipID)}
-                          onChangeText={text => setEquipID(text)}
+                          value={equipObject?.unit_reference}
+                          // onChangeText={text => setEquipID(text)}
                         />
                       </View>
                     </View>
@@ -1250,7 +1248,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 'auto', // Allow dynamic height
+    height: 'auto',
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -1284,6 +1282,12 @@ const styles = StyleSheet.create({
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
+
+  inputSearchStyle: {
+    height: 38,
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+  },
 
   fullScreenCamera: {
     position: 'absolute',

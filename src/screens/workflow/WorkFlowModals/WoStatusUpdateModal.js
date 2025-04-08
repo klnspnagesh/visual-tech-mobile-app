@@ -249,10 +249,9 @@ const WoStatusUpdateModal = ({
         visible={modalVisible}>
         <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
-              <View
-                style={styles.statusupdatemodalView(orientation)}
-                >
+            <TouchableWithoutFeedback
+              style={styles.statusupdatemodalView(orientation)}>
+              <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
@@ -278,8 +277,10 @@ const WoStatusUpdateModal = ({
                 </View>
                 <View
                   onLayout={handleLayout}
-                  style={{maxHeight:
-                    orientation === Varaitions.LANDSCAPE ? '70%' : '85%',}}>
+                  style={{
+                    maxHeight:
+                      orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
+                  }}>
                   <ScrollView
                     ref={scrollViewRef}
                     showsVerticalScrollIndicator={false}
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    padding: 8,
+    paddingHorizontal: 5,
   },
   cancelTxt: {
     fontSize: 14,
@@ -447,13 +448,15 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
-    paddingBottom: 10,
+    // paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
         : (WINDOWWIDTH * 90) / 100,
     borderRadius: 5,
     maxHeight: '80%',
+    justifyContent: 'center',
+    padding: 5,
   }),
   closebtn: {
     borderRadius: 5,

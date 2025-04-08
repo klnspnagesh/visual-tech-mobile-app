@@ -142,7 +142,7 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
-  React.useState(false);
+    React.useState(false);
 
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
@@ -185,10 +185,10 @@ const WorkFlowSteps = ({
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
-  const [genericFieldError,setGenericFieldError] = React.useState({
-    phoneNumber : '',
-    email : '',
-  })
+  const [genericFieldError, setGenericFieldError] = React.useState({
+    phoneNumber: '',
+    email: '',
+  });
   const {fontSize, iconSize} = useFontSize();
 
   const isConnected = useIsConnected();
@@ -1155,8 +1155,8 @@ const WorkFlowSteps = ({
     newitem.content_note = inpttext;
     setText(inpttext);
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
 
     if (inputType === 'Enter Email') {
@@ -1179,19 +1179,21 @@ const WorkFlowSteps = ({
       }
     }
   };
-  const formatPhoneNumber = (phone) => {
+  const formatPhoneNumber = phone => {
     const cleaned = ('' + phone).replace(/\D/g, '');
-      return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
- 
+    return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
     let errors = false;
     let input = text;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
- 
+
       if (input.trim() !== '' && !phoneRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1207,9 +1209,12 @@ const WorkFlowSteps = ({
         input = formatPhoneNumber(input);
       }
     }
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
+
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -1224,7 +1229,7 @@ const WorkFlowSteps = ({
         errors = false;
       }
     }
-    if(errors === false){
+    if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       addinputFunction(item, input, extra, uuidNo);
     }
@@ -1365,7 +1370,7 @@ const WorkFlowSteps = ({
       const uuidNo = await generateUuiduuidv4();
       updateStepComplete(item?.workorder_step_id, true, uuidNo);
       item.step_complete = 0;
-    } 
+    }
     const result = areAllCompeted(it);
     updateSoftCheck(result);
     setlocaldbnotes(afterDeleteNote);
@@ -1548,9 +1553,9 @@ const WorkFlowSteps = ({
 
   const selectedSeperateTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A');
- 
+
     item.content_note = formattedTime;
- 
+
     addinputFunction(item, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
   };
@@ -3851,22 +3856,21 @@ const WorkFlowSteps = ({
 
             {/* {(item?.numeric_type !== 'Date' ||
               item?.numeric_type !== 'Date/Time') && ( */}
-              <View
-                style={[
-                  WorkFlowStyles.textInptStyle,
-                  {
-                    display:
-                      item?.numeric_type === 'Date' ||
-                      item?.numeric_type === 'Date/Time'
-                        ? 'none'
-                        : 'flex',
-                  },
-                ]}>
-                <View style={WorkFlowStyles.searchandtextView}>
-                  <View>
-                    {item?.numeric_type === 'Time'  ?
-                    (
-                      <View>
+            <View
+              style={[
+                WorkFlowStyles.textInptStyle,
+                {
+                  display:
+                    item?.numeric_type === 'Date' ||
+                    item?.numeric_type === 'Date/Time'
+                      ? 'none'
+                      : 'flex',
+                },
+              ]}>
+              <View style={WorkFlowStyles.searchandtextView}>
+                <View>
+                  {item?.numeric_type === 'Time' ? (
+                    <View>
                       <TouchableOpacity
                         activeOpacity={0.8}
                         onPress={() => {
@@ -3895,142 +3899,143 @@ const WorkFlowSteps = ({
                         />
                       </TouchableOpacity>
                     </View>
-                    ) : 
-                  (<View>
-                    <TextInput
-                      style={[
-                        WorkFlowStyles.txtInptStyle3(
-                          item?.numeric_type === 'Text Field',
-                        ),
-                        {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
-                      ]}
-                      editable={true}
-                      onChangeText={Inpttext => {
-                        handleTextChange(
-                          Inpttext,
-                          item,
-                          getShorterForm(
-                            item?.numeric_type,
-                            item?.numeric_unit,
+                  ) : (
+                    <View>
+                      <TextInput
+                        style={[
+                          WorkFlowStyles.txtInptStyle3(
+                            item?.numeric_type === 'Text Field',
                           ),
-                        );
-                      }}
-                      value={
-                        item?.content_note !==
-                        ('Add Input Field' || 'Enter value')
-                          ? item?.content_note
-                          : ''
-                      }
-                      keyboardType={
-                        item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' ||
-                          item?.numeric_unit === 'Email input')
-                          ? 'default'
-                          : 'numeric'
-                      }
-                      placeholder={
-                        item?.numeric_type === 'General Fields'
-                          ? item?.numeric_unit === 'Email input'
-                            ? 'Enter valid mail'
-                            : item?.numeric_unit === 'Phone number input'
-                            ? 'Enter valid phone number'
-                            : 'Enter value'
-                          : 'Enter value'
-                      }
-                      placeholderTextColor="#CCCCCC"
-                      onBlur={() => debouncedAddInputFunction(item, text, '')}
-                      numberOfLines={1} // Ensures that text doesn't wrap
-                      textAlign="left" // Align text to the left
-                      maxLength={50} // Optionally set max length for placeholder
-                    />
-
-                    {genericFieldError.phoneNumber?.length > 0 && (
-                      <Text style={{color: 'red'}}>
-                        {genericFieldError.phoneNumber}
-                      </Text>
-                    )}
-                    {genericFieldError.email?.length > 0 && (
-                      <Text style={{color: 'red'}}>
-                        {genericFieldError.email}
-                      </Text>
-                    )}
-                  </View>)}
-                  </View>
-                  {(item?.numeric_type === 'Area' ||
-                    item?.numeric_type === 'Volume') && (
-                    <TouchableOpacity>
-                      <View style={WorkFlowStyles.customTextInput}>
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SEMISMALL,
-                              fontSize,
+                          {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                        ]}
+                        editable={true}
+                        onChangeText={Inpttext => {
+                          handleTextChange(
+                            Inpttext,
+                            item,
+                            getShorterForm(
+                              item?.numeric_type,
+                              item?.numeric_unit,
                             ),
-                            textAlign: 'center',
-                          }}>
-                          {item?.numeric_type}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                          );
+                        }}
+                        value={
+                          item?.content_note !==
+                          ('Add Input Field' || 'Enter value')
+                            ? item?.content_note
+                            : ''
+                        }
+                        keyboardType={
+                          item?.numeric_type === 'General Fields' &&
+                          (item?.numeric_unit === 'Text Input' ||
+                            item?.numeric_unit === 'Email input')
+                            ? 'default'
+                            : 'numeric'
+                        }
+                        placeholder={
+                          item?.numeric_type === 'General Fields'
+                            ? item?.numeric_unit === 'Email input'
+                              ? 'Enter valid mail'
+                              : item?.numeric_unit === 'Phone number input'
+                              ? 'Enter valid phone number'
+                              : 'Enter value'
+                            : 'Enter value'
+                        }
+                        placeholderTextColor="#CCCCCC"
+                        onBlur={() => debouncedAddInputFunction(item, text, '')}
+                        numberOfLines={1} // Ensures that text doesn't wrap
+                        textAlign="left" // Align text to the left
+                        maxLength={50} // Optionally set max length for placeholder
+                      />
 
-                  {(item?.numeric_type === 'Area' ||
-                    item?.numeric_type === 'Volume') && (
-                    <View style={{marginLeft: 4}}>
-                      <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                        Per
-                      </Text>
+                      {genericFieldError.phoneNumber?.length > 0 && (
+                        <Text style={{color: 'red'}}>
+                          {genericFieldError.phoneNumber}
+                        </Text>
+                      )}
+                      {genericFieldError.email?.length > 0 && (
+                        <Text style={{color: 'red'}}>
+                          {genericFieldError.email}
+                        </Text>
+                      )}
                     </View>
                   )}
+                </View>
+                {(item?.numeric_type === 'Area' ||
+                  item?.numeric_type === 'Volume') && (
+                  <TouchableOpacity>
+                    <View style={WorkFlowStyles.customTextInput}>
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SEMISMALL,
+                            fontSize,
+                          ),
+                          textAlign: 'center',
+                        }}>
+                        {item?.numeric_type}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
 
-                  <View style={WorkFlowStyles.customtxtinptView}>
-                    <TouchableOpacity
-                      style={{
-                        marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
-                      }}>
-                      {item?.numeric_type !== 'General Fields' &&
-                        (item?.numeric_type === 'Area' ||
-                        item?.numeric_type === 'Volume' ? (
-                          <View
-                            style={{
-                              height: 30,
-                              width: 'auto',
-                              paddingHorizontal: 8,
-                              borderWidth: 1,
-                              borderColor: Colors.bgColor,
-                              borderRadius: 8,
-                              justifyContent: JustifyContentProps.CONTENTCENTER,
-                            }}>
-                            <Text
-                              style={{
-                                textAlign: 'center',
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL,
-                                  fontSize,
-                                ),
-                              }}>
-                              {item.numeric_unit}
-                            </Text>
-                          </View>
-                        ) : (
-                          <View style={WorkFlowStyles.customTextInputsecsound}>
-                            <Text
-                              style={{
-                                textAlign: 'center',
-                                letterSpacing: 0.5,
-                                fontSize: increaseFontSize(
-                                  FontsValues.SEMISMALL,
-                                  fontSize,
-                                ),
-                              }}>
-                              {item.numeric_unit}
-                            </Text>
-                          </View>
-                        ))}
-                    </TouchableOpacity>
+                {(item?.numeric_type === 'Area' ||
+                  item?.numeric_type === 'Volume') && (
+                  <View style={{marginLeft: 4}}>
+                    <Text style={WorkFlowStyles.customTextPer(fontSize)}>
+                      Per
+                    </Text>
                   </View>
+                )}
+
+                <View style={WorkFlowStyles.customtxtinptView}>
+                  <TouchableOpacity
+                    style={{
+                      marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
+                    }}>
+                    {item?.numeric_type !== 'General Fields' &&
+                      (item?.numeric_type === 'Area' ||
+                      item?.numeric_type === 'Volume' ? (
+                        <View
+                          style={{
+                            height: 30,
+                            width: 'auto',
+                            paddingHorizontal: 8,
+                            borderWidth: 1,
+                            borderColor: Colors.bgColor,
+                            borderRadius: 8,
+                            justifyContent: JustifyContentProps.CONTENTCENTER,
+                          }}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            {item.numeric_unit}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={WorkFlowStyles.customTextInputsecsound}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              letterSpacing: 0.5,
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            {item.numeric_unit}
+                          </Text>
+                        </View>
+                      ))}
+                  </TouchableOpacity>
                 </View>
               </View>
+            </View>
             {/* )} */}
 
             {localdbnotes?.length > 0 && (
@@ -6268,11 +6273,12 @@ const WorkFlowSteps = ({
         display="clock"
         // themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedEndTime');
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          item.content_note = '';
+          addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
       />
- 
 
       <AttachmentDeleteModal
         AttachmentCloseModal={AttachmentCloseModal}

@@ -11,11 +11,7 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../utils/Values';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
 const windowWidth = WINDOWWIDTH;
@@ -301,7 +297,6 @@ const EquipmentUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-
 
   custdiscInputView: discriptionErr => ({
     marginTop: 4,
