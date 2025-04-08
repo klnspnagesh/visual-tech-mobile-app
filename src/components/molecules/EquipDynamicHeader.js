@@ -461,7 +461,42 @@ const EquipDynamicHeader = ({
 
           <View style={styles.cameraIcon}>
             <View>
-              {route?.params?.status !== 'Completed' && scrName && (
+            {route?.pageName === 'equipmentList' ?
+            (<View style={styles.Addbutton}>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: CREATEEQUIPMENT,
+                    navigation: navigation,
+                    params: {
+                      equipment_id: 0,
+                      sono: route?.route?.params?.sono,
+                      jobStatus: route?.route?.params?.jobStatus,
+                      custNo: route?.route?.params?.custNo,
+                      customerName: route?.route?.params?.customerName,
+                      interfacenumber:
+                      route?.route?.params?.interfacenumber,
+                      customerDesc: route?.route?.params?.customerDesc,
+                      work_order_workflow_id:
+                      route?.route?.params?.work_order_workflow_id || 0,
+                      workorder_step_id: 0,
+                      type: 'Add',
+                      refreshnewEquipment: refreshnewEquipment,
+                      pageName: route?.route?.params?.pageName,
+                    },
+                  });
+                }}
+              >
+                <Image
+                  source={require('../../assets/Images/Addimg.png')}
+                  style={{ width: 16,
+                    height: 16,
+                    marginBottom: 7,
+                    resizeMode: 'contain',}}
+                />
+              </TouchableOpacity>
+            </View>
+            ): (route?.params?.status !== 'Completed' && scrName && (
                 <TouchableOpacity
                   onPress={handleCreateButton}
                   style={styles.rightIcon}>
@@ -470,7 +505,7 @@ const EquipDynamicHeader = ({
                     style={styles.editIconStyle(iconSize)}
                   />
                 </TouchableOpacity>
-              )}
+              ))}
             </View>
             <View style={{marginBottom: 5}}>
               {libraryProp && (

@@ -1303,6 +1303,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             id: id,
                             isCameraIconNotRequiard: true,
                             route: newRoute,
+                            pageName: 'equipmentList',
                           },
                           navigation: navigation,
                         });
