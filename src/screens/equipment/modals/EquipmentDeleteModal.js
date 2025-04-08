@@ -57,6 +57,16 @@ const EquipmentDeleteModal = ({
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
+                  <CustomButton
+                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
+                        orientation,
+                      )}
+                      text={Strings.CANCEL}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
+                      onClick={() => HandleModalClose()}
+                      imageUrl={require('../../../assets/Images/AddMain.png')}
+                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+                    />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
@@ -68,17 +78,7 @@ const EquipmentDeleteModal = ({
                         equipDeleteProgress ? null : require('../../../assets/Images/trash.png')
                       }
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
-                    />
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                        orientation,
-                      )}
-                      text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                      onClick={() => HandleModalClose()}
-                      imageUrl={require('../../../assets/Images/AddMain.png')}
-                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
-                    />
+                    />                
                   </View>
                 </View>
               </View>

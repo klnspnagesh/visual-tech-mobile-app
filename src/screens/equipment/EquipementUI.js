@@ -112,7 +112,7 @@ const EquipementUI = ({
 
   const statusArray = [
     {status: 'Active', statusId: 1},
-    {status: 'InActive', statusId: 0},
+    {status: 'Inactive', statusId: 0},
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
 
@@ -298,7 +298,7 @@ const EquipementUI = ({
     parametersFun,
     paramsObj,
     warrantyDate,
-    selectedStatus.statusId,
+    selectedStatus?.statusId,
   ]);
 
   React.useEffect(() => {
@@ -326,7 +326,7 @@ const EquipementUI = ({
       setInstallDate(equipObject?.installed_date);
       if (typeof equipObject?.active === 'object') {
         const val = statusArray?.find(
-          it => it?.status === equipObject?.active?.status,
+          it => it?.status === equipObject?.active?.status || it?.statusId === equipObject?.active?.statusId,
         );
         setselectedStatus(val);
       } else {
@@ -774,7 +774,7 @@ const EquipementUI = ({
                       maxHeight={260}
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
-                      placeholder={'Please select type'}
+                      placeholder={'Please select Type'}
                       searchPlaceholder="Search type"
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}

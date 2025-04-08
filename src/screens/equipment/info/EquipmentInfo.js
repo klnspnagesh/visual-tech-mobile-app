@@ -448,7 +448,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           alignItems: 'center',
                           borderRadius: 15,
                         }}>
-                        <Text>In Active</Text>
+                        <Text>Inactive</Text>
                       </View>
                     )}
                   </View>
