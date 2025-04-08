@@ -1266,9 +1266,6 @@ export const workflowUpDateStep = async (
   type,
   uuid,
 ) => {
-  if (!type) {
-    return;
-  }
 
   console.log(woWorkflowid,"woWorkflowid999t")
   console.log(wostepId,"woWorkflowid999t")

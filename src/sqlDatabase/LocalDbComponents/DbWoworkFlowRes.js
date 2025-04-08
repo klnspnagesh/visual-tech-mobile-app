@@ -933,7 +933,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
         let work_order_step = [];
         let workflow_steps = [];
         let workorderstep = [];
-        await getwoworkflowstepNon(
+        await getRequiredNonCompletedWorkflowSteps(
           workOrderID,
           woworkflowitem.work_order_workflow_id,
           stepCompleted,
