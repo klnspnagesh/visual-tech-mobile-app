@@ -39,13 +39,16 @@ import {
   increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
+
 import useIsConnected from '../../components/atoms/useIsConnected';
 import {Uuid} from '../../services/Uuid';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Strings from '../../utils/Strings';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdown';
 import RNFS from 'react-native-fs';
@@ -88,6 +91,7 @@ const EquipementUI = ({
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
+  const [Loading, setLoading] = React.useState(false);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [inputHeight, setInputHeight] = useState(0);
@@ -98,6 +102,7 @@ const EquipementUI = ({
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
+
   const [warrantyDate, setWarrantyDate] = useState('');
   const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
   const uuid = Uuid();
@@ -454,11 +459,8 @@ const EquipementUI = ({
             <View
               style={{
                 marginLeft: 10,
-                marginTop: 4,
-                width:
-                  orientation === Varaitions.LANDSCAPE
-                    ? (WINDOWHEIGHT * 55) / 100
-                    : (WINDOWWIDTH * 64) / 100,
+                // marginTop: 4,
+                width: '65%',
               }}>
               <BrowseDropdown
                 browseData={item}
@@ -501,32 +503,32 @@ const EquipementUI = ({
             />
           )
         ) : (
-          <View>
-            <TouchableOpacity
-              onPress={() => showDatePicker(index, item.field_id, item)}
-              style={styles.addInputStyle(
-                emptyRequiredFields,
-                item?.field_id,
-                fontSize,
-              )}>
-              <View
+          <TouchableOpacity
+            onPress={() => showDatePicker(index, item.field_id, item)}
+            style={styles.addInputStyle(
+              emptyRequiredFields,
+              item?.field_id,
+              fontSize,
+            )}>
+            <View
+              style={{
+                flexDirection: 'row',
+                height: 'auto',
+                marginTop: 5,
+                width: '100%',
+              }}>
+              <Icon name="calendar" size={18} color="gray" />
+              <Text
                 style={{
-                  flexDirection: 'row',
-                  height: 'auto',
-                  marginTop: 5,
-                  width: (WINDOWWIDTH * 93) / 100,
+                  marginRight: 8,
+                  color: item?.value ? Colors.black : '#6e6e6e',
                 }}>
-                <Icon name="calendar" size={18} color="gray" />
-                <Text
-                  style={{
-                    marginRight: 8,
-                    color: item?.value ? Colors.black : '#6e6e6e',
-                  }}>
-                  {item?.value ? item.value : 'Select Date'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+                {' '}
+                {/* Add margin for spacing */}
+                {item?.value ? item.value : 'Select Date'}
+              </Text>
+            </View>
+          </TouchableOpacity>
         )}
       </View>
     );
@@ -576,6 +578,7 @@ const EquipementUI = ({
 
   React.useEffect(() => {
     const processScanner = async () => {
+      setLoading(true);
       try {
         setLoading(true);
         const {scannedImages} = await DocumentScanner.scanDocument();
@@ -689,7 +692,7 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      {loading && (
+      {Loading && (
         <View style={{justifyContent: 'center', alignItems: 'center'}}>
           <ActivityIndicator size="large" color={Colors.blue7} />
         </View>
@@ -712,22 +715,22 @@ const EquipementUI = ({
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
                       <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                        {`${equipementUI_keys.Equipment_ID || ''}`}
+                        {equipementUI_keys.Equipment_ID}
                         <Text
                           style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                          {' '}
                           *
                         </Text>
                       </Text>
                     </View>
+
                     <View
                       style={EquipmentUiStyles.custnameInputView(orientation)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={EquipmentUiStyles.eqptIdView(fontSize)}
                           editable={false}
-                          placeholder={
-                            equipementUI_keys.EquipID_Placeholder || ''
-                          }
+                          placeholder={equipementUI_keys.EquipID_Placeholder}
                           value={String(equipID)}
                           onChangeText={text => setEquipID(text)}
                         />
@@ -736,12 +739,14 @@ const EquipementUI = ({
                   </View>
                 )}
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Type}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -770,12 +775,14 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Loacation}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -808,12 +815,14 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Equipment_Manufacturer}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -848,13 +857,16 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
+
               {openCamera && null}
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Model_Number}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -883,12 +895,14 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Serial_Number}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -923,6 +937,7 @@ const EquipementUI = ({
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       {equipementUI_keys.Note}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -967,16 +982,19 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Install Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
                   </View>
+
                   <TouchableOpacity
                     onPress={() => {
                       handleDatePickerModal();
@@ -1016,12 +1034,14 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Warranty Date :
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -1066,12 +1086,14 @@ const EquipementUI = ({
                   </TouchableOpacity>
                 </View>
               </View>
+
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
                   <View>
                     <Text style={EquipmentUiStyles.headingText(fontSize)}>
                       Status:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
                         *
                       </Text>
                     </Text>
@@ -1105,6 +1127,7 @@ const EquipementUI = ({
               </View>
             </View>
           )}
+
           <TouchableOpacity onPress={() => funExpand('ADDFIELDSVIEW')}>
             <View style={styles.addViewStyle}>
               <Image
@@ -1131,14 +1154,49 @@ const EquipementUI = ({
         </View>
         <DateTimePickerModal
           isVisible={datePickerModalVisible}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirm}
           date={new Date(previousDate)}
           display="inline"
           onCancel={() => handleDatePickerModal()}
         />
+
         <DateTimePickerModal
           isVisible={warrantyDatePickerModalVisible}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           onConfirm={handleDateConfirmWarranty}
           display="inline"
@@ -1147,6 +1205,23 @@ const EquipementUI = ({
         />
         <DateTimePickerModal
           isVisible={addfieldsDatePickerStatus}
+          modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+          pickerStyleIOS={{
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          pickerContainerStyleIOS={{
+            flexDirection:
+              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+          }}
+          pickerComponentStyleIOS={{
+            height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           mode={Strings.DATEE}
           display="inline"
           onConfirm={handleAddDateConfirm}
@@ -1217,6 +1292,7 @@ const styles = StyleSheet.create({
     width: '98%',
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 6,
+    justifyContent: 'space-between',
   },
   addItemTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,

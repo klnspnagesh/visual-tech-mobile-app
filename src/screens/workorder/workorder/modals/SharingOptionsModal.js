@@ -84,11 +84,8 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                 <TouchableOpacity
                   onPress={() => handleCopyToClipboard(url)}
                   style={styles.textclipStyle}>
-                  <View
-                    style={{justifyContent: 'center', alignItems: 'center'}}>
-                    <Text style={styles.SharelinkTextinput} numberOfLines={1}>
-                      {url}
-                    </Text>
+                  <View>
+                    <Text style={styles.SharelinkTextinput}>{url}</Text>
                   </View>
                   {/* <TextInput
                       editable={false}
@@ -97,7 +94,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                       style={[styles.SharelinkTextinput]}
                     /> */}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleCopyToClipboard(url)}>
+                <TouchableOpacity
+                  onPress={() => handleCopyToClipboard(url)}
+                  style={{alignSelf: 'center'}}>
                   <Icon
                     name={isCopied ? 'check-circle' : 'content-copy'}
                     size={24}
@@ -155,39 +154,36 @@ const styles = StyleSheet.create({
   },
   mainView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 120,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 'auto',
+    // justifyContent: 'center',
+    // alignItems: 'center',
   },
   modalView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 150,
+    height: 'auto',
     backgroundColor: Colors.white,
     borderRadius: 8,
-    padding: 8,
+    padding: 10,
     justifyContent: 'space-around',
   },
   SharelinkTextinput: {
     width: '90%',
     paddingHorizontal: 5,
-    height: 40,
+    height: 'auto',
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: 5,
-    textAlign: 'center',
-    textAlignVertical: 'center',
+    padding: 3,
+    // textAlign: 'center',
+    // textAlignVertical: 'center',
   },
   textclipStyle: {
     width: '92%',
-    height: 40,
-    justifyContent: 'center',
   },
   copyContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
     width: '100%',
-    alignSelf: 'center',
-    marginVertical: 10,
+    marginVertical: 5,
     justifyContent: 'space-between',
   },
   clipboardIcon: {},

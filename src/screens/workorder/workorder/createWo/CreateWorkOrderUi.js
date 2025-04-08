@@ -334,6 +334,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     });
   };
 
+  const getSelectedFieldDate = () => {
+    const rawValue = getAddFields?.[selectedAddFieldDate?.index]?.value;
+    console.log(rawValue, 'alkjdflksdjf');
+    if (rawValue) {
+      const parsedDate = new Date(rawValue);
+      return isNaN(parsedDate) ? new Date() : parsedDate;
+    }
+
+    return new Date(); // default if no value exists
+  };
+
   const handleCustomerContacts = () => {
     SubNavigation({
       to: 'CustomerContacts',
@@ -2387,6 +2398,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         onCancel={() => handleDatePickerModal()}
         minimumDate={new Date()}
       />
+
       <DateTimePickerModal
         isVisible={timePickerStatus}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
@@ -2399,12 +2411,29 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         modalPropsIOS={{supportedOrientations: ['portrait', 'landscape']}}
+        pickerStyleIOS={{
+          alignSelf: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pickerContainerStyleIOS={{
+          flexDirection:
+            orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: 'space-evenly',
+        }}
+        pickerComponentStyleIOS={{
+          height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        date={getSelectedFieldDate()}
         mode={Strings.DATEE}
         display="inline"
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
       />
-
+      {console.log(getSelectedFieldDate(), 'ajfpiwelklgnv')}
       <CreateContactModal
         handleModalContact={() => {
           setCreateContactModal(false);

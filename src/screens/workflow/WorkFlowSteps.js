@@ -113,6 +113,7 @@ import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import YearModalPicker from './YearModalPicker';
 
 let debounceTimer;
 
@@ -145,6 +146,7 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
 
+  const [yearModalvisible, setYearModalvisible] = React.useState(false);
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -950,6 +952,9 @@ const WorkFlowSteps = ({
     }
   }
 
+  const setChooseYear = selectedYear => {
+    console.log(selectedYear, 'adfjlksdjflksd');
+  };
   const frameWhereCondition = async conditions => {
     const keys = Object.keys(conditions);
 
@@ -2750,7 +2755,12 @@ const WorkFlowSteps = ({
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={() =>
+                            // item?.numeric_unit === 'Year'
+                            //   ? setYearModalvisible(true)
+                            //   :
+                            setStartDateModalIsVisible(true)
+                          }>
                           <View
                             style={{
                               height: 37,
@@ -6235,7 +6245,7 @@ const WorkFlowSteps = ({
         isVisible={endTimeModalIsVisible}
         mode={'time'}
         onConfirm={selectedEndTimeFun}
-        display="inline"
+        // display="clock"
         themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndTime');
@@ -6245,6 +6255,12 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={startDateModalIsVisible}
         mode={'date'}
+        date={
+          localDateAndTime?.selectedStartDate &&
+          !isNaN(new Date(localDateAndTime.selectedStartDate))
+            ? new Date(localDateAndTime.selectedStartDate)
+            : new Date()
+        }
         // onConfirm={selectedStartDateFun}
         onConfirm={selectedStartDateFun}
         display="inline"
@@ -6255,6 +6271,11 @@ const WorkFlowSteps = ({
         }}
       />
 
+      <YearModalPicker
+        visibleModal={yearModalvisible}
+        setVisibleModal={() => setYearModalvisible(false)}
+        setChooseYear={setChooseYear}
+      />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}

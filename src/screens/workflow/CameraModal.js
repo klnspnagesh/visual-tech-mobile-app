@@ -44,10 +44,10 @@ const CameraModal = ({
       try {
         setLoading(true);
 
-        const photo = await cameraRef.current.takeSnapshot({
+        const photo = await cameraRef.current.takePhoto({
           flash: 'off',
           enableShutterSound: false,
-          quality: 100,
+          quality: 0.5,
         });
 
         await takePicture(photo);

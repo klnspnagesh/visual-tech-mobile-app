@@ -250,7 +250,8 @@ const WoStatusUpdateModal = ({
         visible={modalVisible}>
         <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
+            <TouchableWithoutFeedback
+              style={styles.statusupdatemodalView(orientation)}>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '85%',
-    paddingBottom: 10,
+    paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100

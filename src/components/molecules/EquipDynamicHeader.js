@@ -234,7 +234,7 @@ const EquipDynamicHeader = ({
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
-        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
+        // EventRegister.emit('SHOW_EQUIP_DETAILS', true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,

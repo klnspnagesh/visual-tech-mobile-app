@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '80%',
-    paddingBottom: 10,
+    paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 90) / 100
