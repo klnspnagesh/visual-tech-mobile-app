@@ -72,58 +72,51 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                 <View>
                   <Text style={styles.textStyleHeading}>Share</Text>
                 </View>
-
-                <TouchableOpacity onPress={close}>
-                  <CustomIcon
-                    imageUrl={CloseImg}
-                    imageStyle={styles.closeImg(iconSize)}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.copyContainer}>
-                <TouchableOpacity
-                  onPress={() => handleCopyToClipboard(url)}
-                  style={styles.textclipStyle}>
-                  <View>
-                    <Text style={styles.SharelinkTextinput}>{url}</Text>
-                  </View>
-                  {/* <TextInput
+                <View style={styles.copyContainer}>
+                  <TouchableOpacity
+                    onPress={() => handleCopyToClipboard(url)}
+                    style={styles.textclipStyle}>
+                    <View>
+                      <Text style={styles.SharelinkTextinput}>{url}</Text>
+                    </View>
+                    {/* <TextInput
                       editable={false}
                       value={url}
                       // style={styles.SharelinkTextinput}
                       style={[styles.SharelinkTextinput]}
                     /> */}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleCopyToClipboard(url)}
-                  style={{alignSelf: 'center'}}>
-                  <Icon
-                    name={isCopied ? 'check-circle' : 'content-copy'}
-                    size={24}
-                    color={isCopied ? 'green' : 'black'}
-                    style={styles.clipboardIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.buttonsView}>
-                <TouchableOpacity
-                  style={styles.btnView}
-                  onPress={() => shareFun(item)}>
-                  <Image
-                    source={require('../../../../assets/Images/Shareimg.png')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle}>Quick Share</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.btnView}
-                  onPress={generateQRFun}>
-                  <Image
-                    source={require('../../../../assets/Images/qrimage.jpeg')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle}>Generate QR Code</Text>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleCopyToClipboard(url)}
+                    style={{alignSelf: 'center'}}>
+                    <Icon
+                      name={isCopied ? 'check-circle' : 'content-copy'}
+                      size={24}
+                      color={isCopied ? 'green' : 'black'}
+                      style={styles.clipboardIcon}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.buttonsView}>
+                  <TouchableOpacity
+                    style={styles.btnView}
+                    onPress={() => shareFun(item)}>
+                    <Image
+                      source={require('../../../../assets/Images/Shareimg.png')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
+                    <Text style={styles.textStyle}>Quick Share</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.btnView}
+                    onPress={generateQRFun}>
+                    <Image
+                      source={require('../../../../assets/Images/qrimage.jpeg')}
+                      style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
+                    />
+                    <Text style={styles.textStyle}>Generate QR Code</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>
@@ -179,12 +172,15 @@ const styles = StyleSheet.create({
   },
   textclipStyle: {
     width: '92%',
+    // height: 40,
   },
   copyContainer: {
     flexDirection: 'row',
+    // alignItems: 'center',
     width: '100%',
+
+    // alignSelf: 'center',
     marginVertical: 5,
-    justifyContent: 'space-between',
   },
   clipboardIcon: {},
   buttonsView: {
@@ -192,6 +188,7 @@ const styles = StyleSheet.create({
     width: '95%',
     alignSelf: 'center',
     justifyContent: 'space-between',
+    marginTop: 5,
   },
   btnView: {
     flexDirection: 'row',

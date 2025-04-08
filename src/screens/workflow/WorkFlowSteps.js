@@ -1157,38 +1157,51 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
-
+  const formatPhoneNumber = phone => {
+    const cleaned = ('' + phone).replace(/\D/g, '');
+    return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+  };
   const handleTextChange = (inpttext, newitem, inputType) => {
-    newitem.content_note = inpttext;
-    setText(inpttext);
+    let input = inpttext;
     setGenericFieldError({
       phoneNumber: '',
       email: '',
     });
+    if (newitem?.numeric_unit === 'Phone number input') {
+      const cleaned = inpttext.replace(/\D/g, '');
 
-    if (inputType === 'Enter Email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
-        setError('Please enter a valid email address');
+      if (cleaned.length <= 3) {
+        input = cleaned;
+      } else if (cleaned.length <= 6) {
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        setError('');
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
+          6,
+          cleaned.length,
+        )}`;
       }
     }
-    if (inputType === 'Enter Phone') {
-      const phoneRegex =
-        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    newitem.content_note = input;
+    setText(input);
+    // if (inputType === 'Enter Email') {
+    //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-      if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
-        setError('Please enter a valid phone number');
-      } else {
-        setError('');
-      }
-    }
-  };
-  const formatPhoneNumber = phone => {
-    const cleaned = ('' + phone).replace(/\D/g, '');
-    return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+    //   if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
+    //     setError('Please enter a valid email address');
+    //   } else {
+    //     setError('');
+    //   }
+    // }
+    // if (inputType === 'Enter Phone') {
+    //   const phoneRegex =
+    //     /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+
+    //   if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
+    //     setError('Please enter a valid phone number');
+    //   } else {
+    //     setError('');
+    //   }
+    // }
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
@@ -1213,7 +1226,6 @@ const WorkFlowSteps = ({
           phoneNumber: '',
         }));
         errors = false;
-        input = formatPhoneNumber(input);
       }
     }
     if (
@@ -6282,7 +6294,9 @@ const WorkFlowSteps = ({
         display="clock"
         // themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedEndTime');
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          item.content_note = '';
+          addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
       />

@@ -1044,6 +1044,7 @@ const WorkFlow = ({
     setExpandedSteps(initialExpandedSteps);
     setCreateEqpenable(create_equipment);
   };
+
   useFocusEffect(
     useCallback(() => {
       getEnabledvalues();

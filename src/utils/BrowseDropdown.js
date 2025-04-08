@@ -62,7 +62,7 @@ const BrowseDropdown = ({
 
   const renderItemDrop = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.browsedropdownItem}>
         <Text
           style={
             isSelected

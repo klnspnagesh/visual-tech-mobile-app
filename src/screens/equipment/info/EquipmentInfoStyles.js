@@ -42,7 +42,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderWidth: 1,
 
     alignSelf: alignProps.SELFCENTER,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    width: '100%',
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   textItem: {
@@ -779,9 +779,32 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   container: {flex: 1},
   dropdownItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.TXTINPT,
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    width: (WINDOWWIDTH * 92) / 100,
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
+  },
+  browsedropdownItem: {
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    width: (WINDOWWIDTH * 92) / 100,
+    // alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
   },
   dropdownmanufactureItem: {
     padding: 10,
@@ -795,6 +818,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   itemText: fontSize => ({
     color: Colors.black,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
   }),
   selectedTextStyle: {
     fontSize: FontsValues.SMALLSEMI,

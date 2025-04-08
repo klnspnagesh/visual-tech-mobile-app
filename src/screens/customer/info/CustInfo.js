@@ -20,6 +20,7 @@ import {
   STATIC_EMIAL,
   Varaitions,
   notesTagsTypes,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import {
   IconSizes,
@@ -29,7 +30,7 @@ import {
   increaseFontSize,
   FontsValues,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
@@ -100,7 +101,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [editData, setEditData] = useState();
   const uuid = useUuid();
 
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
 
   const handleCustomerSelectedNoteId = (noteObj, isEdited, isSocket) => {
     const noteID = isSocket ? noteObj?.note_id : noteObj?.id;
@@ -123,7 +124,7 @@ const CustInfo = ({route, navigation, data}) => {
     if (isEdited) {
       const updatedNoteList = customerNotesData.map(note => {
         if (note.note_id.toString() === noteID.toString()) {
-          return {...note, note: noteObj?.note}; // Replace the old note with the edited instantNote
+          return {...note, note: noteObj?.note};
         } else {
           return note;
         }
@@ -191,7 +192,7 @@ const CustInfo = ({route, navigation, data}) => {
         [route?.params?.custItem],
         async (_, results) => {
           if (results.rows.length > 0) {
-            let customerData = [];
+            const customerData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
@@ -202,15 +203,16 @@ const CustInfo = ({route, navigation, data}) => {
 
             setCustomerData(customerData);
 
-            let customerNotesRes = await findByCustomerId(
+            const customerNotesRes = await findByCustomerId(
               route?.params?.custItem,
               notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
           } else {
+            /* empty */
           }
         },
-        (_, error) => {},
+        (_, _error) => {},
       );
     });
 
@@ -244,7 +246,7 @@ const CustInfo = ({route, navigation, data}) => {
         tx.executeSql(
           'SELECT * FROM customer WHERE customer_id = ?',
           [parseInt(route?.params?.custItem)],
-          async (txn, results) => {
+          async (_txn, results) => {
             try {
               if (results.rows.length > 0) {
                 const CustomerDetails = results.rows.item(0);
@@ -258,7 +260,7 @@ const CustInfo = ({route, navigation, data}) => {
               }
             } catch (error) {}
           },
-          error => {},
+          _error => {},
         );
       });
     }
@@ -275,7 +277,7 @@ const CustInfo = ({route, navigation, data}) => {
         [notesTagsTypes.customer, customerData[0].customer_id],
         async (_, results) => {
           if (results.rows.length > 0) {
-            let memoryNoteData = [];
+            const memoryNoteData = [];
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
@@ -284,21 +286,19 @@ const CustInfo = ({route, navigation, data}) => {
               return {...item, ...customerData[0]};
             });
 
-            let addedData = {...combinedData[0], type: 'CUSTOMER'};
+            const addedData = {...combinedData[0], type: 'CUSTOMER'};
 
             setmemoryBoardNote(addedData);
           } else {
-            // Handle case when there are no results
+            /* empty */
           }
         },
-        (_, error) => {
-          // Handle SQL error
-        },
+        (_, _error) => {},
       );
     });
   };
 
-  const removeItem = (woId, recentViewId) => {
+  const removeItem = () => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes;
     });
@@ -342,11 +342,11 @@ const CustInfo = ({route, navigation, data}) => {
   React.useEffect(() => {
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
 
-    setSocketNote(fetchFlag, workOrderData); // Trigger `setSocketNote` reactively when state changes
-  }, [getFlagForSocketRender, setSocketNote]); // Track changes to state values
+    setSocketNote(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender, setSocketNote]);
 
   const setSocketNote = React.useCallback(
-    async (fetchFlag, workOrderData) => {
+    async (_fetchFlag, workOrderData) => {
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
 
@@ -392,16 +392,7 @@ const CustInfo = ({route, navigation, data}) => {
     });
   };
 
-  const openEmailApp = () => {
-    const email = STATIC_EMIAL;
-    Linking.openURL(email)
-      .then(() => {})
-      .catch(err => {
-        Alert.alert(err);
-      });
-  };
-
-  const getContactFromStorage = React.useCallback(item => {}, []);
+  const getContactFromStorage = React.useCallback(_item => {}, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -409,7 +400,7 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   const tagUpdated = value => {
-    let tagId = value?.id ? value?.id : value?.tag_id;
+    const tagId = value?.id ? value?.id : value?.tag_id;
     const updateTagArr = equipTags.filter(it => it.id !== tagId);
     setEquipTags(updateTagArr);
   };
@@ -443,7 +434,9 @@ const CustInfo = ({route, navigation, data}) => {
   };
 
   return (
-    <ScrollView style={WoDetailsStyles.mainView} keyboardShouldPersistTaps="always">
+    <ScrollView
+      style={WoDetailsStyles.mainView}
+      keyboardShouldPersistTaps="always">
       <View>
         {loading ? (
           <View>
@@ -556,7 +549,7 @@ const CustInfo = ({route, navigation, data}) => {
                         flex: 1,
                         width: '100%',
                       }}>
-                      {customerData?.map((item, index) => (
+                      {customerData?.map((item, _index) => (
                         <View>
                           <View>
                             {item?.name && (
@@ -940,7 +933,7 @@ const CustInfo = ({route, navigation, data}) => {
 
                     <TouchableOpacity
                       onPress={() => {
-                        setNoteModalVisible(!isNoteModalVisible); // Open modal
+                        setNoteModalVisible(!isNoteModalVisible);
                       }}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <View style={WoDetailsStyles.servicedateView}>
@@ -1074,7 +1067,7 @@ const CustInfo = ({route, navigation, data}) => {
                 custtype={true}
                 removeItem={removeItem}
                 mBoardProps={{
-                  sono: route?.params?.sono, //sending custnum as sono
+                  sono: route?.params?.sono,
                   custNo: route?.params?.custItem,
                   wonumb: route?.params?.wonum,
                 }}
@@ -1083,7 +1076,7 @@ const CustInfo = ({route, navigation, data}) => {
             )}
           </View>
         )}
-        <View style={{marginBottom:50}}></View>
+        <View style={{marginBottom: 50}}></View>
       </View>
     </ScrollView>
   );
@@ -1161,7 +1154,7 @@ const styles = StyleSheet.create({
   grayImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
-    tintColor: 'gray', // Change color to gray for the blurred icon
+    tintColor: 'gray',
     marginRight: 10,
   }),
   imageicons: {marginRight: 8},

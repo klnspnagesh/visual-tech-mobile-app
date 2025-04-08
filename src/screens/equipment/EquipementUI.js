@@ -59,7 +59,6 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import {loadData} from '@shopify/react-native-skia';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -82,6 +81,7 @@ const EquipementUI = ({
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const paramsObj = params;
   const [equipID, setEquipID] = useState(0);
+  const [unitReference, setunitReference] = useState(0);
   const [equipLoc, setEquipLoc] = useState('');
   const [equipModel, setEquipModel] = useState('');
   const [equipSeqNo, setEquipSeqNo] = useState('');
@@ -109,7 +109,7 @@ const EquipementUI = ({
 
   const statusArray = [
     {status: 'Active', statusId: 1},
-    {status: 'InActive', statusId: 0},
+    {status: 'Inactive', statusId: 0},
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
 
@@ -272,7 +272,7 @@ const EquipementUI = ({
         install_date: installDate,
         warranty_date: warrantyDate,
         active: selectedStatus?.statusId,
-        unit_reference: '1',
+        unit_reference: equipObject?.unit_reference,
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
@@ -294,7 +294,7 @@ const EquipementUI = ({
     parametersFun,
     paramsObj,
     warrantyDate,
-    selectedStatus.statusId,
+    selectedStatus?.statusId,
   ]);
 
   React.useEffect(() => {
@@ -322,7 +322,7 @@ const EquipementUI = ({
       setInstallDate(equipObject?.installed_date);
       if (typeof equipObject?.active === 'object') {
         const val = statusArray?.find(
-          it => it?.status === equipObject?.active?.status,
+          it => it?.status === equipObject?.active?.status || it?.statusId === equipObject?.active?.statusId,
         );
         setselectedStatus(val);
       } else {
@@ -330,8 +330,6 @@ const EquipementUI = ({
           ? setselectedStatus(statusArray[0])
           : setselectedStatus(statusArray[1]);
       }
-
-      // setselectedStatus(Number(equipObject?.active));
     }
   }, [
     data?.equipObj,
@@ -731,8 +729,8 @@ const EquipementUI = ({
                           style={EquipmentUiStyles.eqptIdView(fontSize)}
                           editable={false}
                           placeholder={equipementUI_keys.EquipID_Placeholder}
-                          value={String(equipID)}
-                          onChangeText={text => setEquipID(text)}
+                          value={equipObject?.unit_reference}
+                          // onChangeText={text => setEquipID(text)}
                         />
                       </View>
                     </View>
@@ -767,7 +765,7 @@ const EquipementUI = ({
                       maxHeight={260}
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
-                      placeholder={'Please select type'}
+                      placeholder={'Please select Type'}
                       searchPlaceholder="Search type"
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}
@@ -1308,7 +1306,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.14,
     color: Colors.details,
     width: '65%',
-    height: 'auto', // Allow dynamic height
+    height: 'auto',
     marginLeft: 10,
     borderRadius: 8,
     paddingLeft: 10,
@@ -1342,6 +1340,12 @@ const styles = StyleSheet.create({
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
+
+  inputSearchStyle: {
+    height: 38,
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+  },
 
   fullScreenCamera: {
     position: 'absolute',

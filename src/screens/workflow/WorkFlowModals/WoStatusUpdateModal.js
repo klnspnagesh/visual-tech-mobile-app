@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    padding: 8,
+    paddingHorizontal: 5,
   },
   cancelTxt: {
     fontSize: 14,

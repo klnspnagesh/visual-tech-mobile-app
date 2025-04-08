@@ -49,8 +49,7 @@ const AllCustomers = ({route, navigation}) => {
       const res = await getCustomersAsync();
       setCustomerList(res);
       setFilteredCustomerList(res);
-    } catch (error) {
-    }
+    } catch (error) {}
     setLoading(false);
   }, []);
 
@@ -122,11 +121,14 @@ const AllCustomers = ({route, navigation}) => {
             placeholderTextColor={Colors.detailsSearch}
             width={'98%'}
             height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.searchbgColor}
+            // backgroundColor={Colors.searchbgColor}
             inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={2}
+            borderBottomWidth={3}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
+            borderWidth={1}
+            backgroundColor={Colors.white}
+            borderColor={Colors.gray4}
             iconColor={Colors.iconColor}
           />
         </View>
@@ -179,7 +181,7 @@ const AllCustomers = ({route, navigation}) => {
 export default AllCustomers;
 
 const styles = StyleSheet.create({
-  safeView: {flex: 1},
+  safeView: {flex: 1, backgroundColor: 'white'},
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
