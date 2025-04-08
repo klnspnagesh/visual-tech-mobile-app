@@ -19,7 +19,8 @@ export const ChildSerisStepsStyles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    width: '100%',
+    width:360,
+    height:200,
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
