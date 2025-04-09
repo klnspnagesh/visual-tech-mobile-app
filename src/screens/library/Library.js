@@ -1,27 +1,246 @@
-import React, {useState} from 'react';
-import {View, TextInput, Text, Alert, StyleSheet} from 'react-native';
+import React, {useEffect} from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from 'react-native';
+import {
+  Collapse,
+  CollapseHeader,
+  CollapseBody,
+} from 'accordion-collapse-react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import LibraryStyles from './LibraryStyles';
+import {useIsFocused} from '@react-navigation/native';
+import Strings from '../../utils/Strings';
+import FileViewer from 'react-native-file-viewer';
+import {
+  IconSizes,
+  IconNames,
+  FlexProps,
+  increaseIconSize,
+} from '../../utils/Values';
+import Colors from '../../utils/Colors';
+import Loader from '../../utils/Loader';
+import {
+  PDF,
+  APPLICATIONSLASH,
+  TEXTPLAIN,
+  SMALLIMAGE,
+  SMALLVIDEO,
+  SMALLAUDIO,
+} from '../../utils/constants';
 
-const Library = () => {
-  const [description, setDescription] = useState('');
-  const [descriptionError, setDescriptionError] = useState(false);
-  const maxLength = 200;
+import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {LibraryCategories} from '../../utils/Values';
 
-  const handleChange = text => {
-    if (text.length > maxLength) {
-      text = text.slice(0, maxLength);
-      if (!descriptionError) {
-        Alert.alert(
-          'Character Limit Exceeded',
-          `You can only enter up to ${maxLength} characters.`,
-        );
-      }
-      setDescriptionError(true);
-    } else {
-      setDescriptionError(false);
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+
+import ImageFilled from '../../assets/Images/Galleryimg.png';
+import DocFilled from '../../assets/Images/docImg.png';
+import PdfIcon from '../../assets/Images/pdfimg.jpg';
+import {useFontSize} from '../../components/FontSizeContext';
+
+import {EventRegister} from 'react-native-event-listeners';
+import {useWebSocket} from '../WebSocket/WebSocketContext';
+import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+
+const Library = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
+  const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
+  const isFocused = useIsFocused();
+  const [pExpanded, setpExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
+  const [dExpanded, setdExpanded] = React.useState(true);
+  const [partsExpanded, setpartsExpanded] = React.useState(false);
+  const [mExpanded, setmExpanded] = React.useState(false);
+  const [uExpanded, setuExpanded] = React.useState(false);
+  const [IExpanded, setIExpanded] = React.useState(false);
+  const [SExpanded, setSExpanded] = React.useState(false);
+  const [interExpanded, setinterExpanded] = React.useState(false);
+  const [vExpanded, setvExpanded] = React.useState(false);
+  const [yExpanded, setyExpanded] = React.useState(false);
+  const [NotesExpanded, setNotesExpanded] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [WoImage, SetWoImage] = React.useState('');
+  const [imageindex, setImageindex] = React.useState(0);
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
+  const [docAttachments, setDocAttachments] = React.useState('');
+  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [attachmentItem, setAttachmentItem] = React.useState({});
+
+  const funExpand = item => {
+    switch (item) {
+      case LibraryCategories.PHOTOS:
+        setpExpanded(!pExpanded);
+        break;
+      case LibraryCategories.GALLERY:
+        setGalleryExpanded(!GalleryExpanded);
+        break;
+      case LibraryCategories.DOCS:
+        setdExpanded(!dExpanded);
+        break;
+      case LibraryCategories.PARTS:
+        setpartsExpanded(!partsExpanded);
+        break;
+      case LibraryCategories.MAINTENANCE:
+        setmExpanded(!mExpanded);
+        break;
+      case LibraryCategories.USER:
+        setuExpanded(!uExpanded);
+        break;
+      case LibraryCategories.INSTALLATION:
+        setIExpanded(!IExpanded);
+        break;
+      case LibraryCategories.SERVICE:
+        setSExpanded(!SExpanded);
+        break;
+      case LibraryCategories.INTERACTIVE:
+        setinterExpanded(!interExpanded);
+        break;
+      case LibraryCategories.VIDEO:
+        setvExpanded(!vExpanded);
+        break;
+      case LibraryCategories.YOUTUBE:
+        setyExpanded(!yExpanded);
+        break;
+      case Strings.WODETAILSNOTES:
+        setNotesExpanded(!NotesExpanded);
+        break;
+      default:
+        break;
     }
-    setDescription(text);
   };
 
+  const showPdfFun = async data => {
+    if (data.file_type.includes(PDF)) {
+      FileViewer.open(data.original_file_path)
+        .then(() => {})
+        .catch(error => {});
+    }
+  };
+
+  const getPreviousWorkorders = React.useCallback(async () => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
+    const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
+    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
+    let galleryAttach = attachmentList?.filter(
+      attachment =>
+        attachment.file_type?.includes(SMALLIMAGE) ||
+        attachment.file_type?.includes(SMALLVIDEO) ||
+        attachment.file_type?.includes(SMALLAUDIO),
+    );
+
+    let docAttach = attachmentList?.filter(
+      attachment =>
+        attachment.file_type?.includes(APPLICATIONSLASH) ||
+        attachment.file_type === TEXTPLAIN,
+    );
+    setGalleryAttachments(galleryAttach);
+    setDocAttachments(docAttach);
+    setLoading(false);
+  }, [route?.params?.sono]);
+
+  React.useEffect(() => {
+    getPreviousWorkorders();
+  }, [getPreviousWorkorders, isFocused]);
+
+  React.useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    setSocketUpdate(fetchFlag, workOrderData);
+  }, [getFlagForSocketRender]);
+
+  const setSocketUpdate = React.useCallback(
+    async (fetchFlag, workOrderData) => {
+      if (
+        fetchFlag &&
+        Array.isArray(workOrderData) &&
+        workOrderData.length > 0
+      ) {
+        const [firstEntry] = workOrderData;
+
+        if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'attachment'
+        ) {
+          const newNotes = firstEntry?.objects[0];
+
+          // Fetch the attachment details
+          const attachSocket = await getWorkOrderAttachments(
+            newNotes?.work_order_id,
+          );
+          setGalleryAttachments(attachSocket);
+        }
+      }
+    },
+    [galleryAttachments],
+  );
+  function chunkArray(arr, size) {
+    const chunkedArr = [];
+    let index = 0;
+    while (index < arr.length) {
+      const chunk = arr.slice(index, index + size);
+      chunkedArr.push(chunk);
+      index += size;
+    }
+    return chunkedArr;
+  }
+
+  const NavigateToImage = (it, index) => {
+    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
+      showPdfFun(it);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(index);
+      SetWoImage(it);
+      setGalleryAttachments(galleryAttachments);
+    }
+  };
+
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+    SetWoImage(galleryAttachments[activeIndex]);
+    setGalleryAttachments(galleryAttachments);
+  };
+
+  React.useEffect(() => {
+    const zoneWoStatusListener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      inpObj => {
+        !inpObj?.file_type?.includes('application')
+          ? setGalleryAttachments(prevState => [...prevState, inpObj])
+          : setDocAttachments(prevState => [...prevState, inpObj]);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(zoneWoStatusListener);
+    };
+  }, [galleryAttachments]);
+
+  const HandleAttachmentDeleteModal = item => {
+    setDeleteModal(true);
+    setAttachmentItem(item);
+  };
+  const AttachmentCloseModal = () => {
+    setDeleteModal(false);
+  };
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = galleryAttachments?.filter(
+        item => item?.attachment_id !== attachId && item?.id !== attachId,
+      );
+      setGalleryAttachments(attachments);
+    } catch (error) {}
+  };
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -318,42 +537,24 @@ const Library = () => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
       />
-      <View style={styles.footer}>
-        {descriptionError && (
-          <Text style={styles.errorText}>Max 200 characters allowed</Text>
-        )}
-        <Text
-          style={styles.charCount}>{`${description.length}/${maxLength}`}</Text>
-      </View>
+      <AttachmentDeleteModal
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={
+          attachmentItem?.id
+            ? attachmentItem?.id
+            : attachmentItem?.attachment_id
+        }
+      />
+      <View style={LibraryStyles.bottomLine} />
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    minHeight: 100,
-    padding: 10,
-    textAlignVertical: 'top',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  charCount: {
-    fontSize: 12,
-    color: '#888',
-  },
-  errorText: {
-    fontSize: 12,
-    color: 'red',
-  },
-});
-
 export default Library;
+
+const styles = StyleSheet.create({
+  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+});
