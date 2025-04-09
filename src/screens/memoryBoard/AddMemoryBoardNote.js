@@ -157,7 +157,8 @@ const AddMemoryBoardNote = ({
     setDescription('');
     ModalVisible();
   };
-
+  const maxChars = 200;
+  const remainingChars = maxChars - description.length;
   const orientation = HandleModeChange();
   return (
     <View>
@@ -204,18 +205,17 @@ const AddMemoryBoardNote = ({
                   </Text>
                 </View>
                 <View style={styles.memorycontainer}>
-                  <View>
                     <TextInput
                       multiline
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      style={{
-                        paddingLeft: 10,
-                      }}
+                      style={styles.textInput}
                     />
+                    <Text style={styles.remainingCount}>
+                      {remainingChars}/{maxChars}
+                    </Text>
                   </View>
-                </View>
 
                 <View>
                   <View style={styles.buttons}>
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 8,
     overflow: 'hidden',
   }),
   centeredView: {
@@ -404,4 +404,23 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
     // textTransform: alignProps.UPPERCASE,
   }),
+  textInput: {
+    margin: 8,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 14, // give bottom space for the character counter
+    
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: 14,
+    textAlignVertical: 'top',
+  },
+ 
+  remainingCount: {
+    position: 'absolute',
+    bottom: 6,
+    right: 10,
+    fontSize: 12,
+    color: Colors.gray3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

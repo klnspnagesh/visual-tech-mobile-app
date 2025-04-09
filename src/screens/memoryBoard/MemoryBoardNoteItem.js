@@ -38,19 +38,9 @@ const MemoryBoardNoteItem = ({item, removeItem, onRefresh}) => {
       return (
         <TouchableOpacity
           onPress={() => {
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              screen: Strings.DETAILS,
-              params: {
-                sono: item.reference_id,
-                interfacenumber: item.interface_number,
-                custNo: item.customer_id,
-                customerName: item.customer_name,
-                customerDesc: item.note,
-                jobStatus: item.status,
-              },
-              navigation: navigation,
-            });
+            setMemoryBoardPreview(!MemoryBoardPreview);
+ 
+            setSelectedItem(item);
           }}>
           <View>
             <View

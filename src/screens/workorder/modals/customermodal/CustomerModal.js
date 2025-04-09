@@ -73,13 +73,13 @@ const CustomerModal = ({
         onPress={closeCustomerModal}>
         <View style={{width: '100%'}}>
           <TouchableWithoutFeedback style={{width: '100%'}}>
-            <View style={CustomerModalStyles.viewAlign1(orientation)}>
-              <View style={CustomerModalStyles.viewAlign2(orientation)}>
+            <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
+              <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
                   <View
                     style={[
                       CustomerModalStyles.fisrtView(orientation),
-                      {marginLeft: 15},
+                     
                     ]}>
                     <View>
                       <Image
@@ -105,16 +105,11 @@ const CustomerModal = ({
                   </View>
                   <View
                     style={{
-                      paddingRight:
-                        orientation === Varaitions.LANDSCAPE ? 0 : 10,
-                      right:
-                        isTablet && orientation === Varaitions.LANDSCAPE
-                          ? 25
-                          : 0,
+                     
                     }}>
                     <TouchableOpacity
                       onPress={() => handleCustomerCloseModal()}
-                      hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                     >
                       <Image
                         source={require(Close)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}

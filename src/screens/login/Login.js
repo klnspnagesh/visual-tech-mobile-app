@@ -142,14 +142,16 @@ const Login = ({navigation, EsLintIssues}) => {
           Promise.all(queryPromises).then(resolve).catch(reject);
         });
       });
-      await UserData();
+      
       await insertWorkFlowlistFn();
       await localdbStepSummary();
-      const val = await getUserFromStorageAsync('pin_login');
-      await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
-      if (String(val).length > 0 && val !== null) {
-        SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
-      } else {
+      await UserData();
+
+      // const val = await getUserFromStorageAsync('pin_login');
+      // await saveUserInLocalStorageAsync(String(val), Strings.PASSCODE);
+      // if (String(val).length > 0 && val !== null) {
+      //   SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
+      // } else {
         if (!hasPin) {
           SubNavigation({to: 'PinLogin', params: username, navigation});
         } else if (usePasswordLogin && hasPin) {
@@ -158,7 +160,7 @@ const Login = ({navigation, EsLintIssues}) => {
         } else {
           SubNavigation({to: Strings.HOMEPAGE, params: username, navigation});
         }
-      }
+      // }
       Promise.all([
         localdbAllTechnicians(),
         localEquipAndManufactureTypes(undefined),
@@ -190,10 +192,10 @@ const Login = ({navigation, EsLintIssues}) => {
 
         if (internetConnection) {
           if (res.success === true) {
-            await saveUserInLocalStorageAsync(
-              res?.data?.pin_login,
-              'pin_login',
-            );
+            // await saveUserInLocalStorageAsync(
+            //   res?.data?.pin_login,
+            //   'pin_login',
+            // );
             await saveUserInLocalStorageAsync(
               res?.data?.create_work_order === '1',
               'create_work_order',
@@ -371,6 +373,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 {usePasswordLogin && (
                   <View>
                     <TouchableOpacity
+                      disabled={isLoading}
                       onPress={() => {
                         handleHideResetPin();
                         SubNavigation({
@@ -388,6 +391,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 )}
 
                 <TouchableOpacity
+                  disabled={isLoading}
                   onPress={() => {
                     SubNavigation({
                       to: FORGET_PASSWORD,

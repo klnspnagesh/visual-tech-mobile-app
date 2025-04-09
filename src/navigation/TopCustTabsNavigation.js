@@ -12,8 +12,7 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet, View} from 'react-native';
-import {Image, Text} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet, Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
@@ -71,9 +70,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );
-  //this are for future implimentation setStartIndex setEndIndex
-  const [startIndex] = React.useState(0);
-  const [endIndex] = React.useState(3);
+
   const [info, setInfo] = React.useState('');
 
   const CustInfoComponent = () => {

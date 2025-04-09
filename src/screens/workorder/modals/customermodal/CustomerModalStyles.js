@@ -38,6 +38,18 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 8,
   }),
 
+  customerviewAlign1: orientation => ({
+    justifyContent: 'space-between',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 50) / 100
+        : (WINDOWWIDTH * 95) / 100,
+    alignSelf: 'center',
+    // backgroundColor: 'red',
+    borderRadius: 8,
+
+  }),
+
   newView: orientation => ({
     justifyContent: 'space-between',
     width:
@@ -56,6 +68,16 @@ export const CustomerModalStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? (WINDOWHEIGHT * 60) / 100
+        : (WINDOWWIDTH * 95) / 100,
+  }),
+  customerviewAlign2: orientation => ({
+    paddingHorizontal:10,
+     backgroundColor: 'white',
+    borderRadius: 5,
+    paddingTop: 4,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 50) / 100
         : (WINDOWWIDTH * 95) / 100,
   }),
 

@@ -372,9 +372,9 @@ export const equipementUI_keys = {
   Equipment_Status: 'Status',
   Manufacturer_Placeholder: 'Please select Manufacturers.',
   Model_Number: 'Model Number',
-  ModelNumber_Placeholder: 'Please enter Model number.',
+  ModelNumber_Placeholder: 'Please enter Model Number.',
   Serial_Number: 'Serial Number',
-  SerialNumber_Placeholder: 'Please enter serial number.',
+  SerialNumber_Placeholder: 'Please enter Serial Number.',
   Install_Date: 'Install Date',
   Warranty_Date: 'Warranty Date',
   Calendar_Icon: 'calendar',
@@ -751,7 +751,7 @@ export const transactionTypePriority = {
 };
 export const imagequality = {
   CompressQuality: 0.3,
-  OriginalCompressQuality: 0.5,
+  OriginalCompressQuality: 1,
 };
 
 export const workorderErrorModal = {
@@ -772,4 +772,4 @@ export const workorderErrorModal = {
 export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
-}
+};

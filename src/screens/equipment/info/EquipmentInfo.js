@@ -354,6 +354,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </View>
               </View>
             </TouchableOpacity>
+
             {infoExpanded === true && (
               <View>
                 <View style={styles.EquipViewInfo}>
@@ -361,7 +362,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   <View style={styles.row}>
                     <Text style={styles.labelText(fontSize)}>{'ID :'}</Text>
                     <Text style={styles.valueText(fontSize)}>
-                      {equiObject?.equipment_id}
+                      {equiObject?.unit_reference}
                     </Text>
                     <View style={styles.rightAlignedContainer}>
                       <Text
@@ -447,7 +448,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           alignItems: 'center',
                           borderRadius: 15,
                         }}>
-                        <Text>In Active</Text>
+                        <Text>Inactive</Text>
                       </View>
                     )}
                   </View>
