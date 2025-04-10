@@ -92,15 +92,16 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
+          // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
           // 'SELECT * FROM work_order_workflow_step',
           // 'SELECT * FROM note',
+          'SELECT * FROM tag',
           // 'SELECT * FROM equipment',
           // 'SELECT * FROM recent_view',
           // 'SELECT * FROM attachment',
           // 'SELECT * FROM assignment',
           // 'SELECT * FROM work_order_equipment',
-          ['165773'],
+          [],
           (_, {rows}) => {
             const data = rows.raw();
             console.log(data, 'mian999t');

@@ -369,6 +369,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
   };
 
+  console.log(workodrDetailsTags,"ftgyhvctfyghvgyhbvgh9876543")
+
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
       const updatedNotes = prevNotes.filter(
@@ -807,42 +809,42 @@ const WorkOrderDetails = ({route, navigation}) => {
 //  console.log(tabChange,'tabChange99999ttttt')
 
 
-  useLayoutEffect(() => {
-    if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
+//   useLayoutEffect(() => {
+//     if (!isFocused || initialLoading || workorderDetailsPosition.length === 0) return;
   
-    const matchingItem = workorderDetailsPosition.find((item) => {
-      const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
-      const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
-      return parsedWorkOrderId === parsedSono;
-    });
-  console.log(matchingItem,'matchingItem9999999999999999999999999999')
-    if (matchingItem && scrollRef.current) {
-      requestAnimationFrame(() => {
-  console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
-    setTimeout(()=>{
-scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
-    },100)
+//     const matchingItem = workorderDetailsPosition.find((item) => {
+//       const parsedSono = /^\d+$/.test(sono) ? Number(sono) : String(sono);
+//       const parsedWorkOrderId = /^\d+$/.test(item?.work_order_id) ? Number(item?.work_order_id) : String(item?.work_order_id);
+//       return parsedWorkOrderId === parsedSono;
+//     });
+//   console.log(matchingItem,'matchingItem9999999999999999999999999999')
+//     if (matchingItem && scrollRef.current) {
+//       requestAnimationFrame(() => {
+//   console.log(matchingItem?.WorkOrderDetailslastScrollPosition,'matchingItem9999999999999999999999999999')
+//     setTimeout(()=>{
+// scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPosition, animated: false });
+//     },100)
         
-      });
-    }
-  }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
+//       });
+//     }
+//   }, [isFocused, initialLoading, sono, workorderDetailsPosition, interfacenumber]);
 
 
 
-    console.log(route,"xrdtyughcfyghvtfyg0987654")
-    console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
+//     console.log(route,"xrdtyughcfyghvtfyg0987654")
+//     console.log(workorderDetailsPosition,'xrdtyughcfyghvtfyg0987654')
 
-    const handleScroll = useCallback((position) => {
-      setWorkorderDetailsPosition((prev) => {
-        const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
+//     const handleScroll = useCallback((position) => {
+//       setWorkorderDetailsPosition((prev) => {
+//         const workOrderID = /^\d+$/.test(sono) ? Number(sono) : sono;
 
-        // Remove any previous instance of the workOrderID
-        const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
+//         // Remove any previous instance of the workOrderID
+//         const filteredList = prev.filter((item) => item.work_order_id !== workOrderID);
 
-        // Add the new entry with the updated step_id
-        return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
-      });
-    }, []);
+//         // Add the new entry with the updated step_id
+//         return [...filteredList, { work_order_id: workOrderID, WorkOrderDetailslastScrollPosition: position }];
+//       });
+//     }, []);
 
     console.log("wodetails999", workorderDetailsPosition);
 
@@ -851,8 +853,7 @@ scrollRef.current?.scrollTo({ y: matchingItem?.WorkOrderDetailslastScrollPositio
       ref={scrollRef}
       onMomentumScrollEnd={(event) => {
       const scrollY = event.nativeEvent.contentOffset.y;
-      console.log("wodetails999t", scrollY);
-      handleScroll(scrollY);
+      // handleScroll(scrollY);
       }}
       style={WoDetailsStyles.mainView}
       keyboardShouldPersistTaps="always"

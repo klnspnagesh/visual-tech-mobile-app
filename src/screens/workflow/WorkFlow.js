@@ -1828,6 +1828,7 @@ console.log(expandedSections,"llllllllllllllllllllll9999t")
                       borderTopRightRadius:5,
                       borderTopLeftRadius:5,
                       marginBottom:5,
+                      minHeight:it?.workFlowData?.workflow_name.length > 15 ? 80 : 0
             }}>
                     <View>
                           <View style={WorkFlowStyles.wfnameStyle}>
