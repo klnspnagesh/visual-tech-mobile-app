@@ -11,11 +11,7 @@ import {
   FontsValues,
   increaseFontSize,
 } from '../../utils/Values';
-import {
-  Varaitions,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
 const windowWidth = WINDOWWIDTH;
@@ -224,6 +220,12 @@ const EquipmentUiStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
   }),
+  EquipViewTest: orientation => ({
+    marginTop: 4,
+    alignSelf: 'center',
+    width:
+      orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+  }),
   custDropdown: {
     marginTop: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
@@ -301,7 +303,6 @@ const EquipmentUiStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   }),
-
 
   custdiscInputView: discriptionErr => ({
     marginTop: 4,

@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHAUTO
-        : (WINDOWWIDTH * 60) / 100,
+        : (WINDOWWIDTH * 70) / 100,
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,

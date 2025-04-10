@@ -317,24 +317,22 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
-  const completeNonRequiredwoStep = async (item, stepFlag)=> {
+  const completeNonRequiredwoStep = async (item, stepFlag) => {
     try {
-        if (internetConnection) {
-          await UpdateWorkorderstep({
-            workorder_step_id: item?.workorder_step_id,
-            workorder_id: sono,
-            workorder_workflow_id: item?.work_order_workflow_id,
-          });
-        } 
-        try {
-          await updateStepComplete(item?.workorder_step_id, stepFlag, '');
-        } catch (error) {};
-
+      if (internetConnection) {
+        await UpdateWorkorderstep({
+          workorder_step_id: item?.workorder_step_id,
+          workorder_id: sono,
+          workorder_workflow_id: item?.work_order_workflow_id,
+        });
+      }
+      try {
+        await updateStepComplete(item?.workorder_step_id, stepFlag, '');
+      } catch (error) {}
     } catch (error) {}
   };
 
   EsLintIssues && rerender;
-
 
   const forwardworkflowStepfun = async workflow => {
     setworkflows(prevWorkflows => {
@@ -466,7 +464,10 @@ const WorkFlow = ({
         step_complete: item.step_complete === 1 ? 0 : 1, // Toggle step_complete
       };
 
-      await completeNonRequiredwoStep(updatedItem, item.step_complete === 1 ? true : false);
+      await completeNonRequiredwoStep(
+        updatedItem,
+        item.step_complete === 1 ? true : false,
+      );
 
       await forwardworkflowStepfun(updatedItem);
     }
@@ -1053,8 +1054,19 @@ const WorkFlow = ({
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
+    const initialExpandedSteps = {};
+    workflows?.forEach(workflow => {
+      workflow?.Workflows_steps?.forEach(step => {
+        if (step?.children?.length > 0) {
+          initialExpandedSteps[step.work_order_workflow_id] = true;
+        }
+      });
+    });
+    setExpandedSteps(initialExpandedSteps);
+
     setCreateEqpenable(create_equipment);
   };
+
   useFocusEffect(
     useCallback(() => {
       getEnabledvalues();

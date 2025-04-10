@@ -102,7 +102,7 @@ const PinLogin = ({navigation}) => {
           if (value === storedPin) {
             setIsVerified(true); // Mark as verified
             try {
-              await postPasscode(value);
+              // await postPasscode(value);
               await saveUserInLocalStorageAsync(value, Strings.PASSCODE);
             } catch (error) {
             }

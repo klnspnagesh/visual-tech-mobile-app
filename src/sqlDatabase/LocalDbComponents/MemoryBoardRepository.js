@@ -40,7 +40,7 @@ const fetchSingeResultSet = request => {
                 'SELECT rv.*, rv.note AS recent_view_note, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
             } else if (referenceType === 'WORKORDER') {
               query = `
-                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, customer.name AS customer_name
+                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, work_order.name, customer.name AS customer_name
                 FROM work_order
                 LEFT JOIN customer ON work_order.customer_id = customer.customer_id
                 WHERE work_order.work_order_id=?
@@ -69,6 +69,7 @@ const fetchSingeResultSet = request => {
                     response.customer_name = rowItem.customer_name;
                     response.interface_number = rowItem.interface_number;
                     response.status = rowItem.status;
+                    response.name = rowItem.name;
                     response.type = 'WORKORDER';
                   } else if (referenceType === 'WORKFLOW') {
                     response.label = rowItem.label_workflow;

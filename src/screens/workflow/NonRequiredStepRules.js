@@ -87,12 +87,11 @@ export const NonRequiredStepRules = (
   // If step_required is false, check if either note_required or image_required is true
   if (
     !item.step_required &&
-    !(
-      item.note_required === 1 || item.image_required === 1
-    ) &&
-    item.step_complete !== 1
+    !(item.note_required === 1 || item.image_required === 1) &&
+    item.step_complete !== 1 &&
+    isContentValid
   ) {
-    return false;
+    return true;
   }
 
   // Handle case where step is required and conditions are met

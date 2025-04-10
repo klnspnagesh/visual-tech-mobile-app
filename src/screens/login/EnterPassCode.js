@@ -6,6 +6,7 @@ import {
   StyleSheet,
   BackHandler,
   StatusBar,
+  ScrollView,
 } from 'react-native';
 import {CodeField} from 'react-native-confirmation-code-field';
 import {LogoutNavigation, SubNavigation} from '../../navigation/SubNavigation';
@@ -21,7 +22,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {TOKEN} from '../../utils/constants';
+import {TOKEN, Varaitions} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getmaintenanceData, loginAsync} from '../../services/AuthService';
@@ -35,6 +36,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import db from '../../sqlDatabase/SqliteMainDb';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const EnterPassCode = ({navigation, route}) => {
   const {
@@ -43,8 +45,8 @@ const EnterPassCode = ({navigation, route}) => {
     resetPin,
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
-  } = UseAppContext();
-
+  } = UseAppContext(); 
+  const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const [value, setValue] = useState('');
   const [isVerified, setIsVerified] = useState(false);
@@ -317,18 +319,21 @@ const EnterPassCode = ({navigation, route}) => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <ScrollView style={{flex: 1}} scrollEnabled={orientation === Varaitions.LANDSCAPE}>
       {/* LoginHeader at the top */}
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
+      <View style={{
+        height: 600,
+      }}>
       <LoginHeader />
-
+      </View>
       {/* Pin-related UI below */}
       {verifyFailed ? (
-        <View style={{marginTop: 5}}>
+        <View style={{marginTop: -350}}>
           <Text style={styles.PinCodeTextTitle(fontSize)}>
             {errText}
           </Text>
@@ -350,7 +355,7 @@ const EnterPassCode = ({navigation, route}) => {
         </View>
       ) : (
         <View>
-          <View style={{marginTop: 5}}>
+          <View style={{marginTop: -350}}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>
               {errText}
             </Text>
@@ -397,6 +402,7 @@ const EnterPassCode = ({navigation, route}) => {
               paddingHorizontal: 30,
               flexDirection: 'row',
               justifyContent: JustifyContentProps.SPACEBETWEEN,
+              marginBottom: orientation === Varaitions.LANDSCAPE ? 40 : 0,
             }}>
             <View>
               {!route?.params?.route?.length > 0 ? (
@@ -417,7 +423,7 @@ const EnterPassCode = ({navigation, route}) => {
           </View>
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 };
 

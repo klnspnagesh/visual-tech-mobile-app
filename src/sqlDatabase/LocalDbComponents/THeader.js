@@ -17,18 +17,21 @@ import {Dropdown} from 'react-native-element-dropdown';
 import {dropdownOptions} from '../../utils/constants';
 import EquipmentInfoStyles from '../../screens/equipment/info/EquipmentInfoStyles';
 import {useFontSize} from '../../components/FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const {fontSize, iconSize} = useFontSize();
   const handleBackPress = () => {
     navigation.goBack();
   };
-
+  let orientation = HandleModeChange();
   React.useEffect(() => {}, []);
 
   const renderItemPartNum = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View
+        key={index}
+        style={EquipmentInfoStyles.browsedropdownItem(orientation)}>
         <Text
           style={
             isSelected
