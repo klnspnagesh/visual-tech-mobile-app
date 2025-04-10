@@ -118,6 +118,8 @@ const WorkFlow = ({
     setworkflows,
     getFlagForTabRender,
     resetFlagForTabRender,
+    expandedSteps,
+    setExpandedSteps,
   } = useTabData();
 
   const {
@@ -275,14 +277,17 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const [expandedSteps, setExpandedSteps] = React.useState({});
-
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
-      setExpandedSteps(prevState => ({
-        ...prevState,
-        [work_order_workflow_id]: !prevState[work_order_workflow_id],
-      }));
+      const newSteps = {
+        ...expandedSteps,
+        [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
+      };
+      setExpandedSteps(newSteps);
+      // setExpandedSteps(prevState => ({
+      //   ...prevState,
+      //   [work_order_workflow_id]: !prevState[work_order_workflow_id],
+      // }));
     }
   };
 
@@ -645,6 +650,7 @@ const WorkFlow = ({
           }
         });
       });
+
       setExpandedSteps(initialExpandedSteps);
       setLoading(false);
       setInitialLoading(false);
@@ -1033,15 +1039,6 @@ const WorkFlow = ({
 
   const getEnabledvalues = async () => {
     const create_equipment = await getUserFromStorageAsync('create_equipment');
-    const initialExpandedSteps = {};
-    workflows?.forEach(workflow => {
-      workflow?.Workflows_steps?.forEach(step => {
-        if (step?.children?.length > 0) {
-          initialExpandedSteps[step.work_order_workflow_id] = true;
-        }
-      });
-    });
-    setExpandedSteps(initialExpandedSteps);
     setCreateEqpenable(create_equipment);
   };
 
@@ -1948,6 +1945,7 @@ const WorkFlow = ({
                                       }
                                     />
                                   </TouchableOpacity>
+
                                   {/* Children Series Steps (Expanded/Collapsed) */}
                                   {hasChildren &&
                                     expandedSteps[

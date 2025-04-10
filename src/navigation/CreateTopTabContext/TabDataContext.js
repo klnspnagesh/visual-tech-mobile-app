@@ -17,6 +17,10 @@ export const TabDataProvider = ({children}) => {
     }
   };
 
+  const setExpandedSteps = expandedSteps => {
+    dispatch({type: 'SET_EXPANDED_STEPS', payload: expandedSteps});
+  };
+
   const setExpandedLabel = expandedLabel => {
     dispatch({type: 'SET_EXPANDED_LABEL', payload: expandedLabel});
   };
@@ -106,6 +110,7 @@ export const TabDataProvider = ({children}) => {
     () => ({
       ...state,
       setworkflows,
+      setExpandedSteps,
       setExpandedLabel,
       setServiceOrderNotes,
       setWoDetails,
