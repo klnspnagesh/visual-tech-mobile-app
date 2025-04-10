@@ -45,7 +45,7 @@ import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPicke
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
-import {compressImagefun} from '../organisms/CompressFunction';
+import {compressImagefun, originalImageCompressFun} from '../organisms/CompressFunction';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
@@ -356,10 +356,10 @@ const EquipDynamicHeader = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };

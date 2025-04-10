@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   Button,
   Keyboard,
+  useColorScheme,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -85,7 +86,7 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import {compressImagefun} from '../../components/organisms/CompressFunction';
+import {compressImagefun, originalImageCompressFun} from '../../components/organisms/CompressFunction';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -278,7 +279,9 @@ const WorkFlowSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item});
+      const dataFlag = checkStepRules({item: item,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -379,10 +382,10 @@ const WorkFlowSteps = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -1056,7 +1059,7 @@ const WorkFlowSteps = ({
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: true,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       areAllCompeted,
     });
 
@@ -1113,7 +1116,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -1458,7 +1461,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -3916,7 +3919,10 @@ const WorkFlowSteps = ({
                             item?.numeric_type === 'Text Field',
                           ),
                           // {width: '100%', paddingHorizontal: 10},
+                          // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
+
                         ]}
+                        disableFullscreenUI={true}
                         editable={true}
                         onChangeText={Inpttext => {
                           handleTextChange(

@@ -1791,6 +1791,56 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           />
                         </View>
 
+
+                                  {/* {reason view} */}
+
+                                  <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.REASON] =
+                              event.nativeEvent.layout;
+                          }}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Reason}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+
+                          <View
+                            style={CreateWoUiStyles.custReasonView(
+                              validationErrors.reason_Err,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <TextInput
+                                multiline={true}
+                                maxLength={20}
+                                style={[
+                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                ]}
+                                placeholder={
+                                  createworkorderUI_keys.Reason_Placeholder
+                                }
+                                value={String(workOrderData?.reason)}
+                                onChangeText={text => {
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
+                                    reason: text,
+                                  }));
+                                  setvalidationErrors(prevState => ({
+                                    ...prevState,
+                                    reason_Err: false,
+                                  }));
+                                }}
+                              />
+                            </View>
+                          </View>
+                        </View>
+
                         {/* //Description */}
                         <View
                           style={CreateWoUiStyles.custEquipNbrView}
@@ -1845,55 +1895,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   } else {
                                     setInputHeights(36);
                                   }
-                                }}
-                              />
-                            </View>
-                          </View>
-                        </View>
-
-                        {/* {reason view} */}
-
-                        <View
-                          style={CreateWoUiStyles.custEquipNbrView}
-                          onLayout={event => {
-                            fieldRefs.current[workorderErrorModal.REASON] =
-                              event.nativeEvent.layout;
-                          }}>
-                          <View style={{flexDirection: 'row'}}>
-                            <Text
-                              style={CreateWoUiStyles.headingText(fontSize)}>
-                              {createworkorderUI_keys.Reason}
-                            </Text>
-                            <View style={CreateWoUiStyles.MarginProp}>
-                              <Text style={CreateWoUiStyles.starfields}>*</Text>
-                            </View>
-                          </View>
-
-                          <View
-                            style={CreateWoUiStyles.custReasonView(
-                              validationErrors.reason_Err,
-                              orientation,
-                            )}>
-                            <View style={CreateWoUiStyles.textinputIcon}>
-                              <TextInput
-                                multiline={true}
-                                maxLength={20}
-                                style={[
-                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                ]}
-                                placeholder={
-                                  createworkorderUI_keys.Reason_Placeholder
-                                }
-                                value={String(workOrderData?.reason)}
-                                onChangeText={text => {
-                                  setWorkOrderData(prev => ({
-                                    ...prev,
-                                    reason: text,
-                                  }));
-                                  setvalidationErrors(prevState => ({
-                                    ...prevState,
-                                    reason_Err: false,
-                                  }));
                                 }}
                               />
                             </View>

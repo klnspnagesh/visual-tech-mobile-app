@@ -447,7 +447,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           device_id: 12,
           action: 'post',
           uuid: await generateUuid(),
-          reference_type: 100,
+          reference_type: notesTagsTypes.work_order_work_flow,
           data: {
             workorder_id: wono,
             workflows: [],
@@ -598,7 +598,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             device_id: 12,
             action: 'post',
             uuid: await generateUuid(),
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order_work_flow,
             data: {
               workorder_id: wono,
               workflows: [],
@@ -1192,17 +1192,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 20}}>
+              <View style={{width: 25, marginRight: 3}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
               </View>
             ) : (
+              <View style={{width: 30}}>
               <WorkflowSaveLoader />
+              </View>
             )}
           </View>
           <View
