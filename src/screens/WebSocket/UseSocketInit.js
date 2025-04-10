@@ -1,6 +1,7 @@
 import {useRef, useEffect, useCallback} from 'react';
 import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
 export const UseSocketInit = onUpdateEvent => {
   const socketRef = useRef(null);
@@ -21,7 +22,7 @@ export const UseSocketInit = onUpdateEvent => {
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
 
-      socketRef.current.on('updateEvent', data => {
+      socketRef.current.on('updateEvent', async data => {
         if (
           ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
             data[0]?.tableName,
@@ -36,9 +37,9 @@ export const UseSocketInit = onUpdateEvent => {
                 objects: data[0]?.objects,
               },
             ];
-            insertOrReplaceBulkObjects(bulkData);
+            await insertOrReplaceBulkObjects(bulkData);
           } else {
-            insertOrReplaceBulkObjects(data);
+            await insertOrReplaceBulkObjects(data);
           }
         } else if (
           (data[0]?.operation === 'INSERT' &&

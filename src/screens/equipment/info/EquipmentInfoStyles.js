@@ -778,12 +778,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   container: {flex: 1},
-  dropdownItem: {
+  dropdownItem: orientation => ({
     padding: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
     marginTop: 4,
-    width: (WINDOWWIDTH * 92) / 100,
+    // width: (WINDOWWIDTH * 92) / 100,
+    width: '98%',
+    // orientation === Varaitions.LANDSCAPE
+    //   ? (WINDOWHEIGHT * 40) / 100
+    //   : (WINDOWWIDTH * 92) / 100,
     alignSelf: 'center',
     borderRadius: 5,
     borderColor: Colors.TXTINPT,
@@ -791,21 +795,23 @@ const EquipmentInfoStyles = StyleSheet.create({
     // alignItems: 'center',
     // borderBottomWidth: 1,
     // borderBottomColor: Colors.TXTINPT,
-  },
-  browsedropdownItem: {
+  }),
+  browsedropdownItem: orientation => ({
     padding: 8,
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
     borderWidth: 1,
     marginTop: 4,
-    width: (WINDOWWIDTH * 92) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWWIDTH * 63) / 100,
     // alignSelf: 'center',
     borderRadius: 5,
     borderColor: Colors.TXTINPT,
+    // backgroundColor: 'red',
     // justifyContent: 'center',
     // alignItems: 'center',
     // borderBottomWidth: 1,
     // borderBottomColor: Colors.TXTINPT,
-  },
+  }),
   dropdownmanufactureItem: {
     padding: 10,
     borderBottomWidth: 1,

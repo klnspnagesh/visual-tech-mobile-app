@@ -731,7 +731,7 @@ const ChildrenSerisSteps = ({
           );
         });
         const uuidNo = await generateUuidGlobal();
-        if (item?.step_complete === 0) {
+        // if (item?.step_complete === 0) {
           if (NonRequiredStepRules(item)) {
             updateStepComplete(item?.workorder_step_id, false, uuidNo);
             item.step_complete = 1;
@@ -743,12 +743,12 @@ const ChildrenSerisSteps = ({
             setSoftRelaodCheck(!softRelaodCheck);
             await backwardworkflowfun(item);
           }
-        } else if (!addInput) {
-          updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
-          await backwardworkflowfun(item);
-        }
+        // } else if (!addInput) {
+        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        //   await backwardworkflowfun(item);
+        // }
       });
     } catch (error) {}
   };
@@ -2907,7 +2907,7 @@ const ChildrenSerisSteps = ({
                         ChildrenworkflowStyles.txtInptStyle3(
                           item?.numeric_type === 'Text Field',
                         ),
-                        {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                        // {width: '100%', paddingHorizontal: 10},
                       ]}
                       editable={true}
                       onChangeText={Inpttext => {
@@ -2927,9 +2927,9 @@ const ChildrenSerisSteps = ({
                       placeholder={
                         item?.numeric_type === 'General Fields'
                           ? item?.numeric_unit === 'Email input'
-                            ? 'Enter valid mail'
+                            ? 'Enter mail'
                             : item?.numeric_unit === 'Phone number input'
-                            ? 'Enter valid phone number'
+                            ? 'Enter phone number'
                             : 'Enter value'
                           : 'Enter value'
                       }
@@ -2938,7 +2938,7 @@ const ChildrenSerisSteps = ({
                         (item?.numeric_unit === 'Text Input' ||
                           item?.numeric_unit === 'Email input')
                           ? 'default'
-                          : 'numeric'
+                          : 'number-pad'
                       }
                       placeholderTextColor="#CCCCCC"
                       onBlur={() => debouncedAddInputFunction(item, text, '')}

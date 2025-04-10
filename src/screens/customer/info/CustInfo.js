@@ -456,7 +456,7 @@ const CustInfo = ({route, navigation, data}) => {
                         source={require('../../../assets/Images/Desk_alt_fill.png')}
                         style={WoDetailsStyles.custImgView(iconSize)}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                      <Text style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
                         Info
                       </Text>
                     </View>
@@ -926,7 +926,7 @@ const CustInfo = ({route, navigation, data}) => {
                           style={styles.notesPencilIcon(iconSize)}
                         />
                       </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                      <Text style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>

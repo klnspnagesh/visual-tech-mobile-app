@@ -156,10 +156,9 @@ const AddMemoryBoardNote = ({
     setDescription('');
     ModalVisible();
   };
-
-  const orientation = HandleModeChange();
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
+  const orientation = HandleModeChange();
 
   return (
     <View>
@@ -218,6 +217,7 @@ const AddMemoryBoardNote = ({
                     {remainingChars}/{maxChars}
                   </Text>
                 </View>
+
                 <View>
                   <View style={styles.buttons}>
                     <CustomButton
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 8,
     overflow: 'hidden',
   }),
   centeredView: {
@@ -408,7 +408,8 @@ const styles = StyleSheet.create({
     margin: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    paddingBottom: 24, // give bottom space for the character counter
+    paddingBottom: 14, // give bottom space for the character counter
+
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,
     textAlignVertical: 'top',

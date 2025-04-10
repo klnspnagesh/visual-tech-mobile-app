@@ -373,6 +373,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 {usePasswordLogin && (
                   <View>
                     <TouchableOpacity
+                      disabled={isLoading}
                       onPress={() => {
                         handleHideResetPin();
                         SubNavigation({
@@ -390,6 +391,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 )}
 
                 <TouchableOpacity
+                  disabled={isLoading}
                   onPress={() => {
                     SubNavigation({
                       to: FORGET_PASSWORD,

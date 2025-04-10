@@ -3906,7 +3906,7 @@ const WorkFlowSteps = ({
                           keyboardType={
                             item?.numeric_type === 'Time'
                               ? 'default'
-                              : 'numeric'
+                              : 'number-pad'
                           }
                           // onBlur={() =>
                           //   debouncedAddInputFunction(item, text, '')
@@ -3921,7 +3921,7 @@ const WorkFlowSteps = ({
                           WorkFlowStyles.txtInptStyle3(
                             item?.numeric_type === 'Text Field',
                           ),
-                          {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                          {paddingHorizontal: 10}, // Ensure width is constrained
                         ]}
                         editable={true}
                         onChangeText={Inpttext => {
@@ -3945,14 +3945,14 @@ const WorkFlowSteps = ({
                           (item?.numeric_unit === 'Text Input' ||
                             item?.numeric_unit === 'Email input')
                             ? 'default'
-                            : 'numeric'
+                            : 'number-pad'
                         }
                         placeholder={
                           item?.numeric_type === 'General Fields'
                             ? item?.numeric_unit === 'Email input'
-                              ? 'Enter valid mail'
+                              ? 'Enter mail'
                               : item?.numeric_unit === 'Phone number input'
-                              ? 'Enter valid phone number'
+                              ? 'Enter phone number'
                               : 'Enter value'
                             : 'Enter value'
                         }

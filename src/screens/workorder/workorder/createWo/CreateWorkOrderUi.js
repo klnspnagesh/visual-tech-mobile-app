@@ -1032,7 +1032,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
   const renderItemPartNum = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
       </View>
     );
@@ -1052,7 +1052,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const renderStatusType = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item.status}</Text>
       </View>
     );
@@ -1060,7 +1060,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const renderCallType = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
       </View>
     );

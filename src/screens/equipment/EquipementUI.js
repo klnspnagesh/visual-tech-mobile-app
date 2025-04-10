@@ -322,7 +322,9 @@ const EquipementUI = ({
       setInstallDate(equipObject?.installed_date);
       if (typeof equipObject?.active === 'object') {
         const val = statusArray?.find(
-          it => it?.status === equipObject?.active?.status || it?.statusId === equipObject?.active?.statusId,
+          it =>
+            it?.status === equipObject?.active?.status ||
+            it?.statusId === equipObject?.active?.statusId,
         );
         setselectedStatus(val);
       } else {
@@ -396,7 +398,7 @@ const EquipementUI = ({
 
   const renderItemPartNum = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text
           style={
             isSelected
@@ -458,7 +460,10 @@ const EquipementUI = ({
               style={{
                 marginLeft: 10,
                 // marginTop: 4,
-                width: '65%',
+                width:
+                  orientation === Varaitions.LANDSCAPE
+                    ? (WINDOWHEIGHT * 58) / 100
+                    : (WINDOWWIDTH * 64) / 100,
               }}>
               <BrowseDropdown
                 browseData={item}
@@ -501,32 +506,41 @@ const EquipementUI = ({
             />
           )
         ) : (
-          <TouchableOpacity
-            onPress={() => showDatePicker(index, item.field_id, item)}
-            style={styles.addInputStyle(
-              emptyRequiredFields,
-              item?.field_id,
-              fontSize,
-            )}>
-            <View
-              style={{
-                flexDirection: 'row',
-                height: 'auto',
-                marginTop: 5,
-                width: '100%',
-              }}>
-              <Icon name="calendar" size={18} color="gray" />
-              <Text
+          <View
+            style={{
+              width: '65%',
+              // backgroundColor: 'red',
+              alignItems: 'center',
+            }}>
+            <TouchableOpacity
+              onPress={() => showDatePicker(index, item.field_id, item)}
+              style={styles.addInputdateStyle(
+                emptyRequiredFields,
+                item?.field_id,
+                fontSize,
+              )}>
+              <View
                 style={{
-                  marginRight: 8,
-                  color: item?.value ? Colors.black : '#6e6e6e',
+                  flexDirection: 'row',
+                  height: 'auto',
+                  marginTop: 5,
+                  // backgroundColor: 'red',
+                  width: '100%',
+                  // width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
                 }}>
-                {' '}
-                {/* Add margin for spacing */}
-                {item?.value ? item.value : 'Select Date'}
-              </Text>
-            </View>
-          </TouchableOpacity>
+                <Icon name="calendar" size={18} color="gray" />
+                <Text
+                  style={{
+                    marginRight: 8,
+                    color: item?.value ? Colors.black : '#6e6e6e',
+                  }}>
+                  {' '}
+                  {/* Add margin for spacing */}
+                  {item?.value ? item.value : 'Select Date'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
     );
@@ -534,7 +548,7 @@ const EquipementUI = ({
 
   const renderManufactureitem = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text
           style={
             isSelected
@@ -549,7 +563,7 @@ const EquipementUI = ({
 
   const renderStatusitem = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text
           style={
             isSelected
@@ -1102,6 +1116,7 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Status,
                       )}
+                      containerStyle={{height: 'auto'}}
                       placeholderStyle={styles.placeholderStyle(fontSize)}
                       selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       iconStyle={styles.iconStyle}
@@ -1319,15 +1334,35 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   }),
 
+  addInputdateStyle: (emptyRequiredFields, field, fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.14,
+    color: Colors.details,
+    width: '100%',
+    height: 'auto',
+    // marginLeft: 10,
+    borderRadius: 8,
+    paddingLeft: 10,
+    paddingVertical: 0,
+    borderWidth: 1,
+    borderColor: emptyRequiredFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+    minHeight: 34,
+    flexWrap: 'wrap',
+  }),
+
   dropdown: (highlightedFields, field) => ({
     height: 40,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    // marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
+    // backgroundColor: 'red',
   }),
 
   dropdownmanufacturer: (highlightedFields, field) => ({

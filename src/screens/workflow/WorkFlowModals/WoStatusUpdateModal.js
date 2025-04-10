@@ -441,16 +441,11 @@ const styles = StyleSheet.create({
     height: 40,
     width: 90,
     borderRadius: 8,
-    // backgroundColor: Colors.bgColor,
-    height: 38,
-    width: 80,
-    borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
-    borderColor: Colors.gray4,
   },
 
   scrollBar: {
@@ -468,7 +463,7 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    padding: 8,
+    paddingHorizontal: 5,
   },
   cancelTxt: {
     fontSize: 14,
@@ -480,7 +475,6 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '85%',
-    maxHeight: '80%',
     paddingVertical: 5,
     width:
       orientation === Varaitions.LANDSCAPE
@@ -498,7 +492,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 14,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   centeredView: {
     flex: 1,
@@ -536,7 +529,6 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    justifyContent: 'space-between',
   },
   changeStautsTopView: {
     marginTop: 10,
@@ -546,35 +538,18 @@ const styles = StyleSheet.create({
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
     marginTop: 5,
   },
   changestatussubview: {
     // backgroundColor: Colors.bgColor,
     height: 40,
-    width: 138,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     marginLeft: 18,
     borderWidth: 1,
-    marginLeft: 18,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
-  },
-  scrollBar: {
-    position: 'absolute',
-    top: 0,
-    right: 2,
-    bottom: 0,
-    width: 5,
-    marginRight: 1,
-    backgroundColor: 'transparent',
-  },
-  indicator: {
-    width: 5,
-    backgroundColor: Colors.blue7, // Customize the color here
-    borderRadius: 4,
   },
 });

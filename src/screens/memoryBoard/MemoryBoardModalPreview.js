@@ -76,7 +76,6 @@ const MemoryBoardModalPreview = ({
   pageName,
   onRefresh,
 }) => {
-  console.log(preview, 'akldksjfksdjflksdj');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -154,7 +153,6 @@ const MemoryBoardModalPreview = ({
   );
 
   React.useEffect(() => {
-    console.log(preview, 'previewpreviewpreview');
     if (preview && preview.type === 'WORKORDER') {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
@@ -251,7 +249,6 @@ const MemoryBoardModalPreview = ({
 
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
-
   return (
     <Modal
       animationType={Strings.FADE}
@@ -831,18 +828,16 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
                   <View style={styles.memorycontainer}>
-                    <View style={styles.memorycontainer}>
-                      <TextInput
-                        multiline
-                        placeholder="Please enter description."
-                        value={description}
-                        onChangeText={handleChange}
-                        style={styles.textInput}
-                      />
-                      <Text style={styles.remainingCount}>
-                        {remainingChars}/{maxChars}
-                      </Text>
-                    </View>
+                    <TextInput
+                      multiline
+                      placeholder="Please enter description."
+                      value={description}
+                      onChangeText={handleChange}
+                      style={styles.textInput}
+                    />
+                    <Text style={styles.remainingCount}>
+                      {remainingChars}/{maxChars}
+                    </Text>
                   </View>
                   <View style={{flex: 1}}>
                     <View style={styles.removebtnView}>
