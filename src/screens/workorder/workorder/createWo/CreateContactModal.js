@@ -48,7 +48,10 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import {compressImagefun} from '../../../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
 import {
   DocumentPickerTabs,
   Varaitions,
@@ -509,10 +512,10 @@ const CreateContactModal = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };

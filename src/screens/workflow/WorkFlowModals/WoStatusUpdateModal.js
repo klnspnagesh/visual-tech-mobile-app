@@ -399,6 +399,8 @@ export default WoStatusUpdateModal;
 
 const styles = StyleSheet.create({
   statusView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    marginLeft: (WINDOWWIDTH * 10) / 100,
     marginLeft: 40,
   },
   filterMainimg: {
@@ -413,6 +415,8 @@ const styles = StyleSheet.create({
   handleModalstyle: {
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
+    width: 22,
+    height: 22,
     width: 18,
     height: 18,
     marginTop: 2,
@@ -430,9 +434,13 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    alignSelf: JustifyContentProps.CONTENTCENTER,
     paddingHorizontal: 5,
   }),
   cancelView: {
+    height: 40,
+    width: 90,
+    borderRadius: 8,
     // backgroundColor: Colors.bgColor,
     height: 38,
     width: 80,
@@ -440,6 +448,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
+    borderColor: Colors.gray4,
     borderBottomWidth: 3,
     borderColor: Colors.gray4,
   },
@@ -459,7 +468,7 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    paddingHorizontal: 5,
+    padding: 8,
   },
   cancelTxt: {
     fontSize: 14,
@@ -470,6 +479,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    maxHeight: '85%',
     maxHeight: '80%',
     paddingVertical: 5,
     width:
@@ -488,6 +498,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 14,
     color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   centeredView: {
     flex: 1,
@@ -512,17 +523,19 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
   },
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
-  filterIcon: {
+  headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
+  filterIcon: iconSize => ({
     marginTop: 3,
     marginRight: 5,
     marginLeft: 40,
     resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     justifyContent: 'space-between',
   },
   changeStautsTopView: {
@@ -532,18 +545,36 @@ const styles = StyleSheet.create({
   },
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     marginTop: 5,
   },
   changestatussubview: {
+    // backgroundColor: Colors.bgColor,
     height: 40,
+    width: 138,
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    marginLeft: 18,
     borderWidth: 1,
     marginLeft: 18,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
+  },
+  scrollBar: {
+    position: 'absolute',
+    top: 0,
+    right: 2,
+    bottom: 0,
+    width: 5,
+    marginRight: 1,
+    backgroundColor: 'transparent',
+  },
+  indicator: {
+    width: 5,
+    backgroundColor: Colors.blue7, // Customize the color here
+    borderRadius: 4,
   },
 });

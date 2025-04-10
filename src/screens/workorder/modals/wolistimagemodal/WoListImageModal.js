@@ -486,6 +486,7 @@ export const WoListImageModal = ({
                               marginBottom: '7%',
                               // backgroundColor: 'red',
                             }}>
+                            {console.log(activeObject, 'alksdjflksdjfoiweutwe')}
                             <ReactNativeZoomableView
                               maxZoom={30}
                               // Give these to the zoomable view so it can apply the boundaries around the actual content.
@@ -497,17 +498,17 @@ export const WoListImageModal = ({
                               contentHeight={500}>
                               <Image
                                 source={{
-                                  uri: activeObject?.thumbnail
-                                    ? activeObject?.thumbnail?.includes(
-                                        Strings.BASE64,
-                                      )
-                                      ? activeObject?.thumbnail
-                                      : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`
-                                    : activeObject?.original_file_path?.includes(
+                                  uri: activeObject?.original_file_path
+                                    ? activeObject?.original_file_path?.includes(
                                         'storage',
                                       )
-                                    ? `file://${activeObject?.original_file_path}`
-                                    : activeObject?.original_file_path,
+                                      ? `file://${activeObject?.original_file_path}`
+                                      : activeObject?.original_file_path
+                                    : activeObject?.thumbnail?.includes(
+                                        Strings.BASE64,
+                                      )
+                                    ? activeObject?.thumbnail
+                                    : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
                                 }}
                                 // resizeMode={
                                 //   AttachmentDimensions.AttachmentDimensions
@@ -635,7 +636,7 @@ export const WoListImageModal = ({
                   borderRadius: 8,
                   borderBottomWidth: 3,
 
-                  // backgroundColor: '#e9ebec',
+                  backgroundColor: Colors.white,
                 }}>
                 <View>
                   <View
@@ -865,7 +866,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 8,
     borderBottomWidth: 3,
-    // backgroundColor: '#e9ebec',
+    backgroundColor: Colors.white,
   },
   downloadAttachmentContent: {
     flexDirection: 'row',

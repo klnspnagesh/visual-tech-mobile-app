@@ -747,7 +747,7 @@ export const transactionTypePriority = {
 };
 export const imagequality = {
   CompressQuality: 0.3,
-  OriginalCompressQuality: 1,
+  OriginalCompressQuality: 0,
 };
 
 export const workorderErrorModal = {

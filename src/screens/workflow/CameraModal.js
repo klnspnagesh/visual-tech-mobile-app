@@ -2,7 +2,9 @@ import React, {useState, useRef} from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   Camera,
+  useCameraDevice,
   useCameraDevices,
+  useCameraFormat,
   useCameraPermission,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -35,21 +37,32 @@ const CameraModal = ({
   const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
-  const devices = useCameraDevices();
+  // const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[0] : devices[1];
-
+  const device = cameraFlip
+    ? useCameraDevice('back')
+    : useCameraDevice('front');
+  const format = useCameraFormat(device, [
+    {
+      photoResolution: 'max',
+      photoHdr: true,
+      autoFocusSystem: 'contrast-detection',
+      iso: 'max',
+      enableDepthData: true,
+      photoAspectRatio: 1,
+    }, // use max resolution possible.
+  ]);
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
         setLoading(true);
 
         const photo = await cameraRef.current.takePhoto({
+          qualityPrioritization: 'quality',
           flash: 'off',
           enableShutterSound: false,
-          quality: 0.5,
         });
-
+        console.log(photo, 'alkdjsflksdjflksdjflksdj');
         await takePicture(photo);
       } catch (error) {
       } finally {
@@ -75,8 +88,8 @@ const CameraModal = ({
             device={device}
             isActive={true}
             photo={true}
-            Orientation={'landscape-left'}
-            outputOrientation="preview"
+            enableHighQualityPhotos={true}
+            photoQualityBalance="quality"
           />
           <View style={styles.flipIconView}>
             <Icon

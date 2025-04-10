@@ -76,6 +76,7 @@ const MemoryBoardModalPreview = ({
   pageName,
   onRefresh,
 }) => {
+  console.log(preview, 'akldksjfksdjflksdj');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -124,20 +125,20 @@ const MemoryBoardModalPreview = ({
 
   const getMemoryInfoPreview = React.useCallback(
     async (referenceId, referenceType) => {
+      console.log('getMemoryInfoPreview', referenceId, referenceType);
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM recent_view WHERE reference_id=? AND reference_type=?',
           [referenceId, referenceType],
-          async (_, results) => {
+          (_, results) => {
             if (results.rows.length > 0) {
               let memoryNoteDataPreview = [];
               for (let i = 0; i < results.rows.length; i++) {
                 memoryNoteDataPreview.push(results.rows.item(i));
               }
-
               let mNote = memoryNoteDataPreview[0];
-
               const descText = mNote?.note;
+              console.log(mNote, 'descTextdescText');
 
               setDescription(descText);
 
@@ -153,8 +154,12 @@ const MemoryBoardModalPreview = ({
   );
 
   React.useEffect(() => {
-    if (preview && preview.id) {
-      getMemoryInfoPreview(preview.id, notesTagsTypes.work_order);
+    console.log(preview, 'previewpreviewpreview');
+    if (preview && preview.type === 'WORKORDER') {
+      getMemoryInfoPreview(
+        preview?.id ? preview.id : preview.reference_id,
+        notesTagsTypes.work_order,
+      );
     } else if (preview && preview.type === 'WORKFLOW') {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
@@ -244,6 +249,9 @@ const MemoryBoardModalPreview = ({
     ModalVisible();
   };
 
+  const maxChars = 200;
+  const remainingChars = maxChars - description.length;
+
   return (
     <Modal
       animationType={Strings.FADE}
@@ -294,7 +302,9 @@ const MemoryBoardModalPreview = ({
                     <View style={{flexDirection: 'row'}}>
                       <Text style={styles.headertext(fontSize)}>
                         {preview?.name} #{''}
-                        {preview?.interfacenumber}
+                        {preview?.interfacenumber
+                          ? preview?.interfacenumber
+                          : preview?.interface_number}
                       </Text>
                     </View>
 
@@ -324,18 +334,16 @@ const MemoryBoardModalPreview = ({
                   </View>
 
                   <View style={styles.memorycontainer}>
-                    <View>
-                      <TextInput
-                        multiline
-                        placeholder="Please enter description."
-                        value={description}
-                        onChangeText={handleChange}
-                        style={{
-                          paddingLeft: 10, // Adjust the value as needed
-                        }}
-                        editable={!isRemoveProgress}
-                      />
-                    </View>
+                    <TextInput
+                      multiline
+                      placeholder="Please enter description."
+                      value={description}
+                      onChangeText={handleChange}
+                      style={styles.textInput}
+                    />
+                    <Text style={styles.remainingCount}>
+                      {remainingChars}/{maxChars}
+                    </Text>
                   </View>
 
                   <View>
@@ -583,18 +591,16 @@ const MemoryBoardModalPreview = ({
                   </View>
 
                   <View style={styles.memorycontainer}>
-                    <View>
-                      <TextInput
-                        multiline
-                        placeholder="Please enter description."
-                        value={description}
-                        onChangeText={handleChange}
-                        style={{
-                          paddingLeft: 10, // Adjust the value as needed
-                        }}
-                        editable={true}
-                      />
-                    </View>
+                    <TextInput
+                      multiline
+                      placeholder="Please enter description."
+                      value={description}
+                      onChangeText={handleChange}
+                      style={styles.textInput}
+                    />
+                    <Text style={styles.remainingCount}>
+                      {remainingChars}/{maxChars}
+                    </Text>
                   </View>
 
                   <View>
@@ -825,20 +831,17 @@ const MemoryBoardModalPreview = ({
                     </Text>
                   </View>
                   <View style={styles.memorycontainer}>
-                    <View>
-                      <View>
-                        <TextInput
-                          multiline
-                          placeholder="Please enter description."
-                          value={description}
-                          onChangeText={handleChange}
-                          style={{
-                            paddingLeft: 10,
-                            // Adjust the value as needed
-                          }}
-                          editable={true}
-                        />
-                      </View>
+                    <View style={styles.memorycontainer}>
+                      <TextInput
+                        multiline
+                        placeholder="Please enter description."
+                        value={description}
+                        onChangeText={handleChange}
+                        style={styles.textInput}
+                      />
+                      <Text style={styles.remainingCount}>
+                        {remainingChars}/{maxChars}
+                      </Text>
                     </View>
                   </View>
                   <View style={{flex: 1}}>
@@ -1068,18 +1071,16 @@ const MemoryBoardModalPreview = ({
                   </View>
 
                   <View style={styles.memorycontainer}>
-                    <View>
-                      <TextInput
-                        multiline
-                        placeholder="Please enter description."
-                        value={description}
-                        onChangeText={handleChange}
-                        style={{
-                          paddingLeft: 10, // Adjust the value as needed
-                        }}
-                        editable={true}
-                      />
-                    </View>
+                    <TextInput
+                      multiline
+                      placeholder="Please enter description."
+                      value={description}
+                      onChangeText={handleChange}
+                      style={styles.textInput}
+                    />
+                    <Text style={styles.remainingCount}>
+                      {remainingChars}/{maxChars}
+                    </Text>
                   </View>
 
                   <View>
@@ -1390,4 +1391,22 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.searchbgColor,
   },
   IconStyle: {marginRight: 3, marginTop: 1},
+  textInput: {
+    margin: 8,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 24, // give bottom space for the character counter
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: 14,
+    textAlignVertical: 'top',
+  },
+
+  remainingCount: {
+    position: 'absolute',
+    bottom: 6,
+    right: 10,
+    fontSize: 12,
+    color: Colors.gray3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

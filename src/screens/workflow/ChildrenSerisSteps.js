@@ -88,7 +88,10 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 
-import {compressImagefun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -142,10 +145,10 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
-  const [genericFieldError,setGenericFieldError] = React.useState({
-      phoneNumber : '',
-      email : '',
-    })
+  const [genericFieldError, setGenericFieldError] = React.useState({
+    phoneNumber: '',
+    email: '',
+  });
 
   const isConnected = useIsConnected();
 
@@ -349,10 +352,10 @@ const ChildrenSerisSteps = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -565,8 +568,8 @@ const ChildrenSerisSteps = ({
     newitem.content_note = inpttext;
     setText(inpttext);
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
 
     if (inputType === 'Enter Email') {
@@ -593,10 +596,13 @@ const ChildrenSerisSteps = ({
   const debouncedAddInputFunction = async (item, text, extra) => {
     let errors = false;
     let input = text;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
- 
+
       if (input.trim() !== '' && !phoneRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -612,9 +618,12 @@ const ChildrenSerisSteps = ({
         input = formatPhoneNumber(input);
       }
     }
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
+
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -629,7 +638,7 @@ const ChildrenSerisSteps = ({
         errors = false;
       }
     }
-    if(errors === false){
+    if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
     }

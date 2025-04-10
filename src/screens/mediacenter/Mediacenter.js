@@ -128,7 +128,6 @@ const Mediacenter = ({route, navigation}) => {
             const filteredData = memoryNoteData;
 
             let res = await fetchSingeResultSet(filteredData);
-
             setmemoryBoardNote(res);
             setLoading(false);
           } else {

@@ -23,6 +23,24 @@ export const UseSocketInit = onUpdateEvent => {
 
       socketRef.current.on('updateEvent', data => {
         if (
+          ['workflow', 'workflow_step', 'workflow_step_choice'].includes(
+            data[0]?.tableName,
+          )
+        ) {
+          const tableName = data[0]?.tableName;
+
+          if (tableName === 'workflow') {
+            const bulkData = [
+              {
+                tableName: 'work_Flows',
+                objects: data[0]?.objects,
+              },
+            ];
+            insertOrReplaceBulkObjects(bulkData);
+          } else {
+            insertOrReplaceBulkObjects(data);
+          }
+        } else if (
           (data[0]?.operation === 'INSERT' &&
             data[0]?.tableName === 'work_order_workflow') ||
           Array.isArray(data[0])

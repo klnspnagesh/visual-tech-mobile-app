@@ -365,8 +365,11 @@ const EquipDynamicHeader = ({
     if (photo) {
       try {
         const uri = photo.path;
+        const consoleImage = await RNFS.readFile(uri, 'base64');
+
         const base64Compressed = await compressImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
+        console.log(consoleImage, 'uriuriuriuri', base64Original);
         const reqBody = {
           ...photo,
           base64: base64Original?.base64_original,
@@ -472,51 +475,55 @@ const EquipDynamicHeader = ({
 
           <View style={styles.cameraIcon}>
             <View>
-            {route?.pageName === 'equipmentList' ?
-            (<View style={styles.Addbutton}>
-              <TouchableOpacity
-                onPress={() => {
-                  SubNavigation({
-                    to: CREATEEQUIPMENT,
-                    navigation: navigation,
-                    params: {
-                      equipment_id: 0,
-                      sono: route?.route?.params?.sono,
-                      jobStatus: route?.route?.params?.jobStatus,
-                      custNo: route?.route?.params?.custNo,
-                      customerName: route?.route?.params?.customerName,
-                      interfacenumber:
-                      route?.route?.params?.interfacenumber,
-                      customerDesc: route?.route?.params?.customerDesc,
-                      work_order_workflow_id:
-                      route?.route?.params?.work_order_workflow_id || 0,
-                      workorder_step_id: 0,
-                      type: 'Add',
-                      refreshnewEquipment: refreshnewEquipment,
-                      pageName: route?.route?.params?.pageName,
-                    },
-                  });
-                }}
-              >
-                <Image
-                  source={require('../../assets/Images/Addimg.png')}
-                  style={{ width: 16,
-                    height: 16,
-                    marginBottom: 7,
-                    resizeMode: 'contain',}}
-                />
-              </TouchableOpacity>
-            </View>
-            ): (route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={require('../../assets/Images/EditIcon.png')}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
-              ))}
+              {route?.pageName === 'equipmentList' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          equipment_id: 0,
+                          sono: route?.route?.params?.sono,
+                          jobStatus: route?.route?.params?.jobStatus,
+                          custNo: route?.route?.params?.custNo,
+                          customerName: route?.route?.params?.customerName,
+                          interfacenumber:
+                            route?.route?.params?.interfacenumber,
+                          customerDesc: route?.route?.params?.customerDesc,
+                          work_order_workflow_id:
+                            route?.route?.params?.work_order_workflow_id || 0,
+                          workorder_step_id: 0,
+                          type: 'Add',
+                          refreshnewEquipment: refreshnewEquipment,
+                          pageName: route?.route?.params?.pageName,
+                        },
+                      });
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 16,
+                        height: 16,
+                        marginBottom: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <Image
+                      source={require('../../assets/Images/EditIcon.png')}
+                      style={styles.editIconStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )
+              )}
             </View>
             <View style={{marginBottom: 5}}>
               {libraryProp && (

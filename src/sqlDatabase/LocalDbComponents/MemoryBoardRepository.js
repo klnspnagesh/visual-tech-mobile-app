@@ -31,7 +31,7 @@ const fetchSingeResultSet = request => {
             const referenceType = refType.find(
               it => it?.id === requestBody?.reference_type,
             )?.return;
-
+            console.log(referenceType, 'requestBody?.reference_type');
             if (referenceType === 'WORKFLOW') {
               query =
                 'SELECT wow.work_order_id, wow.label_workflow, wow.note, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
@@ -40,7 +40,7 @@ const fetchSingeResultSet = request => {
                 'SELECT rv.*, rv.note AS recent_view_note, eq.* FROM recent_view rv LEFT JOIN equipment eq ON rv.reference_id = eq.equipment_id WHERE rv.reference_id = ?';
             } else if (referenceType === 'WORKORDER') {
               query = `
-                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, customer.name AS customer_name
+                SELECT work_order.work_order_id,work_order.interface_number,work_order.status, work_order.customer_id, work_order.name, customer.name AS customer_name
                 FROM work_order
                 LEFT JOIN customer ON work_order.customer_id = customer.customer_id
                 WHERE work_order.work_order_id=?
@@ -63,12 +63,15 @@ const fetchSingeResultSet = request => {
               (_tx, res) => {
                 if (res.rows.length > 0) {
                   const rowItem = res.rows.item(0);
+                  console.log(rowItem, 'rowItemrowItem');
                   let response = {...requestBody}; // Copying requestBody object
+
                   if (referenceType === 'WORKORDER') {
                     response.customer_id = rowItem.customer_id;
                     response.customer_name = rowItem.customer_name;
                     response.interface_number = rowItem.interface_number;
                     response.status = rowItem.status;
+                    response.name = rowItem.name;
                     response.type = 'WORKORDER';
                   } else if (referenceType === 'WORKFLOW') {
                     response.label = rowItem.label_workflow;

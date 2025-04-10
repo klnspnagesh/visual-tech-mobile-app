@@ -12,13 +12,19 @@ import {
   increaseIconSize,
   IconSizes,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet, Image, Text} from 'react-native';
+import {
+  Dimensions,
+  SafeAreaView,
+  StyleSheet,
+  Image,
+  Text,
+  View,
+} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import {Status, Varaitions} from '../utils/constants';
 import {useFontSize} from '../components/FontSizeContext';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useIsFocused} from '@react-navigation/native';
 
 const FilledDoc = '../assets/Images/docfilled.png';

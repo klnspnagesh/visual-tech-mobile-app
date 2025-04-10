@@ -32,7 +32,10 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
-import {compressImagefun} from '../../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../components/organisms/CompressFunction';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
@@ -303,10 +306,10 @@ const DetailHeaderModal = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
