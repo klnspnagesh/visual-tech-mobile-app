@@ -1186,19 +1186,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 20}}>
-                <TouchableOpacity
-                  onPress={handleButtonClick}
-                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+              <View style={{width: 25, marginRight: 3}}>
+                <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
               </View>
             ) : (
-              <WorkflowSaveLoader />
+              <View style={{width: 30}}>
+                <WorkflowSaveLoader />
+              </View>
             )}
           </View>
           <View

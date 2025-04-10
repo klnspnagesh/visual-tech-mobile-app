@@ -365,11 +365,8 @@ const EquipDynamicHeader = ({
     if (photo) {
       try {
         const uri = photo.path;
-        const consoleImage = await RNFS.readFile(uri, 'base64');
-
         const base64Compressed = await compressImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
-        console.log(consoleImage, 'uriuriuriuri', base64Original);
         const reqBody = {
           ...photo,
           base64: base64Original?.base64_original,

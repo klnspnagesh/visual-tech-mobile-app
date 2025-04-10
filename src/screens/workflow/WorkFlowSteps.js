@@ -13,6 +13,7 @@ import {
   Platform,
   Button,
   Keyboard,
+  useColorScheme,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -281,7 +282,10 @@ const WorkFlowSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item});
+      const dataFlag = checkStepRules({
+        item: item,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1065,7 +1069,7 @@ const WorkFlowSteps = ({
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: true,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       areAllCompeted,
     });
 
@@ -1123,7 +1127,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -1472,7 +1476,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -3923,6 +3927,7 @@ const WorkFlowSteps = ({
                           ),
                           {paddingHorizontal: 10}, // Ensure width is constrained
                         ]}
+                        disableFullscreenUI={true}
                         editable={true}
                         onChangeText={Inpttext => {
                           handleTextChange(

@@ -650,7 +650,7 @@ const WorkFlow = ({
           }
         });
       });
-
+      console.log(initialExpandedSteps, 'aldkfjlksdj');
       setExpandedSteps(initialExpandedSteps);
       setLoading(false);
       setInitialLoading(false);

@@ -267,7 +267,13 @@ const ChildrenSerisSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected})) {
+      if (
+        checkStepRules({
+          item: item,
+          isConnected: isConnected,
+          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        })
+      ) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -477,7 +483,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -531,7 +537,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -732,17 +738,17 @@ const ChildrenSerisSteps = ({
         });
         const uuidNo = await generateUuidGlobal();
         // if (item?.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          } else {
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          }
+        if (NonRequiredStepRules(item)) {
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        } else {
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        }
         // } else if (!addInput) {
         //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
         //   item.step_complete = 0;
@@ -896,7 +902,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -2908,7 +2914,9 @@ const ChildrenSerisSteps = ({
                           item?.numeric_type === 'Text Field',
                         ),
                         // {width: '100%', paddingHorizontal: 10},
+                        // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
                       ]}
+                      disableFullscreenUI={true}
                       editable={true}
                       onChangeText={Inpttext => {
                         handleTextChange(

@@ -88,6 +88,9 @@ const CameraModal = ({
             device={device}
             isActive={true}
             photo={true}
+            enableZoomGesture={true}
+            lowLightBoost={true}
+            enableDepthData={true}
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
           />

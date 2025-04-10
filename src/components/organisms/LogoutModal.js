@@ -102,23 +102,61 @@ const LogoutModal = ({
   };
 
   return (
-    <Modal
-      animationType="fade"
-      supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
-      propagateSwipe={true}
-      visible={visible}>
-      <TouchableOpacity
-        onPress={closeModalAndNavigateBack}
-        style={styles.modalfirst}>
-        <View style={styles.centeredView}>
-          <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
-            <View style={styles.pswdmodalView(orientation)}>
-              <View>
-                <CustomText
-                  txtStyle={styles.headertextLogout(fontSize)}
-                  text={Strings.LOGOUT}
-                />
+    <View>
+      <Modal
+        animationType="fade"
+        supportedOrientations={['portrait', 'landscape']}
+        transparent={true}
+        propagateSwipe={true}
+        visible={handleModal}>
+        <TouchableOpacity
+          onPress={closeModalAndNavigateBack}
+          style={styles.modalfirst}>
+          <View style={styles.centeredView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
+              <View style={styles.pswdmodalView(orientation)}>
+                <View>
+                  <CustomText
+                    txtStyle={styles.headertextLogout(fontSize)}
+                    text={Strings.LOGOUT}
+                  />
+                </View>
+
+                <View style={styles.logoutView}>
+                  <CustomText
+                    txtStyle={styles.SubtitleLogout(fontSize)}
+                    text={Strings.SUBTITLELOGOUT}
+                  />
+                </View>
+                <View style={styles.buttonsView}>
+                  <View>
+                    <TouchableOpacity
+                      style={styles.cancelView}
+                      onPress={() => {
+                        handleCloseLogoutModal();
+                      }}>
+                      <View style={styles.rowStyle}>
+                        <Text style={styles.cancelTxt}>Cancel</Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                  <View>
+                    <TouchableOpacity
+                      style={styles.cancelView}
+                      onPress={() => {
+                        logoutFun();
+                        handleShowResetPin();
+                        saveUserInLocalStorageAsync(
+                          true,
+                          Strings.USE_PASSCODE_LOGIN,
+                        );
+                      }}>
+                      <View style={styles.rowStyle}>
+                        <Text style={styles.cancelTxt}>Confirm</Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
               </View>
 
               <View style={styles.logoutView}>
@@ -153,25 +191,25 @@ const LogoutModal = ({
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableOpacity>
-    </Modal>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
   );
 };
 
 export default LogoutModal;
 
 const styles = StyleSheet.create({
-  logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
+  // logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-
+  rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   headertextLogout: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -187,18 +225,34 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
+    marginTop: 8,
   }),
+  buttonsView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    marginTop: 20,
+  },
 
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     // height: '17%',
     height:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 18) / 100
+        ? (WINDOWHEIGHT * 17) / 100
         : (WINDOWWIDTH * 35) / 100,
-    width: (WINDOWWIDTH * 85) / 100,
+    width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
   }),
+  cancelView: {
+    height: 40,
+    width: 100,
+    borderRadius: 8,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderBottomWidth: 3,
+  },
   viewTxt: {
     padding: paddingValues.PADDING_10,
   },
@@ -215,6 +269,11 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+  },
+  cancelTxt: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   ConformCancelMainView: {
     display: FlexProps.FLEX,
