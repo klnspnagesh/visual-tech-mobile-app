@@ -1,5 +1,6 @@
 export const initialState = {
   workflows: [],
+  expandedSteps: {},
   expandedLabel: [],
   serviceOrderNotes: [],
   woDetails: {},
@@ -48,6 +49,9 @@ export const tabDataReducer = (state, action) => {
       return {...state, memoryBoardNote: action.payload};
     case 'SET_FETCH_FLAG':
       return {...state, fetchFlag: action.payload};
+    case 'SET_EXPANDED_STEPS':
+      return {
+        ...state,expandedSteps: action.payload};
     case 'RESET_STATE':
       return initialState; // Reset state to initial state
     default:
