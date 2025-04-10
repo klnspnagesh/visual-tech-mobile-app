@@ -369,7 +369,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
   };
 
-  console.log(workodrDetailsTags,"ftgyhvctfyghvgyhbvgh9876543")
 
   const handleDeletedNotePush = deletedNoteId => {
     setServiceOrderNotes(prevNotes => {
