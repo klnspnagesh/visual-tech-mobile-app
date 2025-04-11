@@ -38,6 +38,8 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -47,7 +49,7 @@ const LogoutModal = ({
   visible,
   ModalVisible,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, IconSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -108,7 +110,7 @@ const LogoutModal = ({
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
-        visible={handleModal}>
+        visible={visible}>
         <TouchableOpacity
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
@@ -137,6 +139,12 @@ const LogoutModal = ({
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Cancel</Text>
+                        <Icon
+                          name={'close'}
+                          size={16}
+                          color={Colors.shadow}
+                          style={{marginTop: 3}}
+                        />
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -153,6 +161,12 @@ const LogoutModal = ({
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Confirm</Text>
+                        <Icon
+                          name={'checkmark-circle'}
+                          size={16}
+                          color={Colors.black}
+                          style={{marginTop: 3}}
+                        />
                       </View>
                     </TouchableOpacity>
                   </View>

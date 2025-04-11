@@ -450,7 +450,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           device_id: 12,
           action: 'post',
           uuid: await generateUuid(),
-          reference_type: 100,
+          reference_type: notesTagsTypes.work_order_work_flow,
           data: {
             workorder_id: wono,
             workflows: [],
@@ -600,7 +600,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             device_id: 12,
             action: 'post',
             uuid: await generateUuid(),
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order_work_flow,
             data: {
               workorder_id: wono,
               workflows: [],
