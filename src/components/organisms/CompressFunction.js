@@ -13,13 +13,14 @@ export const compressImagefun = async filepath => {
 };
 
 export const originalImageCompressFun = async filepath => {
-  const result = await Image.compress(filepath, {
-    compressionMethod: 'manual',
-    quality: imagequality.OriginalCompressQuality,
-  });
-
-  const base64Content_original = await RNFS.readFile(result, 'base64');
-  return {base64_original: base64Content_original, compressedUri: result};
+  // console.log();
+  // const result = await Image.compress(filepath, {
+  //   compressionMethod: 'manual',
+  //   quality: imagequality.OriginalCompressQuality,
+  // });
+ 
+  const base64Content_original = await RNFS.readFile(filepath, 'base64');
+  return {base64_original: base64Content_original, compressedUri: filepath};
 };
 
 export const compressVideoFun = async filepath => {

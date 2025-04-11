@@ -1086,6 +1086,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </ScrollView>
                   )}
 
+                    {WoData?.WorkOrderDetails?.reason?.length > 0 && (
+                      <View style={WoDetailsStyles.descriptionView}>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Reason :
+                          <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                            {' '}
+                            {WoData?.WorkOrderDetails?.reason}
+                          </Text>
+                        </Text>
+                      </View>
+                    )}
+
                   {WoData?.WorkOrderDetails?.description?.length > 0 && (
                     <View
                       style={WoDetailsStyles.descriptionViewText(orientation)}>
@@ -1094,18 +1106,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
                           {' '}
                           {WoData?.WorkOrderDetails?.description}
-                        </Text>
-                      </Text>
-                    </View>
-                  )}
-
-                  {WoData?.WorkOrderDetails?.reason?.length > 0 && (
-                    <View style={WoDetailsStyles.descriptionView}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Reason :
-                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                          {' '}
-                          {WoData?.WorkOrderDetails?.reason}
                         </Text>
                       </Text>
                     </View>

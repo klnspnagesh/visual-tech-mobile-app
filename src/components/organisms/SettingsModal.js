@@ -258,7 +258,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : Live-09-04-2025
+                    App Version : Live-10-04-2025
                   </Text>
                 </View>
               </View>
