@@ -279,9 +279,7 @@ const WorkFlowSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
-      });
+      const dataFlag = checkStepRules({item: item});
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1059,7 +1057,7 @@ const WorkFlowSteps = ({
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      autoCheck: true,
       areAllCompeted,
     });
 
@@ -1116,7 +1114,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: true,
         isConnected: isConnected,
       })
     ) {
@@ -1269,65 +1267,57 @@ const WorkFlowSteps = ({
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
-      if (inputFrom === 'dropdown') {
+      const isDropdown = inputFrom === 'dropdown';
+      const contentNote = isDropdown ? '' : addInput;
+      const choiceResult = isDropdown ? addInput : '';
+  
+      if (isDropdown) {
         inputitem.choice_result = addInput;
       }
-      await new Promise(async (resolve, reject) => {
-        await UpdateWorkorderstep({
-          workorder_step_id: inputitem.workorder_step_id,
-          workorder_id: sono,
-          workorder_workflow_id: inputitem.work_order_workflow_id,
-          content_note: inputFrom === 'dropdown' ? '' : addInput,
-          choice_result: inputFrom === 'dropdown' ? addInput : '',
-          uuid_id: uuidNO,
-        });
-        db.transaction(tx => {
-          tx.executeSql(
-            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-            [addInput, addInput, inputitem.workorder_step_id],
-            (_tx, res2) => {
-              tx.executeSql(
-                'SELECT * from work_order_workflow_step',
-                [],
-                (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
-                  resolve();
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            },
-            error => {
-              reject(error);
-            },
-          );
-        });
-        const NonReq = NonRequiredStepRules(item);
-
-        if (NonReq) {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          item.step_complete = 1;
-          setSoftRelaodCheck(!softRelaodCheck);
-        } else {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
+  
+      // 🔄 Run database update in the background
+      (async () => {
+        try {
+          await UpdateWorkorderstep({
+            workorder_step_id: inputitem.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: inputitem.work_order_workflow_id,
+            content_note: contentNote,
+            choice_result: choiceResult,
+            uuid_id: uuidNO,
+          });
+  
+          // Only update changed fields
+          db.transaction(tx => {
+            tx.executeSql(
+              'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
+              [contentNote, choiceResult, inputitem.workorder_step_id],
+              null,
+              (_, error) => console.log('SQL update error:', error)
+            );
+          });
+        } catch (bgError) {
+          console.log('Background update failed:', bgError);
         }
-
-        let hasTriggered = false;
-
-        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
-
-        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          const result = areAllCompeted(it);
-          updateSoftCheck(result);
-          hasTriggered = true;
-        }
-      });
-    } catch (error) {}
+      })();
+  
+      // ✅ Step validation logic
+      const uuidNo = await generateUuidGlobal();
+      const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
+  
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
+  
+      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
+  
+      // ✅ Trigger soft check only if needed
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = areAllCompeted(it); // Optionally throttle this call
+      updateSoftCheck(result);
+  
+    } catch (error) {
+      console.log('addinputFunction error:', error);
+    }
   };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
@@ -1461,7 +1451,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        autoCheck: true,
         isConnected: isConnected,
       })
     ) {
