@@ -36,9 +36,11 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -124,6 +126,12 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Cancel</Text>
+                        <Icon
+                          name={'close'}
+                          size={16}
+                          color={Colors.shadow}
+                          style={{marginTop: 3}}
+                        />
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -140,6 +148,12 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       }}>
                       <View style={styles.rowStyle}>
                         <Text style={styles.cancelTxt}>Confirm</Text>
+                        <Icon
+                          name={'checkmark-circle'}
+                          size={16}
+                          color={Colors.black}
+                          style={{marginTop: 3}}
+                        />
                       </View>
                     </TouchableOpacity>
                   </View>

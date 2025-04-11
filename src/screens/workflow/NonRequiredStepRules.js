@@ -109,9 +109,9 @@ export const NonRequiredStepRules = (
   }
 
   // Handle case where step is not required but notes or images are required and conditions are valid
-  if (!item.step_required && (isNoteValid || isImageValid)) {
-    return true;
-  }
+  // if (!item.step_required && (isNoteValid || isImageValid)) {
+  //   return true;
+  // }
 
   // Fallback condition
   return false;

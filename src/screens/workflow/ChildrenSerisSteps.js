@@ -265,7 +265,7 @@ const ChildrenSerisSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected, autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true})) {
+      if (checkStepRules({item: item, isConnected: isConnected,autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,})) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
