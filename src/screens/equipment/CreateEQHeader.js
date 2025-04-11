@@ -73,10 +73,10 @@ const CreateEQHeader = ({
               <TouchableOpacity
                 onPress={handleScanDataFun}
                 style={styles.rightSideViewStyle}>
-                {/* <Image
+                <Image
                   source={require('../../assets/Images/Cameraimg.png')}
                   style={styles.backbutton(iconSize)}
-                /> */}
+                />
               </TouchableOpacity>
             </View>
             <View style={styles.rightSideButton}>
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '15%',
+    marginRight: '20%',
   },
 
   rightSideIconButton: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 25,
+    marginRight: '70%',
   },
   leftSideView: {
     width: '10%',

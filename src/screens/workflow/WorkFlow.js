@@ -1708,9 +1708,6 @@ const sections =  workflows.map((workflow) => ({
   workFlowData: workflow,
 }));
 
-console.log(expandedSections,"llllllllllllllllllllll9999t")
-
-
   return (
     // <ScrollView
     //   showsVerticalScrollIndicator={true}
@@ -1726,6 +1723,9 @@ console.log(expandedSections,"llllllllllllllllllllll9999t")
         keyExtractor={(item, index) => item + index}
         renderItem={({ item: it, index }) => {
           console.log(it, "mainData999999");
+          
+          const steps = it?.Workflows_steps || [];
+        
           return (
             <View
               style={{
@@ -1735,22 +1735,22 @@ console.log(expandedSections,"llllllllllllllllllllll9999t")
                 paddingHorizontal: 5,
               }}
             >
-              {it?.Workflows_steps?.sort((a, b) => a.line_number - b.line_number)
-                .map(item => {
+              {(steps.length > 0 ? steps.sort((a, b) => a.line_number - b.line_number) : [{}])
+                .map((item, idx) => {
                   const hasChildren = item?.children?.length > 0;
+                  console.log(hasChildren,"ftghbyguhbghb9999ttttt")
         
                   return (
                     <View
-                      key={item?.name}
+                      key={item?.name || `empty-step-${idx}`}
                       style={{
                         paddingHorizontal: 5,
                         width: '100%',
-                        borderWidth: item.type === ContentTypes.CREATESERIES ? 3 : 0,
-                        borderColor: item.type === ContentTypes.CREATESERIES ? '#d9d9d9' : undefined,
+                        borderWidth: item?.type === ContentTypes.CREATESERIES ? 3 : 0,
+                        borderColor: item?.type === ContentTypes.CREATESERIES ? '#d9d9d9' : undefined,
                         borderRadius: 10,
                       }}
                     >
-                      {/* Parent Workflow Step */}
                       <TouchableOpacity
                         onPress={hasChildren ? () => toggleStep(it?.work_order_workflow_id, hasChildren) : null}
                         disabled={!hasChildren}
@@ -1810,7 +1810,7 @@ console.log(expandedSections,"llllllllllllllllllllll9999t")
                           ))}
                         </View>
                       )}
-
+        
                       <View style={WorkFlowStyles.labelGap} />
                     </View>
                   );
@@ -1818,7 +1818,7 @@ console.log(expandedSections,"llllllllllllllllllllll9999t")
             </View>
           );
         }}
-
+        
         renderSectionHeader={({ section:it ,index}) =>{
           return initialLoading ?
           (

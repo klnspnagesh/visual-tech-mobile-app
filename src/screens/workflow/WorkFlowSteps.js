@@ -146,6 +146,7 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
 
+
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -240,6 +241,9 @@ const WorkFlowSteps = ({
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
+
+  console.log(addedEquipment,"rdtyughctfyghvctfyghvcdtfyghv9999ttttt")
+  console.log(it,"rdtyughctfyghvctfyghvcdtfyghv9999ttttt")
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
