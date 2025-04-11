@@ -261,7 +261,7 @@ const ChildrenSerisSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected})) {
+      if (checkStepRules({item: item, isConnected: isConnected,autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,})) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -471,7 +471,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -525,7 +525,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -884,7 +884,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {

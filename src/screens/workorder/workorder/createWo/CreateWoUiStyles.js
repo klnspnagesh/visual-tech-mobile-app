@@ -667,7 +667,7 @@ const CreateWoUiStyles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: 326,
+    width: '100%',
     borderWidth: 1,
     borderColor: validationErrors ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,

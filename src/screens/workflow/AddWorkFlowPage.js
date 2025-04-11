@@ -83,7 +83,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Environment from '../../config/Environment';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows} = useTabData();
+  const {workflows, setworkflows, setExpandedSteps} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -400,6 +400,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
         () => {
+          let initialExpandedSteps = {};
+          updatedWorkflows?.forEach(workflow => {
+            workflow?.Workflows_steps?.forEach(step => {
+              if (step?.children?.length > 0) {
+                initialExpandedSteps[step.work_order_workflow_id] = true;
+              }
+            });
+          });
+          setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
       );
@@ -412,6 +421,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
+        let initialExpandedSteps = {};
+        updatedWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.work_order_workflow_id] = true;
+            }
+          });
+        });
+        setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
     }
