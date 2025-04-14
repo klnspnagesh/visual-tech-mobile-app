@@ -48,7 +48,10 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import {compressImagefun} from '../../../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
 import {
   DocumentPickerTabs,
   Varaitions,
@@ -56,6 +59,7 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -508,10 +512,10 @@ const CreateContactModal = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -546,10 +550,11 @@ const CreateContactModal = ({
         supportedOrientations={['portrait', 'landscape']}
         propagateSwipe={true}
         visible={handleModal}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? -55 : 0}
-          style={styles.modalfirst}>
+        <KeyboardAwareScrollView
+          extraScrollHeight={orientation === Varaitions.LANDSCAPE ? 0 : 100} // Adjust scroll height
+          enableOnAndroid={true}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
@@ -643,7 +648,10 @@ const CreateContactModal = ({
                       )}>
                       <View style={CreateWoUiStyles.textinputIcon}>
                         <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
                           multiline={true}
                           placeholder={Strings.MEDIA_FIRST_NAME}
                           onChangeText={handleFirstName}
@@ -673,7 +681,10 @@ const CreateContactModal = ({
                       )}>
                       <View style={CreateWoUiStyles.textinputIcon}>
                         <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
                           multiline={true}
                           placeholder={Strings.MEDIA_LAST_NAME}
                           onChangeText={handleLastName}
@@ -706,7 +717,10 @@ const CreateContactModal = ({
                           {`+${countryCode}`} -
                         </Text>
                         <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
                           multiline={true}
                           placeholder={Strings.MEDIA_PHONE_NUMBER}
                           onChangeText={handlePhNum}
@@ -737,7 +751,10 @@ const CreateContactModal = ({
                       )}>
                       <View style={CreateWoUiStyles.textinputIcon}>
                         <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
                           multiline={true}
                           placeholder={Strings.MEDIA_EMAIL}
                           onChangeText={handleEmail}
@@ -759,7 +776,10 @@ const CreateContactModal = ({
                       )}>
                       <View style={CreateWoUiStyles.textinputIcon}>
                         <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
+                          style={[
+                            CreateWoUiStyles.custEquipNbrInput(fontSize),
+                            {paddingTop: 8},
+                          ]}
                           multiline={true}
                           placeholder={Strings.MEDIA_DESCRIPTION}
                           onChangeText={handledescription}
@@ -809,7 +829,7 @@ const CreateContactModal = ({
               </View>
             </TouchableWithoutFeedback>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
         <AttachPickerContactModal
           handleAttachPickerModal={() =>
             setSelectedDocPickerModalVisible(false)

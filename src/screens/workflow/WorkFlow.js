@@ -118,6 +118,8 @@ const WorkFlow = ({
     setworkflows,
     getFlagForTabRender,
     resetFlagForTabRender,
+    expandedSteps,
+    setExpandedSteps,
   } = useTabData();
 
   const {
@@ -275,14 +277,17 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-  const [expandedSteps, setExpandedSteps] = React.useState({});
-
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
-      setExpandedSteps(prevState => ({
-        ...prevState,
-        [work_order_workflow_id]: !prevState[work_order_workflow_id],
-      }));
+      const newSteps = {
+        ...expandedSteps,
+        [work_order_workflow_id]: !expandedSteps[work_order_workflow_id],
+      };
+      setExpandedSteps(newSteps);
+      // setExpandedSteps(prevState => ({
+      //   ...prevState,
+      //   [work_order_workflow_id]: !prevState[work_order_workflow_id],
+      // }));
     }
   };
 
@@ -636,6 +641,7 @@ const WorkFlow = ({
         setworkflows([]);
         setWWflowsMain([]);
       }
+
       const initialExpandedSteps = {};
       response[0]?.forEach(workflow => {
         workflow?.Workflows_steps?.forEach(step => {
@@ -644,6 +650,7 @@ const WorkFlow = ({
           }
         });
       });
+      console.log(initialExpandedSteps, 'aldkfjlksdj');
       setExpandedSteps(initialExpandedSteps);
       setLoading(false);
       setInitialLoading(false);
@@ -683,6 +690,7 @@ const WorkFlow = ({
     const parsedTabFlag = await getFlagForTabRender();
     const {fetchFlag, workOrderData} = getFlagForSocketRender();
     if (fetchFlag && Array.isArray(workOrderData)) {
+      console.log(workOrderData[0], 'alkjfdoiejwmdnsv');
       if (workOrderData.length > 0) {
         // New condition to handle the case where workOrderData contains nested arrays
         if (
@@ -1032,6 +1040,7 @@ const WorkFlow = ({
     const create_equipment = await getUserFromStorageAsync('create_equipment');
     setCreateEqpenable(create_equipment);
   };
+
   useFocusEffect(
     useCallback(() => {
       getEnabledvalues();
@@ -1935,6 +1944,7 @@ const WorkFlow = ({
                                       }
                                     />
                                   </TouchableOpacity>
+
                                   {/* Children Series Steps (Expanded/Collapsed) */}
                                   {hasChildren &&
                                     expandedSteps[

@@ -92,6 +92,7 @@ import CONTACT_USER from '../../assets/Images/ChatUser.png';
 import CALL_USER from '../../assets/Images/Callimg.png';
 import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -102,6 +103,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
+
+  let orientation = HandleModeChange();
 
   const uuid = useUuid();
 
@@ -897,7 +900,11 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}></View>
               <View style={WoDetailsStyles.detailsMainView}>
-                <View style={{flex: 1, alignItems: 'flex-start'}}>
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'flex-start',
+                  }}>
                   {WoData?.WorkOrderDetails?.Customer?.name && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <View
@@ -913,10 +920,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </Text>
                       </View>
                     </View>
-                  )}
-                  {console.log(
-                    WoData?.WorkOrderDetails?.Customer,
-                    'gshgfaghcgsca',
                   )}
                   {WoData?.WorkOrderDetails?.Customer?.email && (
                     <View style={WoDetailsStyles.servicedateView}>
@@ -1007,19 +1010,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </View>
                     </ScrollView>
                   )}
-                  {WoData?.WorkOrderDetails?.reason?.length > 0 && (
-                    <View style={WoDetailsStyles.descriptionView}>
-                      <Text style={WoDetailsStyles.descView(fontSize)}>
-                        Reason :
-                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                          {' '}
-                          {WoData?.WorkOrderDetails?.reason}
+
+                    {WoData?.WorkOrderDetails?.reason?.length > 0 && (
+                      <View style={WoDetailsStyles.descriptionView}>
+                        <Text style={WoDetailsStyles.descView(fontSize)}>
+                          Reason :
+                          <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                            {' '}
+                            {WoData?.WorkOrderDetails?.reason}
+                          </Text>
                         </Text>
-                      </Text>
-                    </View>
-                  )}
+                      </View>
+                    )}
+
                   {WoData?.WorkOrderDetails?.description?.length > 0 && (
-                    <View style={WoDetailsStyles.descriptionView}>
+                    <View
+                      style={WoDetailsStyles.descriptionViewText(orientation)}>
                       <Text style={WoDetailsStyles.descView(fontSize)}>
                         Description :
                         <Text style={WoDetailsStyles.descTxt(fontSize)}>
@@ -1030,7 +1036,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   )}
                 </View>
-                <View style={{flex: 1, alignItems: 'flex-end'}}>
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'flex-end',
+                  }}>
                   {woDetails?.work_order_type && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -1313,6 +1323,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             id: id,
                             isCameraIconNotRequiard: true,
                             route: newRoute,
+                            pageName: 'equipmentList',
                           },
                           navigation: navigation,
                         });

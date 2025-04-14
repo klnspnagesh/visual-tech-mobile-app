@@ -464,8 +464,7 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    marginTop: 5,
-    paddingHorizontal: 10,
+    padding: 8,
   },
   cancelTxt: {
     fontSize: 14,

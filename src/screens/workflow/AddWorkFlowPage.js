@@ -85,7 +85,7 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows} = useTabData();
+  const {workflows, setworkflows, setExpandedSteps} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -402,6 +402,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
         () => {
+          let initialExpandedSteps = {};
+          updatedWorkflows?.forEach(workflow => {
+            workflow?.Workflows_steps?.forEach(step => {
+              if (step?.children?.length > 0) {
+                initialExpandedSteps[step.work_order_workflow_id] = true;
+              }
+            });
+          });
+          setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
       );
@@ -414,6 +423,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
+        let initialExpandedSteps = {};
+        updatedWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.work_order_workflow_id] = true;
+            }
+          });
+        });
+        setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
     }
@@ -450,7 +468,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           device_id: 12,
           action: 'post',
           uuid: await generateUuid(),
-          reference_type: 100,
+          reference_type: notesTagsTypes.work_order_work_flow,
           data: {
             workorder_id: wono,
             workflows: [],
@@ -512,6 +530,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
+
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -521,6 +540,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
+                        const initialExpandedSteps = {};
+                        updatedWorkflows?.forEach(workflow => {
+                          workflow?.Workflows_steps?.forEach(step => {
+                            if (step?.children?.length > 0) {
+                              initialExpandedSteps[
+                                step.work_order_workflow_id
+                              ] = true;
+                            }
+                          });
+                        });
+
+                        setExpandedSteps(initialExpandedSteps);
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
@@ -600,7 +631,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             device_id: 12,
             action: 'post',
             uuid: await generateUuid(),
-            reference_type: 100,
+            reference_type: notesTagsTypes.work_order_work_flow,
             data: {
               workorder_id: wono,
               workflows: [],
@@ -671,7 +702,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             reject(err);
           }
         }
-
         setSpinnerSave(false);
         navigation.goBack();
         resolve('All operations completed successfully.');
@@ -1186,19 +1216,19 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{width: 20}}>
-                <TouchableOpacity
-                  onPress={handleButtonClick}
-                  hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
+              <View style={{width: 25, marginRight: 3}}>
+                <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    size={increaseIconSize(IconSizes.ICONFIGMA, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
               </View>
             ) : (
-              <WorkflowSaveLoader />
+              <View style={{width: 30}}>
+                <WorkflowSaveLoader />
+              </View>
             )}
           </View>
           <View

@@ -514,7 +514,7 @@ const AddEditNoteNewModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={NoteModalVisible}>
-      <TouchableOpacity
+      <View
         onPress={handleCancelButton}
         style={styles.modalfirst}
         disabled={noteLoading}>
@@ -695,7 +695,7 @@ const AddEditNoteNewModal = ({
             </View>
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
-      </TouchableOpacity>
+      </View>
 
       <NoteCannotBeSavedModal
         props={() => setNoteCannotBeSavedModal(false)}
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '50%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '80%' : '40%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,

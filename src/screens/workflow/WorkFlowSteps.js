@@ -13,6 +13,7 @@ import {
   Platform,
   Button,
   Keyboard,
+  useColorScheme,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -86,7 +87,10 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import {compressImagefun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -113,7 +117,6 @@ import REDADDPENCIL from '../../assets/Images/red-add-pencil.png';
 import REDEDITPENCIL from '../../assets/Images/EditIcon.png';
 import {checkWorkOrderAttachmentExists} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import YearModalPicker from './YearModalPicker';
 
 let debounceTimer;
 
@@ -146,7 +149,6 @@ const WorkFlowSteps = ({
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
 
-  const [yearModalvisible, setYearModalvisible] = React.useState(false);
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -280,7 +282,10 @@ const WorkFlowSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item});
+      const dataFlag = checkStepRules({
+        item: item,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -381,10 +386,10 @@ const WorkFlowSteps = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -395,7 +400,9 @@ const WorkFlowSteps = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {}
+      } catch (error) {
+        console.log(error, 'adsjfksdjflksdjf');
+      }
     }
   };
 
@@ -1064,7 +1071,7 @@ const WorkFlowSteps = ({
       flag: true,
       replaceWorkflowStep: replaceWorkflowStep,
       it: it,
-      autoCheck: true,
+      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
       areAllCompeted,
     });
 
@@ -1122,7 +1129,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -1159,38 +1166,51 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
-
+  const formatPhoneNumber = phone => {
+    const cleaned = ('' + phone).replace(/\D/g, '');
+    return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+  };
   const handleTextChange = (inpttext, newitem, inputType) => {
-    newitem.content_note = inpttext;
-    setText(inpttext);
+    let input = inpttext;
     setGenericFieldError({
       phoneNumber: '',
       email: '',
     });
+    if (newitem?.numeric_unit === 'Phone number input') {
+      const cleaned = inpttext.replace(/\D/g, '');
 
-    if (inputType === 'Enter Email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
-        setError('Please enter a valid email address');
+      if (cleaned.length <= 3) {
+        input = cleaned;
+      } else if (cleaned.length <= 6) {
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        setError('');
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
+          6,
+          cleaned.length,
+        )}`;
       }
     }
-    if (inputType === 'Enter Phone') {
-      const phoneRegex =
-        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    newitem.content_note = input;
+    setText(input);
+    // if (inputType === 'Enter Email') {
+    //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-      if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
-        setError('Please enter a valid phone number');
-      } else {
-        setError('');
-      }
-    }
-  };
-  const formatPhoneNumber = phone => {
-    const cleaned = ('' + phone).replace(/\D/g, '');
-    return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+    //   if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
+    //     setError('Please enter a valid email address');
+    //   } else {
+    //     setError('');
+    //   }
+    // }
+    // if (inputType === 'Enter Phone') {
+    //   const phoneRegex =
+    //     /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+
+    //   if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
+    //     setError('Please enter a valid phone number');
+    //   } else {
+    //     setError('');
+    //   }
+    // }
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
@@ -1215,7 +1235,6 @@ const WorkFlowSteps = ({
           phoneNumber: '',
         }));
         errors = false;
-        input = formatPhoneNumber(input);
       }
     }
     if (
@@ -1266,65 +1285,56 @@ const WorkFlowSteps = ({
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO) => {
     try {
-      if (inputFrom === 'dropdown') {
+      const isDropdown = inputFrom === 'dropdown';
+      const contentNote = isDropdown ? '' : addInput;
+      const choiceResult = isDropdown ? addInput : '';
+
+      if (isDropdown) {
         inputitem.choice_result = addInput;
       }
-      await new Promise(async (resolve, reject) => {
-        await UpdateWorkorderstep({
-          workorder_step_id: inputitem.workorder_step_id,
-          workorder_id: sono,
-          workorder_workflow_id: inputitem.work_order_workflow_id,
-          content_note: inputFrom === 'dropdown' ? '' : addInput,
-          choice_result: inputFrom === 'dropdown' ? addInput : '',
-          uuid_id: uuidNO,
-        });
-        db.transaction(tx => {
-          tx.executeSql(
-            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
-            [addInput, addInput, inputitem.workorder_step_id],
-            (_tx, res2) => {
-              tx.executeSql(
-                'SELECT * from work_order_workflow_step',
-                [],
-                (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
-                  resolve();
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            },
-            error => {
-              reject(error);
-            },
-          );
-        });
-        const NonReq = NonRequiredStepRules(item);
 
-        if (NonReq) {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(item?.workorder_step_id, false, uuidNo);
-          item.step_complete = 1;
-          setSoftRelaodCheck(!softRelaodCheck);
-        } else {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(item?.workorder_step_id, true, uuidNo);
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
+      // 🔄 Run database update in the background
+      (async () => {
+        try {
+          await UpdateWorkorderstep({
+            workorder_step_id: inputitem.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: inputitem.work_order_workflow_id,
+            content_note: contentNote,
+            choice_result: choiceResult,
+            uuid_id: uuidNO,
+          });
+
+          // Only update changed fields
+          db.transaction(tx => {
+            tx.executeSql(
+              'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
+              [contentNote, choiceResult, inputitem.workorder_step_id],
+              null,
+              (_, error) => console.log('SQL update error:', error),
+            );
+          });
+        } catch (bgError) {
+          console.log('Background update failed:', bgError);
         }
+      })();
 
-        let hasTriggered = false;
+      // ✅ Step validation logic
+      const uuidNo = await generateUuidGlobal();
+      const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
 
-        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
+      await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
+      item.step_complete = stepComplete;
 
-        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          const result = areAllCompeted(it);
-          updateSoftCheck(result);
-          hasTriggered = true;
-        }
-      });
-    } catch (error) {}
+      setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
+
+      // ✅ Trigger soft check only if needed
+      const trimmedContent = inputitem?.content_note?.trim() ?? '';
+      const result = areAllCompeted(it); // Optionally throttle this call
+      updateSoftCheck(result);
+    } catch (error) {
+      console.log('addinputFunction error:', error);
+    }
   };
 
   const handleRadioButtonPress = async (choiceId, uuidNo) => {
@@ -1458,7 +1468,7 @@ const WorkFlowSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -2751,12 +2761,7 @@ const WorkFlowSteps = ({
                           marginTop: 3,
                         }}>
                         <TouchableOpacity
-                          onPress={() =>
-                            // item?.numeric_unit === 'Year'
-                            //   ? setYearModalvisible(true)
-                            //   :
-                            setStartDateModalIsVisible(true)
-                          }>
+                          onPress={() => setStartDateModalIsVisible(true)}>
                           <View
                             style={{
                               height: 37,
@@ -3894,7 +3899,7 @@ const WorkFlowSteps = ({
                           keyboardType={
                             item?.numeric_type === 'Time'
                               ? 'default'
-                              : 'numeric'
+                              : 'number-pad'
                           }
                           // onBlur={() =>
                           //   debouncedAddInputFunction(item, text, '')
@@ -3909,8 +3914,9 @@ const WorkFlowSteps = ({
                           WorkFlowStyles.txtInptStyle3(
                             item?.numeric_type === 'Text Field',
                           ),
-                          {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                          {paddingHorizontal: 10}, // Ensure width is constrained
                         ]}
+                        disableFullscreenUI={true}
                         editable={true}
                         onChangeText={Inpttext => {
                           handleTextChange(
@@ -3933,14 +3939,14 @@ const WorkFlowSteps = ({
                           (item?.numeric_unit === 'Text Input' ||
                             item?.numeric_unit === 'Email input')
                             ? 'default'
-                            : 'numeric'
+                            : 'number-pad'
                         }
                         placeholder={
                           item?.numeric_type === 'General Fields'
                             ? item?.numeric_unit === 'Email input'
-                              ? 'Enter valid mail'
+                              ? 'Enter mail'
                               : item?.numeric_unit === 'Phone number input'
-                              ? 'Enter valid phone number'
+                              ? 'Enter phone number'
                               : 'Enter value'
                             : 'Enter value'
                         }
@@ -6266,12 +6272,6 @@ const WorkFlowSteps = ({
           setStartDateModalIsVisible(false);
         }}
       />
-
-      <YearModalPicker
-        visibleModal={yearModalvisible}
-        setVisibleModal={() => setYearModalvisible(false)}
-        setChooseYear={setChooseYear}
-      />
       <DateTimePickerModal
         isVisible={endDateModalIsVisible}
         mode={'date'}
@@ -6291,7 +6291,9 @@ const WorkFlowSteps = ({
         display="clock"
         // themeVariant="light"
         onCancel={() => {
-          removeLocalDateAndTimeKey('selectedEndTime');
+          // removeLocalDateAndTimeKey('selectedEndTime');
+          item.content_note = '';
+          addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
       />

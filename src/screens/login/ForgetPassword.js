@@ -143,7 +143,7 @@ const ForgetPassword = ({navigation}) => {
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
                   style={LoginStyles.customTIResetstyle(fontSize)}
-                  placeholder={'Enter Username or Email or Phone number'}
+                  placeholder={'Username/Email/Phone number'}
                   value={userEmail}
                   inputStyle={LoginStyles.inputStyle(fontSize)}
                   onChangeText={text => handleFieldChange(text, 'email')}

@@ -12,6 +12,8 @@ import {
   JustifyContentProps,
 } from './Values';
 import EquipmentInfoStyles from '../screens/equipment/info/EquipmentInfoStyles';
+import {HandleModeChange} from './OrientationChange';
+import {Varaitions, WINDOWWIDTH} from './constants';
 
 const BrowseDropdown = ({
   browseData,
@@ -22,6 +24,8 @@ const BrowseDropdown = ({
   const {fontSize} = useFontSize();
   const [dropdownData, setDropdownData] = useState([]);
   const [selectedValue, setSelectedValue] = useState(null);
+
+  const orientation = HandleModeChange();
 
   const fetchData = async () => {
     try {
@@ -62,7 +66,9 @@ const BrowseDropdown = ({
 
   const renderItemDrop = (item, index, isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View
+        key={index}
+        style={EquipmentInfoStyles.browsedropdownItem(orientation)}>
         <Text
           style={
             isSelected
@@ -78,6 +84,15 @@ const BrowseDropdown = ({
   return (
     <View style={styles.container}>
       <Dropdown
+        containerStyle={{
+          // flex: 1,
+
+          width:
+            orientation === Varaitions.LANDSCAPE
+              ? '50%'
+              : (WINDOWWIDTH * 63) / 100,
+          // alignSelf: 'center',
+        }}
         style={styles.dropdown(validationError)}
         placeholderStyle={styles.placeholderStyle(fontSize)}
         selectedTextStyle={styles.selectedTextStyle(fontSize)}

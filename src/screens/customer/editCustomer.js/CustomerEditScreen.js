@@ -47,6 +47,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
+  const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
   const [addtionalFields, setAdditionalFields] = React.useState([]);
   const [customerData, setCustomerData] = React.useState({});
   const [editCustName, setEditCustName] = React.useState('');
@@ -102,6 +103,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
           {item?.packcolumn}
+          {':'}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
@@ -520,7 +522,8 @@ const CustomerEditScreen = ({route, navigation}) => {
               );
             })}
 
-          <TouchableOpacity>
+          <TouchableOpacity
+          onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../../assets/Images/Left_Icon.png')}
@@ -534,11 +537,14 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
+          {
+            addfieldsViewExpand === true &&
           <FlatList
             data={custAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
             keyExtractor={item => item?.field_id}
             renderItem={renderItemFun}
           />
+          }
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>

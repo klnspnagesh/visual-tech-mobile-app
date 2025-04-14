@@ -50,8 +50,8 @@ const TechnicianModal = ({...props}) => {
         onPress={props.props}>
         <View style={{width: '100%'}}>
           <TouchableWithoutFeedback style={{width: '100%'}}>
-            <View style={CustomerModalStyles.viewAlign1(orientation)}>
-              <View style={CustomerModalStyles.viewAlign2(orientation)}>
+            <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
+              <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
                   <View
                     style={[
@@ -71,12 +71,7 @@ const TechnicianModal = ({...props}) => {
 
                   <View
                     style={{
-                      paddingRight:
-                        orientation === Varaitions.LANDSCAPE ? 0 : 10,
-                      right:
-                        isTablet && orientation === Varaitions.LANDSCAPE
-                          ? 25
-                          : 0,
+
                     }}>
                     <TouchableOpacity onPress={props.props}>
                       <Image

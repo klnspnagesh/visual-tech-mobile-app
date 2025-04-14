@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
     height: 150,
-    width: WINDOWWIDTH,
+    width: '100%',
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,

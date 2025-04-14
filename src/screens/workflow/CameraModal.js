@@ -2,7 +2,9 @@ import React, {useState, useRef} from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   Camera,
+  useCameraDevice,
   useCameraDevices,
+  useCameraFormat,
   useCameraPermission,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -23,6 +25,9 @@ import {
 } from '../../utils/Values';
 import {Orientation} from 'react-native-video';
 
+export const DEFAULT_PHOTO_HEIGHT = 960;
+export const DEFAULT_PHOTO_WIDTH = 1280;
+
 const CameraModal = ({
   handleCameraModal,
   handleCameraCloseModal,
@@ -35,9 +40,45 @@ const CameraModal = ({
   const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
-  const devices = useCameraDevices();
+  // const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const device = cameraFlip ? devices[0] : devices[1];
+  const device = cameraFlip
+    ? useCameraDevice('back')
+    : useCameraDevice('front');
+  //Photo
+
+  let devices = useCameraDevice();
+
+  // if (bestDevice) {
+  //   devices = bestDevice;
+  // }
+
+  const deviceFormat = devices?.formats[0];
+
+  // const supportsFlash = devices?.hasFlash ?? false;
+
+  const height = deviceFormat?.photoHeight ?? 0;
+  const width = deviceFormat?.photoWidth ?? 0;
+
+  // const maxFps = deviceFormat?.maxFps ?? 1;
+  // const supports60Fps = maxFps >= 60;
+  // const targetFps = supports60Fps ? 60 : 30;
+  // const fps = Math.min(maxFps, targetFps);
+
+  const screenAspectRatio = width / height;
+
+  const format = useCameraFormat(device, [
+    {fps: 60},
+    {autoFocusSystem: 'phase-detection'},
+    {photoAspectRatio: screenAspectRatio},
+    {
+      photoResolution: 'max',
+    },
+    {videoAspectRatio: screenAspectRatio},
+    {
+      videoResolution: 'max',
+    },
+  ]);
 
   const capturePhoto = async () => {
     if (cameraRef.current) {
@@ -45,13 +86,14 @@ const CameraModal = ({
         setLoading(true);
 
         const photo = await cameraRef.current.takePhoto({
+          qualityPrioritization: 'quality',
           flash: 'off',
           enableShutterSound: false,
-          quality: 0.5,
         });
-
         await takePicture(photo);
+        console.log('cameraRef.current.takePhoto', photo);
       } catch (error) {
+        console.log('cameraRef.current.takePhoto', error);
       } finally {
         setLoading(false);
       }
@@ -74,9 +116,11 @@ const CameraModal = ({
             style={styles.preview}
             device={device}
             isActive={true}
+            format={format}
             photo={true}
-            Orientation={'landscape-left'}
-            outputOrientation="preview"
+            enableZoomGesture
+            enableHighQualityPhotos={true}
+            photoQualityBalance="quality"
           />
           <View style={styles.flipIconView}>
             <Icon

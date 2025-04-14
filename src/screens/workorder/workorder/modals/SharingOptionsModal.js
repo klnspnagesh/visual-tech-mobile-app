@@ -192,6 +192,7 @@ const styles = StyleSheet.create({
     width: '95%',
     alignSelf: 'center',
     justifyContent: 'space-between',
+    marginTop: 5,
   },
   btnView: {
     flexDirection: 'row',

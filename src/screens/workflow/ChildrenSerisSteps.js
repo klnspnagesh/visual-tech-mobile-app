@@ -88,7 +88,10 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 
-import {compressImagefun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -142,10 +145,10 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
-  const [genericFieldError,setGenericFieldError] = React.useState({
-      phoneNumber : '',
-      email : '',
-    })
+  const [genericFieldError, setGenericFieldError] = React.useState({
+    phoneNumber: '',
+    email: '',
+  });
 
   const isConnected = useIsConnected();
 
@@ -264,7 +267,13 @@ const ChildrenSerisSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected})) {
+      if (
+        checkStepRules({
+          item: item,
+          isConnected: isConnected,
+          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        })
+      ) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -349,10 +358,10 @@ const ChildrenSerisSteps = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -474,7 +483,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -528,7 +537,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -565,8 +574,8 @@ const ChildrenSerisSteps = ({
     newitem.content_note = inpttext;
     setText(inpttext);
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
 
     if (inputType === 'Enter Email') {
@@ -593,10 +602,13 @@ const ChildrenSerisSteps = ({
   const debouncedAddInputFunction = async (item, text, extra) => {
     let errors = false;
     let input = text;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
- 
+
       if (input.trim() !== '' && !phoneRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -612,9 +624,12 @@ const ChildrenSerisSteps = ({
         input = formatPhoneNumber(input);
       }
     }
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
+
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -629,7 +644,7 @@ const ChildrenSerisSteps = ({
         errors = false;
       }
     }
-    if(errors === false){
+    if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
     }
@@ -722,24 +737,24 @@ const ChildrenSerisSteps = ({
           );
         });
         const uuidNo = await generateUuidGlobal();
-        if (item?.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          } else {
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          }
-        } else if (!addInput) {
+        // if (item?.step_complete === 0) {
+        if (NonRequiredStepRules(item)) {
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        } else {
           updateStepComplete(item?.workorder_step_id, true, uuidNo);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
           await backwardworkflowfun(item);
         }
+        // } else if (!addInput) {
+        //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
+        //   item.step_complete = 0;
+        //   setSoftRelaodCheck(!softRelaodCheck);
+        //   await backwardworkflowfun(item);
+        // }
       });
     } catch (error) {}
   };
@@ -887,7 +902,7 @@ const ChildrenSerisSteps = ({
         flag: true,
         replaceWorkflowStep: replaceWorkflowStep,
         it: it,
-        autoCheck: true,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
         isConnected: isConnected,
       })
     ) {
@@ -2898,8 +2913,10 @@ const ChildrenSerisSteps = ({
                         ChildrenworkflowStyles.txtInptStyle3(
                           item?.numeric_type === 'Text Field',
                         ),
-                        {width: '100%', paddingHorizontal: 10}, // Ensure width is constrained
+                        // {width: '100%', paddingHorizontal: 10},
+                        // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
                       ]}
+                      disableFullscreenUI={true}
                       editable={true}
                       onChangeText={Inpttext => {
                         handleTextChange(
@@ -2918,9 +2935,9 @@ const ChildrenSerisSteps = ({
                       placeholder={
                         item?.numeric_type === 'General Fields'
                           ? item?.numeric_unit === 'Email input'
-                            ? 'Enter valid mail'
+                            ? 'Enter mail'
                             : item?.numeric_unit === 'Phone number input'
-                            ? 'Enter valid phone number'
+                            ? 'Enter phone number'
                             : 'Enter value'
                           : 'Enter value'
                       }
@@ -2929,7 +2946,7 @@ const ChildrenSerisSteps = ({
                         (item?.numeric_unit === 'Text Input' ||
                           item?.numeric_unit === 'Email input')
                           ? 'default'
-                          : 'numeric'
+                          : 'number-pad'
                       }
                       placeholderTextColor="#CCCCCC"
                       onBlur={() => debouncedAddInputFunction(item, text, '')}

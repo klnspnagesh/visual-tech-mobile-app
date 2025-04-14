@@ -188,8 +188,8 @@ const Header = ({
               <Image
                 source={require('../../assets/Images/Addimg.png')}
                 style={{
-                  height: increaseIconSize(IconSizes.SIZE17, iconSize),
-                  width: increaseIconSize(IconSizes.SIZE17, iconSize),
+                  height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+                  width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
                   marginRight: 4,
                 }}
               />

@@ -1030,7 +1030,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
   const renderItemPartNum = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item.work_order_type_code}</Text>
       </View>
     );
@@ -1050,7 +1050,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const renderStatusType = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item.status}</Text>
       </View>
     );
@@ -1058,7 +1058,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const renderCallType = (item, index, _isSelected) => {
     return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
         <Text style={{color: 'black'}}>{item?.call_type_code}</Text>
       </View>
     );
@@ -1319,7 +1319,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Select_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={String(customername)}
                                   onContentSizeChange={e => {
                                     if (customername?.length > 0) {
@@ -1383,7 +1383,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Name_Placeholder
                                 }
-                                placeholderTextColor={Colors.black}
+                                placeholderTextColor={Colors.Placeholder}
                                 value={workOrderData?.name}
                                 maxLength={500}
                                 onChangeText={text => {
@@ -1450,7 +1450,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Address_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   editable={false}
                                   multiline={true}
                                   value={String(workOrderData.address)}
@@ -1514,7 +1514,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.customer_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={
                                     workOrderData.scheduled
                                       ? convertToDateFormat(
@@ -1804,6 +1804,57 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           />
                         </View>
 
+                        {/* {reason view} */}
+
+                        <View
+                          style={CreateWoUiStyles.custEquipNbrView}
+                          onLayout={event => {
+                            fieldRefs.current[workorderErrorModal.REASON] =
+                              event.nativeEvent.layout;
+                          }}>
+                          <View style={{flexDirection: 'row'}}>
+                            <Text
+                              style={CreateWoUiStyles.headingText(fontSize)}>
+                              {createworkorderUI_keys.Reason}
+                            </Text>
+                            <View style={CreateWoUiStyles.MarginProp}>
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
+                            </View>
+                          </View>
+
+                          <View
+                            style={CreateWoUiStyles.custReasonView(
+                              validationErrors.reason_Err,
+                              orientation,
+                            )}>
+                            <View style={CreateWoUiStyles.textinputIcon}>
+                              <TextInput
+                                multiline={true}
+                                maxLength={20}
+                                style={[
+                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                  {paddingTop: 8},
+                                ]}
+                                placeholder={
+                                  createworkorderUI_keys.Reason_Placeholder
+                                }
+                                placeholderTextColor={Colors.Placeholder}
+                                value={String(workOrderData?.reason)}
+                                onChangeText={text => {
+                                  setWorkOrderData(prev => ({
+                                    ...prev,
+                                    reason: text,
+                                  }));
+                                  setvalidationErrors(prevState => ({
+                                    ...prevState,
+                                    reason_Err: false,
+                                  }));
+                                }}
+                              />
+                            </View>
+                          </View>
+                        </View>
+
                         {/* //Description */}
                         <View
                           style={CreateWoUiStyles.custEquipNbrView}
@@ -1838,7 +1889,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Description_Placeholder
                                 }
-                                placeholderTextColor={Colors.black}
+                                placeholderTextColor={Colors.Placeholder}
                                 value={String(workOrderData?.description)}
                                 onChangeText={text => {
                                   setWorkOrderData(prev => ({
@@ -1858,57 +1909,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   } else {
                                     setInputHeights(36);
                                   }
-                                }}
-                              />
-                            </View>
-                          </View>
-                        </View>
-
-                        {/* {reason view} */}
-
-                        <View
-                          style={CreateWoUiStyles.custEquipNbrView}
-                          onLayout={event => {
-                            fieldRefs.current[workorderErrorModal.REASON] =
-                              event.nativeEvent.layout;
-                          }}>
-                          <View style={{flexDirection: 'row'}}>
-                            <Text
-                              style={CreateWoUiStyles.headingText(fontSize)}>
-                              {createworkorderUI_keys.Reason}
-                            </Text>
-                            <View style={CreateWoUiStyles.MarginProp}>
-                              <Text style={CreateWoUiStyles.starfields}>*</Text>
-                            </View>
-                          </View>
-
-                          <View
-                            style={CreateWoUiStyles.custReasonView(
-                              validationErrors.reason_Err,
-                              orientation,
-                            )}>
-                            <View style={CreateWoUiStyles.textinputIcon}>
-                              <TextInput
-                                multiline={true}
-                                maxLength={20}
-                                style={[
-                                  CreateWoUiStyles.custEquipNbrInput(fontSize),
-                                  {paddingTop: 10},
-                                ]}
-                                placeholder={
-                                  createworkorderUI_keys.Reason_Placeholder
-                                }
-                                placeholderTextColor={Colors.black}
-                                value={String(workOrderData?.reason)}
-                                onChangeText={text => {
-                                  setWorkOrderData(prev => ({
-                                    ...prev,
-                                    reason: text,
-                                  }));
-                                  setvalidationErrors(prevState => ({
-                                    ...prevState,
-                                    reason_Err: false,
-                                  }));
                                 }}
                               />
                             </View>
@@ -1955,7 +1955,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={Technicianname}
                                   onContentSizeChange={e => {
                                     if (Technicianname.length > 0) {
@@ -2273,7 +2273,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               CreateWoUiStyles.custEquipNbrInput(
                                                 fontSize,
                                               ),
+                                              {paddingTop: 8},
                                             ]}
+                                            placeholderTextColor={
+                                              Colors.Placeholder
+                                            }
                                             placeholder={getPlaceholder(
                                               item.control_type,
                                             )}

@@ -338,6 +338,15 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: JustifyContentProps.WRAP,
   },
+  descriptionViewText: orientation => ({
+    flex: 1,
+    marginTop: 4,
+    // paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: JustifyContentProps.WRAP,
+    width: WINDOWWIDTH,
+    // backgroundColor: 'red',
+  }),
   descriptiontechview: {
     flex: 1,
     marginTop: 4,
@@ -593,9 +602,8 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   NotesDisplayMainView: {
-     marginTop: 5,
-     paddingHorizontal: 10,
-
+    marginTop: 5,
+    paddingHorizontal: 10,
   },
   NoteSubjectView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -846,7 +854,7 @@ export const WoDetailsStyles = StyleSheet.create({
     borderColor: Colors.TXTINPT,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     // padding: 10,
     // justifyContent: JustifyContentProps.SPACEEVENLY,
   },
@@ -886,7 +894,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   collapseNotes: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 8,

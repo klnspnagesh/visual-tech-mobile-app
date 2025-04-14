@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  Dimensions,
+} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -14,11 +21,11 @@ import {
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Image} from 'react-native';
+
 import {notesTagsTypes, Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import {Dimensions} from 'react-native';
+
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
@@ -35,7 +42,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     React.useState(false);
   const [attachmentPicker, setAttachmentPicker] = React.useState(false);
   const isFocused = useIsFocused();
-  let orientation = HandleModeChange();
+  const orientation = HandleModeChange();
   const {fontSize, iconSize} = useFontSize();
   const handleIconPress = () => {
     SubNavigation({
@@ -52,15 +59,16 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         [route?.custItem],
         async (_, results) => {
           if (results.rows.length > 0) {
-            let customerAllData = [];
+            const customerAllData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
             }
             setcustomerTotalData(customerAllData);
           } else {
+            /* empty */
           }
         },
-        (_, error) => {},
+        (_, _error) => {},
       );
     });
   };
@@ -81,7 +89,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     }
   };
 
-  const handleNewStatusPush = newStatus => {};
+  const handleNewStatusPush = _newStatus => {};
 
   return (
       <View>
@@ -172,7 +180,7 @@ export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '90%' : '70%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),
@@ -182,7 +190,6 @@ const styles = StyleSheet.create({
   },
   nameView: orientation => ({
     flexDirection: 'row',
-    // backgroundColor: 'red',
     marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '20%',
     // justifyContent: 'center',
     // alignItems: 'center',
@@ -255,7 +262,7 @@ const styles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   }),
-  pencilIcon: orientation => ({
+  pencilIcon: _orientation => ({
     height: 40,
     width: 40,
   }),

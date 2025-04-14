@@ -188,8 +188,8 @@ const ColorModal = ({
       transparent={true}
       propagateSwipe={true}
       visible={handleCloseModal}>
-      <TouchableOpacity
-        onPress={handlecolorModal}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.modalBackground}>
         <View style={styles.centeredView(orientation)}>
           <TouchableWithoutFeedback>
@@ -285,7 +285,7 @@ const ColorModal = ({
             </View>
           </TouchableWithoutFeedback>
         </View>
-      </TouchableOpacity>
+      </KeyboardAvoidingView>
       {/* <ColorPickerModal
         handlecolorModal={() => setColorPickerModalVisible(false)}
         handleCloseModal={ColorPickerModalVisible}

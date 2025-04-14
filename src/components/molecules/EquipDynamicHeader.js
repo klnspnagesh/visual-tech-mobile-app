@@ -45,7 +45,10 @@ import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPicke
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
-import {compressImagefun} from '../organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../organisms/CompressFunction';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
@@ -234,7 +237,7 @@ const EquipDynamicHeader = ({
     if (params?.pageName) {
       if (params?.pageName === 'workorder') {
         saveFlagForTabRender(true);
-        // EventRegister.emit('SHOW_EQUIP_DETAILS', true);
+        // EventRegister.emit('SHOW_EQUIP_DETAILS',true);
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
@@ -343,6 +346,7 @@ const EquipDynamicHeader = ({
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
+      console.log(inpObj, 'asdsjfsdjflsdj');
       EventRegister.emit('EventListener for Equipment Library add', inpObj);
 
       const res = await PostAttachMediaAsync(inpObj);
@@ -362,10 +366,10 @@ const EquipDynamicHeader = ({
       try {
         const uri = photo.path;
         const base64Compressed = await compressImagefun(uri);
-
+        const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
-          base64: base64Compressed?.base64,
+          base64: base64Original?.base64_original,
           base64Compressed: base64Compressed?.base64,
           uri: photo.path,
         };
@@ -468,15 +472,54 @@ const EquipDynamicHeader = ({
 
           <View style={styles.cameraIcon}>
             <View>
-              {route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={require('../../assets/Images/EditIcon.png')}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+              {route?.pageName === 'equipmentList' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          equipment_id: 0,
+                          sono: route?.route?.params?.sono,
+                          jobStatus: route?.route?.params?.jobStatus,
+                          custNo: route?.route?.params?.custNo,
+                          customerName: route?.route?.params?.customerName,
+                          interfacenumber:
+                            route?.route?.params?.interfacenumber,
+                          customerDesc: route?.route?.params?.customerDesc,
+                          work_order_workflow_id:
+                            route?.route?.params?.work_order_workflow_id || 0,
+                          workorder_step_id: 0,
+                          type: 'Add',
+                          refreshnewEquipment: refreshnewEquipment,
+                          pageName: route?.route?.params?.pageName,
+                        },
+                      });
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 16,
+                        height: 16,
+                        marginBottom: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <Image
+                      source={require('../../assets/Images/EditIcon.png')}
+                      style={styles.editIconStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )
               )}
             </View>
             <View style={{marginBottom: 5}}>

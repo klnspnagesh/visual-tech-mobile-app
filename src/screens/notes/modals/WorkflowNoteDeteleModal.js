@@ -62,7 +62,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                  {Strings.DELETEDESC}
+                  {Strings.DELETEDESC1}
                 </Text>
                 <View>
                   <Text style={WorkFlowModalStyles.deletetagname}>
@@ -78,7 +78,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
               <View>
                 <View style={WorkFlowModalStyles.buttons}>
                   <CustomButton
-                    btnStyle={WorkFlowModalStyles.customButton2}
+                    btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.DELETION}
                     textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                     onClick={() =>
