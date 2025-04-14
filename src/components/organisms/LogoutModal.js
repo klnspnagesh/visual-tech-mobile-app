@@ -131,10 +131,12 @@ const LogoutModal = ({
                   />
                 </View>
                 <View style={styles.buttonsView}>
-                  <View>
+                  <View
+                    style={{alignItems: 'center', justifyContent: 'center'}}>
                     <TouchableOpacity
                       style={styles.cancelView}
                       onPress={() => {
+                        handlePswdModal();
                         handleCloseLogoutModal();
                       }}>
                       <View style={styles.rowStyle}>
@@ -143,7 +145,7 @@ const LogoutModal = ({
                           name={'close'}
                           size={16}
                           color={Colors.shadow}
-                          style={{marginTop: 3}}
+                          // style={{marginTop: 3}}
                         />
                       </View>
                     </TouchableOpacity>
@@ -165,45 +167,12 @@ const LogoutModal = ({
                           name={'checkmark-circle'}
                           size={16}
                           color={Colors.black}
-                          style={{marginTop: 3}}
+                          // style={{marginTop: 3}}
                         />
                       </View>
                     </TouchableOpacity>
                   </View>
                 </View>
-              </View>
-
-              <View style={styles.logoutView}>
-                <CustomText
-                  txtStyle={styles.SubtitleLogout(fontSize)}
-                  text={Strings.SUBTITLELOGOUT}
-                />
-              </View>
-
-              <View style={styles.ConformCancelMainView}>
-                <TouchableOpacity
-                  onPress={() => {
-                    handlePswdModal();
-                  }}
-                  style={styles.CancelView}>
-                  <Text style={styles.ConformCancelText(fontSize)}>
-                    {Strings.CANCEL}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    logoutFun();
-                    handleShowResetPin();
-                    saveUserInLocalStorageAsync(
-                      true,
-                      Strings.USE_PASSCODE_LOGIN,
-                    );
-                  }}
-                  style={styles.ConformView}>
-                  <Text style={styles.ConformCancelText(fontSize)}>
-                    {Strings.CONFIRM}
-                  </Text>
-                </TouchableOpacity>
               </View>
             </TouchableWithoutFeedback>
           </View>

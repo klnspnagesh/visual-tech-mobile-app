@@ -211,7 +211,7 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-                    // style={styles.textInput}
+                    style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '80%' : '40%',
+    height: orientation === Varaitions.LANDSCAPE ? '90%' : '40%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -405,14 +405,14 @@ const styles = StyleSheet.create({
     // textTransform: alignProps.UPPERCASE,
   }),
   textInput: {
-    margin: 8,
+    // margin: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    paddingBottom: 14, // give bottom space for the character counter
+    // paddingBottom: 14, // give bottom space for the character counter
 
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 14,
-    textAlignVertical: 'top',
+    // textAlignVertical: 'top',
   },
 
   remainingCount: {

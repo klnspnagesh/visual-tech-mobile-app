@@ -85,7 +85,7 @@ import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
-  const {workflows, setworkflows} = useTabData();
+  const {workflows, setworkflows, setExpandedSteps} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   EslintIssues && iconSize;
   const {sono} = route?.params;
@@ -402,6 +402,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       // Online: Call insertData
       insertData(selectedWorkflows, sono, user, Today, updatedWorkflows).then(
         () => {
+          let initialExpandedSteps = {};
+          updatedWorkflows?.forEach(workflow => {
+            workflow?.Workflows_steps?.forEach(step => {
+              if (step?.children?.length > 0) {
+                initialExpandedSteps[step.work_order_workflow_id] = true;
+              }
+            });
+          });
+          setExpandedSteps(initialExpandedSteps);
           setSelectedOptions([]);
         },
       );
@@ -414,6 +423,17 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
+        console.log(updatedWorkflows, 'ldkjflkfghfgdjfoifuwroij');
+        let initialExpandedSteps = {};
+        updatedWorkflows?.forEach(workflow => {
+          workflow?.Workflows_steps?.forEach(step => {
+            if (step?.children?.length > 0) {
+              initialExpandedSteps[step.work_order_workflow_id] = true;
+            }
+          });
+        });
+        console.log(initialExpandedSteps, 'aldkfjlksdj');
+        setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
     }
@@ -512,6 +532,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
+
                 await Promise.all(
                   response?.workflow?.workflowData?.map(async workflowData => {
                     try {
@@ -521,6 +542,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       );
 
                       if (addedWorkflow?.length > 0) {
+                        const initialExpandedSteps = {};
+                        updatedWorkflows?.forEach(workflow => {
+                          workflow?.Workflows_steps?.forEach(step => {
+                            if (step?.children?.length > 0) {
+                              initialExpandedSteps[
+                                step.work_order_workflow_id
+                              ] = true;
+                            }
+                          });
+                        });
+
+                        setExpandedSteps(initialExpandedSteps);
                         updatedWorkflows.push(addedWorkflow[0]);
                       }
                     } catch (err) {}
@@ -671,7 +704,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             reject(err);
           }
         }
-
         setSpinnerSave(false);
         navigation.goBack();
         resolve('All operations completed successfully.');

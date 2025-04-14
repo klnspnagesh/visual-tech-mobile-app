@@ -400,7 +400,9 @@ const WorkFlowSteps = ({
         );
         setcameraModalVisible(false);
         setSelectedDocPickerModalVisible(false);
-      } catch (error) {}
+      } catch (error) {
+        console.log(error, 'adsjfksdjflksdjf');
+      }
     }
   };
 

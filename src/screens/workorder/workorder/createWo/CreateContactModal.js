@@ -551,7 +551,7 @@ const CreateContactModal = ({
         propagateSwipe={true}
         visible={handleModal}>
         <KeyboardAwareScrollView
-          extraScrollHeight={100} // Adjust scroll height
+          extraScrollHeight={orientation === Varaitions.LANDSCAPE ? 0 : 100} // Adjust scroll height
           enableOnAndroid={true}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.modalfirst}>

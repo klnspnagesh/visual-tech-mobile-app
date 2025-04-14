@@ -25,6 +25,9 @@ import {
 } from '../../utils/Values';
 import {Orientation} from 'react-native-video';
 
+export const DEFAULT_PHOTO_HEIGHT = 960;
+export const DEFAULT_PHOTO_WIDTH = 1280;
+
 const CameraModal = ({
   handleCameraModal,
   handleCameraCloseModal,
@@ -42,16 +45,41 @@ const CameraModal = ({
   const device = cameraFlip
     ? useCameraDevice('back')
     : useCameraDevice('front');
+  //Photo
+
+  let devices = useCameraDevice();
+
+  // if (bestDevice) {
+  //   devices = bestDevice;
+  // }
+
+  const deviceFormat = devices?.formats[0];
+
+  // const supportsFlash = devices?.hasFlash ?? false;
+
+  const height = deviceFormat?.photoHeight ?? 0;
+  const width = deviceFormat?.photoWidth ?? 0;
+
+  // const maxFps = deviceFormat?.maxFps ?? 1;
+  // const supports60Fps = maxFps >= 60;
+  // const targetFps = supports60Fps ? 60 : 30;
+  // const fps = Math.min(maxFps, targetFps);
+
+  const screenAspectRatio = width / height;
+
   const format = useCameraFormat(device, [
+    {fps: 60},
+    {autoFocusSystem: 'phase-detection'},
+    {photoAspectRatio: screenAspectRatio},
     {
       photoResolution: 'max',
-      photoHdr: true,
-      autoFocusSystem: 'contrast-detection',
-      iso: 'max',
-      enableDepthData: true,
-      photoAspectRatio: 1,
-    }, // use max resolution possible.
+    },
+    {videoAspectRatio: screenAspectRatio},
+    {
+      videoResolution: 'max',
+    },
   ]);
+
   const capturePhoto = async () => {
     if (cameraRef.current) {
       try {
@@ -62,9 +90,10 @@ const CameraModal = ({
           flash: 'off',
           enableShutterSound: false,
         });
-        console.log(photo, 'alkdjsflksdjflksdjflksdj');
         await takePicture(photo);
+        console.log('cameraRef.current.takePhoto', photo);
       } catch (error) {
+        console.log('cameraRef.current.takePhoto', error);
       } finally {
         setLoading(false);
       }
@@ -87,10 +116,9 @@ const CameraModal = ({
             style={styles.preview}
             device={device}
             isActive={true}
+            format={format}
             photo={true}
-            enableZoomGesture={true}
-            lowLightBoost={true}
-            enableDepthData={true}
+            enableZoomGesture
             enableHighQualityPhotos={true}
             photoQualityBalance="quality"
           />

@@ -474,6 +474,7 @@ const EquipementUI = ({
             </View>
           ) : (
             <TextInput
+              placeholderTextColor={Colors.Placeholder}
               style={styles.addInputStyle(
                 emptyRequiredFields,
                 item?.field_id,
@@ -740,6 +741,7 @@ const EquipementUI = ({
                       style={EquipmentUiStyles.custnameInputView(orientation)}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
+                          placeholderTextColor={Colors.Placeholder}
                           style={EquipmentUiStyles.eqptIdView(fontSize)}
                           editable={false}
                           placeholder={equipementUI_keys.EquipID_Placeholder}
@@ -808,6 +810,7 @@ const EquipementUI = ({
                       )}>
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
+                          placeholderTextColor={Colors.Placeholder}
                           style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                           placeholder={
                             equipementUI_keys.EquipLocation_Placeholder
@@ -891,6 +894,7 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                        placeholderTextColor={Colors.Placeholder}
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         value={model || String(equipModel)}
@@ -927,6 +931,7 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                        placeholderTextColor={Colors.Placeholder}
                         style={[EquipmentUiStyles.eqptIdView(fontSize)]}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         value={serial || String(equipSeqNo)}
@@ -961,6 +966,7 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                        placeholderTextColor={Colors.Placeholder}
                         style={[
                           EquipmentUiStyles.eqptIdView(fontSize),
                           {
@@ -1020,6 +1026,7 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={{...EquipmentUiStyles.textinputIcon}}>
                       <TextInput
+                        placeholderTextColor={Colors.Placeholder}
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Install Date'}
@@ -1072,6 +1079,7 @@ const EquipementUI = ({
                       pointerEvents="none"
                       style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
+                        placeholderTextColor={Colors.Placeholder}
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={'Select Warranty Date'}

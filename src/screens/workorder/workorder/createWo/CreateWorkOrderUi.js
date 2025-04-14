@@ -1321,7 +1321,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Select_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={String(customername)}
                                   onContentSizeChange={e => {
                                     if (customername?.length > 0) {
@@ -1385,7 +1385,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Name_Placeholder
                                 }
-                                placeholderTextColor={Colors.black}
+                                placeholderTextColor={Colors.Placeholder}
                                 value={workOrderData?.name}
                                 maxLength={500}
                                 onChangeText={text => {
@@ -1452,7 +1452,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Address_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   editable={false}
                                   multiline={true}
                                   value={String(workOrderData.address)}
@@ -1516,7 +1516,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.customer_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={
                                     workOrderData.scheduled
                                       ? convertToDateFormat(
@@ -1835,10 +1835,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 maxLength={20}
                                 style={[
                                   CreateWoUiStyles.custEquipNbrInput(fontSize),
+                                  {paddingTop: 8},
                                 ]}
                                 placeholder={
                                   createworkorderUI_keys.Reason_Placeholder
                                 }
+                                placeholderTextColor={Colors.Placeholder}
                                 value={String(workOrderData?.reason)}
                                 onChangeText={text => {
                                   setWorkOrderData(prev => ({
@@ -1889,7 +1891,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 placeholder={
                                   createworkorderUI_keys.Description_Placeholder
                                 }
-                                placeholderTextColor={Colors.black}
+                                placeholderTextColor={Colors.Placeholder}
                                 value={String(workOrderData?.description)}
                                 onChangeText={text => {
                                   setWorkOrderData(prev => ({
@@ -1955,7 +1957,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   placeholder={
                                     createworkorderUI_keys.Technician_Placeholder
                                   }
-                                  placeholderTextColor={Colors.black}
+                                  placeholderTextColor={Colors.Placeholder}
                                   value={Technicianname}
                                   onContentSizeChange={e => {
                                     if (Technicianname.length > 0) {
@@ -2273,7 +2275,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               CreateWoUiStyles.custEquipNbrInput(
                                                 fontSize,
                                               ),
+                                              {paddingTop: 8},
                                             ]}
+                                            placeholderTextColor={
+                                              Colors.Placeholder
+                                            }
                                             placeholder={getPlaceholder(
                                               item.control_type,
                                             )}
