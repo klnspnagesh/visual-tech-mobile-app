@@ -61,7 +61,7 @@ const AttachmentDeleteModal = ({
     specificStepItem &&
       setworkflows(prevWorkflows =>
         prevWorkflows.map(workflow => {
-          if (!workflow?.Workflows_steps) return workflow; // Ensure Workflows_steps exists
+          if (!workflow?.Workflows_steps) return workflow;
 
           const filterAttachmentList = step => {
             const {
@@ -69,21 +69,19 @@ const AttachmentDeleteModal = ({
               id: specificId,
               attachment_name: specificName,
             } = attachmentItem || {};
+            const updatedAttachmentList =
+              step.attachment_list?.filter(
+                item =>
+                  item?.attachment_name?.toString() !==
+                    specificName?.toString() &&
+                  item?.filename?.toString() !== specificName?.toString(),
+              ) || [];
+
             return {
               ...step,
-              attachment_list: step.attachment_list?.filter(
-                item =>
-                  // item?.attachment_id?.toString() !==
-                  //   specificAttachmentId?.toString() &&
-                  // item?.id?.toString() !== specificId?.toString()  &&
-                  item?.attachment_name?.toString() !==
-                  specificName?.toString(),
-              ),
+              attachment_list: updatedAttachmentList,
               step_complete:
-                step.workorder_step_id.toString() ===
-                specificStepItem.toString()
-                  ? 0
-                  : step.step_complete, // Conditionally update step_complete
+                updatedAttachmentList.length === 0 ? 0 : step.step_complete,
             };
           };
 

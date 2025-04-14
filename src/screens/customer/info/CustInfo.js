@@ -59,6 +59,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
+import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.wonum;
@@ -450,7 +451,8 @@ const CustInfo = ({route, navigation, data}) => {
                         source={require('../../../assets/Images/Desk_alt_fill.png')}
                         style={WoDetailsStyles.custImgView(iconSize)}
                       />
-                      <Text style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
+                      <Text
+                        style={WoDetailsStyles.headerInfoTextStyle(fontSize)}>
                         Info
                       </Text>
                     </View>
@@ -774,15 +776,28 @@ const CustInfo = ({route, navigation, data}) => {
                                             );
                                             handleEditDetails(it);
                                           }}>
-                                          {it?.picture?.includes('base64') ? (
-                                            <Image
-                                              source={{
-                                                uri: it?.picture,
-                                              }}
-                                              style={styles.chatUserImageStylePic(
-                                                iconSize,
-                                              )}
-                                            />
+                                          {it?.picture ? (
+                                            it?.picture.includes('base64') ? (
+                                              <Image
+                                                source={{
+                                                  uri: it?.picture,
+                                                }}
+                                                style={styles.chatUserImageStylePic(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            ) : (
+                                              <Image
+                                                source={{
+                                                  uri: convertToBase64(
+                                                    it?.picture,
+                                                  ),
+                                                }}
+                                                style={styles.chatUserImageStylePic(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            )
                                           ) : (
                                             <Image
                                               resizeMode="contain"
@@ -920,7 +935,8 @@ const CustInfo = ({route, navigation, data}) => {
                           style={styles.notesPencilIcon(iconSize)}
                         />
                       </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>
+                      <Text
+                        style={WoDetailsStyles.headerNotesTextStyle(fontSize)}>
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>

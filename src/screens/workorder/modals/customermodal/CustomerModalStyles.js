@@ -47,7 +47,6 @@ export const CustomerModalStyles = StyleSheet.create({
     alignSelf: 'center',
     // backgroundColor: 'red',
     borderRadius: 8,
-
   }),
 
   newView: orientation => ({
@@ -71,8 +70,8 @@ export const CustomerModalStyles = StyleSheet.create({
         : (WINDOWWIDTH * 95) / 100,
   }),
   customerviewAlign2: orientation => ({
-    paddingHorizontal:10,
-     backgroundColor: 'white',
+    paddingHorizontal: 10,
+    backgroundColor: 'white',
     borderRadius: 5,
     paddingTop: 4,
     width:
@@ -118,6 +117,12 @@ export const CustomerModalStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   custdescTxtStyle: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,

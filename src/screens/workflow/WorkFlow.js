@@ -280,7 +280,6 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
@@ -318,6 +317,8 @@ const WorkFlow = ({
           workorder_step_id: item?.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: item?.work_order_workflow_id,
+          content_note: item?.content_note,
+          choice_result: item?.choice_result,
         });
       }
       try {
@@ -458,12 +459,11 @@ const WorkFlow = ({
         step_complete: item.step_complete === 1 ? 0 : 1, // Toggle step_complete
       };
 
+      await forwardworkflowStepfun(updatedItem);
       await completeNonRequiredwoStep(
         updatedItem,
         item.step_complete === 1 ? true : false,
       );
-
-      await forwardworkflowStepfun(updatedItem);
     }
   };
 
