@@ -211,7 +211,7 @@ const AddMemoryBoardNote = ({
                     placeholder="Please enter description."
                     value={description}
                     onChangeText={handleChange}
-                    // style={styles.textInput}
+                    style={styles.textInput}
                   />
                   <Text style={styles.remainingCount}>
                     {remainingChars}/{maxChars}
