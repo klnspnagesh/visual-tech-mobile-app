@@ -41,6 +41,7 @@ import {getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdown from '../../../utils/BrowseDropdown';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -470,10 +471,32 @@ const CustomerEditScreen = ({route, navigation}) => {
                                 setEditContactModal(!editContactModal);
                                 handleEditDetails(data);
                               }}>
-                              <Image
-                                source={require('../../../assets/Images/ChatUser.png')}
-                                style={WoDetailsStyles.contactImgView}
-                              />
+                              {data?.picture ? (
+                                data?.picture.includes('base64') ? (
+                                  <Image
+                                    source={{
+                                      uri: data?.picture,
+                                    }}
+                                    style={WoDetailsStyles.contactUserPic(
+                                      iconSize,
+                                    )}
+                                  />
+                                ) : (
+                                  <Image
+                                    source={{
+                                      uri: convertToBase64(data?.picture),
+                                    }}
+                                    style={WoDetailsStyles.contactUserPic(
+                                      iconSize,
+                                    )}
+                                  />
+                                )
+                              ) : (
+                                <Image
+                                  source={require('../../../assets/Images/ChatUser.png')}
+                                  style={WoDetailsStyles.contactImgView}
+                                />
+                              )}
                             </TouchableOpacity>
                             <View style={styles.textsView}>
                               <Text
@@ -523,7 +546,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             })}
 
           <TouchableOpacity
-          onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
+            onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../../assets/Images/Left_Icon.png')}
@@ -537,14 +560,15 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
-          {
-            addfieldsViewExpand === true &&
-          <FlatList
-            data={custAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
-            keyExtractor={item => item?.field_id}
-            renderItem={renderItemFun}
-          />
-          }
+          {addfieldsViewExpand === true && (
+            <FlatList
+              data={custAdditionalFields?.sort(
+                (a, b) => a.field_id - b.field_id,
+              )}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+            />
+          )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>

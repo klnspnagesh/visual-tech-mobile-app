@@ -106,6 +106,12 @@ export const WoDetailsStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   DetailsiconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

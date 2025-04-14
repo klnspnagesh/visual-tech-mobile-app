@@ -1226,8 +1226,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 </TouchableOpacity>
               </View>
             ) : (
-              <View style={{width: 30}}>
-                <WorkflowSaveLoader />
+              <View style={{width: 28}}>
+              <WorkflowSaveLoader />
               </View>
             )}
           </View>

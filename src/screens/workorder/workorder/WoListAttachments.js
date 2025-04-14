@@ -194,7 +194,9 @@ const WoListAttachments = ({
     try {
       const filteredAttachments = wolistImages?.data
         ? wolistImages.data.filter(
-            item => item?.id !== attachId && item?.attachment_id !== attachId,
+            item =>
+              item?.attachment_id?.toString() !== attachId?.toString() &&
+              item?.id?.toString() !== attachId?.toString(),
           )
         : [];
       const attach_count = filteredAttachments?.length;
@@ -446,6 +448,7 @@ const WoListAttachments = ({
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
       />
     </View>
   );

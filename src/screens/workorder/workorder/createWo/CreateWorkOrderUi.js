@@ -71,6 +71,7 @@ import FIELD_ICON from '../../../../assets/Images/Left_Icon.png';
 import CONTACT_ICON from '../../../../assets/Images/contactsimg.png';
 import ADD_MAIN from '../../../../assets/Images/Addimg.png';
 import AI_ICON from '../../../../assets/Images/AI.png';
+import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 let previousDate = new Date();
 let previousTime = new Date();
@@ -755,7 +756,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     handleTimePickerModal();
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const getContactFromStorage = React.useCallback(item => {
     setcustomerContact(item);
     setWorkOrderData(prev => ({
@@ -2095,12 +2095,38 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       <TouchableOpacity
                                         onPress={handleAllContactModal}>
                                         <View style={CreateWoUiStyles.iconImg}>
-                                          <Image
-                                            source={require('../../../../assets/Images/ChatUser.png')}
-                                            style={WoDetailsStyles.contactUserImg(
-                                              iconSize,
-                                            )}
-                                          />
+                                          {customerContact?.picture ? (
+                                            customerContact?.picture.includes(
+                                              'base64',
+                                            ) ? (
+                                              <Image
+                                                source={{
+                                                  uri: customerContact?.picture,
+                                                }}
+                                                style={WoDetailsStyles.contactUserPic(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            ) : (
+                                              <Image
+                                                source={{
+                                                  uri: convertToBase64(
+                                                    customerContact?.picture,
+                                                  ),
+                                                }}
+                                                style={WoDetailsStyles.contactUserPic(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            )
+                                          ) : (
+                                            <Image
+                                              source={require('../../../../assets/Images/ChatUser.png')}
+                                              style={WoDetailsStyles.contactUserImg(
+                                                iconSize,
+                                              )}
+                                            />
+                                          )}
                                         </View>
                                       </TouchableOpacity>
                                       <View
@@ -2273,11 +2299,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               CreateWoUiStyles.custEquipNbrInput(
                                                 fontSize,
                                               ),
-                                              {paddingTop: 8},
                                             ]}
-                                            placeholderTextColor={
-                                              Colors.Placeholder
-                                            }
                                             placeholder={getPlaceholder(
                                               item.control_type,
                                             )}

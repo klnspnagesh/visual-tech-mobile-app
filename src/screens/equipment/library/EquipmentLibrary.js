@@ -150,26 +150,26 @@ const EquipmentLibrary = ({route, navigation}) => {
         (_, results) => {
           if (results.rows.length > 0) {
             let woEqptAttachments = [];
-        
+
             for (let i = 0; i < results.rows.length; i++) {
               let rowItem = results.rows.item(i);
               woEqptAttachments.push({
-              attachment_name: rowItem?.file_name,
-              attachment_type: rowItem?.file_type,
-              company_id: rowItem?.sponsor_id,
-              customer_id: rowItem?.reference_id,
-              equipment_id: rowItem?.equipment_id,
-              file_type: rowItem?.file_type,
-              id: rowItem?.id,
-              reference_type: rowItem?.reference_type,
-              reference_id: rowItem?.reference_id,
-              technician_id: rowItem?.technician_id,
-              file_path: rowItem?.path_url,
-              original_file_path: rowItem?.original_path_url,
-              workorder_id: rowItem?.work_order_id,
-              workorder_step_id: rowItem?.workorder_step_id,
-              workorder_workflow_id: rowItem?.workorder_workflow_id,
-            })
+                attachment_name: rowItem?.file_name,
+                attachment_type: rowItem?.file_type,
+                company_id: rowItem?.sponsor_id,
+                customer_id: rowItem?.reference_id,
+                equipment_id: rowItem?.equipment_id,
+                file_type: rowItem?.file_type,
+                id: rowItem?.id,
+                reference_type: rowItem?.reference_type,
+                reference_id: rowItem?.reference_id,
+                technician_id: rowItem?.technician_id,
+                file_path: rowItem?.path_url,
+                original_file_path: rowItem?.original_path_url,
+                workorder_id: rowItem?.work_order_id,
+                workorder_step_id: rowItem?.workorder_step_id,
+                workorder_workflow_id: rowItem?.workorder_workflow_id,
+              });
               // woEqptAttachments.push(results.rows.item(i));
             }
 
@@ -207,20 +207,18 @@ const EquipmentLibrary = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
-  const HandleAttachmentDeleteModal = (item) => {
+  const HandleAttachmentDeleteModal = item => {
     setDeleteModal(true);
     setAttachmentItem(item);
   };
   const AttachmentCloseModal = () => {
     setDeleteModal(false);
   };
-  const TotalAttachmentsFilter = (attachId) => {
-    try{
-      let attachments = eqptWoAttachments.filter((item)=> item?.id !== attachId);
+  const TotalAttachmentsFilter = attachId => {
+    try {
+      let attachments = eqptWoAttachments.filter(item => item?.id !== attachId);
       seteqptWoAttachments(attachments);
-    }catch(error){
-
-    }
+    } catch (error) {}
   };
   return (
     <View style={EquipmentLibraryStyles.mainView}>
@@ -259,14 +257,14 @@ const EquipmentLibrary = ({route, navigation}) => {
                             key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(data, index)}
-                              onLongPress={()=>HandleAttachmentDeleteModal(data)}>
+                              onLongPress={() =>
+                                HandleAttachmentDeleteModal(data)
+                              }>
                               {data.file_type.startsWith('image/') ? (
                                 <Image
                                   key={data.id}
                                   source={{
-                                    uri: data?.file_path?.includes(
-                                      'storage',
-                                    )
+                                    uri: data?.file_path?.includes('storage')
                                       ? `file://${data?.file_path}`
                                       : data?.file_path,
                                   }}
@@ -352,10 +350,11 @@ const EquipmentLibrary = ({route, navigation}) => {
         handleImageIndex={handleImageIndex}
       />
       <AttachmentDeleteModal
-       AttachmentCloseModal={AttachmentCloseModal}
-       deleteModal={deleteModal}
-       attachmentItem={attachmentItem}
-       TotalAttachmentsFilter={TotalAttachmentsFilter}
+        AttachmentCloseModal={AttachmentCloseModal}
+        deleteModal={deleteModal}
+        attachmentItem={attachmentItem}
+        TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
       />
       <View style={EquipmentLibraryStyles.bottomLine} />
     </View>
