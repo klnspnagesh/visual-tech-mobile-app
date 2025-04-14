@@ -29,6 +29,16 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 0,
   }),
+  maxtxtInptStyle: flag => ({
+    marginTop: 1,
+    height: 28,
+    borderColor: Colors.bgColor,
+    borderWidth: 1,
+    width: flag ? (WINDOWWIDTH * 33) / 100 : (WINDOWWIDTH * 20) / 100,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 0,
+  }),
   txtInptStyle4: flag => ({
     marginTop: 1,
     height: 28,

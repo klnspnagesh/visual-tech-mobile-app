@@ -10,6 +10,7 @@ import {
   Alert,
   StyleSheet,
   ActivityIndicator,
+  Keyboard,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {ChildrenworkflowStyles} from './ChildrenworkflowStyles';
@@ -86,7 +87,10 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 
-import {compressImagefun, originalImageCompressFun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -139,10 +143,10 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
-  const [genericFieldError,setGenericFieldError] = React.useState({
-      phoneNumber : '',
-      email : '',
-    })
+  const [genericFieldError, setGenericFieldError] = React.useState({
+    phoneNumber: '',
+    email: '',
+  });
 
   const isConnected = useIsConnected();
 
@@ -261,7 +265,13 @@ const ChildrenSerisSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected,autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,})) {
+      if (
+        checkStepRules({
+          item: item,
+          isConnected: isConnected,
+          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        })
+      ) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
       }
@@ -559,41 +569,40 @@ const ChildrenSerisSteps = ({
   }
 
   const handleTextChange = (inpttext, newitem, inputType) => {
-    newitem.content_note = inpttext;
-    setText(inpttext);
+    let input = inpttext;
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
+    if (newitem?.numeric_unit === 'Phone number input') {
+      const cleaned = inpttext.replace(/\D/g, '');
 
-    if (inputType === 'Enter Email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
-        setError('Please enter a valid email address');
+      if (cleaned.length <= 3) {
+        input = cleaned;
+      } else if (cleaned.length <= 6) {
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        setError('');
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
+          6,
+          cleaned.length,
+        )}`;
       }
     }
-    if (inputType === 'Enter Phone') {
-      const phoneRegex =
-        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
 
-      if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
-        setError('Please enter a valid phone number');
-      } else {
-        setError('');
-      }
-    }
+    newitem.content_note = input;
+    setText(input);
   };
 
   const debouncedAddInputFunction = async (item, text, extra) => {
     let errors = false;
     let input = text;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
- 
+
       if (input.trim() !== '' && !phoneRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -609,9 +618,12 @@ const ChildrenSerisSteps = ({
         input = formatPhoneNumber(input);
       }
     }
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
+
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -626,7 +638,7 @@ const ChildrenSerisSteps = ({
         errors = false;
       }
     }
-    if(errors === false){
+    if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
     }
@@ -720,17 +732,17 @@ const ChildrenSerisSteps = ({
         });
         const uuidNo = await generateUuidGlobal();
         // if (item?.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          } else {
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          }
+        if (NonRequiredStepRules(item)) {
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        } else {
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        }
         // } else if (!addInput) {
         //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
         //   item.step_complete = 0;
@@ -2890,58 +2902,94 @@ const ChildrenSerisSteps = ({
                 ]}>
                 <View style={ChildrenworkflowStyles.searchandtextView}>
                   <View>
-                    <TextInput
-                      style={[
-                        ChildrenworkflowStyles.txtInptStyle3(
-                          item?.numeric_type === 'Text Field',
-                        ),
-                        // {width: '100%', paddingHorizontal: 10},
-                        // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
-                      ]}
-                      disableFullscreenUI={true}
-                      editable={true}
-                      onChangeText={Inpttext => {
-                        handleTextChange(
-                          Inpttext,
-                          item,
-                          getShorterForm(
-                            item?.numeric_type,
-                            item?.numeric_unit,
-                          ),
-                        );
+                    {item?.numeric_type === 'Time' ? (
+                      <View>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            if (item?.numeric_type === 'Time') {
+                              Keyboard.dismiss();
+                              setSeperateTimeModalIsVisible(true);
+                            }
+                          }}>
+                          <TextInput
+                            style={WorkFlowStyles.txtInptStyle4(
+                              item?.numeric_type === 'Time',
+                            )}
+                            editable={false}
+                            pointerEvents="none"
+                            value={item?.content_note || ''}
+                            placeholder="Enter Time"
+                            placeholderTextColor="#CCCCCC"
+                            keyboardType={
+                              item?.numeric_type === 'Time'
+                                ? 'default'
+                                : 'number-pad'
+                            }
+                            // onBlur={() =>
+                            //   debouncedAddInputFunction(item, text, '')
+                            // }
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
+                      <View>
+                        <TextInput
+                          style={[
+                            ChildrenworkflowStyles.txtInptStyle3(
+                              item?.numeric_type === 'Text Field',
+                            ),
+                            // {width: '100%', paddingHorizontal: 10},
+                            // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
+                          ]}
+                          disableFullscreenUI={true}
+                          editable={true}
+                          onChangeText={Inpttext => {
+                            handleTextChange(
+                              Inpttext,
+                              item,
+                              getShorterForm(
+                                item?.numeric_type,
+                                item?.numeric_unit,
+                              ),
+                            );
 
-                        // debouncedAddInputFunction(item, Inpttext, '');
-                      }}
-                      value={item.content_note}
-                      onEndEditing={() => addinputFunction(item, text, '')}
-                      placeholder={
-                        item?.numeric_type === 'General Fields'
-                          ? item?.numeric_unit === 'Email input'
-                            ? 'Enter mail'
-                            : item?.numeric_unit === 'Phone number input'
-                            ? 'Enter phone number'
-                            : 'Enter value'
-                          : 'Enter value'
-                      }
-                      keyboardType={
-                        item?.numeric_type === 'General Fields' &&
-                        (item?.numeric_unit === 'Text Input' ||
-                          item?.numeric_unit === 'Email input')
-                          ? 'default'
-                          : 'number-pad'
-                      }
-                      placeholderTextColor="#CCCCCC"
-                      onBlur={() => debouncedAddInputFunction(item, text, '')}
-                    />
-                    {genericFieldError.phoneNumber?.length > 0 && (
-                      <Text style={{color: 'red'}}>
-                        {genericFieldError.phoneNumber}
-                      </Text>
-                    )}
-                    {genericFieldError.email?.length > 0 && (
-                      <Text style={{color: 'red'}}>
-                        {genericFieldError.email}
-                      </Text>
+                            // debouncedAddInputFunction(item, Inpttext, '');
+                          }}
+                          value={item.content_note}
+                          // onEndEditing={() => addinputFunction(item, text, '')}
+                          placeholder={
+                            item?.numeric_type === 'General Fields'
+                              ? item?.numeric_unit === 'Email input'
+                                ? 'Enter mail'
+                                : item?.numeric_unit === 'Phone number input'
+                                ? 'Enter phone number'
+                                : 'Enter value'
+                              : 'Enter value'
+                          }
+                          keyboardType={
+                            item?.numeric_type === 'General Fields' &&
+                            (item?.numeric_unit === 'Text Input' ||
+                              item?.numeric_unit === 'Email input')
+                              ? 'default'
+                              : 'number-pad'
+                          }
+                          placeholderTextColor="#CCCCCC"
+                          onBlur={() =>
+                            debouncedAddInputFunction(item, text, '')
+                          }
+                        />
+                        {genericFieldError.phoneNumber?.length > 0 && (
+                          <Text style={{color: 'red'}}>
+                            {genericFieldError.phoneNumber}
+                          </Text>
+                        )}
+                        {genericFieldError.email?.length > 0 && (
+                          <Text style={{color: 'red'}}>
+                            {genericFieldError.email}
+                          </Text>
+                        )}
+                      </View>
                     )}
                   </View>
                   {(item?.numeric_type === 'Area' ||

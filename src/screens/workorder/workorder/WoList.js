@@ -347,7 +347,7 @@ const WoList = ({item, params, navigation}) => {
                         FontsValues.VERYSMALL,
                         fontSize,
                       ),
-                      numberOfLines: 2,
+                      numberOfLines: 1,
                       fontFamily: FontsFamily.SOFIAPROREGULAR,
                       letterSpacing: LettersSpacing.EMTIGHT,
                       fontWeight: FontWeight.BOLD,

@@ -1898,6 +1898,7 @@ const WorkFlow = ({
                                         ? '#d9d9d9'
                                         : '',
                                     borderRadius: 10,
+                                    marginTop: 5,
                                   }}>
                                   {/* Parent Workflow Step */}
                                   <TouchableOpacity

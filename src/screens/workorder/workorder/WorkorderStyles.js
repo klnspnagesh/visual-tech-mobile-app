@@ -520,7 +520,7 @@ const Workorderstyles = StyleSheet.create({
   },
   custNameView: {
     marginLeft: 3,
-    width: (WINDOWWIDTH * 70) / 100,
+    width: (WINDOWWIDTH * 60) / 100,
   },
   wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
