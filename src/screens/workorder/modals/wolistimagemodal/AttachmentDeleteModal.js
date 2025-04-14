@@ -31,7 +31,7 @@ const AttachmentDeleteModal = ({
   specificStepItem,
   deleteAttachment,
 }) => {
-  const [attachDeleteProgress,setAttachDeleteProgress] = React.useState(false);
+  const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
   const orientation = HandleModeChange();
   const {workflows, setworkflows} = useTabData();
   const {fontSize} = useFontSize();
@@ -58,100 +58,93 @@ const AttachmentDeleteModal = ({
       attachName,
     );
 
-    // setworkflows(prevWorkflows => {
-    //   return prevWorkflows.map(workflow => {
-    //     if (!workflow?.Workflows_steps) return workflow; // Ensure Workflows_steps exists
-
-    //     const filterAttachmentList = step => {
-    //       // Apply condition to differentiate the specific Workflows_steps object
-    //       console.log(
-    //         specificStepItem?.workflow_step_id,
-    //         step.workflow_step_id,
-    //         'step.workflow_step_id>>>>>>>',
-    //       );
-    //       const shouldUpdateStepComplete =
-    //         step.workflow_step_id.toString() ===
-    //         specificStepItem?.workflow_step_id.toString();
-    //       console.log(shouldUpdateStepComplete, 'shouldUpdateStepComplete>>>>');
-    //       return {
-    //         ...step,
-    //         attachment_list:
-    //           step.attachment_list?.filter(item =>
-    //             item?.attachment_id
-    //               ? item.attachment_id.toString() !== attachId.toString()
-    //               : item?.id?.toString() !== attachId.toString(),
-    //           ) || [], // Fallback to an empty array if undefined
-    //         step_complete: shouldUpdateStepComplete ? 0 : step.step_complete, // Conditionally update step_complete
-    //       };
-    //     };
-
-    //     // Update the Workflows_steps array
-    //     const updatedSteps = workflow.Workflows_steps.map(step => {
-    //       // Update the step itself
-    //       const updatedStep = filterAttachmentList(step);
-
-    //       // Update the children array (if present)
-    //       const updatedChildren =
-    //         step.children?.length > 0
-    //           ? step.children.map(child => filterAttachmentList(child))
-    //           : step.children;
-
-    //       return {
-    //         ...updatedStep,
-    //         children: updatedChildren, // Replace with updated children
-    //       };
-    //     });
-
-    //     return {
-    //       ...workflow,
-    //       Workflows_steps: updatedSteps,
-    //     };
-    //   });
-    // });
-
-    !specificStepItem && (await deleteAttachment(attachId));
     specificStepItem &&
-      setworkflows(prevWorkflows => {
-        return prevWorkflows.map(workflow => {
-          if (!workflow?.Workflows_steps) return workflow;
- 
-          const filterAttachmentList = (step) => {
-            const { attachment_id: specificAttachmentId, id: specificId } = attachmentItem || {};
-          
+      setworkflows(prevWorkflows =>
+        prevWorkflows.map(workflow => {
+          if (!workflow?.Workflows_steps) return workflow; // Ensure Workflows_steps exists
+
+          const filterAttachmentList = step => {
+            const {
+              attachment_id: specificAttachmentId,
+              id: specificId,
+              attachment_name: specificName,
+            } = attachmentItem || {};
             return {
               ...step,
-              attachment_list: step.attachment_list?.filter(item =>
-                item?.attachment_id?.toString() !== specificAttachmentId?.toString() &&
-                item?.id?.toString() !== specificId?.toString()
-              ) || [],
-              step_complete: 0,
+              attachment_list: step.attachment_list?.filter(
+                item =>
+                  // item?.attachment_id?.toString() !==
+                  //   specificAttachmentId?.toString() &&
+                  // item?.id?.toString() !== specificId?.toString()  &&
+                  item?.attachment_name?.toString() !==
+                  specificName?.toString(),
+              ),
+              step_complete:
+                step.workorder_step_id.toString() ===
+                specificStepItem.toString()
+                  ? 0
+                  : step.step_complete, // Conditionally update step_complete
             };
           };
-          
- 
-          // Update the Workflows_steps array
-          const updatedSteps = workflow.Workflows_steps.map(step => {
-            // Update the step itself
-            const updatedStep = filterAttachmentList(step);
- 
-            // Update the children array (if present)
-            const updatedChildren =
-              step.children?.length > 0
-                ? step.children.map(child => filterAttachmentList(child))
-                : step.children;
- 
-            return {
-              ...updatedStep,
-              children: updatedChildren, // Replace with updated children
-            };
+
+          const updateStepHierarchy = step => ({
+            ...filterAttachmentList(step),
+            children: step.children?.map(updateStepHierarchy) || step.children,
           });
- 
+
           return {
             ...workflow,
-            Workflows_steps: updatedSteps,
+            Workflows_steps: workflow.Workflows_steps.map(updateStepHierarchy),
           };
-        });
-      });
+        }),
+      );
+
+    !specificStepItem && (await deleteAttachment(attachId));
+    // specificStepItem &&
+    //   setworkflows(prevWorkflows => {
+    //     return prevWorkflows.map(workflow => {
+    //       if (!workflow?.Workflows_steps) return workflow;
+
+    //       const filterAttachmentList = step => {
+    //         const {attachment_id: specificAttachmentId, id: specificId} =
+    //           attachmentItem || {};
+
+    //         return {
+    //           ...step,
+    //           attachment_list:
+    //             step.attachment_list?.filter(
+    //               item =>
+    //                 item?.attachment_id?.toString() !==
+    //                   specificAttachmentId?.toString() &&
+    //                 item?.id?.toString() !== specificId?.toString(),
+    //             ) || [],
+    //           step_complete: 0,
+    //         };
+    //       };
+
+    //       // Update the Workflows_steps array
+    //       const updatedSteps = workflow.Workflows_steps.map(step => {
+    //         // Update the step itself
+    //         const updatedStep = filterAttachmentList(step);
+
+    //         // Update the children array (if present)
+    //         const updatedChildren =
+    //           step.children?.length > 0
+    //             ? step.children.map(child => filterAttachmentList(child))
+    //             : step.children;
+
+    //         return {
+    //           ...updatedStep,
+    //           children: updatedChildren, // Replace with updated children
+    //         };
+    //       });
+
+    //       return {
+    //         ...workflow,
+    //         Workflows_steps: updatedSteps,
+    //       };
+    //     });
+    //   });
     TotalAttachmentsFilter(attachId);
     setAttachDeleteProgress(false);
     AttachmentCloseModal();
@@ -192,10 +185,18 @@ const AttachmentDeleteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
-                      text={attachDeleteProgress === true ? Strings.DELETING : Strings.DELETION}
+                      text={
+                        attachDeleteProgress === true
+                          ? Strings.DELETING
+                          : Strings.DELETION
+                      }
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={attachmentsDelete}
-                      imageUrl={attachDeleteProgress === true ? null : require('../../../../assets/Images/trash.png')}
+                      imageUrl={
+                        attachDeleteProgress === true
+                          ? null
+                          : require('../../../../assets/Images/trash.png')
+                      }
                       imageStyle={ErrorModalStyles.deleteimageStyle(20)}
                     />
                     <CustomButton

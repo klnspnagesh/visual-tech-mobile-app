@@ -54,6 +54,7 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -571,15 +572,22 @@ const CreateContactModal = ({
                     onPress={handleAttachModal}
                     style={{position: 'relative'}}>
                     {/* Display User Image or Default Placeholder */}
-                    {thumbnail && thumbnail.includes('base64') ? (
-                      <Image
-                        source={{uri: thumbnail}}
-                        style={{height: 65, width: 65, borderRadius: 35}}
-                      />
+                    {thumbnail ? (
+                      thumbnail.includes('base64') ? (
+                        <Image
+                          source={{uri: thumbnail}}
+                          style={styles.ThumbView}
+                        />
+                      ) : (
+                        <Image
+                          source={{uri: convertToBase64(thumbnail)}}
+                          style={styles.ThumbView}
+                        />
+                      )
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                        style={{height: 65, width: 65}}
+                        style={styles.OutlineView}
                       />
                     )}
 
@@ -1044,7 +1052,8 @@ const styles = StyleSheet.create({
     width: 105,
     backgroundColor: 'red',
   },
-
+  ThumbView: {height: 65, width: 65, borderRadius: 35},
+  OutlineView: {height: 65, width: 65},
   container: {
     display: 'flex',
     justifyContent: JustifyContentProps.CONTENTCENTER,

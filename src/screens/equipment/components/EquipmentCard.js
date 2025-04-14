@@ -40,7 +40,7 @@ import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/Attac
 import {ReadFilesFromLocalStorage} from '../../../services/LocalDeviceStorage';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import { DeleteAttachmnetById } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {DeleteAttachmnetById} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const EquipmentCard = ({
   item,
@@ -91,7 +91,7 @@ const EquipmentCard = ({
   const [imageindex, setImageindex] = React.useState(0);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
-  const [equipDeleteProgress,setEquipDeleteProgress] = React.useState(false);
+  const [equipDeleteProgress, setEquipDeleteProgress] = React.useState(false);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -291,43 +291,47 @@ const EquipmentCard = ({
       });
     });
   };
-  const deleteAttachmentsEquipment = (EquipmentId) => {
+  const deleteAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
-    tx.executeSql(
-      `DELETE FROM attachment WHERE reference_id = ?`,
-      [EquipmentId],
-      (tx, updateResults) => {
-        resolve({
-          success: true,
-        });
-      },
-      (tx, error) => ({}),
-    );
-  });
-  });
+        tx.executeSql(
+          `DELETE FROM attachment WHERE reference_id = ?`,
+          [EquipmentId],
+          (tx, updateResults) => {
+            resolve({
+              success: true,
+            });
+          },
+          (tx, error) => ({}),
+        );
+      });
+    });
   };
-  const getAttachmentsEquipment = (EquipmentId) => {
+  const getAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
-    tx.executeSql(
-      `SELECT * FROM attachment WHERE reference_id = ?`,
-      [EquipmentId],
-      (tx, selectResults) => {
-        if(selectResults?.rows?.length > 0){
-          let items = [];
-          for(let i = 0; i < selectResults?.rows?.length ; i ++){
-            items.push(selectResults?.rows.item(i)?.id ? selectResults?.rows.item(i)?.id : selectResults?.rows.item(i)?.attachment_id)
-          }
-          resolve(items);
-        }else{
-          resolve([]);
-        }
-      },
-      (tx, error) => ({}),
-    );
-  });
-  });
+        tx.executeSql(
+          `SELECT * FROM attachment WHERE reference_id = ?`,
+          [EquipmentId],
+          (tx, selectResults) => {
+            if (selectResults?.rows?.length > 0) {
+              let items = [];
+              for (let i = 0; i < selectResults?.rows?.length; i++) {
+                items.push(
+                  selectResults?.rows.item(i)?.id
+                    ? selectResults?.rows.item(i)?.id
+                    : selectResults?.rows.item(i)?.attachment_id,
+                );
+              }
+              resolve(items);
+            } else {
+              resolve([]);
+            }
+          },
+          (tx, error) => ({}),
+        );
+      });
+    });
   };
   const {saveFlagForTabRender} = useTabData();
   const HandleEqpDelModal = delitem => {
@@ -339,11 +343,11 @@ const EquipmentCard = ({
       setEquipDeleteProgress(true);
       const uuidNo = await generateUuidGlobal();
       const ids = await getAttachmentsEquipment(eqpDeleteItem?.equipment_id);
-      if(ids?.length > 0){
-        for(let i = 0; i < ids?.length; i++){
+      if (ids?.length > 0) {
+        for (let i = 0; i < ids?.length; i++) {
           const rest = await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
-      }   
+      }
       await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
       await equipmentDelete(
         eqpDeleteItem?.equipment_id,
@@ -354,8 +358,7 @@ const EquipmentCard = ({
       saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
-    } catch (error) {
-    }
+    } catch (error) {}
   };
   const showPdfFun = async data => {
     if (data?.file_type?.includes(PDF)) {
@@ -664,6 +667,7 @@ const EquipmentCard = ({
             deleteModal={deleteModal}
             attachmentItem={attachmentItem}
             TotalAttachmentsFilter={TotalAttachmentsFilter}
+            specificStepItem={attachmentItem?.reference_id}
           />
         </View>
       </TouchableOpacity>
