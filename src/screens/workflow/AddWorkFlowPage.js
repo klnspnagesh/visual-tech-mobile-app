@@ -423,7 +423,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         Today,
         updatedWorkflows,
       ).then(() => {
-        console.log(updatedWorkflows, 'ldkjflkfghfgdjfoifuwroij');
         let initialExpandedSteps = {};
         updatedWorkflows?.forEach(workflow => {
           workflow?.Workflows_steps?.forEach(step => {
@@ -432,7 +431,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }
           });
         });
-        console.log(initialExpandedSteps, 'aldkfjlksdj');
         setExpandedSteps(initialExpandedSteps);
         setSelectedOptions([]);
       });
