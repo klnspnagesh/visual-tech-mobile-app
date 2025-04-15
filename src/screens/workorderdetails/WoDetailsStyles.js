@@ -566,6 +566,15 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
   }),
+  NotesDetailItemTextView: (fontSize,orientation) => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.details,
+    marginLeft: 5,
+    width: '100%',
+  }),
   NotesDetailTextfullView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,

@@ -796,6 +796,25 @@ const EquipmentInfoStyles = StyleSheet.create({
     // borderBottomWidth: 1,
     // borderBottomColor: Colors.TXTINPT,
   }),
+  dropdownItemday: orientation => ({
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    // width: (WINDOWWIDTH * 92) / 100,
+    width: '98%',
+    // orientation === Varaitions.LANDSCAPE
+    //   ? (WINDOWHEIGHT * 40) / 100
+    //   : (WINDOWWIDTH * 92) / 100,
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
+  }),
   browsedropdownItem: orientation => ({
     padding: 8,
     // paddingHorizontal: 10,

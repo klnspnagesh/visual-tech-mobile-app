@@ -36,12 +36,16 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
-import {getcustomerWoAdditionalFieldsAync} from '../../../services/CreateWoService';
-import {getContactList} from '../../../services/CreateWoService';
+import {getcustomerWoAdditionalFieldsAync, getContactList} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdown from '../../../utils/BrowseDropdown';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import Strings from '../../../utils/Strings';
 
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+ 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
@@ -58,6 +62,9 @@ const CustomerEditScreen = ({route, navigation}) => {
     email: false,
     address: false,
   });
+
+  const [selectedAddFieldDate, setSelectedAddFieldDate] = React.useState({});
+  const ContextData = WorkOrderUseContext();
   const [custAdditionalFields, setcustAdditionalFields] = React.useState([]);
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
@@ -78,6 +85,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   const handleBrowseDropdown = value => {};
+ 
+  const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
   const onChangeTextHandler = (text, item) => {
     setcustAdditionalFields(prevValues => {
@@ -98,6 +107,23 @@ const CustomerEditScreen = ({route, navigation}) => {
     });
   };
 
+  const handleAddDateConfirm = date => {
+    const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
+    const updatedFields = custAdditionalFields?.map((field, i) => {
+      return i === selectedAddFieldDate?.index
+        ? {...field, value: formattedDate}
+        : field;
+    });
+ 
+    setcustAdditionalFields(updatedFields);
+    handleAddFieldDateModal();
+  };
+ 
+  const showDatePicker = (index, field_id, _item) => {
+    setSelectedAddFieldDate({index: index, field_id: field_id});
+ 
+    handleAddFieldDateModal();
+  };
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
@@ -108,7 +134,68 @@ const CustomerEditScreen = ({route, navigation}) => {
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
         </Text>
-        {item?.active === true && item?.browsecheck === true ? (
+
+        {item?.active === true && item?.control_type === 'date' ? (
+          <TouchableOpacity
+            onPress={() => showDatePicker(index, item.field_id, item)}>
+            <View
+              style={{
+                flexDirection: 'row',
+                // justifyContent: 'center',
+                paddingHorizontal: 8,
+                borderColor: Colors.TXTINPT,
+                borderRadius: 8,
+                alignItems: 'center',
+                height: 36,
+                borderWidth: 1,
+                width:
+                  orientation === Varaitions.LANDSCAPE
+                    ? (WINDOWHEIGHT * 56) / 100
+                    : (WINDOWWIDTH * 62) / 100,
+              }}>
+              <Icon name="calendar" size={18} color="gray" />
+              <Text
+                style={{
+                  marginRight: 8,
+                  color: item?.value ? '#000' : '#6e6e6e',
+                }}>
+                {' '}
+                {/* Add margin for spacing */}
+                {item?.value ? item.value : 'Select Date'}
+              </Text>
+ 
+              {/* Adjust icon size and color */}
+            </View>
+          </TouchableOpacity>
+        ) : item?.active === true && item?.browsecheck === true ? (
+          <View
+            style={{
+              width:
+                orientation === Varaitions.LANDSCAPE
+                  ? (WINDOWHEIGHT * 56) / 100
+                  : (WINDOWWIDTH * 62) / 100,
+            }}>
+            <BrowseDropdown
+              browseData={item}
+              validationError={validationErrors[item.name]}
+              handleDropdownChange={handleBrowseDropdown}
+              onChangeTextUpdate={onChangeTextHandler}
+            />
+          </View>
+        ) : (
+          <TextInput
+            style={styles.addInputStyle(
+              validationErrors[item.name],
+              item,
+              fontSize,
+            )}
+            placeholder={'Enter Text'}
+            value={item?.value}
+            onChangeText={text => onChangeTextHandler(text, item)}
+          />
+        )}
+
+        {/* {item?.active === true && item?.browsecheck === true ? (
           <View
             style={{
               width:
@@ -134,7 +221,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             value={item?.value}
             onChangeText={text => onChangeTextHandler(text, item)}
           />
-        )}
+        )} */}
       </View>
     );
   };
@@ -159,14 +246,16 @@ const CustomerEditScreen = ({route, navigation}) => {
     setcustAdditionalFields(filteredRes);
   }, []);
 
-  const getCustomerDetailsById = React.useCallback(() => {
-    const query = 'SELECT * FROM customer WHERE customer_id = ?';
+  const getCustomerDetailsById = React.useCallback(async () => {
+    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const query =
+      'SELECT * FROM customer WHERE customer_id = ? AND sponsor_id=?';
     const custNumber = custNo; // Replace 'your_custNo_value' with the actual value
 
     db.transaction(tx => {
       tx.executeSql(
         query,
-        [custNumber],
+        [custNumber, loggedInSponsor],
         (_tx, results) => {
           const len = results.rows.length;
           if (len > 0) {
@@ -257,7 +346,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           onPress={() => {
@@ -267,6 +356,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             style={{
               alignItems: 'center',
               justifyContent: 'center',
+              width: (WINDOWWIDTH * 8) / 100,
             }}>
             <Image
               source={BACK_ICON}
@@ -280,16 +370,18 @@ const CustomerEditScreen = ({route, navigation}) => {
             />
           </View>
         </TouchableOpacity>
-
-        <View style={CreateWoUiStyles.woNumView}>
-          <TouchableOpacity>
-            <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>
+ 
+        <View style={CreateWoUiStyles.woNumViewcust}>
+          <View>
+            <Text
+              style={CreateWoUiStyles.woTextcust(fontSize)}
+              numberOfLines={1}>
               {editCustName}
             </Text>
-          </TouchableOpacity>
+          </View>
         </View>
-
-        <View style={CreateWoUiStyles.savebtn}>
+ 
+        <View style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
             <TouchableOpacity onPress={onSaveEditFun}>
               <Icon
@@ -305,8 +397,11 @@ const CustomerEditScreen = ({route, navigation}) => {
       </View>
 
       <View style={styles.headerBottomLine} />
-      <ScrollView>
-        <View>
+ 
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{flexGrow: 1}}>
+        <View style={{flex: 1}}>
           <TouchableOpacity
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}>
             <View style={styles.addViewStyle}>
@@ -320,9 +415,9 @@ const CustomerEditScreen = ({route, navigation}) => {
           {InfoViewExpanded === true && (
             <View style={{width: '100%'}}>
               <View style={{width: '100%'}}>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
                       {'Customer Name'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -334,7 +429,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                   <View style={styles.custnameInputView(validationErrors.name)}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        style={EquipmentUiStyles.eqptIdViewCustomer(fontSize)}
                         placeholder={'Please enter customer name'}
                         value={customerData?.name}
                         onChangeText={text => {
@@ -348,9 +443,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
                       {'Phone Number'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -371,7 +466,10 @@ const CustomerEditScreen = ({route, navigation}) => {
                           value={customerData?.telephone}
                           onChangeText={text => {
                             validationErrors.telephone = false;
-                            setCustomerData({...customerData, telephone: text});
+                            setCustomerData({
+                              ...customerData,
+                              telephone: text,
+                            });
                           }}
                         />
                       </View>
@@ -381,9 +479,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
                       {'Email'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -409,9 +507,9 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
 
               <View>
-                <View style={EquipmentUiStyles.EquipView}>
+                <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
                       {'Address'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -482,19 +580,23 @@ const CustomerEditScreen = ({route, navigation}) => {
                                 )}>
                                 {data?.name}
                               </Text>
-                              <Text
-                                style={CreateWoUiStyles.headingPhoneText(
-                                  fontSize,
-                                )}>
-                                {data?.telephone}
-                              </Text>
-                              <Text
-                                numberOfLines={1}
-                                style={CreateWoUiStyles.headingEmailText(
-                                  fontSize,
-                                )}>
-                                {data?.email}
-                              </Text>
+                              {data?.telephone && (
+                                <Text
+                                  style={CreateWoUiStyles.headingPhoneText(
+                                    fontSize,
+                                  )}>
+                                  {data?.telephone}
+                                </Text>
+                              )}
+                              {data?.email && (
+                                <Text
+                                  numberOfLines={1}
+                                  style={CreateWoUiStyles.headingEmailText(
+                                    fontSize,
+                                  )}>
+                                  {data?.email}
+                                </Text>
+                              )}
                             </View>
                           </View>
                           <View
@@ -537,14 +639,15 @@ const CustomerEditScreen = ({route, navigation}) => {
               </View>
             </View>
           </TouchableOpacity>
-          {
-            addfieldsViewExpand === true &&
-          <FlatList
-            data={custAdditionalFields?.sort((a, b) => a.field_id - b.field_id)}
-            keyExtractor={item => item?.field_id}
-            renderItem={renderItemFun}
-          />
-          }
+          {addfieldsViewExpand === true && (
+            <FlatList
+              data={custAdditionalFields?.sort(
+                (a, b) => a.field_id - b.field_id,
+              )}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+            />
+          )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
@@ -559,12 +662,19 @@ const CustomerEditScreen = ({route, navigation}) => {
         editContactModal={editContactModal}
         editData={editData}
       />
+ 
+      <DateTimePickerModal
+        isVisible={addfieldsDatePickerStatus}
+        mode={Strings.DATEE}
+        onConfirm={handleAddDateConfirm}
+        onCancel={() => handleAddFieldDateModal()}
+      />
     </SafeAreaView>
   );
 };
-
+ 
 export default CustomerEditScreen;
-
+ 
 const styles = StyleSheet.create({
   textsView: {marginLeft: 5},
   UserIconView: {marginTop: 3},
@@ -572,14 +682,14 @@ const styles = StyleSheet.create({
   cardInnerView: {flexDirection: 'row', justifyContent: 'space-between'},
   contactsCard: {
     paddingHorizontal: 5,
-    width: '98%',
-    padding: 5,
-
+    width: '96%',
+    // padding: 5,
+ 
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
   },
-  contactsView: {justifyContent: 'center', alignItems: 'center'},
+  contactsView: {justifyContent: 'center', alignItems: 'center',paddingHorizontal:3},
   headerBottomLine: {
     width: '100%',
     height: 2,
@@ -598,7 +708,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -632,7 +742,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '60%',
+    width: '62%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,
@@ -660,7 +770,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
-    width: '99%',
+    width: '96%',
     borderWidth: 1,
     borderColor: highlightedFields ? Colors.requiredRed : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
