@@ -216,13 +216,17 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     console.log('fetchOptions999TTTTT', fetchOptions);
+    console.log('requestapi',transactions[0].request_uri)
 
     let response;
     try {
       response = await fetch(transactions[0].request_uri, fetchOptions);
+      console.log(response,"check99999999999999ttttt")
     } catch (error) {
       GconsoleLog('Fetch request failed:', error);
     }
+
+    console.log(response,"mainresponseoffline999t")
 
     if (transactions[0].table_name === tableName?.attachment) {
       // Check if the attachment ID exists in the local DB

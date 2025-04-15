@@ -77,6 +77,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
+      await updateDependcyEndPointsWorkFlowEquipment(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
+
       break;
 
     case transactionType.TYPE_EDIT_WORK_ORDER:
@@ -203,6 +209,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
+      await updateDependcyEndPointsWorkFlowEquipment(
+        clientId,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+      );
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
@@ -267,8 +277,8 @@ export const getTransactions = () => {
         `SELECT * FROM transactions WHERE server_sync = 0 ORDER BY 
           CASE 
             WHEN table_name = 'work_order' THEN 1 
-            WHEN table_name = 'equipment' THEN 2 
-            WHEN table_name = 'work_order_workflow' THEN 3
+            WHEN table_name = 'work_order_workflow' THEN 2 
+            WHEN table_name = 'equipment' THEN 3
             WHEN table_name = 'work_order_workflow_steps' THEN 4
             WHEN table_name = 'Notes' THEN 5
             WHEN table_name = 'tags' THEN 6
@@ -593,6 +603,60 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
                 );
 
                 transaction_data = UpdatedExchangeId;
+              } else {
+                continue;
+              }
+
+              if (requestUrl) {
+                updatePromises.push(
+                  updatedTransactionListForDependentEndPoint(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                  ),
+                );
+              }
+            } catch (err) {
+            }
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error), // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+const updateDependcyEndPointsWorkFlowEquipment = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'equipment'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl;
+            let clientId = transData?.client_id;
+            let transaction_data = transData?.transaction_data;
+
+            try {
+              if (transData?.table_name === 'equipment') {
+                let exchangeId = transData?.request_uri;
+                let UpdatedExchangeId = exchangeId.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
+
+                requestUrl = UpdatedExchangeId;
               } else {
                 continue;
               }

@@ -88,7 +88,7 @@ const Workorder = ({navigation, route}) => {
 
       db.transaction(tx => {
         tx.executeSql(
-          // 'SELECT * FROM Transactions',
+          'SELECT * FROM Transactions',
           // 'SELECT * FROM work_order',
           // 'SELECT * FROM work_order_workflow',
           // 'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
@@ -101,7 +101,7 @@ const Workorder = ({navigation, route}) => {
           // 'SELECT * FROM attachment',
           // 'SELECT * FROM assignment',
           // 'SELECT * FROM work_order_equipment',
-          'SELECT * FROM equipment_type',
+          // 'SELECT * FROM equipment_type',
           [],
           (_, {rows}) => {
             const data = rows.raw();
