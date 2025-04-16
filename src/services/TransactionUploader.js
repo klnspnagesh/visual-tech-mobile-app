@@ -321,6 +321,7 @@ export const uploadTransactions = async transactionProcessFunctionComplete => {
     }
 
     const result = await response.json();
+    console.log(response,"apiresult999t")
 
     // Mark transaction as processed
     processedTransactionIds.add(transactions[0].transaction_id);
