@@ -10,6 +10,7 @@ import {
   FlatList,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -46,7 +47,11 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import {compressImagefun, originalImageCompressFun} from '../../../../components/organisms/CompressFunction';
+import {
+  compressContactImagefun,
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
 import {
   DocumentPickerTabs,
   Varaitions,
@@ -506,7 +511,10 @@ const CreateContactModal = ({
     if (photo) {
       try {
         const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
+        const base64Compressed =
+          Platform.OS === 'android'
+            ? await compressImagefun(uri)
+            : await compressContactImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
@@ -543,8 +551,7 @@ const CreateContactModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <View
-          style={styles.modalfirst}>
+        <View style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
