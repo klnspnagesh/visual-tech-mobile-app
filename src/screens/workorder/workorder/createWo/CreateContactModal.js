@@ -10,6 +10,7 @@ import {
   FlatList,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -46,7 +47,11 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
-import {compressImagefun, originalImageCompressFun} from '../../../../components/organisms/CompressFunction';
+import {
+  compressContactImagefun,
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../../../components/organisms/CompressFunction';
 import {
   DocumentPickerTabs,
   Varaitions,
@@ -54,6 +59,7 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -505,7 +511,10 @@ const CreateContactModal = ({
     if (photo) {
       try {
         const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
+        const base64Compressed =
+          Platform.OS === 'android'
+            ? await compressImagefun(uri)
+            : await compressContactImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,
@@ -542,8 +551,7 @@ const CreateContactModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <View
-          style={styles.modalfirst}>
+        <View style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
@@ -571,15 +579,22 @@ const CreateContactModal = ({
                     onPress={handleAttachModal}
                     style={{position: 'relative'}}>
                     {/* Display User Image or Default Placeholder */}
-                    {thumbnail && thumbnail.includes('base64') ? (
-                      <Image
-                        source={{uri: thumbnail}}
-                        style={{height: 65, width: 65, borderRadius: 35}}
-                      />
+                    {thumbnail ? (
+                      thumbnail.includes('base64') ? (
+                        <Image
+                          source={{uri: thumbnail}}
+                          style={styles.ThumbView}
+                        />
+                      ) : (
+                        <Image
+                          source={{uri: convertToBase64(thumbnail)}}
+                          style={styles.ThumbView}
+                        />
+                      )
                     ) : (
                       <Image
                         source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                        style={{height: 65, width: 65}}
+                        style={styles.OutlineView}
                       />
                     )}
 
@@ -1044,7 +1059,8 @@ const styles = StyleSheet.create({
     width: 105,
     backgroundColor: 'red',
   },
-
+  ThumbView: {height: 65, width: 65, borderRadius: 35},
+  OutlineView: {height: 65, width: 65},
   container: {
     display: 'flex',
     justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -27,6 +27,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 import Colors from '../../../../utils/Colors';
+import {convertToBase64} from '../../workorder/workOrderUtils/WorkOrderUtils';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -76,17 +77,33 @@ const CustomerModal = ({
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlign3(orientation)}>
-                  <View
-                    style={[
-                      CustomerModalStyles.fisrtView(orientation),
-                     
-                    ]}>
+                  <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
-                      <Image
-                        source={require(CustomerImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.custImage(iconSize)}
-                      />
+                      {customerItem?.contact?.picture ? (
+                        customerItem?.contact?.picture.includes('base64') ? (
+                          <Image
+                            source={{
+                              uri: customerItem?.contact?.picture,
+                            }}
+                            style={CustomerModalStyles.contactUserPic(iconSize)}
+                          />
+                        ) : (
+                          <Image
+                            source={{
+                              uri: convertToBase64(
+                                customerItem?.contact?.picture,
+                              ),
+                            }}
+                            style={CustomerModalStyles.contactUserPic(iconSize)}
+                          />
+                        )
+                      ) : (
+                        <Image
+                          source={require(CustomerImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.custImage(iconSize)}
+                        />
+                      )}
                     </View>
                     <CustomText
                       txtStyle={CustomerModalStyles.ImageGallerytxt(
@@ -103,13 +120,9 @@ const CustomerModal = ({
                       }
                     />
                   </View>
-                  <View
-                    style={{
-                     
-                    }}>
+                  <View style={{}}>
                     <TouchableOpacity
-                      onPress={() => handleCustomerCloseModal()}
-                     >
+                      onPress={() => handleCustomerCloseModal()}>
                       <Image
                         source={require(Close)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
