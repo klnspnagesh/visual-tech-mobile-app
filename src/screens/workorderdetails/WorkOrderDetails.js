@@ -1410,7 +1410,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
 
                         <View
-                       style={{marginRight: 10,left: 5}}
+                       style={{marginRight: 6,left: 2}}
                         >
                         <Image
                         source={require('../../assets/Images/inkedEqpt.png')}

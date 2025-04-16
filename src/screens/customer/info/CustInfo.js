@@ -697,7 +697,7 @@ const CustInfo = ({route, navigation, data}) => {
                         }}>
 
                        <View
-                      style={{marginRight:2,left: 0}}
+                      style={{marginRight:6,left: 0}}
                       >
                         <Image
                           source={require('../../../assets/Images/contactsimg.png')}
