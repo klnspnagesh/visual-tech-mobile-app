@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -49,6 +50,7 @@ import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
 import {
+  compressContactImagefun,
   compressImagefun,
   originalImageCompressFun,
 } from '../../../../components/organisms/CompressFunction';
@@ -511,7 +513,10 @@ const CreateContactModal = ({
     if (photo) {
       try {
         const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
+        const base64Compressed =
+          Platform.OS === 'android'
+            ? await compressImagefun(uri)
+            : await compressContactImagefun(uri);
         const base64Original = await originalImageCompressFun(uri);
         const reqBody = {
           ...photo,

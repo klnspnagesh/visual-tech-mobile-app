@@ -42,6 +42,14 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 0,
   },
+  woNumViewcust: {
+    flex: 1,
+    marginTop: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'orange',
+    width: (windowWidth * 60) / 100,
+  },
   custdateInputView2: _dateErr => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
@@ -62,6 +70,16 @@ const CreateWoUiStyles = StyleSheet.create({
 
     textAlign: 'center',
   }),
+  woTextcust: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: 'black',
+    width: (WINDOWWIDTH * 68) / 100,
+ 
+    textAlign: 'center',
+  }),
+ 
   woNumView: {
     flex: 1,
     marginTop: 1,
@@ -103,6 +121,13 @@ const CreateWoUiStyles = StyleSheet.create({
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
   savebtn: {alignItems: 'center', justifyContent: 'center'},
   emailIcon: {padding: 3, marginRight: 10},
+  savebtncust: {
+    alignItems: 'center',
+    justifyContent: 'center',
+ 
+    width: '10%',
+  },
+ 
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontWeight: FontWeight.WEIGHT_600,
