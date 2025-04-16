@@ -1698,7 +1698,7 @@ const WorkFlowSteps = ({
   const renderDay = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text>{i.label}</Text>
+        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
       </View>
     );
   };
@@ -1706,14 +1706,14 @@ const WorkFlowSteps = ({
   const renderDaysOfMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text>{i.label}</Text>
+        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
       </View>
     );
   };
   const renderMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text>{i.label}</Text>
+        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
       </View>
     );
   };

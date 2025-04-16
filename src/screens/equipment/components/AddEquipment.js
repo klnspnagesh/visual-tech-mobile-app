@@ -19,6 +19,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -34,14 +35,35 @@ const AddEquipment = ({route, navigation}) => {
     navigation.goBack();
   };
 
-  const fetchEquipments = React.useCallback(async () => {
-    const equipmentList = await fetchEquipmentDetails(sono);
-    setEquipList(equipmentList);
-  }, [sono]);
+  // const fetchEquipments = React.useCallback(async () => {
+  //   const equipmentList = await fetchEquipmentDetails(sono);
+  //   setEquipList(equipmentList);
+  // }, [sono]);
+
+  const getCustomerEquipmentList = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE customer_id=?',
+        [route?.params?.custNo],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let eqptAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              eqptAllData.push(results.rows.item(i));
+            }
+            setEquipList(eqptAllData);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  }, [route?.params?.custNo]);
+
 
   React.useEffect(() => {
-    fetchEquipments();
-  }, [fetchEquipments]);
+    getCustomerEquipmentList();
+  }, [getCustomerEquipmentList]);
 
   const handleCreateButton = () => {
     SubNavigation({

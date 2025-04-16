@@ -29,6 +29,7 @@ import {useNavigation} from '@react-navigation/native';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {useFontSize} from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const NotesItem = ({
   item,
@@ -65,6 +66,7 @@ const NotesItem = ({
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const navigation = useNavigation();
 
+const orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -180,24 +182,24 @@ const NotesItem = ({
                 {item?.content ? (
                   numberOfLinesTwo === true ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
-                      numberOfLines={2}>
+                      style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
+                      >
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
+                    <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
                       {item?.content}
                     </Text>
                   )
                 ) :
                 numberOfLinesTwo === true ? (
                   <Text
-                    style={WoDetailsStyles.NotesDetailTextView(fontSize)}
-                    numberOfLines={2}>
+                    style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}
+                    >
                     {item?.note}
                   </Text>
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
+                  <Text style={WoDetailsStyles.NotesDetailItemTextView(fontSize, orientation)}>
                     {item?.note}
                   </Text>
                 )}

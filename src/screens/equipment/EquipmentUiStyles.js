@@ -206,6 +206,13 @@ const EquipmentUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingHorizontal: 5,
   }),
+  headingcustText: (fontSize,orientation) => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    paddingHorizontal:  orientation === Varaitions.LANDSCAPE ? '2%' : '2%',
+  }),
   requiredStyles: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
@@ -219,6 +226,12 @@ const EquipmentUiStyles = StyleSheet.create({
     alignSelf: 'center',
     width:
       orientation === Varaitions.LANDSCAPE ? '98%' : (WINDOWWIDTH * 96) / 100,
+  }),
+  EquipcustView: orientation => ({
+    marginTop: 4,
+    alignSelf: 'center',
+    width:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWWIDTH * 98) / 100,
   }),
   EquipViewTest: orientation => ({
     marginTop: 4,
@@ -415,6 +428,17 @@ const EquipmentUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 10,
     width: '98%',
+  }),
+
+  eqptIdViewCustomer: fontSize => ({
+    flex: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 36,
+    color: Colors.black,
+    paddingVertical: 10,
+    width: '96%',
   }),
 
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},

@@ -341,7 +341,7 @@ const EquipmentCard = ({
       const ids = await getAttachmentsEquipment(eqpDeleteItem?.equipment_id);
       if(ids?.length > 0){
         for(let i = 0; i < ids?.length; i++){
-          const rest = await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
+          await DeleteAttachmnetById(isConnected, uuidNo, ids[i]);
         }
       }   
       await deleteAttachmentsEquipment(eqpDeleteItem?.equipment_id);
