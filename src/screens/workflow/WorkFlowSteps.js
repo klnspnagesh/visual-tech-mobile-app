@@ -1091,11 +1091,11 @@ const WorkFlowSteps = ({
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
 
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const hideDatePicker = () => {

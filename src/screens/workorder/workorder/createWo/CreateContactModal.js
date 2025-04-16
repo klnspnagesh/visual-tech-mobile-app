@@ -61,6 +61,7 @@ import {
 } from '../../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -850,7 +851,7 @@ const CreateContactModal = ({
           handleimg={handleimgChange}
           handleNextPageNavigation={handleTakeaPhoto}
         />
-
+        
         {cameraModalVisible && (
           <CameraModal
             handleCameraModal={() => {

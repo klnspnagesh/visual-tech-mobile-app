@@ -122,14 +122,14 @@ const DetailHeaderModal = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setCustAttachmentsModal(!custAttachmentsModal);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -220,9 +220,11 @@ const DetailHeaderModal = ({
     conpanyId,
   ) => {
     try {
+      setSelectedDocPickerModalVisible(false);
       setcameraModalVisible(false);
       setvideoModalVisible(false);
-      handleWorkFlowHeaderModal();
+  
+      // handleWorkFlowHeaderModal();
 
       const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
       let tempInpObj = {
@@ -348,7 +350,7 @@ const DetailHeaderModal = ({
     EventRegister.emit('EventListener for Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
-    handleWorkFlowHeaderModal();
+    // handleWorkFlowHeaderModal();
   };
   //
   React.useEffect(() => {

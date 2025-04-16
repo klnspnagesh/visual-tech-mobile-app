@@ -301,7 +301,7 @@ const EquipDynamicHeader = ({
 
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
   const handleTakeaVideo = () => {

@@ -2457,7 +2457,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         onConfirm={handleAddDateConfirm}
         onCancel={() => handleAddFieldDateModal()}
       />
-      {console.log(getSelectedFieldDate(), 'ajfpiwelklgnv')}
+
       <CreateContactModal
         handleModalContact={() => {
           setCreateContactModal(false);
