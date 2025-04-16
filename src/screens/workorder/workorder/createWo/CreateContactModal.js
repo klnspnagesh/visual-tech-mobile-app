@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Platform,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
@@ -62,6 +61,7 @@ import {
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -556,7 +556,6 @@ const CreateContactModal = ({
         propagateSwipe={true}
         visible={handleModal}>
         <KeyboardAwareScrollView
-          extraScrollHeight={orientation === Varaitions.LANDSCAPE ? 0 : 100} // Adjust scroll height
           enableOnAndroid={true}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.modalfirst}>
@@ -979,7 +978,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     // width: 345,
     height:
-      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '78%',
+      orientation === Varaitions.LANDSCAPE ? (WINDOWHEIGHT * 40) / 100 : '74%',
     width: orientation === Varaitions.LANDSCAPE ? '47.4%' : '90%',
     borderRadius: 8,
     paddingVertical: '2%',

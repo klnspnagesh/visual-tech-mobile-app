@@ -1762,7 +1762,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginLeft: 8,
-    marginTop: 2,
+    resizeMode: 'contain',
   }),
   mboardImg: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

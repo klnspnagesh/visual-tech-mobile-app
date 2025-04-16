@@ -38,7 +38,8 @@ const AdditionalFields = ({
               <View
                 style={{
                   flexDirection: FlexProps.DIRECTIONROW,
-                  padding: 5,
+                  paddingVertical: 3,
+                  alignItems: 'center',
                 }}>
                 <Image
                   source={require('../../../assets/Images/Left_Icon.png')}
@@ -70,15 +71,14 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 7,
-    marginTop: 2,
+    paddingLeft: 5,
   }),
-  addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
+  addFieldsView: {flexDirection: FlexProps.DIRECTIONROW, alignItems: 'center'},
   iconStyle: {marginTop: 4, marginRight: 7},
   mainView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 });
 

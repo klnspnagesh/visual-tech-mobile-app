@@ -148,7 +148,7 @@ const WorkFlowSteps = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [seperateTimeModalIsVisible, setSeperateTimeModalIsVisible] =
     React.useState(false);
-
+  const [selectedSepTime, setSelectedSepTime] = React.useState(new Date());
   // const [localDateAndTime, setLocalDateAndTime] = React.useState(
   //   (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
   //     item?.numeric_unit !== 'Day of the week selection' &&
@@ -1574,7 +1574,7 @@ const WorkFlowSteps = ({
     const formattedTime = moment(date).format('hh:mm A');
 
     item.content_note = formattedTime;
-
+    setSelectedSepTime(date);
     addinputFunction(item, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
   };
@@ -1701,7 +1701,14 @@ const WorkFlowSteps = ({
   const renderDay = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
@@ -1709,14 +1716,28 @@ const WorkFlowSteps = ({
   const renderDaysOfMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
   const renderMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
@@ -6287,12 +6308,14 @@ const WorkFlowSteps = ({
       <DateTimePickerModal
         isVisible={seperateTimeModalIsVisible}
         mode={'time'}
+        date={selectedSepTime}
         onConfirm={selectedSeperateTimeFun}
-        display="clock"
+        display="spinner"
         // themeVariant="light"
         onCancel={() => {
           // removeLocalDateAndTimeKey('selectedEndTime');
           item.content_note = '';
+          setSelectedSepTime(new Date());
           addinputFunction(item, '', '');
           setSeperateTimeModalIsVisible(false);
         }}
