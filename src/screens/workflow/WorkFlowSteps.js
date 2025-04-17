@@ -838,10 +838,7 @@ const WorkFlowSteps = ({
               break;
 
             case 'workflow':
-              let masterFieldName =
-                field.step_type_field !== 'Input Value'
-                  ? field.name.replace(/_[^_]*$/, '')
-                  : field.name;
+              let masterFieldName =  field.name;
 
               const matchedStep = workflowSteps.find(
                 step => step.master_form_field === masterFieldName,
