@@ -2334,11 +2334,11 @@ const WorkFlowSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -2553,11 +2553,11 @@ const WorkFlowSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4271,11 +4271,11 @@ const WorkFlowSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4831,11 +4831,11 @@ const WorkFlowSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5129,11 +5129,11 @@ const WorkFlowSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5472,11 +5472,11 @@ const WorkFlowSteps = ({
                           </Text>
                         </View>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5783,11 +5783,11 @@ const WorkFlowSteps = ({
                             )}
                           </Text>
                         </View>
-                        <View style={{marginBottom: 4}}>
+                        {/* <View style={{marginBottom: 4}}>
                           <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                             {item.type}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </View>
                   </View>
@@ -6037,11 +6037,11 @@ const WorkFlowSteps = ({
                             )}
                           </Text>
                         </View>
-                        <View style={{marginBottom: 4}}>
+                        {/* <View style={{marginBottom: 4}}>
                           <Text style={WorkflowLatestStyles.StepType(fontSize)}>
                             {item.type}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </View>
                   </View>
@@ -6311,6 +6311,7 @@ const WorkFlowSteps = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

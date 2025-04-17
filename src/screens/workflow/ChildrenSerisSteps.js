@@ -1729,11 +1729,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -1953,11 +1953,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -3262,11 +3262,11 @@ const ChildrenSerisSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -3823,11 +3823,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4115,11 +4115,11 @@ const ChildrenSerisSteps = ({
                           )}
                         </Text>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -4468,11 +4468,11 @@ const ChildrenSerisSteps = ({
                           </Text>
                         </View>
                       </View>
-                      <View style={{marginBottom: 4}}>
+                      {/* <View style={{marginBottom: 4}}>
                         <Text style={ChildSerisStepsStyles.StepType(fontSize)}>
                           {item.type}
                         </Text>
-                      </View>
+                      </View> */}
                     </View>
                   </View>
                 </View>
@@ -5039,12 +5039,12 @@ const ChildrenSerisSteps = ({
                             )}
                           </Text>
                         </View>
-                        <View style={{marginBottom: 4}}>
+                        {/* <View style={{marginBottom: 4}}>
                           <Text
                             style={ChildSerisStepsStyles.StepType(fontSize)}>
                             {item.type}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </View>
                   </View>
@@ -5326,6 +5326,7 @@ const ChildrenSerisSteps = ({
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
         cameraFlip={cameraSwitch}
+        setcameraSwitch={setcameraSwitch}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

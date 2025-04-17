@@ -851,7 +851,7 @@ const EquipementUI = ({
                           onContentSizeChange={e => {
                             if (equipLoc?.length > 40) {
                               setEquipmentLocationHeights(
-                                17 + e.nativeEvent.contentSize.height,
+                                0 + e.nativeEvent.contentSize.height,
                               );
                             } else {
                               setEquipmentLocationHeights(36);
@@ -962,6 +962,7 @@ const EquipementUI = ({
                           {height: equipmentModelHeights},
                         ]}
                         multiline={true}
+                        maxLength={50}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
                         value={model || String(equipModel)}
                         onChangeText={text => {
@@ -975,7 +976,7 @@ const EquipementUI = ({
                         onContentSizeChange={e => {
                           if (equipModel?.length > 40) {
                             setEquipmentModelHeights(
-                              17 + e.nativeEvent.contentSize.height,
+                              0 + e.nativeEvent.contentSize.height,
                             );
                           } else {
                             setEquipmentModelHeights(36);
@@ -1011,6 +1012,7 @@ const EquipementUI = ({
                           {height: equipmentSerialHeights},
                         ]}
                         multiline={true}
+                        maxLength={50}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
                         value={serial || String(equipSeqNo)}
                         onChangeText={text => {
@@ -1024,7 +1026,7 @@ const EquipementUI = ({
                         onContentSizeChange={e => {
                           if (equipSeqNo?.length > 40) {
                             setEquipmentSerialHeights(
-                              17 + e.nativeEvent.contentSize.height,
+                              0 + e.nativeEvent.contentSize.height,
                             );
                           } else {
                             setEquipmentSerialHeights(36);

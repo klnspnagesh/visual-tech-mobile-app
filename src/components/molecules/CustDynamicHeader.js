@@ -185,7 +185,7 @@ export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
+    width: orientation === Varaitions.LANDSCAPE ? '90%' : '77.5%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),
@@ -195,9 +195,9 @@ const styles = StyleSheet.create({
   },
   nameView: orientation => ({
     flexDirection: 'row',
-    marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '20%',
-    // justifyContent: 'center',
-    // alignItems: 'center',
+    marginLeft: orientation === Varaitions.LANDSCAPE ? '0%' : '10%',
+    justifyContent: 'center',
+    alignItems: 'center',
   }),
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
   bottomView: {

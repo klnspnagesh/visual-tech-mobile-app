@@ -1679,7 +1679,7 @@ const WorkFlow = ({
                       <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                         <View style={WorkFlowStyles.wfnameStyle}>
                           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                            <View>
+                            <View style={{justifyContent:'center',alignItems:'center'}}>
                               <TouchableOpacity
                                 onPress={() => {
                                   setRequiredStepExistModalVisible(true);

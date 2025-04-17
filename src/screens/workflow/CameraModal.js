@@ -31,6 +31,7 @@ const CameraModal = ({
   switchCameraFun,
   cameraFlip,
   scandata,
+  setcameraSwitch,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const cameraRef = useRef(null);
@@ -48,7 +49,7 @@ const CameraModal = ({
   //     // photoAspectRatio: 1,
   //   }, // use max resolution possible.
   // ]);
-  const device = cameraFlip ? devices[0] : devices[1];
+  const device = cameraFlip ? devices[1] : devices[0];
 
   const capturePhoto = async () => {
     if (cameraRef.current) {
@@ -66,6 +67,7 @@ const CameraModal = ({
       } catch (error) {
       } finally {
         setLoading(false);
+        setcameraSwitch(false);
       }
     }
   };
@@ -108,7 +110,10 @@ const CameraModal = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.capture}
-              onPress={handleCameraModal}>
+              onPress={()=>{
+                handleCameraModal();
+                setcameraSwitch(false);
+              }}>
               <Text style={styles.cancelbutton(fontSize)}>
                 {Strings.CANCEL}
               </Text>
