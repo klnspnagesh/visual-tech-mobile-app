@@ -71,7 +71,7 @@ const CustLibrary = ({route, navigation, data}) => {
         `SELECT *
          FROM attachment
          WHERE reference_id = ? OR work_order_id = ?`,
-        [route?.params?.custItem,route?.params?.wonum],
+        [route?.params?.custItem, route?.params?.wonum],
         (_, results) => {
           if (results.rows.length > 0) {
             let custAttachments = [];
@@ -397,6 +397,7 @@ const CustLibrary = ({route, navigation, data}) => {
         deleteModal={deleteModal}
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={TotalAttachmentsFilter}
+        specificStepItem={attachmentItem?.reference_id}
       />
       <View style={CustLibraryStyles.bottomLine} />
     </View>

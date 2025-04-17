@@ -70,6 +70,12 @@ export const WoDetailsStyles = StyleSheet.create({
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
+  contactUserPic: iconSize => ({
+    marginTop: 3,
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    borderRadius: 20,
+  }),
   DetailsRighttagView: {
     height: 20,
     width: 55,

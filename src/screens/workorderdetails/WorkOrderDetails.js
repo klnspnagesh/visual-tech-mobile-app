@@ -93,6 +93,7 @@ import CHAT_DETAILS from '../../assets/Images/Chatbubbleimg.png';
 import CUSTOMER_DETAILS from '../../assets/Images/contactsimg.png';
 import { useWorkflowContext } from '../workflow/WorkflowContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {convertToBase64} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {
@@ -1086,17 +1087,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </ScrollView>
                   )}
 
-                    {WoData?.WorkOrderDetails?.reason?.length > 0 && (
-                      <View style={WoDetailsStyles.descriptionView}>
-                        <Text style={WoDetailsStyles.descView(fontSize)}>
-                          Reason :
-                          <Text style={WoDetailsStyles.descTxt(fontSize)}>
-                            {' '}
-                            {WoData?.WorkOrderDetails?.reason}
-                          </Text>
+                  {WoData?.WorkOrderDetails?.reason?.length > 0 && (
+                    <View style={WoDetailsStyles.descriptionView}>
+                      <Text style={WoDetailsStyles.descView(fontSize)}>
+                        Reason :
+                        <Text style={WoDetailsStyles.descTxt(fontSize)}>
+                          {' '}
+                          {WoData?.WorkOrderDetails?.reason}
                         </Text>
-                      </View>
-                    )}
+                      </Text>
+                    </View>
+                  )}
 
                   {WoData?.WorkOrderDetails?.description?.length > 0 && (
                     <View
@@ -1260,10 +1261,34 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.iconTxtView}>
                         <View style={WoDetailsStyles.iconTxtView}>
                           <View>
-                            <Image
-                              source={CONTACT_USER}
-                              style={WoDetailsStyles.contactUserImg(iconSize)}
-                            />
+                            {contactDisplayObj?.picture ? (
+                              contactDisplayObj?.picture.includes('base64') ? (
+                                <Image
+                                  source={{
+                                    uri: contactDisplayObj?.picture,
+                                  }}
+                                  style={WoDetailsStyles.contactUserPic(
+                                    iconSize,
+                                  )}
+                                />
+                              ) : (
+                                <Image
+                                  source={{
+                                    uri: convertToBase64(
+                                      contactDisplayObj?.picture,
+                                    ),
+                                  }}
+                                  style={WoDetailsStyles.contactUserPic(
+                                    iconSize,
+                                  )}
+                                />
+                              )
+                            ) : (
+                              <Image
+                                source={CONTACT_USER}
+                                style={WoDetailsStyles.contactUserImg(iconSize)}
+                              />
+                            )}
                           </View>
                           <View style={WoDetailsStyles.custText}>
                             <Text

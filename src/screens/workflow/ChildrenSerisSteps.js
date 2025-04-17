@@ -46,6 +46,7 @@ import {
   mappingsMeasurement,
   notesTagsTypes,
   WINDOWHEIGHT,
+  inputErrors,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -88,7 +89,10 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 
-import {compressImagefun, originalImageCompressFun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -143,10 +147,10 @@ const ChildrenSerisSteps = ({
     React.useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
-  const [genericFieldError,setGenericFieldError] = React.useState({
-      phoneNumber : '',
-      email : '',
-    })
+  const [genericFieldError, setGenericFieldError] = React.useState({
+    phoneNumber: '',
+    email: '',
+  });
 
   const isConnected = useIsConnected();
 
@@ -261,14 +265,49 @@ const ChildrenSerisSteps = ({
     Item.resallowNote = true;
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
+  const testMobileNumber = (number) => {
+    const content = (number === null || number === undefined) ? '' : number;
+    const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
+  const testEmail = (email) => {
+    const content = (email === null || email === undefined) ? '' : email;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (content?.trim() !== '' && !emailRegex.test(content)) {
+      return false;
+    }else{
+      return true;
+    }
+  }
 
   const executeInBackground = async (item, inpObj) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      if (checkStepRules({item: item, isConnected: isConnected,autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,})) {
+      if (
+        checkStepRules({
+          item: item,
+          isConnected: isConnected,
+          autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+        })
+      ) {
         updateStepComplete(item?.workorder_step_id, false);
-        item.step_complete = 1;
+        if(item?.numeric_unit === 'Phone number input'){
+          const res = testMobileNumber(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }
+        else if(item?.numeric_unit === 'Email input'){
+          const res = testEmail(item?.content_note);
+         res === true && (item.step_complete = 1);
+        }else{
+          item.step_complete = 1;
+        }
+        // item.step_complete = 1;
       }
 
       if (res.success) {
@@ -481,7 +520,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     setContentState(true);
     setWorkOrderAttachments(item?.attachment_list);
@@ -535,7 +584,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     item.resallowAttachment = true;
     setContentState(true);
@@ -566,18 +625,21 @@ const ChildrenSerisSteps = ({
   const handleTextChange = (inpttext, newitem, inputType) => {
     let input = inpttext;
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
     if (newitem?.numeric_unit === 'Phone number input') {
       const cleaned = inpttext.replace(/\D/g, '');
-  
+
       if (cleaned.length <= 3) {
         input = cleaned;
       } else if (cleaned.length <= 6) {
         input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6, cleaned.length)}`;
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
+          6,
+          cleaned.length,
+        )}`;
       }
     }
 
@@ -588,10 +650,13 @@ const ChildrenSerisSteps = ({
   const debouncedAddInputFunction = async (item, text, extra) => {
     let errors = false;
     let input = text;
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Phone number input'
+    ) {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
- 
+
       if (input.trim() !== '' && !phoneRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -604,12 +669,15 @@ const ChildrenSerisSteps = ({
           phoneNumber: '',
         }));
         errors = false;
-        input = formatPhoneNumber(input);
+        // input = formatPhoneNumber(input);
       }
     }
-    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+    if (
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+    ) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- 
+
       if (input.trim() !== '' && !emailRegex.test(input)) {
         setGenericFieldError(prev => ({
           ...prev,
@@ -624,7 +692,7 @@ const ChildrenSerisSteps = ({
         errors = false;
       }
     }
-    if(errors === false){
+    if (errors === false) {
       const uuidNo = await generateUuidGlobal();
       await addinputFunction(item, input, extra, uuidNo);
     }
@@ -718,17 +786,17 @@ const ChildrenSerisSteps = ({
         });
         const uuidNo = await generateUuidGlobal();
         // if (item?.step_complete === 0) {
-          if (NonRequiredStepRules(item)) {
-            updateStepComplete(item?.workorder_step_id, false, uuidNo);
-            item.step_complete = 1;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          } else {
-            updateStepComplete(item?.workorder_step_id, true, uuidNo);
-            item.step_complete = 0;
-            setSoftRelaodCheck(!softRelaodCheck);
-            await backwardworkflowfun(item);
-          }
+        if (NonRequiredStepRules(item)) {
+          updateStepComplete(item?.workorder_step_id, false, uuidNo);
+          item.step_complete = 1;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        } else {
+          updateStepComplete(item?.workorder_step_id, true, uuidNo);
+          item.step_complete = 0;
+          setSoftRelaodCheck(!softRelaodCheck);
+          await backwardworkflowfun(item);
+        }
         // } else if (!addInput) {
         //   updateStepComplete(item?.workorder_step_id, true, uuidNo);
         //   item.step_complete = 0;
@@ -887,7 +955,17 @@ const ChildrenSerisSteps = ({
       })
     ) {
       updateStepComplete(item?.workorder_step_id, false);
-      item.step_complete = 1;
+      if(item?.numeric_unit === 'Phone number input'){
+        const res = testMobileNumber(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }
+      else if(item?.numeric_unit === 'Email input'){
+        const res = testEmail(item?.content_note);
+       res === true && (item.step_complete = 1);
+      }else{
+        item.step_complete = 1;
+      }
+      // item.step_complete = 1;
     }
     await backwardworkflowfun(item);
   };
@@ -2907,62 +2985,62 @@ const ChildrenSerisSteps = ({
                 ]}>
                 <View style={ChildrenworkflowStyles.searchandtextView}>
                   <View>
-                      {item?.numeric_type === 'Time' ? (
-                        <View>
-                          <TouchableOpacity
-                            activeOpacity={0.8}
-                            onPress={() => {
-                              if (item?.numeric_type === 'Time') {
-                                Keyboard.dismiss();
-                                setSeperateTimeModalIsVisible(true);
-                              }
-                            }}>
-                            <TextInput
-                              style={WorkFlowStyles.txtInptStyle4(
-                                item?.numeric_type === 'Time',
-                              )}
-                              editable={false}
-                              pointerEvents="none"
-                              value={item?.content_note || ''}
-                              placeholder="Enter Time"
-                              placeholderTextColor="#CCCCCC"
-                              keyboardType={
-                                item?.numeric_type === 'Time'
-                                  ? 'default'
-                                  : 'number-pad'
-                              }
+                    {item?.numeric_type === 'Time' ? (
+                      <View>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            if (item?.numeric_type === 'Time') {
+                              Keyboard.dismiss();
+                              setSeperateTimeModalIsVisible(true);
+                            }
+                          }}>
+                          <TextInput
+                            style={WorkFlowStyles.txtInptStyle4(
+                              item?.numeric_type === 'Time',
+                            )}
+                            editable={false}
+                            pointerEvents="none"
+                            value={item?.content_note || ''}
+                            placeholder="Enter Time"
+                            placeholderTextColor="#CCCCCC"
+                            keyboardType={
+                              item?.numeric_type === 'Time'
+                                ? 'default'
+                                : 'number-pad'
+                            }
                             // onBlur={() =>
                             //   debouncedAddInputFunction(item, text, '')
                             // }
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      ) : (
-                            <View>
-                              <TextInput
-                                style={[
-                                  ChildrenworkflowStyles.txtInptStyle3(
-                                    item?.numeric_type === 'Text Field',
-                                  ),
-                                  // {width: '100%', paddingHorizontal: 10},
-                                  // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
-                                ]}
-                                disableFullscreenUI={true}
-                                editable={true}
-                                onChangeText={Inpttext => {
-                                  handleTextChange(
-                                    Inpttext,
-                                    item,
-                                    getShorterForm(
-                                      item?.numeric_type,
-                                      item?.numeric_unit,
-                                    ),
-                                  );
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
+                      <View>
+                        <TextInput
+                          style={[
+                            ChildrenworkflowStyles.txtInptStyle3(
+                              item?.numeric_type === 'Text Field',
+                            ),
+                            // {width: '100%', paddingHorizontal: 10},
+                            // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
+                          ]}
+                          disableFullscreenUI={true}
+                          editable={true}
+                          onChangeText={Inpttext => {
+                            handleTextChange(
+                              Inpttext,
+                              item,
+                              getShorterForm(
+                                item?.numeric_type,
+                                item?.numeric_unit,
+                              ),
+                            );
 
                                   // debouncedAddInputFunction(item, Inpttext, '');
                                 }}
                                 value={item.content_note}
-                                onEndEditing={() => addinputFunction(item, text, '')}
+                                // onEndEditing={() => addinputFunction(item, text, '')}
                                 placeholder={
                                   item?.numeric_type === 'General Fields'
                                     ? item?.numeric_unit === 'Email input'
@@ -2981,6 +3059,7 @@ const ChildrenSerisSteps = ({
                                 }
                                 placeholderTextColor="#CCCCCC"
                                 onBlur={() => debouncedAddInputFunction(item, text, '')}
+                                maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
                               />
                               {genericFieldError.phoneNumber?.length > 0 && (
                                 <Text style={{ color: 'red' }}>
@@ -3028,7 +3107,8 @@ const ChildrenSerisSteps = ({
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
                       }}>
-                      {item?.numeric_type === 'Area' ||
+                        {item?.numeric_type !== 'General Fields' &&
+                      (item?.numeric_type === 'Area' ||
                       item?.numeric_type === 'Volume' ? (
                         <View
                           style={{
@@ -3068,7 +3148,7 @@ const ChildrenSerisSteps = ({
                             {item.numeric_unit}
                           </Text>
                         </View>
-                      )}
+                      ))}
                     </TouchableOpacity>
                   </View>
                 </View>

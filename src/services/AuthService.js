@@ -349,6 +349,7 @@ export const initialworkorderListAsync = async workOrderNum => {
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+  // const TechncianDate = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const inpObj = {
     TechCode: Tech_Id,

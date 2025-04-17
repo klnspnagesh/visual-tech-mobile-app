@@ -36,16 +36,20 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
-import {getcustomerWoAdditionalFieldsAync, getContactList} from '../../../services/CreateWoService';
+import {
+  getcustomerWoAdditionalFieldsAync,
+  getContactList,
+} from '../../../services/CreateWoService';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import BrowseDropdown from '../../../utils/BrowseDropdown';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {convertToBase64} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
- 
+
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
@@ -85,7 +89,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   };
 
   const handleBrowseDropdown = value => {};
- 
+
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
 
   const onChangeTextHandler = (text, item) => {
@@ -114,14 +118,14 @@ const CustomerEditScreen = ({route, navigation}) => {
         ? {...field, value: formattedDate}
         : field;
     });
- 
+
     setcustAdditionalFields(updatedFields);
     handleAddFieldDateModal();
   };
- 
+
   const showDatePicker = (index, field_id, _item) => {
     setSelectedAddFieldDate({index: index, field_id: field_id});
- 
+
     handleAddFieldDateModal();
   };
   const renderItemFun = ({item, index}) => {
@@ -163,7 +167,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                 {/* Add margin for spacing */}
                 {item?.value ? item.value : 'Select Date'}
               </Text>
- 
+
               {/* Adjust icon size and color */}
             </View>
           </TouchableOpacity>
@@ -370,7 +374,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             />
           </View>
         </TouchableOpacity>
- 
+
         <View style={CreateWoUiStyles.woNumViewcust}>
           <View>
             <Text
@@ -380,7 +384,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             </Text>
           </View>
         </View>
- 
+
         <View style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
             <TouchableOpacity onPress={onSaveEditFun}>
@@ -397,7 +401,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       </View>
 
       <View style={styles.headerBottomLine} />
- 
+
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{flexGrow: 1}}>
@@ -417,7 +421,11 @@ const CustomerEditScreen = ({route, navigation}) => {
               <View style={{width: '100%'}}>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
+                    <Text
+                      style={EquipmentUiStyles.headingcustText(
+                        fontSize,
+                        orientation,
+                      )}>
                       {'Customer Name'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -445,7 +453,11 @@ const CustomerEditScreen = ({route, navigation}) => {
               <View>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
+                    <Text
+                      style={EquipmentUiStyles.headingcustText(
+                        fontSize,
+                        orientation,
+                      )}>
                       {'Phone Number'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -481,7 +493,11 @@ const CustomerEditScreen = ({route, navigation}) => {
               <View>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
+                    <Text
+                      style={EquipmentUiStyles.headingcustText(
+                        fontSize,
+                        orientation,
+                      )}>
                       {'Email'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -509,7 +525,11 @@ const CustomerEditScreen = ({route, navigation}) => {
               <View>
                 <View style={EquipmentUiStyles.EquipcustView(orientation)}>
                   <View>
-                    <Text style={EquipmentUiStyles.headingcustText(fontSize,orientation)}>
+                    <Text
+                      style={EquipmentUiStyles.headingcustText(
+                        fontSize,
+                        orientation,
+                      )}>
                       {'Address'}:
                       <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
                         {' '}
@@ -568,10 +588,32 @@ const CustomerEditScreen = ({route, navigation}) => {
                                 setEditContactModal(!editContactModal);
                                 handleEditDetails(data);
                               }}>
-                              <Image
-                                source={require('../../../assets/Images/ChatUser.png')}
-                                style={WoDetailsStyles.contactImgView}
-                              />
+                              {data?.picture ? (
+                                data?.picture.includes('base64') ? (
+                                  <Image
+                                    source={{
+                                      uri: data?.picture,
+                                    }}
+                                    style={WoDetailsStyles.contactUserPic(
+                                      iconSize,
+                                    )}
+                                  />
+                                ) : (
+                                  <Image
+                                    source={{
+                                      uri: convertToBase64(data?.picture),
+                                    }}
+                                    style={WoDetailsStyles.contactUserPic(
+                                      iconSize,
+                                    )}
+                                  />
+                                )
+                              ) : (
+                                <Image
+                                  source={require('../../../assets/Images/ChatUser.png')}
+                                  style={WoDetailsStyles.contactImgView}
+                                />
+                              )}
                             </TouchableOpacity>
                             <View style={styles.textsView}>
                               <Text
@@ -625,7 +667,7 @@ const CustomerEditScreen = ({route, navigation}) => {
             })}
 
           <TouchableOpacity
-          onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
+            onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../../assets/Images/Left_Icon.png')}
@@ -662,7 +704,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         editContactModal={editContactModal}
         editData={editData}
       />
- 
+
       <DateTimePickerModal
         isVisible={addfieldsDatePickerStatus}
         mode={Strings.DATEE}
@@ -672,9 +714,9 @@ const CustomerEditScreen = ({route, navigation}) => {
     </SafeAreaView>
   );
 };
- 
+
 export default CustomerEditScreen;
- 
+
 const styles = StyleSheet.create({
   textsView: {marginLeft: 5},
   UserIconView: {marginTop: 3},
@@ -684,12 +726,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     width: '96%',
     // padding: 5,
- 
+
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
   },
-  contactsView: {justifyContent: 'center', alignItems: 'center',paddingHorizontal:3},
+  contactsView: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
   headerBottomLine: {
     width: '100%',
     height: 2,

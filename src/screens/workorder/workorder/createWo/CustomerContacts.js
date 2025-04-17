@@ -27,6 +27,7 @@ import {
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
+import {convertToBase64} from '../workOrderUtils/WorkOrderUtils';
 
 const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../../../assets/Images/Callimg.png');
@@ -87,86 +88,93 @@ const CustomerContacts = ({route, navigation, CustomerContacts}) => {
     navigation.goBack();
   };
 
-  const renderItem = ({item}) => (
-    <TouchableOpacity
-      onPress={() => !route.params.custinfoParam && handleContactPress(item)}
-      disabled={!!route.params.custinfoParam}
-      style={{
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-      }}>
-      <View
-        style={{
-          flex: 1,
-          padding: 3,
-          borderWidth: 1,
-          borderColor: 'black',
-          borderRadius: 4,
-          marginTop: 7,
-          width: '98%',
-        }}>
-        <View style={{flexDirection: 'row'}}>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <View style={{flexDirection: 'row'}}>
-              <View>
-                {item?.picture && item?.picture?.includes('base64') ? (
-                  <Image
-                    source={{
-                      uri: item?.picture,
-                    }}
-                    style={styles.contactUserPic(iconSize)}
-                  />
-                ) : (
-                  <Image
-                    source={CONTACT_USER}
-                    style={styles.contactUser(iconSize)}
-                  />
-                )}
-              </View>
-              <View
-                style={{
-                  marginLeft: 3,
-                }}>
-                <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                  {item?.name
-                    ? item?.name
-                    : `${item.first_name} ${item.last_name}`}
-                </Text>
-                {item?.telephone && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {item.telephone}
-                  </Text>
-                )}
+  const renderItem = ({item}) => {
+    const processedPicture = item?.picture
+      ? item.picture.includes('base64')
+        ? item.picture // If already base64, use as is
+        : convertToBase64(item.picture)
+      : CONTACT_USER;
 
-                {item?.email && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {item.email}
+    return (
+      <TouchableOpacity
+        onPress={() => !route.params.custinfoParam && handleContactPress(item)}
+        disabled={!!route.params.custinfoParam}
+        style={{
+          justifyContent: JustifyContentProps.CONTENTCENTER,
+          alignItems: alignProps.ITEMSCENTER,
+        }}>
+        <View
+          style={{
+            flex: 1,
+            padding: 3,
+            borderWidth: 1,
+            borderColor: 'black',
+            borderRadius: 4,
+            marginTop: 7,
+            width: '98%',
+          }}>
+          <View style={{flexDirection: 'row'}}>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <View style={{flexDirection: 'row'}}>
+                <View>
+                  {item?.picture ? (
+                    <Image
+                      source={{
+                        uri: processedPicture, // Fallback image
+                      }}
+                      style={styles.contactUserPic(iconSize)}
+                    />
+                  ) : (
+                    <Image
+                      source={CONTACT_USER}
+                      style={styles.contactUser(iconSize)}
+                    />
+                  )}
+                </View>
+                <View style={{marginLeft: 3}}>
+                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                    {item?.name
+                      ? item?.name
+                      : `${item.first_name} ${item.last_name}`}
                   </Text>
-                )}
+                  {item?.telephone && (
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item.telephone}
+                    </Text>
+                  )}
+                  {item?.email && (
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item.email}
+                    </Text>
+                  )}
+                </View>
               </View>
             </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-            <Image source={CALL_USER} style={styles.callUserImage(iconSize)} />
-            <Image
-              source={CHAT_DETAILS}
-              style={styles.chatDetailsImage(iconSize)}
-            />
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Image
+                source={CALL_USER}
+                style={styles.callUserImage(iconSize)}
+              />
+              <Image
+                source={CHAT_DETAILS}
+                style={styles.chatDetailsImage(iconSize)}
+              />
+            </View>
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={{flex: 1}}>

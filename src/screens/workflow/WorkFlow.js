@@ -291,8 +291,6 @@ const WorkFlow = ({
 
   const uuid = useUuid();
 
-
-
   const toggleStep = (work_order_workflow_id, hasChildren) => {
     if (hasChildren) {
       const newSteps = {
@@ -330,6 +328,8 @@ const WorkFlow = ({
           workorder_step_id: item?.workorder_step_id,
           workorder_id: sono,
           workorder_workflow_id: item?.work_order_workflow_id,
+          content_note: item?.content_note,
+          choice_result: item?.choice_result,
         });
       }
       try {
@@ -440,6 +440,23 @@ const WorkFlow = ({
 
   const handleCheckbox = async item => {
     const AttachContentRules = [];
+    let valid_email = true;
+    let valid_phoneNumber = true;
+    const content = (item?.content_note === null || item?.content_note === undefined) ? '' : item?.content_note;
+    if(item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Phone number input'){
+      const phoneRegex =
+      /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    if (content?.trim() !== '' && !phoneRegex.test(content)) {
+      valid_phoneNumber = false; 
+    }
+    }
+    if (
+      item?.numeric_type === 'General Fields' && item?.numeric_unit === 'Email input'){
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (content.trim() !== '' && !emailRegex.test(content)) {
+        valid_email = false;
+      }
+    }
 
     if (item.type === ContentTypes.CREATESERIES && item?.children.length > 0) {
       const incompleteChildren = item?.children?.filter(
@@ -458,11 +475,13 @@ const WorkFlow = ({
       }
       await itemValidation(item, AttachContentRules);
     } else {
-      await itemValidation(item, AttachContentRules);
+      await itemValidation(item, AttachContentRules,valid_email,valid_phoneNumber);
     }
 
     setErrorMsg(AttachContentRules);
-
+    if( valid_email === false || valid_phoneNumber === false){
+     if(item?.step_complete !== 1){ return;}
+    }
     if (AttachContentRules.length === 0) {
       // Toggle the step_complete value
       const updatedItem = {
@@ -470,16 +489,15 @@ const WorkFlow = ({
         step_complete: item.step_complete === 1 ? 0 : 1, // Toggle step_complete
       };
 
+      await forwardworkflowStepfun(updatedItem);
       await completeNonRequiredwoStep(
         updatedItem,
         item.step_complete === 1 ? true : false,
       );
-
-      await forwardworkflowStepfun(updatedItem);
     }
   };
 
-  const itemValidation = async (item, AttachContentRules) => {
+  const itemValidation = async (item, AttachContentRules,valid_email,valid_phoneNumber) => {
     if (item?.step_required === true) {
       if (
         item.note_required === 1 &&
@@ -498,7 +516,8 @@ const WorkFlow = ({
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
           item.content_note === '') ||
         (item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-          item.content_note === null)
+          item.content_note === null) ||
+        (valid_email === false || valid_phoneNumber === false)
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
