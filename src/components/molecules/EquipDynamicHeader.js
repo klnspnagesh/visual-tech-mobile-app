@@ -45,7 +45,10 @@ import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPicke
 import {PostAttachMediaAsync} from '../../services/WorkFlowService';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
-import {compressImagefun, originalImageCompressFun} from '../organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../organisms/CompressFunction';
 import {EventRegister} from 'react-native-event-listeners';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
@@ -304,9 +307,13 @@ const EquipDynamicHeader = ({
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async (img,inpObj,selectedStep,
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
     localinpObj,
-    companyId) => {
+    companyId,
+  ) => {
     EventRegister.emit('EventListener for Equipment Library add', inpObj);
     setSelectedDocPickerModalVisible(false);
     await PostAttachMediaAsync(inpObj);
@@ -450,62 +457,89 @@ const EquipDynamicHeader = ({
               />
             </TouchableOpacity>
           </View>
-
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
-              {route?.params?.equipmentName
-                ? route?.params?.equipmentName
-                : 'Equipment'}
-            </Text>
-          </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '80%',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <View>
+                <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                  {route?.params?.equipmentName
+                    ? route?.params?.equipmentName
+                    : 'Equipment'}{' '}
+                </Text>
+              </View>
 
+              <View style={{marginTop: 1}}>
+                <View>
+                  {route?.params?.equipObj?.unit_reference && (
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+                        fontWeight: 'bold',
+                      }}>
+                      ({route?.params?.equipObj?.unit_reference})
+                    </Text>
+                  )}
+                </View>
+              </View>
+            </View>
+          </View>
           <View style={styles.cameraIcon}>
             <View>
-            {route?.pageName === 'equipmentList' ?
-            (<View style={styles.Addbutton}>
-              <TouchableOpacity
-                onPress={() => {
-                  SubNavigation({
-                    to: CREATEEQUIPMENT,
-                    navigation: navigation,
-                    params: {
-                      equipment_id: 0,
-                      sono: route?.route?.params?.sono,
-                      jobStatus: route?.route?.params?.jobStatus,
-                      custNo: route?.route?.params?.custNo,
-                      customerName: route?.route?.params?.customerName,
-                      interfacenumber:
-                      route?.route?.params?.interfacenumber,
-                      customerDesc: route?.route?.params?.customerDesc,
-                      work_order_workflow_id:
-                      route?.route?.params?.work_order_workflow_id || 0,
-                      workorder_step_id: 0,
-                      type: 'Add',
-                      refreshnewEquipment: refreshnewEquipment,
-                      pageName: route?.route?.params?.pageName,
-                    },
-                  });
-                }}
-              >
-                <Image
-                  source={require('../../assets/Images/Addimg.png')}
-                  style={{ width: 16,
-                    height: 16,
-                    marginBottom: 7,
-                    resizeMode: 'contain',}}
-                />
-              </TouchableOpacity>
-            </View>
-            ): (route?.params?.status !== 'Completed' && scrName && (
-                <TouchableOpacity
-                  onPress={handleCreateButton}
-                  style={styles.rightIcon}>
-                  <Image
-                    source={require('../../assets/Images/EditIcon.png')}
-                    style={styles.editIconStyle(iconSize)}
-                  />
-                </TouchableOpacity>
-              ))}
+              {route?.pageName === 'equipmentList' ? (
+                <View style={styles.Addbutton}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          equipment_id: 0,
+                          sono: route?.route?.params?.sono,
+                          jobStatus: route?.route?.params?.jobStatus,
+                          custNo: route?.route?.params?.custNo,
+                          customerName: route?.route?.params?.customerName,
+                          interfacenumber:
+                            route?.route?.params?.interfacenumber,
+                          customerDesc: route?.route?.params?.customerDesc,
+                          work_order_workflow_id:
+                            route?.route?.params?.work_order_workflow_id || 0,
+                          workorder_step_id: 0,
+                          type: 'Add',
+                          refreshnewEquipment: refreshnewEquipment,
+                          pageName: route?.route?.params?.pageName,
+                        },
+                      });
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/Addimg.png')}
+                      style={{
+                        width: 12,
+                        height: 12,
+                        marginBottom: 7,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                route?.params?.status !== 'Completed' &&
+                scrName && (
+                  <TouchableOpacity
+                    onPress={handleCreateButton}
+                    style={styles.rightIcon}>
+                    <Image
+                      source={require('../../assets/Images/EditIcon.png')}
+                      style={styles.editIconStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )
+              )}
             </View>
             <View style={{marginBottom: 5}}>
               {libraryProp && (
@@ -513,9 +547,8 @@ const EquipDynamicHeader = ({
                   <Image
                     source={require('../../assets/Images/Addimg.png')}
                     style={{
-                      width: 15,
-                      height: 15,
-
+                      width: 14,
+                      height: 14,
                       resizeMode: 'contain',
                     }}
                   />
@@ -630,9 +663,12 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
-    alignSelf: 'flex-end',
-    justifyContent: 'flex-end',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'violet',
+    // alignSelf: 'flex-end',
+    // justifyContent: 'flex-end',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -649,11 +685,13 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
+    // backgroundColor: 'red',
+    // width: (WINDOWWIDTH * 50) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   headerDetails: {
     marginTop: 40,
@@ -683,6 +721,9 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: '5%',
+    // width: '8%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: 'orange',
   },
 });

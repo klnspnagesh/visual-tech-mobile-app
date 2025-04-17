@@ -29,7 +29,6 @@ export const getCustDeatils = async customer_id => {
         'SELECT * FROM customer WHERE customer_id=?',
         [customer_id],
         (_, results) => {
-
           resolve(results.rows.item(0));
         },
         (_, error) => {

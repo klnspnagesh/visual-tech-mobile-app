@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 7,
-    marginTop: 2,
+    // marginTop: 2,
   }),
   addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},

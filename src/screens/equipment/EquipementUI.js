@@ -60,7 +60,10 @@ import {
 } from '@google/generative-ai';
 import DocumentScanner from 'react-native-document-scanner-plugin';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
-import { selectAllEquipmentTypes, selectAllManufactureTypes } from './components/EquipDropDownAPI';
+import {
+  selectAllEquipmentTypes,
+  selectAllManufactureTypes,
+} from './components/EquipDropDownAPI';
 
 let previousDate = new Date();
 let previousWarrentyDate = new Date();
@@ -90,6 +93,14 @@ const EquipementUI = ({
   const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const [searchText, setSearchText] = useState('');
+
+  const [showEqTypeDropdown, setshowEqTypeDropdown] = useState(false);
+  const [showManufactureDropdown, setshowManufactureDropdown] = useState(false);
+
+  const [filteredData, setFilteredData] = useState(manfArr); // Default to all data
 
   const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
@@ -104,6 +115,8 @@ const EquipementUI = ({
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
   const [datePickerModalVisible, setDatePicketModalVisible] = useState(false);
+  const [filteredManufacturers, setFilteredManufacturers] = useState([]);
+  const [filteredEquipTypes, setFilteredEquipTypes] = useState([]);
   const [warrantyDatePickerModalVisible, setWarrantyDatePicketModalVisible] =
     useState(false);
 
@@ -116,9 +129,8 @@ const EquipementUI = ({
     {status: 'Inactive', statusId: 0},
   ];
   const [selectedStatus, setselectedStatus] = useState(statusArray[0]);
-  const [equipmentLocationHeights, setEquipmentLocationHeights] = React.useState(
-    equipLoc !== undefined ? equipLoc?.length : 36,
-  );
+  const [equipmentLocationHeights, setEquipmentLocationHeights] =
+    React.useState(equipLoc !== undefined ? equipLoc?.length : 36);
   const [equipmentModelHeights, setEquipmentModelHeights] = React.useState(
     equipModel !== undefined ? equipModel?.length : 36,
   );
@@ -272,11 +284,8 @@ const EquipementUI = ({
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || undefined,
         location: equipLoc,
-        manufacturer_code: manufactureID?.manufacturer_code
-          ? manufactureID?.manufacturer_code
-          : equipObject?.manufacturer_code
-          ? equipObject?.manufacturer_code
-          : null,
+        manufacturer_code: manufactureID?.manufacturer_code || undefined,
+        //need to check add also offline need to check
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -284,7 +293,7 @@ const EquipementUI = ({
         install_date: installDate,
         warranty_date: warrantyDate,
         active: selectedStatus?.statusId,
-        unit_reference: equipObject?.unit_reference,
+        unit_reference: equipObject?.unit_reference || 0,
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
@@ -320,10 +329,10 @@ const EquipementUI = ({
   }, [setInputObject]);
 
   const getEquipTypeandManufacture = React.useCallback(async () => {
-    const manfacturers = await selectAllManufactureTypes();
-    const equiptypes = await selectAllEquipmentTypes();
-    setEquipTypeArr(equiptypes);
-    setManfArr(manfacturers);
+    setEquipTypeArr(equipement_type);
+    setManfArr(manufacture_type);
+    setFilteredManufacturers(manufacture_type);
+    setFilteredEquipTypes(equipement_type);
 
     if (data?.equipObj) {
       setGetData(data?.equipObj);
@@ -409,21 +418,6 @@ const EquipementUI = ({
 
       return updatedFields;
     });
-  };
-
-  const renderItemPartNum = (item, index, isSelected) => {
-    return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text
-          style={
-            isSelected
-              ? EquipmentInfoStyles.selectedItemText(fontSize)
-              : EquipmentInfoStyles.itemText(fontSize)
-          }>
-          {item.equipment_type_name}
-        </Text>
-      </View>
-    );
   };
 
   const showDatePicker = (index, field_id, item) => {
@@ -552,21 +546,6 @@ const EquipementUI = ({
             </TouchableOpacity>
           </View>
         )}
-      </View>
-    );
-  };
-
-  const renderManufactureitem = (item, index, isSelected) => {
-    return (
-      <View key={index} style={EquipmentInfoStyles.dropdownItem(orientation)}>
-        <Text
-          style={
-            isSelected
-              ? EquipmentInfoStyles.selectedItemText
-              : EquipmentInfoStyles.itemText
-          }>
-          {item.manufacturer_name}
-        </Text>
       </View>
     );
   };
@@ -710,8 +689,6 @@ const EquipementUI = ({
     } catch (error) {}
   };
 
-  /*END OCR IMPLEMENTATION */
-
   return (
     <View style={EquipmentInfoStyles.container}>
       {Loading && (
@@ -732,7 +709,7 @@ const EquipementUI = ({
           </TouchableOpacity>
           {InfoViewExpanded === true && (
             <View>
-              <View>
+              {/* <View>
                 {equipID !== 0 && (
                   <View style={EquipmentUiStyles.EquipView(orientation)}>
                     <View>
@@ -760,7 +737,7 @@ const EquipementUI = ({
                     </View>
                   </View>
                 )}
-              </View>
+              </View> */}
 
               <View>
                 <View style={EquipmentUiStyles.EquipView(orientation)}>
@@ -773,28 +750,64 @@ const EquipementUI = ({
                       </Text>
                     </Text>
                   </View>
-                  <TouchableOpacity>
-                    <Dropdown
-                      style={styles.dropdown(
+
+                  <View style={{marginTop: 2}}>
+                    <TextInput
+                      style={styles.inputSearchStyle(
                         highlightedFields,
                         equipementUI_keys.Equipment_Type,
                       )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      iconStyle={styles.iconStyle}
-                      data={equipTypeArr}
-                      value={equipType}
-                      search={equipTypeArr.length > 5}
-                      maxHeight={260}
-                      labelField={equipementUI_keys.EquipDropdownlabel}
-                      valueField={equipementUI_keys.EquipDropdownvalue}
-                      placeholder={'Please select Type'}
-                      searchPlaceholder="Search type"
-                      onChange={handleDropdownChange}
-                      renderItem={renderItemPartNum}
+                      placeholder={equipementUI_keys.Equipment_Type}
+                      value={equipType?.equipment_type_name || equipType}
+                      onChangeText={item => {
+                        const higlitField = highlightedFields.filter(
+                          it => it !== equipementUI_keys.Equipment_Type,
+                        );
+
+                        setHighlightedFields(higlitField);
+
+                        setEquipType(item);
+                        setshowEqTypeDropdown(true);
+                        const filtered = equipTypeArr.filter(eq =>
+                          eq.equipment_type_name
+                            .toLowerCase()
+                            .includes(item.toLowerCase()),
+                        );
+                        setFilteredEquipTypes(filtered);
+                      }}
+                      onFocus={() => {
+                        setshowEqTypeDropdown(true);
+                        setFilteredEquipTypes(equipTypeArr);
+                      }}
                     />
-                  </TouchableOpacity>
+
+                    {showEqTypeDropdown && (
+                      <View style={[styles.dropdowns, {maxHeight: 200}]}>
+                        <FlatList
+                          data={filteredEquipTypes}
+                          keyExtractor={(item, index) => index.toString()}
+                          renderItem={({item}) => (
+                            <TouchableOpacity
+                              style={styles.dropdownItem(orientation)}
+                              onPress={() => {
+                                const higlitField = highlightedFields.filter(
+                                  it => it !== equipementUI_keys.Equipment_Type,
+                                );
+
+                                setHighlightedFields(higlitField);
+                                setEquipType(item); // Set the object
+                                setshowEqTypeDropdown(false);
+                              }}>
+                              <Text style={{borderBottomColor: Colors.gray4}}>
+                                {item.equipment_type_name}
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                          nestedScrollEnabled={true}
+                        />
+                      </View>
+                    )}
+                  </View>
                 </View>
               </View>
 
@@ -819,9 +832,7 @@ const EquipementUI = ({
                       <View style={EquipmentUiStyles.textinputIcon}>
                         <TextInput
                           style={[
-                            EquipmentUiStyles.eqptIdView(
-                              fontSize,
-                            ),
+                            EquipmentUiStyles.eqptIdView(fontSize),
                             {height: equipmentLocationHeights},
                           ]}
                           multiline={true}
@@ -864,34 +875,64 @@ const EquipementUI = ({
                       </Text>
                     </Text>
                   </View>
-                  <TouchableOpacity>
-                    <Dropdown
-                      style={styles.dropdown(
+
+                  <View style={{marginTop: 2}}>
+                    <TextInput
+                      style={styles.inputSearchStyle(
                         highlightedFields,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
-                      placeholderStyle={styles.placeholderStyle(fontSize)}
-                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      iconStyle={styles.iconStyle}
-                      data={manfArr}
-                      search={manfArr?.length > 5}
-                      maxHeight={260}
-                      labelField={equipementUI_keys.Manufacturelabel}
-                      valueField={equipementUI_keys.Manufacturevalue}
                       placeholder={equipementUI_keys.Manufacturer_Placeholder}
-                      searchPlaceholder="Search Manufacturer"
-                      value={manufactureID}
-                      onChange={item => {
+                      value={manufactureID?.manufacturer_name || manufactureID}
+                      onChangeText={item => {
                         const higlitField = highlightedFields.filter(
                           it => it !== equipementUI_keys.Equipment_Manufacturer,
                         );
+
                         setHighlightedFields(higlitField);
                         setManfactureID(item);
+                        setshowManufactureDropdown(true);
+                        const filtered = manfArr.filter(manufacturer =>
+                          manufacturer.manufacturer_name
+                            .toLowerCase()
+                            .includes(item.toLowerCase()),
+                        );
+                        setFilteredManufacturers(filtered);
                       }}
-                      renderItem={renderManufactureitem}
+                      onFocus={() => {
+                        setshowManufactureDropdown(true);
+                        setFilteredManufacturers(manfArr);
+                      }}
                     />
-                  </TouchableOpacity>
+
+                    {showManufactureDropdown && (
+                      <View style={styles.dropdowns}>
+                        <FlatList
+                          data={filteredManufacturers}
+                          keyExtractor={(item, index) => index.toString()}
+                          renderItem={({item}) => (
+                            <TouchableOpacity
+                              style={styles.dropdownItem(orientation)}
+                              onPress={() => {
+                                const higlitField = highlightedFields.filter(
+                                  it =>
+                                    it !==
+                                    equipementUI_keys.Equipment_Manufacturer,
+                                );
+                                setHighlightedFields(higlitField);
+                                setManfactureID(item); // set full object
+                                setshowManufactureDropdown(false);
+                              }}>
+                              <Text style={{borderBottomColor: Colors.gray4}}>
+                                {item.manufacturer_name}
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                          nestedScrollEnabled={true}
+                        />
+                      </View>
+                    )}
+                  </View>
                 </View>
               </View>
 
@@ -916,8 +957,9 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        style={[EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: equipmentModelHeights}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: equipmentModelHeights},
                         ]}
                         multiline={true}
                         placeholder={equipementUI_keys.ModelNumber_Placeholder}
@@ -964,8 +1006,9 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        style={[EquipmentUiStyles.eqptIdView(fontSize),
-                          {height: equipmentSerialHeights}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: equipmentSerialHeights},
                         ]}
                         multiline={true}
                         placeholder={equipementUI_keys.SerialNumber_Placeholder}
@@ -1258,6 +1301,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     paddingLeft: 10,
   }),
+
   iconStyle: {
     width: 30,
     height: 30,
@@ -1296,6 +1340,26 @@ const styles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 8,
     width: '35%',
+  }),
+  dropdownItem: orientation => ({
+    padding: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    marginTop: 4,
+    // width: (WINDOWWIDTH * 92) / 100,
+    width: '100%',
+    height: 38,
+    // orientation === Varaitions.LANDSCAPE
+    //   ? (WINDOWHEIGHT * 40) / 100
+    //   : (WINDOWWIDTH * 92) / 100,
+    alignSelf: 'center',
+    borderRadius: 5,
+    borderColor: Colors.TXTINPT,
+
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.TXTINPT,
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1346,6 +1410,28 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
     // backgroundColor: 'red',
   }),
+  dropdowns: {
+    position: 'absolute',
+    marginTop: 40,
+    // top: 60 + 12 + 5, // adjust if needed based on your layout
+    // left: 16,
+    // right: 16,
+    maxHeight: 200,
+    width: '100%',
+    borderRadius: 8,
+    backgroundColor: '#fff',
+    // borderColor: '#ccc',
+    // borderWidth: 1,
+    zIndex: 999, // 💡 make sure it’s above other elements
+    // elevation: 10, // 💡 Android support
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: '#fff',
+  },
 
   dropdownmanufacturer: (highlightedFields, field) => ({
     width: '99%',
@@ -1358,11 +1444,15 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
 
-  inputSearchStyle: {
+  inputSearchStyle: (highlightedFields, field) => ({
     height: 38,
     borderRadius: 5,
-    borderColor: Colors.TXTINPT,
-  },
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
 
   fullScreenCamera: {
     position: 'absolute',

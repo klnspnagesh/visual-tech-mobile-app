@@ -398,7 +398,7 @@ const EquipmentCard = ({
     } catch (error) {}
   };
   return (
-    <View style={EquipmentStyles.equipView}>
+    <View style={EquipmentStyles.equipViewDetails}>
       <TouchableOpacity
         style={{width: '100%', alignItems: 'center'}}
         onPress={() => {

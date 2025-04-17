@@ -18,13 +18,21 @@ export const EquipmentStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  equipView: {
+  equipViewDetails: {
     marginTop: 5,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
     paddingHorizontal: 6,
+  },
+  equipView: {
+    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    // paddingHorizontal: 6,
   },
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,

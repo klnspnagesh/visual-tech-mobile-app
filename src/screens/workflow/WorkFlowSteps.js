@@ -86,7 +86,10 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
-import {compressImagefun, originalImageCompressFun} from '../../components/organisms/CompressFunction';
+import {
+  compressImagefun,
+  originalImageCompressFun,
+} from '../../components/organisms/CompressFunction';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowNoteItem from './WorkflowNoteItem';
 import {updateStepComplete} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -297,7 +300,10 @@ const WorkFlowSteps = ({
     try {
       const res = await PostAttachMediaAsync(inpObj);
 
-      const dataFlag = checkStepRules({item: item,autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true});
+      const dataFlag = checkStepRules({
+        item: item,
+        autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      });
       if (dataFlag) {
         const uuidNo = await generateUuidGlobal();
         updateStepComplete(item?.workorder_step_id, false, uuidNo);
@@ -1201,25 +1207,28 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
-  const formatPhoneNumber = (phone) => {
+  const formatPhoneNumber = phone => {
     const cleaned = ('' + phone).replace(/\D/g, '');
     return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
   };
   const handleTextChange = (inpttext, newitem, inputType) => {
     let input = inpttext;
     setGenericFieldError({
-      phoneNumber : '',
-      email : '',
+      phoneNumber: '',
+      email: '',
     });
     if (newitem?.numeric_unit === 'Phone number input') {
       const cleaned = inpttext.replace(/\D/g, '');
-  
+
       if (cleaned.length <= 3) {
         input = cleaned;
       } else if (cleaned.length <= 6) {
         input = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
       } else {
-        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(6, cleaned.length)}`;
+        input = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 6)}-${cleaned.slice(
+          6,
+          cleaned.length,
+        )}`;
       }
     }
     newitem.content_note = input;
@@ -1261,7 +1270,7 @@ const WorkFlowSteps = ({
           phoneNumber: inputErrors?.phoneNumberInput,
         }));
         errors = true;
-      } else { 
+      } else {
         setGenericFieldError(prev => ({
           ...prev,
           phoneNumber: '',
@@ -1320,11 +1329,11 @@ const WorkFlowSteps = ({
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
       const choiceResult = isDropdown ? addInput : '';
-  
+
       if (isDropdown) {
         inputitem.choice_result = addInput;
       }
-  
+
       // 🔄 Run database update in the background
       (async () => {
         try {
@@ -1336,35 +1345,34 @@ const WorkFlowSteps = ({
             choice_result: choiceResult,
             uuid_id: uuidNO,
           });
-  
+
           // Only update changed fields
           db.transaction(tx => {
             tx.executeSql(
               'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
               [contentNote, choiceResult, inputitem.workorder_step_id],
               null,
-              (_, error) => console.log('SQL update error:', error)
+              (_, error) => console.log('SQL update error:', error),
             );
           });
         } catch (bgError) {
           console.log('Background update failed:', bgError);
         }
       })();
-  
+
       // ✅ Step validation logic
       const uuidNo = await generateUuidGlobal();
       const stepComplete = NonRequiredStepRules(item) ? 1 : 0;
-  
+
       await updateStepComplete(item?.workorder_step_id, !stepComplete, uuidNo);
       item.step_complete = stepComplete;
-  
+
       setSoftRelaodCheck(prev => !prev); // Consider conditionally triggering if needed
-  
+
       // ✅ Trigger soft check only if needed
       const trimmedContent = inputitem?.content_note?.trim() ?? '';
       const result = areAllCompeted(it); // Optionally throttle this call
       updateSoftCheck(result);
-  
     } catch (error) {
       console.log('addinputFunction error:', error);
     }
@@ -1753,7 +1761,14 @@ const WorkFlowSteps = ({
   const renderDay = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
@@ -1761,14 +1776,28 @@ const WorkFlowSteps = ({
   const renderDaysOfMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
   const renderMonth = (i, index) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text style={{padding:8,borderBottomColor:Colors.TXTINPT,borderWidth:1}}>{i.label}</Text>
+        <Text
+          style={{
+            padding: 8,
+            borderBottomColor: Colors.TXTINPT,
+            borderWidth: 1,
+          }}>
+          {i.label}
+        </Text>
       </View>
     );
   };
@@ -3979,7 +4008,6 @@ const WorkFlowSteps = ({
                           ),
                           // {width: '100%', paddingHorizontal: 10},
                           // {color: useColorScheme() === 'dark'? 'white' : Colors.black}
-
                         ]}
                         disableFullscreenUI={true}
                         editable={true}
